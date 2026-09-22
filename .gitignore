@@ -1,0 +1,30 @@
+# Secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+# Project generated data
+data/features/
+data/master/
+data/models/
+data/processed/
+data/qa/
+data/results/
+data/update_cache/
+
+# Large / binary data files
+*.xlsx
+*.parquet
