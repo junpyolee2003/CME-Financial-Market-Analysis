@@ -28,3 +28,7 @@ data/update_cache/
 # Large / binary data files
 *.xlsx
 *.parquet
+
+# Versioned public collection outputs
+!data/raw/**/*.xlsx
+!data/raw/**/*.parquet

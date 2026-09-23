@@ -1,0 +1,2 @@
+# Preserve collected raw files byte-for-byte while accepting their CRLF endings.
+data/raw/** -text whitespace=cr-at-eol

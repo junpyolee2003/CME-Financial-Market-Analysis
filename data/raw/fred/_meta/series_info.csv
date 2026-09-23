@@ -1,0 +1,56 @@
+﻿id,title,frequency_short,units,seasonal_adjustment,observation_start,observation_end,last_updated,status,error,catalog_id,block,expected_frequency,catalog_notes,verified_at
+CPIAUCSL,Consumer Price Index for All Urban Consumers: All Items in U.S. City Average,M,Index 1982-1984=100,Seasonally Adjusted,1947-01-01,2026-08-01,2026-09-11 08:37:49-05,ok,,CPIAUCSL,inflation,M,,2026-09-22 12:52:16
+CPILFESL,Consumer Price Index for All Urban Consumers: All Items Less Food and Energy in U.S. City Average,M,Index 1982-1984=100,Seasonally Adjusted,1957-01-01,2026-08-01,2026-09-11 08:37:53-05,ok,,CPILFESL,inflation,M,,2026-09-22 12:52:17
+PCEPI,Personal Consumption Expenditures: Chain-type Price Index,M,Index 2017=100,Seasonally Adjusted,1959-01-01,2026-07-01,2026-08-26 07:43:48-05,ok,,PCEPI,inflation,M,,2026-09-22 12:52:18
+PCEPILFE,Personal Consumption Expenditures Excluding Food and Energy (Chain-Type Price Index),M,Index 2017=100,Seasonally Adjusted,1959-01-01,2026-07-01,2026-08-26 07:43:44-05,ok,,PCEPILFE,inflation,M,,2026-09-22 12:52:19
+PPIFIS,Producer Price Index by Commodity: Final Demand,M,Index Nov 2009=100,Seasonally Adjusted,2009-11-01,2026-08-01,2026-09-10 11:53:37-05,ok,,PPIFIS,inflation,M,,2026-09-22 12:52:20
+MEDCPIM158SFRBCLE,Median Consumer Price Index,M,Percent Change at Annual Rate,Seasonally Adjusted,1983-01-01,2026-08-01,2026-09-11 10:05:28-05,ok,,MEDCPIM158SFRBCLE,inflation,M,,2026-09-22 12:52:21
+PCETRIM12M159SFRBDAL,Trimmed Mean PCE Inflation Rate,M,Percent Change from Year Ago,Seasonally Adjusted,1978-01-01,2026-07-01,2026-08-26 11:02:23-05,ok,,PCETRIM12M159SFRBDAL,inflation,M,,2026-09-22 12:52:21
+PCETRIM1M158SFRBDAL,Trimmed Mean PCE Inflation Rate,M,Percent Change at Annual Rate,Seasonally Adjusted,1977-02-01,2026-07-01,2026-08-26 11:02:23-05,ok,,PCETRIM1M158SFRBDAL,inflation,M,,2026-09-22 12:52:22
+PPIACO,Producer Price Index by Commodity: All Commodities,M,Index 1982=100,Not Seasonally Adjusted,1913-01-01,2026-08-01,2026-09-10 11:54:01-05,ok,,PPIACO,inflation;long_history_proxy,M,long_history_proxy: PPIFIS(2009-11~) 장기 대용,2026-09-22 12:52:23
+CPIAUCNS,Consumer Price Index for All Urban Consumers: All Items in U.S. City Average,M,Index 1982-1984=100,Not Seasonally Adjusted,1913-01-01,2026-08-01,2026-09-11 08:37:49-05,ok,,CPIAUCNS,inflation,M,,2026-09-22 12:52:25
+CPILFENS,Consumer Price Index for All Urban Consumers: All Items Less Food and Energy in U.S. City Average,M,Index 1982-1984=100,Not Seasonally Adjusted,1957-01-01,2026-08-01,2026-09-11 08:37:51-05,ok,,CPILFENS,inflation,M,,2026-09-22 12:52:26
+PPIFID,Producer Price Index by Commodity: Final Demand,M,Index Nov 2009=100,Not Seasonally Adjusted,2009-11-01,2026-08-01,2026-09-10 11:53:48-05,ok,,PPIFID,inflation,M,BLS WPUFD4에 해당 (FRED 제목 대조로 확인),2026-09-22 12:52:27
+PPICOR,Producer Price Index by Commodity: Final Demand: Final Demand Less Foods and Energy,M,Index Apr 2010=100,Not Seasonally Adjusted,2010-04-01,2026-08-01,2026-09-10 11:53:56-05,ok,,PPICOR,inflation,M,BLS WPUFD49104에 해당 (FRED 제목 대조로 확인),2026-09-22 12:52:28
+PPIFES,Producer Price Index by Commodity: Final Demand: Final Demand Less Foods and Energy,M,Index Apr 2010=100,Seasonally Adjusted,2010-04-01,2026-08-01,2026-09-10 11:54:19-05,ok,,PPIFES,inflation,M,BLS WPSFD49104에 해당 (FRED 제목 대조로 확인),2026-09-22 12:52:29
+GDPC1,Real Gross Domestic Product,Q,Billions of Chained 2017 Dollars,Seasonally Adjusted Annual Rate,1947-01-01,2026-04-01,2026-08-26 07:49:02-05,ok,,GDPC1,growth,Q,,2026-09-22 12:52:30
+GDP,Gross Domestic Product,Q,Billions of Dollars,Seasonally Adjusted Annual Rate,1947-01-01,2026-04-01,2026-08-26 07:49:01-05,ok,,GDP,growth,Q,,2026-09-22 12:52:31
+INDPRO,Industrial Production: Total Index,M,Index 2017=100,Seasonally Adjusted,1919-01-01,2026-08-01,2026-09-18 08:20:08-05,ok,,INDPRO,growth,M,,2026-09-22 12:52:32
+RSAFS,Advance Retail Sales: Retail Trade and Food Services,M,Millions of Dollars,Seasonally Adjusted,1992-01-01,2026-08-01,2026-09-16 07:39:53-05,ok,,RSAFS,growth,M,,2026-09-22 12:52:33
+CFNAI,Chicago Fed National Activity Index,M,Index,Not Seasonally Adjusted,1967-03-01,2026-08-01,2026-09-21 07:35:31-05,ok,,CFNAI,growth,M,,2026-09-22 12:52:34
+WEI,Weekly Economic Index (Lewis-Mertens-Stock),W,Index,Not Seasonally Adjusted,2008-01-05,2026-09-12,2026-09-17 10:39:29-05,ok,,WEI,growth,W,,2026-09-22 12:52:35
+GDPNOW,GDPNow,Q,Percent Change at Annual Rate,Seasonally Adjusted Annual Rate,2011-07-01,2026-07-01,2026-09-17 09:33:33-05,ok,,GDPNOW,growth,Q,,2026-09-22 12:52:36
+PAYEMS,"All Employees, Total Nonfarm",M,Thousands of Persons,Seasonally Adjusted,1939-01-01,2026-08-01,2026-09-04 08:27:34-05,ok,,PAYEMS,labor,M,,2026-09-22 12:52:37
+UNRATE,Unemployment Rate,M,Percent,Seasonally Adjusted,1948-01-01,2026-08-01,2026-09-04 08:27:31-05,ok,,UNRATE,labor,M,,2026-09-22 12:52:38
+CES0500000003,"Average Hourly Earnings of All Employees, Total Private",M,Dollars per Hour,Seasonally Adjusted,2006-03-01,2026-08-01,2026-09-04 08:29:40-05,ok,,CES0500000003,labor,M,,2026-09-22 12:52:39
+AHETPI,"Average Hourly Earnings of Production and Nonsupervisory Employees, Total Private",M,Dollars per Hour,Seasonally Adjusted,1964-01-01,2026-08-01,2026-09-04 08:29:41-05,ok,,AHETPI,labor;long_history_proxy,M,long_history_proxy: CES0500000003(2006-03~) 장기 대용,2026-09-22 12:52:40
+ICSA,Initial Claims,W,Number,Seasonally Adjusted,1967-01-07,2026-09-12,2026-09-17 07:34:24-05,ok,,ICSA,labor,W,,2026-09-22 12:52:41
+CCSA,Continued Claims (Insured Unemployment),W,Number,Seasonally Adjusted,1967-01-07,2026-09-05,2026-09-17 07:34:24-05,ok,,CCSA,labor,W,,2026-09-22 12:52:42
+JTSJOL,Job Openings: Total Nonfarm,M,Level in Thousands,Seasonally Adjusted,2000-12-01,2026-07-01,2026-09-01 09:10:22-05,ok,,JTSJOL,labor,M,,2026-09-22 12:52:43
+JTSQUR,Quits: Total Nonfarm,M,Rate,Seasonally Adjusted,2000-12-01,2026-07-01,2026-09-01 09:10:18-05,ok,,JTSQUR,labor,M,,2026-09-22 12:52:44
+DFF,Federal Funds Effective Rate,D,Percent,Not Seasonally Adjusted,1954-07-01,2026-09-18,2026-09-21 15:16:42-05,ok,,DFF,policy_rate,D,,2026-09-22 12:52:45
+SOFR,Secured Overnight Financing Rate,D,Percent,Not Seasonally Adjusted,2018-04-03,2026-09-18,2026-09-21 07:02:24-05,ok,,SOFR,policy_rate,D,2018-04 이후만 존재(정상),2026-09-22 12:52:45
+DGS3MO,"Market Yield on U.S. Treasury Securities at 3-Month Constant Maturity, Quoted on an Investment Basis",D,Percent,Not Seasonally Adjusted,1981-09-01,2026-09-18,2026-09-21 15:16:49-05,ok,,DGS3MO,treasury_curve,D,,2026-09-22 12:52:46
+DGS2,"Market Yield on U.S. Treasury Securities at 2-Year Constant Maturity, Quoted on an Investment Basis",D,Percent,Not Seasonally Adjusted,1976-06-01,2026-09-18,2026-09-21 15:16:45-05,ok,,DGS2,treasury_curve,D,,2026-09-22 12:52:47
+DGS5,"Market Yield on U.S. Treasury Securities at 5-Year Constant Maturity, Quoted on an Investment Basis",D,Percent,Not Seasonally Adjusted,1962-01-02,2026-09-18,2026-09-21 15:16:50-05,ok,,DGS5,treasury_curve,D,,2026-09-22 12:52:48
+DGS10,"Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity, Quoted on an Investment Basis",D,Percent,Not Seasonally Adjusted,1962-01-02,2026-09-18,2026-09-21 15:16:37-05,ok,,DGS10,treasury_curve,D,,2026-09-22 12:52:49
+DGS30,"Market Yield on U.S. Treasury Securities at 30-Year Constant Maturity, Quoted on an Investment Basis",D,Percent,Not Seasonally Adjusted,1977-02-15,2026-09-18,2026-09-21 15:16:52-05,ok,,DGS30,treasury_curve,D,,2026-09-22 12:52:50
+T10Y2Y,10-Year Treasury Constant Maturity Minus 2-Year Treasury Constant Maturity,D,Percent,Not Seasonally Adjusted,1976-06-01,2026-09-21,2026-09-21 16:03:33-05,ok,,T10Y2Y,treasury_curve,D,,2026-09-22 12:52:51
+T10Y3M,10-Year Treasury Constant Maturity Minus 3-Month Treasury Constant Maturity,D,Percent,Not Seasonally Adjusted,1982-01-04,2026-09-21,2026-09-21 16:03:36-05,ok,,T10Y3M,treasury_curve,D,,2026-09-22 12:52:52
+DFII5,"Market Yield on U.S. Treasury Securities at 5-Year Constant Maturity, Quoted on an Investment Basis, Inflation-Indexed",D,Percent,Not Seasonally Adjusted,2003-01-02,2026-09-18,2026-09-21 15:16:33-05,ok,,DFII5,real_rate_bei,D,,2026-09-22 12:52:53
+DFII10,"Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity, Quoted on an Investment Basis, Inflation-Indexed",D,Percent,Not Seasonally Adjusted,2003-01-02,2026-09-18,2026-09-21 15:16:39-05,ok,,DFII10,real_rate_bei,D,,2026-09-22 12:52:54
+DFII30,"Market Yield on U.S. Treasury Securities at 30-Year Constant Maturity, Quoted on an Investment Basis, Inflation-Indexed",D,Percent,Not Seasonally Adjusted,2010-02-22,2026-09-18,2026-09-21 15:16:35-05,ok,,DFII30,real_rate_bei,D,,2026-09-22 12:52:55
+T5YIE,5-Year Breakeven Inflation Rate,D,Percent,Not Seasonally Adjusted,2003-01-02,2026-09-21,2026-09-21 16:03:33-05,ok,,T5YIE,real_rate_bei,D,,2026-09-22 12:52:56
+T10YIE,10-Year Breakeven Inflation Rate,D,Percent,Not Seasonally Adjusted,2003-01-02,2026-09-21,2026-09-21 16:03:35-05,ok,,T10YIE,real_rate_bei,D,,2026-09-22 12:52:57
+T5YIFR,"5-Year, 5-Year Forward Inflation Expectation Rate",D,Percent,Not Seasonally Adjusted,2003-01-02,2026-09-21,2026-09-21 16:03:35-05,ok,,T5YIFR,real_rate_bei,D,,2026-09-22 12:52:58
+MICH,University of Michigan: Inflation Expectation,M,Percent,Not Seasonally Adjusted,1978-01-01,2026-07-01,2026-08-28 10:03:30-05,ok,,MICH,inflation_expectations,M,,2026-09-22 12:52:59
+EXPINF1YR,1-Year Expected Inflation,M,Percent,Not Seasonally Adjusted,1982-01-01,2026-09-01,2026-09-11 14:49:35-05,ok,,EXPINF1YR,inflation_expectations,M,,2026-09-22 12:53:01
+THREEFYTP10,Term Premium on a 10 Year Zero Coupon Bond,D,Percent,Not Seasonally Adjusted,1990-01-02,2026-09-11,2026-09-15 14:03:22-05,ok,,THREEFYTP10,term_premium,D,,2026-09-22 12:53:02
+NFCI,Chicago Fed National Financial Conditions Index,W,Index,Not Seasonally Adjusted,1971-01-08,2026-09-11,2026-09-16 07:36:31-05,ok,,NFCI,financial_conditions,W,,2026-09-22 12:53:03
+STLFSI4,St. Louis Fed Financial Stress Index,W,Index,Not Seasonally Adjusted,1993-12-31,2026-09-11,2026-09-16 15:45:28-05,ok,,STLFSI4,financial_conditions,W,,2026-09-22 12:53:04
+VIXCLS,CBOE Volatility Index: VIX,D,Index,Not Seasonally Adjusted,1990-01-02,2026-09-18,2026-09-21 08:38:31-05,ok,,VIXCLS,financial_conditions,D,,2026-09-22 12:53:10
+DTWEXBGS,Nominal Broad U.S. Dollar Index,D,Index Jan 2006=100,Not Seasonally Adjusted,2006-01-02,2026-09-18,2026-09-21 15:16:40-05,ok,,DTWEXBGS,financial_conditions,D,,2026-09-22 12:53:11
+BAA10Y,Moody's Seasoned Baa Corporate Bond Yield Relative to Yield on 10-Year Treasury Constant Maturity,D,Percent,Not Seasonally Adjusted,1986-01-02,2026-09-18,2026-09-21 16:03:34-05,ok,,BAA10Y,financial_conditions,D,,2026-09-22 12:53:12
+BAMLH0A0HYM2,ICE BofA US High Yield Index Option-Adjusted Spread,D,Percent,Not Seasonally Adjusted,2023-09-22,2026-09-18,2026-09-21 09:16:47-05,ok,,BAMLH0A0HYM2,financial_conditions,D,FRED에서 최근 약 3년치만 제공(라이선스 제한),2026-09-22 12:53:13
+USEPUINDXD,Economic Policy Uncertainty Index for United States,D,Index,Not Seasonally Adjusted,1985-01-01,2026-09-20,2026-09-21 08:03:37-05,ok,,USEPUINDXD,uncertainty,D,,2026-09-22 12:53:14
+ECBDFR,ECB Deposit Facility Rate for Euro Area,D,Percent,Not Seasonally Adjusted,1999-01-01,2026-09-21,2026-09-21 06:47:27-05,ok,,ECBDFR,global_policy_rate,D,,2026-09-22 12:53:15

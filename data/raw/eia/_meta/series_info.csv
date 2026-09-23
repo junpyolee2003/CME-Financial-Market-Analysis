@@ -1,0 +1,24 @@
+﻿id,route,block,expected_frequency,catalog_notes,verified_at,status,error,n_obs,frequency,units,description,start_period,end_period
+PET.WCESTUS1.W,seriesid,crude_inventory,W,,2026-09-22 12:55:10,ok,,2294,weekly,MBBL,U.S. Ending Stocks excluding SPR of Crude Oil (Thousand Barrels),1982-08-20,2026-09-11
+PET.WGTSTUS1.W,seriesid,crude_inventory,W,,2026-09-22 12:55:12,ok,,1915,weekly,MBBL,U.S. Ending Stocks of Total Gasoline (Thousand Barrels),1990-01-05,2026-09-11
+PET.WDISTUS1.W,seriesid,crude_inventory,W,,2026-09-22 12:55:13,ok,,2294,weekly,MBBL,U.S. Ending Stocks of Distillate Fuel Oil (Thousand Barrels),1982-08-20,2026-09-11
+PET.W_EPC0_SAX_YCUOK_MBBL.W,seriesid,crude_inventory,W,,2026-09-22 12:55:14,ok,,1171,weekly,MBBL,"Cushing, OK Ending Stocks excluding SPR of Crude Oil (Thousand Barrels)",2004-04-09,2026-09-11
+PET.WCSSTUS1.W,seriesid,crude_inventory,W,,2026-09-22 12:55:15,ok,,2294,weekly,MBBL,U.S. Ending Stocks of Crude Oil in SPR (Thousand Barrels),1982-08-20,2026-09-11
+PET.WPULEUS3.W,seriesid,refining_supply,W,,2026-09-22 12:55:16,ok,,1872,weekly,%,U.S. Percent Utilization of Refinery Operable Capacity,1990-11-02,2026-09-11
+PET.WCRFPUS2.W,seriesid,refining_supply,W,,2026-09-22 12:55:17,ok,,2277,weekly,MBBL/D,U.S. Field Production of Crude Oil (Thousand Barrels per Day),1983-01-07,2026-09-11
+NG.NW2_EPG0_SWO_R48_BCF.W,seriesid,natgas,W,"2010-01 시작, 5년 평균 계산은 2015년 이후부터 완전",2026-09-22 12:55:18,ok,,872,weekly,BCF,Weekly Lower 48 States Natural Gas Working Underground Storage (Billion Cubic Feet),2010-01-01,2026-09-11
+NG.N9133US2.M,seriesid,natgas,M,,2026-09-22 12:55:19,ok,,354,monthly,MMCF,Liquefied U.S. Natural Gas Exports (MMcf),1997-01,2026-06
+NG.N9070US2.M,seriesid,natgas,M,,2026-09-22 12:55:20,ok,,354,monthly,MMCF,U.S. Dry Natural Gas Production (MMcf),1997-01,2026-06
+PET.RWTC.D,seriesid,spot,D,,2026-09-22 12:55:21,ok,,10249,daily,$/BBL,"Cushing, OK WTI Spot Price FOB (Dollars per Barrel)",1986-01-02,2026-09-15
+NG.RNGWHHD.D,seriesid,spot,D,,2026-09-22 12:55:22,ok,,7461,daily,$/MMBTU,Henry Hub Natural Gas Spot Price (Dollars per Million Btu),1997-01-07,2026-09-15
+PET.RCLC1.D,seriesid,futures_strip,D,"2024-04-05 제공 종료, 이후 구간은 CQG 내보내기로 보완 필요",2026-09-22 12:55:23,ok,,10305,daily,$/BBL,"Cushing, OK Crude Oil Future Contract 1 (Dollars per Barrel)",1983-04-04,2024-04-05
+PET.RCLC2.D,seriesid,futures_strip,D,"2024-04-05 제공 종료, 이후 구간은 CQG 내보내기로 보완 필요",2026-09-22 12:55:24,ok,,9868,daily,$/BBL,"Cushing, OK Crude Oil Future Contract 2 (Dollars per Barrel)",1985-01-02,2024-04-05
+PET.RCLC3.D,seriesid,futures_strip,D,"2024-04-05 제공 종료, 이후 구간은 CQG 내보내기로 보완 필요",2026-09-22 12:55:25,ok,,10309,daily,$/BBL,"Cushing, OK Crude Oil Future Contract 3 (Dollars per Barrel)",1983-03-30,2024-04-05
+PET.RCLC4.D,seriesid,futures_strip,D,"2024-04-05 제공 종료, 이후 구간은 CQG 내보내기로 보완 필요",2026-09-22 12:55:32,ok,,9868,daily,$/BBL,"Cushing, OK Crude Oil Future Contract 4 (Dollars per Barrel)",1985-01-02,2024-04-05
+NG.RNGC1.D,seriesid,futures_strip,D,"2024-04-05 제공 종료, 이후 구간은 CQG 내보내기로 보완 필요",2026-09-22 12:55:33,ok,,7592,daily,$/MMBTU,Natural Gas Futures Contract 1 (Dollars per Million Btu),1994-01-13,2024-04-05
+NG.RNGC2.D,seriesid,futures_strip,D,"2024-04-05 제공 종료, 이후 구간은 CQG 내보내기로 보완 필요",2026-09-22 12:55:34,ok,,7593,daily,$/MMBTU,Natural Gas Futures Contract 2 (Dollars per Million Btu),1994-01-12,2024-04-05
+NG.RNGC3.D,seriesid,futures_strip,D,"2024-04-05 제공 종료, 이후 구간은 CQG 내보내기로 보완 필요",2026-09-22 12:55:35,ok,,7588,daily,$/MMBTU,Natural Gas Futures Contract 3 (Dollars per Million Btu),1994-01-19,2024-04-05
+NG.RNGC4.D,seriesid,futures_strip,D,"2024-04-05 제공 종료, 이후 구간은 CQG 내보내기로 보완 필요",2026-09-22 12:55:36,ok,,7606,daily,$/MMBTU,Natural Gas Futures Contract 4 (Dollars per Million Btu),1993-12-20,2024-04-05
+WTIPUUS,steo,forecast,M,,2026-09-22 12:55:37,ok,,456,monthly,dollars per barrel,West Texas Intermediate Crude Oil Price,1990-01,2027-12
+NGHHUUS,steo,forecast,M,,2026-09-22 12:55:38,ok,,372,monthly,dollars per million Btu,Natural Gas Henry Hub Spot Price ($/mmBtu),1997-01,2027-12
+COPRPUS,steo,forecast,M,,2026-09-22 12:55:39,ok,,456,monthly,million barrels per day,U.S. Crude Oil Production,1990-01,2027-12

@@ -1,0 +1,12 @@
+﻿id,verified_at,status,error,title,frequency_short,units,last_updated,n_vintage_rows,vintage_record_starts,n_vintages
+CPIAUCSL,2026-09-22 12:54:15,ok,,Consumer Price Index for All Urban Consumers: All Items in U.S. City Average,M,Index 1982-1984=100,2026-09-11 08:37:49-05,3362,1972-07-21,669
+CPILFESL,2026-09-22 12:54:17,ok,,Consumer Price Index for All Urban Consumers: All Items Less Food and Energy in U.S. City Average,M,Index 1982-1984=100,2026-09-11 08:37:53-05,2260,1996-12-12,376
+PCEPI,2026-09-22 12:54:19,ok,,Personal Consumption Expenditures: Chain-type Price Index,M,Index 2017=100,2026-08-26 07:43:48-05,9059,2000-08-01,315
+PCEPILFE,2026-09-22 12:54:22,ok,,Personal Consumption Expenditures Excluding Food and Energy (Chain-Type Price Index),M,Index 2017=100,2026-08-26 07:43:44-05,9099,2000-08-01,315
+PPIFIS,2026-09-22 12:54:24,ok,,Producer Price Index by Commodity: Final Demand,M,Index Nov 2009=100,2026-09-10 11:53:37-05,802,2014-02-19,157
+PAYEMS,2026-09-22 12:54:26,ok,,"All Employees, Total Nonfarm",M,Thousands of Persons,2026-09-04 08:27:34-05,13688,1955-05-06,859
+UNRATE,2026-09-22 12:54:29,ok,,Unemployment Rate,M,Percent,2026-09-04 08:27:31-05,2198,1960-03-15,799
+GDPC1,2026-09-22 12:54:30,ok,,Real Gross Domestic Product,Q,Billions of Chained 2017 Dollars,2026-08-26 07:49:02-05,4403,1991-12-04,418
+RSAFS,2026-09-22 12:54:32,ok,,Advance Retail Sales: Retail Trade and Food Services,M,Millions of Dollars,2026-09-16 07:39:53-05,5421,2001-06-13,324
+INDPRO,2026-09-22 12:54:34,ok,,Industrial Production: Total Index,M,Index 2017=100,2026-09-18 08:20:08-05,39362,1927-01-26,1223
+ICSA,2026-09-22 12:54:40,ok,,Initial Claims,W,Number,2026-09-17 07:34:24-05,7792,2009-05-28,898
