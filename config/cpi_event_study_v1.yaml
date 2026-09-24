@@ -1,0 +1,41 @@
+schema_version: 1
+analysis_id: cpi_event_study_v1
+status: blocked_missing_consensus
+checked_on: 2026-09-24
+
+required_input: analysis/inputs/cpi_consensus.csv
+required_columns:
+  - event_id
+  - reference_period
+  - release_date
+  - release_time_et
+  - measure
+  - actual
+  - consensus
+  - unit
+  - source_url
+  - collected_at
+
+allowed_measures:
+  - headline_mom
+  - headline_yoy
+  - core_mom
+  - core_yoy
+
+surprise:
+  formula: actual - consensus
+  same_unit_required: true
+  standardized_surprise: deferred_until_sufficient_history
+
+regime_assignment:
+  rule: latest_available_regime_strictly_before_release_date
+  same_day_regime_allowed: false
+
+reaction_windows:
+  - previous_settlement_to_release_day_settlement
+  - previous_settlement_to_plus_1_settlement
+  - previous_settlement_to_plus_5_settlement
+
+missing_input_policy:
+  create_event_results: false
+  substitute_actual_change_for_surprise: false

@@ -1,0 +1,2 @@
+analysis_id,status,checked_on,reason,rows_available,next_action
+cpi_event_study_v1,blocked_missing_consensus,2026-09-24,No historical CPI consensus observations are versioned in the repository,0,Populate analysis/inputs/cpi_consensus.csv from a documented source and rerun validation
