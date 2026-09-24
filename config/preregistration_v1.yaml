@@ -1,0 +1,64 @@
+schema_version: 1
+registration_id: competition_live_preregistration_v1
+registered_on: 2026-09-24
+effective_from: 2026-09-25
+effective_through: 2026-10-30
+status: frozen
+evidence_base_through_commit: acd79a0dbe1b8247d95de2254ed91e936db374a6
+
+scope:
+  applies_to:
+    - future_live_regime_assessments
+    - future_asset_distribution_forecasts
+    - future_cpi_event_forecasts_if_consensus_is_available
+  does_not_apply_retroactively_to:
+    - historical_regime_selection
+    - historical_conditional_return_findings
+    - historical_roll_sensitivity_findings
+
+regime_inputs:
+  baseline: macro_regime_v2_2026-09-23
+  auxiliary_clock: growth_inflation_clock_v1
+  transition_overlay: transition_risk_v1
+  allowed_refit_during_competition: false
+  update_schedule:
+    - weekly_after_friday_close
+    - after_material_macro_release
+
+assets: [NQ, CL, NG]
+primary_horizons_trading_days: [3, 5, 10]
+primary_distribution_fields:
+  - n_valid
+  - median
+  - p10
+  - p90
+  - positive_rate
+  - tail_asymmetry
+
+forecast_rule:
+  directional_lean: sign_of_regime_conditional_median
+  automatic_trade_trigger: none
+  position_size_rule: not_registered_pending_team_risk_design
+  minimum_sample_disclosure_required: true
+  low_sample_warning_below: 20
+  transition_risk_must_be_recorded: true
+  primary_roll_sample: all
+  roll_filtered_samples_are_sensitivity_only: true
+
+cpi_event_rule:
+  enabled_only_after_consensus_validation: true
+  surprise: actual_minus_consensus_same_unit
+  regime: latest_regime_strictly_before_release
+  windows:
+    - previous_settlement_to_release_day_settlement
+    - previous_settlement_to_plus_1_settlement
+    - previous_settlement_to_plus_5_settlement
+  prediction_must_be_logged_before_release: true
+
+recording:
+  file: analysis/preregistration/live_forecasts.csv
+  append_only: true
+  timestamps: ET_with_utc_offset
+  revisions:
+    original_rows_are_never_overwritten: true
+    corrections_require_new_record_id_and_parent_record_id: true
