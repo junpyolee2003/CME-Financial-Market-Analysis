@@ -1,0 +1,46 @@
+schema_version: 1
+analysis_id: conditional_forward_returns_v1
+parent_baseline: macro_regime_v2_2026-09-23
+
+signals:
+  source: frozen_kmeans_monthly_labels
+  period: 2009-11-30_to_2025-12-31
+  observations: 194
+  anchor: nq_last_trading_day_of_month
+  timing: signal_date_close_to_future_close
+  interpretation: descriptive_in_sample_conditioning
+
+assets:
+  NQ:
+    ticker: NQ=F
+    file: data/raw/yfinance/NQ_F_continuous_aux.csv
+  CL:
+    ticker: CL=F
+    file: data/raw/yfinance/CL_F_continuous_aux.csv
+  NG:
+    ticker: NG=F
+    file: data/raw/yfinance/NG_F_continuous_aux.csv
+
+returns:
+  price_column: Close
+  horizons_trading_days: [3, 5, 10]
+  formula: exit_close / entry_close - 1
+  nonpositive_price_policy: exclude_return_and_flag
+  maximum_entry_lag_calendar_days: 3
+
+distribution_metrics:
+  - n_total
+  - n_valid
+  - mean
+  - median
+  - standard_deviation
+  - p10
+  - p25
+  - p75
+  - p90
+  - positive_rate
+  - expected_shortfall_10
+  - skew
+  - upside_tail
+  - downside_tail
+  - tail_asymmetry
