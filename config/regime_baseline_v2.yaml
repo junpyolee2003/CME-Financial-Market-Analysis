@@ -1,0 +1,125 @@
+schema_version: 1
+baseline_id: macro_regime_v2_2026-09-23
+status: frozen
+
+source:
+  notebook: CME Market Analysis.ipynb
+  notebook_commit: 0749175b3a671c7b238307ee22adb183890460c8
+  repository_base_commit: aa47eed713fc745c0fb7c100076294b2f96ef8e2
+  notebook_sha256: 36E570CD2463FD4CEFDE86ABAFFB3782A305554D3F0E01C81F18F075C102ABC8
+  inventory: data/catalog/inventory.csv
+  inventory_sha256: DDB9C0C2CD379AE371C728CFC022E30D9EED600F992C37DCDF1CF8FFE3A6F56F
+  snapshot_date: 2026-09-23
+
+sample:
+  frequency: monthly
+  raw_series: 31
+  engineered_features: 93
+  macro_features: 75
+  market_confirmation_features: 18
+  calibration_start: 2009-11-30
+  calibration_end: 2025-12-31
+  calibration_observations: 194
+  target_year: 2026
+  target_year_excluded_from_fit: true
+
+feature_policy:
+  dimensions: [level, direction, momentum]
+  availability_join: backward_asof
+  monthly_snapshot: last_observed_trading_day
+  market_data_role: confirmation_only
+
+economic_engine:
+  calibration: fixed_mean_std_through_2025-12-31
+  standard_deviation_ddof: 0
+  growth_level_inputs:
+    - GDP_Real_YoY__L
+    - ISM_Manufacturing_PMI__L
+    - ISM_Services_PMI__L
+    - negative:Initial_Claims_4W_MA__L
+    - negative:Unemployment_Rate__L
+  growth_momentum_inputs:
+    - GDP_Real_YoY__M
+    - ISM_Manufacturing_PMI__M
+    - ISM_Services_PMI__M
+    - negative:Initial_Claims_4W_MA__M
+    - negative:Unemployment_Rate__M
+  inflation_level_inputs:
+    - CPI_Core_YoY__L
+    - PCE_Core_YoY__L
+    - US_5Y5Y_Forward_Inflation__L
+  inflation_momentum_inputs:
+    - CPI_Core_YoY__M
+    - CPI_Headline_YoY__M
+    - PCE_Core_YoY__M
+    - PCE_Headline_YoY__M
+    - US_5Y5Y_Forward_Inflation__M
+  score_rules:
+    Reflation_Recovery: mean(sigmoid(Growth_Momentum), sigmoid(Inflation_Momentum), sigmoid(-Financial_Tightness_State))
+    Overheating_Late_Expansion: mean(sigmoid(Growth_Level), sigmoid(Growth_Momentum), sigmoid(Inflation_Level), sigmoid(Inflation_Momentum))
+    High_Inflation_Slowdown: mean(sigmoid(-Growth_State), sigmoid(Inflation_Level), sigmoid(Financial_Tightness_State))
+    Disinflationary_Slowdown: mean(sigmoid(-Growth_Momentum), sigmoid(-Inflation_Level), sigmoid(-Inflation_Momentum))
+  regime_choice: maximum_score
+  confidence: top_score_minus_second_score
+  score_interpretation: ranking_score_not_probability
+
+statistical_engine:
+  treasury_pca:
+    level_components: 3
+    momentum_components: 3
+  block_pca:
+    variance_target: 0.80
+    min_components: 2
+    max_components: 4
+    growth_inputs: 10
+    growth_components: 4
+    inflation_inputs: 8
+    inflation_components: 3
+    financial_inputs: 16
+    financial_components: 4
+  block_normalization: zscore_then_divide_by_sqrt_component_count
+  state_space_dimensions: 11
+  kmeans:
+    candidates: [3, 4, 5, 6]
+    selected_k: 4
+    random_state: 42
+    n_init: 50
+    stability_seeds: [0, 7, 21, 42, 99]
+    stability_n_init: 30
+    confidence: (second_nearest_distance-nearest_distance)/(second_nearest_distance+1e-9)
+    labels:
+      0: Reflation_Recovery
+      1: High_Inflation_Slowdown
+      2: Disinflationary_Slowdown
+      3: Overheating_Late_Expansion
+
+combination_rule:
+  agreement: use_shared_regime
+  disagreement: "Transition: {kmeans_regime} ↔ {economic_regime}"
+  confidence: 0.5*kmeans_confidence+0.5*economic_confidence
+  disagreement_multiplier: 0.70
+
+recorded_snapshot:
+  date: 2026-09-23
+  data_status: Partial_Month_Snapshot
+  kmeans_regime: High_Inflation_Slowdown
+  economic_engine_regime: High_Inflation_Slowdown
+  final_regime: High_Inflation_Slowdown
+  risk_overlay: Mixed_Neutral
+  final_confidence: 0.166199
+  stagflation_score: 0.541
+  reflation_score: 0.457
+
+change_policy:
+  frozen_fields:
+    - sample
+    - feature_policy
+    - economic_engine
+    - statistical_engine
+    - combination_rule
+  allowed_downstream_extensions:
+    - two_by_two_growth_inflation_clock
+    - transition_risk_overlay
+    - conditional_asset_return_distributions
+    - regime_event_response_tables
+  refit_or_relabel_requires_new_baseline_id: true
