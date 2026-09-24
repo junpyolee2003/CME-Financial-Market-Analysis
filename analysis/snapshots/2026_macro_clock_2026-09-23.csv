@@ -1,0 +1,10 @@
+date,Growth_Momentum,Inflation_Momentum,Growth_Direction,Inflation_Direction,Clock_Quadrant,Macro_Clock,Clock_Boundary_Distance,Clock_Near_Boundary,Data_Status
+2026-01-30,0.124610,-0.304034,Rising,Falling,G+_I-,Goldilocks_Disinflation,0.124610,False,Completed_Month
+2026-02-27,0.389579,-0.334122,Rising,Falling,G+_I-,Goldilocks_Disinflation,0.334122,False,Completed_Month
+2026-03-31,0.426917,-0.043636,Rising,Falling,G+_I-,Goldilocks_Disinflation,0.043636,True,Completed_Month
+2026-04-30,0.057690,0.507358,Rising,Rising,G+_I+,Reflation,0.057690,True,Completed_Month
+2026-05-29,-0.054973,0.968944,Falling,Rising,G-_I+,Stagflation_Pressure,0.054973,True,Completed_Month
+2026-06-30,0.135902,1.200216,Rising,Rising,G+_I+,Reflation,0.135902,False,Completed_Month
+2026-07-31,0.090193,0.200030,Rising,Rising,G+_I+,Reflation,0.090193,True,Completed_Month
+2026-08-31,0.127018,-0.211675,Rising,Falling,G+_I-,Goldilocks_Disinflation,0.127018,False,Completed_Month
+2026-09-23,0.287921,-0.463535,Rising,Falling,G+_I-,Goldilocks_Disinflation,0.287921,False,Partial_Month_Snapshot
