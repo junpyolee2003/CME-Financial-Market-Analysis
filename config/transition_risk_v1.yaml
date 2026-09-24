@@ -1,0 +1,24 @@
+schema_version: 1
+overlay_id: transition_risk_v1
+parent_baseline: macro_regime_v2_2026-09-23
+
+inputs:
+  - KMeans_Macro_Regime
+  - Economic_Engine_Regime
+  - KMeans_Confidence
+  - Economic_Confidence
+
+thresholds:
+  kmeans_weak_margin: 0.10
+  economic_weak_margin: 0.02
+  equality_is_weak: false
+
+classification:
+  High: engines_disagree
+  Elevated: engines_agree_and_at_least_one_margin_is_weak
+  Low: engines_agree_and_both_margins_are_not_weak
+
+interpretation:
+  margins_are_probabilities: false
+  changes_final_regime: false
+  position_multiplier_assigned: false

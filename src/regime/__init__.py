@@ -7,6 +7,13 @@ from .clock import (
     classify_frame,
     classify_point,
 )
+from .transition import (
+    DEFAULT_ECONOMIC_WEAK_THRESHOLD,
+    DEFAULT_KMEANS_WEAK_THRESHOLD,
+    TransitionReading,
+    assess_transition_point,
+    assess_transition_records,
+)
 
 __all__ = [
     "DEFAULT_BOUNDARY",
@@ -14,4 +21,9 @@ __all__ = [
     "ClockReading",
     "classify_frame",
     "classify_point",
+    "DEFAULT_ECONOMIC_WEAK_THRESHOLD",
+    "DEFAULT_KMEANS_WEAK_THRESHOLD",
+    "TransitionReading",
+    "assess_transition_point",
+    "assess_transition_records",
 ]

@@ -1,0 +1,10 @@
+date,KMeans_Macro_Regime,Economic_Engine_Regime,KMeans_Confidence,Economic_Confidence,Engine_Agreement,KMeans_Weak_Margin,Economic_Weak_Margin,Transition_Risk,Transition_Drivers,Data_Status
+2026-01-30,High_Inflation_Slowdown,Overheating_Late_Expansion,0.112171,0.011732,False,False,True,High,engine_disagreement;weak_economic_margin,Completed_Month
+2026-02-27,High_Inflation_Slowdown,Overheating_Late_Expansion,0.066041,0.003894,False,True,True,High,engine_disagreement;weak_kmeans_margin;weak_economic_margin,Completed_Month
+2026-03-31,High_Inflation_Slowdown,Overheating_Late_Expansion,0.007315,0.017210,False,True,True,High,engine_disagreement;weak_kmeans_margin;weak_economic_margin,Completed_Month
+2026-04-30,Disinflationary_Slowdown,Overheating_Late_Expansion,0.014534,0.035324,False,True,False,High,engine_disagreement;weak_kmeans_margin,Completed_Month
+2026-05-29,High_Inflation_Slowdown,Overheating_Late_Expansion,0.065503,0.037944,False,True,False,High,engine_disagreement;weak_kmeans_margin,Completed_Month
+2026-06-30,High_Inflation_Slowdown,Overheating_Late_Expansion,0.032658,0.020558,False,True,False,High,engine_disagreement;weak_kmeans_margin,Completed_Month
+2026-07-31,High_Inflation_Slowdown,Overheating_Late_Expansion,0.250821,0.012079,False,False,True,High,engine_disagreement;weak_economic_margin,Completed_Month
+2026-08-31,High_Inflation_Slowdown,Overheating_Late_Expansion,0.304981,0.002444,False,False,True,High,engine_disagreement;weak_economic_margin,Completed_Month
+2026-09-23,High_Inflation_Slowdown,High_Inflation_Slowdown,0.331008,0.001390,True,False,True,Elevated,weak_economic_margin,Partial_Month_Snapshot
