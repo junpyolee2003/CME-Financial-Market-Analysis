@@ -1,0 +1,20 @@
+schema_version: 1
+analysis_id: roll_sensitivity_v1
+parent_analysis: conditional_forward_returns_v1
+
+flags:
+  return_suspects: data/raw/yfinance/_meta/roll_suspects_return.csv
+  volume_suspects: data/raw/yfinance/_meta/roll_suspects_volume.csv
+  window: entry_date_through_exit_date
+
+samples:
+  - all
+  - exclude_return_suspects
+  - exclude_return_or_volume_suspects
+
+comparison:
+  metrics:
+    - median_change_vs_all
+    - positive_rate_change_vs_all
+  price_adjustment_applied: false
+  suspect_means_confirmed_roll: false
