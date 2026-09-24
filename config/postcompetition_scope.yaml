@@ -1,0 +1,43 @@
+schema_version: 1
+scope_id: postcompetition_modeling_v1
+status: deferred
+not_before: 2026-10-31
+reason: preserve_precompetition_scope_and_avoid_model_selection_drift
+
+deferred_work:
+  probabilistic_regimes:
+    methods:
+      - hidden_markov_model
+      - markov_switching_model
+    prerequisites:
+      - walk_forward_macro_state_history
+      - frozen_state_count_selection_rule
+      - transition_probability_calibration_plan
+  fomc_event_study:
+    prerequisites:
+      - documented_expectations_source
+      - target_surprise_and_path_surprise_definition
+      - intraday_or_settlement_price_alignment
+  long_horizon_returns:
+    horizons_trading_days: [21, 63]
+    prerequisites:
+      - overlapping_return_newey_west_plan
+      - non_overlapping_robustness_sample
+      - contract_level_or_validated_continuous_prices
+  machine_learning:
+    order:
+      - elastic_net
+      - lightgbm_with_shap
+      - lstm
+      - transformer
+    prerequisites:
+      - walk_forward_splits
+      - fixed_baseline_metrics
+      - enough_effective_samples
+      - permutation_or_shap_interpretation
+
+comparison_policy:
+  baseline_models_run_first: true
+  deep_learning_must_show_incremental_value: true
+  attention_weights_alone_are_not_feature_importance: true
+  competition_results_are_held_out: true
