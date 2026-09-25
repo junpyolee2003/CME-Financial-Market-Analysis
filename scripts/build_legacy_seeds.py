@@ -32,11 +32,16 @@ def load_fred(series_id: str) -> pd.DataFrame:
     path = FRED_DIR / f"{series_id}.csv"
 
     if not path.exists():
-        raise FileNotFoundError(f"Missing FRED raw file: {path}")
+        raise FileNotFoundError(
+            f"Missing FRED raw file: {path}"
+        )
 
     df = pd.read_csv(path)
 
-    required = {"date", "value"}
+    required = {
+        "date",
+        "value",
+    }
 
     if not required.issubset(df.columns):
         raise ValueError(
@@ -44,7 +49,12 @@ def load_fred(series_id: str) -> pd.DataFrame:
             f"got {list(df.columns)}"
         )
 
-    df = df[["date", "value"]].copy()
+    df = df[
+        [
+            "date",
+            "value",
+        ]
+    ].copy()
 
     df["date"] = pd.to_datetime(
         df["date"],
@@ -57,16 +67,23 @@ def load_fred(series_id: str) -> pd.DataFrame:
     )
 
     df = (
-        df.dropna(subset=["date"])
+        df
+        .dropna(subset=["date"])
         .sort_values("date")
-        .drop_duplicates(subset=["date"], keep="last")
+        .drop_duplicates(
+            subset=["date"],
+            keep="last",
+        )
         .reset_index(drop=True)
     )
 
     return df
 
 
-def fred_series(series_id: str, column_name: str) -> pd.DataFrame:
+def fred_series(
+    series_id: str,
+    column_name: str,
+) -> pd.DataFrame:
     df = load_fred(series_id)
 
     return df.rename(
@@ -77,13 +94,19 @@ def fred_series(series_id: str, column_name: str) -> pd.DataFrame:
     )
 
 
-def add_year_month(df: pd.DataFrame) -> pd.DataFrame:
+def add_year_month(
+    df: pd.DataFrame,
+) -> pd.DataFrame:
     df = df.copy()
 
     df["Year"] = df["Date"].dt.year
     df["Month"] = df["Date"].dt.month
 
-    first = ["Date", "Year", "Month"]
+    first = [
+        "Date",
+        "Year",
+        "Month",
+    ]
 
     return df[
         first
@@ -138,7 +161,9 @@ def build_cpi() -> pd.DataFrame:
         how="left",
     )
 
-    df = df[df["Date"] <= CUTOFFS["CPI"]].copy()
+    df = df[
+        df["Date"] <= CUTOFFS["CPI"]
+    ].copy()
 
     df["Headline_CPI_YoY"] = (
         df["Headline_CPI_NSA_Index"]
@@ -212,7 +237,9 @@ def build_ppi() -> pd.DataFrame:
         how="left",
     )
 
-    df = df[df["Date"] <= CUTOFFS["PPI"]].copy()
+    df = df[
+        df["Date"] <= CUTOFFS["PPI"]
+    ].copy()
 
     df["Headline_PPI_YoY"] = (
         df["Headline_PPI_NSA_Index"]
@@ -264,7 +291,9 @@ def build_pce() -> pd.DataFrame:
         how="inner",
     )
 
-    df = df[df["Date"] <= CUTOFFS["PCE"]].copy()
+    df = df[
+        df["Date"] <= CUTOFFS["PCE"]
+    ].copy()
 
     df["Headline_PCE_YoY"] = (
         df["Headline_PCE_SA_Index"]
@@ -310,15 +339,17 @@ def build_gdp() -> pd.DataFrame:
         "Real_GDP_SAAR_Chained_2017_Bn",
     )
 
-    # Real GDP begins in 1947 and defines the legacy seed range.
+    # Real GDP begins in 1947 and defines
+    # the legacy seed range.
     df = real.merge(
         nominal,
         on="Date",
         how="left",
     )
 
-    # FRED dates are quarter-start dates.
-    # Legacy seed stores quarter-end dates.
+    # FRED stores GDP observations using
+    # quarter-start dates.
+    # The historical workbook uses quarter-end dates.
     df["Date"] = (
         df["Date"]
         .dt.to_period("Q")
@@ -326,7 +357,9 @@ def build_gdp() -> pd.DataFrame:
         .dt.normalize()
     )
 
-    df = df[df["Date"] <= CUTOFFS["GDP"]].copy()
+    df = df[
+        df["Date"] <= CUTOFFS["GDP"]
+    ].copy()
 
     df["Year"] = df["Date"].dt.year
     df["Quarter"] = df["Date"].dt.quarter
@@ -340,7 +373,9 @@ def build_gdp() -> pd.DataFrame:
     df["Nominal_GDP_QoQ_SAAR"] = (
         (
             df["Nominal_GDP_SAAR_Bn"]
-            / df["Nominal_GDP_SAAR_Bn"].shift(1)
+            / df[
+                "Nominal_GDP_SAAR_Bn"
+            ].shift(1)
         )
         ** 4
         - 1
@@ -348,23 +383,55 @@ def build_gdp() -> pd.DataFrame:
 
     df["Nominal_GDP_YoY"] = (
         df["Nominal_GDP_SAAR_Bn"]
-        / df["Nominal_GDP_SAAR_Bn"].shift(4)
+        / df[
+            "Nominal_GDP_SAAR_Bn"
+        ].shift(4)
         - 1
     )
 
     df["Real_GDP_QoQ_SAAR"] = (
         (
-            df["Real_GDP_SAAR_Chained_2017_Bn"]
-            / df["Real_GDP_SAAR_Chained_2017_Bn"].shift(1)
+            df[
+                "Real_GDP_SAAR_Chained_2017_Bn"
+            ]
+            / df[
+                "Real_GDP_SAAR_Chained_2017_Bn"
+            ].shift(1)
         )
         ** 4
         - 1
     )
 
     df["Real_GDP_YoY"] = (
-        df["Real_GDP_SAAR_Chained_2017_Bn"]
-        / df["Real_GDP_SAAR_Chained_2017_Bn"].shift(4)
+        df[
+            "Real_GDP_SAAR_Chained_2017_Bn"
+        ]
+        / df[
+            "Real_GDP_SAAR_Chained_2017_Bn"
+        ].shift(4)
         - 1
+    )
+
+    # -------------------------------------------------------------
+    # Deterministic serialization
+    #
+    # Windows/Linux and different NumPy builds can differ at
+    # machine-precision level for division/exponentiation.
+    # Rounding only the four derived GDP rates eliminates those
+    # irrelevant platform-specific bits while preserving values
+    # far inside the 1e-10 legacy-equivalence tolerance.
+    # -------------------------------------------------------------
+
+    gdp_derived_columns = [
+        "Nominal_GDP_QoQ_SAAR",
+        "Nominal_GDP_YoY",
+        "Real_GDP_QoQ_SAAR",
+        "Real_GDP_YoY",
+    ]
+
+    df[gdp_derived_columns] = (
+        df[gdp_derived_columns]
+        .round(12)
     )
 
     columns = [
@@ -380,7 +447,10 @@ def build_gdp() -> pd.DataFrame:
         "Real_GDP_YoY",
     ]
 
-    return df[columns].reset_index(drop=True)
+    return (
+        df[columns]
+        .reset_index(drop=True)
+    )
 
 
 # ---------------------------------------------------------------------
@@ -411,11 +481,15 @@ def load_manual_pmi(
         value_column,
     }
 
-    missing = required - set(df.columns)
+    missing = (
+        required
+        - set(df.columns)
+    )
 
     if missing:
         raise ValueError(
-            f"{filename} missing columns: {sorted(missing)}"
+            f"{filename} missing columns: "
+            f"{sorted(missing)}"
         )
 
     df = df[
@@ -427,18 +501,26 @@ def load_manual_pmi(
         ]
     ].copy()
 
-    df["Date"] = pd.to_datetime(df["Date"])
+    df["Date"] = pd.to_datetime(
+        df["Date"]
+    )
 
-    df = df[df["Date"] <= cutoff].copy()
+    df = df[
+        df["Date"] <= cutoff
+    ].copy()
 
-    return df.reset_index(drop=True)
+    return df.reset_index(
+        drop=True
+    )
 
 
 def build_pmi_manufacturing() -> pd.DataFrame:
     return load_manual_pmi(
         "PMI_Manufacturing_VSCode_Clean.xlsx",
         "ISM_Manufacturing_PMI",
-        CUTOFFS["PMI_MANUFACTURING"],
+        CUTOFFS[
+            "PMI_MANUFACTURING"
+        ],
     )
 
 
@@ -446,7 +528,9 @@ def build_pmi_services() -> pd.DataFrame:
     return load_manual_pmi(
         "PMI_Services_VSCode_Clean.xlsx",
         "ISM_Services_PMI",
-        CUTOFFS["PMI_SERVICES"],
+        CUTOFFS[
+            "PMI_SERVICES"
+        ],
     )
 
 
@@ -461,7 +545,8 @@ def build_initial_claims() -> pd.DataFrame:
     )
 
     df = df[
-        df["Date"] <= CUTOFFS["INITIAL_CLAIMS"]
+        df["Date"]
+        <= CUTOFFS["INITIAL_CLAIMS"]
     ].copy()
 
     df["Initial_Claims_SA"] = (
@@ -489,7 +574,9 @@ def build_initial_claims() -> pd.DataFrame:
         ]
     ]
 
-    return df.reset_index(drop=True)
+    return df.reset_index(
+        drop=True
+    )
 
 
 # ---------------------------------------------------------------------
@@ -503,7 +590,8 @@ def build_unemployment() -> pd.DataFrame:
     )
 
     df = df[
-        df["Date"] <= CUTOFFS["UNEMPLOYMENT"]
+        df["Date"]
+        <= CUTOFFS["UNEMPLOYMENT"]
     ].copy()
 
     df = add_year_month(df)
@@ -517,7 +605,9 @@ def build_unemployment() -> pd.DataFrame:
         ]
     ]
 
-    return df.reset_index(drop=True)
+    return df.reset_index(
+        drop=True
+    )
 
 
 # ---------------------------------------------------------------------
@@ -533,7 +623,10 @@ def save_seed(
         exist_ok=True,
     )
 
-    csv_path = OUTPUT_DIR / f"{name}.csv"
+    csv_path = (
+        OUTPUT_DIR
+        / f"{name}.csv"
+    )
 
     df.to_csv(
         csv_path,
@@ -551,32 +644,44 @@ def save_seed(
 
 def main():
     print("=" * 90)
-    print("BUILD LEGACY SEED EQUIVALENTS")
+    print(
+        "BUILD LEGACY SEED EQUIVALENTS"
+    )
     print("=" * 90)
 
     outputs = {
-        "CPI_Master_VSCode_Clean": build_cpi(),
-        "PPI_Master_VSCode_Clean": build_ppi(),
-        "PCE_Master_VSCode_Clean": build_pce(),
-        "GDP_Master_VSCode_Clean": build_gdp(),
-        "PMI_Manufacturing_VSCode_Clean": (
-            build_pmi_manufacturing()
-        ),
-        "PMI_Services_VSCode_Clean": (
-            build_pmi_services()
-        ),
-        "Initial_Claims_VSCode_Clean": (
-            build_initial_claims()
-        ),
-        "Unemployment_Rate_VSCode_Clean": (
-            build_unemployment()
-        ),
+        "CPI_Master_VSCode_Clean":
+            build_cpi(),
+
+        "PPI_Master_VSCode_Clean":
+            build_ppi(),
+
+        "PCE_Master_VSCode_Clean":
+            build_pce(),
+
+        "GDP_Master_VSCode_Clean":
+            build_gdp(),
+
+        "PMI_Manufacturing_VSCode_Clean":
+            build_pmi_manufacturing(),
+
+        "PMI_Services_VSCode_Clean":
+            build_pmi_services(),
+
+        "Initial_Claims_VSCode_Clean":
+            build_initial_claims(),
+
+        "Unemployment_Rate_VSCode_Clean":
+            build_unemployment(),
     }
 
     print()
 
     for name, df in outputs.items():
-        save_seed(name, df)
+        save_seed(
+            name,
+            df,
+        )
 
     print()
     print("Output directory:")
