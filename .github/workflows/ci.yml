@@ -56,14 +56,6 @@ jobs:
         run: |
           python scripts/validate_legacy_seeds.py
 
-      # ================================================================
-      # FULL FRESH-CLONE OFFLINE MACRO REGIME REPRODUCTION
-      #
-      # No FRED_API_KEY.
-      # No mutable data/update_cache.
-      # No live internet data collection.
-      # ================================================================
-
       - name: Build frozen offline regime inputs
         run: |
           python scripts/build_offline_regime_inputs.py
@@ -83,6 +75,10 @@ jobs:
       - name: Reproduce frozen final macro regime
         run: |
           python scripts/build_offline_final_regime.py
+
+      - name: Audit fresh-clone reproducibility
+        run: |
+          python scripts/check_reproducibility_inputs.py
 
   frozen-baseline:
     runs-on: windows-latest
