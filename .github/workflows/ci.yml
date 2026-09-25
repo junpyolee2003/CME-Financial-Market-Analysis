@@ -47,7 +47,6 @@ jobs:
       - name: Verify legacy seed reproducibility
         run: |
           python scripts/verify_legacy_seed_reproducibility.py
-          
 
       - name: Bootstrap legacy seed workbooks
         run: |
@@ -56,6 +55,34 @@ jobs:
       - name: Validate bootstrapped legacy workbooks
         run: |
           python scripts/validate_legacy_seeds.py
+
+      # ================================================================
+      # FULL FRESH-CLONE OFFLINE MACRO REGIME REPRODUCTION
+      #
+      # No FRED_API_KEY.
+      # No mutable data/update_cache.
+      # No live internet data collection.
+      # ================================================================
+
+      - name: Build frozen offline regime inputs
+        run: |
+          python scripts/build_offline_regime_inputs.py
+
+      - name: Apply frozen macro target state
+        run: |
+          python scripts/apply_frozen_macro_targets.py
+
+      - name: Build release-aware regime views
+        run: |
+          python scripts/build_offline_release_aware_views.py
+
+      - name: Build frozen 93-feature library
+        run: |
+          python scripts/build_offline_feature_library.py
+
+      - name: Reproduce frozen final macro regime
+        run: |
+          python scripts/build_offline_final_regime.py
 
   frozen-baseline:
     runs-on: windows-latest
