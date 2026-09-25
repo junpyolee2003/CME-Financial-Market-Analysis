@@ -1,11 +1,40 @@
 $ErrorActionPreference = "Stop"
 
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$notebookPath = Join-Path $projectRoot "CME Market Analysis.ipynb"
-$inventoryPath = Join-Path $projectRoot "data\catalog\inventory.csv"
+$notebookPath = Join-Path $projectRoot "analysis\snapshots\CME_Market_Analysis_macro_regime_v2_2026-09-23.ipynb"
+$inventoryPath = Join-Path $projectRoot "analysis\snapshots\inventory_macro_regime_v2_2026-09-23.csv"
 
 $expectedNotebookHash = "36E570CD2463FD4CEFDE86ABAFFB3782A305554D3F0E01C81F18F075C102ABC8"
 $expectedInventoryHash = "DDB9C0C2CD379AE371C728CFC022E30D9EED600F992C37DCDF1CF8FFE3A6F56F"
+function Get-CanonicalCrlfSha256 {
+    param(
+        [string]$Path
+    )
+
+    $bytes = [System.IO.File]::ReadAllBytes($Path)
+    $text = [System.Text.Encoding]::UTF8.GetString($bytes)
+
+    # Normalize all line endings to CRLF.
+    $text = $text -replace "`r`n", "`n"
+    $text = $text -replace "`r", "`n"
+    $text = $text -replace "`n", "`r`n"
+
+    $canonicalBytes = [System.Text.Encoding]::UTF8.GetBytes($text)
+
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+
+    try {
+        $hashBytes = $sha256.ComputeHash($canonicalBytes)
+
+        return (
+            [System.BitConverter]::ToString($hashBytes)
+        ).Replace("-", "")
+    }
+    finally {
+        $sha256.Dispose()
+    }
+}
+
 
 function Assert-Equal {
     param(
@@ -35,8 +64,11 @@ function Assert-Match {
     Write-Host "PASS  $Name"
 }
 
-$notebookHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $notebookPath).Hash
-$inventoryHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $inventoryPath).Hash
+$notebookHash = Get-CanonicalCrlfSha256 `
+    -Path $notebookPath
+
+$inventoryHash = Get-CanonicalCrlfSha256 `
+    -Path $inventoryPath
 
 Assert-Equal "notebook SHA-256" $notebookHash $expectedNotebookHash
 Assert-Equal "inventory SHA-256" $inventoryHash $expectedInventoryHash

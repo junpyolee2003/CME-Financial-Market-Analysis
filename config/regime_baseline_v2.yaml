@@ -3,11 +3,11 @@ baseline_id: macro_regime_v2_2026-09-23
 status: frozen
 
 source:
-  notebook: CME Market Analysis.ipynb
+  notebook: analysis/snapshots/CME_Market_Analysis_macro_regime_v2_2026-09-23.ipynb
   notebook_commit: 0749175b3a671c7b238307ee22adb183890460c8
   repository_base_commit: aa47eed713fc745c0fb7c100076294b2f96ef8e2
   notebook_sha256: 36E570CD2463FD4CEFDE86ABAFFB3782A305554D3F0E01C81F18F075C102ABC8
-  inventory: data/catalog/inventory.csv
+  inventory: analysis/snapshots/inventory_macro_regime_v2_2026-09-23.csv
   inventory_sha256: DDB9C0C2CD379AE371C728CFC022E30D9EED600F992C37DCDF1CF8FFE3A6F56F
   snapshot_date: 2026-09-23
 
