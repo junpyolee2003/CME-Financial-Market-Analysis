@@ -39,3 +39,20 @@ jobs:
       - name: Validate scope boundary
         run: |
           python scripts/validate_scope_boundary.py
+
+  frozen-baseline:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify frozen macro regime baseline
+        shell: powershell
+        run: |
+          .\scripts\verify_regime_baseline.ps1
+
+      - name: Verify growth-inflation macro clock
+        shell: powershell
+        run: |
+          .\scripts\verify_macro_clock.ps1
