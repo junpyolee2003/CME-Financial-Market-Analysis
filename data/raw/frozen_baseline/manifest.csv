@@ -1,0 +1,5 @@
+﻿baseline_id,series_id,file_path,sha256,n_obs,start_date,end_date
+macro_regime_v2_2026-09-23,DGS20,data\raw\frozen_baseline\DGS20.csv,10d3d3061db6ef47ea4919a86cf13b7f745920d0e4fefa2e17928cf593ac5ccc,14476,1962-01-02,2026-09-21
+macro_regime_v2_2026-09-23,ZW=F,data\raw\frozen_baseline\ZW_F_close.csv,784777c371397846aeec94eda3acd2a8670807cb04ebec96a47f9d365267775d,6564,2000-07-17,2026-09-23
+macro_regime_v2_2026-09-23,SKEW,data\raw\frozen_baseline\SKEW.csv,44202595b03c84b89ebdb880c8a3002c53c0774c48fb646b7598bff3a295efd0,9232,1990-01-02,2026-09-22
+macro_regime_v2_2026-09-23,MOVE,data\raw\frozen_baseline\MOVE.csv,61278089c48cae98dad456bed06ad79aaa1170810859b4fcb601b8d3adc9e2fa,5004,2006-05-02,2026-09-22
