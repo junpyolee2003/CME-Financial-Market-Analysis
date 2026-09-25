@@ -39,6 +39,15 @@ jobs:
       - name: Validate scope boundary
         run: |
           python scripts/validate_scope_boundary.py
+          
+      - name: Build legacy seed inputs
+        run: |
+          python scripts/build_legacy_seeds.py
+
+      - name: Verify legacy seed reproducibility
+        run: |
+          python scripts/verify_legacy_seed_reproducibility.py
+          
 
   frozen-baseline:
     runs-on: windows-latest
