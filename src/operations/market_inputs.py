@@ -396,13 +396,13 @@ def build_status(
         status = "failed"
         start_date = end_date = ""
         n_obs = 0
-        age: int | str = ""
+        age: int | None = None
         message = error
     elif normalized.empty:
         status = "failed"
         start_date = end_date = ""
         n_obs = 0
-        age = ""
+        age = None
         message = "no numeric observations"
     else:
         start_date = str(normalized["date"].iloc[0])

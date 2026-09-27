@@ -81,6 +81,17 @@ class MarketInputTests(unittest.TestCase):
         self.assertEqual(status["status"], "stale")
         self.assertEqual(status["age_business_days"], 4)
 
+    def test_failed_status_keeps_numeric_age_nullable(self) -> None:
+        status = build_status(
+            pd.DataFrame(),
+            spec(),
+            as_of=date(2026, 9, 28),
+            collected_at="2026-09-28T00:00:00+00:00",
+            error="provider unavailable",
+        )
+        self.assertEqual(status["status"], "failed")
+        self.assertIsNone(status["age_business_days"])
+
     def test_frozen_baseline_wins_overlap_and_provider_extends(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             baseline_path = Path(directory) / "MOVE.csv"

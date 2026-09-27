@@ -1,0 +1,84 @@
+schema_version: 1
+pipeline_id: macro_regime_operations_v1
+baseline_config: config/regime_baseline_v2.yaml
+
+paths:
+  frozen_inputs: data/processed/offline_regime_inputs/reference_series_long.csv
+  frozen_calendar: data/raw/frozen_baseline/macro_release_calendar_2026-09-23.parquet
+  market_config: config/market_inputs_v1.yaml
+  market_output: data/update_cache/market_inputs
+  manual_config: config/manual_inputs_v1.yaml
+  manual_output: data/update_cache/manual_inputs
+  alfred_config: config/alfred_calendar_v1.yaml
+  alfred_output: data/update_cache/alfred
+  output_root: data/update_cache/regime_runs
+
+model:
+  expected_raw_series: 31
+  expected_features: 93
+  expected_state_dimensions: 11
+  expected_calibration_observations: 194
+  latest_month_status: Partial_Month_Snapshot
+
+market_series_mapping:
+  DGS20: US_20Y
+  ZW: Wheat_Futures
+  SKEW: SKEW
+  MOVE: MOVE
+
+manual_series_mapping:
+  ISM_Manufacturing_PMI: ISM_Manufacturing_PMI
+  ISM_Services_PMI: ISM_Services_PMI
+
+# These versioned raw files may be refreshed independently. Only observations after
+# each frozen series' last date are appended, so the calibration sample cannot move.
+daily_raw_extensions:
+  fred:
+    US_2Y: DGS2
+    US_5Y: DGS5
+    US_10Y: DGS10
+    US_30Y: DGS30
+    US_2Y10Y_Spread: T10Y2Y
+    US_10Y_TIPS_Real_Yield: DFII10
+    US_5Y5Y_Forward_Inflation: T5YIFR
+    Fed_Funds_Rate: DFF
+    VIX: VIXCLS
+  yfinance:
+    DXY: DX-Y.NYB_continuous_aux.csv
+    Nasdaq100_Futures: NQ_F_continuous_aux.csv
+    Gold_Futures: GC_F_continuous_aux.csv
+    Silver_Futures: SI_F_continuous_aux.csv
+    Copper_Futures: HG_F_continuous_aux.csv
+    Natural_Gas_Futures: NG_F_continuous_aux.csv
+
+macro_value_extensions:
+  CPI_Headline_YoY: {series_id: CPIAUCNS, periods: 12, frequency: M}
+  CPI_Core_YoY: {series_id: CPILFENS, periods: 12, frequency: M}
+  PPI_Headline_YoY: {series_id: PPIFID, periods: 12, frequency: M}
+  PPI_Core_YoY: {series_id: PPICOR, periods: 12, frequency: M}
+  PCE_Headline_YoY: {series_id: PCEPI, periods: 12, frequency: M}
+  PCE_Core_YoY: {series_id: PCEPILFE, periods: 12, frequency: M}
+  GDP_Nominal_YoY: {series_id: GDP, periods: 4, frequency: Q, quarter_end: true}
+  GDP_Real_YoY: {series_id: GDPC1, periods: 4, frequency: Q, quarter_end: true}
+  Unemployment_Rate: {series_id: UNRATE, periods: 0, frequency: M}
+
+alfred_calendar_mapping:
+  CPIAUCSL: {source_dataset: CPI, frequency: M}
+  PPIFIS: {source_dataset: PPI, frequency: M}
+  PCEPI: {source_dataset: PCE, frequency: M}
+  GDPC1: {source_dataset: GDP, frequency: Q}
+  ICSA: {source_dataset: Initial_Claims, frequency: W}
+  UNRATE: {source_dataset: Unemployment_Rate, frequency: M}
+
+output_files:
+  reference_series: reference_series_long
+  release_calendar: release_calendar
+  daily_view: regime_daily
+  monthly_view: regime_monthly
+  features: feature_library_93
+  macro_state: macro_state_scores
+  statistical_state: statistical_state_vector
+  regime_history: regime_history
+  latest_regime: latest_regime
+  input_freshness: input_freshness
+  manifest: run_manifest.json
