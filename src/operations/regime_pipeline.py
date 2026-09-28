@@ -70,6 +70,24 @@ def ensure_frozen_inputs(config: RegimeRunConfig) -> None:
         raise RegimePipelineError("frozen input rebuild did not create its output")
 
 
+def load_frozen_reference(config: RegimeRunConfig) -> pd.DataFrame:
+    """Apply the same macro snapshot as CI, including intentional missing rows.
+
+    An existing generated CSV is not proof of a correct baseline. Reapply the
+    versioned overlay in memory on every read without modifying source files.
+    """
+    ensure_frozen_inputs(config)
+    base = pd.read_csv(config.paths["frozen_inputs"], encoding="utf-8-sig")
+    overlay = _load_script("frozen_overlay_runtime", "apply_frozen_macro_targets.py")
+    macro = overlay.load_frozen_macro()
+    base = pd.concat(
+        [base.loc[~base["Series"].isin(overlay.FROZEN_MACRO_SERIES)], macro],
+        ignore_index=True,
+    )
+    base["Reference_Date"] = pd.to_datetime(base["Reference_Date"])
+    return base.sort_values(["Series", "Reference_Date"]).reset_index(drop=True)
+
+
 def _read_table(path: Path) -> pd.DataFrame:
     if path.suffix.lower() == ".parquet" and path.exists():
         return pd.read_parquet(path)
@@ -138,7 +156,12 @@ def _derived_macro_extensions(config: RegimeRunConfig, as_of: date) -> list[pd.D
         raw = pd.read_csv(path)
         raw["date"] = pd.to_datetime(raw["date"], errors="coerce")
         raw["value"] = pd.to_numeric(raw["value"], errors="coerce")
-        raw = raw.sort_values("date").dropna(subset=["date", "value"])
+        raw = raw.sort_values("date").dropna(subset=["date"])
+        frequency = str(spec["frequency"])
+        raw["period"] = raw["date"].dt.to_period(frequency)
+        raw = raw.drop_duplicates("period", keep="last").set_index("period")
+        raw = raw.reindex(pd.period_range(raw.index.min(), raw.index.max(), freq=frequency))
+        raw["date"] = raw.index.to_timestamp()
         periods = int(spec["periods"])
         values = raw["value"] if periods == 0 else raw["value"].pct_change(periods, fill_method=None)
         dates = raw["date"]
@@ -183,9 +206,7 @@ def _claims_extension(config: RegimeRunConfig, as_of: date) -> pd.DataFrame | No
 
 
 def build_reference_series(config: RegimeRunConfig, as_of: date) -> pd.DataFrame:
-    ensure_frozen_inputs(config)
-    base = pd.read_csv(config.paths["frozen_inputs"], encoding="utf-8-sig")
-    base["Reference_Date"] = pd.to_datetime(base["Reference_Date"], errors="coerce")
+    base = load_frozen_reference(config)
     extensions: list[pd.DataFrame] = []
 
     market = _read_table(config.paths["market_output"] / "market_inputs_long.parquet")
@@ -380,12 +401,7 @@ def build_views(
     if anchor.empty:
         raise RegimePipelineError("Nasdaq100_Futures anchor is missing")
     if pd.Timestamp(effective_date) > anchor["Reference_Date"].max():
-        carried = anchor.tail(1).copy()
-        carried["Reference_Date"] = pd.Timestamp(effective_date)
-        carried["Source"] = "Operational_AsOf_CarryForward"
-        aware = release_module.build_release_aware(
-            pd.concat([reference, carried], ignore_index=True), calendar
-        )
+        raise RegimePipelineError("Nasdaq100 anchor is stale; cannot fabricate a new trading day")
     release_module.run_release_aware_qa(aware)
     daily, _, _ = release_module.build_daily_asof_view(aware)
     monthly = release_module.build_period_snapshot(daily, "M")
