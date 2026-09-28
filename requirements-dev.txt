@@ -1,2 +1,2 @@
--r requirements-analysis.txt
+-r requirements-dashboard.txt
 pytest>=8,<9
