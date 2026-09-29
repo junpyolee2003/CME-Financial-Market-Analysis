@@ -57,6 +57,8 @@ def job_state(config: dict) -> dict:
 
 
 def start_refresh(config: dict, as_of: date, *, full=False, kind="provisional") -> str:
+    if config.get("mode") == "viewer":
+        raise PermissionError("팀원 열람 모드에서는 API 갱신을 실행할 수 없습니다.")
     cache = config["cache_root"]
     with file_lock(cache / "launch.lock"):
         state = job_state(config)
@@ -79,6 +81,8 @@ def start_refresh(config: dict, as_of: date, *, full=False, kind="provisional") 
 
 
 def refresh(config: dict, as_of: date, *, run_id=None, full=False, kind="provisional") -> int:
+    if config.get("mode") == "viewer":
+        raise PermissionError("팀원 열람 모드에서는 API 갱신을 실행할 수 없습니다.")
     if as_of > date.today():
         raise ValueError("미래 날짜로 운영 갱신할 수 없습니다.")
     from src.dashboard.data import refresh_sources, refresh_vintages

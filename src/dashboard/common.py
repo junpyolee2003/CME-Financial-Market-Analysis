@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 import json
+import os
 from pathlib import Path
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -13,10 +14,24 @@ ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "config/dashboard.yaml"
 
 
-def load_config(path: Path = CONFIG) -> dict:
+def load_config(path: Path = CONFIG, *, mode: str | None = None, cache_root: Path | None = None) -> dict:
     config = yaml.safe_load(path.read_text(encoding="utf-8"))
     for key in ("collector_root", "cache_root", "regime_config"):
         config[key] = (ROOT / config[key]).resolve()
+    config["mode"] = mode or os.environ.get("CME_DASHBOARD_MODE", "operator")
+    if config["mode"] not in {"operator", "viewer"}:
+        raise ValueError("invalid dashboard mode")
+    if config["mode"] == "viewer":
+        config["cache_root"] = Path(cache_root or os.environ.get("CME_DASHBOARD_VIEWER_CACHE", ROOT / "data/update_cache/dashboard_viewer")).resolve()
+        shared = config["cache_root"] / "viewer_config.json"
+        if shared.exists():
+            public = read_json(shared)
+            for key in ("sources", "ratios", "default_indicators"):
+                config[key] = public[key]
+        config["sources"] = {k: v for k, v in config["sources"].items() if k != "MOVE" and v["provider"] != "eodhd"}
+        config["ratios"] = {k: v for k, v in config["ratios"].items() if v["numerator"] in config["sources"] and v["denominator"] in config["sources"]}
+        config["env_files"] = []
+        config["port"] = int(config["port"]) + 1
     return config
 
 

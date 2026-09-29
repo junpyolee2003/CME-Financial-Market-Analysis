@@ -24,6 +24,8 @@ from src.operations.alfred_calendar import (
 
 
 def load_secrets(config: dict) -> None:
+    if config.get("mode") == "viewer":
+        raise PermissionError("열람 전용 모드에서는 API 키를 읽거나 수집할 수 없습니다.")
     for path in config["env_files"]:
         load_env_file(ROOT / path)
 

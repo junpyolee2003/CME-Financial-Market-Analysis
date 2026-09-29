@@ -73,7 +73,7 @@ def load_bundle(config: dict, run_id: str | None = None, *, raw_ratios=False) ->
     series, definitions = {}, dict(config["sources"])
     for key, item in config["sources"].items():
         frame = read_table(run_dir / "series" / key) if run_dir else pd.DataFrame()
-        if frame.empty:
+        if frame.empty and config.get("mode") != "viewer":
             frame = seed_source(config, item)
         frame["date"] = pd.to_datetime(frame["date"])
         series[key] = frame

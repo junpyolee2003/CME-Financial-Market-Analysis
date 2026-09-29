@@ -20,6 +20,7 @@ from src.dashboard.jobs import job_state, start_refresh
 st.set_page_config(page_title="CME 시장 대시보드", page_icon="◈", layout="wide", initial_sidebar_state="expanded")
 config = load_config()
 cache = config["cache_root"]
+viewer = config.get("mode") == "viewer"
 
 st.markdown("""<style>
 .block-container {padding-top: 1.8rem; padding-bottom: 2rem; max-width: 1680px;}
@@ -221,9 +222,14 @@ def regime_page(as_of):
             if not audit.empty and pd.Timestamp(selection) in pd.to_datetime(audit.as_of).values:
                 audit=audit.loc[pd.to_datetime(audit.as_of)==pd.Timestamp(selection)]
             else:
-                audit=read_table(cache / "baseline/input_audit")
-                audit=audit.loc[(pd.to_datetime(audit.Available_Date_Final)<=pd.Timestamp(selection)) & audit.Value.notna()]
-                audit=audit.sort_values(["Series","Available_Date_Final","Reference_Date"]).groupby("Series").tail(1)
+                if viewer:
+                    audit=pd.DataFrame()
+                    st.caption("이 날짜의 원천 입력 감사는 공유 패키지에 없습니다. MOVE 입력값은 모든 날짜에서 제외했습니다.")
+                else:
+                    audit=read_table(cache / "baseline/input_audit")
+                    if not audit.empty:
+                        audit=audit.loc[(pd.to_datetime(audit.Available_Date_Final)<=pd.Timestamp(selection)) & audit.Value.notna()]
+                        audit=audit.sort_values(["Series","Available_Date_Final","Reference_Date"]).groupby("Series").tail(1)
             st.dataframe(audit,hide_index=True,width="stretch")
     st.download_button("레짐 이력 CSV",history.to_csv(index=False).encode("utf-8-sig"),file_name="regime_history.csv")
 
@@ -247,10 +253,15 @@ def health_page(run_id, statuses, definitions):
             if not cal.empty:
                 st.dataframe(cal.sort_values("first_release_date").tail(100),hide_index=True,width="stretch")
         st.caption("현재 실행 폴더: " + str(run_dir))
-    st.markdown("**ISM 수동 갱신**")
-    st.write("원본 엑셀은 읽기 전용입니다. 새 월간 값은 data/manual/pmi_manual_updates.csv에 Date, ISM_Manufacturing_PMI, ISM_Services_PMI 열로 추가한 후 갱신합니다. 값은 0–100 범위로 검증합니다.")
-    st.code("Date,ISM_Manufacturing_PMI,ISM_Services_PMI\nYYYY-MM-01,,",language="csv")
-    st.caption("발표 예정 기준월은 설정의 미국 영업일 규칙으로 점검하며 공식 ISM 발표일을 보증하는 달력은 아닙니다.")
+    if viewer:
+        st.markdown("**새 데이터 받기**")
+        st.write("팀 GitHub Release에서 최신 ZIP을 받아 가져오면 됩니다. 이 화면은 API 키 없이 저장된 스냅숏을 열람합니다.")
+        st.code(r".\\.venv\\Scripts\\python.exe scripts/share_dashboard.py import <ZIP>",language="powershell")
+    else:
+        st.markdown("**ISM 수동 갱신**")
+        st.write("원본 엑셀은 읽기 전용입니다. 새 월간 값은 data/manual/pmi_manual_updates.csv에 Date, ISM_Manufacturing_PMI, ISM_Services_PMI 열로 추가한 후 갱신합니다. 값은 0–100 범위로 검증합니다.")
+        st.code("Date,ISM_Manufacturing_PMI,ISM_Services_PMI\nYYYY-MM-01,,",language="csv")
+        st.caption("발표 예정 기준월은 설정의 미국 영업일 규칙으로 점검하며 공식 ISM 발표일을 보증하는 달력은 아닙니다.")
     with st.expander("실행 이력"):
         rows=[]
         for path in sorted((cache/"runs").glob("*/manifest.json"),reverse=True):
@@ -274,13 +285,13 @@ with st.sidebar:
     as_of=st.date_input("조회 기준일",value=date.today(),max_value=date.today(),min_value=date(1950,1,1))
     st.caption("시장 가격은 완료 일봉 기준\n미국 당일 봉은 제외")
     raw_ratios=st.toggle("ETF 비율: 조정 전 종가",value=False)
-    kind=st.selectbox("새 레짐 기록 유형",["provisional","weekly"],format_func=lambda x:"이벤트·임시" if x=="provisional" else "주간 공식")
-    full=st.checkbox("전체 이력 갱신",value=False)
+    kind=st.selectbox("새 레짐 기록 유형",["provisional","weekly"],format_func=lambda x:"이벤트·임시" if x=="provisional" else "주간 공식",disabled=viewer)
+    full=st.checkbox("전체 이력 갱신",value=False,disabled=viewer)
     state=job_state(config)
-    if st.button("데이터 갱신",type="primary",width="stretch",disabled=state.get("state") in {"queued","running"}):
+    if st.button("데이터 갱신",type="primary",width="stretch",disabled=viewer or state.get("state") in {"queued","running"}):
         start_refresh(config,as_of,full=full,kind=kind)
         st.rerun()
-    st.caption("열람 중에는 API를 호출하지 않습니다.")
+    st.caption("팀원 열람 전용 · MOVE 제외 · API 갱신 비활성" if viewer else "열람 중에는 API를 호출하지 않습니다.")
 
 
 @st.fragment(run_every="3s")
@@ -302,6 +313,11 @@ st.markdown('<div class="eyebrow">MARKET INTELLIGENCE / LOCAL</div>',unsafe_allo
 st.title("매크로 & 시장 대시보드" if view=="종합" else view)
 manifest=read_json(cache/"runs"/(run_id or "none")/"manifest.json",{})
 st.caption(f"조회 기준 {as_of}  ·  마지막 수집 {display_time(manifest.get('collected_at'))}  ·  일봉·공식 발표 자료")
+if viewer:
+    shared=read_json(cache/"sharing_manifest.json",{})
+    st.info(f"팀원용 공유 스냅숏 · 수집 기준 {shared.get('as_of','없음')} · MOVE/EODHD 원천 제외 · 새 자료는 Release ZIP을 가져와 갱신")
+    st.caption(shared.get("regime_note",""))
+
 
 if view=="레짐":
     render_regime_card(as_of)
