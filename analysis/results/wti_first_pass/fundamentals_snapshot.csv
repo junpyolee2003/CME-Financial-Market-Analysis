@@ -1,0 +1,8 @@
+﻿series,name,reference_date,source_age_days,units,value,weekly_change,prior_5y_same_iso_week_mean,seasonal_deviation_pct,comparison_years,status
+commercial_crude,상업용 원유 재고,2026-09-11,18,MBBL,423429.0,-640.0,419213.6,0.010055494382815944,2021|2022|2023|2024|2025,dated_snapshot_refresh_required
+cushing,쿠싱 재고,2026-09-11,18,MBBL,21482.0,-342.0,25600.8,-0.16088559732508356,2021|2022|2023|2024|2025,dated_snapshot_refresh_required
+gasoline,휘발유 재고,2026-09-11,18,MBBL,207732.0,794.0,218994.6,-0.05142866536435142,2021|2022|2023|2024|2025,dated_snapshot_refresh_required
+distillate,정제유 재고,2026-09-11,18,MBBL,107859.0,1585.0,123218.2,-0.12465041690269785,2021|2022|2023|2024|2025,dated_snapshot_refresh_required
+spr,전략비축유,2026-09-11,18,MBBL,284957.0,-403.0,436858.2,-0.3477128276406395,2021|2022|2023|2024|2025,dated_snapshot_refresh_required
+production,미국 원유 생산,2026-09-11,18,MBBL/D,13944.0,-3.0,,,,dated_snapshot_refresh_required
+utilization,정제가동률,2026-09-11,18,%,96.8,-1.0,,,,dated_snapshot_refresh_required

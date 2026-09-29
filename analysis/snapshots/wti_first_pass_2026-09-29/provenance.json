@@ -1,0 +1,37 @@
+{
+  "operator_run_id": "20260928T074143_14a14d58",
+  "snapshot_captured_on": "2026-09-29",
+  "network_collection_performed": false,
+  "files": [
+    {
+      "series": "CL",
+      "origin_path": "data/update_cache/dashboard/runs/20260928T074143_14a14d58/series/CL.csv",
+      "snapshot_path": "analysis/snapshots/wti_first_pass_2026-09-29/CL.csv",
+      "sha256": "52237b48af5c408b1c8792a4f59a01e4c0e096dfea09d2038f784993e20a3464"
+    },
+    {
+      "series": "DXY",
+      "origin_path": "data/update_cache/dashboard/runs/20260928T074143_14a14d58/series/DXY.csv",
+      "snapshot_path": "analysis/snapshots/wti_first_pass_2026-09-29/DXY.csv",
+      "sha256": "2d92d8eb170a69fd6360da5fe0ce7757af2231739b4d3bc1cd1c565d7e193a14"
+    },
+    {
+      "series": "REAL10",
+      "origin_path": "data/update_cache/dashboard/runs/20260928T074143_14a14d58/series/REAL10.csv",
+      "snapshot_path": "analysis/snapshots/wti_first_pass_2026-09-29/REAL10.csv",
+      "sha256": "7aa682bf6babe5fbbebff37df5dd977736354aa70c78843e5b520dbf494c807b"
+    },
+    {
+      "series": "HY_OAS",
+      "origin_path": "data/update_cache/dashboard/runs/20260928T074143_14a14d58/series/HY_OAS.csv",
+      "snapshot_path": "analysis/snapshots/wti_first_pass_2026-09-29/HY_OAS.csv",
+      "sha256": "553ca870c68f5fcbf1cb6cf9315a702d48ded58be64e492fc50e5c6d5205bf71"
+    },
+    {
+      "series": "regime_summary",
+      "origin_path": "data/update_cache/dashboard/runs/20260928T074143_14a14d58/regime/summary.json",
+      "snapshot_path": "analysis/snapshots/wti_first_pass_2026-09-29/regime_summary.json",
+      "sha256": "69618973b3f859fdcd661be56d2c292217f69432a8a835abc2b597509939bfca"
+    }
+  ]
+}

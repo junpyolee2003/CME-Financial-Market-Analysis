@@ -25,3 +25,17 @@
 .\.venv\Scripts\python.exe scripts/share_dashboard.py import "다운로드한 ZIP 경로"
 .\.venv\Scripts\pythonw.exe scripts/launch_dashboard.py --viewer
 ```
+
+## WTI 1차 분석
+
+고정 레짐과 기존 원본을 사용한 WTI 기술적 비교다. 3·5·10거래일 수익률 분포, 연속 레짐 구간 수, 롤·기간 민감도, 계절 재고, Managed Money 포지션, 금리·달러·신용 변화와의 동행 관계를 제공한다. 현재 레짐을 매매 신호로 검증한 백테스트는 아니다. 가격 기준은 2026-09-25, 수급 기준은 2026-09-11, COT 기준은 2026-09-15(9/18 발표)로 구분한다.
+
+- [설명과 한계](docs/wti_first_pass.md)
+- [오프라인 인터랙티브 차트](analysis/results/wti_first_pass/wti_overview.html) — 다운로드 후 브라우저에서 열기
+- [분석 설정](config/wti_analysis_v1.yaml)
+
+기존 `requirements-dashboard.txt` 환경에서 다음 명령으로 API 키 없이 재실행할 수 있다. 입력 파일 해시와 기존 WTI 15개 요약 행의 일치를 검사한다.
+
+```powershell
+.\.venv\Scripts\python.exe .\scripts\analyze_wti.py
+```
