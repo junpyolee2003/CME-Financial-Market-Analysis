@@ -1,0 +1,61 @@
+schema_version: 1
+collector_root: ../CME Investment
+cache_root: data/update_cache/dashboard
+regime_config: config/regime_operations_v1.yaml
+env_files: [.env, ../CME Investment/.env]
+port: 8510
+percentile_min_daily_observations: 180
+weekly_comparison_max_gap_days: 4
+default_indicators: [HY_OAS, HYG_LQD, CURVE_10_2, DXY, RSP_SPY, VIX_TERM]
+sources:
+  DFF: {provider: fred, symbol: DFF, name: 연방기금 실효금리, group: 금리·커브, unit: '%', change: bp, model: Fed_Funds_Rate, description: '미국 은행 간 무담보 익일물 거래의 실효금리. 정책 목표범위 자체와 다릅니다.'}
+  SOFR: {provider: fred, symbol: SOFR, name: SOFR, group: 금리·커브, unit: '%', change: bp, description: '미 국채 담보 익일물 조달금리. 2018년부터 제공됩니다.'}
+  DGS3MO: {provider: fred, symbol: DGS3MO, name: 미국채 3개월, group: 금리·커브, unit: '%', change: bp, maturity: 0.25}
+  DGS2: {provider: fred, symbol: DGS2, name: 미국채 2년, group: 금리·커브, unit: '%', change: bp, maturity: 2, model: US_2Y}
+  DGS5: {provider: fred, symbol: DGS5, name: 미국채 5년, group: 금리·커브, unit: '%', change: bp, maturity: 5, model: US_5Y}
+  DGS10: {provider: fred, symbol: DGS10, name: 미국채 10년, group: 금리·커브, unit: '%', change: bp, maturity: 10, model: US_10Y}
+  DGS20: {provider: fred, symbol: DGS20, name: 미국채 20년, group: 금리·커브, unit: '%', change: bp, maturity: 20, model: US_20Y, seed: data/raw/frozen_baseline/DGS20.csv}
+  DGS30: {provider: fred, symbol: DGS30, name: 미국채 30년, group: 금리·커브, unit: '%', change: bp, maturity: 30, model: US_30Y}
+  CURVE_10_2: {provider: fred, symbol: T10Y2Y, name: 수익률곡선 10Y−2Y, group: 금리·커브, unit: '%p', change: bp, model: US_2Y10Y_Spread, description: '10년 국채 수익률에서 2년물을 뺀 차이. 음수는 역전이며, 정상화도 성장 개선과 침체 전환 모두에서 나타날 수 있습니다.'}
+  CURVE_10_3M: {provider: fred, symbol: T10Y3M, name: 수익률곡선 10Y−3M, group: 금리·커브, unit: '%p', change: bp, description: '10년물과 3개월물 국채 수익률 차이. 단기 정책금리와 장기 기대의 상대 위치를 봅니다.'}
+  REAL10: {provider: fred, symbol: DFII10, name: 미국 실질금리 10년, group: 금리·커브, unit: '%', change: bp, model: US_10Y_TIPS_Real_Yield, description: '물가연동국채(TIPS)의 실질수익률. 유동성 등 시장 요인도 포함합니다.'}
+  BEI10: {provider: fred, symbol: T10YIE, name: 기대인플레이션 10년 BEI, group: 금리·커브, unit: '%', change: bp, description: '명목·실질 국채 수익률 차이. 인플레이션 기대에 위험·유동성 프리미엄이 섞여 있습니다.'}
+  FWD5Y5Y: {provider: fred, symbol: T5YIFR, name: 5년 후 5년 기대인플레이션, group: 금리·커브, unit: '%', change: bp, model: US_5Y5Y_Forward_Inflation}
+  HY_OAS: {provider: fred, symbol: BAMLH0A0HYM2, name: 하이일드 스프레드, group: 신용·시장 내부, unit: '%p', change: bp, stress: high, description: 'ICE BofA 미국 하이일드 옵션조정 스프레드. 확대는 신용 위험 보상 상승. FRED 제공 이력이 최근 약 3년으로 제한될 수 있습니다.'}
+  BAA10Y: {provider: fred, symbol: BAA10Y, name: Baa 회사채−10년 국채, group: 신용·시장 내부, unit: '%p', change: bp, stress: high, description: 'Moody’s Baa 회사채 수익률과 10년 국채의 차이. OAS와 정의·만기 구성이 다릅니다.'}
+  DTWEXBGS: {provider: fred, symbol: DTWEXBGS, name: 광의 달러 지수, group: 환율, unit: 지수, change: percent, max_weekdays: 7, description: '미 연준 H.10 광의 무역가중 달러 지수. 주별 공개 시차가 있으며 DXY와 통화 구성·가중치가 다릅니다.'}
+  EURUSD: {provider: fred, symbol: DEXUSEU, name: EUR/USD, group: 환율, unit: USD/EUR, change: percent, max_weekdays: 7, description: '1유로의 달러 가격. 연준 H.10 일별 관측·주별 공개 시차가 있습니다.'}
+  USDJPY: {provider: fred, symbol: DEXJPUS, name: USD/JPY, group: 환율, unit: JPY/USD, change: percent, max_weekdays: 7, description: '1달러의 엔화 가격. 상승은 엔화 약세이며 H.10 공개 시차가 있습니다.'}
+  USDKRW: {provider: fred, symbol: DEXKOUS, name: USD/KRW, group: 환율, unit: KRW/USD, change: percent, max_weekdays: 7, description: '1달러의 원화 가격. 상승은 원화 약세이며 H.10 공개 시차가 있습니다.'}
+  VIX: {provider: cboe_csv, symbol: VIX, name: VIX, group: 변동성, unit: 지수, change: percent, stress: high, model: VIX, date_column: DATE, value_column: CLOSE, max_weekdays: 2, source_url: 'https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv', seed: data/raw/fred/VIXCLS.csv, description: 'S&P 500 옵션의 향후 약 30일 내재변동성. 운영 갱신은 Cboe 공식 종가, 학습 기준선은 기존 FRED 값을 보존합니다. 방향 예측값이 아닙니다.'}
+  CPI: {provider: fred, symbol: CPIAUCNS, name: 소비자물가 CPI · NSA, group: 매크로, unit: 지수, change: level, frequency: M, max_days: 75, model: CPI_Headline_YoY, transform: yoy, periods: 12, description: '비계절조정 소비자물가 수준. 차트는 원지수이며 레짐에는 같은 기준월 12개월 전 대비 변화율을 사용합니다. 2025-10은 구조적 결측.'}
+  CORE_CPI: {provider: fred, symbol: CPILFENS, name: 근원 CPI · NSA, group: 매크로, unit: 지수, change: level, frequency: M, max_days: 75, model: CPI_Core_YoY, transform: yoy, periods: 12, description: '식품·에너지 제외 CPI, 비계절조정. 2025-10은 구조적 결측이며 임의 보간하지 않습니다.'}
+  PPI: {provider: fred, symbol: PPIFID, name: 최종수요 PPI, group: 매크로, unit: 지수, change: level, frequency: M, max_days: 75, model: PPI_Headline_YoY, transform: yoy, periods: 12}
+  CORE_PPI: {provider: fred, symbol: PPICOR, name: 근원 최종수요 PPI, group: 매크로, unit: 지수, change: level, frequency: M, max_days: 75, model: PPI_Core_YoY, transform: yoy, periods: 12}
+  PCE: {provider: fred, symbol: PCEPI, name: PCE 물가지수, group: 매크로, unit: 지수, change: level, frequency: M, max_days: 95, model: PCE_Headline_YoY, transform: yoy, periods: 12, description: '개인소비지출 물가지수. 동결 모델의 계절조정 계열을 유지합니다.'}
+  CORE_PCE: {provider: fred, symbol: PCEPILFE, name: 근원 PCE 물가지수, group: 매크로, unit: 지수, change: level, frequency: M, max_days: 95, model: PCE_Core_YoY, transform: yoy, periods: 12}
+  GDP: {provider: fred, symbol: GDP, name: 명목 GDP, group: 매크로, unit: 십억달러·연율, change: level, frequency: Q, max_days: 150, model: GDP_Nominal_YoY, transform: yoy, periods: 4}
+  REAL_GDP: {provider: fred, symbol: GDPC1, name: 실질 GDP, group: 매크로, unit: 십억연쇄달러·연율, change: level, frequency: Q, max_days: 150, model: GDP_Real_YoY, transform: yoy, periods: 4}
+  UNRATE: {provider: fred, symbol: UNRATE, name: 실업률, group: 매크로, unit: '%', change: bp, frequency: M, max_days: 75, model: Unemployment_Rate, description: '계절조정 민간 실업률. 2025-10 가계조사 미실시로 영구 결측입니다.'}
+  ICSA: {provider: fred, symbol: ICSA, name: 신규 실업수당 청구, group: 매크로, unit: 건, change: level, frequency: W, max_days: 16, model: Initial_Claims_4W_MA, transform: ma4, description: '주간 신규 청구 원자료. 레짐 입력은 4개 연속 기준주의 평균으로 계산합니다.'}
+  DXY: {provider: yfinance, symbol: DX-Y.NYB, name: 달러 DXY, group: 환율, unit: 지수, change: percent, model: DXY, seed: data/raw/yfinance/DX-Y.NYB_continuous_aux.csv, description: 'ICE 미국 달러 지수의 Yahoo 일봉. 무역가중 광의 달러 지수와 다릅니다.'}
+  NQ: {provider: yfinance, symbol: 'NQ=F', name: 나스닥100 선물, group: 시장 가격, unit: 포인트, change: percent, model: Nasdaq100_Futures, seed: data/raw/yfinance/NQ_F_continuous_aux.csv}
+  GC: {provider: yfinance, symbol: 'GC=F', name: 금 선물, group: 시장 가격, unit: USD/oz, change: percent, model: Gold_Futures, seed: data/raw/yfinance/GC_F_continuous_aux.csv}
+  SI: {provider: yfinance, symbol: 'SI=F', name: 은 선물, group: 시장 가격, unit: USD/oz, change: percent, model: Silver_Futures, seed: data/raw/yfinance/SI_F_continuous_aux.csv}
+  HG: {provider: yfinance, symbol: 'HG=F', name: 구리 선물, group: 시장 가격, unit: USD/lb, change: percent, model: Copper_Futures, seed: data/raw/yfinance/HG_F_continuous_aux.csv}
+  NG: {provider: yfinance, symbol: 'NG=F', name: 천연가스 선물, group: 시장 가격, unit: USD/MMBtu, change: percent, model: Natural_Gas_Futures, seed: data/raw/yfinance/NG_F_continuous_aux.csv}
+  CL: {provider: yfinance, symbol: 'CL=F', name: WTI 선물, group: 시장 가격, unit: USD/bbl, change: percent, seed: data/raw/yfinance/CL_F_continuous_aux.csv}
+  ZW: {provider: yfinance, symbol: 'ZW=F', name: 소맥 선물, group: 시장 가격, unit: cent/bu, change: percent, model: Wheat_Futures, seed: data/raw/frozen_baseline/ZW_F_close.csv}
+  HYG: {provider: yfinance, symbol: HYG, name: HYG 하이일드 ETF, group: 신용·시장 내부, unit: USD, change: percent, adjusted: true, description: 'iShares 미국 하이일드 회사채 ETF. 기본값은 분할·배당 조정가격입니다.'}
+  LQD: {provider: yfinance, symbol: LQD, name: LQD 투자등급 ETF, group: 신용·시장 내부, unit: USD, change: percent, adjusted: true, description: 'iShares 미국 투자등급 회사채 ETF. HYG와 듀레이션이 달라 금리 변화에도 반응합니다.'}
+  RSP: {provider: yfinance, symbol: RSP, name: RSP 동일가중 ETF, group: 신용·시장 내부, unit: USD, change: percent, adjusted: true, description: 'Invesco S&P 500 동일가중 ETF. 기본값은 분할·배당 조정가격입니다.'}
+  SPY: {provider: yfinance, symbol: SPY, name: SPY 시가총액가중 ETF, group: 신용·시장 내부, unit: USD, change: percent, adjusted: true, description: 'State Street S&P 500 시가총액가중 ETF. 기본값은 분할·배당 조정가격입니다.'}
+  SKEW: {provider: cboe_csv, symbol: SKEW, name: SKEW, group: 변동성, unit: 지수, change: percent, model: SKEW, date_column: DATE, value_column: SKEW, source_url: 'https://cdn.cboe.com/api/global/us_indices/daily_prices/SKEW_History.csv', seed: data/raw/frozen_baseline/SKEW.csv, description: 'S&P 500 옵션 가격에 반영된 꼬리위험 지표. VIX와 함께 읽으며 보편적인 위험 단일 신호로 취급하지 않습니다.'}
+  VIX3M: {provider: cboe_csv, symbol: VIX3M, name: VIX3M, group: 변동성, unit: 지수, change: percent, date_column: DATE, value_column: CLOSE, source_url: 'https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX3M_History.csv', description: 'Cboe의 약 3개월 내재변동성 지수. VIX 선물 3월물이 아닙니다.'}
+  MOVE: {provider: eodhd, symbol: MOVE.INDX, name: MOVE, group: 변동성, unit: 지수, change: percent, stress: high, model: MOVE, source_url: 'https://eodhd.com/api/eod/MOVE.INDX', seed: data/raw/frozen_baseline/MOVE.csv, description: '미 국채 옵션 내재변동성 지수. 동결 과거와 EODHD 갱신분의 공급원이 다릅니다. 키·구독 권한이 없으면 새 레짐을 차단합니다.'}
+  ISM_MFG: {provider: manual, symbol: ISM_Manufacturing_PMI, name: ISM 제조업 PMI, group: 매크로, unit: 지수, change: level, frequency: M, max_days: 75, model: ISM_Manufacturing_PMI, description: '제조업 구매관리자 확산지수. 50은 확장·위축 경계이며 원본 수기 파일과 검증된 추가 CSV를 사용합니다.'}
+  ISM_SVC: {provider: manual, symbol: ISM_Services_PMI, name: ISM 서비스업 PMI, group: 매크로, unit: 지수, change: level, frequency: M, max_days: 75, model: ISM_Services_PMI, description: '서비스업 구매관리자 확산지수. 예정 기준월이 없으면 수동 업데이트 필요로 표시합니다.'}
+ratios:
+  HYG_LQD: {name: 하이일드 프록시 HYG/LQD, numerator: HYG, denominator: LQD, group: 신용·시장 내부, unit: 비율, change: level, stress: low, description: '하이일드 ETF ÷ 투자등급 ETF. 하락은 하이일드 상대 약세를 뜻하지만 듀레이션·배당도 영향을 주므로 OAS와 동일하지 않습니다.'}
+  RSP_SPY: {name: 시장 폭 프록시 RSP/SPY, numerator: RSP, denominator: SPY, group: 신용·시장 내부, unit: 비율, change: level, stress: low, description: '동일가중 ÷ 시가총액가중 S&P 500 ETF. 하락은 대형주 집중을 시사하며 실제 상승 종목 수를 측정하지 않습니다.'}
+  VIX_TERM: {name: VIX 기간구조 VIX/VIX3M, numerator: VIX, denominator: VIX3M, group: 변동성, unit: 비율, change: level, stress: high, description: '30일 ÷ 약 3개월 내재변동성. 1 초과는 단기 내재변동성이 더 높다는 뜻이며 선물 커브 자체가 아닙니다.'}

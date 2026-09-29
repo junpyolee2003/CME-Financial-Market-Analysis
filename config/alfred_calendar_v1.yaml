@@ -1,0 +1,19 @@
+schema_version: 1
+output_dir: data/update_cache/alfred
+baseline_calendar: data/raw/alfred/release_calendar.csv
+api_url: https://api.stlouisfed.org/fred/series/observations
+api_key_env: FRED_API_KEY
+request_pause_seconds: 0.6
+
+series:
+  CPIAUCSL: {frequency: M, release_time_note: "08:30 ET"}
+  CPILFESL: {frequency: M, release_time_note: "08:30 ET"}
+  PCEPI: {frequency: M, release_time_note: "08:30 ET"}
+  PCEPILFE: {frequency: M, release_time_note: "08:30 ET"}
+  PPIFIS: {frequency: M, release_time_note: "08:30 ET"}
+  PAYEMS: {frequency: M, release_time_note: "08:30 ET"}
+  UNRATE: {frequency: M, release_time_note: "08:30 ET"}
+  GDPC1: {frequency: Q, release_time_note: "08:30 ET"}
+  RSAFS: {frequency: M, release_time_note: "08:30 ET"}
+  INDPRO: {frequency: M, release_time_note: "09:15 ET"}
+  ICSA: {frequency: W, release_time_note: "08:30 ET"}

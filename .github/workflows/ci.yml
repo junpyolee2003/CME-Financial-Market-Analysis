@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "analysis/**"
+      - "dashboard/**"
 
   pull_request:
     branches:

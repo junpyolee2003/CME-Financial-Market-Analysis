@@ -1,0 +1,58 @@
+schema_version: 1
+output_dir: data/update_cache/market_inputs
+incremental_overlap_days: 10
+
+series:
+  DGS20:
+    name: 20-Year Treasury Constant Maturity Rate
+    provider: fred
+    symbol: DGS20
+    source_tier: official
+    source_url: https://api.stlouisfed.org/fred/series/observations
+    api_key_env: FRED_API_KEY
+    start_date: 1962-01-02
+    date_column: date
+    value_column: value
+    baseline_path: data/raw/frozen_baseline/DGS20.csv
+    max_age_business_days: 3
+    notes: FRED daily series; publication may lag the latest US market session.
+
+  ZW:
+    name: CBOT Wheat Continuous Futures
+    provider: yfinance
+    symbol: ZW=F
+    source_tier: auxiliary
+    source_url: https://finance.yahoo.com/quote/ZW=F/history
+    start_date: 2000-01-01
+    date_column: date
+    value_column: close
+    baseline_path: data/raw/frozen_baseline/ZW_F_close.csv
+    max_age_business_days: 2
+    notes: Continuous futures; rollover adjustment is unclear and the series is confirmation-only.
+
+  SKEW:
+    name: Cboe SKEW Index
+    provider: cboe_csv
+    symbol: SKEW
+    source_tier: official
+    source_url: https://cdn.cboe.com/api/global/us_indices/daily_prices/SKEW_History.csv
+    start_date: 1990-01-02
+    date_column: DATE
+    value_column: SKEW
+    baseline_path: data/raw/frozen_baseline/SKEW.csv
+    max_age_business_days: 2
+    notes: Official Cboe end-of-day history; the full CSV is refreshed on every run.
+
+  MOVE:
+    name: ICE BofA MOVE Index
+    provider: eodhd
+    symbol: MOVE.INDX
+    source_tier: licensed_vendor
+    source_url: https://eodhd.com/api/eod/MOVE.INDX
+    api_key_env: EODHD_API_KEY
+    start_date: 2002-11-13
+    date_column: date
+    value_column: close
+    baseline_path: data/raw/frozen_baseline/MOVE.csv
+    max_age_business_days: 2
+    notes: EODHD coverage begins 2002-11-13; replaces the operational TradingView dependency.

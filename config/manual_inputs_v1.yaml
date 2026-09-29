@@ -1,0 +1,26 @@
+schema_version: 1
+output_dir: data/update_cache/manual_inputs
+update_file: data/manual/pmi_manual_updates.csv
+
+series:
+  ISM_Manufacturing_PMI:
+    name: ISM Manufacturing PMI
+    base_file: data/raw/manual/PMI_Manufacturing_VSCode_Clean.xlsx
+    sheet_name: VSCode_Clean
+    date_column: Date
+    value_column: ISM_Manufacturing_PMI
+    release_business_day: 1
+    release_time_note: 10:00 ET convention; not source metadata
+    valid_min: 0
+    valid_max: 100
+
+  ISM_Services_PMI:
+    name: ISM Services PMI
+    base_file: data/raw/manual/PMI_Services_VSCode_Clean.xlsx
+    sheet_name: VSCode_Clean
+    date_column: Date
+    value_column: ISM_Services_PMI
+    release_business_day: 3
+    release_time_note: 10:00 ET convention; not source metadata
+    valid_min: 0
+    valid_max: 100
