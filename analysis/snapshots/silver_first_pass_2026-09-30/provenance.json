@@ -1,0 +1,62 @@
+{
+  "snapshot_captured_on": "2026-09-30",
+  "as_of": "2026-09-30",
+  "network_collection_performed": true,
+  "price_end_exclusive": "2026-09-30",
+  "files": [
+    {
+      "series": "SI",
+      "origin": "yfinance:SI=F",
+      "snapshot_path": "analysis/snapshots/silver_first_pass_2026-09-30/SI.csv",
+      "sha256": "c17c1c442acc7d9f28d37300de298b34d0cf3181f48eb73130b35d079548db8b"
+    },
+    {
+      "series": "SIU26",
+      "origin": "yfinance:SIU26.CMX",
+      "snapshot_path": "analysis/snapshots/silver_first_pass_2026-09-30/SIU26.csv",
+      "sha256": "0818e04bb4d5186bfca8ac825c559cdecb85c986528c88348203f8d2026d6cad"
+    },
+    {
+      "series": "SIV26",
+      "origin": "yfinance:SIV26.CMX",
+      "snapshot_path": "analysis/snapshots/silver_first_pass_2026-09-30/SIV26.csv",
+      "sha256": "368c4082e66cc0f27fe493432bdaf354f7952a2e15c3bda579c85e23acd3d6f2"
+    },
+    {
+      "series": "SIZ26",
+      "origin": "yfinance:SIZ26.CMX",
+      "snapshot_path": "analysis/snapshots/silver_first_pass_2026-09-30/SIZ26.csv",
+      "sha256": "c0a607f7ed4682745a1a590673c07196e2a3ddb2480040f00f1ba8a7522d07bb"
+    },
+    {
+      "series": "SI_cot_disaggregated",
+      "origin": "data/raw/cftc/disaggregated/SI_084691.csv + https://publicreporting.cftc.gov/resource/72hh-3qpy.json (1 appended)",
+      "snapshot_path": "analysis/snapshots/silver_first_pass_2026-09-30/SI_cot_disaggregated.csv",
+      "sha256": "09da2a35eea0c30782f51d3a9d5fae5ff8c2b07ed083428964f6150ff17d19e0"
+    },
+    {
+      "series": "DXY",
+      "origin": "analysis/snapshots/wti_first_pass_2026-09-29 (dashboard run 20260928T074143_14a14d58)",
+      "snapshot_path": "analysis/snapshots/silver_first_pass_2026-09-30/DXY.csv",
+      "sha256": "5c89be0ee7fd9d2aebe056868af1dac1f218ac6545711bba100258a86917262b"
+    },
+    {
+      "series": "REAL10",
+      "origin": "analysis/snapshots/wti_first_pass_2026-09-29 (dashboard run 20260928T074143_14a14d58)",
+      "snapshot_path": "analysis/snapshots/silver_first_pass_2026-09-30/REAL10.csv",
+      "sha256": "f2f9259ac4ef72238cedd48ec1660d5e3b857b58ab28f88c6ce7e3abe859dd28"
+    },
+    {
+      "series": "HY_OAS",
+      "origin": "analysis/snapshots/wti_first_pass_2026-09-29 (dashboard run 20260928T074143_14a14d58)",
+      "snapshot_path": "analysis/snapshots/silver_first_pass_2026-09-30/HY_OAS.csv",
+      "sha256": "071cc2ca657285f92af6d56c00e862b72a7d17662fddc9c82e1042e035d5e3fe"
+    },
+    {
+      "series": "regime_summary",
+      "origin": "analysis/snapshots/wti_first_pass_2026-09-29 (dashboard run 20260928T074143_14a14d58)",
+      "snapshot_path": "analysis/snapshots/silver_first_pass_2026-09-30/regime_summary.json",
+      "sha256": "8b33dc230d665aafeb7ae32907c7226bf0f76ba7b22002f6aaf504dc2995cce6"
+    }
+  ]
+}

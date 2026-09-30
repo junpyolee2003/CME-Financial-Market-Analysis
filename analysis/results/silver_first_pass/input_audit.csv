@@ -1,0 +1,13 @@
+﻿series,file_path,sha256,rows,units,start_date,end_date,invalid_dates,duplicate_dates,date_column,read_only_input
+frozen_monthly_regimes,analysis/snapshots/frozen_monthly_regimes_2009_2025.csv,84cebea11f9662a7323e0618e9fe9dbd0cde44756013d979f579c652331f9088,194,,2009-11-30,2025-12-31,0,0,date,True
+SI_frozen_raw,data/raw/yfinance/SI_F_continuous_aux.csv,3cdeb8c9ce282b697b3805ded9719bda20147a18c13ad27a6d05f4c4e0f75bf9,6539,USD/troy oz,2000-08-30,2026-09-18,0,0,date,True
+return_flags,data/raw/yfinance/_meta/roll_suspects_return.csv,40c456992a066312b9ba3bc4e3660500aa01504852c58d935a43e108d2d3c708,106,,1973-02-13,2026-01-30,0,18,date,True
+volume_flags,data/raw/yfinance/_meta/roll_suspects_volume.csv,429185dbe79a1f0a6c01904378fe70e1dda891867166fc18c7939930fad220d4,1179,,2000-07-05,2026-09-18,0,140,date,True
+SI_continuous_snapshot,analysis/snapshots/silver_first_pass_2026-09-30/SI.csv,c17c1c442acc7d9f28d37300de298b34d0cf3181f48eb73130b35d079548db8b,6546,USD/troy oz,2000-08-30,2026-09-29,0,0,date,True
+SIU26_snapshot,analysis/snapshots/silver_first_pass_2026-09-30/SIU26.csv,0818e04bb4d5186bfca8ac825c559cdecb85c986528c88348203f8d2026d6cad,30,USD/troy oz,2026-08-17,2026-09-28,0,0,date,True
+SIV26_snapshot,analysis/snapshots/silver_first_pass_2026-09-30/SIV26.csv,368c4082e66cc0f27fe493432bdaf354f7952a2e15c3bda579c85e23acd3d6f2,31,USD/troy oz,2026-08-17,2026-09-29,0,0,date,True
+SIZ26_snapshot,analysis/snapshots/silver_first_pass_2026-09-30/SIZ26.csv,c0a607f7ed4682745a1a590673c07196e2a3ddb2480040f00f1ba8a7522d07bb,31,USD/troy oz,2026-08-17,2026-09-29,0,0,date,True
+CFTC_SI_disaggregated_futures_only,analysis/snapshots/silver_first_pass_2026-09-30/SI_cot_disaggregated.csv,09da2a35eea0c30782f51d3a9d5fae5ff8c2b07ed083428964f6150ff17d19e0,1059,contracts,2006-06-13,2026-09-22,0,0,as_of_date,True
+DXY,analysis/snapshots/silver_first_pass_2026-09-30/DXY.csv,5c89be0ee7fd9d2aebe056868af1dac1f218ac6545711bba100258a86917262b,14151,index,1971-01-04,2026-09-25,0,0,date,True
+REAL10,analysis/snapshots/silver_first_pass_2026-09-30/REAL10.csv,f2f9259ac4ef72238cedd48ec1660d5e3b857b58ab28f88c6ce7e3abe859dd28,6191,percent,2003-01-02,2026-09-24,0,0,date,True
+HY_OAS,analysis/snapshots/silver_first_pass_2026-09-30/HY_OAS.csv,071cc2ca657285f92af6d56c00e862b72a7d17662fddc9c82e1042e035d5e3fe,801,percent,2023-09-18,2026-09-24,0,0,date,True
