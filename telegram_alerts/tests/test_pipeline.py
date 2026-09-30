@@ -1,0 +1,93 @@
+import io
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+from pydantic import SecretStr
+
+from src.config import Secrets, load_settings
+from src.dedupe import Deduper
+from src.models import RawPost
+from src.notifier import ConsoleSender, Notifier
+from src.pipeline import Pipeline
+from src.ratelimit import RateLimiter
+from src.replay import replay_posts
+from src.storage import Storage
+
+SAMPLES = Path(__file__).parent / "fixtures" / "samples.jsonl"
+NOW = datetime(2026, 10, 1, 13, 0, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+async def setup():
+    storage = await Storage(":memory:").open()
+    sender = ConsoleSender(stream=io.StringIO())
+    notifier = Notifier(sender, RateLimiter(10**6, 10**6), storage)
+    pipeline = Pipeline(load_settings(), storage, Deduper(), notifier, [-100], clock=lambda: NOW)
+    notifier.render_story = pipeline.render_story
+    yield pipeline, notifier, sender, storage
+    await storage.close()
+
+
+def post(text, channel="financialjuice", minutes_ago=0.0, msg_id=1):
+    at = NOW - timedelta(minutes=minutes_ago)
+    return RawPost(channel, msg_id, at, at, text)
+
+
+async def test_replay_sends_one_alert_per_story_and_edits_duplicates(setup, capsys):
+    pipeline, notifier, sender, _ = setup
+    for p in replay_posts(SAMPLES):
+        await pipeline.handle(p)
+        await notifier.drain()
+    sends = [s for s in sender.sent if s[0] == "send"]
+    edits = [s for s in sender.sent if s[0].startswith("edit")]
+    assert pipeline.stats == {"posts": 53, "stories": 37, "duplicates": 16, "skipped_seen": 0}
+    assert len(sends) == 37 and len(edits) == 13  # 3 duplicates were same-channel reposts
+
+
+async def test_same_message_twice_is_ignored(setup):
+    pipeline, notifier, sender, _ = setup
+    await pipeline.handle(post("Gold hits record"))
+    await pipeline.handle(post("Gold hits record"))  # e.g. Telethon and catch-up overlap
+    await notifier.drain()
+    assert pipeline.stats["skipped_seen"] == 1 and len(sender.sent) == 1
+
+
+async def test_latency_is_shown_from_channel_timestamp(setup):
+    pipeline, notifier, sender, _ = setup
+    await pipeline.handle(post("Oil jumps", minutes_ago=0.05))  # posted 3 s before NOW
+    await notifier.drain()
+    assert "지연 3.0s" in sender.sent[0][2]
+
+
+async def test_catch_up_splits_recent_and_old(setup):
+    pipeline, notifier, sender, storage = setup
+    missed = [post(f"Old headline {i}", minutes_ago=90 - i, msg_id=i) for i in range(5)]
+    missed += [post("Saudi Aramco raises October OSP to Asia", minutes_ago=10, msg_id=100),
+               post("Nvidia shares slide in premarket trading", minutes_ago=1, msg_id=101)]
+    await pipeline.handle_catch_up(missed)
+    await notifier.drain()
+    bodies = [s[2] for s in sender.sent]
+    assert "놓친 글 5건" in bodies[0]
+    assert "Saudi Aramco" in bodies[1] and "Nvidia" in bodies[2] and len(bodies) == 3
+    assert await storage.last_message_id("financialjuice") == 101
+
+
+async def test_storage_tracks_last_message_id(setup):
+    pipeline, notifier, _, storage = setup
+    await pipeline.handle(post("A", msg_id=7))
+    await pipeline.handle(post("B totally different", msg_id=5))  # late arrival must not move the pointer back
+    assert await storage.last_message_id("financialjuice") == 7
+
+
+def test_secrets_never_appear_in_repr():
+    secrets = Secrets(api_id=1, api_hash=SecretStr("hash-value"), session_string=SecretStr("1Aabc-session"),
+                      bot_token=SecretStr("123:token"), team_chat_id=-100)
+    text = repr(secrets) + str(secrets)
+    assert "1Aabc-session" not in text and "123:token" not in text and "hash-value" not in text
+
+
+def test_settings_load_channels():
+    assert load_settings().channels == ["financialjuice", "marketfeed", "WalterBloomberg",
+                                        "TheKobeissiLetter", "investinglivenews"]

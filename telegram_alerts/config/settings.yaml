@@ -1,0 +1,26 @@
+# 소스 채널: 순서는 의미 없음. 추가·삭제 후 재시작하면 반영된다.
+channels:
+  - financialjuice
+  - marketfeed
+  - WalterBloomberg
+  - TheKobeissiLetter
+  - investinglivenews
+
+dedupe:
+  window_minutes: 10
+  threshold: 88          # rapidfuzz token_set_ratio
+
+format:
+  body_max_chars: 700
+  timezone: Asia/Seoul
+
+catch_up:
+  individual_minutes: 30  # 이보다 오래된 놓친 글은 요약 1건으로 묶는다
+  max_messages: 500
+
+ratelimit:
+  per_chat_per_minute: 20
+  global_per_second: 30
+  bundle_seconds: 5
+
+database: data/alerts.sqlite3
