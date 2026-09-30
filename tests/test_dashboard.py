@@ -96,6 +96,9 @@ class DashboardApplicationTests(unittest.TestCase):
         with patch('src.operations.market_inputs._request_bytes', side_effect=AssertionError('UI must not request data')):
             app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / 'dashboard/app.py'), default_timeout=30).run()
             self.assertFalse(app.exception)
+            labels = {button.label for button in app.sidebar.button}
+            self.assertTrue({'데이터 갱신', '이벤트·임시 기록', '주간 공식 기록'} <= labels)
+            self.assertFalse(any(widget.label == '새 레짐 기록 유형' for widget in app.sidebar.selectbox))
             for page in ['금리·커브', '환율', '매크로', '레짐', '데이터 상태', '종합']:
                 app.sidebar.radio[0].set_value(page).run()
                 self.assertFalse(app.exception, [e.message for e in app.exception])

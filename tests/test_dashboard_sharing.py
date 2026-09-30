@@ -9,9 +9,9 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 import pandas as pd
 
-from src.dashboard.common import ROOT, load_config, save_json, save_table, read_table
+from src.dashboard.common import ROOT, load_config, save_json, save_table, read_table, read_json
 from src.dashboard.data import load_secrets
-from src.dashboard.jobs import start_refresh, refresh
+from src.dashboard.jobs import start_refresh, refresh, record_regime
 from src.dashboard.sharing import export_snapshot, import_snapshot
 
 
@@ -67,6 +67,26 @@ class DashboardSharingTests(unittest.TestCase):
 
     def export(self):
         return export_snapshot(self.config, output=self.root / "shared.zip")
+
+    def test_export_requires_explicit_record_for_new_refresh(self):
+        candidate = {k: v for k, v in self.summary.items() if k not in {"kind", "recorded_at"}}
+        candidate["status"] = "ready"
+        save_json(candidate, self.run / "regime/summary.json")
+        manifest = read_json(self.run / "manifest.json")
+        manifest["regime"] = candidate
+        manifest.pop("kind")
+        manifest["sources"] = {"ok": len(self.config["sources"])}
+        save_json(manifest, self.run / "manifest.json")
+        with self.assertRaisesRegex(ValueError, "explicit regime record"):
+            self.export()
+        self.assertFalse((self.root / "shared.zip").exists())
+        record = record_regime(self.config, "weekly")
+        bundle = self.export()
+        imported = import_snapshot(bundle, target=self.root / "viewer")
+        self.assertEqual(imported["run_id"], self.run_id)
+        self.assertEqual(read_json(self.root / "viewer/runs" / self.run_id / "regime/summary.json")["kind"], "weekly")
+        self.assertEqual(read_json(self.run / "regime/summary.json")["status"], "ready")
+        self.assertEqual(read_json(self.run / "regime/records" / record["record_id"] / "summary.json")["status"], "ok")
 
     def test_roundtrip_excludes_move_and_request_tokens(self):
         bundle = self.export()
@@ -157,6 +177,7 @@ class DashboardSharingTests(unittest.TestCase):
             app = AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=30).run()
             self.assertFalse(app.exception, [e.message for e in app.exception])
             self.assertTrue(next(b for b in app.sidebar.button if b.label == "데이터 갱신").disabled)
+            self.assertFalse(any(b.label in {"이벤트·임시 기록", "주간 공식 기록"} for b in app.sidebar.button))
             for page in ["변동성", "매크로", "레짐", "데이터 상태", "종합"]:
                 app.sidebar.radio[0].set_value(page).run()
                 self.assertFalse(app.exception, [e.message for e in app.exception])

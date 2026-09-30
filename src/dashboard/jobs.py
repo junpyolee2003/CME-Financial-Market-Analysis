@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date
 import os
 import hashlib
 import importlib.metadata
@@ -13,7 +13,7 @@ import time
 
 import psutil
 
-from src.dashboard.common import ROOT, load_config, new_id, read_json, save_json, utc_now
+from src.dashboard.common import ROOT, new_id, read_json, read_table, save_json, save_table, utc_now
 
 
 @contextmanager
@@ -56,7 +56,7 @@ def job_state(config: dict) -> dict:
     return state
 
 
-def start_refresh(config: dict, as_of: date, *, full=False, kind="provisional") -> str:
+def start_refresh(config: dict, as_of: date, *, full=False) -> str:
     if config.get("mode") == "viewer":
         raise PermissionError("팀원 열람 모드에서는 API 갱신을 실행할 수 없습니다.")
     cache = config["cache_root"]
@@ -65,7 +65,7 @@ def start_refresh(config: dict, as_of: date, *, full=False, kind="provisional") 
         if state.get("state") in {"running", "queued"}:
             return state["run_id"]
         run_id = new_id()
-        command = [sys.executable, str(ROOT / "scripts/refresh_dashboard.py"), "--as-of", str(as_of), "--run-id", run_id, "--kind", kind]
+        command = [sys.executable, str(ROOT / "scripts/refresh_dashboard.py"), "--as-of", str(as_of), "--run-id", run_id]
         if full:
             command.append("--full")
         log_path = cache / "logs" / f"{run_id}.log"
@@ -80,7 +80,7 @@ def start_refresh(config: dict, as_of: date, *, full=False, kind="provisional") 
         return run_id
 
 
-def refresh(config: dict, as_of: date, *, run_id=None, full=False, kind="provisional") -> int:
+def refresh(config: dict, as_of: date, *, run_id=None, full=False) -> int:
     if config.get("mode") == "viewer":
         raise PermissionError("팀원 열람 모드에서는 API 갱신을 실행할 수 없습니다.")
     if as_of > date.today():
@@ -114,22 +114,20 @@ def refresh(config: dict, as_of: date, *, run_id=None, full=False, kind="provisi
             vintages = refresh_vintages(config, as_of, run_dir, progress=progress)
             progress("31개 모델 입력 점검 및 레짐 산출")
             try:
-                regime = run_model(config, run_dir, as_of, status, vintages, kind=kind)
+                regime = run_model(config, run_dir, as_of, status, vintages)
             except Exception as exc:
                 regime = {"status": "blocked", "message": str(exc)}
                 save_json(regime, run_dir / "regime/summary.json")
             summary = {"run_id": run_id, "as_of": str(as_of), "collected_at": utc_now(),
                 "elapsed_seconds": round(time.monotonic() - started, 2),
                 "sources": status.status.value_counts().to_dict(), "vintages": vintages.status.value_counts().to_dict(),
-                "regime": regime, "kind": kind,
+                "regime": regime,
                 "config_sha256": hashlib.sha256((ROOT / "config/dashboard.yaml").read_bytes()).hexdigest(),
                 "source_code_sha256": code_hashes,
                 "runtime": {name: importlib.metadata.version(name) for name in ("pandas", "numpy", "scikit-learn", "streamlit", "plotly")}}
             save_json(summary, run_dir / "manifest.json")
             save_json({"run_id": run_id}, cache / "latest.json")
-            if regime["status"] == "ok":
-                save_json({"run_id": run_id}, cache / "last_regime.json")
-            success = (status.status == "ok").all() and (vintages.status == "ok").all() and regime["status"] == "ok"
+            success = (status.status == "ok").all() and (vintages.status == "ok").all() and regime["status"] == "ready"
             save_json({**state, "state": "complete" if success else "partial", "ended_at": utc_now(),
                 "message": "갱신 완료" if success else "일부 갱신 실패/레짐 차단 — 데이터 상태 확인",
                 "elapsed_seconds": summary["elapsed_seconds"]}, cache / "job.json")
@@ -138,3 +136,46 @@ def refresh(config: dict, as_of: date, *, run_id=None, full=False, kind="provisi
         except Exception as exc:
             save_json({**state, "state": "failed", "message": str(exc), "ended_at": utc_now()}, cache / "job.json")
             raise
+
+
+def record_regime(config: dict, kind: str) -> dict:
+    """Append one explicit operating record from the latest validated refresh."""
+    if config.get("mode") == "viewer":
+        raise PermissionError("Team viewer cannot record regimes.")
+    if kind not in {"provisional", "weekly"}:
+        raise ValueError("Invalid regime record kind")
+    cache = config["cache_root"]
+    with file_lock(cache / "refresh.lock"):
+        if job_state(config).get("state") in {"queued", "running"}:
+            raise RuntimeError("A data refresh is still running")
+        pointer = read_json(cache / "latest.json", {})
+        run_id = pointer.get("run_id")
+        if not run_id or not all(c.isalnum() or c in "_-" for c in run_id):
+            raise ValueError("No validated data refresh is available")
+        run_dir = cache / "runs" / run_id
+        manifest = read_json(run_dir / "manifest.json", {})
+        candidate = read_json(run_dir / "regime/summary.json", {})
+        if candidate.get("status") != "ready" or manifest.get("run_id") != run_id:
+            raise ValueError("The latest refresh has no validated regime candidate")
+        if any(k != "ok" and n for k, n in manifest.get("sources", {}).items()):
+            raise ValueError("The latest refresh contains failed/stale sources")
+        if any(k != "ok" and n for k, n in manifest.get("vintages", {}).items()):
+            raise ValueError("The latest refresh contains failed/stale vintages")
+        if not manifest.get("sources") or not manifest.get("vintages"):
+            raise ValueError("Refresh status is incomplete")
+        history = read_table(run_dir / "regime/history")
+        if history.empty:
+            raise ValueError("The validated regime history is missing")
+        records = run_dir / "regime/records"
+        for existing in records.glob("*/summary.json"):
+            if read_json(existing, {}).get("kind") == kind:
+                raise ValueError("This refresh already has a record of that kind")
+        record_id = new_id()
+        record_dir = records / record_id
+        record_dir.mkdir(parents=True, exist_ok=False)
+        save_table(history.tail(1), record_dir / "recorded_signal")
+        summary = {**candidate, "status": "ok", "kind": kind, "recorded_at": utc_now(),
+                   "record_id": record_id}
+        save_json(summary, record_dir / "summary.json")
+        save_json({"run_id": run_id, "record_id": record_id}, cache / "last_regime.json")
+        return summary

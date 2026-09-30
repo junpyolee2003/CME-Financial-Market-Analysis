@@ -15,7 +15,7 @@ import streamlit as st
 from src.dashboard.common import load_config, read_json, read_table, save_json
 from src.dashboard.metrics import load_bundle, overview, yield_curve, snapshot
 from src.dashboard.charts import label, style, line_chart, regime_chart, add_regime_bands
-from src.dashboard.jobs import job_state, start_refresh
+from src.dashboard.jobs import job_state, start_refresh, record_regime
 
 st.set_page_config(page_title="CME 시장 대시보드", page_icon="◈", layout="wide", initial_sidebar_state="expanded")
 config = load_config()
@@ -62,7 +62,8 @@ def latest_regime(as_of):
     if pointer:
         run_dir = cache / "runs" / pointer["run_id"]
         history = read_table(run_dir / "regime/history")
-        summary = read_json(run_dir / "regime/summary.json", {})
+        summary_path = (run_dir / "regime/records" / pointer["record_id"] / "summary.json") if pointer.get("record_id") else (run_dir / "regime/summary.json")
+        summary = read_json(summary_path, {})
     else:
         run_dir = cache / "baseline"
         history = read_table(run_dir / "regime")
@@ -91,6 +92,8 @@ def render_regime_card(as_of):
     current = read_json(cache / "runs" / latest.get("run_id", "none") / "manifest.json", {})
     if current.get("regime", {}).get("status") == "blocked":
         st.warning("새 레짐 산출이 차단되었습니다. 위에는 이전에 검증된 결과를 표시합니다. " + current["regime"].get("message", ""))
+    elif current.get("regime", {}).get("status") == "ready":
+        st.info("새 데이터의 레짐 후보는 계산됐지만 아직 운영 기록으로 등록되지 않았습니다. 위에는 마지막으로 기록한 레짐을 표시합니다.")
 
 
 @st.dialog("지표 자세히", width="large")
@@ -183,7 +186,8 @@ def regime_page(as_of):
         st.info("학습 표본에 부여한 통계 군집입니다. 당시 실시간 판별 기록이나 통합 경제 엔진 결과와 구분합니다.")
     elif choice == "실제 운영 기록":
         records=[]
-        for path in sorted((cache / "runs").glob("*/regime/summary.json")):
+        record_paths = list((cache / "runs").glob("*/regime/summary.json")) + list((cache / "runs").glob("*/regime/records/*/summary.json"))
+        for path in sorted(record_paths):
             item=read_json(path,{})
             if item.get("status") == "ok" and pd.Timestamp(item["recorded_at"]).date() <= as_of:
                 records.append({"date":pd.Timestamp(item["effective_date"]),"기록시각":item["recorded_at"],"유형":item["kind"],"run_id":item["run_id"],**item["latest"]})
@@ -266,7 +270,8 @@ def health_page(run_id, statuses, definitions):
         rows=[]
         for path in sorted((cache/"runs").glob("*/manifest.json"),reverse=True):
             m=read_json(path)
-            rows.append({"run_id":m["run_id"],"기준일":m["as_of"],"수집 시각":m["collected_at"],"초":m["elapsed_seconds"],"레짐":m["regime"]["status"]})
+            rows.append({"run_id":m["run_id"],"기준일":m["as_of"],"수집 시각":m["collected_at"],"초":m["elapsed_seconds"],
+                         "레짐":{"ready":"기록 대기","blocked":"산출 차단","ok":"기록됨"}.get(m["regime"]["status"],m["regime"]["status"])})
         st.dataframe(pd.DataFrame(rows),hide_index=True,width="stretch")
     with st.expander("로컬 서버 종료"):
         st.caption("브라우저 탭을 닫아도 서버는 유지됩니다. 종료 후 바탕화면 바로가기로 다시 열 수 있습니다.")
@@ -285,13 +290,38 @@ with st.sidebar:
     as_of=st.date_input("조회 기준일",value=date.today(),max_value=date.today(),min_value=date(1950,1,1))
     st.caption("시장 가격은 완료 일봉 기준\n미국 당일 봉은 제외")
     raw_ratios=st.toggle("ETF 비율: 조정 전 종가",value=False)
-    kind=st.selectbox("새 레짐 기록 유형",["provisional","weekly"],format_func=lambda x:"이벤트·임시" if x=="provisional" else "주간 공식",disabled=viewer)
     full=st.checkbox("전체 이력 갱신",value=False,disabled=viewer)
     state=job_state(config)
     if st.button("데이터 갱신",type="primary",width="stretch",disabled=viewer or state.get("state") in {"queued","running"}):
-        start_refresh(config,as_of,full=full,kind=kind)
+        start_refresh(config,as_of,full=full)
         st.rerun()
-    st.caption("팀원 열람 전용 · MOVE 제외 · API 갱신 비활성" if viewer else "열람 중에는 API를 호출하지 않습니다.")
+    if not viewer:
+        latest_pointer=read_json(cache/"latest.json",{})
+        latest_run=cache/"runs"/latest_pointer.get("run_id","none")
+        pending=read_json(latest_run/"manifest.json",{})
+        ready=(pending.get("regime",{}).get("status")=="ready"
+               and bool(pending.get("sources")) and bool(pending.get("vintages"))
+               and all(key=="ok" or count==0
+                       for counts in (pending["sources"],pending["vintages"])
+                       for key,count in counts.items()))
+        existing={read_json(path,{}).get("kind") for path in (latest_run/"regime/records").glob("*/summary.json")}
+        st.caption(f"기록 대상: 수집 기준 {pending.get('as_of','없음')} · 레짐 기준 {pending.get('regime',{}).get('effective_date','없음')}"
+                   if ready else "기록 대기 자료 없음 · 먼저 정상적으로 데이터를 갱신하세요.")
+        for label_text, record_kind in (("이벤트·임시 기록", "provisional"), ("주간 공식 기록", "weekly")):
+            if st.button(label_text, width="stretch",
+                         disabled=not ready or state.get("state") in {"queued","running"} or record_kind in existing):
+                try:
+                    record_regime(config, record_kind)
+                except (ValueError, RuntimeError, PermissionError) as exc:
+                    st.error(str(exc))
+                else:
+                    st.rerun()
+        if existing:
+            labels={"provisional":"이벤트·임시","weekly":"주간 공식"}
+            st.success("이번 갱신 기록 완료: " + ", ".join(labels[k] for k in ("provisional","weekly") if k in existing))
+        st.caption("데이터 갱신은 기록을 만들지 않습니다. 두 기록 버튼은 마지막 정상 갱신 결과를 별도로 저장합니다.")
+    else:
+        st.caption("팀원 열람 전용 · MOVE 제외 · API 갱신 비활성")
 
 
 @st.fragment(run_every="3s")

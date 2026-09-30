@@ -20,7 +20,6 @@ def main():
     parser.add_argument("--run-id")
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--prepare-only", action="store_true")
-    parser.add_argument("--kind", choices=["provisional", "weekly"], default="provisional")
     args = parser.parse_args()
     config = load_config()
     if args.prepare_only:
@@ -29,7 +28,7 @@ def main():
         return 0
     if not args.as_of:
         parser.error("--as-of is required for a refresh")
-    return refresh(config, args.as_of, run_id=args.run_id, full=args.full, kind=args.kind)
+    return refresh(config, args.as_of, run_id=args.run_id, full=args.full)
 
 
 if __name__ == "__main__":

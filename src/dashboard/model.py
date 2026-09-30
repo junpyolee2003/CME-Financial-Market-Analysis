@@ -181,7 +181,7 @@ def extend_daily(config: dict, run_dir: Path, baseline: dict) -> tuple[pd.DataFr
     return pd.concat([daily, extension]), pd.DataFrame(audit)
 
 
-def run_model(config: dict, run_dir: Path, as_of: date, status: pd.DataFrame, vintage_status: pd.DataFrame, *, kind="provisional") -> dict:
+def run_model(config: dict, run_dir: Path, as_of: date, status: pd.DataFrame, vintage_status: pd.DataFrame) -> dict:
     validate_refresh(config, status, vintage_status, as_of)
     baseline = prepare_baseline(config)
     daily, audit = extend_daily(config, run_dir, baseline)
@@ -199,14 +199,13 @@ def run_model(config: dict, run_dir: Path, as_of: date, status: pd.DataFrame, vi
     for name, frame in {"history": regime, "macro": result["macro"], "daily": daily}.items():
         save_table(frame.reset_index(), run_dir / "regime" / name)
     save_table(audit, run_dir / "regime/input_audit")
-    save_table(regime.tail(1).reset_index(), run_dir / "regime/recorded_signal")
     joblib.dump({k: result[k] for k in ("model", "treasury", "macro_result", "stat_result")}, run_dir / "regime/fitted_state.joblib")
-    summary = {"status": "ok", "effective_date": str(effective.date()), "requested_as_of": str(as_of),
-        "recorded_at": utc_now(), "kind": kind, "run_id": run_dir.name,
+    summary = {"status": "ready", "effective_date": str(effective.date()), "requested_as_of": str(as_of),
+        "calculated_at": utc_now(), "run_id": run_dir.name,
         "baseline_id": baseline["ops"].baseline["baseline_id"], "baseline_verified": True,
         "calibration_rows": len(result["train"]), "training_unchanged": True,
         "calibration_sha256": hashlib.sha256(pd.util.hash_pandas_object(result["train"], index=True).values.tobytes()).hexdigest(),
         "latest": regime.iloc[-1].to_dict(),
-        "history_note": "월별 재구성은 실시간 사전기록이 아님. recorded_signal만 이번 실행 당시 기록."}
+        "history_note": "Calculated candidate; only an explicit button creates an operating record."}
     save_json(summary, run_dir / "regime/summary.json")
     return summary

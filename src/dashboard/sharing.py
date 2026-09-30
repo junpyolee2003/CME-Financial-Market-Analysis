@@ -129,8 +129,17 @@ def export_snapshot(config: dict, *, output: Path | None = None, run_id: str | N
     run_id = _identifier(run_id or read_json(cache / "latest.json", {})["run_id"])
     run = cache / "runs" / run_id
     original = read_json(run / "manifest.json")
-    if not original or original["regime"]["status"] != "ok":
-        raise ValueError("정상 레짐을 포함한 완료 실행만 공유할 수 있습니다. --run-id로 성공 실행을 지정하세요.")
+    records = sorted((run / "regime/records").glob("*/summary.json"))
+    if records:
+        record_dir = records[-1].parent
+        recorded = read_json(record_dir / "summary.json", {})
+    elif original and original["regime"]["status"] == "ok":
+        record_dir = run / "regime"
+        recorded = read_json(record_dir / "summary.json", {})
+    else:
+        record_dir, recorded = None, {}
+    if recorded.get("status") != "ok":
+        raise ValueError("An explicit regime record is required before sharing this run.")
     public = _public_config(config)
     ids = set(public["sources"])
     output = Path(output or cache / "shared_exports" / f"cme-dashboard-data-{original['as_of']}.zip").resolve()
@@ -169,7 +178,7 @@ def export_snapshot(config: dict, *, output: Path | None = None, run_id: str | N
                 frame["message"] = ""
             save_table(frame, public_run / name)
         for name, columns in (("history", REGIME_FIELDS), ("recorded_signal", REGIME_FIELDS), ("macro", MACRO_FIELDS)):
-            frame = read_table(run / "regime" / name)
+            frame = read_table((record_dir if name == "recorded_signal" else run / "regime") / name)
             if frame.empty:
                 raise ValueError(f"공유 레짐 자료 누락: {name}")
             save_table(_table_columns(frame, columns), public_run / "regime" / name)
@@ -177,12 +186,13 @@ def export_snapshot(config: dict, *, output: Path | None = None, run_id: str | N
         if not audit.empty:
             audit = audit.loc[~audit.Series.str.upper().str.startswith("MOVE") & (audit.Source.str.lower() != "eodhd")]
             save_table(_table_columns(audit, {"as_of", "Series", "Reference_Date", "Available_Date_Final", "Value", "Source", "method"}), public_run / "regime/input_audit")
-        summary = read_json(run / "regime/summary.json")
+        summary = recorded
         summary = {k: v for k, v in summary.items() if k in SUMMARY_FIELDS}
         summary["latest"] = {k: v for k, v in summary["latest"].items() if k in REGIME_FIELDS}
         summary["sharing_note"] = REGIME_NOTE
         save_json(summary, public_run / "regime/summary.json")
-        manifest = {k: original[k] for k in ("run_id", "as_of", "collected_at", "elapsed_seconds", "kind", "runtime")}
+        manifest = {k: original[k] for k in ("run_id", "as_of", "collected_at", "elapsed_seconds", "runtime")}
+        manifest["kind"] = summary["kind"]
         manifest.update(sources=status.status.value_counts().to_dict(),
                         vintages=original["vintages"], regime=summary, sharing_note=REGIME_NOTE)
         save_json(manifest, public_run / "manifest.json")
