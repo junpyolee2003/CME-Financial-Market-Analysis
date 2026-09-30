@@ -66,9 +66,11 @@ def test_channel_can_disable_breaking(clf):
     assert clf.classify(text, breaking_is_urgent=False).priority == OTHER
 
 
-def test_event_window_promotes_tagged_posts(clf):
+def test_event_window_promotes_posts_sharing_the_event_tag(clf):
     assert clf.classify("Oil traders brace for EIA data").priority == RELEVANT
-    assert clf.classify("Oil traders brace for EIA data", in_event_window=True).priority == URGENT
+    assert clf.classify("Oil traders brace for EIA data", event_tags={"CL"}).priority == URGENT
+    assert clf.classify("Oil traders brace for EIA data", event_tags={"NG"}).priority == RELEVANT
+    assert clf.classify("Fed's Waller speaks on payments", event_tags={"MACRO"}).priority == URGENT
 
 
 def test_header(clf):

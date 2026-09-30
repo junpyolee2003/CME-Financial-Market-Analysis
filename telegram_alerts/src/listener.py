@@ -2,6 +2,7 @@
 
 Telegram pushes NewMessage updates only for channels the account has joined, so the
 operator joins the source channels once in the Telegram app (README, 최초 설정).
+Channels the account has not joined are left to the web-preview fallback (src.supervisor).
 """
 from __future__ import annotations
 
@@ -44,6 +45,10 @@ class Listener:
         self.alert_admin = alert_admin
         self.max_catch_up = max_catch_up
         self.connected = asyncio.Event()
+        self.not_joined: set[str] = set()   # served by the web-preview fallback instead
+        self.session_expired = False
+        self.failures = 0                   # consecutive failed connection attempts
+        self.session_retry_seconds = 600
 
     async def run(self) -> None:
         backoff = 1
@@ -64,19 +69,25 @@ class Listener:
                     await self.on_post(to_post(name or str(event.chat_id), event.message, client, "telethon"))
 
                 self.connected.set()
+                self.session_expired = False
+                self.failures = 0
                 log.info("listening on %d channels", len(entities))
                 backoff = 1
                 await client.run_until_disconnected()
                 log.warning("telethon disconnected")
-            except SESSION_ERRORS as exc:
-                await self.alert_admin(f"⚠️ Telethon 세션 만료/폐기: {type(exc).__name__}. 세션을 다시 발급하세요.")
-                raise SessionExpired(type(exc).__name__) from None
-            except SessionExpired:
-                await self.alert_admin("⚠️ Telethon 세션이 인증되지 않았습니다. python -m src.login 으로 다시 발급하세요.")
-                raise
+            except (*SESSION_ERRORS, SessionExpired) as exc:
+                if not self.session_expired:
+                    await self.alert_admin(f"⚠️ Telethon 세션 만료/미인증({type(exc).__name__}). 보조 수집으로 계속합니다. "
+                                           "python -m src.login 으로 세션을 다시 발급해 .env를 바꾼 뒤 재시작하세요.")
+                self.session_expired = True
+                self.connected.clear()
+                await client.disconnect()
+                await asyncio.sleep(self.session_retry_seconds)
+                continue
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
+                self.failures += 1
                 log.warning("listener error %s; reconnect in %ss", type(exc).__name__, backoff)
             finally:
                 self.connected.clear()
@@ -92,13 +103,15 @@ class Listener:
             except Exception as exc:
                 await self.alert_admin(f"⚠️ 채널 @{name} 조회 실패: {type(exc).__name__}")
                 continue
-            entities[name] = entity
             if getattr(entity, "left", False):
                 not_joined.append(name)
-        if not_joined:
-            await self.alert_admin("⚠️ 수집 계정이 가입하지 않은 채널은 실시간 알림을 받을 수 없습니다: "
+            else:
+                entities[name] = entity
+        if not_joined and set(not_joined) != self.not_joined:
+            await self.alert_admin("⚠️ 수집 계정이 가입하지 않은 채널은 웹 미리보기(15초 간격)로 대신 받습니다: "
                                    + ", ".join("@" + n for n in not_joined)
-                                   + "\nTelegram 앱에서 직접 가입하세요(코드는 가입하지 않음).")
+                                   + "\n실시간으로 받으려면 Telegram 앱에서 직접 가입하세요(코드는 가입하지 않음).")
+        self.not_joined = set(not_joined)
         return entities
 
     async def _catch_up(self, client, entities: dict) -> None:
@@ -115,3 +128,17 @@ class Listener:
         if missed:
             log.info("catching up %d missed posts", len(missed))
             await self.on_catch_up(missed)
+
+
+class OfflineListener:
+    """Stand-in when no Telethon session is configured (dry-run only): the supervisor
+    then serves every channel from the web-preview fallback."""
+
+    def __init__(self):
+        self.connected = asyncio.Event()
+        self.not_joined: set[str] = set()
+        self.session_expired = True
+        self.failures = 0
+
+    async def run(self) -> None:
+        await asyncio.Event().wait()

@@ -12,7 +12,7 @@
 
 - [x] 1단계: 수집 → 중복 제거 → 팀 그룹 발송, dry-run
 - [x] 2단계: 상품 태깅, 우선순위, 봇 명령어, DM 구독
-- [ ] 3단계: 웹 미리보기 fallback, 헬스체크, 이벤트 캘린더, 번역, Docker
+- [x] 3단계: 웹 미리보기 fallback, 헬스체크, 이벤트 캘린더, 번역, Docker
 
 ## 최초 설정
 
@@ -22,7 +22,7 @@
    ```powershell
    .\.venv\Scripts\python.exe -m src.login
    ```
-4. **소스 채널 가입**: 세션을 만든 계정으로 텔레그램 앱에서 5개 채널에 **직접 가입**한다. 텔레그램은 가입한 채널의 새 글만 실시간으로 보내 준다. 가입하지 않은 채널은 시작할 때 관리자에게 경고가 간다.
+4. **소스 채널 가입**: 세션을 만든 계정으로 텔레그램 앱에서 5개 채널에 **직접 가입**한다. 텔레그램은 가입한 채널의 새 글만 실시간으로 보내 준다. 가입하지 않은 채널은 관리자에게 경고가 가고, 웹 미리보기(15초 간격)로 대신 받는다.
 5. **팀 그룹**: 봇을 팀 비공개 그룹에 추가하고, 그룹 chat_id(음수)를 `TEAM_CHAT_ID`에 넣는다. chat_id는 그룹에 @RawDataBot 등을 잠시 초대해 확인할 수 있다.
 6. **관리자**: 본인 개인 chat_id를 `ADMIN_CHAT_ID`에 넣고, 봇에게 먼저 `/start`를 보낸다(봇은 먼저 말을 건 사용자에게만 DM을 보낼 수 있다).
 7. **팀원 DM 구독**: 팀원 각자 봇을 검색해 `/start`를 보낸다. 새 구독자가 생기면 관리자에게 알림이 간다.
@@ -37,8 +37,10 @@ Copy-Item .env.example .env   # 값 채우기
 
 # 텔레그램 없이 파이프라인 확인
 .\.venv\Scripts\python.exe -m src.main --dry-run --replay tests\fixtures\samples.jsonl
-# 실제 수집, 발송 대신 콘솔 출력
+# 실제 수집, 발송 대신 콘솔 출력 (.env에 Telethon 값이 없으면 웹 미리보기만으로 수집)
 .\.venv\Scripts\python.exe -m src.main --dry-run
+# N초 뒤 자동 종료 (확인용)
+.\.venv\Scripts\python.exe -m src.main --dry-run --for-seconds 180
 # 운영
 .\.venv\Scripts\python.exe -m src.main
 # 테스트
@@ -77,3 +79,45 @@ Copy-Item .env.example .env   # 값 채우기
 | `/status` | 채널별 마지막 수신 시각, 24시간 건수, 평균 수신 지연·발송 완료 지연 |
 | `/test` | 테스트 알림(실제 발송 경로 사용) |
 | `/kw add\|rm <상품> <키워드>` | 키워드 편집(관리자). DB에 저장되어 재시작 후에도 유지된다 |
+
+## 보조 수집 (웹 미리보기)
+
+`https://t.me/s/<채널>` 공개 미리보기를 15초마다 읽는다(`settings.yaml`의 `fallback`).
+- Telethon이 20초 넘게 끊기거나 세션이 만료되면 모든 채널을 보조 수집으로 받고, 관리자에게 `↘ 전환`을 보낸다. 재연결되면 `↗ 복구`를 보내고 보조 수집을 멈춘다.
+- 수집 계정이 가입하지 않은 채널은 항상 보조 수집으로 받는다.
+- 같은 글이 Telethon과 보조 수집에서 모두 들어와도 `(채널, 메시지 ID)`로 한 번만 처리한다.
+- 폴링 간격만큼 지연이 늘어난다(평균 약 8초, 최대 약 15초 추가).
+
+## 헬스체크 (CME 거래시간: 일 18:00 ET ~ 금 17:00 ET, 매일 17~18시 휴장 제외)
+
+- 채널별 무소식 기준: marketfeed 30분, financialjuice 90분, WalterBloomberg 개별 경고 없음. 세 채널이 **모두** 30분 넘게 조용하면 수집 중단 의심 경고.
+  - 명세 초안은 "셋 중 하나라도 30분"이었다. 실측(9/23~9/30)에서 financialjuice는 29시간 동안 30분 넘는 공백이 11번, WalterBloomberg는 146시간 동안 2시간 넘는 공백이 7번 있어 오경보가 잦아 바꿨다. marketfeed의 최장 공백은 25분이었다.
+- 최근 10분 발송 실패 3건 이상, Telethon 재연결 3회 연속 실패도 관리자에게 알린다.
+- 같은 문제는 복구될 때까지 한 번만 알린다.
+
+## 이벤트 캘린더 (`config/events.yaml`, 시간은 ET)
+
+- 매주: API 원유재고(화 16:30), EIA 원유재고(수 10:30), EIA 천연가스 재고(목 10:30). 휴일로 옮겨지면 `weekly_exceptions`에 적는다.
+- CPI·NFP·PCE·FOMC는 `dated`에 직접 입력한다(태그를 생략하면 MACRO).
+- 이벤트 ±5분 안에 올라온 글 중 이벤트와 같은 태그가 있는 글은 🔴 긴급. 예: EIA 원유재고 시간의 [CL] 글.
+- 10분 전 사전 알림: `⏰ [CL] 10분 후 EIA 원유재고 · 23:30 KST (10:30 ET)`. 수신자의 상품 설정을 따른다.
+
+## 한국어 요약 (기본 꺼짐)
+
+`settings.yaml`에서 `translation.enabled: true`로 바꾸고 `.env`에 `ANTHROPIC_API_KEY`를 넣으면 켜진다. 키가 없으면 자동으로 꺼진다.
+원문 알림을 먼저 보내고, Claude(`claude-haiku-4-5-20251001`)가 만든 한 줄 요약을 `🇰🇷 …` 줄로 **수정해서** 붙인다. 번역이 느리거나 실패해도 원문 발송은 늦어지지 않는다(시간 제한 8초, 실패 시 요약만 생략).
+
+## 24시간 운영 (VPS + Docker)
+
+```bash
+git clone -b silver https://github.com/junpyolee2003/CME-Financial-Market-Analysis.git
+cd CME-Financial-Market-Analysis/telegram_alerts
+cp .env.example .env            # 값 채우기 (SESSION_STRING은 로컬 PC에서 src.login으로 발급)
+mkdir -p data && sudo chown 10001:10001 data   # 컨테이너는 uid 10001로 실행된다
+docker compose up -d --build
+docker compose logs -f          # 로그 확인
+docker compose restart          # config/*.yaml 수정 후 반영
+```
+
+- `data/`에 구독자·키워드 수정·last_message_id·발송 기록이 남아 재시작해도 이어진다.
+- `docker compose stop`은 SIGTERM을 보내며, 서비스는 발송 큐를 비우고 종료 알림을 보낸 뒤 멈춘다.

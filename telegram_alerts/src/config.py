@@ -49,6 +49,23 @@ class RateLimitConfig(BaseModel):
     bundle_seconds: float = 5.0
 
 
+class FallbackConfig(BaseModel):
+    poll_seconds: float = 15.0
+    grace_seconds: float = 20.0
+
+
+class HealthConfig(BaseModel):
+    quiet_minutes: dict[str, int | None] = {"marketfeed": 30, "financialjuice": 90, "WalterBloomberg": None}
+    all_quiet_minutes: int = 30
+    dead_letter_threshold: int = 3
+
+
+class TranslationConfig(BaseModel):
+    enabled: bool = False
+    model: str = "claude-haiku-4-5-20251001"
+    timeout_seconds: float = 8.0
+
+
 class ChannelOptions(BaseModel):
     breaking_is_urgent: bool = True
 
@@ -61,6 +78,9 @@ class Settings(BaseModel):
     format: FormatConfig = FormatConfig()
     catch_up: CatchUpConfig = CatchUpConfig()
     ratelimit: RateLimitConfig = RateLimitConfig()
+    fallback: FallbackConfig = FallbackConfig()
+    health: HealthConfig = HealthConfig()
+    translation: TranslationConfig = TranslationConfig()
     database: str = "data/alerts.sqlite3"
 
     def options(self, channel: str) -> ChannelOptions:

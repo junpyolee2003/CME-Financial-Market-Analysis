@@ -4,6 +4,7 @@ Persistence runs after the alert is queued so SQLite never sits on the hot path.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from collections import OrderedDict
@@ -20,7 +21,7 @@ log = logging.getLogger(__name__)
 
 class Pipeline:
     def __init__(self, settings: Settings, storage, deduper: Deduper, notifier, registry, classifier: Classifier,
-                 clock=lambda: datetime.now(timezone.utc)):
+                 clock=lambda: datetime.now(timezone.utc), calendar=None, translator=None):
         self.settings = settings
         self.storage = storage
         self.deduper = deduper
@@ -28,6 +29,10 @@ class Pipeline:
         self.registry = registry
         self.classifier = classifier
         self.clock = clock
+        self.calendar = calendar
+        self.translator = translator
+        self.last_seen: dict[str, datetime] = {}  # per channel, for src.health
+        self.background: set[asyncio.Task] = set()
         self.recent_ids: OrderedDict[tuple[str, int], None] = OrderedDict()
         self.stats = {"posts": 0, "stories": 0, "duplicates": 0, "skipped_seen": 0,
                       "urgent": 0, "relevant": 0, "other": 0, "no_recipient": 0}
@@ -54,6 +59,7 @@ class Pipeline:
 
     async def handle(self, post: RawPost) -> Story | None:
         started = time.perf_counter()
+        self.last_seen[post.channel] = post.received_at
         if not self._remember((post.channel, post.msg_id)):
             self.stats["skipped_seen"] += 1
             return None
@@ -62,7 +68,9 @@ class Pipeline:
         if is_new:
             self.stats["stories"] += 1
             options = self.settings.options(post.channel)
-            story.classification = self.classifier.classify(post.text, breaking_is_urgent=options.breaking_is_urgent)
+            event_tags = self.calendar.active_tags(post.posted_at) if self.calendar else frozenset()
+            story.classification = self.classifier.classify(post.text, event_tags=event_tags,
+                                                            breaking_is_urgent=options.breaking_is_urgent)
             priority = story.classification.priority
             self.stats[priority] += 1
             recipients = self.registry.recipients(story.classification, self.clock())
@@ -74,6 +82,10 @@ class Pipeline:
                 urgent = priority == "urgent"
                 for chat_id in recipients:
                     await self.notifier.submit(chat_id, Outgoing(story, html, post.photo_fetch, urgent, timings))
+                if self.translator and post.text.strip():
+                    task = asyncio.create_task(self._add_summary(story))
+                    self.background.add(task)
+                    task.add_done_callback(self.background.discard)
             else:
                 self.stats["no_recipient"] += 1
                 if priority == OTHER:
@@ -88,6 +100,18 @@ class Pipeline:
         if not is_new and story.changed:
             await self.notifier.update_sources(story)
         return story
+
+    async def _add_summary(self, story: Story, attempts: int = 5) -> None:
+        """Korean one-liner, appended by edit once the original alert has been sent."""
+        summary = await self.translator.summarize(story.first.text)
+        if not summary:
+            return
+        story.summary_ko = summary
+        for _ in range(attempts):  # the original may still be queued or bundled
+            if await self.storage.sent_for_story(story.id):
+                await self.notifier.update_sources(story)
+                return
+            await asyncio.sleep(2)
 
     async def handle_catch_up(self, posts: list[RawPost]) -> None:
         """Posts missed while offline: recent ones individually, older ones as one summary."""

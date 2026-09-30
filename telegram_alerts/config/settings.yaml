@@ -32,4 +32,24 @@ ratelimit:
   global_per_second: 30
   bundle_seconds: 5
 
+fallback:
+  poll_seconds: 15        # t.me/s 웹 미리보기 폴링 간격
+  grace_seconds: 20       # Telethon이 이 시간 넘게 끊겨 있으면 보조 수집으로 전환
+
+health:
+  # CME 거래시간 중 채널별 무소식 경고 기준(분). null이면 개별 경고 없음.
+  # 실측(9/23~9/30): marketfeed 최장 공백 25분, financialjuice 30분 초과 11회/29시간,
+  # WalterBloomberg 2시간 초과 7회/146시간 → 30분 일괄 기준은 오경보가 잦다.
+  quiet_minutes:
+    marketfeed: 30
+    financialjuice: 90
+    WalterBloomberg: null
+  all_quiet_minutes: 30   # 위 채널이 모두 이 시간 넘게 조용하면 경고(수집 중단 의심)
+  dead_letter_threshold: 3
+
+translation:
+  enabled: false          # true + .env의 ANTHROPIC_API_KEY 가 있어야 동작
+  model: claude-haiku-4-5-20251001
+  timeout_seconds: 8
+
 database: data/alerts.sqlite3

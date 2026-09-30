@@ -1,0 +1,25 @@
+# 이벤트 캘린더. 시간은 모두 미국 동부시간(ET, 서머타임 자동 반영).
+# 이벤트 시각 ±window_minutes 안에 올라온 글 중, 이벤트 태그와 겹치는 태그가 있는 글은 🔴 긴급이 된다.
+# pre_alert_minutes 전에 사전 알림을 보낸다(pre_alert: false 이면 끔).
+
+window_minutes: 5
+pre_alert_minutes: 10
+pre_alert: true
+
+# 매주 반복 (weekday: mon tue wed thu fri)
+weekly:
+  - {name: API 원유재고, weekday: tue, time: "16:30", tags: [CL]}
+  - {name: EIA 원유재고, weekday: wed, time: "10:30", tags: [CL]}
+  - {name: EIA 천연가스 재고, weekday: thu, time: "10:30", tags: [NG]}
+
+# 주간 이벤트의 휴일 예외. 해당 날짜의 정규 일정을 건너뛰고, moved_to가 있으면 그 시각으로 옮긴다.
+#   - {name: EIA 원유재고, date: 2026-11-25, moved_to: "2026-11-25 12:00"}
+#   - {name: API 원유재고, date: 2026-12-22, skip: true}
+weekly_exceptions: []
+
+# 날짜가 바뀌는 지표: 직접 입력한다. tags를 생략하면 [MACRO].
+#   - {name: 미국 CPI, at: "2026-10-14 08:30"}
+#   - {name: FOMC 금리 결정, at: "2026-10-28 14:00"}
+#   - {name: 비농업 고용(NFP), at: "2026-10-02 08:30"}
+#   - {name: PCE 물가, at: "2026-10-30 08:30"}
+dated: []

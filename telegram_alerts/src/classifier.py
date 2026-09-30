@@ -96,14 +96,15 @@ class Classifier:
     def tags(self, text: str) -> list[str]:
         return [name for name in (*PRODUCTS, MACRO) if self.rules[name].matches(text)]
 
-    def classify(self, text: str, *, in_event_window: bool = False, breaking_is_urgent: bool = True) -> Classification:
+    def classify(self, text: str, *, event_tags=frozenset(), breaking_is_urgent: bool = True) -> Classification:
+        """event_tags: tags of calendar events within ±window now (src.events). A post sharing one is urgent."""
         tags = self.tags(text)
         products = [t for t in tags if t in PRODUCTS]
         urgent = (
             (self.high_impact.search(text) and NUMBER.search(text))
             or (breaking_is_urgent and self.breaking.search(text))
             or (products and self.move_words.search(text))
-            or (in_event_window and tags)
+            or set(tags) & set(event_tags)
         )
         if urgent:
             priority = URGENT

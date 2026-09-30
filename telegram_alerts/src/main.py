@@ -2,6 +2,7 @@
 
     python -m src.main                      live: Telethon → Bot API
     python -m src.main --dry-run            live collection, alerts printed to the console
+                                            (without Telethon credentials: web-preview fallback only)
     python -m src.main --dry-run --replay tests/fixtures/samples.jsonl
                                             no Telegram at all
 """
@@ -31,9 +32,13 @@ DRY_RUN_CHAT = 0
 
 
 def setup_logging() -> None:
+    # Windows consoles default to cp949 here; alerts contain emoji and Korean.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
                         stream=sys.stderr)
-    for noisy in ("telethon", "aiogram", "httpx"):
+    for noisy in ("telethon", "aiogram", "httpx", "anthropic"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
 
@@ -66,18 +71,30 @@ async def run_replay(path: Path) -> int:
     return 0
 
 
-async def run_live(dry_run: bool) -> int:
-    from src.listener import Listener, SessionExpired
+async def run_live(dry_run: bool, for_seconds: float | None = None) -> int:
+    from src.events import Calendar
+    from src.fallback_scraper import FallbackScraper
+    from src.health import HealthMonitor
+    from src.listener import Listener, OfflineListener
+    from src.scheduler import PreAlertScheduler
+    from src.supervisor import Supervisor
+    from src.translator import Translator
 
     settings = load_settings()
     secrets = Secrets()
-    missing = [m for m in secrets.missing_for_live() if not (dry_run and m in {"BOT_TOKEN", "TEAM_CHAT_ID"})]
-    if missing:
+    missing = secrets.missing_for_live()
+    telethon_missing = [m for m in missing if m in {"API_ID", "API_HASH", "SESSION_STRING"}]
+    if dry_run:
+        if telethon_missing:
+            log.warning("no Telethon credentials (%s): dry-run uses the web-preview fallback only",
+                        ", ".join(telethon_missing))
+    elif missing:
         log.error("missing in .env: %s (README '최초 설정' 참고)", ", ".join(missing))
         return 2
     storage = await Storage(settings.database_path).open()
     sender = ConsoleSender() if dry_run else BotSender(secrets.bot_token.get_secret_value())
     tasks: list[asyncio.Task] = []
+    fallback = translator = None
     code = 0
 
     async def alert_admin(text: str) -> None:
@@ -100,13 +117,34 @@ async def run_live(dry_run: bool) -> int:
         if dry_run:  # console only: ignore DM subscribers stored by a live run
             registry.by_chat = {k: v for k, v in registry.by_chat.items() if k == DRY_RUN_CHAT}
         classifier = Classifier.from_file(overrides=await storage.overrides())
-        pipeline = Pipeline(settings, storage, deduper, notifier, registry, classifier)
+        calendar = Calendar.from_file()
+        if settings.translation.enabled:
+            if secrets.anthropic_api_key:
+                translator = Translator(secrets.anthropic_api_key.get_secret_value(), settings.translation.model,
+                                        settings.translation.timeout_seconds)
+            else:
+                log.warning("translation enabled but ANTHROPIC_API_KEY is missing: translation off")
+        pipeline = Pipeline(settings, storage, deduper, notifier, registry, classifier,
+                            calendar=calendar, translator=translator)
         notifier.render_story = pipeline.render_story
 
-        listener = Listener(api_id=secrets.api_id, api_hash=secrets.api_hash.get_secret_value(),
-                            session=secrets.session_string.get_secret_value(), channels=settings.channels,
-                            storage=storage, on_post=pipeline.handle, on_catch_up=pipeline.handle_catch_up,
-                            alert_admin=alert_admin, max_catch_up=settings.catch_up.max_messages)
+        if telethon_missing:
+            listener = OfflineListener()
+        else:
+            listener = Listener(api_id=secrets.api_id, api_hash=secrets.api_hash.get_secret_value(),
+                                session=secrets.session_string.get_secret_value(), channels=settings.channels,
+                                storage=storage, on_post=pipeline.handle, on_catch_up=pipeline.handle_catch_up,
+                                alert_admin=alert_admin, max_catch_up=settings.catch_up.max_messages)
+        fallback = FallbackScraper(storage=storage, on_post=pipeline.handle,
+                                   poll_seconds=settings.fallback.poll_seconds)
+        supervisor = Supervisor(listener=listener, fallback=fallback, channels=settings.channels,
+                                alert_admin=alert_admin, grace_seconds=settings.fallback.grace_seconds)
+        health = HealthMonitor(pipeline=pipeline, storage=storage, listener=listener, alert_admin=alert_admin,
+                               quiet_minutes=settings.health.quiet_minutes,
+                               all_quiet_minutes=settings.health.all_quiet_minutes,
+                               dead_letter_threshold=settings.health.dead_letter_threshold)
+        scheduler = PreAlertScheduler(calendar=calendar, registry=registry, notifier=notifier,
+                                      tz=settings.format.timezone)
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
         for sig in (signal.SIGINT, signal.SIGTERM):
@@ -114,9 +152,16 @@ async def run_live(dry_run: bool) -> int:
                 loop.add_signal_handler(sig, stop.set)
             except NotImplementedError:  # Windows: Ctrl+C arrives as KeyboardInterrupt instead
                 pass
-        await alert_admin(f"✅ 알림 서비스 시작 ({'dry-run' if dry_run else 'live'}, 채널 {len(settings.channels)}개)")
+        if for_seconds:
+            loop.call_later(for_seconds, stop.set)
+        await alert_admin(f"✅ 알림 서비스 시작 ({'dry-run' if dry_run else 'live'}, 채널 {len(settings.channels)}개, "
+                          f"번역 {'on' if translator else 'off'})")
         tasks = [asyncio.create_task(notifier.run(), name="notifier"),
                  asyncio.create_task(listener.run(), name="listener"),
+                 asyncio.create_task(fallback.run(), name="fallback"),
+                 asyncio.create_task(supervisor.run(), name="supervisor"),
+                 asyncio.create_task(health.run(), name="health"),
+                 asyncio.create_task(scheduler.run(), name="scheduler"),
                  asyncio.create_task(stop.wait(), name="stop")]
         if not dry_run:
             from aiogram import Dispatcher
@@ -131,8 +176,14 @@ async def run_live(dry_run: bool) -> int:
         for task in done:
             if task.get_name() != "stop" and task.exception():
                 code = 1
-                if not isinstance(task.exception(), SessionExpired):
-                    log.error("%s stopped: %s", task.get_name(), type(task.exception()).__name__)
+                log.error("%s stopped: %s", task.get_name(), type(task.exception()).__name__)
+                await alert_admin(f"❌ {task.get_name()} 작업이 중단되어 서비스를 멈춥니다: "
+                                  f"{type(task.exception()).__name__}")
+        if dry_run:
+            st = pipeline.stats
+            print(f"\n=== dry-run summary: posts={st['posts']} stories={st['stories']} duplicates={st['duplicates']} "
+                  f"urgent={st['urgent']} relevant={st['relevant']} other={st['other']} "
+                  f"fallback_channels={sorted(fallback.channels)}", flush=True)
     finally:
         for task in tasks:
             task.cancel()
@@ -142,6 +193,10 @@ async def run_live(dry_run: bool) -> int:
             await alert_admin("⏹ 알림 서비스 종료")
         if isinstance(sender, BotSender):
             await sender.close()
+        if fallback:
+            await fallback.close()
+        if translator:
+            await translator.close()
         await storage.close()
     return code
 
@@ -150,6 +205,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Telegram market alert relay")
     parser.add_argument("--dry-run", action="store_true", help="print alerts instead of sending")
     parser.add_argument("--replay", type=Path, help="JSONL of posts; requires --dry-run, no Telegram needed")
+    parser.add_argument("--for-seconds", type=float, help="stop after N seconds (testing)")
     args = parser.parse_args()
     setup_logging()
     if args.replay and not args.dry_run:
@@ -157,7 +213,7 @@ def main() -> int:
     try:
         if args.replay:
             return asyncio.run(run_replay(args.replay if args.replay.is_absolute() else Path.cwd() / args.replay))
-        return asyncio.run(run_live(args.dry_run))
+        return asyncio.run(run_live(args.dry_run, args.for_seconds))
     except KeyboardInterrupt:
         return 0
 

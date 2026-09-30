@@ -34,6 +34,7 @@ class Story:
     post_id: int | None = None
     changed: bool = False           # last duplicate added a new source channel
     classification: Any = None      # src.classifier.Classification of the first post
+    summary_ko: str | None = None   # optional one-line Korean summary, added by edit
 
 
 @dataclass

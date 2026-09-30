@@ -73,6 +73,8 @@ def render(story: Story, *, latency_s: float | None, tz: str = "Asia/Seoul", bod
             parts.append(f"<b>{html.escape(headline_text)}</b>")
         if body_text:
             parts.append(html.escape(body_text) + (f" ({link}에서 계속)" if truncated else ""))
+        if story.summary_ko:
+            parts.append(f"🇰🇷 {html.escape(story.summary_ko)}")
         parts.append(f"{html.escape(meta)} · {link}")
         extra = sources_line(story)
         if extra:
