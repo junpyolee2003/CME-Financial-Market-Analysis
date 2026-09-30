@@ -1,0 +1,338 @@
+{
+  "project": "CME Financial Market Analysis — Natural Gas research",
+  "phase": "Prompt 1 of 3 — Macro -> NG historical evidence",
+  "branch": "NG-Analysis",
+  "base_commit": "669ad77f2d136cd1efe9f98fe9e353af3c642961",
+  "final_commit": null,
+  "frozen_baseline_id": "macro_regime_v2_2026-09-23",
+  "historical_sample": "2009-11-01 through 2025-12-31; forward paths ending after cutoff excluded",
+  "OOS_period": "2026 current context only",
+  "completed_modules": [
+    "NG target panel",
+    "frozen regime distributions",
+    "continuous relationships",
+    "limited lags",
+    "quantile buckets",
+    "HAC regressions",
+    "FDR",
+    "rolling stability",
+    "roll sensitivity",
+    "evidence classification",
+    "2026 OOS mapping"
+  ],
+  "partial_modules": [],
+  "generated_files": [
+    "analysis/results/ng/part1/figures/01_ng_forward_returns_by_regime.png",
+    "analysis/results/ng/part1/figures/02_regime_median_positive_rate.png",
+    "analysis/results/ng/part1/figures/03_growth_momentum_buckets.png",
+    "analysis/results/ng/part1/figures/04_inflation_momentum_buckets.png",
+    "analysis/results/ng/part1/figures/05_dxy_buckets.png",
+    "analysis/results/ng/part1/figures/06_real_yield_buckets.png",
+    "analysis/results/ng/part1/figures/07_vix_move_buckets.png",
+    "analysis/results/ng/part1/figures/08_strongest_stable_relationship_rolling.png",
+    "analysis/results/ng/part1/figures/09_evidence_heatmap.png",
+    "analysis/results/ng/part1/ng_evidence_table.csv",
+    "analysis/results/ng/part1/ng_macro_bucket_analysis.csv",
+    "analysis/results/ng/part1/ng_macro_lag_analysis.csv",
+    "analysis/results/ng/part1/ng_macro_regressions.csv",
+    "analysis/results/ng/part1/ng_macro_relationships.csv",
+    "analysis/results/ng/part1/ng_regime_distribution_summary.csv",
+    "analysis/results/ng/part1/ng_regime_forward_returns.csv",
+    "analysis/results/ng/part1/ng_relationship_stability.csv",
+    "analysis/results/ng/part1/ng_roll_sensitivity.csv",
+    "analysis/results/ng/part1/ng_target_panel.csv",
+    "analysis/ng/PART1_MACRO_NG_RESEARCH.md",
+    "analysis/ng/handoff_prompt1.json",
+    "analysis/ng/PART1_VALIDATION_SUMMARY.md"
+  ],
+  "strongest_usable_relationships": [
+    {
+      "variable": "Growth_Momentum",
+      "transformation": "level",
+      "evidence_status": "usable",
+      "interpretation": "Historically positive association with NG forward returns; classified usable after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "ISM Manufacturing PMI",
+      "transformation": "distance_from_50",
+      "evidence_status": "usable",
+      "interpretation": "Historically positive association with NG forward returns; classified usable after horizon, roll, bucket, and stability checks."
+    }
+  ],
+  "weak_relationships": [
+    {
+      "variable": "Copper Futures",
+      "transformation": "20D_return",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Copper Futures",
+      "transformation": "5D_return",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Gold",
+      "transformation": "20D_return",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Nasdaq100 Futures",
+      "transformation": "20D_return",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Nasdaq100 Futures",
+      "transformation": "5D_return",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Wheat",
+      "transformation": "20D_return",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Growth_Momentum",
+      "transformation": "1M_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "ISM Manufacturing PMI",
+      "transformation": "1M_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "ISM Services PMI",
+      "transformation": "1M_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "ISM Services PMI",
+      "transformation": "distance_from_50",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "ISM Services PMI",
+      "transformation": "level",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Initial Claims 4W MA",
+      "transformation": "1M_change",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Initial Claims 4W MA",
+      "transformation": "level",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Real GDP growth",
+      "transformation": "level",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Unemployment Rate",
+      "transformation": "3M_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Unemployment Rate",
+      "transformation": "level",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Inflation_Momentum",
+      "transformation": "1M_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Inflation_Momentum",
+      "transformation": "level",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "2s10s",
+      "transformation": "20D_bp_change",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "2s10s",
+      "transformation": "level",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "5Y5Y inflation expectation",
+      "transformation": "level",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "Fed Funds Rate",
+      "transformation": "level",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "US 10Y",
+      "transformation": "20D_bp_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "US 10Y",
+      "transformation": "5D_bp_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "US 10Y",
+      "transformation": "level",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "US 10Y real yield",
+      "transformation": "20D_bp_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "US 10Y real yield",
+      "transformation": "5D_bp_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "US 10Y real yield",
+      "transformation": "level",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "US 2Y",
+      "transformation": "20D_bp_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "US 2Y",
+      "transformation": "5D_bp_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "US 2Y",
+      "transformation": "level",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "MOVE",
+      "transformation": "20D_change",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "MOVE",
+      "transformation": "5D_change",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "MOVE",
+      "transformation": "level",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "SKEW",
+      "transformation": "level",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "VIX",
+      "transformation": "20D_change",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "VIX",
+      "transformation": "5D_change",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "VIX",
+      "transformation": "level",
+      "interpretation": "Historically negative association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "DXY",
+      "transformation": "20D_return",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "DXY",
+      "transformation": "5D_return",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    },
+    {
+      "variable": "DXY",
+      "transformation": "level",
+      "interpretation": "Historically positive association with NG forward returns; classified weak after horizon, roll, bucket, and stability checks."
+    }
+  ],
+  "unstable_relationships": [
+    {
+      "variable": "Copper Futures",
+      "transformation": "5D_return",
+      "roll_robustness": "sign_flip_under_filter"
+    },
+    {
+      "variable": "Nasdaq100 Futures",
+      "transformation": "20D_return",
+      "roll_robustness": "sign_flip_under_filter"
+    },
+    {
+      "variable": "Nasdaq100 Futures",
+      "transformation": "5D_return",
+      "roll_robustness": "sign_flip_under_filter"
+    },
+    {
+      "variable": "Inflation_Momentum",
+      "transformation": "1M_change",
+      "roll_robustness": "sign_flip_under_filter"
+    },
+    {
+      "variable": "2s10s",
+      "transformation": "20D_bp_change",
+      "roll_robustness": "sign_flip_under_filter"
+    }
+  ],
+  "current_2026_macro_context": {
+    "as_of_date": "2026-09-23",
+    "macro_regime": "High_Inflation_Slowdown",
+    "data_status": "Partial_Month_Snapshot",
+    "growth_momentum": 0.2879213121705485,
+    "inflation_momentum": -0.46353512655529344,
+    "growth_inflation_clock": "growth_up_inflation_down",
+    "dxy_20d_return": 0.018166242751419315,
+    "real_yield_level": 2.62,
+    "vix_level": 14.87,
+    "move_level": 78.5609,
+    "curve_2s10s_level": 0.25,
+    "nq_20d_return": 0.059902482345205676,
+    "copper_20d_return": 0.01669274778955998
+  },
+  "important_limitations": [
+    "Historical macro data are revised/ex-post rather than full ALFRED point-in-time vintages.",
+    "No historical consensus/surprise reconstruction.",
+    "NG source is Yahoo continuous futures auxiliary history, not authoritative CME settlements.",
+    "Frozen historical regimes are conditional/ex-post evidence, not a real-time tradable backtest.",
+    "Limited roll metadata; sign flips are explicitly marked unstable."
+  ],
+  "prompt2_required_inputs": [
+    "EIA storage",
+    "production",
+    "LNG exports",
+    "Henry Hub",
+    "weather",
+    "HDD/CDD",
+    "CFTC",
+    "seasonality"
+  ],
+  "recommended_variables_for_prompt2_interaction_tests": [
+    {
+      "variable": "Growth_Momentum",
+      "transformation": "level"
+    },
+    {
+      "variable": "ISM Manufacturing PMI",
+      "transformation": "distance_from_50"
+    }
+  ]
+}
