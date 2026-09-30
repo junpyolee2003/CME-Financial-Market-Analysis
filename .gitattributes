@@ -1,2 +1,5 @@
 # Preserve collected raw files byte-for-byte while accepting their CRLF endings.
 data/raw/** -text whitespace=cr-at-eol
+
+# Pinned silver analysis snapshots are verified by SHA-256; keep bytes unchanged.
+analysis/snapshots/silver_first_pass_*/** -text
