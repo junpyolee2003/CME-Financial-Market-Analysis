@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Awaitable, Callable
+from typing import Any, Awaitable, Callable
 
 
 @dataclass
@@ -33,6 +33,7 @@ class Story:
     latency_s: float | None = None  # posted_at -> first send, shown again when the alert is edited
     post_id: int | None = None
     changed: bool = False           # last duplicate added a new source channel
+    classification: Any = None      # src.classifier.Classification of the first post
 
 
 @dataclass

@@ -49,13 +49,22 @@ class RateLimitConfig(BaseModel):
     bundle_seconds: float = 5.0
 
 
+class ChannelOptions(BaseModel):
+    breaking_is_urgent: bool = True
+
+
 class Settings(BaseModel):
     channels: list[str]
+    channel_options: dict[str, ChannelOptions] = {}
+    team_default_mode: str = "relevant"
     dedupe: DedupeConfig = DedupeConfig()
     format: FormatConfig = FormatConfig()
     catch_up: CatchUpConfig = CatchUpConfig()
     ratelimit: RateLimitConfig = RateLimitConfig()
     database: str = "data/alerts.sqlite3"
+
+    def options(self, channel: str) -> ChannelOptions:
+        return self.channel_options.get(channel, ChannelOptions())
 
     @property
     def database_path(self) -> Path:

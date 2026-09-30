@@ -125,3 +125,52 @@ class Storage:
         await self.db.execute("INSERT INTO dead_letter(chat_id, payload, error, at) VALUES(?,?,?,?)",
                               (chat_id, payload, error, now_iso()))
         await self.db.commit()
+
+    # subscribers ----------------------------------------------------------
+    async def upsert_subscriber(self, chat_id: int, kind: str, mode: str = "relevant") -> None:
+        await self.db.execute(
+            """INSERT INTO subscribers(chat_id, kind, mode, created_at, active) VALUES(?,?,?,?,1)
+               ON CONFLICT(chat_id) DO UPDATE SET active=1""", (chat_id, kind, mode, now_iso()))
+        await self.db.commit()
+
+    async def deactivate_subscriber(self, chat_id: int) -> None:
+        await self.db.execute("UPDATE subscribers SET active=0 WHERE chat_id=?", (chat_id,))
+        await self.db.commit()
+
+    async def update_subscriber(self, chat_id: int, **fields) -> None:
+        allowed = {"mode", "tags", "muted_until"}
+        if not fields or set(fields) - allowed:
+            raise ValueError(f"unknown subscriber fields: {set(fields) - allowed}")
+        values = [json.dumps(v) if k == "tags" else v for k, v in fields.items()]
+        sets = ", ".join(f"{k}=?" for k in fields)
+        await self.db.execute(f"UPDATE subscribers SET {sets} WHERE chat_id=?", (*values, chat_id))
+        await self.db.commit()
+
+    async def active_subscribers(self):
+        from src.subscribers import Subscriber
+        async with self.db.execute(
+                "SELECT chat_id, kind, mode, tags, muted_until FROM subscribers WHERE active=1") as cur:
+            return [Subscriber.from_row(row) for row in await cur.fetchall()]
+
+    # keyword overrides ----------------------------------------------------
+    async def add_override(self, product: str, keyword: str, action: str, by_chat: int) -> None:
+        await self.db.execute("INSERT INTO keyword_overrides VALUES(?,?,?,?,?)",
+                              (product, keyword, action, by_chat, now_iso()))
+        await self.db.commit()
+
+    async def overrides(self) -> list[tuple[str, str, str]]:
+        async with self.db.execute("SELECT product, keyword, action FROM keyword_overrides ORDER BY rowid") as cur:
+            return [tuple(r) for r in await cur.fetchall()]
+
+    # status ---------------------------------------------------------------
+    async def channel_status(self, since_iso: str) -> list[tuple]:
+        """(channel, last_seen_at, via, posts_since, avg_receive_ms, avg_total_ms) per channel."""
+        async with self.db.execute(
+            """SELECT c.username, c.last_seen_at, c.via,
+                      (SELECT COUNT(*) FROM posts p WHERE p.channel=c.username AND p.received_at>=?),
+                      (SELECT AVG((julianday(p.received_at)-julianday(p.posted_at))*86400000) FROM posts p
+                         WHERE p.channel=c.username AND p.received_at>=? AND p.via IN ('telethon','fallback')),
+                      (SELECT AVG(d.total_latency_ms) FROM delivery_log d JOIN posts p ON p.id=d.post_id
+                         WHERE p.channel=c.username AND d.at>=? AND d.status='sent')
+               FROM channels c ORDER BY c.username""", (since_iso, since_iso, since_iso)) as cur:
+            return list(await cur.fetchall())

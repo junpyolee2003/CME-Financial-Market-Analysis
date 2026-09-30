@@ -6,6 +6,15 @@ channels:
   - TheKobeissiLetter
   - investinglivenews
 
+# 채널별 예외. breaking_is_urgent: false 이면 "BREAKING" 표시만으로는 🔴 긴급이 되지 않는다.
+# (TheKobeissiLetter는 해설 글 대부분에 BREAKING을 붙인다: 실측 297건 중 170건)
+channel_options:
+  TheKobeissiLetter:
+    breaking_is_urgent: false
+
+# 팀 그룹의 기본 수신 모드: all | relevant | urgent_only
+team_default_mode: relevant
+
 dedupe:
   window_minutes: 10
   threshold: 88          # rapidfuzz token_set_ratio

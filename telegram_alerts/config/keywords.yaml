@@ -1,0 +1,51 @@
+# 상품 태깅 규칙. 단어 경계(\b)로 매칭한다.
+#   keywords        : 대소문자 무시
+#   case_sensitive  : 대소문자 그대로만 매칭 (NQ, Meta 처럼 흔한 단어와 겹치는 것)
+#   exclude         : 매칭 전에 본문에서 지우는 구(오탐 방지). 대소문자 무시.
+# 봇 명령 /kw add|rm 으로 바꾼 키워드는 DB에 저장되어 이 파일 위에 덮어쓴다.
+
+products:
+  CL:
+    # "oil" 단독과 bpd는 명세 초안에 없던 것을 추가했다(실측: 석유 헤드라인 30건이 누락됨).
+    keywords: [oil, bpd, crude, WTI, Brent, OPEC, "OPEC+", barrel, barrels, oil price, oil prices, EIA crude,
+               API inventories, Cushing, SPR, refinery, refineries, gasoline, distillate, distillates,
+               Hormuz, Iran, Saudi, Houthi, Houthis, Red Sea, Russia oil, Russian oil]
+    case_sensitive: []
+    exclude: [palm oil, olive oil, cooking oil, vegetable oil, soybean oil, soyoil, canola oil, essential oil]
+  NG:
+    keywords: [natural gas, nat gas, natgas, LNG, Henry Hub, gas storage, EIA storage, Freeport LNG, TTF,
+               heating degree days]
+    case_sensitive: []
+    exclude: []           # "gas" 단독은 키워드가 아니므로 Gaza·휘발유(gas prices)는 태깅되지 않는다
+  NQ:
+    keywords: [Nasdaq, Nasdaq 100, Nasdaq-100, tech stocks, Magnificent 7, Magnificent Seven, Nvidia, NVDA,
+               Apple, AAPL, Microsoft, MSFT, Amazon, AMZN, Alphabet, GOOGL, GOOG, Tesla, TSLA, Broadcom, AVGO,
+               semiconductor, semiconductors, chip export, chip exports, AI capex]
+    case_sensitive: [NQ, NDX, Meta, META]
+    exclude: [Apple Daily]
+  GC:
+    keywords: [gold, XAU, bullion, safe haven, safe-haven, central bank gold, PBoC gold, GLD]
+    case_sensitive: []
+    exclude: [Goldman, gold medal, Gold Coast, golden]
+  SI:
+    keywords: [silver, XAG, SLV]
+    case_sensitive: []
+    exclude: [Silver Lake, Silvergate, silver lining, silver medal, Silver Spring]
+
+macro:
+  keywords: [Fed, Federal Reserve, FOMC, Powell, rate cut, rate cuts, rate hike, rate hikes, dot plot, CPI, PCE, NFP,
+             nonfarm payrolls, non-farm payrolls, jobless claims, GDP, ISM, PMI, retail sales,
+             Treasury yields, Treasury yield, 10-year, 10-yr, DXY, dollar index, tariff, tariffs, Trump,
+             ECB, BoJ, PBoC, sanctions, ceasefire, missile, missiles]
+  case_sensitive: []
+  exclude: [Federer, Federal Express]
+
+priority:
+  # 🔴 URGENT = (high_impact 중 하나 + 숫자) 또는 breaking 표시 또는 (상품 태그 + move_words)
+  high_impact: [CPI, core CPI, PCE, core PCE, NFP, nonfarm payrolls, non-farm payrolls, jobless claims,
+                GDP, ISM, FOMC, rate decision, interest rate decision, retail sales, PPI,
+                API crude, API inventories, EIA crude, crude oil inventories, crude inventories,
+                natural gas storage, gas storage, EIA storage]
+  breaking: ["BREAKING"]
+  move_words: [surge, surges, surged, plunge, plunges, plunged, spike, spikes, spiked, halt, halts, halted,
+               limit up, limit down, soar, soars, tumble, tumbles, crash, crashes]

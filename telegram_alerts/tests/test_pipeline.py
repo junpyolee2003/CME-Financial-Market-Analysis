@@ -6,6 +6,7 @@ import pytest
 
 from pydantic import SecretStr
 
+from src.classifier import Classifier
 from src.config import Secrets, load_settings
 from src.dedupe import Deduper
 from src.models import RawPost
@@ -14,6 +15,7 @@ from src.pipeline import Pipeline
 from src.ratelimit import RateLimiter
 from src.replay import replay_posts
 from src.storage import Storage
+from src.subscribers import Registry
 
 SAMPLES = Path(__file__).parent / "fixtures" / "samples.jsonl"
 NOW = datetime(2026, 10, 1, 13, 0, tzinfo=timezone.utc)
@@ -24,7 +26,11 @@ async def setup():
     storage = await Storage(":memory:").open()
     sender = ConsoleSender(stream=io.StringIO())
     notifier = Notifier(sender, RateLimiter(10**6, 10**6), storage)
-    pipeline = Pipeline(load_settings(), storage, Deduper(), notifier, [-100], clock=lambda: NOW)
+    await storage.upsert_subscriber(-100, "group", "all")  # "all" so every sample is delivered
+    registry = Registry(storage)
+    await registry.load()
+    pipeline = Pipeline(load_settings(), storage, Deduper(), notifier, registry, Classifier.from_file(),
+                        clock=lambda: NOW)
     notifier.render_story = pipeline.render_story
     yield pipeline, notifier, sender, storage
     await storage.close()
@@ -42,8 +48,29 @@ async def test_replay_sends_one_alert_per_story_and_edits_duplicates(setup, caps
         await notifier.drain()
     sends = [s for s in sender.sent if s[0] == "send"]
     edits = [s for s in sender.sent if s[0].startswith("edit")]
-    assert pipeline.stats == {"posts": 53, "stories": 37, "duplicates": 16, "skipped_seen": 0}
+    st = pipeline.stats
+    assert (st["posts"], st["stories"], st["duplicates"], st["skipped_seen"]) == (53, 37, 16, 0)
+    assert st["urgent"] + st["relevant"] + st["other"] == 37
     assert len(sends) == 37 and len(edits) == 13  # 3 duplicates were same-channel reposts
+
+
+async def test_relevant_mode_skips_other(setup):
+    pipeline, notifier, sender, storage = setup
+    await storage.update_subscriber(-100, mode="relevant")
+    await pipeline.registry.load()
+    await pipeline.handle(post("UK mortgage approvals 55K", msg_id=1))
+    await pipeline.handle(post("Brent crude settles at $102", msg_id=2))
+    await notifier.drain()
+    assert len(sender.sent) == 1 and sender.sent[0][2].startswith("🟡 [CL]")
+    async with storage.db.execute("SELECT priority, tags FROM posts ORDER BY msg_id") as cur:
+        assert await cur.fetchall() == [("other", "[]"), ("relevant", '["CL"]')]
+
+
+async def test_urgent_flag_reaches_notifier(setup):
+    pipeline, notifier, _, _ = setup
+    await pipeline.handle(post("US CPI YOY ACTUAL 3.2% (FORECAST 3.1%)", msg_id=3))
+    job = notifier.queue.get_nowait()
+    assert job.outgoing.urgent and job.outgoing.text.startswith("🔴 [MACRO]")
 
 
 async def test_same_message_twice_is_ignored(setup):
@@ -63,13 +90,14 @@ async def test_latency_is_shown_from_channel_timestamp(setup):
 
 async def test_catch_up_splits_recent_and_old(setup):
     pipeline, notifier, sender, storage = setup
-    missed = [post(f"Old headline {i}", minutes_ago=90 - i, msg_id=i) for i in range(5)]
+    missed = [post(f"Oil headline {i}", minutes_ago=90 - i, msg_id=i) for i in range(5)]
+    missed.append(post("UK mortgage approvals 55K", minutes_ago=80, msg_id=50))  # other: not in summary
     missed += [post("Saudi Aramco raises October OSP to Asia", minutes_ago=10, msg_id=100),
                post("Nvidia shares slide in premarket trading", minutes_ago=1, msg_id=101)]
     await pipeline.handle_catch_up(missed)
     await notifier.drain()
     bodies = [s[2] for s in sender.sent]
-    assert "놓친 글 5건" in bodies[0]
+    assert "놓친 글 5건" in bodies[0] and "mortgage" not in bodies[0]
     assert "Saudi Aramco" in bodies[1] and "Nvidia" in bodies[2] and len(bodies) == 3
     assert await storage.last_message_id("financialjuice") == 101
 

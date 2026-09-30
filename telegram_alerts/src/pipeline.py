@@ -1,4 +1,4 @@
-"""One post in, zero or one alert out: seen-check → dedupe → render → queue → persist.
+"""One post in, zero or one alert out: seen-check → dedupe → classify → route → render → queue → persist.
 
 Persistence runs after the alert is queued so SQLite never sits on the hot path.
 """
@@ -9,6 +9,7 @@ import time
 from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
 
+from src.classifier import OTHER, Classifier
 from src.config import Settings
 from src.dedupe import Deduper
 from src.formatter import render, render_catch_up_summary
@@ -18,20 +19,23 @@ log = logging.getLogger(__name__)
 
 
 class Pipeline:
-    def __init__(self, settings: Settings, storage, deduper: Deduper, notifier, targets: list[int],
+    def __init__(self, settings: Settings, storage, deduper: Deduper, notifier, registry, classifier: Classifier,
                  clock=lambda: datetime.now(timezone.utc)):
         self.settings = settings
         self.storage = storage
         self.deduper = deduper
         self.notifier = notifier
-        self.targets = targets
+        self.registry = registry
+        self.classifier = classifier
         self.clock = clock
         self.recent_ids: OrderedDict[tuple[str, int], None] = OrderedDict()
-        self.stats = {"posts": 0, "stories": 0, "duplicates": 0, "skipped_seen": 0}
+        self.stats = {"posts": 0, "stories": 0, "duplicates": 0, "skipped_seen": 0,
+                      "urgent": 0, "relevant": 0, "other": 0, "no_recipient": 0}
 
     def render_story(self, story: Story) -> str:
+        header = story.classification.header() if story.classification else ""
         return render(story, latency_s=story.latency_s, tz=self.settings.format.timezone,
-                      body_max=self.settings.format.body_max_chars)
+                      body_max=self.settings.format.body_max_chars, header=header)
 
     def _remember(self, key: tuple[str, int]) -> bool:
         """False if this exact channel message was already handled (Telethon/fallback/catch-up overlap)."""
@@ -57,16 +61,27 @@ class Pipeline:
         story, is_new = self.deduper.process(post)
         if is_new:
             self.stats["stories"] += 1
-            story.latency_s = self._latency(post)
-            html = self.render_story(story)
-            receive_ms = 0 if post.via == "replay" else int((post.received_at - post.posted_at).total_seconds() * 1000)
-            timings = {"receive": receive_ms,
-                       "process": int((time.perf_counter() - started) * 1000)}
-            for chat_id in self.targets:
-                await self.notifier.submit(chat_id, Outgoing(story, html, post.photo_fetch, False, timings))
+            options = self.settings.options(post.channel)
+            story.classification = self.classifier.classify(post.text, breaking_is_urgent=options.breaking_is_urgent)
+            priority = story.classification.priority
+            self.stats[priority] += 1
+            recipients = self.registry.recipients(story.classification, self.clock())
+            if recipients:
+                story.latency_s = self._latency(post)
+                html = self.render_story(story)
+                receive_ms = 0 if post.via == "replay" else int((post.received_at - post.posted_at).total_seconds() * 1000)
+                timings = {"receive": receive_ms, "process": int((time.perf_counter() - started) * 1000)}
+                urgent = priority == "urgent"
+                for chat_id in recipients:
+                    await self.notifier.submit(chat_id, Outgoing(story, html, post.photo_fetch, urgent, timings))
+            else:
+                self.stats["no_recipient"] += 1
+                if priority == OTHER:
+                    log.debug("other (logged only): %s", post.text[:80])
         else:
             self.stats["duplicates"] += 1
-        post_id = await self.storage.save_post(post, story, is_new)
+        c = story.classification
+        post_id = await self.storage.save_post(post, story, is_new, c.tags if c else (), c.priority if c else "")
         if is_new:
             story.post_id = post_id
         await self.storage.mark_seen(post)
@@ -84,13 +99,17 @@ class Pipeline:
             if not self._remember((post.channel, post.msg_id)):
                 continue
             story, is_new = self.deduper.process(post)
-            await self.storage.save_post(post, story, is_new)
-            await self.storage.mark_seen(post)
             if is_new:
+                options = self.settings.options(post.channel)
+                story.classification = self.classifier.classify(post.text, breaking_is_urgent=options.breaking_is_urgent)
+            c = story.classification
+            await self.storage.save_post(post, story, is_new, c.tags if c else (), c.priority if c else "")
+            await self.storage.mark_seen(post)
+            if is_new and c and c.priority != OTHER:  # the summary lists only relevant/urgent stories
                 summary_stories.append(story)
         if summary_stories:
             html = render_catch_up_summary(summary_stories, tz=self.settings.format.timezone)
-            for chat_id in self.targets:
+            for chat_id in self.registry.unmuted(self.clock()):
                 await self.notifier.submit(chat_id, Outgoing(summary_stories[0], html, None, False, {}))
             log.info("catch-up summary: %d stories older than %d min", len(summary_stories),
                      self.settings.catch_up.individual_minutes)
