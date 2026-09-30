@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model NewsSource {
+  id          String     @id
+  sourceName  String     @unique
+  reliability Int
+  sourceUrl   String
+  items       NewsItem[]
+}
+
+model NewsItem {
+  id               String    @id
+  externalId       String
+  headline         String
+  body             String
+  sourceId         String
+  source           NewsSource @relation(fields: [sourceId], references: [id])
+  sourceUrl        String
+  publishedAt      DateTime
+  receivedAt       DateTime
+  classifiedAt     DateTime?
+  storedAt         DateTime?
+  pushedAt         DateTime?
+  telegramVerified Boolean @default(false)
+  assets           String[]
+  categories       String[]
+  countries        String[]
+  importanceScore  Int
+  sentiment        String
+  direction        Json
+  eventType        String
+  isBreaking       Boolean
+  confidence       Int
+  duplicateGroupId String
+  event            NewsEvent @relation(fields: [duplicateGroupId], references: [id])
+  similarity       Float     @default(1)
+  analysis         Json
+  @@unique([sourceId, externalId])
+  @@index([publishedAt])
+  @@index([duplicateGroupId])
+  @@index([telegramVerified])
+}
+
+model NewsEvent {
+  id              String    @id
+  headline        String
+  publishedAt     DateTime
+  updatedAt       DateTime  @updatedAt
+  importanceScore Int
+  confidence      Int
+  isBreaking      Boolean
+  assets          String[]
+  categories      String[]
+  analysis        Json
+  items           NewsItem[]
+  notifications   NotificationLog[]
+  @@index([publishedAt(sort: Desc)])
+  @@index([importanceScore])
+  @@index([assets], type: Gin)
+  @@index([categories], type: Gin)
+}
+
+model Asset {
+  symbol  String @id
+  name    String
+  drivers String[]
+}
+
+model Category {
+  code String @id
+  name String
+}
+
+model AlertRule {
+  id           String   @id @default(cuid())
+  name         String
+  asset        String?
+  minimumScore Int      @default(80)
+  categories   String[]
+  keywords     String[]
+  channels     String[]
+  enabled      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+model UserKeyword {
+  id      String @id @default(cuid())
+  keyword String @unique
+}
+
+model NotificationLog {
+  id        String    @id @default(cuid())
+  eventId   String
+  event     NewsEvent @relation(fields: [eventId], references: [id])
+  channel   String
+  status    String    @default("pending")
+  attempts  Int       @default(0)
+  error     String?
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+  @@unique([eventId, channel])
+  @@index([status, createdAt])
+}
+
+model MarketData {
+  symbol     String   @id
+  value      Float
+  change     Float
+  unit       String
+  provider   String
+  isMock     Boolean  @default(true)
+  observedAt DateTime
+}
+
+model Setting {
+  key   String @id
+  value Json
+}

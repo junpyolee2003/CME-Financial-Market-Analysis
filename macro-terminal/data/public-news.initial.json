@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "observedAt": "2026-09-30T10:50:46.000Z",
+  "discovery": "manual-public-web",
+  "posts": [
+    {
+      "sourceId": "WalterBloomberg",
+      "messageId": "36132",
+      "label": "리비아 샤라라 유전 생산량 증가 보도",
+      "assets": ["WTI", "BRENT", "COMMODITIES"],
+      "context": "원유 공급 관련 게시물. 실제 생산량과 게시 시각은 아래 원문에서 확인하세요."
+    },
+    {
+      "sourceId": "WalterBloomberg",
+      "messageId": "36130",
+      "label": "영란은행의 AI 시장 조정 위험 경고 보도",
+      "assets": ["NASDAQ", "SP500"],
+      "context": "기술주 밸류에이션과 위험선호 관련 게시물. 확정적인 가격 방향을 부여하지 않습니다."
+    },
+    {
+      "sourceId": "WalterBloomberg",
+      "messageId": "36129",
+      "label": "프랑스 국채 위험 프리미엄 확대 보도",
+      "assets": [],
+      "context": "유럽 국채·글로벌 위험선호 관련 게시물이며 미국 국채 수익률의 직접 관측치는 아닙니다."
+    },
+    {
+      "sourceId": "FinancialJuice",
+      "messageId": "137239",
+      "label": "독일의 2027년 전략 가스 비축 계획 보도",
+      "assets": ["NATGAS"],
+      "context": "유럽 가스 정책입니다. 미국 Henry Hub에 대한 영향은 간접적일 수 있습니다."
+    },
+    {
+      "sourceId": "FinancialJuice",
+      "messageId": "137238",
+      "label": "독일의 지정학적 위험 대응 가스 저장 확대 보도",
+      "assets": ["NATGAS"],
+      "context": "유럽 가스 저장 수요 관련 게시물. 미국 가스의 즉각적인 매매 신호로 취급하지 않습니다."
+    },
+    {
+      "sourceId": "FinancialJuice",
+      "messageId": "137225",
+      "label": "러시아의 경유 수출 금지 연장 보도",
+      "assets": ["WTI", "BRENT", "COMMODITIES"],
+      "context": "석유제품 공급 관련 게시물. 원유 공급 변화와는 구분해서 해석해야 합니다."
+    }
+  ]
+}

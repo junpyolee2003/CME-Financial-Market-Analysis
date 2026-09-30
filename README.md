@@ -1,5 +1,18 @@
 # CME Financial Market Analysis
 
+## Macro News Intelligence Terminal
+
+Walter Bloomberg / FinancialJuice 뉴스의 중요도 분류, 중복 사건 병합, 자산별 대시보드 및 알림을 제공하는 독립 Next.js 앱은 [`macro-terminal/`](macro-terminal/README.md)에 있습니다. 기존 Python 분석 프로젝트와 별도로 실행합니다.
+
+```powershell
+cd macro-terminal
+Copy-Item .env.example .env
+npm ci
+npm run dev
+```
+
+Node.js 22.12+가 필요합니다. 기본 데모는 DB와 Telegram 연결 없이 실행됩니다. 실제 수집은 채널 운영자가 봇에 접근을 허용해야 하며, 상세 설정과 Docker 실행 방법은 [앱 README](macro-terminal/README.md)를 참고하세요.
+
 매크로 레짐 연구와 로컬 시장 대시보드.
 
 ## 로컬 대시보드

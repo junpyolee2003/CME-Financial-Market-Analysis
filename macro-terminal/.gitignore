@@ -1,0 +1,17 @@
+node_modules/
+.next/
+generated/
+.env*
+!.env.example
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+.local/
+
+.venv/
+__pycache__/
+*.session*
+*.sqlite3*
+
+.next-local/

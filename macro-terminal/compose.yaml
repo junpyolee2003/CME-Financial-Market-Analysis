@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: macro
+      POSTGRES_USER: macro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-macro}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U macro -d macro"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: .
+    profiles: ["app"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://macro:${POSTGRES_PASSWORD:-macro}@postgres:5432/macro
+    command: ["sh", "-c", "npm run db:deploy && npm run db:seed"]
+    depends_on:
+      postgres: { condition: service_healthy }
+  web:
+    build: .
+    profiles: ["app"]
+    env_file: .env
+    environment:
+      NEWS_SOURCE: telegram
+      DATABASE_URL: postgresql://macro:${POSTGRES_PASSWORD:-macro}@postgres:5432/macro
+      REDIS_URL: redis://redis:6379
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+  worker:
+    build: .
+    profiles: ["app"]
+    env_file: .env
+    environment:
+      NEWS_SOURCE: telegram
+      DATABASE_URL: postgresql://macro:${POSTGRES_PASSWORD:-macro}@postgres:5432/macro
+      REDIS_URL: redis://redis:6379
+    command: ["npm", "run", "worker"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+  ingestion:
+    build:
+      context: .
+      dockerfile: ingestion/Dockerfile
+    profiles: ["telegram"]
+    env_file: .env
+    environment:
+      NEWS_SOURCE: telegram
+      TELEGRAM_SESSION: /session/account.session
+      REDIS_URL: redis://redis:6379
+    command: ["python", "-m", "ingestion", "run"]
+    restart: unless-stopped
+    volumes: ["telegram-session:/session"]
+    depends_on:
+      redis: { condition: service_healthy }
+volumes:
+  postgres-data:
+  redis-data:
+  telegram-session:
