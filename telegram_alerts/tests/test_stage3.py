@@ -304,3 +304,14 @@ async def test_summary_is_added_by_edit_after_original(storage):
     assert "🇰🇷" not in sender.sent[0][2]
     await asyncio.gather(*pipeline.background)
     assert sender.sent[-1][0].startswith("edit") and "🇰🇷 OPEC+ 할당 유지 전망" in sender.sent[-1][2]
+
+
+def test_shipped_calendar_holiday_moves_and_macro_dates():
+    cal = Calendar.from_file()
+    week = cal.events_between(datetime(2026, 10, 12, 0, 0, tzinfo=UTC), datetime(2026, 10, 17, 0, 0, tzinfo=UTC))
+    got = [(e.name, e.at.strftime("%m-%d %H:%M")) for e in week]
+    assert ("API 원유재고", "10-14 20:30") in got           # Wed 16:30 EDT after Columbus Day
+    assert ("EIA 원유재고", "10-15 16:00") in got           # Thu 12:00 EDT
+    assert ("미국 CPI(9월)", "10-14 12:30") in got
+    assert ("EIA 천연가스 재고", "10-15 14:30") in got       # unchanged Thursday 10:30
+    assert not any(n == "EIA 원유재고" and t.startswith("10-14") for n, t in got)
