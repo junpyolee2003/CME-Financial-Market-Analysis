@@ -1201,7 +1201,7 @@ def write_validation(output_files: list[str], figure_files: list[str]) -> None:
 - Main baseline: `669ad77f2d136cd1efe9f98fe9e353af3c642961`
 - Prompt 1 commit: `dd02e2a8b9d0a4fe9521d794a8ae96e0f08d6cdb`
 - Prompt 2 commit: `327284f7fe851c83dbce86d2c1c650e01ec782ca`
-- Prompt 3 analysis commit: `TO_BE_RECORDED_AFTER_COMMIT`
+- Prompt 3 analysis commit: `1e74af55037762dce5a625fa8f969603cc929663`
 - Analysis timestamp: `{ANALYSIS_TS}`
 - Upstream Prompt 1/2 outputs modified: no
 
@@ -1273,7 +1273,7 @@ def write_handoff(output_files: list[str], figure_files: list[str], active: pd.S
         "main_baseline_commit": "669ad77f2d136cd1efe9f98fe9e353af3c642961",
         "prompt1_commit": "dd02e2a8b9d0a4fe9521d794a8ae96e0f08d6cdb",
         "prompt2_commit": "327284f7fe851c83dbce86d2c1c650e01ec782ca",
-        "prompt3_final_commit": "TO_BE_RECORDED_AFTER_COMMIT",
+        "prompt3_final_commit": "1e74af55037762dce5a625fa8f969603cc929663",
         "prompt1_handoff_reference": "analysis/ng/handoff_prompt1.json",
         "prompt2_handoff_reference": "analysis/ng/handoff_prompt2.json",
         "current_analysis_timestamp": ANALYSIS_TS,
