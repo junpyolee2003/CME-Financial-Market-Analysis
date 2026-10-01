@@ -1,6 +1,6 @@
 import { isLocal, localRequest } from "@/server/local";
 import { guard } from "@/server/auth";
-import { isDemo } from "@/server/env";
+import { isDemo, isPostgres } from "@/server/env";
 import { redis } from "@/server/redis";
 import { listEvents } from "@/server/repository";
 import { db } from "@/server/db";
@@ -13,9 +13,19 @@ export async function GET(request: Request) {
     const events = await listEvents();
     const latency = isDemo()
       ? []
-      : (await redis().lrange("macro:latency", 0, 199)).map(
-          (s) => JSON.parse(s) as { totalMs: number; receivedToPushMs: number; at: string },
-        );
+      : isPostgres()
+        ? events.flatMap((e) =>
+            e.items
+              .filter((i) => i.pushedAt)
+              .map((i) => ({
+                totalMs: Date.parse(i.storedAt!) - Date.parse(i.receivedAt),
+                receivedToPushMs: Date.parse(i.pushedAt!) - Date.parse(i.receivedAt),
+                at: i.pushedAt!,
+              })),
+          )
+        : (await redis().lrange("macro:latency", 0, 199)).map(
+            (s) => JSON.parse(s) as { totalMs: number; receivedToPushMs: number; at: string },
+          );
     const sorted = latency.map((x) => x.receivedToPushMs).sort((a, b) => a - b);
     const notifications = isDemo()
       ? []

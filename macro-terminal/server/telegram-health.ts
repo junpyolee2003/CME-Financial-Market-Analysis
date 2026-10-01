@@ -1,6 +1,7 @@
 import { isLocal, localRequest } from "./local";
 import { Redis } from "ioredis";
-import { isDemo } from "./env";
+import { postgresHealth } from "./postgres-state";
+import { isDemo, isPostgres } from "./env";
 export function offline(reason: string) {
   return {
     connected: false,
@@ -44,6 +45,20 @@ export async function telegramHealth() {
       return parseHealth(result.raw, result.worker);
     } catch {
       return offline("Local processing service unavailable");
+    }
+  }
+  if (isPostgres()) {
+    try {
+      const state = await postgresHealth();
+      return {
+        ...parseHealth(state.raw, state.worker),
+        lastProcessedMessageId: state.lastProcessedMessageId,
+      };
+    } catch {
+      return {
+        ...offline("PostgreSQL unavailable; worker status unverified"),
+        lastProcessedMessageId: { WalterBloomberg: null, FinancialJuice: null },
+      };
     }
   }
   const client = new Redis(process.env.REDIS_URL ?? "redis://localhost:6379", {

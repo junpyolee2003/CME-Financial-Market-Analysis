@@ -1,6 +1,7 @@
 import { isLocal, localRequest } from "@/server/local";
 import { guard } from "@/server/auth";
-import { isDemo } from "@/server/env";
+import { markPostgresPushed } from "@/server/postgres-state";
+import { isDemo, isPostgres } from "@/server/env";
 import { redis } from "@/server/redis";
 import { listEvents, preferences } from "@/server/repository";
 import { alertChannels } from "@/core/alerts";
@@ -44,6 +45,8 @@ export async function GET(request: Request) {
           if (changed.length || !initialized) send("news", { events, alerts, snapshot: !initialized });
           if (isLocal() && changed.length)
             void localRequest("/pushed", { ids: changed.map((e) => e.id) }).catch(() => {});
+          if (isPostgres() && changed.length)
+            void markPostgresPushed(changed.map((e) => e.id)).catch(() => {});
           initialized = true;
           send("heartbeat", { at: new Date().toISOString() });
         } catch {
@@ -58,7 +61,7 @@ export async function GET(request: Request) {
           else if (isDemo()) void refresh();
           else cleanup();
         },
-        isLocal() ? 1000 : isDemo() ? 1500 : 3000,
+        isLocal() || isPostgres() ? 1000 : isDemo() ? 1500 : 3000,
       );
       cleanup = () => {
         if (closed) return;
@@ -77,7 +80,7 @@ export async function GET(request: Request) {
         cleanup();
         return;
       }
-      if (!isDemo() && !isLocal()) {
+      if (!isDemo() && !isLocal() && !isPostgres()) {
         subscriber = redis().duplicate();
         subscriber.on("message", () => {
           void refresh();

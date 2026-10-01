@@ -1,10 +1,18 @@
 import type { AlertChannel, NewsEvent } from "@/core/types";
 import { priority } from "@/core/alerts";
-import { requireEnv } from "./env";
+import { requireEnv, isPostgres } from "./env";
 import { db } from "./db";
 import { deserialize, eventInclude } from "./repository";
 import { redis } from "./redis";
 
+export class TelegramDeliveryError extends Error {
+  constructor(
+    message: string,
+    public retryAfter = 30,
+  ) {
+    super(message);
+  }
+}
 export class TelegramBotAlert implements AlertChannel {
   name = "telegram" as const;
   async send(event: NewsEvent) {
@@ -22,15 +30,19 @@ export class TelegramBotAlert implements AlertChannel {
     });
     const body = (await response.json()) as { ok: boolean; parameters?: { retry_after?: number } };
     if (!response.ok || !body.ok) {
-      if (body.parameters?.retry_after)
+      if (body.parameters?.retry_after && !isPostgres())
         await redis().set("macro:telegram-retry", "1", "EX", body.parameters.retry_after);
-      throw new Error(`Telegram send rejected (${response.status})`);
+      throw new TelegramDeliveryError(
+        `Telegram send rejected (${response.status})`,
+        body.parameters?.retry_after ?? 30,
+      );
     }
   }
 }
 export class BrowserAlert implements AlertChannel {
   name = "browser" as const;
   async send(event: NewsEvent) {
+    if (isPostgres()) return; // PostgreSQL SSE polling delivers browser events.
     await redis().publish("macro:alerts", JSON.stringify({ id: event.id }));
   }
 }

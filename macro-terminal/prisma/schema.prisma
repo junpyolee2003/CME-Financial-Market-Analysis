@@ -105,6 +105,9 @@ model NotificationLog {
   error     String?
   createdAt DateTime  @default(now())
   sentAt    DateTime?
+  retryAt   DateTime @default(now())
+  lockedUntil DateTime?
+  leaseOwner String?
   @@unique([eventId, channel])
   @@index([status, createdAt])
 }
@@ -122,4 +125,39 @@ model MarketData {
 model Setting {
   key   String @id
   value Json
+}
+
+model TelegramInbox {
+  id          String   @id
+  sourceId    String
+  messageId   BigInt
+  payload     Json
+  status      String   @default("pending")
+  attempts    Int      @default(0)
+  availableAt DateTime @default(now())
+  lockedUntil DateTime?
+  leaseOwner  String?
+  error       String?
+  createdAt   DateTime @default(now())
+  @@unique([sourceId, messageId])
+  @@index([status, availableAt])
+}
+
+model TelegramCheckpoint {
+  sourceId                 String @id
+  lastProcessedMessageId    BigInt @default(0)
+  lastEnqueuedMessageId     BigInt @default(0)
+  updatedAt                DateTime @default(now())
+}
+
+model WorkerHealth {
+  name      String @id
+  payload   Json
+  updatedAt DateTime @default(now())
+}
+
+model LoginBucket {
+  key       String @id
+  count     Int @default(0)
+  expiresAt DateTime
 }

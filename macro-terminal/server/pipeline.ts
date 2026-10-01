@@ -1,3 +1,4 @@
+import { isPostgres } from "./env";
 import { performance } from "node:perf_hooks";
 import { normalize } from "@/core/normalize";
 import { analyzer } from "@/core/analyzer";
@@ -122,6 +123,19 @@ export async function processNews(raw: RawNews) {
   );
   storedAt ??= new Date().toISOString();
   await db().newsItem.update({ where: { id: item.id }, data: { storedAt: new Date(storedAt) } });
+  if (isPostgres()) {
+    console.info(
+      JSON.stringify({
+        type: "pipeline_stored",
+        itemId: item.id,
+        receivedAt: item.receivedAt,
+        classifiedAt,
+        storedAt,
+        stagesMs: timings,
+      }),
+    );
+    return event;
+  }
   await redis().publish("macro:events", JSON.stringify({ eventId: event.id, updatedAt: event.updatedAt }));
   const pushedAt = new Date().toISOString();
   await db().newsItem.update({ where: { id: item.id }, data: { pushedAt: new Date(pushedAt) } });

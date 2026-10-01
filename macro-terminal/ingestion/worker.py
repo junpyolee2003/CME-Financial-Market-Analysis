@@ -69,6 +69,10 @@ def configuration():
     if not session.is_absolute() and session.parent == Path("."):
         session = base / session
     session = session.resolve()
+    if os.getenv("PROCESSING_BACKEND") == "postgres":
+        root = Path(os.getenv("RAILWAY_VOLUME_MOUNT_PATH", "/data")).resolve()
+        if not session.is_relative_to(root):
+            raise ValueError("Production TELEGRAM_SESSION must be inside the mounted persistent volume")
     if session.suffix != ".session":
         session = Path(str(session) + ".session")
     if session.parent in (Path.home(), Path.cwd(), Path.cwd().parent):
@@ -170,6 +174,10 @@ async def run(command, api_id, api_hash, session):
                 log.info("read_access_verified channel=%s", channel)
             log.info("Connection test passed; this is not a running worker heartbeat.")
             return
+        if os.getenv("PROCESSING_BACKEND") == "postgres":
+            from .postgres import run_postgres
+            await run_postgres(client, entities)
+            return
         spool = Spool(session.parent / ("local-outbox.sqlite3" if local else "outbox.sqlite3"))
 
         @client.on(events.NewMessage(chats=list(entities.values())))
@@ -251,7 +259,7 @@ async def run(command, api_id, api_hash, session):
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
-        if command == "run":
+        if command == "run" and os.getenv("PROCESSING_BACKEND") != "postgres":
             with contextlib.suppress(Exception):
                 await health(False)
         await client.disconnect()

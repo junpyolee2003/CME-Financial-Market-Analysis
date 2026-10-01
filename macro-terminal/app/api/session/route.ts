@@ -1,7 +1,9 @@
 import { isLocal } from "@/server/local";
 import { createSession, SESSION_COOKIE, SESSION_SECONDS, verifyPassword } from "@/server/auth";
 import { redis } from "@/server/redis";
-import { isDemo } from "@/server/env";
+import { db } from "@/server/db";
+import { LOGIN_RATE_LIMIT } from "@/core/postgres-sql";
+import { isDemo, isPostgres } from "@/server/env";
 import { NextResponse } from "next/server";
 export async function POST(request: Request) {
   if (request.headers.get("origin") !== (process.env.APP_ORIGIN ?? new URL(request.url).origin))
@@ -9,8 +11,10 @@ export async function POST(request: Request) {
   if (!isDemo() && !isLocal()) {
     try {
       const key = "macro:login-attempts";
-      const count = await redis().incr(key);
-      if (count === 1) await redis().expire(key, 60);
+      const count = isPostgres()
+        ? (await db().$queryRawUnsafe<{ count: number }[]>(LOGIN_RATE_LIMIT))[0].count
+        : await redis().incr(key);
+      if (!isPostgres() && count === 1) await redis().expire(key, 60);
       if (count > 10)
         return Response.json({ error: "Too many attempts. Retry in one minute." }, { status: 429 });
     } catch {

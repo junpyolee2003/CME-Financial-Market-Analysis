@@ -1,0 +1,13 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+watchPatterns = ["/macro-terminal/**"]
+
+[deploy]
+preDeployCommand = "npm run db:deploy"
+startCommand = "npm run start"
+healthcheckPath = "/api/health/ready"
+healthcheckTimeout = 180
+restartPolicyType = "ALWAYS"
+numReplicas = 1
+sleepApplication = false

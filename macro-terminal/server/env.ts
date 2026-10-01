@@ -11,3 +11,5 @@ export function requireEnv(key: string): string {
   if (!value) throw new Error(`Missing environment variable: ${key}`);
   return value;
 }
+
+export const isPostgres = () => process.env.PROCESSING_BACKEND === "postgres";

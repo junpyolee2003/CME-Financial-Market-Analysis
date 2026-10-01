@@ -1,0 +1,14 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "railway/Worker.Dockerfile"
+watchPatterns = ["/macro-terminal/**"]
+
+[deploy]
+preDeployCommand = "npm run db:deploy"
+startCommand = "node railway/start-worker.mjs"
+healthcheckPath = "/health/ready"
+healthcheckTimeout = 180
+restartPolicyType = "ALWAYS"
+numReplicas = 1
+sleepApplication = false
+requiredMountPath = "/data"
