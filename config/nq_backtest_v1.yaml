@@ -1,0 +1,9 @@
+schema_version: 1
+status: skeleton_part0
+enabled: false
+research_end: 2025-12-31
+oos_start: 2026-01-01
+transaction_costs: null
+roll_method: null
+adjustment_method: null
+notes: Part 6 owns walk-forward design and parameter freeze; no backtest or method optimization is allowed in Part 0.

@@ -1,0 +1,15 @@
+schema_version: 1
+status: skeleton_part0
+blocks:
+  macro: {}
+  fundamentals: {}
+  rates: {}
+  liquidity: {}
+  breadth: {}
+  positioning: {}
+  volatility: {}
+  technical: {}
+target_horizons: [1, 3, 5, 10, 20]
+primary_tactical_horizons: [5, 10]
+weights: null
+notes: No features, thresholds, directions, or predictive weights are selected in Part 0.

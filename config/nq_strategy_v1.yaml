@@ -1,0 +1,8 @@
+schema_version: 1
+status: skeleton_part0
+enabled: false
+model_version: null
+entry_rules: null
+exit_rules: null
+risk_rules: null
+notes: Part 7 owns strategy and risk rules after nq_model_v1 is frozen; Part 0 emits no signal.

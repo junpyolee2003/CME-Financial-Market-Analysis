@@ -1,0 +1,12 @@
+schema_version: 1
+status: skeleton_part0
+research_end: 2025-12-31
+oos_start: 2026-01-01
+tests: [spearman, pearson, quintile, hac_ols, rolling_stability]
+multiple_testing:
+  method: benjamini_hochberg
+execution_timing:
+  feature_timestamp: completed_day_t_close
+  earliest_execution: day_t_plus_1_tradable_session
+intraday_scope: excluded
+notes: Listed methods are preregistered for later Parts and are not executed in Part 0.

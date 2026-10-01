@@ -1,0 +1,19 @@
+{
+  "run_id": "20261001T102541Z_08a33194",
+  "as_of": "2026-10-01",
+  "collected_at": "2026-10-01T10:25:41+00:00",
+  "branch": "NASDAQ100",
+  "freshness_statuses": {
+    "BLOCKED": 8,
+    "OK": 8,
+    "STALE": 7
+  },
+  "inventory_rows": 74,
+  "quality_flags": 0,
+  "critical_blockers": [
+    "NQ_INDIVIDUAL_CONTRACTS",
+    "DGS10",
+    "DFII10"
+  ],
+  "directional_output_generated": false
+}
