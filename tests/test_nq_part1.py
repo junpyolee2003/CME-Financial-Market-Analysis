@@ -14,6 +14,7 @@ from src.nq.macro_relationship import (
     benjamini_hochberg,
     estimate_hac_effects,
     file_sha256,
+    load_part1_config,
     mark_regime_transitions,
     run_part1,
     summarize_distributions,
@@ -64,9 +65,9 @@ class NQPart1Tests(unittest.TestCase):
 
     def test_nominal_cluster_ids_do_not_enter_inference(self) -> None:
         observations = self.result["observations"].copy()
-        first, _ = estimate_hac_effects(observations, min_inference_n=20, confidence_level=0.95, fdr_alpha=0.05)
+        first, _ = estimate_hac_effects(observations, min_inference_n=20, confidence_level=0.95, fdr_alpha=0.05, hac_max_lags=1)
         observations["cluster_nominal_id"] = 100 - observations["cluster_nominal_id"]
-        second, _ = estimate_hac_effects(observations, min_inference_n=20, confidence_level=0.95, fdr_alpha=0.05)
+        second, _ = estimate_hac_effects(observations, min_inference_n=20, confidence_level=0.95, fdr_alpha=0.05, hac_max_lags=1)
         pd.testing.assert_frame_equal(first, second)
         self.assertNotIn("cluster_nominal_id", first.columns)
 
@@ -76,6 +77,14 @@ class NQPart1Tests(unittest.TestCase):
         self.assertEqual(len(low), len(REQUIRED_HORIZONS))
         self.assertTrue(low["sample_status"].eq("LOW_SAMPLE").all())
         self.assertFalse(low["significance_reliable"].any())
+
+    def test_all_hac_rows_use_configured_monthly_lag(self) -> None:
+        config = load_part1_config(DEFAULT_CONFIG)
+        self.assertEqual(config["inference"]["hac_max_lags_monthly"], 1)
+        self.assertNotIn("hac_max_lag_rule", config["inference"])
+        self.assertTrue(self.result["effects"]["hac_max_lags"].eq(1).all())
+        source = (ROOT / "src/nq/macro_relationship.py").read_text(encoding="utf-8")
+        self.assertNotIn("horizon_minus_one", source)
 
     def test_bh_fdr_is_deterministic_and_monotone(self) -> None:
         values = [0.01, 0.04, 0.03, 0.002, np.nan]
@@ -105,13 +114,23 @@ class NQPart1Tests(unittest.TestCase):
         self.assertTrue((pivot["EXCLUDE_RETURN_SUSPECTS"] <= pivot["ALL"]).all())
         self.assertTrue((pivot["EXCLUDE_RETURN_OR_VOLUME_SUSPECTS"] <= pivot["EXCLUDE_RETURN_SUSPECTS"]).all())
 
-    def test_yahoo_outputs_are_provisional_and_non_authoritative(self) -> None:
+    def test_yahoo_outputs_preserve_research_and_pnl_policy(self) -> None:
         observations = self.result["observations"]
+        handoff = self.result["handoff"]
+        manifest = self.result["manifest"]
         self.assertEqual(set(observations["price_source"]), {"Yahoo NQ=F"})
         self.assertEqual(set(observations["research_status"]), {"PROVISIONAL"})
         self.assertFalse(observations["authoritative"].any())
-        self.assertTrue(self.result["handoff"]["requires_authoritative_rerun"])
-        self.assertEqual(self.result["manifest"]["price_column"], "Close")
+        self.assertTrue(handoff["ready_for_part2"])
+        self.assertFalse(handoff["requires_authoritative_rerun"])
+        self.assertTrue(handoff["valid_for_research_relationships"])
+        self.assertFalse(handoff["valid_for_exact_futures_pnl"])
+        self.assertTrue(handoff["individual_contract_validation_deferred_to_part6"])
+        self.assertEqual(handoff["research_framework_status"], "COMPLETE_FOR_PARTS_1_TO_5")
+        self.assertEqual(manifest["price_column"], "Close")
+        self.assertTrue(manifest["valid_for_research_relationships"])
+        self.assertFalse(manifest["valid_for_exact_futures_pnl"])
+        self.assertTrue(manifest["individual_contract_validation_deferred_to_part6"])
 
     def test_path_excursions_include_zero_at_entry(self) -> None:
         valid = self.result["observations"].dropna(

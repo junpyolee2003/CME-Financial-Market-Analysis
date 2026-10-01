@@ -36,7 +36,8 @@ returns:
 inference:
   method: one_vs_complement_ols_hac
   reference: all_other_regimes
-  hac_max_lag_rule: horizon_minus_one
+  hac_max_lags_monthly: 1
+  hac_lag_rationale: Monthly regime anchors warrant one adjacent-month lag for limited serial correlation.
   confidence_level: 0.95
   fdr_method: benjamini_hochberg
   fdr_alpha: 0.05

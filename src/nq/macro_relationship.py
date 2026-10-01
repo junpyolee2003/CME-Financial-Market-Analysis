@@ -412,8 +412,12 @@ def estimate_hac_effects(
     min_inference_n: int,
     confidence_level: float,
     fdr_alpha: float,
+    hac_max_lags: int,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Estimate one-vs-complement regime associations with horizon-aware HAC."""
+    """Estimate regime associations with a fixed monthly-anchor HAC lag."""
+
+    if hac_max_lags < 0:
+        raise ValueError("hac_max_lags must be non-negative")
 
     rows: list[dict[str, Any]] = []
     for horizon, base in observations.groupby("horizon_days", sort=True):
@@ -429,7 +433,7 @@ def estimate_hac_effects(
                 "n_total": int(len(valid)),
                 "n_regime": n_regime,
                 "n_reference": n_complement,
-                "hac_max_lags": max(int(horizon) - 1, 0),
+                "hac_max_lags": int(hac_max_lags),
                 "sample_status": "OK" if n_regime >= min_inference_n else "LOW_SAMPLE",
                 "significance_reliable": bool(n_regime >= min_inference_n),
                 "association_type": "historical_conditional_association",
@@ -439,7 +443,7 @@ def estimate_hac_effects(
             else:
                 design = sm.add_constant(indicator.rename("regime_indicator"), has_constant="add")
                 model = sm.OLS(valid["forward_return"].astype(float), design).fit(
-                    cov_type="HAC", cov_kwds={"maxlags": max(int(horizon) - 1, 0)}
+                    cov_type="HAC", cov_kwds={"maxlags": int(hac_max_lags)}
                 )
                 interval = model.conf_int(alpha=1.0 - confidence_level).loc["regime_indicator"]
                 row.update(
@@ -616,14 +620,14 @@ def _write_csv(frame: pd.DataFrame, path: Path) -> None:
     frame.to_csv(path, index=False, encoding="utf-8", lineterminator="\n")
 
 
-def _provisional_findings(summary: pd.DataFrame, primary_horizons: Iterable[int]) -> list[str]:
+def _research_findings(summary: pd.DataFrame, primary_horizons: Iterable[int]) -> list[str]:
     findings: list[str] = []
     selected = summary.loc[summary["horizon_days"].isin(primary_horizons) & summary["regime"].ne("All")]
     for row in selected.itertuples(index=False):
         findings.append(
             f"{row.regime} at {row.horizon_days}D: mean {row.mean:.4f}, median {row.median:.4f}, "
             f"positive rate {row.positive_rate:.3f}, volatility {row.standard_deviation:.4f}, "
-            f"ES10 {row.expected_shortfall_10:.4f} (n={row.n_valid}; provisional)."
+            f"ES10 {row.expected_shortfall_10:.4f} (n={row.n_valid}; continuous auxiliary source)."
         )
     return findings
 
@@ -646,7 +650,7 @@ def _render_report(
     lines = [
         "# NQ Part 1 — Macro Regime × NQ Historical Relationship",
         "",
-        "> **PROVISIONAL / NON-AUTHORITATIVE.** Every result uses Yahoo `NQ=F` auxiliary data. This is descriptive state-conditioned research, not a strategy backtest or trading recommendation.",
+        "> **CONTINUOUS AUXILIARY RESEARCH SOURCE.** Yahoo `NQ=F` is acceptable for this Part 1 historical relationship study. It is not valid for exact futures execution/P&L, and this is not a trading recommendation.",
         "",
         "## 1. Objective",
         "",
@@ -657,18 +661,18 @@ def _render_report(
         f"- Price source: `{source.price_source}`; role `{source.price_source_role}`; authoritative `{str(source.authoritative).lower()}`.",
         f"- Research anchors: `{config['research_sample']['start']}` through `{config['research_sample']['end']}`; every 2026 outcome is excluded.",
         "- Horizons: 1, 3, 5, 10 and 20 trading days; 5D/10D are preregistered primary tactical horizons.",
-        "- Inference: one-regime-versus-complement OLS with horizon-minus-one HAC lags; BH-FDR is applied across 20 regime × horizon tests.",
+        f"- Inference: one-regime-versus-complement OLS with a fixed {config['inference']['hac_max_lags_monthly']}-lag HAC specification for monthly anchors; BH-FDR is applied across 20 regime × horizon tests.",
         f"- Bootstrap: {config['bootstrap']['iterations']} deterministic resamples for mean, median and positive-rate intervals.",
         "- Path risk uses EOD closes inside each forward window; it does not imply intraday execution.",
         "",
         "## 3. Important limitations",
         "",
-        "Yahoo's continuous series does not provide authoritative contract rolls, settlement, expiration, or exact production P/L. Frozen labels are in-sample macro classifications, not walk-forward trading signals. Overlapping forward windows can induce dependence; HAC mitigates but does not eliminate all specification risk.",
+        "Yahoo's continuous series is acceptable for this historical relationship research, with roll-sensitivity checks retained. It does not provide authoritative contract rolls, settlement, expiration, roll costs, or exact futures execution/P&L validation. Frozen labels are in-sample macro classifications, not walk-forward trading signals.",
         "",
         "## 4. Regime-conditioned return distributions",
         "",
     ]
-    for finding in _provisional_findings(summary, primary):
+    for finding in _research_findings(summary, primary):
         lines.append(f"- {finding}")
     lines.extend(
         [
@@ -677,7 +681,7 @@ def _render_report(
             "",
             "## 5. Downside and tail behavior",
             "",
-            "`regime_distribution_summary.csv` reports p05/p10, expected shortfall, worst outcomes, upside/downside tails and asymmetry. `regime_forward_return_observations.csv` reports provisional close-path MAE/MFE.",
+            "`regime_distribution_summary.csv` reports p05/p10, expected shortfall, worst outcomes, upside/downside tails and asymmetry. `regime_forward_return_observations.csv` reports continuous-source close-path MAE/MFE.",
             "",
             "## 6. Statistical inference + FDR",
             "",
@@ -699,17 +703,17 @@ def _render_report(
             "",
             "`DEFERRED_UNAVAILABLE`: historical state-score artifacts exist only as unversioned processed outputs outside the frozen snapshot. Consuming or rebuilding them here could silently refit or alter provenance, so no continuous-state statistics are reported.",
             "",
-            "## 11. Provisional findings",
+            "## 11. Research findings",
             "",
-            "The CSV outputs document historical conditional associations and their uncertainty. They are suitable for hypothesis documentation, not production futures evidence.",
+            "The CSV outputs complete Part 1 for the current continuous-price research framework. They document historical conditional associations and uncertainty without making exact futures execution/P&L claims.",
             "",
             "## 12. What Part 1 does NOT establish",
             "",
             "It does not establish causality, a directional forecast, optimal regime ranking, trade P/L, Sharpe, CAGR, entry/exit rules, position sizing, or a Long/Short policy.",
             "",
-            "## 13. Requirements for authoritative rerun",
+            "## 13. Individual-contract validation deferred to Part 6",
             "",
-            "Provide source-supplied individual NQ contracts with OHLC, official settlement, volume, open interest and expiration dates, reconstruct the governed continuous series, then rerun with `--price-mode authoritative_contracts`. The pipeline will not fall back to Yahoo.",
+            "Individual NQ contracts may be added in Part 6 for execution P/L, rollover behavior, roll costs, transaction costs and contract-level backtest sensitivity. This validation is not a prerequisite for Part 2; the optional authoritative mode remains fail-closed and never falls back to Yahoo.",
         ]
     )
     return "\n".join(lines) + "\n"
@@ -762,6 +766,7 @@ def run_part1(
         min_inference_n=int(config["inference"]["min_inference_n"]),
         confidence_level=float(config["inference"]["confidence_level"]),
         fdr_alpha=float(config["inference"]["fdr_alpha"]),
+        hac_max_lags=int(config["inference"]["hac_max_lags_monthly"]),
     )
     transitions = summarize_transitions(observations, min_pair_n=int(config["transitions"]["min_pair_n"]))
     sensitivity = summarize_roll_sensitivity(observations, thresholds=roll["material_change_thresholds"])
@@ -809,15 +814,21 @@ def run_part1(
     handoff = {
         "part": 1,
         "research_status": source.research_status,
+        "research_framework_status": "COMPLETE_FOR_PARTS_1_TO_5",
         "price_source": source.price_source,
         "price_source_role": source.price_source_role,
         "price_column": source.price_column,
+        "research_price_source": source.price_source,
+        "research_price_source_type": "CONTINUOUS_AUXILIARY" if not source.authoritative else "AUTHORITATIVE_CONTINUOUS",
+        "valid_for_research_relationships": True,
+        "valid_for_exact_futures_pnl": False,
+        "individual_contract_validation_deferred_to_part6": True,
         "authoritative": source.authoritative,
         "sample_start": str(config["research_sample"]["start"]),
         "sample_end": effective_end.isoformat(),
         "horizons": config["returns"]["horizons_trading_days"],
         "regime_counts": {key: int(value) for key, value in regimes["regime"].value_counts().to_dict().items()},
-        "major_descriptive_findings": _provisional_findings(summary, config["returns"]["primary_tactical_horizons"]),
+        "major_descriptive_findings": _research_findings(summary, config["returns"]["primary_tactical_horizons"]),
         "statistical_findings": {
             "test_family": "four_regimes_x_five_horizons",
             "reliable_fdr_significant_count": int(effects["fdr_significant"].sum()),
@@ -833,13 +844,14 @@ def run_part1(
         },
         "outputs": output_names,
         "limitations": [
-            "Yahoo NQ=F is an auxiliary continuous series with uncertain roll treatment.",
+            "Yahoo NQ=F is valid for historical relationship research but has uncertain roll treatment.",
+            "The continuous source is not valid for exact futures execution/P&L claims.",
             "Frozen regime labels are not walk-forward trading validation.",
             "Path-risk metrics use EOD closes and are not intraday excursions.",
             "No causal or trading conclusion is supported.",
         ],
         "ready_for_part2": True,
-        "requires_authoritative_rerun": not source.authoritative,
+        "requires_authoritative_rerun": False,
         "directional_recommendation_generated": False,
         "trading_strategy_generated": False,
     }
@@ -862,8 +874,14 @@ def run_part1(
         "price_source": source.price_source,
         "price_source_role": source.price_source_role,
         "price_column": source.price_column,
+        "research_price_source": source.price_source,
+        "research_price_source_type": "CONTINUOUS_AUXILIARY" if not source.authoritative else "AUTHORITATIVE_CONTINUOUS",
+        "valid_for_research_relationships": True,
+        "valid_for_exact_futures_pnl": False,
+        "individual_contract_validation_deferred_to_part6": True,
         "authoritative": source.authoritative,
         "research_status": source.research_status,
+        "research_framework_status": "COMPLETE_FOR_PARTS_1_TO_5",
         "regime_source": str(regime_file.relative_to(ROOT)),
         "horizons": config["returns"]["horizons_trading_days"],
         "config_hash": file_sha256(config_file),
