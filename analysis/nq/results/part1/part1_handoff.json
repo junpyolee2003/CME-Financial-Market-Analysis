@@ -1,0 +1,151 @@
+{
+  "authoritative": false,
+  "directional_recommendation_generated": false,
+  "horizons": [
+    1,
+    3,
+    5,
+    10,
+    20
+  ],
+  "limitations": [
+    "Yahoo NQ=F is an auxiliary continuous series with uncertain roll treatment.",
+    "Frozen regime labels are not walk-forward trading validation.",
+    "Path-risk metrics use EOD closes and are not intraday excursions.",
+    "No causal or trading conclusion is supported."
+  ],
+  "low_sample_warnings": [
+    {
+      "horizon_days": 1,
+      "n_regime": 12,
+      "regime": "Overheating_Late_Expansion"
+    },
+    {
+      "horizon_days": 3,
+      "n_regime": 12,
+      "regime": "Overheating_Late_Expansion"
+    },
+    {
+      "horizon_days": 5,
+      "n_regime": 12,
+      "regime": "Overheating_Late_Expansion"
+    },
+    {
+      "horizon_days": 10,
+      "n_regime": 12,
+      "regime": "Overheating_Late_Expansion"
+    },
+    {
+      "horizon_days": 20,
+      "n_regime": 12,
+      "regime": "Overheating_Late_Expansion"
+    }
+  ],
+  "macro_state_availability": {
+    "reason": "Historical state-score artifacts are not part of the versioned frozen snapshot and cannot be consumed without an unverified reconstruction/refit.",
+    "status": "DEFERRED_UNAVAILABLE"
+  },
+  "major_descriptive_findings": [
+    "Disinflationary_Slowdown at 5D: mean 0.0093, median 0.0093, positive rate 0.657, volatility 0.0234, ES10 -0.0369 (n=67; provisional).",
+    "High_Inflation_Slowdown at 5D: mean 0.0021, median 0.0055, positive rate 0.628, volatility 0.0328, ES10 -0.0610 (n=43; provisional).",
+    "Overheating_Late_Expansion at 5D: mean -0.0066, median 0.0055, positive rate 0.583, volatility 0.0277, ES10 -0.0545 (n=12; provisional).",
+    "Reflation_Recovery at 5D: mean 0.0024, median 0.0047, positive rate 0.577, volatility 0.0292, ES10 -0.0530 (n=71; provisional).",
+    "Disinflationary_Slowdown at 10D: mean 0.0116, median 0.0152, positive rate 0.642, volatility 0.0401, ES10 -0.0603 (n=67; provisional).",
+    "High_Inflation_Slowdown at 10D: mean 0.0120, median 0.0125, positive rate 0.605, volatility 0.0382, ES10 -0.0527 (n=43; provisional).",
+    "Overheating_Late_Expansion at 10D: mean -0.0155, median -0.0095, positive rate 0.417, volatility 0.0385, ES10 -0.0743 (n=12; provisional).",
+    "Reflation_Recovery at 10D: mean 0.0076, median 0.0122, positive rate 0.648, volatility 0.0347, ES10 -0.0548 (n=71; provisional)."
+  ],
+  "outputs": [
+    "regime_forward_return_observations.csv",
+    "regime_distribution_summary.csv",
+    "regime_hac_effects.csv",
+    "regime_fdr_summary.csv",
+    "regime_transition_summary.csv",
+    "regime_roll_sensitivity.csv",
+    "regime_rolling_stability.csv",
+    "regime_stability_summary.csv",
+    "part1_handoff.json",
+    "part1_manifest.json"
+  ],
+  "part": 1,
+  "price_column": "Close",
+  "price_source": "Yahoo NQ=F",
+  "price_source_role": "auxiliary",
+  "ready_for_part2": true,
+  "regime_counts": {
+    "Disinflationary_Slowdown": 67,
+    "High_Inflation_Slowdown": 44,
+    "Overheating_Late_Expansion": 12,
+    "Reflation_Recovery": 71
+  },
+  "requires_authoritative_rerun": true,
+  "research_status": "PROVISIONAL",
+  "roll_sensitivity_warnings": [
+    {
+      "horizon_days": 20,
+      "regime": "Disinflationary_Slowdown",
+      "sample": "EXCLUDE_RETURN_OR_VOLUME_SUSPECTS"
+    },
+    {
+      "horizon_days": 20,
+      "regime": "Reflation_Recovery",
+      "sample": "EXCLUDE_RETURN_OR_VOLUME_SUSPECTS"
+    }
+  ],
+  "sample_end": "2025-12-31",
+  "sample_start": "2009-11-01",
+  "stability_warnings": [
+    {
+      "horizon_days": 1,
+      "regime": "Reflation_Recovery",
+      "valid_windows": 9
+    },
+    {
+      "horizon_days": 3,
+      "regime": "Disinflationary_Slowdown",
+      "valid_windows": 10
+    },
+    {
+      "horizon_days": 3,
+      "regime": "High_Inflation_Slowdown",
+      "valid_windows": 3
+    },
+    {
+      "horizon_days": 3,
+      "regime": "Reflation_Recovery",
+      "valid_windows": 9
+    },
+    {
+      "horizon_days": 10,
+      "regime": "Disinflationary_Slowdown",
+      "valid_windows": 10
+    },
+    {
+      "horizon_days": 10,
+      "regime": "High_Inflation_Slowdown",
+      "valid_windows": 3
+    },
+    {
+      "horizon_days": 10,
+      "regime": "Reflation_Recovery",
+      "valid_windows": 9
+    },
+    {
+      "horizon_days": 20,
+      "regime": "Disinflationary_Slowdown",
+      "valid_windows": 10
+    },
+    {
+      "horizon_days": 20,
+      "regime": "Reflation_Recovery",
+      "valid_windows": 9
+    }
+  ],
+  "statistical_findings": {
+    "interpretation": "historical conditional association; not causal",
+    "reliable_fdr_significant_count": 0,
+    "test_family": "four_regimes_x_five_horizons",
+    "total_tests": 20
+  },
+  "trading_strategy_generated": false
+}
