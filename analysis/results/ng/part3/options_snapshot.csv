@@ -1,0 +1,2 @@
+underlying_symbol,atm_implied_volatility,near_term_implied_volatility,term_structure,put_25d_iv,call_25d_iv,put_call_skew,open_interest_by_strike,major_expiry_concentration,observation_date,collection_timestamp,source,status,limitations,analysis_as_of
+NGX26.NYM,,,,,,,,,2026-10-01,2026-10-01T07:53:06.704248+00:00,Yahoo Finance futures options-chain attempt,PARTIAL,No futures options expirations were returned; CME options data were not available through the permitted network. No IV or skew was invented.,2026-10-01T07:53:06.704248+00:00

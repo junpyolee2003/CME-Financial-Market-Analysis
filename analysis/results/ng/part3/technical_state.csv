@@ -1,0 +1,7 @@
+state_dimension,state,calculated_observation,symbol,analysis_as_of
+weekly_trend,bearish,"close=2.973, MA20=2.981, MA60=3.277",NGX26.NYM,2026-10-01T07:53:06.704248+00:00
+daily_trend,range,"close=2.973, MA20=3.062, MA60=3.048",NGX26.NYM,2026-10-01T07:53:06.704248+00:00
+momentum,decelerating,"RSI14=44.4, MACD histogram=-0.0090",NGX26.NYM,2026-10-01T07:53:06.704248+00:00
+volatility,normal,"BB width historical percentile=69.8%, ATR14=0.114",NGX26.NYM,2026-10-01T07:53:06.704248+00:00
+location,mid-range,"support=2.902, resistance=3.125",NGX26.NYM,2026-10-01T07:53:06.704248+00:00
+intraday_4h_1h,PARTIAL,Reliable actual-contract intraday OHLCV was not acquired; no synthetic bars created.,NGX26.NYM,2026-10-01T07:53:06.704248+00:00
