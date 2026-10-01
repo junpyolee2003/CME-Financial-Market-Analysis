@@ -8,8 +8,10 @@
     10,
     20
   ],
+  "individual_contract_validation_deferred_to_part6": true,
   "limitations": [
-    "Yahoo NQ=F is an auxiliary continuous series with uncertain roll treatment.",
+    "Yahoo NQ=F is valid for historical relationship research but has uncertain roll treatment.",
+    "The continuous source is not valid for exact futures execution/P&L claims.",
     "Frozen regime labels are not walk-forward trading validation.",
     "Path-risk metrics use EOD closes and are not intraday excursions.",
     "No causal or trading conclusion is supported."
@@ -46,14 +48,14 @@
     "status": "DEFERRED_UNAVAILABLE"
   },
   "major_descriptive_findings": [
-    "Disinflationary_Slowdown at 5D: mean 0.0093, median 0.0093, positive rate 0.657, volatility 0.0234, ES10 -0.0369 (n=67; provisional).",
-    "High_Inflation_Slowdown at 5D: mean 0.0021, median 0.0055, positive rate 0.628, volatility 0.0328, ES10 -0.0610 (n=43; provisional).",
-    "Overheating_Late_Expansion at 5D: mean -0.0066, median 0.0055, positive rate 0.583, volatility 0.0277, ES10 -0.0545 (n=12; provisional).",
-    "Reflation_Recovery at 5D: mean 0.0024, median 0.0047, positive rate 0.577, volatility 0.0292, ES10 -0.0530 (n=71; provisional).",
-    "Disinflationary_Slowdown at 10D: mean 0.0116, median 0.0152, positive rate 0.642, volatility 0.0401, ES10 -0.0603 (n=67; provisional).",
-    "High_Inflation_Slowdown at 10D: mean 0.0120, median 0.0125, positive rate 0.605, volatility 0.0382, ES10 -0.0527 (n=43; provisional).",
-    "Overheating_Late_Expansion at 10D: mean -0.0155, median -0.0095, positive rate 0.417, volatility 0.0385, ES10 -0.0743 (n=12; provisional).",
-    "Reflation_Recovery at 10D: mean 0.0076, median 0.0122, positive rate 0.648, volatility 0.0347, ES10 -0.0548 (n=71; provisional)."
+    "Disinflationary_Slowdown at 5D: mean 0.0093, median 0.0093, positive rate 0.657, volatility 0.0234, ES10 -0.0369 (n=67; continuous auxiliary source).",
+    "High_Inflation_Slowdown at 5D: mean 0.0021, median 0.0055, positive rate 0.628, volatility 0.0328, ES10 -0.0610 (n=43; continuous auxiliary source).",
+    "Overheating_Late_Expansion at 5D: mean -0.0066, median 0.0055, positive rate 0.583, volatility 0.0277, ES10 -0.0545 (n=12; continuous auxiliary source).",
+    "Reflation_Recovery at 5D: mean 0.0024, median 0.0047, positive rate 0.577, volatility 0.0292, ES10 -0.0530 (n=71; continuous auxiliary source).",
+    "Disinflationary_Slowdown at 10D: mean 0.0116, median 0.0152, positive rate 0.642, volatility 0.0401, ES10 -0.0603 (n=67; continuous auxiliary source).",
+    "High_Inflation_Slowdown at 10D: mean 0.0120, median 0.0125, positive rate 0.605, volatility 0.0382, ES10 -0.0527 (n=43; continuous auxiliary source).",
+    "Overheating_Late_Expansion at 10D: mean -0.0155, median -0.0095, positive rate 0.417, volatility 0.0385, ES10 -0.0743 (n=12; continuous auxiliary source).",
+    "Reflation_Recovery at 10D: mean 0.0076, median 0.0122, positive rate 0.648, volatility 0.0347, ES10 -0.0548 (n=71; continuous auxiliary source)."
   ],
   "outputs": [
     "regime_forward_return_observations.csv",
@@ -78,7 +80,10 @@
     "Overheating_Late_Expansion": 12,
     "Reflation_Recovery": 71
   },
-  "requires_authoritative_rerun": true,
+  "requires_authoritative_rerun": false,
+  "research_framework_status": "COMPLETE_FOR_PARTS_1_TO_5",
+  "research_price_source": "Yahoo NQ=F",
+  "research_price_source_type": "CONTINUOUS_AUXILIARY",
   "research_status": "PROVISIONAL",
   "roll_sensitivity_warnings": [
     {
@@ -147,5 +152,7 @@
     "test_family": "four_regimes_x_five_horizons",
     "total_tests": 20
   },
-  "trading_strategy_generated": false
+  "trading_strategy_generated": false,
+  "valid_for_exact_futures_pnl": false,
+  "valid_for_research_relationships": true
 }

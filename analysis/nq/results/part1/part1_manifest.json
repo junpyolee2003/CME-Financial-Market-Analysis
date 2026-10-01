@@ -1,8 +1,8 @@
 {
   "authoritative": false,
   "branch": "NASDAQ100",
-  "config_hash": "8063512bc98f7ec255465bbcd5b016af3cc3a93f6c607e626f418ba196218634",
-  "git_commit": "49e38abb821e132f1a87e8da4ee09b138e51ebda",
+  "config_hash": "a7eda0d23188ae12e0b0b1d4744905796d0a3cda26a793d9840376856d576bb8",
+  "git_commit": "475ec83894f3f61df74c8e1aa19d3032d64c779f",
   "horizons": [
     1,
     3,
@@ -10,6 +10,7 @@
     10,
     20
   ],
+  "individual_contract_validation_deferred_to_part6": true,
   "input_hashes": {
     "analysis/snapshots/frozen_monthly_regimes_2009_2025.csv": "ec2bf2a41c298044fec367abadecc795183061855662ece16db4abe78f8f15a8",
     "data/raw/yfinance/NQ_F_continuous_aux.csv": "2da262ab3d9711229179c07677abfd894e606bcca5478c8f4811636cc3fa4d7d",
@@ -18,12 +19,12 @@
   },
   "macro_baseline_id": "macro_regime_v2_2026-09-23",
   "output_hashes": {
-    "analysis/nq/research/PART1_MACRO_NQ_RESEARCH.md": "994a78098c5da2069bf23abc21c2018844ec6b4854748e75daae95318c5f2ea8",
-    "analysis/nq/results/part1/part1_handoff.json": "a1c1e80524f3fbd66cac877482552d00dbb3c4a2616106c93679f66bfa1fe217",
+    "analysis/nq/research/PART1_MACRO_NQ_RESEARCH.md": "2ffcf609d361ee37ae07f61053852ad462a04c0fbc3f81848d9481c2fce76cc6",
+    "analysis/nq/results/part1/part1_handoff.json": "dbef85ce07ef46fe7db5461ca1901281b225ffaf13ed9b2e3c79f4a779daf2b5",
     "analysis/nq/results/part1/regime_distribution_summary.csv": "648d4f8ff22de1677ba8ba65a3b96f402b050d03b07bea4bb9ff183e4a5f3bf3",
-    "analysis/nq/results/part1/regime_fdr_summary.csv": "f66c6bab99ce1e4d4786ba3b15cc4f6142baca4f4d6a797347aaede992ab7a40",
+    "analysis/nq/results/part1/regime_fdr_summary.csv": "22114e2c2a568cd77b473b95efdc69dc61e350a85b9d8c888eafd5e060038faf",
     "analysis/nq/results/part1/regime_forward_return_observations.csv": "17fab001f3739cb88ca37c842fbf6807dbe1f08e41abdaa95f7c577ef395b0b9",
-    "analysis/nq/results/part1/regime_hac_effects.csv": "709f3514639c7a27d3d0f01da8b808718814dca00c2ee6202e7358f39b2c88fc",
+    "analysis/nq/results/part1/regime_hac_effects.csv": "4601071b2123121115583e5c65ced1058dec7163ab3c6a0af6c0c8ed467ed042",
     "analysis/nq/results/part1/regime_roll_sensitivity.csv": "1ae3f86e3f9e5fb29b4415f2ea8dbd4b9d24a8f4e5a6e8ae6cc3874a6b0ef88d",
     "analysis/nq/results/part1/regime_rolling_stability.csv": "1d66838515848bf4df6284b6421caae3067b337e75277ea840daab42a502b647",
     "analysis/nq/results/part1/regime_stability_summary.csv": "bfbf726ed9ba13b651772aaa9bc94a72e2d31a24f3f9affae153fca0cad2e074",
@@ -35,9 +36,12 @@
   "price_source_role": "auxiliary",
   "regime_source": "analysis/snapshots/frozen_monthly_regimes_2009_2025.csv",
   "research_end": "2025-12-31",
+  "research_framework_status": "COMPLETE_FOR_PARTS_1_TO_5",
+  "research_price_source": "Yahoo NQ=F",
+  "research_price_source_type": "CONTINUOUS_AUXILIARY",
   "research_start": "2009-11-01",
   "research_status": "PROVISIONAL",
-  "run_timestamp": "2026-10-01T10:48:26+00:00",
+  "run_timestamp": "2026-10-01T10:58:28+00:00",
   "runtime_versions": {
     "numpy": "2.5.3",
     "pandas": "2.3.3",
@@ -45,5 +49,7 @@
     "pyyaml": "6.0.3",
     "statsmodels": "0.15.0"
   },
-  "scope": "descriptive Part 1 research only; no signal, strategy, recommendation, or causal claim"
+  "scope": "descriptive Part 1 research only; no signal, strategy, recommendation, or causal claim",
+  "valid_for_exact_futures_pnl": false,
+  "valid_for_research_relationships": true
 }
