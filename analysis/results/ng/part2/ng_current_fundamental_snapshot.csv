@@ -1,0 +1,24 @@
+block,metric,value,unit,observation_date,collection_date,source,freshness,status,notes
+storage,working_gas,3351,Bcf,2026-09-18,2026-10-01,EIA,current,available,
+storage,vs_5y_average,51.40000000000009,Bcf,2026-09-18,2026-10-01,EIA,current,available,surplus
+storage,surplus_change_4w,-97.19999999999982,Bcf,2026-09-18,2026-10-01,EIA,current,available,tightening
+production,dry_gas_production,113.70632258064516,Bcf/day,2026-07-31,2026-10-01,EIA,current,available,Monthly average
+production,3m_change,2.6835225806451604,Bcf/day,2026-07-31,2026-10-01,EIA,current,available,
+lng,lng_exports,16.73474193548387,Bcf/day,2026-07-31,2026-10-01,EIA,current,available,Aggregate monthly exports
+lng,3m_change,-1.1964580645161291,Bcf/day,2026-07-31,2026-10-01,EIA,current,available,
+weather,7d_mean_temperature_Gulf Coast,80.28571428571429,F,2026-10-01,2026-10-01,NOAA/NWS,current,available,cooling-demand-relevant
+weather,7d_mean_temperature_Midwest,59.07142857142857,F,2026-10-01,2026-10-01,NOAA/NWS,current,available,heating-demand-relevant
+weather,7d_mean_temperature_Northeast,64.0,F,2026-10-01,2026-10-01,NOAA/NWS,current,available,limited degree-day pressure
+weather,7d_mean_temperature_South Central,74.64285714285714,F,2026-10-01,2026-10-01,NOAA/NWS,current,available,cooling-demand-relevant
+weather,7d_mean_temperature_Southeast,71.92857142857143,F,2026-10-01,2026-10-01,NOAA/NWS,current,available,cooling-demand-relevant
+weather,8_14d_outlook,,state,2026-10-01,2026-10-01,NOAA/CPC,current,PARTIAL,Structured probability extraction deferred to Prompt 3
+enso,current_state,El Niño,state,2026-09-10,2026-10-01,NOAA/CPC,current,available,"El Niño is strengthening, with a greater than 90% chance of a very strong event during the Northern Hemisphere fall and winter 2026-27."
+gulf_event_risk,active_tropical_alerts,0,count,2026-10-01,2026-10-01,NOAA/NWS,current,available,no_active_relevant_nws_alerts
+cftc,managed_money_net,-65547,contracts,2026-09-22,2026-10-01,CFTC,current,available,
+cftc,managed_money_net_percentile,0.3966699314397649,historical_percentile,2026-09-22,2026-10-01,CFTC,current,available,
+cftc,managed_money_net_4w_change,6126.0,contracts,2026-09-22,2026-10-01,CFTC,current,available,
+seasonality,current_phase,shoulder_transition,state,2026-10-01,2026-10-01,Prompt 1 NG target history,current,available,
+seasonality,current_month_historical_median_20d,0.0468335554593921,return,2026-10-01,2026-10-01,Prompt 1 NG target history,current,available,N=351; descriptive dispersion in seasonality output
+curve,henry_hub_spot,3.18,$/MMBtu,2026-09-29,2026-10-01,EIA,current,available,
+curve,current_curve,,state,2026-10-01,2026-10-01,EIA historical C1-C4,current,PARTIAL,EIA curve history ends 2024-04-05; fresh curve deferred to Prompt 3
+global_lng_context,external_demand_context,,state,2026-10-01,2026-10-01,No reliable compact official series acquired,current,PARTIAL,Fresh Europe/Asia and TTF/JKM context deferred to Prompt 3; no proxy fabricated

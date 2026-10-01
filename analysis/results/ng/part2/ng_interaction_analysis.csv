@@ -1,0 +1,262 @@
+interaction,cell_definition,horizon_days,n,median_forward_return,positive_rate,unconditional_median,median_difference,sample_status
+Storage × Weather,storage_bucket=Q1 | temperature_anomaly_f_bucket=Q1,5,69,0.0010473811195583,0.5072463768115942,0.0004303640233322,0.0006170170962260999,adequate
+Storage × Weather,storage_bucket=Q1 | temperature_anomaly_f_bucket=Q1,10,69,0.0044037980597797,0.5217391304347826,0.00165156331794985,0.00275223474182985,adequate
+Storage × Weather,storage_bucket=Q1 | temperature_anomaly_f_bucket=Q1,20,69,-0.0064540469018393,0.4782608695652174,-0.004628888382318249,-0.0018251585195210506,adequate
+Storage × Weather,storage_bucket=Q1 | temperature_anomaly_f_bucket=Q2,5,46,0.00886808736873815,0.5869565217391305,0.0004303640233322,0.00843772334540595,adequate
+Storage × Weather,storage_bucket=Q1 | temperature_anomaly_f_bucket=Q2,10,46,0.0052920299272225,0.5434782608695652,0.00165156331794985,0.0036404666092726503,adequate
+Storage × Weather,storage_bucket=Q1 | temperature_anomaly_f_bucket=Q2,20,46,0.007651790814957749,0.5217391304347826,-0.004628888382318249,0.012280679197275999,adequate
+Storage × Weather,storage_bucket=Q1 | temperature_anomaly_f_bucket=Q3,5,21,0.0012507656531717,0.5238095238095238,0.0004303640233322,0.0008204016298394999,adequate
+Storage × Weather,storage_bucket=Q1 | temperature_anomaly_f_bucket=Q3,10,21,-0.0062073189474624,0.42857142857142855,0.00165156331794985,-0.00785888226541225,adequate
+Storage × Weather,storage_bucket=Q1 | temperature_anomaly_f_bucket=Q3,20,21,-0.0401360640207395,0.38095238095238093,-0.004628888382318249,-0.03550717563842125,adequate
+Storage × Weather,storage_bucket=Q2 | temperature_anomaly_f_bucket=Q1,5,56,0.0013158832863788,0.5178571428571429,0.0004303640233322,0.0008855192630465999,adequate
+Storage × Weather,storage_bucket=Q2 | temperature_anomaly_f_bucket=Q1,10,56,-0.019101083201298802,0.4107142857142857,0.00165156331794985,-0.02075264651924865,adequate
+Storage × Weather,storage_bucket=Q2 | temperature_anomaly_f_bucket=Q1,20,56,-0.038543810013801805,0.3392857142857143,-0.004628888382318249,-0.033914921631483554,adequate
+Storage × Weather,storage_bucket=Q2 | temperature_anomaly_f_bucket=Q2,5,39,-0.0139859271898895,0.46153846153846156,0.0004303640233322,-0.0144162912132217,adequate
+Storage × Weather,storage_bucket=Q2 | temperature_anomaly_f_bucket=Q2,10,39,0.0145676215248504,0.5897435897435898,0.00165156331794985,0.01291605820690055,adequate
+Storage × Weather,storage_bucket=Q2 | temperature_anomaly_f_bucket=Q2,20,39,0.0279340722776295,0.5897435897435898,-0.004628888382318249,0.03256296065994775,adequate
+Storage × Weather,storage_bucket=Q2 | temperature_anomaly_f_bucket=Q3,5,39,-0.0196143674464782,0.358974358974359,0.0004303640233322,-0.0200447314698104,adequate
+Storage × Weather,storage_bucket=Q2 | temperature_anomaly_f_bucket=Q3,10,39,-0.0095592174831343,0.48717948717948717,0.00165156331794985,-0.01121078080108415,adequate
+Storage × Weather,storage_bucket=Q2 | temperature_anomaly_f_bucket=Q3,20,39,-0.0432175538979086,0.4358974358974359,-0.004628888382318249,-0.03858866551559035,adequate
+Storage × Weather,storage_bucket=Q3 | temperature_anomaly_f_bucket=Q1,5,46,-0.01164866856416015,0.41304347826086957,0.0004303640233322,-0.01207903258749235,adequate
+Storage × Weather,storage_bucket=Q3 | temperature_anomaly_f_bucket=Q1,10,46,-0.0100850350104669,0.43478260869565216,0.00165156331794985,-0.011736598328416751,adequate
+Storage × Weather,storage_bucket=Q3 | temperature_anomaly_f_bucket=Q1,20,46,-0.0325056616176998,0.32608695652173914,-0.004628888382318249,-0.027876773235381548,adequate
+Storage × Weather,storage_bucket=Q3 | temperature_anomaly_f_bucket=Q2,5,37,0.0068282627530744,0.5675675675675675,0.0004303640233322,0.0063978987297422,adequate
+Storage × Weather,storage_bucket=Q3 | temperature_anomaly_f_bucket=Q2,10,37,-0.0010245973388642,0.4864864864864865,0.00165156331794985,-0.00267616065681405,adequate
+Storage × Weather,storage_bucket=Q3 | temperature_anomaly_f_bucket=Q2,20,37,0.0099462205880722,0.5945945945945946,-0.004628888382318249,0.01457510897039045,adequate
+Storage × Weather,storage_bucket=Q3 | temperature_anomaly_f_bucket=Q3,5,51,-0.0002680052358791,0.49019607843137253,0.0004303640233322,-0.0006983692592113,adequate
+Storage × Weather,storage_bucket=Q3 | temperature_anomaly_f_bucket=Q3,10,50,0.0162726999406299,0.62,0.00165156331794985,0.014621136622680048,adequate
+Storage × Weather,storage_bucket=Q3 | temperature_anomaly_f_bucket=Q3,20,49,0.0532150074710653,0.5918367346938775,-0.004628888382318249,0.05784389585338355,adequate
+Storage × Weather,storage_bucket=Q4 | temperature_anomaly_f_bucket=Q1,5,14,0.0079479981951956,0.5714285714285714,0.0004303640233322,0.007517634171863401,descriptive_insufficient
+Storage × Weather,storage_bucket=Q4 | temperature_anomaly_f_bucket=Q1,10,14,-0.0153738022953064,0.2857142857142857,0.00165156331794985,-0.01702536561325625,descriptive_insufficient
+Storage × Weather,storage_bucket=Q4 | temperature_anomaly_f_bucket=Q1,20,14,-0.02903548268504995,0.42857142857142855,-0.004628888382318249,-0.024406594302731698,descriptive_insufficient
+Storage × Weather,storage_bucket=Q4 | temperature_anomaly_f_bucket=Q2,5,38,0.0135430031536013,0.5526315789473685,0.0004303640233322,0.0131126391302691,adequate
+Storage × Weather,storage_bucket=Q4 | temperature_anomaly_f_bucket=Q2,10,38,0.0073609796883693,0.5789473684210527,0.00165156331794985,0.0057094163704194505,adequate
+Storage × Weather,storage_bucket=Q4 | temperature_anomaly_f_bucket=Q2,20,38,0.01502224783631575,0.5263157894736842,-0.004628888382318249,0.019651136218634,adequate
+Storage × Weather,storage_bucket=Q4 | temperature_anomaly_f_bucket=Q3,5,83,0.0069056716967421,0.5301204819277109,0.0004303640233322,0.0064753076734099,adequate
+Storage × Weather,storage_bucket=Q4 | temperature_anomaly_f_bucket=Q3,10,83,-0.0016402520432431,0.4939759036144578,0.00165156331794985,-0.00329181536119295,adequate
+Storage × Weather,storage_bucket=Q4 | temperature_anomaly_f_bucket=Q3,20,82,0.0009419136247181001,0.5,-0.004628888382318249,0.0055708020070363495,adequate
+Storage × Weather,storage_bucket=Q5 | temperature_anomaly_f_bucket=Q1,5,26,0.0055892832977305,0.5,0.0004303640233322,0.005158919274398301,adequate
+Storage × Weather,storage_bucket=Q5 | temperature_anomaly_f_bucket=Q1,10,26,0.03456395075578525,0.5384615384615384,0.00165156331794985,0.0329123874378354,adequate
+Storage × Weather,storage_bucket=Q5 | temperature_anomaly_f_bucket=Q1,20,26,0.022327888944085248,0.5769230769230769,-0.004628888382318249,0.026956777326403496,adequate
+Storage × Weather,storage_bucket=Q5 | temperature_anomaly_f_bucket=Q2,5,55,0.0215237317304741,0.5636363636363636,0.0004303640233322,0.0210933677071419,adequate
+Storage × Weather,storage_bucket=Q5 | temperature_anomaly_f_bucket=Q2,10,55,0.0218323559566069,0.5818181818181818,0.00165156331794985,0.02018079263865705,adequate
+Storage × Weather,storage_bucket=Q5 | temperature_anomaly_f_bucket=Q2,20,55,0.0598548817932536,0.7090909090909091,-0.004628888382318249,0.06448377017557184,adequate
+Storage × Weather,storage_bucket=Q5 | temperature_anomaly_f_bucket=Q3,5,54,0.00215609970646445,0.5,0.0004303640233322,0.0017257356831322501,adequate
+Storage × Weather,storage_bucket=Q5 | temperature_anomaly_f_bucket=Q3,10,54,0.011483479207780551,0.6111111111111112,0.00165156331794985,0.0098319158898307,adequate
+Storage × Weather,storage_bucket=Q5 | temperature_anomaly_f_bucket=Q3,20,54,0.008577400693052049,0.5185185185185185,-0.004628888382318249,0.013206289075370298,adequate
+Storage × Production,storage_bucket=Q1 | dry_gas_production_3m_change_bucket=Q1,5,18,-0.0068144707525641,0.4444444444444444,0.0004303640233322,-0.0072448347758963,descriptive_insufficient
+Storage × Production,storage_bucket=Q1 | dry_gas_production_3m_change_bucket=Q1,10,18,0.0148028748203291,0.5555555555555556,0.00165156331794985,0.01315131150237925,descriptive_insufficient
+Storage × Production,storage_bucket=Q1 | dry_gas_production_3m_change_bucket=Q1,20,18,0.0017785141684862997,0.5,-0.004628888382318249,0.006407402550804549,descriptive_insufficient
+Storage × Production,storage_bucket=Q1 | dry_gas_production_3m_change_bucket=Q2,5,26,0.00771425481159085,0.6153846153846154,0.0004303640233322,0.0072838907882586505,adequate
+Storage × Production,storage_bucket=Q1 | dry_gas_production_3m_change_bucket=Q2,10,26,-0.00749134971218325,0.46153846153846156,0.00165156331794985,-0.0091429130301331,adequate
+Storage × Production,storage_bucket=Q1 | dry_gas_production_3m_change_bucket=Q2,20,26,-0.0116970593944701,0.4230769230769231,-0.004628888382318249,-0.0070681710121518505,adequate
+Storage × Production,storage_bucket=Q1 | dry_gas_production_3m_change_bucket=Q3,5,92,0.00266808472158945,0.532608695652174,0.0004303640233322,0.00223772069825725,adequate
+Storage × Production,storage_bucket=Q1 | dry_gas_production_3m_change_bucket=Q3,10,92,0.00319984142082415,0.5217391304347826,0.00165156331794985,0.0015482781028743,adequate
+Storage × Production,storage_bucket=Q1 | dry_gas_production_3m_change_bucket=Q3,20,92,-0.00692810015833965,0.4891304347826087,-0.004628888382318249,-0.0022992117760214006,adequate
+Storage × Production,storage_bucket=Q2 | dry_gas_production_3m_change_bucket=Q1,5,25,0.0041567514364577,0.52,0.0004303640233322,0.0037263874131255002,adequate
+Storage × Production,storage_bucket=Q2 | dry_gas_production_3m_change_bucket=Q1,10,25,-0.0065109576729404,0.48,0.00165156331794985,-0.00816252099089025,adequate
+Storage × Production,storage_bucket=Q2 | dry_gas_production_3m_change_bucket=Q1,20,25,-0.0296026675518258,0.4,-0.004628888382318249,-0.02497377916950755,adequate
+Storage × Production,storage_bucket=Q2 | dry_gas_production_3m_change_bucket=Q2,5,40,-0.00549218429765305,0.5,0.0004303640233322,-0.00592254832098525,adequate
+Storage × Production,storage_bucket=Q2 | dry_gas_production_3m_change_bucket=Q2,10,40,-0.00044188181027799995,0.475,0.00165156331794985,-0.00209344512822785,adequate
+Storage × Production,storage_bucket=Q2 | dry_gas_production_3m_change_bucket=Q2,20,40,-0.02889353648689745,0.45,-0.004628888382318249,-0.0242646481045792,adequate
+Storage × Production,storage_bucket=Q2 | dry_gas_production_3m_change_bucket=Q3,5,69,-0.0125851757274375,0.4057971014492754,0.0004303640233322,-0.0130155397507697,adequate
+Storage × Production,storage_bucket=Q2 | dry_gas_production_3m_change_bucket=Q3,10,69,-0.0095592174831343,0.4927536231884058,0.00165156331794985,-0.01121078080108415,adequate
+Storage × Production,storage_bucket=Q2 | dry_gas_production_3m_change_bucket=Q3,20,69,-0.024048898015121,0.4492753623188406,-0.004628888382318249,-0.01942000963280275,adequate
+Storage × Production,storage_bucket=Q3 | dry_gas_production_3m_change_bucket=Q1,5,23,-0.0117430559820842,0.43478260869565216,0.0004303640233322,-0.012173420005416399,adequate
+Storage × Production,storage_bucket=Q3 | dry_gas_production_3m_change_bucket=Q1,10,23,-0.0092203842096548,0.391304347826087,0.00165156331794985,-0.01087194752760465,adequate
+Storage × Production,storage_bucket=Q3 | dry_gas_production_3m_change_bucket=Q1,20,23,-0.0423432454787572,0.43478260869565216,-0.004628888382318249,-0.03771435709643895,adequate
+Storage × Production,storage_bucket=Q3 | dry_gas_production_3m_change_bucket=Q2,5,37,0.0205923702828094,0.5945945945945946,0.0004303640233322,0.0201620062594772,adequate
+Storage × Production,storage_bucket=Q3 | dry_gas_production_3m_change_bucket=Q2,10,36,0.01128421582696135,0.5555555555555556,0.00165156331794985,0.0096326525090115,adequate
+Storage × Production,storage_bucket=Q3 | dry_gas_production_3m_change_bucket=Q2,20,35,0.0051603164982401,0.5142857142857142,-0.004628888382318249,0.00978920488055835,adequate
+Storage × Production,storage_bucket=Q3 | dry_gas_production_3m_change_bucket=Q3,5,74,-0.0169589846454413,0.44594594594594594,0.0004303640233322,-0.0173893486687735,adequate
+Storage × Production,storage_bucket=Q3 | dry_gas_production_3m_change_bucket=Q3,10,74,0.00663906403685385,0.5405405405405406,0.00165156331794985,0.0049875007189039994,adequate
+Storage × Production,storage_bucket=Q3 | dry_gas_production_3m_change_bucket=Q3,20,74,0.0037481879724524,0.5135135135135135,-0.004628888382318249,0.00837707635477065,adequate
+Storage × Production,storage_bucket=Q4 | dry_gas_production_3m_change_bucket=Q1,5,42,0.0289120606364098,0.6190476190476191,0.0004303640233322,0.0284816966130776,adequate
+Storage × Production,storage_bucket=Q4 | dry_gas_production_3m_change_bucket=Q1,10,42,0.0208151129365199,0.6190476190476191,0.00165156331794985,0.01916354961857005,adequate
+Storage × Production,storage_bucket=Q4 | dry_gas_production_3m_change_bucket=Q1,20,42,0.04866600579120655,0.6190476190476191,-0.004628888382318249,0.0532948941735248,adequate
+Storage × Production,storage_bucket=Q4 | dry_gas_production_3m_change_bucket=Q2,5,35,-0.0117539718467741,0.45714285714285713,0.0004303640233322,-0.0121843358701063,adequate
+Storage × Production,storage_bucket=Q4 | dry_gas_production_3m_change_bucket=Q2,10,35,-0.0212389811846595,0.42857142857142855,0.00165156331794985,-0.02289054450260935,adequate
+Storage × Production,storage_bucket=Q4 | dry_gas_production_3m_change_bucket=Q2,20,34,0.015987454281047052,0.5294117647058824,-0.004628888382318249,0.020616342663365303,adequate
+Storage × Production,storage_bucket=Q4 | dry_gas_production_3m_change_bucket=Q3,5,58,0.00691838449212275,0.5344827586206896,0.0004303640233322,0.00648802046879055,adequate
+Storage × Production,storage_bucket=Q4 | dry_gas_production_3m_change_bucket=Q3,10,58,-0.00480507488067725,0.4482758620689655,0.00165156331794985,-0.0064566381986271,adequate
+Storage × Production,storage_bucket=Q4 | dry_gas_production_3m_change_bucket=Q3,20,58,-0.0353163577712014,0.39655172413793105,-0.004628888382318249,-0.03068746938888315,adequate
+Storage × Production,storage_bucket=Q5 | dry_gas_production_3m_change_bucket=Q1,5,85,0.0048355851475376,0.5294117647058824,0.0004303640233322,0.0044052211242054,adequate
+Storage × Production,storage_bucket=Q5 | dry_gas_production_3m_change_bucket=Q1,10,85,0.0309514130832668,0.6235294117647059,0.00165156331794985,0.02929984976531695,adequate
+Storage × Production,storage_bucket=Q5 | dry_gas_production_3m_change_bucket=Q1,20,85,0.0488400746986654,0.6941176470588235,-0.004628888382318249,0.05346896308098365,adequate
+Storage × Production,storage_bucket=Q5 | dry_gas_production_3m_change_bucket=Q2,5,27,0.0,0.48148148148148145,0.0004303640233322,-0.0004303640233322,adequate
+Storage × Production,storage_bucket=Q5 | dry_gas_production_3m_change_bucket=Q2,10,27,-0.0208648824164935,0.4074074074074074,0.00165156331794985,-0.02251644573444335,adequate
+Storage × Production,storage_bucket=Q5 | dry_gas_production_3m_change_bucket=Q2,20,27,-0.0093978250216698,0.4444444444444444,-0.004628888382318249,-0.0047689366393515505,adequate
+Storage × Production,storage_bucket=Q5 | dry_gas_production_3m_change_bucket=Q3,5,23,0.012478703933352,0.5652173913043478,0.0004303640233322,0.0120483399100198,adequate
+Storage × Production,storage_bucket=Q5 | dry_gas_production_3m_change_bucket=Q3,10,23,0.0218323559566069,0.6521739130434783,0.00165156331794985,0.02018079263865705,adequate
+Storage × Production,storage_bucket=Q5 | dry_gas_production_3m_change_bucket=Q3,20,23,-0.0029655962412447,0.4782608695652174,-0.004628888382318249,0.0016632921410735494,adequate
+Storage × LNG,storage_bucket=Q1 | lng_exports_3m_change_bucket=Q1,5,34,0.016112603128536948,0.6764705882352942,0.0004303640233322,0.01568223910520475,adequate
+Storage × LNG,storage_bucket=Q1 | lng_exports_3m_change_bucket=Q1,10,34,0.035678441565721794,0.6470588235294118,0.00165156331794985,0.034026878247771945,adequate
+Storage × LNG,storage_bucket=Q1 | lng_exports_3m_change_bucket=Q1,20,34,0.0247830864107284,0.5882352941176471,-0.004628888382318249,0.02941197479304665,adequate
+Storage × LNG,storage_bucket=Q1 | lng_exports_3m_change_bucket=Q2,5,39,-0.0098212124812696,0.4358974358974359,0.0004303640233322,-0.0102515765046018,adequate
+Storage × LNG,storage_bucket=Q1 | lng_exports_3m_change_bucket=Q2,10,39,0.0056265563900474,0.5128205128205128,0.00165156331794985,0.00397499307209755,adequate
+Storage × LNG,storage_bucket=Q1 | lng_exports_3m_change_bucket=Q2,20,39,-0.0266380380000784,0.41025641025641024,-0.004628888382318249,-0.022009149617760147,adequate
+Storage × LNG,storage_bucket=Q1 | lng_exports_3m_change_bucket=Q3,5,63,0.0023175133227544,0.5238095238095238,0.0004303640233322,0.0018871492994221998,adequate
+Storage × LNG,storage_bucket=Q1 | lng_exports_3m_change_bucket=Q3,10,63,-0.0063009489377736,0.4444444444444444,0.00165156331794985,-0.00795251225572345,adequate
+Storage × LNG,storage_bucket=Q1 | lng_exports_3m_change_bucket=Q3,20,63,-0.00740215341484,0.4603174603174603,-0.004628888382318249,-0.0027732650325217505,adequate
+Storage × LNG,storage_bucket=Q2 | lng_exports_3m_change_bucket=Q1,5,40,0.0029591007458883,0.525,0.0004303640233322,0.0025287367225561,adequate
+Storage × LNG,storage_bucket=Q2 | lng_exports_3m_change_bucket=Q1,10,40,-0.0169617005730211,0.425,0.00165156331794985,-0.018613263890970948,adequate
+Storage × LNG,storage_bucket=Q2 | lng_exports_3m_change_bucket=Q1,20,40,-0.0538213462557704,0.275,-0.004628888382318249,-0.049192457873452146,adequate
+Storage × LNG,storage_bucket=Q2 | lng_exports_3m_change_bucket=Q2,5,19,-0.0409170848312637,0.42105263157894735,0.0004303640233322,-0.0413474488545959,descriptive_insufficient
+Storage × LNG,storage_bucket=Q2 | lng_exports_3m_change_bucket=Q2,10,19,0.0011866227943806,0.5263157894736842,0.00165156331794985,-0.0004649405235692501,descriptive_insufficient
+Storage × LNG,storage_bucket=Q2 | lng_exports_3m_change_bucket=Q2,20,19,-0.0457631184023115,0.3684210526315789,-0.004628888382318249,-0.04113423001999325,descriptive_insufficient
+Storage × LNG,storage_bucket=Q2 | lng_exports_3m_change_bucket=Q3,5,75,-0.0099180350004105,0.4266666666666667,0.0004303640233322,-0.0103483990237427,adequate
+Storage × LNG,storage_bucket=Q2 | lng_exports_3m_change_bucket=Q3,10,75,0.0035509454784707,0.5066666666666667,0.00165156331794985,0.0018993821605208499,adequate
+Storage × LNG,storage_bucket=Q2 | lng_exports_3m_change_bucket=Q3,20,75,0.026186534832769,0.5466666666666666,-0.004628888382318249,0.030815423215087248,adequate
+Storage × LNG,storage_bucket=Q3 | lng_exports_3m_change_bucket=Q1,5,36,-0.01239825061614765,0.4444444444444444,0.0004303640233322,-0.01282861463947985,adequate
+Storage × LNG,storage_bucket=Q3 | lng_exports_3m_change_bucket=Q1,10,36,0.0002260525653628,0.5,0.00165156331794985,-0.00142551075258705,adequate
+Storage × LNG,storage_bucket=Q3 | lng_exports_3m_change_bucket=Q1,20,36,-0.029667474233893897,0.3888888888888889,-0.004628888382318249,-0.025038585851575645,adequate
+Storage × LNG,storage_bucket=Q3 | lng_exports_3m_change_bucket=Q2,5,31,0.0155708775923584,0.6129032258064516,0.0004303640233322,0.0151405135690262,adequate
+Storage × LNG,storage_bucket=Q3 | lng_exports_3m_change_bucket=Q2,10,31,0.0162045650333262,0.6129032258064516,0.00165156331794985,0.01455300171537635,adequate
+Storage × LNG,storage_bucket=Q3 | lng_exports_3m_change_bucket=Q2,20,31,0.020115722033497,0.6129032258064516,-0.004628888382318249,0.02474461041581525,adequate
+Storage × LNG,storage_bucket=Q3 | lng_exports_3m_change_bucket=Q3,5,67,-0.0117430559820842,0.44776119402985076,0.0004303640233322,-0.012173420005416399,adequate
+Storage × LNG,storage_bucket=Q3 | lng_exports_3m_change_bucket=Q3,10,66,-0.00499309526277765,0.48484848484848486,0.00165156331794985,-0.0066446585807275,adequate
+Storage × LNG,storage_bucket=Q3 | lng_exports_3m_change_bucket=Q3,20,65,0.0033910577425728,0.5076923076923077,-0.004628888382318249,0.008019946124891049,adequate
+Storage × LNG,storage_bucket=Q4 | lng_exports_3m_change_bucket=Q1,5,42,0.00430489378912365,0.5238095238095238,0.0004303640233322,0.00387452976579145,adequate
+Storage × LNG,storage_bucket=Q4 | lng_exports_3m_change_bucket=Q1,10,42,-0.00378882768336985,0.47619047619047616,0.00165156331794985,-0.005440391001319701,adequate
+Storage × LNG,storage_bucket=Q4 | lng_exports_3m_change_bucket=Q1,20,42,0.035353903552502994,0.5714285714285714,-0.004628888382318249,0.039982791934821245,adequate
+Storage × LNG,storage_bucket=Q4 | lng_exports_3m_change_bucket=Q2,5,17,-0.0117539718467741,0.47058823529411764,0.0004303640233322,-0.0121843358701063,descriptive_insufficient
+Storage × LNG,storage_bucket=Q4 | lng_exports_3m_change_bucket=Q2,10,17,-0.0203813396161304,0.29411764705882354,0.00165156331794985,-0.022032902934080247,descriptive_insufficient
+Storage × LNG,storage_bucket=Q4 | lng_exports_3m_change_bucket=Q2,20,17,-0.0248691018804875,0.4117647058823529,-0.004628888382318249,-0.02024021349816925,descriptive_insufficient
+Storage × LNG,storage_bucket=Q4 | lng_exports_3m_change_bucket=Q3,5,76,0.014729078258151802,0.5657894736842105,0.0004303640233322,0.014298714234819602,adequate
+Storage × LNG,storage_bucket=Q4 | lng_exports_3m_change_bucket=Q3,10,76,0.0200850720279507,0.5526315789473685,0.00165156331794985,0.01843350871000085,adequate
+Storage × LNG,storage_bucket=Q4 | lng_exports_3m_change_bucket=Q3,20,75,-0.0195136762146946,0.48,-0.004628888382318249,-0.01488478783237635,adequate
+Storage × LNG,storage_bucket=Q5 | lng_exports_3m_change_bucket=Q1,5,41,0.0359837000846572,0.6585365853658537,0.0004303640233322,0.035553336061325,adequate
+Storage × LNG,storage_bucket=Q5 | lng_exports_3m_change_bucket=Q1,10,41,0.0421363100184635,0.6829268292682927,0.00165156331794985,0.04048474670051365,adequate
+Storage × LNG,storage_bucket=Q5 | lng_exports_3m_change_bucket=Q1,20,41,0.0695815681261164,0.7317073170731707,-0.004628888382318249,0.07421045650843465,adequate
+Storage × LNG,storage_bucket=Q5 | lng_exports_3m_change_bucket=Q2,5,18,0.0158680515590221,0.5555555555555556,0.0004303640233322,0.0154376875356899,descriptive_insufficient
+Storage × LNG,storage_bucket=Q5 | lng_exports_3m_change_bucket=Q2,10,18,0.01019884330687725,0.5555555555555556,0.00165156331794985,0.0085472799889274,descriptive_insufficient
+Storage × LNG,storage_bucket=Q5 | lng_exports_3m_change_bucket=Q2,20,18,0.06497200520759365,0.6111111111111112,-0.004628888382318249,0.0696008935899119,descriptive_insufficient
+Storage × LNG,storage_bucket=Q5 | lng_exports_3m_change_bucket=Q3,5,76,-0.0079575671485106,0.4473684210526316,0.0004303640233322,-0.0083879311718428,adequate
+Storage × LNG,storage_bucket=Q5 | lng_exports_3m_change_bucket=Q3,10,76,0.00921708329644075,0.5394736842105263,0.00165156331794985,0.007565519978490899,adequate
+Storage × LNG,storage_bucket=Q5 | lng_exports_3m_change_bucket=Q3,20,76,0.01313336730096485,0.5394736842105263,-0.004628888382318249,0.0177622556832831,adequate
+Season × Weather,season_phase=injection | weather_bucket=Q1,5,17,0.0084554595736381,0.7058823529411765,-0.00549284789815745,0.01394830747179555,descriptive_insufficient
+Season × Weather,season_phase=injection | weather_bucket=Q1,10,17,0.009447837507641,0.5294117647058824,0.0043517037274266,0.005096133780214399,descriptive_insufficient
+Season × Weather,season_phase=injection | weather_bucket=Q1,20,17,-0.0214701663993422,0.47058823529411764,-0.005571571954653199,-0.015898594444689003,descriptive_insufficient
+Season × Weather,season_phase=injection | weather_bucket=Q2,5,41,0.0017907865054744,0.6097560975609756,-0.00549284789815745,0.00728363440363185,adequate
+Season × Weather,season_phase=injection | weather_bucket=Q2,10,41,0.0279564287868612,0.7317073170731707,0.0043517037274266,0.0236047250594346,adequate
+Season × Weather,season_phase=injection | weather_bucket=Q2,20,41,0.0295922121527918,0.6097560975609756,-0.005571571954653199,0.035163784107445,adequate
+Season × Weather,season_phase=injection | weather_bucket=Q3,5,22,-0.0250819164874671,0.22727272727272727,-0.00549284789815745,-0.01958906858930965,adequate
+Season × Weather,season_phase=injection | weather_bucket=Q3,10,22,-0.03817738004195425,0.45454545454545453,0.0043517037274266,-0.042529083769380846,adequate
+Season × Weather,season_phase=injection | weather_bucket=Q3,20,22,-0.028360597230764048,0.2727272727272727,-0.005571571954653199,-0.022789025276110847,adequate
+Season × Weather,season_phase=shoulder_transition | weather_bucket=Q1,5,12,-0.0315371544367637,0.25,-0.00549284789815745,-0.02604430653860625,descriptive_insufficient
+Season × Weather,season_phase=shoulder_transition | weather_bucket=Q1,10,12,-0.00424927017699165,0.5,0.0043517037274266,-0.00860097390441825,descriptive_insufficient
+Season × Weather,season_phase=shoulder_transition | weather_bucket=Q1,20,12,-0.0250798416260932,0.4166666666666667,-0.005571571954653199,-0.019508269671440003,descriptive_insufficient
+Season × Weather,season_phase=shoulder_transition | weather_bucket=Q2,5,7,-0.0038167904198678,0.42857142857142855,-0.00549284789815745,0.00167605747828965,descriptive_insufficient
+Season × Weather,season_phase=shoulder_transition | weather_bucket=Q2,10,7,-0.0063663129735314,0.42857142857142855,0.0043517037274266,-0.010718016700958,descriptive_insufficient
+Season × Weather,season_phase=shoulder_transition | weather_bucket=Q2,20,7,0.0456274500641622,0.5714285714285714,-0.005571571954653199,0.051199022018815404,descriptive_insufficient
+Season × Weather,season_phase=shoulder_transition | weather_bucket=Q3,5,14,0.02599203944773005,0.7857142857142857,-0.00549284789815745,0.0314848873458875,descriptive_insufficient
+Season × Weather,season_phase=shoulder_transition | weather_bucket=Q3,10,14,0.0480435237832458,0.7142857142857143,0.0043517037274266,0.0436918200558192,descriptive_insufficient
+Season × Weather,season_phase=shoulder_transition | weather_bucket=Q3,20,14,0.00531238317427275,0.5,-0.005571571954653199,0.01088395512892595,descriptive_insufficient
+Season × Weather,season_phase=withdrawal | weather_bucket=Q1,5,33,-0.0100590431391127,0.36363636363636365,-0.00549284789815745,-0.004566195240955251,adequate
+Season × Weather,season_phase=withdrawal | weather_bucket=Q1,10,33,-0.011009587900556,0.42424242424242425,0.0043517037274266,-0.0153612916279826,adequate
+Season × Weather,season_phase=withdrawal | weather_bucket=Q1,20,33,-0.0477907798437617,0.3939393939393939,-0.005571571954653199,-0.0422192078891085,adequate
+Season × Weather,season_phase=withdrawal | weather_bucket=Q2,5,16,-0.01531574038777345,0.25,-0.00549284789815745,-0.009822892489616,descriptive_insufficient
+Season × Weather,season_phase=withdrawal | weather_bucket=Q2,10,16,-0.04235160544950735,0.3125,0.0043517037274266,-0.04670330917693395,descriptive_insufficient
+Season × Weather,season_phase=withdrawal | weather_bucket=Q2,20,16,-0.0446540317136886,0.3125,-0.005571571954653199,-0.0390824597590354,descriptive_insufficient
+Season × Weather,season_phase=withdrawal | weather_bucket=Q3,5,32,-0.00573860361790055,0.46875,-0.00549284789815745,-0.00024575571974310047,adequate
+Season × Weather,season_phase=withdrawal | weather_bucket=Q3,10,32,0.0007633903659024,0.53125,0.0043517037274266,-0.0035883133615242,adequate
+Season × Weather,season_phase=withdrawal | weather_bucket=Q3,20,32,0.0271031387339946,0.5625,-0.005571571954653199,0.0326747106886478,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q1,5,40,0.0028450957427829998,0.525,0.0004303640233322,0.0024147317194508,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q1,10,40,-0.0063144853511405506,0.45,0.00165156331794985,-0.007966048669090401,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q1,20,40,-0.046139872713237745,0.325,-0.004628888382318249,-0.041510984330919494,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q2,5,48,-0.01875925971868465,0.4166666666666667,0.0004303640233322,-0.01918962374201685,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q2,10,48,-0.0323341283007212,0.4166666666666667,0.00165156331794985,-0.03398569161867105,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q2,20,48,-0.0450772825805188,0.2708333333333333,-0.004628888382318249,-0.04044839419820055,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q3,5,45,-0.0169911845892309,0.4,0.0004303640233322,-0.0174215486125631,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q3,10,45,-0.007807196582829,0.4222222222222222,0.00165156331794985,-0.00945875990077885,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q3,20,45,-0.031825726475813,0.28888888888888886,-0.004628888382318249,-0.027196838093494748,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q4,5,41,0.0006285648991948,0.5121951219512195,0.0004303640233322,0.00019820087586259994,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q4,10,41,-0.0203813396161304,0.36585365853658536,0.00165156331794985,-0.022032902934080247,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q4,20,41,-0.0332018634896124,0.4146341463414634,-0.004628888382318249,-0.028572975107294146,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q5,5,62,0.007995874507183899,0.532258064516129,0.0004303640233322,0.007565510483851699,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q5,10,62,0.02225477467397165,0.6290322580645161,0.00165156331794985,0.020603211356021802,adequate
+Prompt 1 Macro Regime × Storage,regime=Disinflationary_Slowdown | storage_bucket=Q5,20,62,0.037892486449466994,0.5967741935483871,-0.004628888382318249,0.042521374831785246,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q1,5,14,0.0229095432440563,0.5714285714285714,0.0004303640233322,0.0224791792207241,descriptive_insufficient
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q1,10,14,-0.0042252173922632495,0.5,0.00165156331794985,-0.0058767807102131,descriptive_insufficient
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q1,20,14,-0.13706279810560507,0.35714285714285715,-0.004628888382318249,-0.1324339097232868,descriptive_insufficient
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q2,5,21,-0.0321015187949315,0.38095238095238093,0.0004303640233322,-0.0325318828182637,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q2,10,21,-0.0328578183755573,0.42857142857142855,0.00165156331794985,-0.034509381693507146,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q2,20,21,-0.0744697105490297,0.42857142857142855,-0.004628888382318249,-0.06984082216671146,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q3,5,27,-0.0502614361609647,0.4074074074074074,0.0004303640233322,-0.0506918001842969,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q3,10,26,6.202906725814947e-05,0.5,0.00165156331794985,-0.0015895342506917006,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q3,20,25,0.0534520912734286,0.56,-0.004628888382318249,0.05808097965574685,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q4,5,66,0.0070467156812652,0.5454545454545454,0.0004303640233322,0.006616351657933,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q4,10,66,0.02570344225718265,0.5606060606060606,0.00165156331794985,0.0240518789392328,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q4,20,65,0.0067290191423829,0.5076923076923077,-0.004628888382318249,0.01135790752470115,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q5,5,58,-0.00480263858261235,0.4827586206896552,0.0004303640233322,-0.00523300260594455,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q5,10,58,-0.0097761208591391,0.4827586206896552,0.00165156331794985,-0.01142768417708895,adequate
+Prompt 1 Macro Regime × Storage,regime=High_Inflation_Slowdown | storage_bucket=Q5,20,58,0.01604456690734815,0.5862068965517241,-0.004628888382318249,0.020673455289666402,adequate
+Prompt 1 Macro Regime × Storage,regime=Overheating_Late_Expansion | storage_bucket=Q1,5,3,0.0775209945807782,1.0,0.0004303640233322,0.077090630557446,descriptive_insufficient
+Prompt 1 Macro Regime × Storage,regime=Overheating_Late_Expansion | storage_bucket=Q1,10,3,0.166270778222741,1.0,0.00165156331794985,0.16461921490479114,descriptive_insufficient
+Prompt 1 Macro Regime × Storage,regime=Overheating_Late_Expansion | storage_bucket=Q1,20,3,0.3731375833242294,1.0,-0.004628888382318249,0.37776647170654765,descriptive_insufficient
+Prompt 1 Macro Regime × Storage,regime=Overheating_Late_Expansion | storage_bucket=Q2,5,41,0.0017614500553189,0.5121951219512195,0.0004303640233322,0.0013310860319867,adequate
+Prompt 1 Macro Regime × Storage,regime=Overheating_Late_Expansion | storage_bucket=Q2,10,41,0.0275200044391821,0.6097560975609756,0.00165156331794985,0.025868441121232252,adequate
+Prompt 1 Macro Regime × Storage,regime=Overheating_Late_Expansion | storage_bucket=Q2,20,41,0.0691068068992515,0.6829268292682927,-0.004628888382318249,0.07373569528156974,adequate
+Prompt 1 Macro Regime × Storage,regime=Overheating_Late_Expansion | storage_bucket=Q3,5,8,0.0342705175976296,0.625,0.0004303640233322,0.0338401535742974,descriptive_insufficient
+Prompt 1 Macro Regime × Storage,regime=Overheating_Late_Expansion | storage_bucket=Q3,10,8,0.0775689593474756,0.875,0.00165156331794985,0.07591739602952574,descriptive_insufficient
+Prompt 1 Macro Regime × Storage,regime=Overheating_Late_Expansion | storage_bucket=Q3,20,8,0.17331247119176205,0.75,-0.004628888382318249,0.1779413595740803,descriptive_insufficient
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q1,5,79,0.0012507656531717,0.5189873417721519,0.0004303640233322,0.0008204016298394999,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q1,10,79,0.0033539761834844,0.5316455696202531,0.00165156331794985,0.0017024128655345498,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q1,20,79,0.012972604308572,0.5569620253164557,-0.004628888382318249,0.01760149269089025,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q2,5,24,-0.0035031690178374004,0.5,0.0004303640233322,-0.0039335330411696,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q2,10,24,-0.007514366112611651,0.4583333333333333,0.00165156331794985,-0.009165929430561501,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q2,20,24,-0.038328024060654706,0.375,-0.004628888382318249,-0.033699135678336455,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q3,5,54,0.0102072236550413,0.5740740740740741,0.0004303640233322,0.0097768596317091,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q3,10,54,0.01120020907830425,0.5555555555555556,0.00165156331794985,0.009548645760354399,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q3,20,54,0.0247469565590584,0.6111111111111112,-0.004628888382318249,0.02937584494137665,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q4,5,28,0.0264316175000094,0.5714285714285714,0.0004303640233322,0.0260012534766772,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q4,10,28,0.0051867463522603996,0.5357142857142857,0.00165156331794985,0.0035351830343105495,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q4,20,28,0.0256895251587132,0.6071428571428571,-0.004628888382318249,0.03031841354103145,adequate
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q5,5,15,0.0513439594737703,0.6666666666666666,0.0004303640233322,0.0509135954504381,descriptive_insufficient
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q5,10,15,0.098140146349573,0.8,0.00165156331794985,0.09648858303162314,descriptive_insufficient
+Prompt 1 Macro Regime × Storage,regime=Reflation_Recovery | storage_bucket=Q5,20,15,0.1199085677941436,0.7333333333333333,-0.004628888382318249,0.12453745617646185,descriptive_insufficient
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q1,5,55,0.0033726781628116,0.5454545454545454,0.0004303640233322,0.0029423141394794,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q1,10,55,0.0080540227246024,0.5272727272727272,0.00165156331794985,0.006402459406652549,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q1,20,55,-0.041184123062031,0.36363636363636365,-0.004628888382318249,-0.03655523467971275,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q2,5,50,-0.0050586877069186,0.48,0.0004303640233322,-0.0054890517302508,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q2,10,50,-0.008763494922990351,0.46,0.00165156331794985,-0.010415058240940201,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q2,20,50,-0.04481357514729945,0.34,-0.004628888382318249,-0.0401846867649812,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q3,5,30,-0.036597729596531306,0.36666666666666664,0.0004303640233322,-0.037028093619863506,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q3,10,30,-0.05040867255045775,0.36666666666666664,0.00165156331794985,-0.0520602358684076,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q3,20,30,-0.056844275530484656,0.3,-0.004628888382318249,-0.052215387148166405,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q4,5,42,0.00284371917691535,0.5238095238095238,0.0004303640233322,0.0024133551535831504,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q4,10,42,-0.01436647027381745,0.38095238095238093,0.00165156331794985,-0.0160180335917673,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q4,20,42,-0.0616527239276756,0.2857142857142857,-0.004628888382318249,-0.05702383554535735,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q5,5,73,0.0172516620866944,0.5342465753424658,0.0004303640233322,0.0168212980633622,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q5,10,73,0.0047528469715403,0.5205479452054794,0.00165156331794985,0.0031012836535904502,adequate
+Growth Momentum × Storage,growth_bucket=Q1 | storage_bucket=Q5,20,73,0.0205258052701411,0.5342465753424658,-0.004628888382318249,0.02515469365245935,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q1,5,39,0.0079455723647325,0.6153846153846154,0.0004303640233322,0.007515208341400301,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q1,10,39,0.0104265379994774,0.5384615384615384,0.00165156331794985,0.00877497468152755,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q1,20,39,0.0161826538888547,0.5641025641025641,-0.004628888382318249,0.020811542271172948,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q2,5,37,-0.0196143674464782,0.40540540540540543,0.0004303640233322,-0.0200447314698104,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q2,10,37,-0.0065109576729404,0.4594594594594595,0.00165156331794985,-0.00816252099089025,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q2,20,37,-0.0296026675518258,0.4594594594594595,-0.004628888382318249,-0.02497377916950755,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q3,5,54,0.0025271879701512503,0.5,0.0004303640233322,0.0020968239468190505,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q3,10,53,0.008220296015323,0.6037735849056604,0.00165156331794985,0.0065687326973731495,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q3,20,52,-0.0013155151433806998,0.5,-0.004628888382318249,0.0033133732389375495,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q4,5,54,-0.0085943144325529,0.48148148148148145,0.0004303640233322,-0.0090246784558851,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q4,10,54,0.0022641299343053,0.5185185185185185,0.00165156331794985,0.0006125666163554499,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q4,20,53,0.0219391496049599,0.5471698113207547,-0.004628888382318249,0.02656803798727815,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q5,5,32,0.0086571445404448,0.5625,0.0004303640233322,0.0082267805171126,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q5,10,32,0.034003112744922,0.6875,0.00165156331794985,0.03235154942697215,adequate
+Growth Momentum × Storage,growth_bucket=Q2 | storage_bucket=Q5,20,32,0.031581656720572,0.65625,-0.004628888382318249,0.03621054510289025,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q1,5,42,-0.009750520953181949,0.4523809523809524,0.0004303640233322,-0.010180884976514148,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q1,10,42,-0.00404444500604395,0.47619047619047616,0.00165156331794985,-0.0056960083239937995,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q1,20,42,0.00833613765698355,0.5476190476190477,-0.004628888382318249,0.012965026039301799,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q2,5,47,-0.0111630894721325,0.46808510638297873,0.0004303640233322,-0.0115934534954647,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q2,10,47,0.0035509454784707,0.5319148936170213,0.00165156331794985,0.0018993821605208499,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q2,20,47,0.0197618617017614,0.5319148936170213,-0.004628888382318249,0.02439075008407965,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q3,5,50,0.0063340832603756,0.54,0.0004303640233322,0.0059037192370434005,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q3,10,50,0.0178466995654302,0.52,0.00165156331794985,0.01619513624748035,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q3,20,50,0.02339988401664135,0.62,-0.004628888382318249,0.028028772398959602,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q4,5,39,0.0275387132673987,0.6410256410256411,0.0004303640233322,0.0271083492440665,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q4,10,39,0.0170767052276812,0.5897435897435898,0.00165156331794985,0.01542514190973135,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q4,20,39,0.0479910507886107,0.6666666666666666,-0.004628888382318249,0.05261993917092895,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q5,5,30,-0.0103230101911297,0.4666666666666667,0.0004303640233322,-0.0107533742144619,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q5,10,30,0.0340940299773331,0.6333333333333333,0.00165156331794985,0.03244246665938325,adequate
+Growth Momentum × Storage,growth_bucket=Q3 | storage_bucket=Q5,20,30,0.06322007655144875,0.7333333333333333,-0.004628888382318249,0.06784896493376699,adequate

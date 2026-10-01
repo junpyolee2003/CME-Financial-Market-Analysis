@@ -1,0 +1,575 @@
+{
+  "project": "CME Financial Market Analysis — Natural Gas research",
+  "phase": "Prompt 2 of 3 — NG fundamentals, weather, positioning, and seasonality",
+  "branch": "NG-Analysis",
+  "base_commit": "dd02e2a8b9d0a4fe9521d794a8ae96e0f08d6cdb",
+  "final_commit": null,
+  "prompt1_handoff_reference": "analysis/ng/handoff_prompt1.json",
+  "completed_modules": [
+    "storage",
+    "production",
+    "U.S. LNG exports",
+    "historical realized weather proxy",
+    "current 7-day weather",
+    "ENSO context",
+    "Gulf alert screen",
+    "CFTC positioning",
+    "seasonality",
+    "historical curve",
+    "relationships",
+    "limited interactions",
+    "current snapshot"
+  ],
+  "partial_modules": [
+    "global LNG context",
+    "current Henry Hub curve",
+    "structured 8-14 day weather",
+    "official population-weighted historical HDD/CDD"
+  ],
+  "blocked_modules": [],
+  "data_sources": [
+    "EIA v2",
+    "repository EIA extracts",
+    "NOAA NCEI",
+    "NOAA/NWS API",
+    "NOAA/CPC",
+    "CFTC Public Reporting",
+    "Prompt 1 NG targets and frozen macro outputs"
+  ],
+  "freshness_dates": {
+    "storage": "2026-09-18",
+    "production": "2026-07-31",
+    "lng": "2026-07-31",
+    "weather_historical": "2026-08-31",
+    "weather_current_collection": "2026-10-01",
+    "cftc": "2026-09-22",
+    "curve_historical": "2024-04-05"
+  },
+  "historical_sample": "2009-11-01 through 2025-12-31; forward paths ending after cutoff excluded",
+  "current_snapshot_date": "2026-10-01",
+  "strongest_fundamental_evidence": [
+    {
+      "block": "curve",
+      "variable": "C4-C1 spread",
+      "transformation": "dollars_per_mmbtu",
+      "spearman_20d": 0.2683892278257329,
+      "q_20d": 9.98291936076044e-61,
+      "evidence_status": "relatively_robust",
+      "interpretation": "Historically positive association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "curve",
+      "variable": "C2-C1 spread",
+      "transformation": "dollars_per_mmbtu",
+      "spearman_20d": 0.20708430871295777,
+      "q_20d": 1.6430586616637094e-36,
+      "evidence_status": "relatively_robust",
+      "interpretation": "Historically positive association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "production",
+      "variable": "Dry gas production",
+      "transformation": "3M_change_bcf_per_day",
+      "spearman_20d": -0.1580360958282143,
+      "q_20d": 0.056318838100868754,
+      "evidence_status": "usable",
+      "interpretation": "Historically negative association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "storage",
+      "variable": "Storage surplus vs 5Y",
+      "transformation": "level_bcf",
+      "spearman_20d": 0.12990631164002378,
+      "q_20d": 0.0011149892641934883,
+      "evidence_status": "weak",
+      "interpretation": "Historically positive association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "storage",
+      "variable": "Weekly injection/withdrawal",
+      "transformation": "1W_change_bcf",
+      "spearman_20d": 0.11725551041937073,
+      "q_20d": 0.0011149892641934883,
+      "evidence_status": "relatively_robust",
+      "interpretation": "Historically positive association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "lng",
+      "variable": "U.S. LNG exports",
+      "transformation": "3M_change_bcf_per_day",
+      "spearman_20d": -0.09092650421256675,
+      "q_20d": 0.41707845565743273,
+      "evidence_status": "weak",
+      "interpretation": "Historically negative association with NG forward returns; no trade label assigned."
+    }
+  ],
+  "weak_evidence": [
+    {
+      "block": "storage",
+      "variable": "Storage surplus vs 5Y",
+      "transformation": "level_bcf",
+      "interpretation": "Historically positive association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "storage",
+      "variable": "Storage surplus change",
+      "transformation": "4W_change_bcf",
+      "interpretation": "Historically negative association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "production",
+      "variable": "Dry gas production",
+      "transformation": "level_bcf_per_day",
+      "interpretation": "Historically positive association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "lng",
+      "variable": "U.S. LNG exports",
+      "transformation": "level_bcf_per_day",
+      "interpretation": "Historically negative association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "lng",
+      "variable": "U.S. LNG exports",
+      "transformation": "3M_change_bcf_per_day",
+      "interpretation": "Historically negative association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "weather",
+      "variable": "CONUS temperature anomaly",
+      "transformation": "level_f",
+      "interpretation": "Historically positive association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "weather",
+      "variable": "HDD proxy anomaly",
+      "transformation": "monthly_degree_days",
+      "interpretation": "Historically negative association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "weather",
+      "variable": "CDD proxy anomaly",
+      "transformation": "monthly_degree_days",
+      "interpretation": "Historically negative association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "positioning",
+      "variable": "Managed Money net",
+      "transformation": "contracts",
+      "interpretation": "Historically positive association with NG forward returns; no trade label assigned."
+    },
+    {
+      "block": "positioning",
+      "variable": "Managed Money net",
+      "transformation": "4W_change_contracts",
+      "interpretation": "Historically negative association with NG forward returns; no trade label assigned."
+    }
+  ],
+  "important_interactions": [
+    {
+      "interaction": "Storage × LNG",
+      "cell_definition": "storage_bucket=Q5 | lng_exports_3m_change_bucket=Q1",
+      "horizon_days": 20,
+      "n": 41,
+      "median_forward_return": 0.0695815681261164,
+      "positive_rate": 0.7317073170731707,
+      "unconditional_median": -0.004628888382318249,
+      "median_difference": 0.07421045650843465,
+      "sample_status": "adequate"
+    },
+    {
+      "interaction": "Prompt 1 Macro Regime × Storage",
+      "cell_definition": "regime=Overheating_Late_Expansion | storage_bucket=Q2",
+      "horizon_days": 20,
+      "n": 41,
+      "median_forward_return": 0.0691068068992515,
+      "positive_rate": 0.6829268292682927,
+      "unconditional_median": -0.004628888382318249,
+      "median_difference": 0.07373569528156974,
+      "sample_status": "adequate"
+    },
+    {
+      "interaction": "Prompt 1 Macro Regime × Storage",
+      "cell_definition": "regime=High_Inflation_Slowdown | storage_bucket=Q2",
+      "horizon_days": 20,
+      "n": 21,
+      "median_forward_return": -0.0744697105490297,
+      "positive_rate": 0.42857142857142855,
+      "unconditional_median": -0.004628888382318249,
+      "median_difference": -0.06984082216671146,
+      "sample_status": "adequate"
+    },
+    {
+      "interaction": "Growth Momentum × Storage",
+      "cell_definition": "growth_bucket=Q3 | storage_bucket=Q5",
+      "horizon_days": 20,
+      "n": 30,
+      "median_forward_return": 0.06322007655144875,
+      "positive_rate": 0.7333333333333333,
+      "unconditional_median": -0.004628888382318249,
+      "median_difference": 0.06784896493376699,
+      "sample_status": "adequate"
+    },
+    {
+      "interaction": "Storage × Weather",
+      "cell_definition": "storage_bucket=Q5 | temperature_anomaly_f_bucket=Q2",
+      "horizon_days": 20,
+      "n": 55,
+      "median_forward_return": 0.0598548817932536,
+      "positive_rate": 0.7090909090909091,
+      "unconditional_median": -0.004628888382318249,
+      "median_difference": 0.06448377017557184,
+      "sample_status": "adequate"
+    },
+    {
+      "interaction": "Prompt 1 Macro Regime × Storage",
+      "cell_definition": "regime=High_Inflation_Slowdown | storage_bucket=Q3",
+      "horizon_days": 20,
+      "n": 25,
+      "median_forward_return": 0.0534520912734286,
+      "positive_rate": 0.56,
+      "unconditional_median": -0.004628888382318249,
+      "median_difference": 0.05808097965574685,
+      "sample_status": "adequate"
+    },
+    {
+      "interaction": "Storage × Weather",
+      "cell_definition": "storage_bucket=Q3 | temperature_anomaly_f_bucket=Q3",
+      "horizon_days": 20,
+      "n": 49,
+      "median_forward_return": 0.0532150074710653,
+      "positive_rate": 0.5918367346938775,
+      "unconditional_median": -0.004628888382318249,
+      "median_difference": 0.05784389585338355,
+      "sample_status": "adequate"
+    },
+    {
+      "interaction": "Growth Momentum × Storage",
+      "cell_definition": "growth_bucket=Q1 | storage_bucket=Q4",
+      "horizon_days": 20,
+      "n": 42,
+      "median_forward_return": -0.0616527239276756,
+      "positive_rate": 0.2857142857142857,
+      "unconditional_median": -0.004628888382318249,
+      "median_difference": -0.05702383554535735,
+      "sample_status": "adequate"
+    }
+  ],
+  "current_storage_state": [
+    {
+      "block": "storage",
+      "metric": "working_gas",
+      "value": 3351,
+      "unit": "Bcf",
+      "observation_date": "2026-09-18",
+      "collection_date": "2026-10-01",
+      "source": "EIA",
+      "freshness": "current",
+      "status": "available",
+      "notes": ""
+    },
+    {
+      "block": "storage",
+      "metric": "vs_5y_average",
+      "value": 51.40000000000009,
+      "unit": "Bcf",
+      "observation_date": "2026-09-18",
+      "collection_date": "2026-10-01",
+      "source": "EIA",
+      "freshness": "current",
+      "status": "available",
+      "notes": "surplus"
+    },
+    {
+      "block": "storage",
+      "metric": "surplus_change_4w",
+      "value": -97.19999999999982,
+      "unit": "Bcf",
+      "observation_date": "2026-09-18",
+      "collection_date": "2026-10-01",
+      "source": "EIA",
+      "freshness": "current",
+      "status": "available",
+      "notes": "tightening"
+    }
+  ],
+  "current_production_state": [
+    {
+      "block": "production",
+      "metric": "dry_gas_production",
+      "value": 113.70632258064516,
+      "unit": "Bcf/day",
+      "observation_date": "2026-07-31",
+      "collection_date": "2026-10-01",
+      "source": "EIA",
+      "freshness": "current",
+      "status": "available",
+      "notes": "Monthly average"
+    },
+    {
+      "block": "production",
+      "metric": "3m_change",
+      "value": 2.6835225806451604,
+      "unit": "Bcf/day",
+      "observation_date": "2026-07-31",
+      "collection_date": "2026-10-01",
+      "source": "EIA",
+      "freshness": "current",
+      "status": "available",
+      "notes": ""
+    }
+  ],
+  "current_lng_state": [
+    {
+      "block": "lng",
+      "metric": "lng_exports",
+      "value": 16.73474193548387,
+      "unit": "Bcf/day",
+      "observation_date": "2026-07-31",
+      "collection_date": "2026-10-01",
+      "source": "EIA",
+      "freshness": "current",
+      "status": "available",
+      "notes": "Aggregate monthly exports"
+    },
+    {
+      "block": "lng",
+      "metric": "3m_change",
+      "value": -1.1964580645161291,
+      "unit": "Bcf/day",
+      "observation_date": "2026-07-31",
+      "collection_date": "2026-10-01",
+      "source": "EIA",
+      "freshness": "current",
+      "status": "available",
+      "notes": ""
+    }
+  ],
+  "current_global_lng_context": [
+    {
+      "block": "global_lng_context",
+      "metric": "external_demand_context",
+      "value": null,
+      "unit": "state",
+      "observation_date": "2026-10-01",
+      "collection_date": "2026-10-01",
+      "source": "No reliable compact official series acquired",
+      "freshness": "current",
+      "status": "PARTIAL",
+      "notes": "Fresh Europe/Asia and TTF/JKM context deferred to Prompt 3; no proxy fabricated"
+    }
+  ],
+  "current_weather_state": [
+    {
+      "block": "weather",
+      "metric": "7d_mean_temperature_Gulf Coast",
+      "value": 80.28571428571429,
+      "unit": "F",
+      "observation_date": "2026-10-01",
+      "collection_date": "2026-10-01",
+      "source": "NOAA/NWS",
+      "freshness": "current",
+      "status": "available",
+      "notes": "cooling-demand-relevant"
+    },
+    {
+      "block": "weather",
+      "metric": "7d_mean_temperature_Midwest",
+      "value": 59.07142857142857,
+      "unit": "F",
+      "observation_date": "2026-10-01",
+      "collection_date": "2026-10-01",
+      "source": "NOAA/NWS",
+      "freshness": "current",
+      "status": "available",
+      "notes": "heating-demand-relevant"
+    },
+    {
+      "block": "weather",
+      "metric": "7d_mean_temperature_Northeast",
+      "value": 64.0,
+      "unit": "F",
+      "observation_date": "2026-10-01",
+      "collection_date": "2026-10-01",
+      "source": "NOAA/NWS",
+      "freshness": "current",
+      "status": "available",
+      "notes": "limited degree-day pressure"
+    },
+    {
+      "block": "weather",
+      "metric": "7d_mean_temperature_South Central",
+      "value": 74.64285714285714,
+      "unit": "F",
+      "observation_date": "2026-10-01",
+      "collection_date": "2026-10-01",
+      "source": "NOAA/NWS",
+      "freshness": "current",
+      "status": "available",
+      "notes": "cooling-demand-relevant"
+    },
+    {
+      "block": "weather",
+      "metric": "7d_mean_temperature_Southeast",
+      "value": 71.92857142857143,
+      "unit": "F",
+      "observation_date": "2026-10-01",
+      "collection_date": "2026-10-01",
+      "source": "NOAA/NWS",
+      "freshness": "current",
+      "status": "available",
+      "notes": "cooling-demand-relevant"
+    },
+    {
+      "block": "weather",
+      "metric": "8_14d_outlook",
+      "value": null,
+      "unit": "state",
+      "observation_date": "2026-10-01",
+      "collection_date": "2026-10-01",
+      "source": "NOAA/CPC",
+      "freshness": "current",
+      "status": "PARTIAL",
+      "notes": "Structured probability extraction deferred to Prompt 3"
+    }
+  ],
+  "current_enso_state": [
+    {
+      "enso_state": "El Niño",
+      "alert_status": "El Niño Advisory",
+      "publication_date": "10 September 2026",
+      "collection_date": "2026-10-01",
+      "official_outlook": "El Niño is strengthening, with a greater than 90% chance of a very strong event during the Northern Hemisphere fall and winter 2026-27.",
+      "contextual_implication": "Seasonal climate context only; not a standalone NG trading signal.",
+      "source": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml",
+      "status": "current"
+    }
+  ],
+  "current_atlantic_gulf_event_risk": [
+    {
+      "observation_date": "2026-10-01",
+      "seasonally_relevant": true,
+      "gulf_tropical_risk_status": "no_active_relevant_nws_alerts",
+      "active_alert_count": 0,
+      "alert_details": "[]",
+      "infrastructure_context": "Monitor Gulf production, pipelines, LNG terminals, and shipping if alerts emerge.",
+      "source": "NOAA/NWS active alerts for TX, LA, MS, AL, and FL",
+      "status": "current",
+      "limitations": "Alert screen is current event context, not a historical storm trading model."
+    }
+  ],
+  "current_cftc_state": [
+    {
+      "block": "cftc",
+      "metric": "managed_money_net",
+      "value": -65547,
+      "unit": "contracts",
+      "observation_date": "2026-09-22",
+      "collection_date": "2026-10-01",
+      "source": "CFTC",
+      "freshness": "current",
+      "status": "available",
+      "notes": ""
+    },
+    {
+      "block": "cftc",
+      "metric": "managed_money_net_percentile",
+      "value": 0.3966699314397649,
+      "unit": "historical_percentile",
+      "observation_date": "2026-09-22",
+      "collection_date": "2026-10-01",
+      "source": "CFTC",
+      "freshness": "current",
+      "status": "available",
+      "notes": ""
+    },
+    {
+      "block": "cftc",
+      "metric": "managed_money_net_4w_change",
+      "value": 6126.0,
+      "unit": "contracts",
+      "observation_date": "2026-09-22",
+      "collection_date": "2026-10-01",
+      "source": "CFTC",
+      "freshness": "current",
+      "status": "available",
+      "notes": ""
+    }
+  ],
+  "current_seasonality_state": [
+    {
+      "block": "seasonality",
+      "metric": "current_phase",
+      "value": "shoulder_transition",
+      "unit": "state",
+      "observation_date": "2026-10-01",
+      "collection_date": "2026-10-01",
+      "source": "Prompt 1 NG target history",
+      "freshness": "current",
+      "status": "available",
+      "notes": ""
+    },
+    {
+      "block": "seasonality",
+      "metric": "current_month_historical_median_20d",
+      "value": 0.0468335554593921,
+      "unit": "return",
+      "observation_date": "2026-10-01",
+      "collection_date": "2026-10-01",
+      "source": "Prompt 1 NG target history",
+      "freshness": "current",
+      "status": "available",
+      "notes": "N=351; descriptive dispersion in seasonality output"
+    }
+  ],
+  "curve_status": [
+    {
+      "block": "curve",
+      "metric": "henry_hub_spot",
+      "value": 3.18,
+      "unit": "$/MMBtu",
+      "observation_date": "2026-09-29",
+      "collection_date": "2026-10-01",
+      "source": "EIA",
+      "freshness": "current",
+      "status": "available",
+      "notes": ""
+    },
+    {
+      "block": "curve",
+      "metric": "current_curve",
+      "value": null,
+      "unit": "state",
+      "observation_date": "2026-10-01",
+      "collection_date": "2026-10-01",
+      "source": "EIA historical C1-C4",
+      "freshness": "current",
+      "status": "PARTIAL",
+      "notes": "EIA curve history ends 2024-04-05; fresh curve deferred to Prompt 3"
+    }
+  ],
+  "key_limitations": [
+    "Realized monthly area-weighted temperature proxy is not a forecast-vintage or official population-weighted HDD/CDD history.",
+    "Monthly production and LNG availability dates are approximated.",
+    "EIA historical futures C1-C4 stop on 2024-04-05; no current curve was fabricated.",
+    "Global LNG context is partial; no TTF/JKM or Europe/Asia substitute was fabricated.",
+    "Prompt 1 Yahoo continuous NG targets are auxiliary, not authoritative CME settlements."
+  ],
+  "PROMPT 3 CURRENT INTELLIGENCE TODO": [
+    "latest EIA storage release and consensus",
+    "latest production outlook",
+    "latest EIA STEO",
+    "LNG terminal outages/ramp-ups",
+    "latest weather forecast revisions",
+    "newest HDD/CDD forecast revisions",
+    "current ENSO updates if materially changed",
+    "Atlantic/Gulf storm risk if relevant",
+    "current Europe/Asia LNG conditions",
+    "TTF/JKM or appropriate global LNG pricing context",
+    "analyst / bank NG outlooks",
+    "current Henry Hub futures curve",
+    "options implied volatility / skew if available",
+    "current major NG news",
+    "actual market reaction to recent fundamental/weather information"
+  ]
+}
