@@ -1,0 +1,84 @@
+schema_version: 1
+analysis_id: nq_macro_relationship_part1_v1
+part: 1
+macro_baseline_id: macro_regime_v2_2026-09-23
+
+research_sample:
+  start: 2009-11-01
+  end: 2025-12-31
+  oos_start: 2026-01-01
+  regime_source: analysis/snapshots/frozen_monthly_regimes_2009_2025.csv
+  expected_regime_observations: 194
+
+price_modes:
+  provisional_auxiliary:
+    path: data/raw/yfinance/NQ_F_continuous_aux.csv
+    price_column: Close
+    price_source: Yahoo NQ=F
+    price_source_role: auxiliary
+    authoritative: false
+    research_status: PROVISIONAL
+  authoritative_contracts:
+    path: data/processed/nq/NQ_continuous_authoritative.csv
+    price_column: continuous_close
+    price_source: CME NQ individual contracts
+    price_source_role: authoritative_contract_reconstruction
+    authoritative: true
+    research_status: AUTHORITATIVE
+
+returns:
+  horizons_trading_days: [1, 3, 5, 10, 20]
+  primary_tactical_horizons: [5, 10]
+  maximum_entry_lag_calendar_days: 3
+  interpretation: descriptive_state_conditioned_returns
+  path_metrics: [maximum_adverse_excursion, maximum_favorable_excursion]
+
+inference:
+  method: one_vs_complement_ols_hac
+  reference: all_other_regimes
+  hac_max_lag_rule: horizon_minus_one
+  confidence_level: 0.95
+  fdr_method: benjamini_hochberg
+  fdr_alpha: 0.05
+  min_inference_n: 20
+
+bootstrap:
+  enabled: true
+  iterations: 2000
+  seed: 20261001
+  confidence_level: 0.95
+  statistics: [mean, median, positive_rate]
+
+transitions:
+  definition: first_frozen_monthly_observation_after_run_id_change
+  stable_definition: all_other_monthly_observations
+  preserve_pairs: true
+  min_pair_n: 20
+
+roll_sensitivity:
+  return_suspects: data/raw/yfinance/_meta/roll_suspects_return.csv
+  volume_suspects: data/raw/yfinance/_meta/roll_suspects_volume.csv
+  samples: [ALL, EXCLUDE_RETURN_SUSPECTS, EXCLUDE_RETURN_OR_VOLUME_SUSPECTS]
+  material_change_thresholds:
+    absolute_mean_change: 0.005
+    absolute_positive_rate_change: 0.05
+    absolute_expected_shortfall_change: 0.01
+
+time_stability:
+  window_months: 60
+  step_months: 12
+  min_regime_observations: 12
+  comparison: window_unconditional_median
+
+continuous_macro_state:
+  status: DEFERRED_UNAVAILABLE
+  reason: Historical state-score artifacts are not part of the versioned frozen snapshot and cannot be consumed without an unverified reconstruction/refit.
+
+outputs:
+  directory: analysis/nq/results/part1
+  report: analysis/nq/research/PART1_MACRO_NQ_RESEARCH.md
+
+scope:
+  trading_strategy: false
+  directional_recommendation: false
+  causal_claims: false
