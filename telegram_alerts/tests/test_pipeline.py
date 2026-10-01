@@ -119,3 +119,11 @@ def test_secrets_never_appear_in_repr():
 def test_settings_load_channels():
     assert load_settings().channels == ["financialjuice", "marketfeed", "WalterBloomberg",
                                         "TheKobeissiLetter", "investinglivenews"]
+
+
+def test_blank_env_values_mean_not_set(tmp_path, monkeypatch):
+    env = tmp_path / ".env"
+    env.write_text("API_ID=\nTEAM_CHAT_ID=\nBOT_TOKEN=\n", encoding="utf-8")
+    secrets = Secrets(_env_file=env)
+    assert secrets.api_id is None and secrets.team_chat_id is None
+    assert set(secrets.missing_for_live()) == {"API_ID", "API_HASH", "SESSION_STRING", "BOT_TOKEN", "TEAM_CHAT_ID"}

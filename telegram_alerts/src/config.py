@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Secrets(BaseSettings):
     """SecretStr keeps tokens out of repr() and therefore out of logs and tracebacks."""
-    model_config = SettingsConfigDict(env_file=ROOT / ".env", env_file_encoding="utf-8", extra="ignore")
+    # env_ignore_empty: a blank line such as "API_ID=" means "not set", not an invalid value.
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", env_file_encoding="utf-8", extra="ignore",
+                                      env_ignore_empty=True)
 
     api_id: int | None = None
     api_hash: SecretStr | None = None

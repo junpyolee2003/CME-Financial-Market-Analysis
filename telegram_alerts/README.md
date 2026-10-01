@@ -16,16 +16,28 @@
 
 ## 최초 설정
 
-1. **API_ID / API_HASH**: [my.telegram.org](https://my.telegram.org) → API development tools에서 발급해 `.env`에 넣는다.
-2. **봇**: 텔레그램에서 @BotFather → `/newbot`으로 봇을 만들고 토큰을 `BOT_TOKEN`에 넣는다.
-3. **세션 발급**: 아래를 직접 실행한다. 전화번호와 인증 코드는 본인이 입력한다. 출력된 문자열을 `SESSION_STRING`에 넣는다. 이 문자열은 계정 전체 권한이므로 공유·커밋하지 않는다.
+**알림만 먼저 받기 (봇 토큰과 그룹 chat_id만 필요)**
+
+1. **봇 만들기**: 텔레그램에서 @BotFather → `/newbot` → 봇 이름과 아이디(끝이 `bot`)를 정하면 토큰(`123456:ABC...`)을 준다. `.env`의 `BOT_TOKEN=` 뒤에 붙여 넣는다. 토큰은 봇의 비밀번호이므로 채팅·그룹·Git에 올리지 않는다.
+2. **봇을 팀 그룹에 추가**: 그룹 정보 → 멤버 추가 → 봇 아이디 검색.
+3. **그룹에 명령 한 번 보내기**: 그룹 채팅창에 `/start@봇아이디`를 보낸다. 봇이 그룹을 인식하게 하는 단계다.
+4. **chat_id 찾기**: 아래를 실행하면 봇이 속한 그룹과 chat_id(음수)가 나온다. 그 값을 `TEAM_CHAT_ID=`에 넣는다.
    ```powershell
-   .\.venv\Scripts\python.exe -m src.login
+   .\.venv\Scripts\python.exe -m src.find_chat
    ```
-4. **소스 채널 가입**: 세션을 만든 계정으로 텔레그램 앱에서 5개 채널에 **직접 가입**한다. 텔레그램은 가입한 채널의 새 글만 실시간으로 보내 준다. 가입하지 않은 채널은 관리자에게 경고가 가고, 웹 미리보기(15초 간격)로 대신 받는다.
-5. **팀 그룹**: 봇을 팀 비공개 그룹에 추가하고, 그룹 chat_id(음수)를 `TEAM_CHAT_ID`에 넣는다. chat_id는 그룹에 @RawDataBot 등을 잠시 초대해 확인할 수 있다.
-6. **관리자**: 본인 개인 chat_id를 `ADMIN_CHAT_ID`에 넣고, 봇에게 먼저 `/start`를 보낸다(봇은 먼저 말을 건 사용자에게만 DM을 보낼 수 있다).
-7. **팀원 DM 구독**: 팀원 각자 봇을 검색해 `/start`를 보낸다. 새 구독자가 생기면 관리자에게 알림이 간다.
+5. **테스트 메시지**: 그룹에 확인 메시지가 오면 설정 끝.
+   ```powershell
+   .\.venv\Scripts\python.exe -m src.find_chat --test
+   ```
+6. **실행**: `.\.venv\Scripts\python.exe -m src.main`. 텔레그램 사용자 계정 정보(API_ID 등)가 없으면 공개 웹 미리보기를 15초 간격으로 읽어 동작한다(지연 약 8~15초 추가).
+7. **관리자 알림(선택)**: 본인이 봇에게 1:1로 `/start`를 보낸 뒤 `python -m src.find_chat`을 다시 실행하면 개인 chat_id가 함께 보인다. 출력의 "봇과 1:1 대화한 사람" 항목에 나오는 숫자를 `ADMIN_CHAT_ID=`에 넣는다.
+
+**실시간 수집으로 올리기 (선택, 지연 수 초)**
+
+8. **API_ID / API_HASH**: [my.telegram.org](https://my.telegram.org) → API development tools에서 발급해 `.env`에 넣는다.
+9. **세션 발급**: `.\.venv\Scripts\python.exe -m src.login`을 직접 실행한다. 전화번호와 인증 코드는 본인이 입력한다. 출력된 문자열을 `SESSION_STRING`에 넣는다. 계정 전체 권한이므로 공유·커밋하지 않는다.
+10. **소스 채널 가입**: 세션을 만든 계정으로 5개 채널에 직접 가입한다. 가입하지 않은 채널은 웹 미리보기로 받는다.
+11. **팀원 DM 구독(선택)**: 팀원 각자 봇에게 `/start`를 보낸다.
 
 ## 설치와 실행 (Windows PowerShell)
 

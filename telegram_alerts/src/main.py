@@ -84,13 +84,14 @@ async def run_live(dry_run: bool, for_seconds: float | None = None) -> int:
     secrets = Secrets()
     missing = secrets.missing_for_live()
     telethon_missing = [m for m in missing if m in {"API_ID", "API_HASH", "SESSION_STRING"}]
-    if dry_run:
-        if telethon_missing:
-            log.warning("no Telethon credentials (%s): dry-run uses the web-preview fallback only",
-                        ", ".join(telethon_missing))
-    elif missing:
-        log.error("missing in .env: %s (README '최초 설정' 참고)", ", ".join(missing))
+    delivery_missing = [m for m in missing if m in {"BOT_TOKEN", "TEAM_CHAT_ID"}]
+    if not dry_run and delivery_missing:
+        log.error("missing in .env: %s (README '최초 설정' 참고)", ", ".join(delivery_missing))
         return 2
+    if telethon_missing:
+        # Without a user session the service still runs: every channel comes from the 15 s web preview.
+        log.warning("no Telethon credentials (%s): web-preview fallback only (about 15 s slower)",
+                    ", ".join(telethon_missing))
     storage = await Storage(settings.database_path).open()
     sender = ConsoleSender() if dry_run else BotSender(secrets.bot_token.get_secret_value())
     tasks: list[asyncio.Task] = []

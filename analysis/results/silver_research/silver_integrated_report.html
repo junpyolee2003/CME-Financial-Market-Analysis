@@ -27,7 +27,7 @@
 <p>실행 기준 월물  SIZ26 COMEX  2026년 12월물</p>
 <p>역사적 선택 표본  2009년 11월부터 2025년 12월</p>
 <p>GitHub 브랜치  silver</p>
-<p class='muted'>기준 커밋  921ce243d2061f43ef1b8e1b5a37f182a765cdd6</p>
+<p class='muted'>기준 커밋  3e1de05ac116f0c21b4650afa8f2ff5df2d3b925</p>
 <p>가격 기준  장중 지연 시세 60.735달러  2026년 10월 01일 18시 48분 KST 수집</p>
 <p><b>기술지표 기준  2026년 9월 30일 확정 일봉 종가 60.566달러까지</b></p>
 <div class='verdict'>최종 판단 <span class='amber'>중립, 약세 기울기</span>    신뢰도 <span class='red'>낮음</span>    현재 행동 <span class='red'>거래 보류</span></div>
@@ -60,103 +60,7 @@
 <p>Part 1은 매크로 변수가 은 가격을 직접 설명한다는 전제를 두지 않는다. 역사적으로 조건부 수익률 분포가 달라졌는지 검증하고, 이후 단계에 전달할 수 있는 관계만 남긴다.</p>
 <div class='tcap'>표 4  매크로 레짐별 SI 20거래일 선행수익률</div><table><thead><tr><th>레짐</th><th>N</th><th>20일 중앙값</th><th>상승 비율</th><th>P10</th><th>P90</th><th>연속 구간</th></tr></thead><tbody><tr><td>디스인플레이션 둔화</td><td>67</td><td>+1.10%</td><td>56.7%</td><td>-7.9%</td><td>+12.6%</td><td>13</td></tr><tr><td>고물가 둔화</td><td>43</td><td>+2.31%</td><td>58.1%</td><td>-6.0%</td><td>+11.8%</td><td>1</td></tr><tr><td>과열 후기 확장</td><td>12</td><td>-4.13%</td><td>33.3%</td><td>-8.1%</td><td>+8.9%</td><td>1</td></tr><tr><td>리플레이션 회복</td><td>71</td><td>-0.73%</td><td>43.7%</td><td>-9.1%</td><td>+11.6%</td><td>14</td></tr></tbody></table>
 <p>현재 OOS 레짐인 고물가 둔화는 중앙값 +2.31%, 상승 비율 58.1%로 가장 높았지만 43개월이 2022년 5월부터 2025년 12월까지의 한 구간이다. 그 안에서도 2025년 12개월의 중앙값은 +7.22%, 그 이전 31개월은 +0.25%로 크게 다르다. 과열 후기 확장은 중앙값 -4.13%이지만 12개월뿐이다. 레짐 표본 수와 분포 폭이 크게 달라 레짐만으로 포지션을 정하지 않는다.</p>
-<div class='tcap'>표 5  q 값이 가장 낮은 매크로 관계 6개</div><table><thead><tr><th>변수</th><th>변환</th><th>rho 5일</th><th>rho 10일</th><th>rho 20일</th><th>q 20일</th><th>롤 점검</th><th>등급</th></tr></thead><tbody><tr><td>US 10Y real yield</td><td>&lt;bound method Series.transform of variable                   US 10Y real yield
-transform                              level
-column                          REAL10_level
-frequency                              daily
-block                                  macro
-rho_5                               0.086171
-rho_10                              0.121915
-rho_20                              0.188521
-q_20                                0.227222
-q_min                               0.227222
-n_20                                    4045
-rho_20_ex_roll                      0.204032
-roll_check                  stable direction
-rolling_same_sign_share              0.88535
-bucket_monotonicity_20                   0.9
-grade                                   weak
-Name: 22, dtype: object&gt;</td><td>0.086</td><td>0.122</td><td>0.189</td><td>0.227</td><td>stable direction</td><td>약함</td></tr><tr><td>VIX</td><td>&lt;bound method Series.transform of variable                                VIX
-transform                             level
-column                            VIX_level
-frequency                             daily
-block                                 macro
-rho_5                               0.08803
-rho_10                             0.127677
-rho_20                             0.164651
-q_20                               0.344066
-q_min                              0.227222
-n_20                                   4045
-rho_20_ex_roll                     0.195887
-roll_check                 stable direction
-rolling_same_sign_share                 1.0
-bucket_monotonicity_20                  0.9
-grade                                  weak
-Name: 27, dtype: object&gt;</td><td>0.088</td><td>0.128</td><td>0.165</td><td>0.344</td><td>stable direction</td><td>약함</td></tr><tr><td>ISM Services PMI</td><td>&lt;bound method Series.transform of variable                   ISM Services PMI
-transform                  distance_from_50
-column                          ISM_SVC_d50
-frequency                           monthly
-block                                 macro
-rho_5                             -0.095355
-rho_10                            -0.136564
-rho_20                            -0.162785
-q_20                               0.396184
-q_min                              0.396184
-n_20                                    193
-rho_20_ex_roll                     -0.09876
-roll_check                 stable direction
-rolling_same_sign_share            0.666667
-bucket_monotonicity_20                 -0.7
-grade                                  weak
-Name: 7, dtype: object&gt;</td><td>-0.095</td><td>-0.137</td><td>-0.163</td><td>0.396</td><td>stable direction</td><td>약함</td></tr><tr><td>Inflation_Momentum</td><td>&lt;bound method Series.transform of variable                      Inflation_Momentum
-transform                              1M_change
-column                     Inflation_Momentum_1M
-frequency                                monthly
-block                                      macro
-rho_5                                  -0.006579
-rho_10                                  -0.07191
-rho_20                                 -0.150291
-q_20                                    0.540538
-q_min                                   0.540538
-n_20                                         193
-rho_20_ex_roll                          0.057857
-roll_check                            sign flips
-rolling_same_sign_share                 0.814103
-bucket_monotonicity_20                      -0.9
-grade                                       weak
-Name: 3, dtype: object&gt;</td><td>-0.007</td><td>-0.072</td><td>-0.150</td><td>0.541</td><td>sign flips</td><td>약함</td></tr><tr><td>Inflation_Momentum</td><td>&lt;bound method Series.transform of variable                   Inflation_Momentum
-transform                               level
-column                     Inflation_Momentum
-frequency                             monthly
-block                                   macro
-rho_5                               -0.080354
-rho_10                              -0.104231
-rho_20                              -0.136389
-q_20                                 0.581026
-q_min                                0.581026
-n_20                                      193
-rho_20_ex_roll                      -0.006837
-roll_check                   stable direction
-rolling_same_sign_share              0.858974
-bucket_monotonicity_20                   -1.0
-grade                                    weak
-Name: 2, dtype: object&gt;</td><td>-0.080</td><td>-0.104</td><td>-0.136</td><td>0.581</td><td>stable direction</td><td>약함</td></tr><tr><td>US 10Y</td><td>&lt;bound method Series.transform of variable                             US 10Y
-transform                             level
-column                          DGS10_level
-frequency                             daily
-block                                 macro
-rho_5                              0.051188
-rho_10                             0.074209
-rho_20                             0.119012
-q_20                               0.581026
-q_min                              0.581026
-n_20                                   4045
-rho_20_ex_roll                     0.182141
-roll_check                 stable direction
-rolling_same_sign_share             0.56051
-bucket_monotonicity_20                  0.7
-grade                                  weak
-Name: 19, dtype: object&gt;</td><td>0.051</td><td>0.074</td><td>0.119</td><td>0.581</td><td>stable direction</td><td>약함</td></tr></tbody></table>
+<div class='tcap'>표 5  q 값이 가장 낮은 매크로 관계 6개</div><table><thead><tr><th>변수</th><th>변환</th><th>rho 5일</th><th>rho 10일</th><th>rho 20일</th><th>q 20일</th><th>롤 점검</th><th>등급</th></tr></thead><tbody><tr><td>US 10Y real yield</td><td>level</td><td>0.086</td><td>0.122</td><td>0.189</td><td>0.227</td><td>stable direction</td><td>약함</td></tr><tr><td>VIX</td><td>level</td><td>0.088</td><td>0.128</td><td>0.165</td><td>0.344</td><td>stable direction</td><td>약함</td></tr><tr><td>ISM Services PMI</td><td>distance_from_50</td><td>-0.095</td><td>-0.137</td><td>-0.163</td><td>0.396</td><td>stable direction</td><td>약함</td></tr><tr><td>Inflation_Momentum</td><td>1M_change</td><td>-0.007</td><td>-0.072</td><td>-0.150</td><td>0.541</td><td>sign flips</td><td>약함</td></tr><tr><td>Inflation_Momentum</td><td>level</td><td>-0.080</td><td>-0.104</td><td>-0.136</td><td>0.581</td><td>stable direction</td><td>약함</td></tr><tr><td>US 10Y</td><td>level</td><td>0.051</td><td>0.074</td><td>0.119</td><td>0.581</td><td>stable direction</td><td>약함</td></tr></tbody></table>
 <p>매크로 변수 39개 가운데 사용 가능 이상 등급은 0개다. 실질금리 수준(rho +0.189, q 0.227)과 VIX 수준(rho +0.165, q 0.344)이 상대적으로 큰 상관을 보였지만 FDR 보정 뒤 지지가 약하다. 특히 실질금리 수준의 양의 관계는 '실질금리 상승은 은에 불리하다'는 통념과 반대이며, 장기 추세가 겹친 결과일 가능성이 있어 방향 신호로 쓰지 않는다. 따라서 매크로는 방향성 사전 맥락으로만 남긴다.</p>
 <div class='fig'><img src='file:///C:/Users/User/OneDrive/Desktop/trading/analysis/results/silver_research/figures/p1_regime_box.png'><div class='fcap'>그림 1  레짐별 20일 선행수익률 분포</div><div class='fnote'>중앙값과 꼬리 폭을 함께 본다. 과열 후기 확장은 표본이 작다.</div></div>
 <div class='fig'><img src='file:///C:/Users/User/OneDrive/Desktop/trading/analysis/results/silver_research/figures/p1_regime_bars.png'><div class='fcap'>그림 2  레짐별 중앙값과 상승 비율</div><div class='fnote'>레짐 간 차이는 표본 수와 함께 해석한다.</div></div>
@@ -173,167 +77,7 @@ Name: 19, dtype: object&gt;</td><td>0.051</td><td>0.074</td><td>0.119</td><td>0.
 <div class='pb'></div><h2>4 Part 2 포지셔닝 계절성 가격 상태와 실물 맥락</h2>
 <p>은은 천연가스처럼 주간 공식 재고·생산 자료가 없다. Part 2는 검증 가능한 은 고유 변수인 CFTC 포지셔닝, 계절성, 은 자체의 추세·변동성·낙폭을 역사적으로 검증하고, 연간 수급과 거래소 재고는 검증 불가능한 맥락으로 따로 표시한다.</p>
 <div class='tcap'>표 7  현재 포지셔닝 가격 상태와 실물 맥락</div><table><thead><tr><th>항목</th><th>현재값</th><th>관측일</th><th>상태</th></tr></thead><tbody><tr><td>관리자금 순포지션</td><td>13,309계약</td><td>2026-09-22</td><td>OI 대비 12.5%</td></tr><tr><td>관리자금 52보고서 백분위</td><td>68.3</td><td>2026-09-22</td><td>중간보다 높음</td></tr><tr><td>관리자금 4주 변화</td><td>+0.13%p</td><td>2026-09-22</td><td>정체</td></tr><tr><td>Producer/Merchant 순포지션</td><td>-17.4% of OI</td><td>2026-09-22</td><td>구조적 순매도</td></tr><tr><td>Swap Dealer 순포지션</td><td>-24.6% of OI</td><td>2026-09-22</td><td>구조적 순매도</td></tr><tr><td>은 20일 실현 변동성</td><td>35.5%</td><td>2026-09-30</td><td>역사 80 백분위</td></tr><tr><td>252일 고점 대비</td><td>-47.8%</td><td>2026-09-30</td><td>2009년 이후 최대 낙폭</td></tr><tr><td>COMEX 등록 재고</td><td>약 9,900만에서 1억 160만 온스</td><td>2026-09-29</td><td>제3자 집계 범위</td></tr><tr><td>COMEX 전체 재고</td><td>약 3억 3,500만 온스</td><td>2026-09-29</td><td>등록 비중 약 30%</td></tr><tr><td>2026 수급 전망</td><td>공급 부족 4,630만 온스</td><td>2026-04-15</td><td>Silver Institute 6년 연속 부족</td></tr></tbody></table>
-<div class='tcap'>표 8  Part 2 역사적 관계 전체 요약</div><table><thead><tr><th>블록</th><th>변수</th><th>변환</th><th>rho 20일</th><th>q 20일</th><th>최소 q</th><th>롤 점검</th><th>증거 등급</th></tr></thead><tbody><tr><td>positioning</td><td>Managed Money net</td><td>&lt;bound method Series.transform of variable                   Managed Money net
-transform                            % of OI
-column                             MM_net_oi
-frequency                             weekly
-block                            positioning
-rho_5                              -0.023598
-rho_10                             -0.061601
-rho_20                             -0.067995
-q_20                                0.255954
-q_min                               0.255954
-n_20                                     821
-rho_20_ex_roll                     -0.136162
-roll_check                  stable direction
-rolling_same_sign_share             0.910256
-bucket_monotonicity_20                  -0.7
-grade                                   weak
-Name: 0, dtype: object&gt;</td><td>-0.068</td><td>0.256</td><td>0.256</td><td>stable direction</td><td>약함</td></tr><tr><td>positioning</td><td>Managed Money net</td><td>&lt;bound method Series.transform of variable                   Managed Money net
-transform                      4W change %OI
-column                               MM_chg4
-frequency                             weekly
-block                            positioning
-rho_5                              -0.054926
-rho_10                             -0.071913
-rho_20                             -0.024372
-q_20                                0.746164
-q_min                               0.255954
-n_20                                     821
-rho_20_ex_roll                     -0.014099
-roll_check                  stable direction
-rolling_same_sign_share             0.673077
-bucket_monotonicity_20                  -0.2
-grade                                   weak
-Name: 1, dtype: object&gt;</td><td>-0.024</td><td>0.746</td><td>0.256</td><td>stable direction</td><td>약함</td></tr><tr><td>positioning</td><td>Managed Money net</td><td>&lt;bound method Series.transform of variable                      Managed Money net
-transform                  52-report percentile
-column                                 MM_pct52
-frequency                                weekly
-block                               positioning
-rho_5                                 -0.072966
-rho_10                                -0.111105
-rho_20                                -0.098416
-q_20                                   0.071477
-q_min                                    0.0412
-n_20                                        821
-rho_20_ex_roll                         -0.10463
-roll_check                     stable direction
-rolling_same_sign_share                0.974359
-bucket_monotonicity_20                     -0.7
-grade                                    usable
-Name: 2, dtype: object&gt;</td><td>-0.098</td><td>0.071</td><td>0.041</td><td>stable direction</td><td>사용 가능</td></tr><tr><td>positioning</td><td>Producer/Merchant net</td><td>&lt;bound method Series.transform of variable                   Producer/Merchant net
-transform                                % of OI
-column                                 PM_net_oi
-frequency                                 weekly
-block                                positioning
-rho_5                                  -0.004684
-rho_10                                  0.035686
-rho_20                                  0.036056
-q_20                                    0.610712
-q_min                                   0.610712
-n_20                                         821
-rho_20_ex_roll                           0.03803
-roll_check                      stable direction
-rolling_same_sign_share                 0.871795
-bucket_monotonicity_20                       0.0
-grade                                       weak
-Name: 3, dtype: object&gt;</td><td>0.036</td><td>0.611</td><td>0.611</td><td>stable direction</td><td>약함</td></tr><tr><td>positioning</td><td>Swap Dealer net</td><td>&lt;bound method Series.transform of variable                    Swap Dealer net
-transform                           % of OI
-column                            SD_net_oi
-frequency                            weekly
-block                           positioning
-rho_5                              0.000351
-rho_10                             0.017052
-rho_20                             0.032177
-q_20                                0.65371
-q_min                               0.65371
-n_20                                    821
-rho_20_ex_roll                     0.077884
-roll_check                 stable direction
-rolling_same_sign_share            0.929487
-bucket_monotonicity_20                  0.0
-grade                                  weak
-Name: 4, dtype: object&gt;</td><td>0.032</td><td>0.654</td><td>0.654</td><td>stable direction</td><td>약함</td></tr><tr><td>price state</td><td>Silver trend</td><td>&lt;bound method Series.transform of variable                   Silver trend
-transform                    20D return
-column                          ret_20d
-frequency                         daily
-block                       price state
-rho_5                         -0.043058
-rho_10                        -0.066537
-rho_20                        -0.038927
-q_20                           0.984132
-q_min                          0.342137
-n_20                               4045
-rho_20_ex_roll                 0.043045
-roll_check                   sign flips
-rolling_same_sign_share        0.840764
-bucket_monotonicity_20             -0.3
-grade                              weak
-Name: 5, dtype: object&gt;</td><td>-0.039</td><td>0.984</td><td>0.342</td><td>sign flips</td><td>약함</td></tr><tr><td>price state</td><td>Silver trend</td><td>&lt;bound method Series.transform of variable                       Silver trend
-transform                        60D return
-column                              ret_60d
-frequency                             daily
-block                           price state
-rho_5                             -0.017729
-rho_10                            -0.049956
-rho_20                            -0.081674
-q_20                               0.984132
-q_min                              0.746164
-n_20                                   4045
-rho_20_ex_roll                    -0.080843
-roll_check                 stable direction
-rolling_same_sign_share            0.942675
-bucket_monotonicity_20                 -0.7
-grade                                  weak
-Name: 6, dtype: object&gt;</td><td>-0.082</td><td>0.984</td><td>0.746</td><td>stable direction</td><td>약함</td></tr><tr><td>price state</td><td>Silver volatility</td><td>&lt;bound method Series.transform of variable                   Silver volatility
-transform                         HV20 level
-column                                  HV20
-frequency                              daily
-block                            price state
-rho_5                               0.044188
-rho_10                              0.063609
-rho_20                              0.073883
-q_20                                0.255954
-q_min                               0.255954
-n_20                                    4045
-rho_20_ex_roll                      0.063325
-roll_check                  stable direction
-rolling_same_sign_share             0.898089
-bucket_monotonicity_20                   0.5
-grade                                   weak
-Name: 7, dtype: object&gt;</td><td>0.074</td><td>0.256</td><td>0.256</td><td>stable direction</td><td>약함</td></tr><tr><td>price state</td><td>Silver volatility</td><td>&lt;bound method Series.transform of variable                   Silver volatility
-transform                           HV5/HV20
-column                              HV5_HV20
-frequency                              daily
-block                            price state
-rho_5                              -0.014026
-rho_10                             -0.011571
-rho_20                              0.016621
-q_20                                 0.65371
-q_min                               0.610712
-n_20                                    4045
-rho_20_ex_roll                       0.02954
-roll_check                  stable direction
-rolling_same_sign_share             0.509554
-bucket_monotonicity_20                   0.4
-grade                                   weak
-Name: 8, dtype: object&gt;</td><td>0.017</td><td>0.654</td><td>0.611</td><td>stable direction</td><td>약함</td></tr><tr><td>price state</td><td>Silver drawdown</td><td>&lt;bound method Series.transform of variable                    Silver drawdown
-transform                    from 252D high
-column                         drawdown_252
-frequency                             daily
-block                           price state
-rho_5                              0.011577
-rho_10                            -0.001746
-rho_20                             0.005208
-q_20                               0.851805
-q_min                              0.851805
-n_20                                   4045
-rho_20_ex_roll                     0.005214
-roll_check                 stable direction
-rolling_same_sign_share            0.063694
-bucket_monotonicity_20                  0.4
-grade                                  weak
-Name: 9, dtype: object&gt;</td><td>0.005</td><td>0.852</td><td>0.852</td><td>stable direction</td><td>약함</td></tr></tbody></table>
+<div class='tcap'>표 8  Part 2 역사적 관계 전체 요약</div><table><thead><tr><th>블록</th><th>변수</th><th>변환</th><th>rho 20일</th><th>q 20일</th><th>최소 q</th><th>롤 점검</th><th>증거 등급</th></tr></thead><tbody><tr><td>positioning</td><td>Managed Money net</td><td>% of OI</td><td>-0.068</td><td>0.256</td><td>0.256</td><td>stable direction</td><td>약함</td></tr><tr><td>positioning</td><td>Managed Money net</td><td>4W change %OI</td><td>-0.024</td><td>0.746</td><td>0.256</td><td>stable direction</td><td>약함</td></tr><tr><td>positioning</td><td>Managed Money net</td><td>52-report percentile</td><td>-0.098</td><td>0.071</td><td>0.041</td><td>stable direction</td><td>사용 가능</td></tr><tr><td>positioning</td><td>Producer/Merchant net</td><td>% of OI</td><td>0.036</td><td>0.611</td><td>0.611</td><td>stable direction</td><td>약함</td></tr><tr><td>positioning</td><td>Swap Dealer net</td><td>% of OI</td><td>0.032</td><td>0.654</td><td>0.654</td><td>stable direction</td><td>약함</td></tr><tr><td>price state</td><td>Silver trend</td><td>20D return</td><td>-0.039</td><td>0.984</td><td>0.342</td><td>sign flips</td><td>약함</td></tr><tr><td>price state</td><td>Silver trend</td><td>60D return</td><td>-0.082</td><td>0.984</td><td>0.746</td><td>stable direction</td><td>약함</td></tr><tr><td>price state</td><td>Silver volatility</td><td>HV20 level</td><td>0.074</td><td>0.256</td><td>0.256</td><td>stable direction</td><td>약함</td></tr><tr><td>price state</td><td>Silver volatility</td><td>HV5/HV20</td><td>0.017</td><td>0.654</td><td>0.611</td><td>stable direction</td><td>약함</td></tr><tr><td>price state</td><td>Silver drawdown</td><td>from 252D high</td><td>0.005</td><td>0.852</td><td>0.852</td><td>stable direction</td><td>약함</td></tr></tbody></table>
 <p>관리자금 순포지션의 52보고서 백분위가 유일하게 사용 가능 등급으로 남았다. 관계는 음수로, 투기 자금의 순매수가 1년 기준으로 높을수록 이후 수익률이 낮은 역방향(contrarian) 성격이다. 20일 rho는 -0.098로 작고, 3년 창의 97%에서 같은 부호를 보였다. 순포지션 수준, 생산·스왑딜러 포지션, 추세·변동성·낙폭 변수는 모두 약했다. 특히 큰 낙폭이 이후 반등을 예고한다는 관계는 확인되지 않았다(rho +0.005).</p>
 <div class='fig'><img src='file:///C:/Users/User/OneDrive/Desktop/trading/analysis/results/silver_research/figures/p2_cftc_mm.png'><div class='fcap'>그림 10  CFTC 관리자금 순포지션</div><div class='fnote'>순매수 상태지만 극단 여부는 백분위로 본다.</div></div>
 <div class='fig'><img src='file:///C:/Users/User/OneDrive/Desktop/trading/analysis/results/silver_research/figures/p2_cftc_groups.png'><div class='fcap'>그림 11  참여자별 순포지션</div><div class='fnote'>생산·중개와 스왑딜러는 구조적 순매도다.</div></div>
@@ -342,7 +86,7 @@ Name: 9, dtype: object&gt;</td><td>0.005</td><td>0.852</td><td>0.852</td><td>sta
 <div class='fig'><img src='file:///C:/Users/User/OneDrive/Desktop/trading/analysis/results/silver_research/figures/p2_hv_bucket.png'><div class='fcap'>그림 14  은 HV20 분위수와 선행수익률</div><div class='fnote'>높은 변동성 구간의 이후 수익률이 약간 높지만 FDR 지지가 약하다.</div></div>
 <div class='fig'><img src='file:///C:/Users/User/OneDrive/Desktop/trading/analysis/results/silver_research/figures/p2_heatmap.png'><div class='fcap'>그림 15  Part 2 관계 히트맵</div><div class='fnote'>관리자금 백분위의 음의 관계가 상대적으로 뚜렷하다.</div></div>
 <h3>4 1 상호작용과 계절성 재검토</h3>
-<div class='tcap'>표 9  판정이 supported 또는 exploratory인 상호작용 셀</div><table><thead><tr><th>상호작용</th><th>조건 셀</th><th>N</th><th>20일 중앙값</th><th>무조건 대비</th><th>perm p</th><th>판정</th></tr></thead><tbody><tr><td>HV20_t × ret_20d_t</td><td>T3 높음 | T2 중간</td><td>22</td><td>+5.58%</td><td>+5.60%</td><td>0.006</td><td>supported</td></tr><tr><td>DXY_ret20_t × REAL10_chg20_t</td><td>T1 낮음 | T1 낮음</td><td>30</td><td>+3.21%</td><td>+3.23%</td><td>0.028</td><td>exploratory</td></tr><tr><td>regime × MM_pct52_t</td><td>Reflation_Recovery | T1 낮음</td><td>27</td><td>+2.66%</td><td>+2.68%</td><td>0.078</td><td>exploratory</td></tr><tr><td>DXY_ret20_t × REAL10_chg20_t</td><td>T3 높음 | T3 높음</td><td>40</td><td>-1.97%</td><td>-1.95%</td><td>0.084</td><td>exploratory</td></tr><tr><td>HV20_t × ret_20d_t</td><td>T1 낮음 | T1 낮음</td><td>25</td><td>-3.02%</td><td>-2.99%</td><td>0.086</td><td>exploratory</td></tr><tr><td>regime × MM_pct52_t</td><td>Reflation_Recovery | T2 중간</td><td>26</td><td>-2.64%</td><td>-2.62%</td><td>0.104</td><td>exploratory</td></tr><tr><td>Growth_Momentum_t × ret_60d_t</td><td>T2 중간 | T1 낮음</td><td>27</td><td>+2.15%</td><td>+2.17%</td><td>0.116</td><td>exploratory</td></tr><tr><td>HV20_t × ret_20d_t</td><td>T3 높음 | T1 낮음</td><td>23</td><td>+2.09%</td><td>+2.11%</td><td>0.188</td><td>exploratory</td></tr></tbody></table>
+<div class='tcap'>표 9  판정이 supported 또는 exploratory인 상호작용 셀</div><table><thead><tr><th>상호작용</th><th>조건 셀</th><th>N</th><th>20일 중앙값</th><th>무조건 대비</th><th>perm p</th><th>판정</th></tr></thead><tbody><tr><td>은 HV20 × 은 20일 수익률</td><td>T3 높음 | T2 중간</td><td>22</td><td>+5.58%</td><td>+5.60%</td><td>0.006</td><td>supported</td></tr><tr><td>달러 20일 수익률 × 실질금리 20일 변화</td><td>T1 낮음 | T1 낮음</td><td>30</td><td>+3.21%</td><td>+3.23%</td><td>0.028</td><td>exploratory</td></tr><tr><td>레짐 × 관리자금 백분위</td><td>리플레이션 회복 | T1 낮음</td><td>27</td><td>+2.66%</td><td>+2.68%</td><td>0.078</td><td>exploratory</td></tr><tr><td>달러 20일 수익률 × 실질금리 20일 변화</td><td>T3 높음 | T3 높음</td><td>40</td><td>-1.97%</td><td>-1.95%</td><td>0.084</td><td>exploratory</td></tr><tr><td>은 HV20 × 은 20일 수익률</td><td>T1 낮음 | T1 낮음</td><td>25</td><td>-3.02%</td><td>-2.99%</td><td>0.086</td><td>exploratory</td></tr><tr><td>레짐 × 관리자금 백분위</td><td>리플레이션 회복 | T2 중간</td><td>26</td><td>-2.64%</td><td>-2.62%</td><td>0.104</td><td>exploratory</td></tr><tr><td>Growth Momentum × 은 60일 수익률</td><td>T2 중간 | T1 낮음</td><td>27</td><td>+2.15%</td><td>+2.17%</td><td>0.116</td><td>exploratory</td></tr><tr><td>은 HV20 × 은 20일 수익률</td><td>T3 높음 | T1 낮음</td><td>23</td><td>+2.09%</td><td>+2.11%</td><td>0.188</td><td>exploratory</td></tr></tbody></table>
 <p>상호작용 셀은 supported 1개, exploratory 7개, unstable 20개, insufficient 23개였다. 비중첩 격자라 셀당 표본이 작아 상호작용은 가능성을 좁히는 탐색 자료이며 자동 매매 신호가 아니다.</p>
 <div class='fig'><img src='file:///C:/Users/User/OneDrive/Desktop/trading/analysis/results/silver_research/figures/p2_interactions.png'><div class='fcap'>그림 16  상호작용 셀의 20일 중앙값</div><div class='fnote'>N 20 이상 셀만 표시한다.</div></div>
 <div class='tcap'>표 10  10월과 11월 계절성 민감도</div><table><thead><tr><th>월</th><th>일별 시작점 N</th><th>고유 연도</th><th>일별 20일 중앙값</th><th>연도별 중앙값</th><th>양수 연도 비율</th></tr></thead><tbody><tr><td>10월</td><td>351</td><td>16</td><td>+0.04%</td><td>-1.29%</td><td>43.8%</td></tr><tr><td>11월</td><td>346</td><td>17</td><td>-0.88%</td><td>-1.35%</td><td>41.2%</td></tr></tbody></table>

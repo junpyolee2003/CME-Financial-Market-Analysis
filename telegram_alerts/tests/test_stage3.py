@@ -315,3 +315,16 @@ def test_shipped_calendar_holiday_moves_and_macro_dates():
     assert ("미국 CPI(9월)", "10-14 12:30") in got
     assert ("EIA 천연가스 재고", "10-15 14:30") in got       # unchanged Thursday 10:30
     assert not any(n == "EIA 원유재고" and t.startswith("10-14") for n, t in got)
+
+
+def test_find_chat_lists_groups_newest_first():
+    from src.find_chat import chats_from_updates
+    updates = [
+        {"update_id": 1, "my_chat_member": {"chat": {"id": -1001, "type": "supergroup", "title": "팀 알림"}}},
+        {"update_id": 2, "message": {"chat": {"id": 555, "type": "private", "first_name": "Kim"}}},
+        {"update_id": 3, "message": {"chat": {"id": -1001, "type": "supergroup", "title": "팀 알림"}}},
+        {"update_id": 4, "message": {"chat": {"id": -42, "type": "group", "title": "테스트"}}},
+    ]
+    chats = chats_from_updates(updates)
+    assert [c["id"] for c in chats] == [-42, -1001, 555]
+    assert chats[1]["title"] == "팀 알림"
