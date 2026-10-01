@@ -19,6 +19,31 @@ type Rule = {
   transmission: string;
 };
 const MACRO: Asset[] = ["NASDAQ", "SP500", "GOLD", "SILVER", "DXY", "UST2Y", "UST10Y"];
+const BOND_ENTITY =
+  /\b(?:treasur(?:y|ies)|usts?|gilts?|oats?|bunds?|btps?|jgbs?|sovereign bonds?|government bonds?)\b/i;
+const BOND_SIGNAL =
+  /\b(?:yield(?:s)?|(?:2|5|10|20|30)\s*[- ]?\s*(?:y|yr|yrs|year|years)(?:-old)?|basis points?|bps|curve|steepen(?:ing|s|ed)?|flatten(?:ing|s|ed)?|inversion|invert(?:ed|s)?|auction|issuance|bid-to-cover)\b/i;
+const TENOR_YIELD =
+  /\b(?:2|5|10|20|30)\s*[- ]?\s*(?:y|yr|yrs|year|years)(?:-old)?\b.{0,35}\byield(?:s)?\b|\byield(?:s)?\b.{0,35}\b(?:2|5|10|20|30)\s*[- ]?\s*(?:y|yr|yrs|year|years)(?:-old)?\b/i;
+const BOND_SURPRISE =
+  /\b(?:highest since|lowest since|record high|record low|biggest move|biggest rise|biggest fall|jumps?|surges?|plunges?|spikes?)\b/i;
+const EXPLICIT_BREAKING = /(?:^|[\s:!\-])(?:breaking|just in|flash|urgent)(?=\s|:|!|\-)/i;
+
+function isBondMarketNews(text: string) {
+  return (BOND_ENTITY.test(text) && BOND_SIGNAL.test(text)) || TENOR_YIELD.test(text);
+}
+
+function bondMarket(text: string) {
+  if (/\b(?:u\.?s\.?|united states|treasur(?:y|ies)|usts?)\b/i.test(text))
+    return { eventType: "US_TREASURY_RATES", country: "US" };
+  if (/\b(?:u\.?k\.?|united kingdom|british|gilts?)\b/i.test(text))
+    return { eventType: "UK_GILT_RATES", country: "GB" };
+  if (/\b(?:german(?:y)?|bunds?)\b/i.test(text)) return { eventType: "GERMAN_BUND_RATES", country: "DE" };
+  if (/\b(?:french|france|oats?)\b/i.test(text)) return { eventType: "FRENCH_OAT_RATES", country: "FR" };
+  if (/\b(?:italian|italy|btps?)\b/i.test(text)) return { eventType: "ITALIAN_BTP_RATES", country: "IT" };
+  if (/\b(?:japan(?:ese)?|jgbs?)\b/i.test(text)) return { eventType: "JAPANESE_JGB_RATES", country: "JP" };
+  return { eventType: "SOVEREIGN_BOND_RATES", country: null };
+}
 export const RULES: Rule[] = [
   {
     id: "FED_DECISION",
@@ -65,6 +90,16 @@ export const RULES: Rule[] = [
     categories: ["FED", "RATES"],
     why: "Fed 발언은 향후 금리 경로에 대한 시장 기대를 바꿀 수 있습니다.",
     transmission: "정책 커뮤니케이션 → 금리 선물 → 국채·달러·주식·금",
+  },
+  {
+    id: "RATES_BONDS",
+    pattern:
+      /(?=.*\b(?:treasur(?:y|ies)|usts?|gilts?|oats?|bunds?|btps?|jgbs?|sovereign bonds?|government bonds?)\b)(?=.*\b(?:yield(?:s)?|(?:2|5|10|20|30)\s*[- ]?\s*(?:y|yr|yrs|year|years)|basis points?|bps|curve|steepen(?:ing|s|ed)?|flatten(?:ing|s|ed)?|inversion|auction|issuance|bid-to-cover)\b)|(?=.*\b(?:2|5|10|20|30)\s*[- ]?\s*(?:y|yr|yrs|year|years)\b)(?=.*\byield(?:s)?\b)/i,
+    weight: W.RATES_BONDS,
+    assets: MACRO,
+    categories: ["RATES", "BONDS"],
+    why: "Sovereign yields and curve changes reprice discount rates across equities, currencies and metals.",
+    transmission: "Sovereign yield / auction -> global discount rates -> USD, equities and precious metals",
   },
   {
     id: "SECONDARY_MACRO",
@@ -243,12 +278,16 @@ export class RuleBasedAnalyzer implements NewsAnalyzer {
     if (/sanction/i.test(text)) categories.push("SANCTIONS");
     if (/tariff/i.test(text)) categories.push("TARIFFS");
     if (/china|pboc/i.test(text)) categories.push("CHINA");
+    const bondNews = isBondMarketNews(text);
+    const bond = bondNews ? bondMarket(text) : null;
+    const explicitBreaking = EXPLICIT_BREAKING.test(item.headline);
     const unexpected =
       !!top &&
-      /unexpected|surprise|emergency|breaking|halt|attack|strike|missile|sanction|tariff|intervention|unscheduled|production cut|output cut|shutdown|outage|explosion/i.test(
+      /unexpected|surprise|emergency|halt|attack|strike|missile|sanction|tariff|intervention|unscheduled|production cut|output cut|shutdown|outage|explosion/i.test(
         text,
       );
     const numericSurprise = !!top && /\d.*(?:vs|est\.|expected)/i.test(text);
+    const bondSurprise = bondNews && BOND_SURPRISE.test(text);
     const breakdown: ScoreComponent[] = [
       { label: "Base", points: W.BASE, evidence: "All normalized headlines" },
     ];
@@ -256,17 +295,21 @@ export class RuleBasedAnalyzer implements NewsAnalyzer {
       breakdown.push({ label: top.id, points: top.weight, evidence: text.match(top.pattern)?.[0] || top.id });
     if (assets.length)
       breakdown.push({ label: "Asset relevance", points: W.ASSET_RELEVANCE, evidence: assets.join(", ") });
-    if (unexpected || numericSurprise)
+    if (unexpected || numericSurprise || bondSurprise)
       breakdown.push({
         label: "Surprise / reported comparison",
         points: W.SURPRISE,
-        evidence: unexpected ? "Unexpected-event language" : "Actual / expected comparison",
+        evidence: bondSurprise
+          ? "Exceptional sovereign-bond move language"
+          : unexpected
+            ? "Unexpected-event language"
+            : "Actual / expected comparison",
       });
     const raw = breakdown.reduce((n, x) => n + x.points, 0);
     if (raw > W.MAX_SCORE)
       breakdown.push({ label: "Score cap", points: W.MAX_SCORE - raw, evidence: "Maximum 100" });
     const importanceScore = Math.min(W.MAX_SCORE, raw);
-    const eventType = top?.id ?? "GENERAL";
+    const eventType = bond?.eventType ?? top?.id ?? "GENERAL";
     const direction = directions(text, assets, eventType);
     const countries = [
       ["US", /\bus\b|united states|fed|eia|powell/i],
@@ -278,12 +321,32 @@ export class RuleBasedAnalyzer implements NewsAnalyzer {
       ["SA", /saudi/i],
       ["IQ", /iraq/i],
       ["JP", /japan|boj/i],
+      ["GB", /\bu\.?k\.?\b|united kingdom|british|gilt/i],
+      ["DE", /german(?:y)?|bund/i],
+      ["FR", /french|france|\boat\b/i],
+      ["IT", /italian|italy|\bbtp\b/i],
     ] as const;
+    const macroImportance = top?.weight ?? 0;
+    const assetRelevance = assets.length ? W.ASSET_RELEVANCE : 0;
+    const isBreaking =
+      explicitBreaking ||
+      importanceScore >= W.BREAKING ||
+      eventType === "GEOPOLITICAL_ATTACK" ||
+      /emergency.*(bank|rate)|unscheduled.*policy/i.test(text);
     return {
+      macroImportance,
+      assetRelevance,
+      breaking: isBreaking,
+      alertScore: importanceScore,
       importanceScore,
       assets,
       categories: [...new Set(categories)],
-      countries: countries.filter(([, re]) => re.test(text)).map(([c]) => c),
+      countries: [
+        ...new Set([
+          ...countries.filter(([, re]) => re.test(text)).map(([c]) => c),
+          ...(bond?.country ? [bond.country] : []),
+        ]),
+      ],
       direction,
       eventType,
       sentiment:
@@ -292,10 +355,7 @@ export class RuleBasedAnalyzer implements NewsAnalyzer {
           : direction.some((d) => d.direction !== "uncertain")
             ? "mixed"
             : "neutral",
-      isBreaking:
-        importanceScore >= W.BREAKING ||
-        eventType === "GEOPOLITICAL_ATTACK" ||
-        /emergency.*(bank|rate)|unscheduled.*policy/i.test(text),
+      isBreaking,
       confidence: Math.round(W.SINGLE_SOURCE_BASE + item.sourceReliability * W.SOURCE_WEIGHT),
       summary: item.headline,
       whyItMatters: top?.why ?? "현재 규칙으로 확인된 직접적인 시장 연결이 적어 일반 피드로 분류했습니다.",

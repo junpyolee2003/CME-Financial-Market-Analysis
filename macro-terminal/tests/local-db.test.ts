@@ -44,10 +44,23 @@ it("initializes, closes, and reopens a persistent disk database", async () => {
     const store = new LocalStore(join(root, "db"));
     await store.init();
     await store.savePreferences({ threshold: 73, keywords: [], rules: [] });
+    await store.ingest({
+      channelName: "WalterBloomberg",
+      telegramMessageId: 103,
+      text: "U.K. 30-YEAR GILT YIELD HIGHEST SINCE 1998",
+      publishedAt: "2026-10-01T00:00:00Z",
+      receivedAt: "2026-10-01T00:00:01Z",
+      messageUrl: "https://t.me/WalterBloomberg/103",
+    });
     await store.close();
     const reopened = new LocalStore(join(root, "db"));
     await reopened.init();
     expect((await reopened.preferences()).threshold).toBe(73);
+    expect((await reopened.checkpoints()).WalterBloomberg).toMatchObject({
+      lastProcessedMessageId: "103",
+      lastReceivedAt: "2026-10-01T00:00:01.000Z",
+    });
+    expect((await reopened.events())[0].eventType).toBe("UK_GILT_RATES");
     await reopened.close();
   } finally {
     await rm(root, { recursive: true, force: true });

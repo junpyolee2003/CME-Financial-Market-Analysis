@@ -55,4 +55,38 @@ describe("MTProto boundary", () => {
     ).toBe(false);
     expect(parseHealth(JSON.stringify({ ...good, connected: false }), true, now).connected).toBe(false);
   });
+  it("exposes per-channel checkpoint and recovery health", () => {
+    const now = Date.now();
+    const health = parseHealth(
+      JSON.stringify({
+        connected: true,
+        checkedAt: new Date(now).toISOString(),
+        sources: {
+          WalterBloomberg: {
+            resolved: true,
+            lastReceivedMessageId: 123,
+            lastReceivedAt: "2026-10-01T00:00:01Z",
+            latestKnownChannelMessageId: 125,
+            missingCount: 2,
+            lastBackfillAt: "2026-10-01T00:00:02Z",
+          },
+          FinancialJuice: {
+            resolved: true,
+            lastReceivedMessageId: 500,
+            latestKnownChannelMessageId: 500,
+            missingCount: 0,
+          },
+        },
+      }),
+      true,
+      now,
+    );
+    expect(health.connected).toBe(true);
+    expect(health.channels.WalterBloomberg).toMatchObject({
+      resolved: true,
+      lastReceivedMessageId: "123",
+      latestKnownChannelMessageId: "125",
+      missingCount: 2,
+    });
+  });
 });

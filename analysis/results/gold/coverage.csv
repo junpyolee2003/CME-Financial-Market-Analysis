@@ -1,0 +1,10 @@
+﻿analysis,horizon_days,n_candidates,n_complete,n_missing_or_invalid,n_zero_condition,n_return_roll_windows,n_volume_roll_windows,anchor_min,anchor_max
+regime,3,194,194,0,0,0,28,2009-11-30,2025-12-31
+regime,5,194,194,0,0,0,37,2009-11-30,2025-12-31
+regime,10,194,194,0,0,0,58,2009-11-30,2025-12-31
+regression,3,4047,3987,60,0,8,577,2009-11-30,2025-12-31
+regression,5,4047,3987,60,0,12,820,2009-11-30,2025-12-31
+regression,10,4047,3987,60,0,22,1352,2009-11-30,2025-12-31
+conditional_2x2,3,4047,3987,60,244,8,576,2009-11-30,2025-12-31
+conditional_2x2,5,4047,3987,60,222,12,817,2009-11-30,2025-12-31
+conditional_2x2,10,4047,3987,60,153,22,1344,2009-11-30,2025-12-31

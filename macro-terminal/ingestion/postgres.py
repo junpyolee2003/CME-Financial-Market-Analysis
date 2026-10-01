@@ -7,6 +7,7 @@ import os
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 from telethon import events, functions, errors
+from .recovery import backfill_channel
 
 log = logging.getLogger("telegram_postgres")
 SOURCES = ("WalterBloomberg", "FinancialJuice")
@@ -64,35 +65,20 @@ class PostgresTransport:
     async def close(self):
         await self.connection.close()
 
-async def backfill_channel(client, entity, source, transport, normalize, received, *, startup=False, initial_limit=20):
-    checkpoint = await transport.checkpoint(source, processed=startup)
-    if checkpoint:
-        messages = client.iter_messages(entity, min_id=checkpoint, reverse=True)
-    else:
-        # Explicit initial window. Subsequent restarts recover ALL posts after checkpoint.
-        recent = await client.get_messages(entity, limit=initial_limit)
-        async def ordered():
-            for item in sorted(recent, key=lambda m:m.id):
-                yield item
-        messages = ordered()
-    count = 0
-    async for message in messages:
-        payload = normalize(source, message)
-        if not payload:
-            continue
-        received_at = received.pop((source,message.id), None)
-        if received_at:
-            payload['receivedAt'] = received_at
-        await transport.enqueue(payload)
-        count += 1
-    return count
-
 async def run_postgres(client, entities):
     from .worker import envelope, utcnow
     transport = await PostgresTransport.connect()
     wake = asyncio.Event()
     received = {}
-    state = {'connected':False,'sources':{name:False for name in SOURCES},'lastMessageReceivedAt':None}
+    state = {
+        'connected':False,
+        'sources':{
+            name:{'resolved':True,'lastReceivedMessageId':None,'lastReceivedAt':None,
+                  'latestKnownChannelMessageId':None,'missingCount':None,'lastBackfillAt':None}
+            for name in SOURCES
+        },
+        'lastMessageReceivedAt':None,
+    }
     tasks = []
     initial_limit = int(os.environ.get('TELEGRAM_INITIAL_BACKFILL', '20'))
     if not 1 <= initial_limit <= 1000:
@@ -108,6 +94,8 @@ async def run_postgres(client, entities):
             if len(received)>10000:
                 received.pop(next(iter(received)))
             state['lastMessageReceivedAt'] = now
+            state['sources'][channel]['lastReceivedMessageId'] = event.id
+            state['sources'][channel]['lastReceivedAt'] = now
             log.info('received source=%s messageId=%s receivedAt=%s',channel,event.id,now)
             wake.set()
 
@@ -127,18 +115,22 @@ async def run_postgres(client, entities):
     async def synchronize():
         # Listener buffers wakeups during startup history; processing stays chronological.
         for source, entity in entities.items():
-            count = await backfill_channel(client,entity,source,transport,envelope,received,startup=True,initial_limit=initial_limit)
-            state['sources'][source] = True
-            log.info('startup_backfill source=%s queued=%s',source,count)
+            result = await backfill_channel(client,entity,source,transport,envelope,received,startup=True,initial_limit=initial_limit)
+            channel = state['sources'][source]
+            channel.update(latestKnownChannelMessageId=result.latest_known_channel_message_id,
+                           missingCount=result.missing_count,lastBackfillAt=utcnow())
+            log.info('startup_backfill source=%s queued=%s checkpoint=%s latest=%s',source,result.queued,
+                     result.last_processed_message_id,result.latest_known_channel_message_id)
         # Immediate second pass closes the startup/listener race, then every message wakes it.
         while True:
             wake.clear()
             for source, entity in entities.items():
                 try:
-                    await backfill_channel(client,entity,source,transport,envelope,received,initial_limit=initial_limit)
-                    state['sources'][source] = True
+                    result = await backfill_channel(client,entity,source,transport,envelope,received,initial_limit=initial_limit)
+                    state['sources'][source].update(
+                        latestKnownChannelMessageId=result.latest_known_channel_message_id,
+                        missingCount=result.missing_count,lastBackfillAt=utcnow())
                 except errors.FloodWaitError as exc:
-                    state['sources'][source] = False
                     log.warning('Telegram FloodWait source=%s seconds=%s',source,exc.seconds)
                     await asyncio.sleep(exc.seconds+1)
                     wake.set()

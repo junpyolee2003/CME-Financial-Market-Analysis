@@ -8,7 +8,6 @@ import {
   ArrowUp,
   Bell,
   Check,
-  ChevronDown,
   ExternalLink,
   Globe2,
   Layers3,
@@ -25,12 +24,12 @@ import type { Asset, NewsEvent, Preferences, SourceStatus } from "@/core/types";
 import type { MarketQuote } from "@/server/market";
 import { DEFAULT_PREFERENCES } from "@/core/demo";
 import { ASSET_PAGES } from "@/config/assets";
-import { SCORING } from "@/config/scoring";
 import { priority } from "@/core/alerts";
 import { SettingsPanel } from "./settings-panel";
 
 const FILTERS = ["ALL", "NASDAQ", "GOLD", "SILVER", "OIL", "NATGAS", "USD", "RATES", "GEOPOLITICS"];
 type Status = { mode: "demo" | "live"; worker: boolean; sources: SourceStatus[] };
+type FeedMode = "all" | "important";
 const time = (value: string) => new Date(value).toLocaleTimeString("en-GB", { hour12: false });
 function filterMatches(e: NewsEvent, filter: string) {
   if (filter === "ALL") return true;
@@ -66,7 +65,7 @@ export function Terminal({ assetPage }: { assetPage?: { asset: Asset; title: str
     [searchResults, setSearchResults] = useState<NewsEvent[] | null>(null);
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("ALL"),
-    [minimum, setMinimum] = useState<number>(SCORING.IMPORTANT);
+    [feedMode, setFeedMode] = useState<FeedMode>("all");
   const [preferences, setPreferences] = useState<Preferences>(DEFAULT_PREFERENCES),
     [status, setStatus] = useState<Status | null>(null);
   const [quotes, setQuotes] = useState<MarketQuote[]>([]),
@@ -242,16 +241,22 @@ export function Terminal({ assetPage }: { assetPage?: { asset: Asset; title: str
     return () => window.removeEventListener("keydown", listener);
   }, []);
 
-  const visible = useMemo(
-    () =>
-      (searchResults ?? events).filter(
-        (e) =>
-          (!assetPage || e.assets.includes(assetPage.asset)) &&
-          filterMatches(e, filter) &&
-          e.importanceScore >= minimum,
-      ),
-    [events, searchResults, assetPage, filter, minimum],
-  );
+  const feedCounts = useMemo(() => {
+    const candidates = searchResults ?? events;
+    const scoreEligible = candidates.filter(
+      (event) => feedMode === "all" || (event.alertScore ?? event.importanceScore) >= preferences.threshold,
+    );
+    const visible = scoreEligible.filter(
+      (event) => (!assetPage || event.assets.includes(assetPage.asset)) && filterMatches(event, filter),
+    );
+    return {
+      candidates,
+      visible,
+      hiddenByImportance: feedMode === "important" ? candidates.length - scoreEligible.length : 0,
+      hiddenByAssetOrCategory: scoreEligible.length - visible.length,
+    };
+  }, [events, searchResults, feedMode, preferences.threshold, assetPage, filter]);
+  const visible = feedCounts.visible;
   const selected = [...events, ...(searchResults ?? [])].find((e) => e.id === selectedId);
   const critical = events.filter((e) => e.importanceScore >= 90);
   const confirmed = events.filter((e) => new Set(e.items.map((i) => i.source)).size > 1);
@@ -259,8 +264,9 @@ export function Terminal({ assetPage }: { assetPage?: { asset: Asset; title: str
     status?.mode === "live" &&
     status.worker &&
     status.sources.length === 2 &&
-    status.sources.every((s) => s.state === "connected") &&
+    status.sources.every((s) => s.state === "connected" || s.state === "stale") &&
     connected;
+  const sourceRecovering = status?.sources.some((source) => source.state === "stale") ?? false;
   async function enableNotifications() {
     if (!("Notification" in window)) {
       setError("이 브라우저에서는 알림을 지원하지 않습니다.");
@@ -321,7 +327,13 @@ export function Terminal({ assetPage }: { assetPage?: { asset: Asset; title: str
           <div className="header-right">
             <span className={`status-pill ${sourceLive ? "live" : "demo"}`}>
               <span className="status-dot" />
-              {sourceLive ? "LIVE" : status?.mode === "demo" ? "DEMO" : "TELEGRAM SOURCE OFFLINE"}
+              {sourceLive
+                ? sourceRecovering
+                  ? "LIVE · RECOVERING"
+                  : "LIVE"
+                : status?.mode === "demo"
+                  ? "DEMO"
+                  : "TELEGRAM SOURCE OFFLINE"}
             </span>
             <span className="clock">
               {now || "--:--:--"}
@@ -402,7 +414,7 @@ export function Terminal({ assetPage }: { assetPage?: { asset: Asset; title: str
               <span className="muted">
                 {status?.mode === "demo"
                   ? "합성 뉴스 · 실제 시세 아님"
-                  : "Official Telegram Bot API · authorized channels"}
+                  : "Official Telegram MTProto user API · authorized channels"}
               </span>
             </div>
             <span className="muted tiny">{connected ? "STREAM CONNECTED" : "CONNECTING / RECONNECTING"}</span>
@@ -454,10 +466,32 @@ export function Terminal({ assetPage }: { assetPage?: { asset: Asset; title: str
               <div className="panel-heading">
                 <div className="panel-title">
                   <Radio size={16} />
-                  <h2>NEWS FEED</h2>
+                  <h2>{feedMode === "all" ? "ALL FEED" : "IMPORTANT / ALERT FEED"}</h2>
                   <span className="count">{visible.length}</span>
                 </div>
                 <span className="tiny muted">LATEST FIRST</span>
+              </div>
+              <div className="feed-mode-tabs" role="tablist" aria-label="News feed mode">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={feedMode === "all"}
+                  className={feedMode === "all" ? "active" : ""}
+                  onClick={() => setFeedMode("all")}
+                >
+                  <strong>ALL FEED</strong>
+                  <small>Every received Telegram headline</small>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={feedMode === "important"}
+                  className={feedMode === "important" ? "active" : ""}
+                  onClick={() => setFeedMode("important")}
+                >
+                  <strong>IMPORTANT / ALERT FEED</strong>
+                  <small>Alert score {preferences.threshold}+</small>
+                </button>
               </div>
               <div className="feed-toolbar">
                 <div className="search-box">
@@ -476,20 +510,6 @@ export function Terminal({ assetPage }: { assetPage?: { asset: Asset; title: str
                   )}
                   <kbd>/</kbd>
                 </div>
-                <label className="score-filter">
-                  <SlidersHorizontal size={13} />
-                  <select
-                    aria-label="Minimum feed score"
-                    value={minimum}
-                    onChange={(e) => setMinimum(Number(e.target.value))}
-                  >
-                    <option value="0">All scores</option>
-                    <option value="65">Important 65+</option>
-                    <option value="80">High 80+</option>
-                    <option value="90">Critical 90+</option>
-                  </select>
-                  <ChevronDown size={12} />
-                </label>
               </div>
               <div className="asset-filters">
                 {FILTERS.map((f) => (
@@ -497,6 +517,13 @@ export function Terminal({ assetPage }: { assetPage?: { asset: Asset; title: str
                     {f}
                   </button>
                 ))}
+              </div>
+              <div className="feed-visibility" aria-live="polite">
+                <span>Received: {events.length}</span>
+                <span>Visible: {visible.length}</span>
+                <span>Hidden by importance: {feedCounts.hiddenByImportance}</span>
+                <span>Hidden by asset/category: {feedCounts.hiddenByAssetOrCategory}</span>
+                {searchResults && <span>Search matches: {feedCounts.candidates.length}</span>}
               </div>
               <div className="feed-list">
                 {!loaded && !login ? (
@@ -528,7 +555,7 @@ export function Terminal({ assetPage }: { assetPage?: { asset: Asset; title: str
                       onClick={() => {
                         setQuery("");
                         setFilter("ALL");
-                        setMinimum(0);
+                        setFeedMode("all");
                       }}
                     >
                       Reset filters
@@ -623,11 +650,24 @@ export function Terminal({ assetPage }: { assetPage?: { asset: Asset; title: str
                         {s.state === "demo"
                           ? "Synthetic data"
                           : s.state === "connected"
-                            ? "Bot API connected"
-                            : "Access / connection required"}
+                            ? "MTProto synced"
+                            : s.state === "stale"
+                              ? `${s.missingCount ?? "?"} pending recovery`
+                              : "Access / connection required"}
                       </small>
+                      {s.state !== "demo" && (
+                        <span className="source-health-detail">
+                          Received {s.lastReceivedMessageId ?? "—"} @ {s.lastReceivedAt ? time(s.lastReceivedAt) : "—"}
+                          <br />
+                          Latest {s.latestKnownChannelMessageId ?? "—"} · Resolved {s.resolved ? "yes" : "no"}
+                          <br />
+                          Gap {s.missingCount ?? "—"} · Backfill {s.lastBackfillAt ? time(s.lastBackfillAt) : "—"}
+                        </span>
+                      )}
                     </div>
-                    <span className={`status-dot ${s.state === "connected" ? "green" : ""}`} />
+                    <span
+                      className={`status-dot ${s.state === "connected" ? "green" : s.state === "stale" ? "amber" : ""}`}
+                    />
                   </div>
                 ))}
                 <div className="source-note">
@@ -682,7 +722,7 @@ export function Terminal({ assetPage }: { assetPage?: { asset: Asset; title: str
           <div>
             <Zap size={16} />
             <strong>
-              {priority(toast.importanceScore)} · {toast.importanceScore}
+              {priority(toast.alertScore ?? toast.importanceScore)} · {toast.alertScore ?? toast.importanceScore}
             </strong>
             <button aria-label="Dismiss alert" onClick={() => setToast(null)}>
               <X size={15} />
@@ -796,7 +836,9 @@ function NewsCard({
               BREAKING
             </span>
           )}
-          <span className="category-label">{event.categories.slice(0, 2).join(" / ") || "GENERAL"}</span>
+          <span className="category-label">
+            {event.eventType} · {event.categories.slice(0, 2).join(" / ") || "GENERAL"}
+          </span>
           {watched.length > 0 && (
             <span className="watched" title={watched.join(", ")}>
               <span className="amber-dot" />

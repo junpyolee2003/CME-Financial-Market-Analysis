@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Node.js 22.12+가 필요합니다. 기본 데모는 DB와 Telegram 연결 없이 실행됩니다. 실제 수집은 채널 운영자가 봇에 접근을 허용해야 하며, 상세 설정과 Docker 실행 방법은 [앱 README](macro-terminal/README.md)를 참고하세요.
+Node.js 22.12+가 필요합니다. 기본 데모는 DB와 Telegram 연결 없이 실행됩니다. 실제 수집은 각 사용자가 `my.telegram.org`에서 발급한 API ID/API Hash와 대상 공개 채널을 구독한 Telegram 사용자 세션이 필요합니다. 상세 설정과 Docker 실행 방법은 [앱 README](macro-terminal/README.md)를 참고하세요.
 
 매크로 레짐 연구와 로컬 시장 대시보드.
 

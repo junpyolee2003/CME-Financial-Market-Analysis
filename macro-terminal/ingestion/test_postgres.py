@@ -1,7 +1,7 @@
 ﻿import unittest
 from types import SimpleNamespace
 from datetime import datetime, timezone
-from ingestion.postgres import backfill_channel
+from ingestion.recovery import backfill_channel
 from ingestion.worker import envelope
 
 class Transport:
@@ -16,6 +16,14 @@ class Transport:
         value=payload['telegramMessageId']
         if value==self.fail:raise RuntimeError('database unavailable')
         self.ids.append(value)
+        self.enqueued=max(self.enqueued,value)
+
+class LocalProcessedTransport(Transport):
+    async def enqueue(self, payload):
+        value=payload['telegramMessageId']
+        if value not in self.ids:
+            self.ids.append(value)
+        self.processed=max(self.processed,value)
         self.enqueued=max(self.enqueued,value)
 
 class Client:
@@ -52,5 +60,11 @@ class BackfillTests(unittest.IsolatedAsyncioTestCase):
         client.messages.append(SimpleNamespace(id=11,raw_text='new test fixture',date=datetime.now(timezone.utc)))
         await backfill_channel(client,None,'WalterBloomberg',transport,envelope,{})
         self.assertEqual(transport.ids,[10,11])
+    async def test_local_restart_processes_checkpoint_gap_exactly_once(self):
+        client=Client([101,102,103]);transport=LocalProcessedTransport(processed=100,enqueued=100)
+        await backfill_channel(client,None,'WalterBloomberg',transport,envelope,{},startup=True)
+        await backfill_channel(client,None,'WalterBloomberg',transport,envelope,{},startup=True)
+        self.assertEqual(transport.ids,[101,102,103])
+        self.assertEqual(transport.processed,103)
 
 if __name__=='__main__':unittest.main()

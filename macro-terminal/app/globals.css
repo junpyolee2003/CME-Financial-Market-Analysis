@@ -241,6 +241,10 @@ mark {
 .status-dot.green {
   background: var(--green);
 }
+.status-dot.amber {
+  background: var(--amber);
+  box-shadow: 0 0 8px #d0a85c66;
+}
 .clock {
   font-size: 13px;
   display: flex;
@@ -502,6 +506,52 @@ h1 {
   display: flex;
   gap: 10px;
   padding: 15px 17px 13px;
+}
+.feed-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 13px 17px 0;
+}
+.feed-mode-tabs button {
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 9px 11px;
+  color: #778598;
+  background: #10151c;
+}
+.feed-mode-tabs button.active {
+  border-color: #657b4d;
+  background: #20291d;
+  color: #d5e7c2;
+}
+.feed-mode-tabs strong,
+.feed-mode-tabs small {
+  display: block;
+}
+.feed-mode-tabs strong {
+  font-size: 9px;
+  letter-spacing: 0.5px;
+}
+.feed-mode-tabs small {
+  margin-top: 4px;
+  color: #6f7c8c;
+  font-size: 8px;
+}
+.feed-visibility {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 9px 17px;
+  border-bottom: 1px solid var(--line);
+  color: #748194;
+  background: #10151b;
+  font-family: var(--font-mono);
+  font-size: 8px;
+}
+.feed-visibility span:nth-child(2) {
+  color: var(--accent);
 }
 .search-box {
   display: flex;
@@ -930,6 +980,14 @@ h1 {
   font-size: 8px;
   color: #6e7d8e;
   margin-top: 4px;
+}
+.source-health-detail {
+  display: block;
+  margin-top: 5px;
+  color: #596777;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  line-height: 1.55;
 }
 .source-icon {
   height: 28px;

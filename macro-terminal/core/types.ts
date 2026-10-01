@@ -70,6 +70,10 @@ export interface ScoreComponent {
   evidence: string;
 }
 export interface Analysis {
+  macroImportance: number;
+  assetRelevance: number;
+  breaking: boolean;
+  alertScore: number;
   importanceScore: number;
   assets: Asset[];
   categories: Category[];
@@ -132,4 +136,10 @@ export interface SourceStatus {
   state: "demo" | "connected" | "unconfigured" | "stale" | "error";
   lastCheck: string | null;
   detail: string;
+  resolved?: boolean;
+  lastReceivedMessageId?: string | null;
+  lastReceivedAt?: string | null;
+  latestKnownChannelMessageId?: string | null;
+  missingCount?: number | null;
+  lastBackfillAt?: string | null;
 }

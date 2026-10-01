@@ -1,0 +1,44 @@
+schema_version: 1
+analysis_id: gold_macro_v1
+interpretation: historical_explanatory_analysis_not_prediction
+parent_baseline: macro_regime_v2_2026-09-23
+sample:
+  anchor_start: '2009-11-30'
+  anchor_end: '2025-12-31'
+  price_cutoff: '2026-09-18'
+  allow_forward_exit_after_anchor_end: true
+paths:
+  regimes: analysis/snapshots/frozen_monthly_regimes_2009_2025.csv
+  gold: data/raw/yfinance/GC_F_continuous_aux.csv
+  real_yield: data/raw/fred/DFII10.csv
+  dollar: data/raw/yfinance/DX-Y.NYB_continuous_aux.csv
+  return_flags: data/raw/yfinance/_meta/roll_suspects_return.csv
+  volume_flags: data/raw/yfinance/_meta/roll_suspects_volume.csv
+  output: analysis/results/gold
+horizons_trading_days: [3, 5, 10]
+low_sample_warning_below: 20
+returns:
+  price_column: Close
+  formula: exit_close / entry_close - 1
+  unit: decimal_return
+  calendar: gold_observed_trading_sessions
+  missing_policy: exact_endpoint_complete_cases_no_fill
+  maximum_regime_entry_lag_days: 0
+regression:
+  timing: contemporaneous_t_minus_h_to_t
+  real_yield_unit: percentage_point
+  covariance: Newey_West_Bartlett_on_original_gold_session_grid
+  hac_lags: horizon
+  small_sample_correction: n_over_n_minus_k
+  nonoverlapping_check: fixed_gold_session_position_modulo_horizon
+conditional_2x2:
+  timing: lagged_factors_then_forward_gold_return
+  factor_lag_gold_sessions: 1
+  factor_lookback_gold_sessions: horizon
+  zero_change_policy: exclude_from_four_cells_report_separately
+  interpretation: retrospective_conditioning_not_validated_trading_strategy
+roll_sensitivity:
+  samples: [all, exclude_return_suspects, exclude_return_or_volume_suspects]
+  flag_window: inclusive_gold_return_entry_to_exit
+  primary_sample: all
+  flags_are_retrospective_not_live_signals: true

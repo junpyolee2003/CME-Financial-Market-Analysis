@@ -73,10 +73,32 @@ describe("scoring and interpretation", () => {
     );
     expect(engine.analyze(news("US natural gas production freeze")).direction[0].direction).toBe("bullish");
   });
-  it("keeps irrelevant politics low even with sensational phrasing", () => {
+  it("keeps explicit breaking independent from a low macro score", () => {
     const a = engine.analyze(news("BREAKING: Senator attends surprise local fundraiser"));
     expect(a.importanceScore).toBeLessThan(65);
-    expect(a.isBreaking).toBe(false);
+    expect(a.isBreaking).toBe(true);
+    expect(a.breaking).toBe(true);
+    expect(a.alertScore).toBe(a.importanceScore);
+  });
+  it.each([
+    ["U.K. 30-YEAR GILT YIELD HIGHEST SINCE 1998", "UK_GILT_RATES", "GB"],
+    ["FRENCH 10 YR OAT YIELD ACTUAL 4.93% (FORECAST -, PREVIOUS 4.23%)", "FRENCH_OAT_RATES", "FR"],
+    ["GERMAN 10-YEAR BUND YIELD SURGES 12 BPS", "GERMAN_BUND_RATES", "DE"],
+    ["JAPAN 10-YEAR JGB YIELD HITS 2.1%", "JAPANESE_JGB_RATES", "JP"],
+  ])("classifies sovereign bond fixture %s", (headline, eventType, country) => {
+    const analysis = engine.analyze(news(headline));
+    expect(analysis.eventType).toBe(eventType);
+    expect(analysis.eventType).not.toBe("GENERAL");
+    expect(analysis.categories).toEqual(expect.arrayContaining(["RATES", "BONDS"]));
+    expect(analysis.countries).toContain(country);
+    expect(analysis.macroImportance).toBeGreaterThan(0);
+    expect(analysis.assetRelevance).toBeGreaterThan(0);
+  });
+  it("boosts exceptional bond moves only when a bond entity is present", () => {
+    const gilt = engine.analyze(news("U.K. 30-YEAR GILT YIELD HIGHEST SINCE 1998"));
+    const unrelated = engine.analyze(news("Local fundraiser sees biggest rise in attendance"));
+    expect(gilt.breakdown.some((part) => part.evidence.includes("sovereign-bond"))).toBe(true);
+    expect(unrelated.breakdown.some((part) => part.evidence.includes("sovereign-bond"))).toBe(false);
   });
   it.each([
     "NOAA weather model HDD update",

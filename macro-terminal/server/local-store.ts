@@ -26,7 +26,75 @@ export class LocalStore {
       CREATE TABLE IF NOT EXISTS local_preferences(id INT PRIMARY KEY, payload JSONB NOT NULL);
       CREATE TABLE IF NOT EXISTS local_alerts(id TEXT PRIMARY KEY, event_id TEXT NOT NULL, channel TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', attempts INT NOT NULL DEFAULT 0, error TEXT, retry_at TIMESTAMPTZ NOT NULL DEFAULT now());
       CREATE TABLE IF NOT EXISTS local_latency(id BIGSERIAL PRIMARY KEY, payload JSONB NOT NULL);
+      CREATE TABLE IF NOT EXISTS local_telegram_checkpoints(
+        source_id TEXT PRIMARY KEY,
+        last_processed_message_id BIGINT NOT NULL DEFAULT 0,
+        last_received_at TIMESTAMPTZ,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      ALTER TABLE local_telegram_checkpoints ADD COLUMN IF NOT EXISTS last_received_at TIMESTAMPTZ;
+      CREATE TABLE IF NOT EXISTS local_metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+      INSERT INTO local_telegram_checkpoints(source_id,last_processed_message_id)
+      SELECT split_part(id,'-',1),max(split_part(id,'-',2)::bigint)
+      FROM local_receipts
+      WHERE id ~ '^(WalterBloomberg|FinancialJuice)-[1-9][0-9]*$'
+      GROUP BY split_part(id,'-',1)
+      ON CONFLICT(source_id) DO UPDATE SET
+        last_processed_message_id=greatest(local_telegram_checkpoints.last_processed_message_id,excluded.last_processed_message_id),
+        updated_at=now();
+      UPDATE local_telegram_checkpoints checkpoint SET last_received_at=recovered.last_received_at
+      FROM (
+        SELECT item->>'sourceId' AS source_id,max((item->>'receivedAt')::timestamptz) AS last_received_at
+        FROM local_events,jsonb_array_elements(payload->'items') item
+        GROUP BY item->>'sourceId'
+      ) recovered
+      WHERE checkpoint.source_id=recovered.source_id AND checkpoint.last_received_at IS NULL;
     `);
+    await this.migrateAnalysis("rates-bonds-v2");
+  }
+  private async migrateAnalysis(version: string) {
+    const applied = (
+      await this.database.query<{ value: string }>("SELECT value FROM local_metadata WHERE key='analysis-version'")
+    ).rows[0]?.value;
+    if (applied === version) return;
+    const rows = (await this.database.query<{ id: string; payload: NewsEvent }>("SELECT id,payload FROM local_events"))
+      .rows;
+    await this.database.transaction(async (tx) => {
+      for (const row of rows) {
+        let event = row.payload;
+        for (const item of row.payload.items)
+          event = makeEvent(item, await analyzer.analyze(item), event, item.similarity);
+        await tx.query("UPDATE local_events SET payload=$2 WHERE id=$1", [row.id, JSON.stringify(event)]);
+      }
+      await tx.query(
+        "INSERT INTO local_metadata(key,value) VALUES('analysis-version',$1) ON CONFLICT(key) DO UPDATE SET value=$1",
+        [version],
+      );
+    });
+    if (rows.length)
+      console.info(JSON.stringify({ type: "analysis_migration", version, eventsReclassified: rows.length }));
+  }
+  async checkpoints() {
+    const rows = (
+      await this.database.query<{
+        sourceId: string;
+        lastProcessedMessageId: bigint | string | number;
+        lastReceivedAt: Date | string | null;
+        updatedAt: Date | string;
+      }>(
+        'SELECT source_id AS "sourceId",last_processed_message_id AS "lastProcessedMessageId",last_received_at AS "lastReceivedAt",updated_at AS "updatedAt" FROM local_telegram_checkpoints',
+      )
+    ).rows;
+    return Object.fromEntries(
+      rows.map((row) => [
+        row.sourceId,
+        {
+          lastProcessedMessageId: String(row.lastProcessedMessageId),
+          lastReceivedAt: row.lastReceivedAt ? new Date(row.lastReceivedAt).toISOString() : null,
+          updatedAt: new Date(row.updatedAt).toISOString(),
+        },
+      ]),
+    );
   }
   async preferences() {
     return (
@@ -63,15 +131,26 @@ export class LocalStore {
   private async process(payload: unknown) {
     const started = performance.now();
     const item = normalize(fromTelegram(payload));
+    const normalizedAt = new Date().toISOString();
     const analysis = await analyzer.analyze(item);
     const classifiedAt = new Date().toISOString();
+    let dedupeCheckedAt = classifiedAt;
     const prefs = await this.preferences();
     const result = await this.database.transaction(async (tx) => {
       const old = await tx.query<{ payload: NewsEvent }>(
         "SELECT e.payload FROM local_receipts r JOIN local_events e ON e.id=r.event_id WHERE r.id=$1",
         [item.id],
       );
-      if (old.rows[0]) return { event: old.rows[0].payload, duplicate: true };
+      if (old.rows[0]) {
+        await tx.query(
+          `INSERT INTO local_telegram_checkpoints(source_id,last_processed_message_id,last_received_at) VALUES($1,$2,$3)
+           ON CONFLICT(source_id) DO UPDATE SET
+             last_received_at=CASE WHEN excluded.last_processed_message_id>=local_telegram_checkpoints.last_processed_message_id THEN excluded.last_received_at ELSE local_telegram_checkpoints.last_received_at END,
+             last_processed_message_id=greatest(local_telegram_checkpoints.last_processed_message_id,excluded.last_processed_message_id),updated_at=now()`,
+          [item.sourceId, item.externalId, item.receivedAt],
+        );
+        return { event: old.rows[0].payload, duplicate: true };
+      }
       const rows = await tx.query<{ payload: NewsEvent }>(
         "SELECT payload FROM local_events WHERE published_at BETWEEN $1 AND $2 ORDER BY published_at DESC LIMIT $3",
         [
@@ -84,6 +163,7 @@ export class LocalStore {
         item,
         rows.rows.map((r) => r.payload),
       );
+      dedupeCheckedAt = new Date().toISOString();
       const event = makeEvent(item, analysis, match?.event, match?.similarity);
       Object.assign(
         event.items.find((i) => i.id === item.id)!,
@@ -95,6 +175,13 @@ export class LocalStore {
         JSON.stringify(event),
       ]);
       await tx.query("INSERT INTO local_receipts VALUES($1,$2)", [item.id, event.id]);
+      await tx.query(
+        `INSERT INTO local_telegram_checkpoints(source_id,last_processed_message_id,last_received_at) VALUES($1,$2,$3)
+         ON CONFLICT(source_id) DO UPDATE SET
+           last_received_at=CASE WHEN excluded.last_processed_message_id>=local_telegram_checkpoints.last_processed_message_id THEN excluded.last_received_at ELSE local_telegram_checkpoints.last_received_at END,
+           last_processed_message_id=greatest(local_telegram_checkpoints.last_processed_message_id,excluded.last_processed_message_id),updated_at=now()`,
+        [item.sourceId, item.externalId, item.receivedAt],
+      );
       for (const channel of alertChannels(event, prefs)) {
         await tx.query(
           "INSERT INTO local_alerts(id,event_id,channel) VALUES($1,$2,$3) ON CONFLICT(id) DO NOTHING",
@@ -126,12 +213,25 @@ export class LocalStore {
       );
       console.info(
         JSON.stringify({
+          type: "pipeline_trace",
           source: item.source,
+          sourceId: item.sourceId,
+          telegramMessageId: item.externalId,
           headline: item.headline,
-          receivedAt: item.receivedAt,
-          classifiedAt,
-          storedAt,
-          score: analysis.importanceScore,
+          stages: {
+            TELEGRAM_RECEIVED: item.receivedAt,
+            NORMALIZED: normalizedAt,
+            CLASSIFIED: classifiedAt,
+            SCORED: {
+              at: classifiedAt,
+              macroImportance: analysis.macroImportance,
+              assetRelevance: analysis.assetRelevance,
+              breaking: analysis.breaking,
+              alertScore: analysis.alertScore,
+            },
+            DEDUPE_CHECKED: dedupeCheckedAt,
+            DB_STORED: storedAt,
+          },
           eventId: result.event.id,
         }),
       );
@@ -141,6 +241,9 @@ export class LocalStore {
   async pushed(ids: string[]) {
     const at = new Date().toISOString();
     for (const id of ids) {
+      const before = (
+        await this.database.query<{ payload: NewsEvent }>("SELECT payload FROM local_events WHERE id=$1", [id])
+      ).rows[0]?.payload;
       // Atomic JSON update avoids overwriting an event concurrently merged by ingestion.
       await this.database.query(
         `UPDATE local_events SET payload=jsonb_set(payload, '{items}',
@@ -151,6 +254,17 @@ export class LocalStore {
         "UPDATE local_alerts SET status='sent' WHERE event_id=$1 AND channel='browser' AND status='pending'",
         [id],
       );
+      if (process.env.NODE_ENV !== "production" && before)
+        for (const item of before.items.filter((entry) => !entry.pushedAt))
+          console.info(
+            JSON.stringify({
+              type: "pipeline_trace",
+              sourceId: item.sourceId,
+              telegramMessageId: item.externalId,
+              eventId: id,
+              stages: { SSE_PUSHED: at },
+            }),
+          );
     }
   }
   async analytics() {

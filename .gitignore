@@ -3,6 +3,16 @@
 .env.*
 !.env.example
 
+# Local authentication and runtime state
+.local/
+AppData/
+*.session*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
 # Python
 __pycache__/
 *.pyc

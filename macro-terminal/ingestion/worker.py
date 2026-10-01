@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from dotenv import load_dotenv
 from redis.asyncio import Redis
 from telethon import TelegramClient, events, functions, types, errors
+from .recovery import backfill_channel
 
 CHANNELS = ("WalterBloomberg", "FinancialJuice")
 HEALTH_KEY = "macro:telegram:health"
@@ -102,6 +103,184 @@ class Spool:
         self.db.execute("INSERT INTO cursor VALUES (?, ?) ON CONFLICT(channel) DO UPDATE SET message_id=max(message_id, excluded.message_id)", (channel, message_id))
         self.db.commit()
 
+def local_post(route, payload):
+    port = int(os.getenv("LOCAL_SERVICE_PORT", "3101"))
+    token = os.getenv("LOCAL_INGEST_TOKEN", "")
+    if len(token) < 32:
+        raise RuntimeError("Use Start-Local.ps1 to supply the local service token")
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}{route}",
+        data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
+        method="POST",
+    )
+    # Never send the loopback authorization token through a system proxy.
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=10) as response:
+        return json.load(response)
+
+
+class LocalTransport:
+    """Durable spool in front of the local PGlite processor."""
+
+    def __init__(self, spool):
+        self.spool = spool
+        self.lock = asyncio.Lock()
+        self.checkpoint_details = {}
+
+    async def checkpoint(self, source, processed=False):
+        values = await asyncio.to_thread(local_post, "/checkpoints", {})
+        row = values.get(source, {})
+        self.checkpoint_details[source] = row
+        return int(row.get("lastProcessedMessageId", 0))
+
+    async def enqueue(self, payload):
+        self.spool.put(payload)
+        await self.flush()
+
+    async def flush(self):
+        async with self.lock:
+            while True:
+                row = self.spool.db.execute("SELECT id,payload FROM outbox ORDER BY rowid LIMIT 1").fetchone()
+                if not row:
+                    return
+                await asyncio.to_thread(local_post, "/ingest", json.loads(row[1]))
+                self.spool.db.execute("DELETE FROM outbox WHERE id=?", (row[0],))
+                self.spool.db.commit()
+
+    async def heartbeat(self, state):
+        await asyncio.to_thread(local_post, "/heartbeat", state)
+
+
+async def run_local(client, entities, session):
+    """Local receiver with production-equivalent checkpoint/backfill semantics."""
+    spool = Spool(session.parent / "local-outbox.sqlite3")
+    transport = LocalTransport(spool)
+    wake = asyncio.Event()
+    received = {}
+    state = {
+        "connected": False,
+        "sources": {
+            name: {
+                "resolved": True,
+                "lastReceivedMessageId": None,
+                "lastReceivedAt": None,
+                "latestKnownChannelMessageId": None,
+                "missingCount": None,
+                "lastBackfillAt": None,
+            }
+            for name in CHANNELS
+        },
+        "lastMessageReceivedAt": None,
+    }
+    tasks = []
+    initial_limit = int(os.getenv("TELEGRAM_INITIAL_BACKFILL", "20"))
+    if not 1 <= initial_limit <= 1000:
+        spool.db.close()
+        raise ValueError("TELEGRAM_INITIAL_BACKFILL must be between 1 and 1000")
+
+    async def on_message(event):
+        channel = next(
+            (name for name, entity in entities.items() if entity.id == event.message.peer_id.channel_id), None
+        )
+        if not channel or not (event.message.raw_text or "").strip():
+            return
+        now = utcnow()
+        received[(channel, event.id)] = now
+        if len(received) > 10000:
+            received.pop(next(iter(received)))
+        source = state["sources"][channel]
+        source["lastReceivedMessageId"] = event.id
+        source["lastReceivedAt"] = now
+        state["lastMessageReceivedAt"] = now
+        log.info("TELEGRAM_RECEIVED source=%s messageId=%s receivedAt=%s", channel, event.id, now)
+        wake.set()
+
+    def apply_result(source, result):
+        channel = state["sources"][source]
+        channel["latestKnownChannelMessageId"] = result.latest_known_channel_message_id
+        channel["missingCount"] = result.missing_count
+        channel["lastBackfillAt"] = utcnow()
+        if channel["lastReceivedMessageId"] is None and result.last_processed_message_id:
+            channel["lastReceivedMessageId"] = result.last_processed_message_id
+        if channel["lastReceivedAt"] is None:
+            channel["lastReceivedAt"] = transport.checkpoint_details.get(source, {}).get("lastReceivedAt")
+
+    async def heartbeat():
+        while True:
+            connected = False
+            try:
+                if client.is_connected():
+                    await asyncio.wait_for(client(functions.updates.GetStateRequest()), timeout=5)
+                    connected = True
+                state["connected"] = connected
+                state["checkedAt"] = utcnow()
+                await transport.heartbeat(state)
+            except Exception as exc:
+                log.error("heartbeat_failed error=%s", type(exc).__name__)
+                state["connected"] = False
+                state["checkedAt"] = utcnow()
+                with contextlib.suppress(Exception):
+                    await transport.heartbeat(state)
+            await asyncio.sleep(3)
+
+    async def synchronize():
+        # Flush crash-retained payloads first, then recover from the durable DB checkpoint.
+        await transport.flush()
+        for source, entity in entities.items():
+            result = await backfill_channel(
+                client, entity, source, transport, envelope, received,
+                startup=True, initial_limit=initial_limit,
+            )
+            apply_result(source, result)
+            log.info(
+                "startup_backfill source=%s processed=%s checkpoint=%s latest=%s",
+                source, result.queued, result.last_processed_message_id,
+                result.latest_known_channel_message_id,
+            )
+        # The listener is already attached; this immediate pass closes the startup race.
+        while True:
+            wake.clear()
+            for source, entity in entities.items():
+                try:
+                    result = await backfill_channel(
+                        client, entity, source, transport, envelope, received,
+                        initial_limit=initial_limit,
+                    )
+                    apply_result(source, result)
+                except errors.FloodWaitError as exc:
+                    log.warning("Telegram flood wait source=%s seconds=%s", source, exc.seconds)
+                    await asyncio.sleep(exc.seconds + 1)
+                    wake.set()
+                except Exception as exc:
+                    log.error("history_recovery_failed source=%s error=%s", source, type(exc).__name__)
+                    await asyncio.sleep(2)
+                    wake.set()
+            try:
+                await asyncio.wait_for(wake.wait(), timeout=30)
+            except asyncio.TimeoutError:
+                pass
+
+    client.add_event_handler(on_message, events.NewMessage(chats=list(entities.values())))
+    try:
+        tasks = [
+            asyncio.create_task(heartbeat()),
+            asyncio.create_task(synchronize()),
+            asyncio.ensure_future(client.disconnected),
+        ]
+        done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        for task in done:
+            task.result()
+        raise RuntimeError("Local Telegram receiver stopped; restart required")
+    finally:
+        client.remove_event_handler(on_message)
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        state["connected"] = False
+        with contextlib.suppress(Exception):
+            await transport.heartbeat(state)
+        spool.db.close()
+
 @contextlib.contextmanager
 def exclusive_session(session):
     handle = open(str(session) + ".lock", "a+b")
@@ -125,17 +304,6 @@ async def run(command, api_id, api_hash, session):
     redis = Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379"), decode_responses=True,
                           socket_connect_timeout=2, socket_timeout=3)
     local = os.getenv("PROCESSING_BACKEND") == "local"
-    started_at = datetime.now(timezone.utc)
-    def local_post(route, payload):
-        port = int(os.getenv("LOCAL_SERVICE_PORT", "3101"))
-        token = os.getenv("LOCAL_INGEST_TOKEN", "")
-        if len(token) < 32:
-            raise RuntimeError("Use Start-Local.ps1 to supply the local service token")
-        request = urllib.request.Request(f"http://127.0.0.1:{port}{route}", data=json.dumps(payload).encode(),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"}, method="POST")
-        # Do not send local authorization through system proxies.
-        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=10) as response:
-            return json.load(response)
     spool = None
     tasks = []
     state = {"connected": False, "sources": {c: False for c in CHANNELS},
@@ -174,18 +342,19 @@ async def run(command, api_id, api_hash, session):
                 log.info("read_access_verified channel=%s", channel)
             log.info("Connection test passed; this is not a running worker heartbeat.")
             return
+        if local:
+            await run_local(client, entities, session)
+            return
         if os.getenv("PROCESSING_BACKEND") == "postgres":
             from .postgres import run_postgres
             await run_postgres(client, entities)
             return
-        spool = Spool(session.parent / ("local-outbox.sqlite3" if local else "outbox.sqlite3"))
+        spool = Spool(session.parent / "outbox.sqlite3")
 
         @client.on(events.NewMessage(chats=list(entities.values())))
         async def on_message(event):
             channel = next((name for name, entity in entities.items() if entity.id == event.message.peer_id.channel_id), None)
             if not channel:
-                return
-            if local and event.message.date < started_at:
                 return
             payload = envelope(channel, event.message)
             try:
@@ -204,10 +373,7 @@ async def run(command, api_id, api_hash, session):
                     await asyncio.sleep(0.1)
                     continue
                 try:
-                    if local:
-                        await asyncio.to_thread(local_post, "/ingest", json.loads(row[1]))
-                    else:
-                        await redis.xadd(STREAM, {"payload": row[1]})
+                    await redis.xadd(STREAM, {"payload": row[1]})
                     spool.db.execute("DELETE FROM outbox WHERE id=?", (row[0],))
                     spool.db.commit()
                 except Exception as exc:
@@ -229,7 +395,7 @@ async def run(command, api_id, api_hash, session):
                 await asyncio.sleep(3)
 
         async def recover():
-            # Catch missed updates after reconnect; first start loads only 20 recent posts per channel.
+            # Legacy Redis mode recovery. Local/PostgreSQL use the shared recovery implementation.
             while True:
                 try:
                     for channel, entity in entities.items():
@@ -249,7 +415,7 @@ async def run(command, api_id, api_hash, session):
                     log.error("history_recovery_failed channel=%s error=%s", channel, type(exc).__name__)
                     await asyncio.sleep(10)
 
-        tasks = [asyncio.create_task(fn()) for fn in ((publish, heartbeat) if local else (publish, heartbeat, recover))]
+        tasks = [asyncio.create_task(fn()) for fn in (publish, heartbeat, recover)]
         tasks.append(asyncio.ensure_future(client.disconnected))
         done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         for task in done:
@@ -259,7 +425,7 @@ async def run(command, api_id, api_hash, session):
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
-        if command == "run" and os.getenv("PROCESSING_BACKEND") != "postgres":
+        if command == "run" and not local and os.getenv("PROCESSING_BACKEND") != "postgres":
             with contextlib.suppress(Exception):
                 await health(False)
         await client.disconnect()

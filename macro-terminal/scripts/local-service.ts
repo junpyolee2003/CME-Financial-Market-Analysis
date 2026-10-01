@@ -34,6 +34,7 @@ const server = createServer(async (req, res) => {
     const url = new URL(req.url!, "http://127.0.0.1");
     if (req.method === "GET" && url.pathname === "/ready") result = { ready: true };
     else if (req.method === "POST" && url.pathname === "/ingest") result = await store.ingest(body);
+    else if (req.method === "POST" && url.pathname === "/checkpoints") result = await store.checkpoints();
     else if (req.method === "POST" && url.pathname === "/heartbeat") {
       health = body;
       result = { ok: true };

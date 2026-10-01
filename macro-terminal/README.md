@@ -225,9 +225,9 @@ TypeScript tests는 분류/중복/알림/auth/MTProto envelope/health/provenance
 
 프로젝트 루트에서 `powershell -ExecutionPolicy Bypass -File .\macro-terminal\Start-Local.ps1` 한 번으로 로컬 DB 처리 서비스, Next.js, 기존 인증 세션을 쓰는 Telethon을 실행합니다. http://localhost:3002 를 엽니다. Ctrl+C로 모두 종료합니다. 이전 실행이 있으면 먼저 종료하세요.
 
-launcher는 프로세스 환경에 `PROCESSING_BACKEND=local`, `NEWS_SOURCE=telegram`을 설정합니다. `.env`의 자격 증명을 바꾸지 않습니다. Redis/WSL/Docker와 외부 PostgreSQL 설치가 필요 없습니다. PGlite PostgreSQL 엔진의 디스크 DB는 `.local/telegram-db`에 보관하며 운영 Prisma DB와 분리됩니다. 실제 뉴스만 저장하고 seed/mock fallback은 없습니다. 기존 분류·점수·중복 병합 엔진과 UI는 공통입니다.
+launcher는 프로세스 환경에 `PROCESSING_BACKEND=local`, `NEWS_SOURCE=telegram`을 설정합니다. `.env`의 자격 증명을 바꾸지 않습니다. Redis/WSL/Docker와 외부 PostgreSQL 설치가 필요 없습니다. PGlite PostgreSQL 엔진의 디스크 DB는 기본적으로 `%LOCALAPPDATA%/macro-terminal/db`에 보관하며 운영 Prisma DB와 분리됩니다. 실제 뉴스만 저장하고 seed/mock fallback은 없습니다. 기존 분류·점수·중복 병합 엔진과 UI는 공통입니다.
 
-local mode는 과거 history를 수집하지 않습니다. 실행 후 새로 도착한 두 채널 메시지만 수신합니다. 서비스 장애 시 새 메시지는 별도의 private SQLite outbox에 보관하고 재시도합니다. 재실행 시 이 outbox에 이미 보관한 실제 메시지는 복구합니다. 수신기가 꺼져 있던 시간의 글은 가져오지 않습니다. 뉴스가 없으면 빈 화면으로 기다리는 것이 정상입니다. 기본 65점 필터 아래 기사는 ALL SCORES로 확인하세요.
+local mode도 채널별 `last_processed_message_id`를 PGlite에 영속 저장합니다. 시작 시 이 체크포인트 이후의 Telegram history를 오래된 순서부터 처리하고, 실시간 listener가 시작 중 도착한 글을 감지하면 즉시 한 번 더 history를 대조합니다. `source + telegramMessageId` receipt와 private SQLite outbox가 재처리 및 일시 장애를 멱등하게 복구합니다. Dashboard 기본 탭인 `ALL FEED`는 수신된 모든 글을 표시하고, `IMPORTANT / ALERT FEED`만 저장된 alert threshold를 적용합니다.
 
 Next.js는 로컬 서비스의 실제 DB를 1초마다 조회하여 SSE로 전달합니다. `pushedAt`은 SSE handoff 뒤 기록하며 브라우저 렌더 완료 시각은 아닙니다. source/headline/receivedAt/score는 처리 서비스 콘솔에 출력합니다. `/api/health/telegram`은 실제 MTProto heartbeat를 검사합니다. 최초 로그인이나 session 재인증이 필요하면 수신기가 중지하고 원인을 출력합니다.
 
@@ -236,15 +236,15 @@ Next.js는 로컬 서비스의 실제 DB를 1초마다 조회하여 SSE로 전�
 Browser Notification과 사용자 설정은 로컬 DB 모드에서도 동작합니다. Telegram 발신은 명시적으로 설정된 Telegram alert rule과 bot credentials가 있을 때만 사용합니다. 발신 실패 기록과 재시도는 DB 기반으로 처리하며 Redis를 호출하지 않습니다.
 
 
-### Windows PGlite ??? ?? ??
+### Windows PGlite 저장소와 종료 처리
 
-?? OneDrive DB?? PostgreSQL `could not remove old lock file "postmaster.pid": Permission denied`? ???????. ????? ReadOnly ??? PGlite NODEFS? ?? ??? ??? ?? ?? ?????. Node 22.23.3 / PGlite 0.4.3?? ?? ???? AppData ???? ??????? ??????. ?? ??? ??? ??? ?? ????.
+OneDrive 동기화 폴더 안에서 PGlite를 직접 실행하면 PostgreSQL의 `postmaster.pid` 잠금 파일을 정리하지 못하는 Windows 권한 오류가 발생할 수 있습니다. 이를 피하기 위해 기본 DB 위치는 `%LOCALAPPDATA%/macro-terminal/db`입니다. `LOCAL_DB_DIR`을 지정하면 별도 로컬 경로를 사용할 수 있습니다.
 
-?? DB ??? `%LOCALAPPDATA%/macro-terminal/db`???. ?? ?? ? ?? `.local/telegram-db`? ???? ??? ?????. ???? ??? Windows ?? ?? ??? ?????. ?? ? DB? ??? ????? ? DB? fallback?? ????. ?? ?? ??? ???? ?? ??? ?????. `LOCAL_DB_DIR`? ?? ?? ?? ??? ??? ? ????.
+예전 `.local/telegram-db`가 있고 새 AppData DB가 비어 있으면 launcher가 기존 DB를 한 번 복사하여 체크포인트와 뉴스를 이어받습니다. 기존 경로를 지우거나 credential/session 파일을 변경하지 않습니다. `.local/`, PGlite DB, SQLite outbox와 Telegram session은 Git에서 제외됩니다.
 
-DB ???? loopback 3103 ??? OS lease? ?? ???? ?? ????? ?? ??? ????. Ctrl+C ?? ? launcher? IPC? DB ??? ???? checkpoint/close? ?????. 30? ? ??? ?? ?? ?? ??? ??? ?? ?????. ??? ??? ?? ?? ??? ?????. `.local/`? ?? Git ?? ?????.
+DB service는 loopback 3103 포트와 OS lease를 함께 확인해 중복 실행을 방지합니다. Ctrl+C로 launcher를 종료하면 worker와 DB service에 종료 신호를 보내 checkpoint와 DB를 정상적으로 닫고, 제한 시간 뒤에도 남은 자식 프로세스만 정리합니다.
 
-DB? ????? `node --import tsx scripts/check-local-db.ts`? ?????(?? ?? ?? ??? lease? ?????). ?? ?? ??? ???? ? ? ?? ?? ?????. Telegram ??/credential?? ???? ????.
+DB만 점검하려면 실행 중인 local stack을 먼저 종료한 뒤 `node --import tsx scripts/check-local-db.ts`를 사용합니다. 이 점검은 Telegram 로그인이나 credential을 변경하지 않습니다.
 
 ## Railway 24시간 운영 배포
 

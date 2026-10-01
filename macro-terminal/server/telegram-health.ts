@@ -10,6 +10,40 @@ export function offline(reason: string) {
     checkedAt: null as string | null,
     reason,
     worker: false,
+    channels: {
+      WalterBloomberg: emptyChannel(),
+      FinancialJuice: emptyChannel(),
+    },
+  };
+}
+function emptyChannel() {
+  return {
+    resolved: false,
+    lastReceivedMessageId: null as string | null,
+    lastReceivedAt: null as string | null,
+    latestKnownChannelMessageId: null as string | null,
+    missingCount: null as number | null,
+    lastBackfillAt: null as string | null,
+  };
+}
+function channelHealth(value: unknown, transport: boolean) {
+  if (typeof value === "boolean") return { ...emptyChannel(), resolved: transport && value };
+  if (!value || typeof value !== "object") return emptyChannel();
+  const raw = value as Record<string, unknown>;
+  const id = (name: string) => {
+    const item = raw[name];
+    return typeof item === "number" || typeof item === "string" ? String(item) : null;
+  };
+  return {
+    resolved: raw.resolved === true,
+    lastReceivedMessageId: id("lastReceivedMessageId"),
+    lastReceivedAt: typeof raw.lastReceivedAt === "string" ? raw.lastReceivedAt : null,
+    latestKnownChannelMessageId: id("latestKnownChannelMessageId"),
+    missingCount:
+      typeof raw.missingCount === "number" && Number.isFinite(raw.missingCount)
+        ? Math.max(0, Math.trunc(raw.missingCount))
+        : null,
+    lastBackfillAt: typeof raw.lastBackfillAt === "string" ? raw.lastBackfillAt : null,
   };
 }
 export function parseHealth(raw: string | null, worker: boolean, now = Date.now()) {
@@ -19,9 +53,13 @@ export function parseHealth(raw: string | null, worker: boolean, now = Date.now(
   const age = now - Date.parse(value.checkedAt);
   const fresh = Number.isFinite(age) && age >= -5000 && age < 15000;
   const transport = fresh && value.connected === true;
+  const channels = {
+    WalterBloomberg: channelHealth(value.sources?.WalterBloomberg, transport),
+    FinancialJuice: channelHealth(value.sources?.FinancialJuice, transport),
+  };
   const sources = {
-    WalterBloomberg: transport && value.sources?.WalterBloomberg === true,
-    FinancialJuice: transport && value.sources?.FinancialJuice === true,
+    WalterBloomberg: transport && channels.WalterBloomberg.resolved,
+    FinancialJuice: transport && channels.FinancialJuice.resolved,
   };
   return {
     connected: sources.WalterBloomberg && sources.FinancialJuice,
@@ -35,6 +73,7 @@ export function parseHealth(raw: string | null, worker: boolean, now = Date.now(
         : "Channel resolution failed"
       : "Telegram disconnected or heartbeat expired; inspect ingestion logs",
     worker,
+    channels,
   };
 }
 export async function telegramHealth() {

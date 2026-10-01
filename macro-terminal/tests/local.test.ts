@@ -20,6 +20,9 @@ it("local isolated test DB merges sources, preserves originals, and retries idem
   expect(b.sourceCount).toBe(2);
   expect(b.confidence).toBeGreaterThan(a.confidence);
   await store.ingest(first);
+  const checkpoints = await store.checkpoints();
+  expect(checkpoints.WalterBloomberg.lastProcessedMessageId).toBe("1");
+  expect(checkpoints.FinancialJuice.lastProcessedMessageId).toBe("2");
   const events = await store.events({ q: "iran", asset: "GOLD" });
   expect(events).toHaveLength(1);
   expect(events[0].items).toHaveLength(2);

@@ -17,6 +17,10 @@ export function makeEvent(
       (distinctSources >= 2 ? SCORING.TWO_SOURCE_CONFIRMATION : 0),
   );
   return {
+    macroImportance: Math.max(...items.map((i) => i.macroImportance ?? 0)),
+    assetRelevance: Math.max(...items.map((i) => i.assetRelevance ?? 0)),
+    breaking: items.some((i) => i.breaking ?? i.isBreaking),
+    alertScore: Math.max(...items.map((i) => i.alertScore ?? i.importanceScore)),
     sourceCount: distinctSources,
     importanceScore: strongest.importanceScore,
     assets: [...new Set(items.flatMap((i) => i.assets))],
