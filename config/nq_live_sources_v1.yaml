@@ -1,0 +1,30 @@
+schema_version: 1
+quote_schema_version: 1
+freshness_seconds:
+  realtime: 30
+  auxiliary: 180
+providers:
+  finnhub:
+    source_role: LIVE_CANDIDATE
+    websocket_url: wss://ws.finnhub.io
+    test_symbols: [AAPL, MSFT, NVDA]
+    reconnect_backoff_seconds: [1, 2, 4, 8, 16]
+  yahoo:
+    source_role: AUXILIARY
+    default_poll_seconds: 60
+    minimum_poll_seconds: 60
+    default_symbols: [NQ=F, QQQ]
+  cqg:
+    status: INTERFACE_ONLY
+    credentials_configured: false
+    endpoints_configured: false
+refresh_cadence:
+  sec_filings: daily
+  earnings_calendar: daily
+  alpha_vantage_estimates: daily_queued
+  ndx_universe: weekly_validation
+  official_calendars: daily
+  finnhub: streaming_when_entitled
+  yahoo: minimum_60_seconds
+  macro_regime: upstream_information_change
+  fundamentals: filing_or_estimate_change

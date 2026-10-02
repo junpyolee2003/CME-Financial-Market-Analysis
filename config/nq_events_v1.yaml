@@ -1,0 +1,17 @@
+schema_version: 1
+default_days_forward: 180
+timezones:
+  market: America/New_York
+  utc: UTC
+  display: Asia/Seoul
+time_precision: [DATE_ONLY, SESSION, EXACT_TIME]
+event_categories: [EARNINGS, MACRO_DATA, FOMC, ENERGY_INVENTORY, GEOPOLITICAL_NEWS]
+implemented_categories: [EARNINGS, MACRO_DATA, FOMC, ENERGY_INVENTORY]
+deferred_events: [ISM_MANUFACTURING, ISM_SERVICES]
+consensus_policy: null_unless_approved_structured_provider
+official_taxonomy:
+  BLS: [CPI, CORE_CPI, PPI, CORE_PPI, EMPLOYMENT_SITUATION, NFP, UNEMPLOYMENT_RATE, AVERAGE_HOURLY_EARNINGS]
+  BEA: [GDP, PCE, CORE_PCE]
+  FEDERAL_RESERVE: [FOMC]
+  EIA: [EIA_CRUDE_INVENTORY, EIA_NATURAL_GAS_STORAGE]
+  CENSUS: [RETAIL_SALES, DURABLE_GOODS, HOUSING_STARTS, BUILDING_PERMITS]

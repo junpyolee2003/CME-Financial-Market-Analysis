@@ -1,0 +1,301 @@
+from datetime import date, timedelta
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+import yaml
+
+from src.nq.events import (
+    convert_event_time,
+    merge_event_updates,
+    normalize_earnings_events,
+    normalize_event_metric,
+)
+from src.nq.fundamentals import enforce_survivorship_guard, feature_audit
+from src.nq.live import normalize_quote
+from src.nq.part2_audit import DEFAULT_CONFIG, file_sha256, run_part2_pass1, run_provider_health
+from src.nq.providers.alpha_vantage import (
+    AlphaVantageQueue,
+    classify_alpha_payload,
+    normalize_earnings_calendar_csv,
+)
+from src.nq.providers.base import ProviderError, redact_secrets
+from src.nq.providers.finnhub_live import FinnhubLiveProvider, classify_finnhub_entitlement
+from src.nq.providers.sec_edgar import (
+    RequestLimiter,
+    derive_free_cash_flow,
+    normalize_companyfacts,
+    parse_sec_ticker_mapping,
+    require_sec_user_agent,
+)
+from src.nq.providers.yahoo_live import YahooAuxiliaryProvider
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class FakeResponse:
+    def __init__(self, payload=None, *, status_code=200, text=None):
+        self.payload = payload
+        self.status_code = status_code
+        self.text = text if text is not None else json.dumps(payload)
+        self.headers = {"content-type": "application/json"}
+
+    def json(self):
+        if isinstance(self.payload, Exception):
+            raise self.payload
+        return self.payload
+
+
+def companyfacts(cik: int, name: str):
+    observation = {
+        "start": "2025-01-01", "end": "2025-03-31", "val": 100.0,
+        "accn": "0001", "fy": 2025, "fp": "Q1", "form": "10-Q",
+        "filed": "2025-04-25", "accepted": "2025-04-25T20:00:00Z",
+    }
+    return {
+        "cik": cik,
+        "entityName": name,
+        "facts": {"us-gaap": {
+            "RevenueFromContractWithCustomerExcludingAssessedTax": {"units": {"USD": [observation]}},
+            "NetCashProvidedByUsedInOperatingActivities": {"units": {"USD": [observation]}},
+            "PaymentsToAcquirePropertyPlantAndEquipment": {"units": {"USD": [{**observation, "val": 25.0}]}},
+        }},
+    }
+
+
+class FakeClient:
+    def request(self, method, url, **kwargs):
+        params = kwargs.get("params", {})
+        if "alphavantage" in url:
+            if params.get("function") == "EARNINGS_CALENDAR":
+                text = "symbol,name,reportDate,fiscalDateEnding,estimate,currency\nAAPL,Apple,2026-10-29,2026-09-30,2.1,USD\nMSFT,Microsoft,2026-10-28,2026-09-30,3.2,USD\n"
+                return FakeResponse(text, text=text)
+            return FakeResponse({"Global Quote": {"05. price": "100"}})
+        if "finnhub" in url:
+            return FakeResponse({"c": 100.0})
+        if "stlouisfed" in url:
+            return FakeResponse({"seriess": [{"id": "GDP"}]})
+        if "eia.gov" in url:
+            return FakeResponse({"response": {"routes": []}})
+        if "bea.gov" in url:
+            return FakeResponse({"BEAAPI": {"Results": {}}})
+        if "bls.gov" in url:
+            return FakeResponse({"status": "REQUEST_SUCCEEDED"})
+        if "census.gov" in url:
+            return FakeResponse([["NAME"], ["California"]])
+        if "eodhd" in url:
+            return FakeResponse({"close": 100})
+        if "nasdaq.com" in url:
+            return FakeResponse({"data": {"rows": [
+                {"symbol": "AAPL", "companyName": "Apple", "sector": "Technology", "industry": "Hardware", "weight": "10%"},
+                {"symbol": "MSFT", "companyName": "Microsoft", "sector": "Technology", "industry": "Software", "weight": "9%"},
+            ]}})
+        if "company_tickers" in url:
+            return FakeResponse({
+                "0": {"ticker": "AAPL", "cik_str": 320193, "title": "Apple Inc."},
+                "1": {"ticker": "MSFT", "cik_str": 789019, "title": "Microsoft Corp."},
+            })
+        if "companyfacts" in url:
+            return FakeResponse(companyfacts(320193 if "0000320193" in url else 789019, "Test Company"))
+        raise AssertionError(f"unhandled fake URL: {url}")
+
+
+class NQPart2Pass1Tests(unittest.TestCase):
+    def test_secret_redaction(self):
+        with patch.dict(os.environ, {"ALPHAVANTAGE_API_KEY": "secret-token"}):
+            self.assertEqual(redact_secrets("failure secret-token"), "failure [REDACTED]")
+
+    def test_provider_health_status_parser_is_mocked(self):
+        environment = {
+            "SEC_USER_AGENT": "Research test@example.com", "ALPHAVANTAGE_API_KEY": "a",
+            "FINNHUB_API_KEY": "b", "FRED_API_KEY": "c", "EIA_API_KEY": "d",
+            "BEA_API_KEY": "e", "BLS_API_KEY": "f", "CENSUS_API_KEY": "g", "EODHD_API_KEY": "h",
+        }
+        result = run_provider_health(client=FakeClient(), tested_at="2026-10-02T00:00:00+00:00", environ=environment)
+        self.assertEqual(len(result), 9)
+        self.assertTrue(result["connectivity_status"].eq("OK").all())
+
+    def test_sec_user_agent_is_required(self):
+        with self.assertRaisesRegex(ProviderError, "SEC_USER_AGENT"):
+            require_sec_user_agent("")
+
+    def test_sec_request_limiter_waits(self):
+        times = iter([0.0, 0.1, 0.5])
+        sleeps = []
+        limiter = RequestLimiter(2, clock=lambda: next(times), sleeper=sleeps.append)
+        limiter.wait()
+        limiter.wait()
+        self.assertAlmostEqual(sleeps[0], 0.4)
+
+    def test_ticker_to_cik_mapping(self):
+        frame = parse_sec_ticker_mapping({"0": {"ticker": "BRK.B", "cik_str": 1067983, "title": "Berkshire"}}, retrieved_at="x")
+        self.assertEqual(frame.iloc[0].ticker, "BRK-B")
+        self.assertEqual(frame.iloc[0].cik, "0001067983")
+
+    def test_sec_alias_and_accepted_at_pit_logic(self):
+        aliases = {"revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues"]}
+        frame = normalize_companyfacts(companyfacts(320193, "Apple"), ticker="AAPL", aliases=aliases, retrieved_at="x")
+        self.assertEqual(frame.iloc[0].normalized_metric, "revenue")
+        self.assertEqual(frame.iloc[0].xbrl_concept, aliases["revenue"][0])
+        self.assertTrue(frame.iloc[0].point_in_time_safe)
+        self.assertEqual(str(frame.iloc[0].available_at.date()), "2025-04-25")
+
+    def test_no_availability_before_filing(self):
+        payload = companyfacts(320193, "Apple")
+        item = payload["facts"]["us-gaap"]["RevenueFromContractWithCustomerExcludingAssessedTax"]["units"]["USD"][0]
+        item.pop("accepted")
+        frame = normalize_companyfacts(payload, ticker="AAPL", aliases={"revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax"]})
+        self.assertEqual(str(frame.iloc[0].available_at.date()), "2025-04-25")
+        self.assertGreater(frame.iloc[0].available_at.date(), frame.iloc[0].period_end.date())
+
+    def test_fcf_derivation_requires_compatible_components(self):
+        aliases = {
+            "operating_cash_flow": ["NetCashProvidedByUsedInOperatingActivities"],
+            "capital_expenditures": ["PaymentsToAcquirePropertyPlantAndEquipment"],
+        }
+        frame = normalize_companyfacts(companyfacts(320193, "Apple"), ticker="AAPL", aliases=aliases)
+        fcf = derive_free_cash_flow(frame)
+        self.assertEqual(len(fcf), 1)
+        self.assertEqual(fcf.iloc[0].raw_value, 75.0)
+        self.assertEqual(fcf.iloc[0].derivation_method, "operating_cash_flow_minus_capital_expenditures")
+
+    def test_alpha_response_statuses(self):
+        self.assertEqual(classify_alpha_payload(None), "SCHEMA_CHANGED")
+        self.assertEqual(classify_alpha_payload({"Note": "API rate limit reached"}), "RATE_LIMITED")
+        self.assertEqual(classify_alpha_payload({"Error Message": "bad key"}), "AUTH_FAILED")
+        with self.assertRaisesRegex(ProviderError, "schema changed"):
+            normalize_earnings_calendar_csv("unexpected,value\n1,2\n", allowed_symbols={"AAPL"})
+
+    def test_alpha_queue_resume_and_daily_budget(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "queue.json"
+            queue = AlphaVantageQueue(path, daily_budget=2)
+            queue.add_symbols(["MSFT", "AAPL", "NVDA"])
+            self.assertEqual(queue.next_batch(date(2026, 10, 2)), ["AAPL", "MSFT"])
+            queue.mark_completed("AAPL", date(2026, 10, 2))
+            resumed = AlphaVantageQueue(path, daily_budget=2)
+            self.assertEqual(resumed.next_batch(date(2026, 10, 2)), ["MSFT"])
+            self.assertIn("AAPL", resumed.state["completed"])
+
+    def test_earnings_calendar_normalization(self):
+        text = "symbol,name,reportDate,fiscalDateEnding,estimate,currency\nAAPL,Apple,2026-10-29,2026-09-30,2.1,USD\nOTHER,Other,2026-10-30,2026-09-30,1,USD\n"
+        frame = normalize_earnings_calendar_csv(text, allowed_symbols={"AAPL"}, retrieved_at="x")
+        self.assertEqual(frame.symbol.tolist(), ["AAPL"])
+        self.assertEqual(frame.iloc[0].point_in_time_status, "CURRENT_ONLY")
+
+    def test_earnings_time_precision_does_not_invent_time(self):
+        frame = normalize_earnings_events([{"symbol": "AAPL", "report_date": "2026-10-29", "fiscal_period": "2026Q3"}], "2026-10-02T00:00:00Z")
+        self.assertEqual(frame.iloc[0].time_precision, "DATE_ONLY")
+        self.assertEqual(frame.iloc[0].scheduled_at_utc, "")
+
+    def test_event_deduplication_and_rescheduling(self):
+        old = normalize_earnings_events([{"symbol": "AAPL", "report_date": "2026-10-29", "fiscal_period": "Q3", "last_updated_at": "2026-10-01T00:00:00Z"}], "2026-10-01T00:00:00Z")
+        new = normalize_earnings_events([{"symbol": "AAPL", "report_date": "2026-10-30", "fiscal_period": "Q3", "last_updated_at": "2026-10-02T00:00:00Z"}], "2026-10-02T00:00:00Z")
+        merged = merge_event_updates(old, new)
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged.iloc[0].status, "RESCHEDULED")
+        self.assertIn("2026-10-29", merged.iloc[0].notes)
+        self.assertEqual(merged.iloc[0].collected_at, "2026-10-01T00:00:00Z")
+
+    def test_et_to_utc_to_kst_handles_dst(self):
+        local, utc, kst = convert_event_time("2026-07-15 16:00", "America/New_York")
+        self.assertIn("-04:00", local)
+        self.assertIn("20:00:00+00:00", utc)
+        self.assertIn("05:00:00+09:00", kst)
+
+    def test_consensus_is_never_invented(self):
+        metric = normalize_event_metric(event_id="x", metric_name="EPS", unit="USD/share", source="official", available_at="x", consensus=2.0, actual=2.1, consensus_approved=False)
+        self.assertIsNone(metric["consensus"])
+        self.assertEqual(metric["quality_status"], "CONSENSUS_UNAVAILABLE")
+
+    def test_historical_constituent_survivorship_guard(self):
+        with self.assertRaisesRegex(ValueError, "DEFERRED_SURVIVORSHIP_RISK"):
+            enforce_survivorship_guard(historical_membership_available=False, operation="historical_index_aggregation")
+
+    def test_finnhub_entitlement_classification(self):
+        received = pd.Timestamp("2026-10-02T12:00:00Z")
+        self.assertEqual(classify_finnhub_entitlement(source_timestamp=received - timedelta(seconds=5), received_at=received), "REALTIME_ENTITLED")
+        self.assertEqual(classify_finnhub_entitlement(source_timestamp=received - timedelta(minutes=10), received_at=received), "DELAYED")
+        self.assertEqual(classify_finnhub_entitlement(source_timestamp=None, entitlement_error=True), "ENTITLEMENT_BLOCKED")
+
+    def test_finnhub_reconnect_backoff(self):
+        attempts = {"count": 0}
+        sleeps = []
+
+        class Connection:
+            def close(self): pass
+
+        def connector(_):
+            attempts["count"] += 1
+            if attempts["count"] < 3:
+                raise OSError("temporary")
+            return Connection()
+
+        provider = FinnhubLiveProvider("token", connector=connector, backoff=(1, 2), sleeper=sleeps.append)
+        used = provider.run_with_reconnect(lambda: None)
+        self.assertEqual(used, 3)
+        self.assertEqual(sleeps, [1, 2])
+
+    def test_yahoo_nq_is_auxiliary_and_never_realtime(self):
+        frame = pd.DataFrame({"Close": [100.0, 101.0]}, index=pd.to_datetime(["2026-10-01", "2026-10-02"]))
+        provider = YahooAuxiliaryProvider(poll_seconds=60, downloader=lambda *args, **kwargs: frame)
+        quote = provider.poll("NQ=F", received_at="2026-10-02T12:00:00Z")
+        self.assertEqual(quote["source_role"], "AUXILIARY")
+        self.assertEqual(quote["realtime_claim"], "AUXILIARY")
+        self.assertNotEqual(quote["realtime_claim"], "REALTIME_ENTITLED")
+
+    def test_stale_quote_detection(self):
+        quote = normalize_quote(symbol="AAPL", asset_type="US_EQUITY", price=100, previous_close=99, source="test", source_role="AUXILIARY", source_timestamp="2026-10-02T00:00:00Z", received_at="2026-10-02T00:10:00Z", realtime_claim="AUXILIARY", stale_after_seconds=180)
+        self.assertEqual(quote["freshness_status"], "STALE")
+
+    def test_deterministic_feature_audit(self):
+        candidates = ["revenue_yoy", "forward_pe"]
+        first = feature_audit(candidates, fundamentals=pd.DataFrame(columns=["normalized_metric", "ticker"]), universe_count=0, alpha_available=False)
+        second = feature_audit(candidates, fundamentals=pd.DataFrame(columns=["normalized_metric", "ticker"]), universe_count=0, alpha_available=False)
+        pd.testing.assert_frame_equal(first, second)
+        self.assertEqual(first.loc[first["feature"].eq("forward_pe"), "status"].iloc[0], "UNAVAILABLE")
+
+    def test_mocked_orchestration_writes_no_secrets_and_preserves_upstream(self):
+        protected = [
+            ROOT / "analysis/nq/results/part1/part1_handoff.json",
+            ROOT / "analysis/nq/results/part1/part1_manifest.json",
+            ROOT / "config/regime_baseline_v2.yaml",
+            ROOT / "analysis/snapshots/frozen_monthly_regimes_2009_2025.csv",
+        ]
+        before = {path: file_sha256(path) for path in protected}
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            config = yaml.safe_load(DEFAULT_CONFIG.read_text())
+            config["outputs"] = {
+                "input_root": str(base / "inputs"), "result_root": str(base / "results"),
+                "fundamental_root": str(base / "fundamentals"), "event_root": str(base / "events"),
+                "live_cache_root": str(base / "live"), "report": str(base / "report.md"),
+            }
+            config["sec"]["cache_root"] = str(base / "sec_cache")
+            config["alpha_vantage"]["queue_path"] = str(base / "alpha_queue.json")
+            config["alpha_vantage"]["cache_root"] = str(base / "alpha_cache")
+            config_path = base / "config.yaml"
+            config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
+            secrets = {
+                "SEC_USER_AGENT": "Research secret-user@example.com", "ALPHAVANTAGE_API_KEY": "alpha-secret",
+                "FINNHUB_API_KEY": "finn-secret", "FRED_API_KEY": "fred-secret", "EIA_API_KEY": "eia-secret",
+                "BEA_API_KEY": "bea-secret", "BLS_API_KEY": "bls-secret", "CENSUS_API_KEY": "census-secret", "EODHD_API_KEY": "eod-secret",
+            }
+            with patch.dict(os.environ, secrets, clear=False):
+                result = run_part2_pass1(as_of=date(2026, 10, 2), config_path=config_path, client=FakeClient(), timestamp="2026-10-02T00:00:00+00:00", enable_live_network=False)
+            manifest_text = result["manifest_path"].read_text()
+            self.assertTrue(result["handoff"]["ready_for_part2_pass2"] is False)
+            self.assertFalse(any(secret in manifest_text for secret in secrets.values()))
+            self.assertFalse(result["handoff"]["statistical_relationship_study_performed"])
+        after = {path: file_sha256(path) for path in protected}
+        self.assertEqual(before, after)
+
+
+if __name__ == "__main__":
+    unittest.main()

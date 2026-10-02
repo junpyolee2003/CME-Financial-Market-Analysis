@@ -1,0 +1,80 @@
+schema_version: 1
+part: 2
+pass: 1
+analysis_id: nq_part2_pass1_data_audit_v1
+upstream_part1_commit: 9230c38bb5d7337890ad9de5e405e0069844d386
+default_as_of: 2026-10-02
+research_end: 2025-12-31
+oos_start: 2026-01-01
+
+governance:
+  historical_membership_status: DEFERRED_SURVIVORSHIP_RISK
+  current_membership_historical_aggregation_allowed: false
+  exact_futures_pnl_supported: false
+  relationship_research_price_source: Yahoo NQ=F
+  pass2_statistics_allowed: false
+
+universe:
+  official_url: https://api.nasdaq.com/api/quote/list-type/nasdaq100
+  source: Nasdaq
+  source_role: OFFICIAL_CURRENT
+  refresh_business_days: 5
+
+sec:
+  ticker_mapping_url: https://www.sec.gov/files/company_tickers.json
+  companyfacts_url_template: https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json
+  submissions_url_template: https://data.sec.gov/submissions/CIK{cik10}.json
+  requests_per_second: 4
+  timeout_seconds: 30
+  attempts: 4
+  cache_root: data/update_cache/nq/sec
+  concept_aliases:
+    revenue: [RevenueFromContractWithCustomerExcludingAssessedTax, Revenues, SalesRevenueNet]
+    operating_income: [OperatingIncomeLoss]
+    net_income: [NetIncomeLoss, ProfitLoss]
+    basic_eps: [EarningsPerShareBasic]
+    diluted_eps: [EarningsPerShareDiluted]
+    operating_cash_flow: [NetCashProvidedByUsedInOperatingActivities]
+    capital_expenditures: [PaymentsToAcquirePropertyPlantAndEquipment]
+    cash_and_equivalents: [CashAndCashEquivalentsAtCarryingValue, CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents]
+    total_assets: [Assets]
+    total_liabilities: [Liabilities]
+    stockholders_equity: [StockholdersEquity, StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest]
+    shares_outstanding: [EntityCommonStockSharesOutstanding, CommonStockSharesOutstanding]
+
+alpha_vantage:
+  base_url: https://www.alphavantage.co/query
+  daily_budget: 20
+  earnings_calendar_horizon: 12month
+  queue_path: data/update_cache/nq/alpha_vantage/queue.json
+  cache_root: data/update_cache/nq/alpha_vantage/responses
+
+outputs:
+  input_root: analysis/nq/inputs
+  result_root: analysis/nq/results/part2
+  fundamental_root: data/processed/nq/fundamentals
+  event_root: data/processed/nq/events
+  live_cache_root: data/update_cache/nq/live
+  report: analysis/nq/research/PART2_PASS1_DATA_AUDIT.md
+
+feature_candidates:
+  - revenue_yoy
+  - eps_yoy
+  - operating_income_yoy
+  - operating_margin
+  - operating_margin_change
+  - net_margin
+  - free_cash_flow
+  - free_cash_flow_yoy
+  - shares_outstanding_growth
+  - eps_surprise
+  - revenue_surprise
+  - forward_eps
+  - forward_revenue
+  - eps_revision_1m
+  - eps_revision_3m
+  - revenue_revision
+  - trailing_pe
+  - forward_pe
+  - earnings_yield
+  - earnings_yield_minus_real_yield
