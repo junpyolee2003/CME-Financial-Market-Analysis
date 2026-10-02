@@ -1,0 +1,35 @@
+schema_version: 1
+engine: common_technical_price_structure
+canonical_moving_averages: [5, 20, 50, 100, 200]
+ema_windows: [12, 26]
+macd_signal_window: 9
+rsi_window: 14
+bollinger:
+  window: 20
+  standard_deviations: 2.0
+atr_window: 14
+realized_volatility_windows: [20, 60]
+volume_window: 20
+swing:
+  left_bars: 3
+  right_bars: 3
+  usable_only_on_or_after_confirmation_date: true
+trend_state:
+  states: [TREND_UP, TREND_DOWN, RANGE, TRANSITION, UNKNOWN]
+  range_atr_multiple: 2.0
+volatility_state:
+  states: [LOW, NORMAL, HIGH, UNKNOWN]
+  low_ratio_to_trailing_median: 0.75
+  high_ratio_to_trailing_median: 1.25
+range_width_threshold: 0.10
+head_shoulders:
+  shoulder_tolerance: 0.08
+  method: CONSERVATIVE_CONFIRMED_SWING_GEOMETRY
+candlesticks:
+  doji_max_body_to_range: 0.10
+  shadow_to_body_minimum: 2.0
+supported_intervals: [1m, 5m, 15m, 1h, 4h, 1D, 1W]
+governance:
+  predictive_research_performed: false
+  score_generated: false
+  thresholds_tuned_on_forward_returns: false

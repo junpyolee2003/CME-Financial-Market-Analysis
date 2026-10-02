@@ -1,0 +1,35 @@
+{
+  "branch": "NASDAQ100",
+  "git_commit_at_run": "1d40d83052b5adf260b1f6d471c1adeb6445834b",
+  "input_hashes": {
+    "analysis/nq/results/part3/pass2/part3_pass2_handoff.json": "4a73c7aae5a58963f94772fb0c99f215d99d1c5a8287777ab5d17cc3e80a2c49",
+    "config/nq_part4_v1.yaml": "f6fa4295795a0b44400d25419ea994bbde3014d1eab21576144e9fc7743ac74e",
+    "config/options_engine_v1.yaml": "b34bf1917956ac9667a96703f332b3f0d4368d7214c014435ec69020df4ad1fd",
+    "config/technical_engine_v1.yaml": "702183eb7af2d756a44ee44fecd3bcad2c90c6aff2f5166ee39eec0a3fe76738",
+    "data/raw/yfinance/NQ_F_continuous_aux.csv": "2da262ab3d9711229179c07677abfd894e606bcca5478c8f4811636cc3fa4d7d"
+  },
+  "output_hashes": {
+    "analysis/nq/research/PART4_PASS1_TECHNICAL_OPTIONS_AUDIT.md": "b0155d6d8ff24f76a656b9164c4bef3e5db54faf6328990faef1d6e37102c239",
+    "analysis/nq/results/part4/pass1/candlestick_snapshot.csv": "fdfbc1b86f7a2a896b148b04554273bf00af92a9b89169afa77a97bb06113253",
+    "analysis/nq/results/part4/pass1/chart_pattern_snapshot.csv": "7a6d0087ecf2d106af8a15d69822bd29dfe71ca90d0958cee3ba8b727f779579",
+    "analysis/nq/results/part4/pass1/multi_asset_options_registry.csv": "1c19fbbbc4e0cd3aebe54831d99b27b86db282268c2ab2b54bcba94e1750d5a0",
+    "analysis/nq/results/part4/pass1/options_current_snapshot.csv": "28f127d250c789df84fc85118f46d617e41b1bab5938520a44b3189c39029bc6",
+    "analysis/nq/results/part4/pass1/options_expiry_summary.csv": "e449380e72510cd3746663561833c46d224fb6a5b0d161544eb7d82a1d62cb1b",
+    "analysis/nq/results/part4/pass1/options_feature_catalog.csv": "28d307b4576cc75992e27eb069f0751ef1fc886618af7818e54f1d9061550c60",
+    "analysis/nq/results/part4/pass1/options_history_availability.csv": "64e806bece91373e2c058d4106db3690e82928f1a890f3513e91add3af6cf268",
+    "analysis/nq/results/part4/pass1/options_provider_status.json": "d12db20ab3911a4af59ec396444c1065ed3bf50fe0043bb56543a92fc7b75767",
+    "analysis/nq/results/part4/pass1/options_strike_concentration.csv": "75c1ca1d2b9e9182930df130de4970db67460fc90618ed781066bf672e1f8632",
+    "analysis/nq/results/part4/pass1/part4_pass1_handoff.json": "ce18e5c99bbfe5b27860a4fbdd72d61d938d29d343eed5c3608b7244d3d2af81",
+    "analysis/nq/results/part4/pass1/price_structure_snapshot.csv": "c0526e4b9a5222e600f63e2d73a1bc7c4c0be04245e0ccb012e9148a2f017306",
+    "analysis/nq/results/part4/pass1/technical_current_snapshot.csv": "f6f41b773f2dd1c8cb167c3c378cddd956929de826724e9157f88bd51e42b101",
+    "analysis/nq/results/part4/pass1/technical_feature_catalog.csv": "d11873834ba0be7ad29fbdb2fc7a0917589de32626aa6ae9838159fb18911dfc"
+  },
+  "part": 4,
+  "pass": 1,
+  "predictive_research_performed": false,
+  "raw_chain_committed": false,
+  "refresh_current_requested": false,
+  "required_head": "1d40d83052b5adf260b1f6d471c1adeb6445834b",
+  "run_timestamp": "2026-10-02T16:04:13+00:00",
+  "secrets_emitted": false
+}

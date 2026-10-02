@@ -1,0 +1,28 @@
+schema_version: 1
+engine: common_futures_options_market
+provider_priority: [CQG, CME_LICENSED]
+providers:
+  CQG: INTERFACE_READY_PENDING_ENTITLEMENT
+  CME_LICENSED: INTERFACE_READY_PENDING_LICENSE
+  YAHOO: UNSUPPORTED
+wide_spread_ratio: 0.25
+expected_move_formula: underlying_price_x_atm_iv_x_sqrt_dte_over_365
+derivation_classes: [OBSERVED, DERIVED, ASSUMPTION_DEPENDENT]
+default_model_classes: [OBSERVED, DERIVED]
+excluded_by_default:
+  - dealer_gamma_exposure
+  - dealer_positioning
+  - gamma_flip
+  - max_pain
+archive_root: data/update_cache/options
+archive_assets: [NQ, GC, SI, CL, NG]
+etf_index_substitution_prohibited:
+  NQ: [QQQ, NDX]
+  GC: [GLD]
+  SI: [SLV]
+  CL: [USO]
+  NG: [UNG]
+governance:
+  features_are_candidate_unvalidated: true
+  directional_interpretation: false
+  fabricate_missing_values: false

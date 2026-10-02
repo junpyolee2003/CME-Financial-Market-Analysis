@@ -1,0 +1,2 @@
+as_of,asset,underlying_symbol,underlying_contract,status,provider,collection_attempted,chain_obtained,expiries,atm_iv,put_call_volume_ratio,put_call_oi_ratio,skew_25d,implied_expected_move,iv_available,oi_available,volume_available,greeks_available,directional_interpretation,limitation
+2026-10-02T16:04:13.022922+00:00,NQ,NQ,,ENTITLEMENT_REQUIRED,,False,False,,,,,,,False,False,False,False,False,CQG entitlement and licensed CME options access are not configured; Yahoo futures options are unsupported.

@@ -1,0 +1,6 @@
+asset,status,pit_defensible_history_available,limitation
+NQ,LICENSE_REQUIRED,False,No licensed historical futures-options chain is configured; current ETF/index options are not substitutes.
+GC,LICENSE_REQUIRED,False,No licensed historical futures-options chain is configured; current ETF/index options are not substitutes.
+SI,LICENSE_REQUIRED,False,No licensed historical futures-options chain is configured; current ETF/index options are not substitutes.
+CL,LICENSE_REQUIRED,False,No licensed historical futures-options chain is configured; current ETF/index options are not substitutes.
+NG,LICENSE_REQUIRED,False,No licensed historical futures-options chain is configured; current ETF/index options are not substitutes.

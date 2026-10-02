@@ -1,0 +1,14 @@
+feature_id,definition,derivation_class,research_status,directional_interpretation
+put_call_volume_ratio,Total put volume / total call volume,DERIVED,CANDIDATE_UNVALIDATED,False
+put_call_oi_ratio,Total put open interest / total call open interest,DERIVED,CANDIDATE_UNVALIDATED,False
+atm_iv,Mean IV at strike nearest underlying for nearest expiry,DERIVED,CANDIDATE_UNVALIDATED,False
+atm_iv_change,Change from prior archived snapshot ATM IV,DERIVED,CANDIDATE_UNVALIDATED,False
+iv_term_slope,Linear slope of expiry ATM IV over DTE,DERIVED,CANDIDATE_UNVALIDATED,False
+skew_25d,25-delta put IV minus 25-delta call IV,DERIVED,CANDIDATE_UNVALIDATED,False
+skew_change,Change from prior archived snapshot 25-delta skew,DERIVED,CANDIDATE_UNVALIDATED,False
+implied_expected_move,"Underlying × ATM IV × sqrt(DTE/365); dispersion, not forecast mean",DERIVED,CANDIDATE_UNVALIDATED,False
+call_oi_concentration_near_price,Share at nearest major call OI strike,DERIVED,CANDIDATE_UNVALIDATED,False
+put_oi_concentration_near_price,Share at nearest major put OI strike,DERIVED,CANDIDATE_UNVALIDATED,False
+nearest_major_call_oi_distance,Relative distance to nearest major call OI strike,DERIVED,CANDIDATE_UNVALIDATED,False
+nearest_major_put_oi_distance,Relative distance to nearest major put OI strike,DERIVED,CANDIDATE_UNVALIDATED,False
+expiry_oi_concentration,Largest expiry share of total OI,DERIVED,CANDIDATE_UNVALIDATED,False

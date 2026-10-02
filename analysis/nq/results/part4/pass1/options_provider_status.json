@@ -1,0 +1,26 @@
+{
+  "overall_status": "NO_ENTITLED_PROVIDER_CONFIGURED",
+  "production_chain_available": false,
+  "providers": {
+    "CME_LICENSED": {
+      "limitation": "No configured and proven entitlement/license in this environment.",
+      "provider": "CME_LICENSED",
+      "status": "INTERFACE_READY_PENDING_LICENSE",
+      "usable": false
+    },
+    "CQG": {
+      "limitation": "No configured and proven entitlement/license in this environment.",
+      "provider": "CQG",
+      "status": "INTERFACE_READY_PENDING_ENTITLEMENT",
+      "usable": false
+    },
+    "YAHOO": {
+      "limitation": "No configured and proven entitlement/license in this environment.",
+      "provider": "YAHOO",
+      "status": "UNSUPPORTED",
+      "usable": false
+    }
+  },
+  "secrets_emitted": false,
+  "substitution_policy": "QQQ/NDX options are not substitutes for NQ futures options."
+}

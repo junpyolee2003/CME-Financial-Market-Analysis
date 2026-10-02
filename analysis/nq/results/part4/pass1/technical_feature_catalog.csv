@@ -1,0 +1,23 @@
+feature_id,category,definition,timeframes,research_status,predictive_claim,common_engine
+distance_to_MA20,TREND,Close / MA20 - 1,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+distance_to_MA50,TREND,Close / MA50 - 1,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+distance_to_MA100,TREND,Close / MA100 - 1,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+distance_to_MA200,TREND,Close / MA200 - 1,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+MA20_minus_MA50,TREND,MA20 / MA50 - 1,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+MA50_minus_MA200,TREND,MA50 / MA200 - 1,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+RSI14,MOMENTUM,Wilder-style 14-period RSI,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+RSI14_change,MOMENTUM,One-bar change in RSI14,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+MACD,MOMENTUM,EMA12 - EMA26,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+MACD_histogram,MOMENTUM,MACD - 9-period MACD signal,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+BB_percent_b,VOLATILITY,Position within 20-period 2-sigma bands,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+BB_width,VOLATILITY,Bollinger band width / middle,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+ATR_pct,VOLATILITY,ATR14 / Close,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+realized_vol_20d,VOLATILITY,Annualized 20-period log-return volatility,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+distance_to_20d_high,PRICE_STRUCTURE,Close / rolling 20-period high - 1,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+distance_to_20d_low,PRICE_STRUCTURE,Close / rolling 20-period low - 1,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+distance_to_52w_high,PRICE_STRUCTURE,Close / rolling 252-session high - 1,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+breakout_state,PRICE_STRUCTURE,Close relative to prior 20-period range,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+trend_state,PRICE_STRUCTURE,Config-governed descriptive trend state,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+relative_volume,VOLUME,Volume / 20-period average volume,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+nearest_support_distance,PRICE_STRUCTURE,Distance to nearest confirmed swing-low candidate,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True
+nearest_resistance_distance,PRICE_STRUCTURE,Distance to nearest confirmed swing-high candidate,DAILY|WEEKLY,CANDIDATE_UNVALIDATED,False,True

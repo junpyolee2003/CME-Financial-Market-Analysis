@@ -1,0 +1,32 @@
+schema_version: 1
+analysis_id: nq_part4_pass1_technical_options
+part: 4
+pass: 1
+required_head: 1d40d83052b5adf260b1f6d471c1adeb6445834b
+technical_config: config/technical_engine_v1.yaml
+options_config: config/options_engine_v1.yaml
+nq_price:
+  path: data/raw/yfinance/NQ_F_continuous_aux.csv
+  asset: NQ
+  symbol: NQ=F
+  contract: CONTINUOUS
+  provider: Yahoo Finance
+  source_role: HISTORICAL_CONTINUOUS_AUXILIARY
+  adjustment_method: PROVIDER_CONTINUOUS_SERIES
+  continuous_or_actual_contract: HISTORICAL_CONTINUOUS_AUXILIARY
+  freshness_status: EOD_AUXILIARY
+options:
+  refresh_current_default: false
+  archive_root: data/update_cache/options
+outputs:
+  directory: analysis/nq/results/part4/pass1
+  report: analysis/nq/research/PART4_PASS1_TECHNICAL_OPTIONS_AUDIT.md
+scope:
+  predictive_research: false
+  technical_score: false
+  options_score: false
+  scenarios: false
+  directional_recommendations: false
+  trade_plan: false
+  part4_pass2: false
+  part5: false
