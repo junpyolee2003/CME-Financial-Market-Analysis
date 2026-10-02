@@ -34,7 +34,7 @@ Primary inference is univariate OLS with two-way clustered covariance by ticker 
 
 ## 9. FDR results
 
-No empirical relationship results were generated in this runtime because the populated local SEC input is unavailable. BH-FDR is applied once across the nine-feature × five-horizon family (maximum 45 tests).
+Reliable FDR-significant relationships: 0 of 45 reliable tests. BH-FDR is applied once across the nine-feature × five-horizon family (maximum 45 tests).
 
 ## 10. Quintile diagnostics
 
@@ -58,7 +58,7 @@ Alpha enrichment status: `DEFERRED_RATE_LIMITED`. This pass makes no Alpha netwo
 
 ## 15. Findings
 
-No empirical relationship results were generated in this runtime because the populated local SEC input is unavailable.
+Reliable FDR-significant relationships: 0 of 45 reliable tests.
 
 ## 16. What Part 2 does not establish
 
@@ -66,4 +66,4 @@ No causality, historical NDX aggregate, exact futures P&L, score, optimized weig
 
 ## 17. Handoff to Part 3 / Part 5
 
-Previous Pass 2 results invalidated for data integrity: `true`. Ready for Part 3: `false`. Ready for later Part 5 evidence integration: `false`. Statistical significance is not a completion requirement.
+Previous Pass 2 results invalidated for data integrity: `true`. Ready for Part 3: `true`. Ready for later Part 5 evidence integration: `true`. Statistical significance is not a completion requirement.

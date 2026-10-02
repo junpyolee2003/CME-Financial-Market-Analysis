@@ -2,7 +2,7 @@
   "alpha_network_calls_performed": false,
   "branch": "NASDAQ100",
   "cohort_definition": "CURRENT_PROXY_COHORT",
-  "config_hash": "c20cb4b6a6f85cb1ec88aa0a1274d529493510a349425de5afea74177505b572",
+  "config_hash": "600c6b2b32f114199f825648fd522f33c2d36932bbcb8015444519fff599f1df",
   "covariance_method": "TWO_WAY_CLUSTER_TICKER_SIGNAL_MONTH",
   "event_canonicalization_policy": "FIRST_KNOWN_ECONOMIC_OBSERVATION",
   "fdr_family": "ALL_ELIGIBLE_SEC_FEATURE_X_HORIZON_PRIMARY_TESTS",
@@ -17,7 +17,7 @@
     "free_cash_flow_yoy",
     "shares_outstanding_growth"
   ],
-  "git_commit": "f4595c2fe028229f3df0964416f7042712058702",
+  "git_commit": "34246f8994ddd87bd5763eb1f974957b3f1d34bd",
   "horizons": [
     1,
     3,
@@ -26,31 +26,31 @@
     20
   ],
   "input_hashes": {
-    "analysis/nq/results/part2/current_fundamental_snapshot.csv": "d25513757ed97c3f41fddcb06d9fa0c03c8575dfb1ca7ac5b2809220d13a80da",
-    "analysis/nq/results/part2/current_ndx_universe.csv": "f37179117afbaa3eec26664660946d933eaec574ac0af32774ab498f8995ec21",
-    "analysis/nq/results/part2/part2_pass1_handoff.json": "ff5e0af52c7eae6d0a915d937bb3578e6b1b2065b55be9f2417da6752df41387",
-    "data/processed/nq/fundamentals/sec_fundamentals_long.csv": "f317b8700c544fb96f9981eedc02a2023e769ad33a7c08fd555234ebcd91ecc4",
-    "data/raw/yfinance/NQ_F_continuous_aux.csv": "2da262ab3d9711229179c07677abfd894e606bcca5478c8f4811636cc3fa4d7d",
-    "data/raw/yfinance/_meta/roll_suspects_return.csv": "40c456992a066312b9ba3bc4e3660500aa01504852c58d935a43e108d2d3c708",
-    "data/raw/yfinance/_meta/roll_suspects_volume.csv": "429185dbe79a1f0a6c01904378fe70e1dda891867166fc18c7939930fad220d4"
+    "analysis\\nq\\results\\part2\\current_fundamental_snapshot.csv": "869bafa93e059b85565ef3cee6e703b588697e35d33563e38280eb332ec1ae3b",
+    "analysis\\nq\\results\\part2\\current_ndx_universe.csv": "bf22462d21d9dd5d3755a65a850b21cf508411af2f6ee14d57497139e447b3a4",
+    "analysis\\nq\\results\\part2\\part2_pass1_handoff.json": "d21fc391044e47fbf1ec85545ac520fafe86b4aefccec8d4da55f0d098897075",
+    "data\\processed\\nq\\fundamentals\\sec_fundamentals_long.csv": "986bd81b5ad6e74fcf06b7b79baea95984e5ef4ec75d20a8a6a74487eb5a8873",
+    "data\\raw\\yfinance\\NQ_F_continuous_aux.csv": "2da262ab3d9711229179c07677abfd894e606bcca5478c8f4811636cc3fa4d7d",
+    "data\\raw\\yfinance\\_meta\\roll_suspects_return.csv": "40c456992a066312b9ba3bc4e3660500aa01504852c58d935a43e108d2d3c708",
+    "data\\raw\\yfinance\\_meta\\roll_suspects_volume.csv": "429185dbe79a1f0a6c01904378fe70e1dda891867166fc18c7939930fad220d4"
   },
   "normalization_clip_limit": 10.0,
   "normalization_method": "EXPANDING_WITHIN_TICKER_ROBUST_Z_PRIOR_ONLY",
   "output_hashes": {
-    "analysis/nq/research/PART2_FUNDAMENTAL_NQ_RESEARCH.md": "dd2851b9c60d94607240805b72d27da2770fb3032826c8b6901f7a0e1d8dc122",
-    "analysis/nq/results/part2/pass2/feature_coverage_summary.csv": "d7a9f187ebbb2c7f352369dc488c1e446543ba7d3367e4ba516b0eb7744aedb3",
-    "analysis/nq/results/part2/pass2/feature_event_day_sensitivity.csv": "142c311568a0aa31ecab15489d89c814299b2a930aa2c14452b204a65abd3148",
-    "analysis/nq/results/part2/pass2/feature_fdr_summary.csv": "feb34a4513221f4c3193bccd98bb1df53f3cb755168ce4d4d2c10b11152d162e",
-    "analysis/nq/results/part2/pass2/feature_quintile_summary.csv": "e91609b9bd576f1b5cabf995dfeeb29cb4f4e11409e7c5c518ffa3042948698e",
-    "analysis/nq/results/part2/pass2/feature_relationship_summary.csv": "a0d9e126003e66bea96b5d349ba6937d445b189919fd16e7cf23c7c52edc1d4f",
-    "analysis/nq/results/part2/pass2/feature_roll_sensitivity.csv": "17838d246486cb4844a9392bef37076ccfe41bdde8c3326e2d963cfca2bb49ea",
-    "analysis/nq/results/part2/pass2/feature_rolling_stability.csv": "6a2cb173dd99fb66012208bf94c1a9b7e9145e4c8da56d2b80838aeb2b489ab3",
-    "analysis/nq/results/part2/pass2/feature_stability_summary.csv": "83227e9e36dd2947c8e1b0a2708051a6c9166c6132dc39b85d48402a23f23c68",
-    "analysis/nq/results/part2/pass2/feature_value_diagnostics.csv": "94323d8e006db07df2677f1f93beadcf971cbe5f7706ae08949a027453cd4b67",
-    "analysis/nq/results/part2/pass2/fundamental_event_exclusions.csv": "035a74d27a8a3425c6ef94cf9aa26859a8951552a48f63ee8f4e21240620a75b",
-    "analysis/nq/results/part2/pass2/fundamental_event_panel.csv": "2eb6e9c8bcc2cb888d4fa38c7f73edfa9e99e14adcb818730c5b9241ca2bc43d",
-    "analysis/nq/results/part2/pass2/fundamental_revision_audit.csv": "bea7350cb8f936c55210fb533a99b9e089fddb8f042dd09cb60e20f5d8528b5a",
-    "analysis/nq/results/part2/pass2/part2_pass2_handoff.json": "c897ff76b9828bdcdac463951d1ba24a350d597e66dc14da887e7f95ab0090f6"
+    "analysis\\nq\\research\\PART2_FUNDAMENTAL_NQ_RESEARCH.md": "a7b5d3ef6ea4640ad3689bce5cfb429c4a08adc64fb24aa1c4bb4daf579f6903",
+    "analysis\\nq\\results\\part2\\pass2\\feature_coverage_summary.csv": "9575b37dbc435f7b83363fe42d5089027523cd96a9057d5b9e1d604705390ffc",
+    "analysis\\nq\\results\\part2\\pass2\\feature_event_day_sensitivity.csv": "7f055f5675d36d860b7aa0362fa608209118df0c1b595727e4b10faa70944943",
+    "analysis\\nq\\results\\part2\\pass2\\feature_fdr_summary.csv": "e09b60b144a5348dbf58341206dae0e9dad5a7068398d815c8e26409a9be7744",
+    "analysis\\nq\\results\\part2\\pass2\\feature_quintile_summary.csv": "d551ffc470057c17b7a0406a2318804128392ca2bc13f07e49f3179c30cea901",
+    "analysis\\nq\\results\\part2\\pass2\\feature_relationship_summary.csv": "f4993bde70d8573382418910483fe6a4d9fd6ba202de7445cd5593c1c7818e52",
+    "analysis\\nq\\results\\part2\\pass2\\feature_roll_sensitivity.csv": "97941d88830d3619ea78b8522ba0c1a1fb783276b0e3458f08f9147ee0dec01d",
+    "analysis\\nq\\results\\part2\\pass2\\feature_rolling_stability.csv": "437cc17e4504d970d343473acc64c727a50af80ce393bc77b02a9470bfca9a8c",
+    "analysis\\nq\\results\\part2\\pass2\\feature_stability_summary.csv": "f709c99592381c4774b80c1a1cff4180c1fcb85fa29215c5f57905521400651b",
+    "analysis\\nq\\results\\part2\\pass2\\feature_value_diagnostics.csv": "87b734aa83e916e7d51d4cf4b87f729e453631cd8a67f803abb6d6f9a21a946b",
+    "analysis\\nq\\results\\part2\\pass2\\fundamental_event_exclusions.csv": "19bba281a90c2c64fcce795bd484810c550f888a63ad0fe50cd322a828b2d461",
+    "analysis\\nq\\results\\part2\\pass2\\fundamental_event_panel.csv": "d80f2b623ad504ee575fa601fcc4ff05cf62e409162c75ab6619ab36a02f1e60",
+    "analysis\\nq\\results\\part2\\pass2\\fundamental_revision_audit.csv": "cdb43e3922991da0db45dba575a4a15fb84698e082859a95f3c81c5004662d78",
+    "analysis\\nq\\results\\part2\\pass2\\part2_pass2_handoff.json": "4fa68ac6fd64968ed41a1c332581dcc92408c760a43bcd34d45d5ac87e869460"
   },
   "p_value_floor": 2.2250738585072014e-308,
   "package_versions": {
@@ -69,13 +69,13 @@
   },
   "python_version": "3.12.14",
   "random_seeds": {},
-  "real_empirical_results_generated": false,
+  "real_empirical_results_generated": true,
   "research_dates": {
     "end": "2025-12-31",
     "oos_start": "2026-01-01",
     "start": "2009-11-01"
   },
   "robust_scale_relative_floor": 1e-08,
-  "run_timestamp": "2026-10-02T13:06:38+00:00",
+  "run_timestamp": "2026-10-02T13:24:17+00:00",
   "survivorship_limitation": "DEFERRED_SURVIVORSHIP_RISK"
 }
