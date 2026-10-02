@@ -6,6 +6,7 @@ from datetime import date
 from hashlib import sha256
 import importlib.metadata
 import json
+import os
 from pathlib import Path
 import platform
 import subprocess
@@ -17,7 +18,12 @@ import yaml
 
 from src.nq.events import EVENT_COLUMNS, EVENT_METRIC_COLUMNS, normalize_event, normalize_event_metric
 from src.nq.live import FAST_MARKET_COLUMNS, FAST_MARKET_SCHEMA_VERSION
-from src.nq.providers.base import atomic_csv, atomic_json, utc_now
+from src.nq.part2_audit import run_provider_health
+from src.nq.providers.base import (
+    HttpClient, ProviderError, atomic_csv, atomic_json, load_provider_environment,
+    response_json, utc_now,
+)
+from src.nq.providers.yahoo_live import YahooAuxiliaryProvider
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -59,6 +65,10 @@ BREADTH_COLUMNS = [
 EVENT_COVERAGE_COLUMNS = [
     "event_category", "event_type", "preferred_provider", "schema_ready", "event_count",
     "events_with_actuals", "events_with_consensus", "consensus_policy", "status", "notes",
+]
+OPERATIONAL_COLUMNS = [
+    "provider", "series_id", "symbol", "observation_date", "value", "received_at",
+    "freshness_status", "source_role", "provider_status", "error_classification",
 ]
 
 
@@ -168,6 +178,150 @@ def parse_census_release_payload(payload: Any, *, required_columns: Iterable[str
     if any(not isinstance(row, list) or len(row) != len(header) for row in payload[1:]):
         raise ProviderSchemaError("Census response rows do not match the header")
     return pd.DataFrame(payload[1:], columns=header)
+
+
+def _provider_error_status(exc: Exception) -> str:
+    if isinstance(exc, ProviderError):
+        if exc.status_code in {401, 403}:
+            return "AUTH_FAILED"
+        if exc.status_code == 429:
+            return "RATE_LIMITED"
+    return "NETWORK_FAILED"
+
+
+def _aggregate_refresh_status(rows: pd.DataFrame) -> str:
+    if rows.empty:
+        return "BLOCKED"
+    statuses = set(rows["provider_status"].astype(str))
+    if statuses == {"OK"}:
+        return "OK"
+    if "OK" in statuses:
+        return "PARTIAL"
+    if statuses == {"KEY_MISSING"}:
+        return "KEY_MISSING"
+    return "BLOCKED"
+
+
+def refresh_current_inputs(
+    config: Mapping[str, Any],
+    *,
+    as_of: date,
+    received_at: str,
+    client: HttpClient | None = None,
+    yahoo_provider: YahooAuxiliaryProvider | None = None,
+    environ: Mapping[str, str] | None = None,
+    provider_health_runner: Any = run_provider_health,
+) -> dict[str, Any]:
+    """Exercise current providers and write only to the gitignored operational cache."""
+
+    environment = os.environ if environ is None else environ
+    http = client or HttpClient(attempts=2, timeout=20)
+    cache_root = ROOT / config["paths"]["local_cache"]
+    cache_root.mkdir(parents=True, exist_ok=True)
+    fred_key = str(environment.get("FRED_API_KEY", "")).strip()
+    fred_rows: list[dict[str, Any]] = []
+    fred_series = [
+        (series_id, spec) for series_id, spec in config["series"].items()
+        if "FRED" in str(spec["provider"]).upper()
+    ]
+    symbol_overrides = {"VXN": "VXNCLS"}
+    for series_id, spec in fred_series:
+        base = {
+            "provider": "FRED", "series_id": series_id, "symbol": symbol_overrides.get(series_id, series_id),
+            "observation_date": "", "value": np.nan, "received_at": received_at,
+            "freshness_status": "MISSING", "source_role": spec["source_role"],
+            "provider_status": "KEY_MISSING" if not fred_key else "NETWORK_FAILED",
+            "error_classification": "KEY_MISSING" if not fred_key else "",
+        }
+        if not fred_key:
+            fred_rows.append(base)
+            continue
+        try:
+            response = http.request(
+                "GET", "https://api.stlouisfed.org/fred/series/observations",
+                params={
+                    "series_id": base["symbol"], "api_key": fred_key, "file_type": "json",
+                    "sort_order": "desc", "limit": 10,
+                    "observation_end": as_of.isoformat(),
+                },
+            )
+            payload = response_json(response)
+            observations = payload.get("observations") if isinstance(payload, Mapping) else None
+            if not isinstance(observations, list):
+                raise ProviderSchemaError("FRED response has no observations list")
+            valid = [
+                (pd.Timestamp(item.get("date")), pd.to_numeric(item.get("value"), errors="coerce"))
+                for item in observations if isinstance(item, Mapping) and item.get("date")
+            ]
+            valid = [(observed, value) for observed, value in valid if pd.notna(observed) and pd.notna(value)]
+            if not valid:
+                raise ProviderSchemaError("FRED response has no numeric current observation")
+            observed, value = max(valid, key=lambda item: item[0])
+            base.update({
+                "observation_date": observed.date().isoformat(), "value": float(value),
+                "freshness_status": _freshness(observed, as_of, int(spec["max_age_days"])),
+                "provider_status": "OK", "error_classification": "",
+            })
+        except ProviderSchemaError:
+            base.update({"provider_status": "SCHEMA_CHANGED", "error_classification": "SCHEMA_CHANGED"})
+        except Exception as exc:
+            status = _provider_error_status(exc)
+            base.update({"provider_status": status, "error_classification": status})
+        fred_rows.append(base)
+    fred_frame = pd.DataFrame(fred_rows, columns=OPERATIONAL_COLUMNS)
+    atomic_csv(fred_frame, cache_root / "fred_current.csv")
+
+    provider = yahoo_provider or YahooAuxiliaryProvider(poll_seconds=60)
+    yahoo_rows: list[dict[str, Any]] = []
+    yahoo_symbols = ["NQ=F", *[spec["symbol"] for spec in config["cross_assets"].values()]]
+    for symbol in yahoo_symbols:
+        base = {
+            "provider": "Yahoo Finance", "series_id": f"YAHOO_CURRENT_{symbol}", "symbol": symbol,
+            "observation_date": "", "value": np.nan, "received_at": received_at,
+            "freshness_status": "MISSING", "source_role": "AUXILIARY",
+            "provider_status": "NETWORK_FAILED", "error_classification": "",
+        }
+        try:
+            quote = provider.poll(symbol, received_at=received_at)
+            base.update({
+                "observation_date": pd.Timestamp(quote["source_timestamp"]).date().isoformat(),
+                "value": float(quote["price"]), "freshness_status": str(quote["freshness_status"]),
+                "source_role": "AUXILIARY", "provider_status": "OK", "error_classification": "",
+            })
+        except Exception as exc:
+            status = _provider_error_status(exc)
+            base.update({
+                "provider_status": status, "error_classification": status,
+            })
+        yahoo_rows.append(base)
+    yahoo_frame = pd.DataFrame(yahoo_rows, columns=OPERATIONAL_COLUMNS)
+    atomic_csv(yahoo_frame, cache_root / "yahoo_current_quotes.csv")
+
+    health_environment = {
+        name: str(environment.get(name, ""))
+        for name in ("BLS_API_KEY", "CENSUS_API_KEY", "FINNHUB_API_KEY")
+    }
+    health = provider_health_runner(client=http, tested_at=received_at, environ=health_environment)
+    selected_health = health.loc[health["provider"].isin(["BLS", "Census", "Finnhub"])].copy()
+    atomic_csv(selected_health, cache_root / "provider_health.csv")
+    health_status = dict(zip(selected_health["provider"], selected_health["connectivity_status"]))
+    fred_status = _aggregate_refresh_status(fred_frame)
+    yahoo_status = _aggregate_refresh_status(yahoo_frame)
+    required_success = fred_status in {"OK", "PARTIAL"} and yahoo_status in {"OK", "PARTIAL"}
+    combined = pd.concat([fred_frame, yahoo_frame], ignore_index=True)
+    atomic_csv(combined, cache_root / "current_market_snapshot.csv")
+    result = {
+        "current_refresh_attempted": True,
+        "fred_status": fred_status, "yahoo_refresh_status": yahoo_status,
+        "bls_status": health_status.get("BLS", "NOT_REQUIRED_FOR_CURRENT_RUN"),
+        "census_status": health_status.get("Census", "NOT_REQUIRED_FOR_CURRENT_RUN"),
+        "finnhub_status": health_status.get("Finnhub", "UNKNOWN"),
+        "required_refresh_success": required_success,
+        "cache_directory": str(cache_root.relative_to(ROOT)) if cache_root.is_relative_to(ROOT) else str(cache_root),
+        "received_at": received_at,
+    }
+    atomic_json(result, cache_root / "refresh_status.json")
+    return result
 
 
 def normalize_official_release(
@@ -535,17 +689,70 @@ def build_event_coverage(config: Mapping[str, Any]) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=EVENT_COVERAGE_COLUMNS)
 
 
-def _source_status_by_block(audit: pd.DataFrame, block: str) -> str:
-    selected = audit.loc[audit["category"].eq(block)]
-    if selected.empty:
-        return "MISSING"
-    if selected["audit_status"].eq("OK").any() or selected["audit_status"].eq("AUXILIARY").any():
-        return "AVAILABLE"
-    if selected["audit_status"].eq("PIT_UNCLEAR").any():
-        return "PIT_UNCLEAR"
-    if selected["audit_status"].eq("STALE").any():
-        return "STALE"
-    return str(selected.iloc[0]["audit_status"])
+def block_status_counts(audit: pd.DataFrame) -> dict[str, dict[str, int]]:
+    counts: dict[str, dict[str, int]] = {}
+    for category, group in audit.groupby("category", sort=True):
+        counts[str(category)] = {
+            "ok_count": int(group["freshness_status"].eq("OK").sum()),
+            "stale_count": int(group["freshness_status"].eq("STALE").sum()),
+            "pit_unclear_count": int(group["point_in_time_status"].eq("PIT_UNCLEAR").sum()),
+            "auxiliary_count": int(group["source_role"].eq("AUXILIARY").sum()),
+            "missing_count": int(group["audit_status"].isin(["MISSING", "INVALID", "BLOCKED"]).sum()),
+        }
+    return counts
+
+
+def historical_research_readiness(
+    config: Mapping[str, Any],
+    *,
+    research_start: date = date(2009, 11, 1),
+    research_end: date = date(2025, 12, 31),
+) -> tuple[bool, dict[str, bool]]:
+    """Check core historical coverage independently of current snapshot freshness."""
+
+    checks: dict[str, bool] = {}
+    for series_id in ("DGS2", "DGS10", "DFII10", "T10Y2Y", "VIX"):
+        frame = _read_observations(ROOT / config["series"][series_id]["path"])
+        checks[series_id] = bool(
+            frame["date"].min().date() <= research_start
+            and frame["date"].max().date() >= research_end
+        )
+    for asset in ("GC", "SI", "HG", "CL", "NG"):
+        frame = _read_observations(ROOT / config["cross_assets"][asset]["path"], value_column="Close")
+        checks[f"YAHOO_{asset}"] = bool(
+            frame["date"].min().date() <= research_start
+            and frame["date"].max().date() >= research_end
+        )
+    for report, path_key in (("CFTC_NQ_TFF", "tff_path"), ("CFTC_NQ_LEGACY", "legacy_path")):
+        frame = pd.read_csv(ROOT / config["positioning"][path_key], encoding="utf-8-sig")
+        releases = pd.to_datetime(frame["release_date"], errors="coerce").dropna()
+        checks[report] = bool(
+            not releases.empty
+            and releases.min().date() <= research_start
+            and releases.max().date() >= research_end
+        )
+    return all(checks.values()), checks
+
+
+def current_operational_classification(
+    *,
+    source_audit: pd.DataFrame,
+    refresh_result: Mapping[str, Any],
+) -> tuple[bool, str]:
+    if bool(refresh_result["current_refresh_attempted"]):
+        if bool(refresh_result.get("required_refresh_success")):
+            return True, "READY"
+        statuses = {str(refresh_result.get("fred_status")), str(refresh_result.get("yahoo_refresh_status"))}
+        if statuses.intersection({"OK", "PARTIAL"}):
+            return False, "PARTIAL"
+        return False, "BLOCKED"
+    stale = int(source_audit["freshness_status"].eq("STALE").sum())
+    usable = int(source_audit["freshness_status"].isin(["OK", "STALE"]).sum())
+    if usable and stale:
+        return False, "AVAILABLE_WITH_STALE_COMPONENTS"
+    if usable:
+        return True, "READY"
+    return False, "BLOCKED"
 
 
 def _file_hash(path: Path) -> str:
@@ -579,15 +786,15 @@ def _report(handoff: Mapping[str, Any]) -> str:
         "## Breadth", "",
         "Historical NDX breadth remains `DEFERRED_SURVIVORSHIP_RISK`. Current proxy breadth is a current-dashboard-only schema and cannot be applied backward.", "",
         "## Events and consensus", "",
-        "The existing deterministic Part 2 earnings event table is preserved. Official event categories and actual-release normalization are schema-ready. Consensus remains null unless an approved structured provider supplies a PIT-available value; surprise is not calculated otherwise.", "",
+        "The existing deterministic Part 2 earnings event table is preserved. Official macro event schemas are ready, but their historical/current collection is not implemented by this runner. Consensus remains null unless an approved structured provider supplies a PIT-available value; surprise is not calculated otherwise.", "",
         "## Provider state", "",
-        f"BLS: `{handoff['bls_status']}`. Census: `{handoff['census_status']}`. These official response parsers fail explicitly on unsupported envelopes; this cloud run does not claim unobserved connectivity.", "",
+        f"BLS: `{handoff['bls_status']}`. Census: `{handoff['census_status']}`. These official response parsers fail explicitly on unsupported envelopes, and an audit-only run does not claim unobserved connectivity.", "",
         "## Live-ready architecture", "",
         "Fast-market schema v2 includes event and receipt timestamps, bid/ask, volume, delay, freshness, and entitlement fields. Realtime status requires entitlement and timestamp evidence. Finnhub remains UNKNOWN, Yahoo AUXILIARY polling, and CQG INTERFACE_ONLY.", "",
         "## Refresh design", "",
-        "The provider-neutral contract supports FAST MARKET, SLOW DATA, and dependency-driven STATE/MODEL loops. The final design does not require a manual refresh button.", "",
+        "The provider-neutral contract supports FAST MARKET, SLOW DATA, and dependency-driven STATE/MODEL loops. `--refresh-current` loads `.env` through the secret-safe provider utility, exercises FRED/Yahoo and minimal BLS/Census/Finnhub health paths, and writes only to `data/update_cache/nq/part3/`. The final design does not require a manual refresh button.", "",
         "## Handoff", "",
-        f"Ready for Part 3 Pass 2: `{str(handoff['ready_for_part3_pass2']).lower()}`. Predictive research performed: `false`.", "",
+        f"Historical research ready: `{str(handoff['historical_research_ready']).lower()}`. Current operational status: `{handoff['current_operational_status']}`. Ready for Part 3 Pass 2: `{str(handoff['ready_for_part3_pass2']).lower()}`. Predictive research performed: `false`.", "",
     ])
 
 
@@ -596,6 +803,11 @@ def run_part3_pass1(
     config_path: Path = DEFAULT_CONFIG,
     as_of: date | None = None,
     timestamp: str | None = None,
+    refresh_current: bool = False,
+    client: HttpClient | None = None,
+    yahoo_provider: YahooAuxiliaryProvider | None = None,
+    environ: Mapping[str, str] | None = None,
+    provider_health_runner: Any = run_provider_health,
 ) -> dict[str, Any]:
     config = load_config(config_path)
     run_date = as_of or date.fromisoformat(str(config["as_of"]))
@@ -621,14 +833,40 @@ def run_part3_pass1(
     breadth = build_breadth_status()
     event_coverage = build_event_coverage(config)
 
+    refresh_result: dict[str, Any] = {
+        "current_refresh_attempted": False,
+        "fred_status": "NOT_TESTED_THIS_RUN",
+        "yahoo_refresh_status": "NOT_TESTED_THIS_RUN",
+        "bls_status": "PARSER_READY_NOT_TESTED_THIS_RUN",
+        "census_status": "PARSER_READY_NOT_TESTED_THIS_RUN",
+        "finnhub_status": "REST_NOT_TESTED_THIS_RUN",
+        "required_refresh_success": False,
+        "cache_directory": config["paths"]["local_cache"],
+        "received_at": now,
+    }
+    if refresh_current:
+        load_provider_environment()
+        refresh_result = refresh_current_inputs(
+            config, as_of=run_date, received_at=now, client=client,
+            yahoo_provider=yahoo_provider, environ=environ,
+            provider_health_runner=provider_health_runner,
+        )
+    current_operational_ready, current_operational_status = current_operational_classification(
+        source_audit=source_audit, refresh_result=refresh_result,
+    )
+    status_counts = block_status_counts(source_audit)
+    historical_ready, historical_coverage = historical_research_readiness(config)
+
     live_status = {
         "schema_version": FAST_MARKET_SCHEMA_VERSION,
         "quote_bar_schema": FAST_MARKET_COLUMNS,
-        "Finnhub": {"status": "UNKNOWN", "entitlement_status": "UNKNOWN", "realtime_claim": False},
-        "Yahoo": {"status": "AUXILIARY", "mode": "POLLING_ONLY", "official_realtime_claim": False},
+        "Finnhub": {"status": refresh_result["finnhub_status"], "entitlement_status": "UNKNOWN", "realtime_claim": False},
+        "Yahoo": {"status": "AUXILIARY", "refresh_status": refresh_result["yahoo_refresh_status"], "mode": "POLLING_ONLY", "official_realtime_claim": False},
         "CQG": {"status": "INTERFACE_ONLY", "credentials_configured": False, "endpoints_configured": False},
         "refresh_loops": config["live"]["refresh_loops"],
         "manual_refresh_required_for_final_design": False,
+        "current_refresh_attempted": refresh_result["current_refresh_attempted"],
+        "current_operational_status": current_operational_status,
         "as_of": run_date.isoformat(), "generated_at": now,
     }
     frames = {
@@ -654,25 +892,36 @@ def run_part3_pass1(
     event_consensus = int(event_coverage["events_with_consensus"].sum())
     cross_required = {"GC", "SI", "HG", "CL", "NG"}
     cross_ready = cross_required.issubset(set(cross_assets.loc[cross_assets["historical_research_allowed"], "asset"]))
-    ready = bool(
-        historical_features and cross_ready
-        and _source_status_by_block(source_audit, "RATES") in {"AVAILABLE", "STALE"}
-        and not positioning.empty
+    ready = bool(historical_ready and historical_features and cross_ready and not positioning.empty)
+    local_rerun_required = not bool(
+        refresh_result["current_refresh_attempted"] and refresh_result["required_refresh_success"]
     )
     handoff = {
         "part": 3, "pass": 1, "status": "COMPLETE_WITH_EXPLICIT_LIMITATIONS", "as_of": now,
         "frozen_part2_commit": config["frozen_part2_commit"],
         "available_blocks": ["RATES", "REAL_RATES", "INFLATION_COMPENSATION", "LIQUIDITY", "FINANCIAL_CONDITIONS", "CREDIT", "VOLATILITY", "POSITIONING", "CROSS_ASSET", "EVENT_SCHEMA", "LIVE_SCHEMA"],
         "blocked_blocks": ["HISTORICAL_NDX_BREADTH", "LICENSED_REALTIME_FUTURES", "FED_FUTURES_EXPECTATIONS"],
-        "rates_status": _source_status_by_block(source_audit, "RATES"),
-        "liquidity_status": _source_status_by_block(source_audit, "LIQUIDITY"),
-        "financial_conditions_status": _source_status_by_block(source_audit, "FINANCIAL_CONDITIONS"),
-        "volatility_status": _source_status_by_block(source_audit, "VOLATILITY"),
-        "positioning_status": "AVAILABLE_RELEASE_AWARE" if not positioning.empty else "MISSING",
+        "rates_status": "HISTORICAL_RESEARCH_AVAILABLE" if historical_ready else "HISTORICAL_RESEARCH_INCOMPLETE",
+        "liquidity_status": "HISTORICAL_RESEARCH_AVAILABLE_WITH_PIT_UNCLEAR_COMPONENTS",
+        "financial_conditions_status": "HISTORICAL_RESEARCH_AVAILABLE_WITH_PIT_UNCLEAR_COMPONENTS",
+        "volatility_status": "HISTORICAL_RESEARCH_AVAILABLE" if historical_ready else "HISTORICAL_RESEARCH_INCOMPLETE",
+        "positioning_status": "HISTORICAL_RESEARCH_AVAILABLE_RELEASE_AWARE" if not positioning.empty else "MISSING",
         "breadth_status": "DEFERRED_SURVIVORSHIP_RISK",
         "cross_asset_status": "AUXILIARY_RESEARCH_READY" if cross_ready else "INCOMPLETE",
         "event_calendar_status": "SCHEMA_READY_PART2_EARNINGS_PRESERVED",
         "live_schema_status": "PROVIDER_NEUTRAL_SCHEMA_READY",
+        "historical_research_ready": historical_ready,
+        "historical_research_sample_start": "2009-11-01",
+        "historical_research_sample_end": "2025-12-31",
+        "historical_core_coverage": historical_coverage,
+        "current_operational_ready": current_operational_ready,
+        "current_operational_status": current_operational_status,
+        "current_refresh_attempted": refresh_result["current_refresh_attempted"],
+        "current_provider_status": {
+            "FRED": refresh_result["fred_status"],
+            "Yahoo": refresh_result["yahoo_refresh_status"],
+        },
+        "block_status_counts": status_counts,
         "usable_historical_features": historical_features,
         "pit_unclear_features": unclear_features,
         "current_only_features": current_only,
@@ -682,13 +931,20 @@ def run_part3_pass1(
         "historical_breadth_status": "DEFERRED_SURVIVORSHIP_RISK",
         "current_proxy_breadth_status": "SCHEMA_READY_CURRENT_ONLY_LOCAL_PRICES_REQUIRED",
         "event_categories_available": available_event_categories,
+        "event_schema_ready": True,
+        "event_collection_status": "PART2_EARNINGS_ONLY_OFFICIAL_MACRO_COLLECTION_NOT_IMPLEMENTED",
+        "event_categories_with_data": available_event_categories,
         "events_with_actuals": event_actuals,
         "events_with_consensus": event_consensus,
         "consensus_policy": "NULL_UNLESS_APPROVED_STRUCTURED_PROVIDER",
-        "bls_status": "PARSER_REPAIRED_CLOUD_CONNECTIVITY_NOT_CONFIGURED",
-        "census_status": "PARSER_REPAIRED_CLOUD_CONNECTIVITY_NOT_CONFIGURED",
+        "bls_status": refresh_result["bls_status"],
+        "census_status": refresh_result["census_status"],
+        "finnhub_status": refresh_result["finnhub_status"],
         "finnhub_entitlement_status": "UNKNOWN",
-        "yahoo_status": "AUXILIARY_POLLING_ONLY",
+        "yahoo_status": (
+            f"AUXILIARY_POLLING_{refresh_result['yahoo_refresh_status']}"
+            if refresh_result["current_refresh_attempted"] else "AUXILIARY_POLLING_NOT_TESTED_THIS_RUN"
+        ),
         "cqg_status": "INTERFACE_ONLY",
         "live_quote_schema_ready": True,
         "manual_refresh_required_for_final_design": False,
@@ -698,8 +954,13 @@ def run_part3_pass1(
         "directional_recommendation_generated": False,
         "trade_plan_generated": False,
         "composite_market_driver_score_generated": False,
-        "local_rerun_required": True,
-        "local_rerun_reason": "Refresh current snapshots and exercise official BLS/Census/event and entitled live providers in the user's configured environment.",
+        "local_rerun_required": local_rerun_required,
+        "local_rerun_reason": (
+            "Run with --refresh-current to validate current FRED/Yahoo inputs and optional provider health."
+            if not refresh_result["current_refresh_attempted"]
+            else "Required current FRED/Yahoo refresh did not complete successfully."
+            if local_rerun_required else ""
+        ),
         "ready_for_part3_pass2": ready,
         "ready_for_part4": False,
         "ready_for_part5_integration": False,
@@ -716,6 +977,8 @@ def run_part3_pass1(
         "part": 3, "pass": 1, "branch": _git("branch", "--show-current"),
         "git_commit_at_run": _git("rev-parse", "HEAD"), "run_timestamp": now,
         "required_base_commit": REQUIRED_BASE, "config_hash": _file_hash(config_path),
+        "current_refresh_requested": refresh_current,
+        "current_refresh_attempted": refresh_result["current_refresh_attempted"],
         "input_hashes": {_relative(path): _file_hash(path) for path in input_paths},
         "output_hashes": {_relative(path): _file_hash(path) for path in output_paths},
         "python_version": platform.python_version(),
@@ -727,5 +990,6 @@ def run_part3_pass1(
     atomic_json(manifest, manifest_path)
     return {
         "handoff": handoff, "manifest": manifest, "frames": frames,
-        "live_status": live_status, "report_path": report_path, "manifest_path": manifest_path,
+        "live_status": live_status, "refresh_result": refresh_result,
+        "report_path": report_path, "manifest_path": manifest_path,
     }

@@ -7,15 +7,18 @@
   "Finnhub": {
     "entitlement_status": "UNKNOWN",
     "realtime_claim": false,
-    "status": "UNKNOWN"
+    "status": "REST_NOT_TESTED_THIS_RUN"
   },
   "Yahoo": {
     "mode": "POLLING_ONLY",
     "official_realtime_claim": false,
+    "refresh_status": "NOT_TESTED_THIS_RUN",
     "status": "AUXILIARY"
   },
   "as_of": "2026-10-02",
-  "generated_at": "2026-10-02T14:02:56+00:00",
+  "current_operational_status": "AVAILABLE_WITH_STALE_COMPONENTS",
+  "current_refresh_attempted": false,
+  "generated_at": "2026-10-02T14:30:23+00:00",
   "manual_refresh_required_for_final_design": false,
   "quote_bar_schema": [
     "schema_version",

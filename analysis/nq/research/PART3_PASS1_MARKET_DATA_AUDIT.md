@@ -18,11 +18,11 @@ Historical NDX breadth remains `DEFERRED_SURVIVORSHIP_RISK`. Current proxy bread
 
 ## Events and consensus
 
-The existing deterministic Part 2 earnings event table is preserved. Official event categories and actual-release normalization are schema-ready. Consensus remains null unless an approved structured provider supplies a PIT-available value; surprise is not calculated otherwise.
+The existing deterministic Part 2 earnings event table is preserved. Official macro event schemas are ready, but their historical/current collection is not implemented by this runner. Consensus remains null unless an approved structured provider supplies a PIT-available value; surprise is not calculated otherwise.
 
 ## Provider state
 
-BLS: `PARSER_REPAIRED_CLOUD_CONNECTIVITY_NOT_CONFIGURED`. Census: `PARSER_REPAIRED_CLOUD_CONNECTIVITY_NOT_CONFIGURED`. These official response parsers fail explicitly on unsupported envelopes; this cloud run does not claim unobserved connectivity.
+BLS: `PARSER_READY_NOT_TESTED_THIS_RUN`. Census: `PARSER_READY_NOT_TESTED_THIS_RUN`. These official response parsers fail explicitly on unsupported envelopes, and an audit-only run does not claim unobserved connectivity.
 
 ## Live-ready architecture
 
@@ -30,8 +30,8 @@ Fast-market schema v2 includes event and receipt timestamps, bid/ask, volume, de
 
 ## Refresh design
 
-The provider-neutral contract supports FAST MARKET, SLOW DATA, and dependency-driven STATE/MODEL loops. The final design does not require a manual refresh button.
+The provider-neutral contract supports FAST MARKET, SLOW DATA, and dependency-driven STATE/MODEL loops. `--refresh-current` loads `.env` through the secret-safe provider utility, exercises FRED/Yahoo and minimal BLS/Census/Finnhub health paths, and writes only to `data/update_cache/nq/part3/`. The final design does not require a manual refresh button.
 
 ## Handoff
 
-Ready for Part 3 Pass 2: `true`. Predictive research performed: `false`.
+Historical research ready: `true`. Current operational status: `AVAILABLE_WITH_STALE_COMPONENTS`. Ready for Part 3 Pass 2: `true`. Predictive research performed: `false`.

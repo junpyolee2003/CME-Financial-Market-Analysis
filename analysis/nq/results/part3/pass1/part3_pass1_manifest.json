@@ -1,7 +1,9 @@
 {
   "branch": "NASDAQ100",
   "config_hash": "1c591ab1c4e42427bf0dedeb6cf6caf92d13b44a851a6b77346f23125323618e",
-  "git_commit_at_run": "f72cd840106d4c9b94bdca49f0ed5abf2745f8ab",
+  "current_refresh_attempted": false,
+  "current_refresh_requested": false,
+  "git_commit_at_run": "30ef0763245daf4681082023ae72e610c3c24619",
   "input_hashes": {
     "analysis/nq/results/part2/pass2/part2_pass2_handoff.json": "fc91d12f0d2dc175fe7d536353da223a3400bbfcac5ca22bf59325c1eb59509f",
     "data/processed/nq/events/earnings_calendar.csv": "6aad9b24a6e02f33083af6fd3147562dc50c0b52310559473ab92e87d5847f81",
@@ -9,14 +11,14 @@
     "data/processed/nq/events/events.csv": "fc520093ca848f2fca704f9a0c21a8af65ff02c9ee4f2b433ac9040298d8c253"
   },
   "output_hashes": {
-    "analysis/nq/research/PART3_PASS1_MARKET_DATA_AUDIT.md": "18653e80c604e6f15c39f2c0c7219ba0c2c8a1b7368427503bcd1ba30651ed1a",
+    "analysis/nq/research/PART3_PASS1_MARKET_DATA_AUDIT.md": "9abd6c609e853796a6dc8b60f83a00ad73cd09b82d9647f9804dfc269bb9d1ae",
     "analysis/nq/results/part3/pass1/part3_breadth_status.csv": "c77f8d53022d0c0f5e13ed624c5333f8fe412036f42d7ad56c07f8856c989de4",
     "analysis/nq/results/part3/pass1/part3_cross_asset_catalog.csv": "29b39e2fa28f2f88e342389401fd909a626a6d93d6916964849bfe3f49e4884e",
     "analysis/nq/results/part3/pass1/part3_current_market_snapshot.csv": "9af702d3be4a05900bd62130e0aab0c9873ea2a7f975a709faa81574e1f00be4",
     "analysis/nq/results/part3/pass1/part3_event_coverage.csv": "4cb68b1d543fd8f515508a490a51775943ecd4064f92f69183361c506174d11b",
     "analysis/nq/results/part3/pass1/part3_feature_catalog.csv": "a0847b7cffae9945506bbe4a8654b480e87efa1c4d2fc3cd25eeb51933c5a7e0",
-    "analysis/nq/results/part3/pass1/part3_live_provider_status.json": "236b850d18f0d2e20e07cbef5816ef7aad4a2a9a2e5da6778d78c56d1bd8f331",
-    "analysis/nq/results/part3/pass1/part3_pass1_handoff.json": "bd8b4e2bc7b197d95b3672bd4da3bae743bec31739024404814ab4c625930882",
+    "analysis/nq/results/part3/pass1/part3_live_provider_status.json": "d0a98e864d61c8ef872fa522f8d67b9bd445cc4a04d8cd7ad7a52c9210e94889",
+    "analysis/nq/results/part3/pass1/part3_pass1_handoff.json": "7b448b5853a93dd2ea70314b5e6200974d5427d63493d231370d4fc7c9f401f7",
     "analysis/nq/results/part3/pass1/part3_positioning_snapshot.csv": "912f4ad40d62831e3005e101c1bf5a5b74290a8480fce7278adb24bf547b57ed",
     "analysis/nq/results/part3/pass1/part3_source_audit.csv": "8af516f2581612ce5f4c54861876a79b475e449bfbd3b38b50c22281cd212dd1"
   },
@@ -31,6 +33,6 @@
   "python_version": "3.12.14",
   "random_seeds": {},
   "required_base_commit": "f72cd840106d4c9b94bdca49f0ed5abf2745f8ab",
-  "run_timestamp": "2026-10-02T14:02:56+00:00",
+  "run_timestamp": "2026-10-02T14:30:23+00:00",
   "tracked_output_max_bytes": 32519
 }

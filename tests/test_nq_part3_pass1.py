@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import pandas as pd
 import yaml
@@ -154,21 +155,99 @@ class NQPart3Pass1Tests(unittest.TestCase):
             config["paths"]["report"] = str(temp / "report.md")
             path = temp / "config.yaml"
             path.write_text(yaml.safe_dump(config, sort_keys=False))
-            result = run_part3_pass1(
-                config_path=path, as_of=date(2026, 10, 2), timestamp="2026-10-02T00:00:00Z",
-            )
+            with patch("requests.Session.request", side_effect=AssertionError("audit-only run attempted network")):
+                result = run_part3_pass1(
+                    config_path=path, as_of=date(2026, 10, 2), timestamp="2026-10-02T00:00:00Z",
+                )
             handoff = result["handoff"]
             self.assertFalse(handoff["predictive_research_performed"])
             self.assertFalse(handoff["scenario_generated"])
             self.assertFalse(handoff["directional_recommendation_generated"])
             self.assertFalse(handoff["trade_plan_generated"])
             self.assertFalse(handoff["composite_market_driver_score_generated"])
+            self.assertFalse(handoff["2026_outcomes_used_for_inference"])
+            self.assertFalse(handoff["current_refresh_attempted"])
+            self.assertTrue(handoff["local_rerun_required"])
+            self.assertTrue(handoff["historical_research_ready"])
+            self.assertEqual(len(handoff["usable_historical_features"]), 142)
+            self.assertEqual(handoff["current_operational_status"], "AVAILABLE_WITH_STALE_COMPONENTS")
+            self.assertEqual(handoff["bls_status"], "PARSER_READY_NOT_TESTED_THIS_RUN")
+            self.assertEqual(handoff["census_status"], "PARSER_READY_NOT_TESTED_THIS_RUN")
+            self.assertEqual(handoff["event_collection_status"], "PART2_EARNINGS_ONLY_OFFICIAL_MACRO_COLLECTION_NOT_IMPLEMENTED")
             self.assertTrue(handoff["ready_for_part3_pass2"])
             outputs = list((temp / "results").iterdir()) + [temp / "report.md"]
             self.assertTrue(all(file.stat().st_size < 50 * 1024 * 1024 for file in outputs))
             self.assertFalse(any("historical_panel" in file.name for file in outputs))
             live = json.loads((temp / "results/part3_live_provider_status.json").read_text())
             self.assertFalse(live["manual_refresh_required_for_final_design"])
+
+    def test_refresh_current_is_mockable_secret_safe_and_does_not_rewrite_history(self):
+        class Response:
+            status_code = 200
+
+            def json(self):
+                return {"observations": [{"date": "2026-10-01", "value": "4.25"}]}
+
+        class Client:
+            def request(self, *args, **kwargs):
+                return Response()
+
+        class Yahoo:
+            def poll(self, symbol, *, received_at=None):
+                return {
+                    "symbol": symbol, "price": 100.0, "source_timestamp": "2026-10-02T00:00:00Z",
+                    "received_at": received_at, "freshness_status": "FRESH",
+                    "source_role": "AUXILIARY", "realtime_claim": "AUXILIARY",
+                }
+
+        def health_runner(**kwargs):
+            return pd.DataFrame([
+                {"provider": "BLS", "connectivity_status": "OK"},
+                {"provider": "Census", "connectivity_status": "OK"},
+                {"provider": "Finnhub", "connectivity_status": "OK"},
+            ])
+
+        secrets = {
+            "FRED_API_KEY": "test-value-fred", "BLS_API_KEY": "test-value-bls",
+            "CENSUS_API_KEY": "test-value-census", "FINNHUB_API_KEY": "test-value-finnhub",
+        }
+        protected = {
+            path: path.read_bytes() for path in [
+                ROOT / "data/raw/fred/DGS10.csv",
+                ROOT / "data/raw/yfinance/GC_F_continuous_aux.csv",
+            ]
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            temp = Path(temporary)
+            config = yaml.safe_load(DEFAULT_CONFIG.read_text())
+            config["paths"]["output_directory"] = str(temp / "results")
+            config["paths"]["report"] = str(temp / "report.md")
+            config["paths"]["local_cache"] = str(temp / "cache")
+            config_path = temp / "config.yaml"
+            config_path.write_text(yaml.safe_dump(config, sort_keys=False))
+            with patch("src.nq.market_drivers.load_provider_environment") as load_environment:
+                result = run_part3_pass1(
+                    config_path=config_path, as_of=date(2026, 10, 2),
+                    timestamp="2026-10-02T00:00:00Z", refresh_current=True,
+                    client=Client(), yahoo_provider=Yahoo(), environ=secrets,
+                    provider_health_runner=health_runner,
+                )
+            load_environment.assert_called_once_with()
+            handoff = result["handoff"]
+            self.assertTrue(handoff["current_refresh_attempted"])
+            self.assertFalse(handoff["local_rerun_required"])
+            self.assertTrue(handoff["historical_research_ready"])
+            self.assertTrue(handoff["current_operational_ready"])
+            self.assertEqual(handoff["current_operational_status"], "READY")
+            self.assertEqual(handoff["bls_status"], "OK")
+            self.assertEqual(handoff["census_status"], "OK")
+            self.assertEqual(handoff["finnhub_status"], "OK")
+            self.assertEqual(handoff["finnhub_entitlement_status"], "UNKNOWN")
+            self.assertTrue(handoff["yahoo_status"].startswith("AUXILIARY_POLLING_"))
+            cache_text = "\n".join(path.read_text() for path in (temp / "cache").glob("*"))
+            self.assertFalse(any(secret in cache_text for secret in secrets.values()))
+        for path, contents in protected.items():
+            self.assertEqual(path.read_bytes(), contents)
 
 
 if __name__ == "__main__":
