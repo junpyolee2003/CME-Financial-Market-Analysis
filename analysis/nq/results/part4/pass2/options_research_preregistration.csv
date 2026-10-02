@@ -1,0 +1,14 @@
+feature_id,research_status,direction_tail_target,volatility_calibration_target,asset_models,model_weight_assigned,requires_real_pit_licensed_history,interpretation,assumption_dependent,etf_index_substitution_permitted
+put_call_volume_ratio,CANDIDATE_UNVALIDATED,True,False,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False
+put_call_oi_ratio,CANDIDATE_UNVALIDATED,True,False,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False
+atm_iv,CANDIDATE_UNVALIDATED,False,True,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False
+atm_iv_change,CANDIDATE_UNVALIDATED,True,True,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False
+iv_term_slope,CANDIDATE_UNVALIDATED,False,True,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False
+skew_25d,CANDIDATE_UNVALIDATED,True,True,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False
+skew_change,CANDIDATE_UNVALIDATED,True,False,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False
+implied_expected_move,CANDIDATE_UNVALIDATED,False,True,NQ|GC|SI|CL|NG,False,True,IMPLIED_DISPERSION_NOT_DIRECTIONAL_MEAN,False,False
+call_oi_concentration_near_price,CANDIDATE_UNVALIDATED,True,False,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False
+put_oi_concentration_near_price,CANDIDATE_UNVALIDATED,True,False,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False
+nearest_major_call_oi_distance,CANDIDATE_UNVALIDATED,True,False,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False
+nearest_major_put_oi_distance,CANDIDATE_UNVALIDATED,True,False,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False
+expiry_oi_concentration,CANDIDATE_UNVALIDATED,True,False,NQ|GC|SI|CL|NG,False,True,UNVALIDATED_FUTURE_MODEL_INPUT,False,False

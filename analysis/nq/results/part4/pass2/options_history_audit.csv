@@ -1,0 +1,6 @@
+asset,history_status,first_timestamp,last_timestamp,snapshot_count,unique_expiries,chain_rows,pit_defensible,provider,license_entitlement_status,empirical_research_allowed,governed_locations_audited,etf_or_index_substitution_used
+NQ,DEFERRED_LICENSE_REQUIRED,,,0,0,0,False,,LICENSE_REQUIRED,False,data/update_cache/options/<ASSET>|analysis/nq/results/part4/pass1,False
+GC,DEFERRED_LICENSE_REQUIRED,,,0,0,0,False,,LICENSE_REQUIRED,False,data/update_cache/options/<ASSET>|analysis/nq/results/part4/pass1,False
+SI,DEFERRED_LICENSE_REQUIRED,,,0,0,0,False,,LICENSE_REQUIRED,False,data/update_cache/options/<ASSET>|analysis/nq/results/part4/pass1,False
+CL,DEFERRED_LICENSE_REQUIRED,,,0,0,0,False,,LICENSE_REQUIRED,False,data/update_cache/options/<ASSET>|analysis/nq/results/part4/pass1,False
+NG,DEFERRED_LICENSE_REQUIRED,,,0,0,0,False,,LICENSE_REQUIRED,False,data/update_cache/options/<ASSET>|analysis/nq/results/part4/pass1,False

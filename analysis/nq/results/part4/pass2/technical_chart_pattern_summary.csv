@@ -1,0 +1,3 @@
+pattern,detection_count,availability_basis,research_status,backdated_to_head_or_shoulder,geometry_threshold_relaxed,notes
+HEAD_AND_SHOULDERS,0,RIGHT_SHOULDER_CONFIRMATION_DATE_OR_LATER,INSUFFICIENT_SAMPLE,False,False,Pass 1 final pattern state does not timestamp later confirmation/invalidation transitions; no return inference is forced.
+INVERSE_HEAD_AND_SHOULDERS,1,RIGHT_SHOULDER_CONFIRMATION_DATE_OR_LATER,INSUFFICIENT_SAMPLE,False,False,Pass 1 final pattern state does not timestamp later confirmation/invalidation transitions; no return inference is forced.

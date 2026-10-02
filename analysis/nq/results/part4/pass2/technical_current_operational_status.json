@@ -1,0 +1,15 @@
+{
+  "asset": "NQ",
+  "automatic_update_architecture_ready": true,
+  "current_run_timestamp": "2026-10-02T16:42:13.908868+00:00",
+  "data_age_calendar_days": 14.695994315601851,
+  "freshness_status": "STALE",
+  "historical_research_snapshot_as_of": "2026-09-18T00:00:00+00:00",
+  "incremental_update_ready": true,
+  "live_current_claim": false,
+  "manual_refresh_required_by_final_architecture": false,
+  "operational_status": "STALE_NO_CURRENT_BAR_SOURCE",
+  "source_max_timestamp": "2026-09-18T00:00:00+00:00",
+  "source_role": "HISTORICAL_CONTINUOUS_AUXILIARY",
+  "symbol": "NQ=F"
+}
