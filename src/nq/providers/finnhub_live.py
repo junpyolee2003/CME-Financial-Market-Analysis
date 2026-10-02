@@ -13,6 +13,14 @@ from src.nq.live import normalize_quote
 from src.nq.providers.base import MarketDataProvider, ProviderError
 
 
+def _websocket_connector(url: str) -> Any:
+    try:
+        import websocket
+    except ImportError as exc:
+        raise ProviderError("websocket-client is required for Finnhub streaming") from exc
+    return websocket.create_connection(url, timeout=5)
+
+
 def classify_finnhub_entitlement(
     *,
     source_timestamp: Any | None,
@@ -49,7 +57,7 @@ class FinnhubLiveProvider(MarketDataProvider):
         sleeper: Callable[[float], None] = time.sleep,
     ) -> None:
         self.api_key = api_key.strip()
-        self.connector = connector
+        self.connector = connector or _websocket_connector
         self.websocket_url = websocket_url
         self.backoff = tuple(backoff)
         self.sleeper = sleeper
@@ -60,8 +68,6 @@ class FinnhubLiveProvider(MarketDataProvider):
     def connect(self) -> None:
         if not self.api_key:
             raise ProviderError("FINNHUB_API_KEY is required")
-        if self.connector is None:
-            raise ProviderError("Finnhub websocket connector is unavailable")
         self.connection = self.connector(f"{self.websocket_url}?token={self.api_key}")
 
     def disconnect(self) -> None:
@@ -122,6 +128,53 @@ class FinnhubLiveProvider(MarketDataProvider):
             except Exception:
                 self.disconnect()
         raise ProviderError(f"Finnhub reconnect exhausted after {attempts} attempts")
+
+    def run_smoke_test(
+        self,
+        symbols: Iterable[str],
+        *,
+        duration_seconds: int,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> Mapping[str, Any]:
+        governed = sorted({str(symbol).upper().strip() for symbol in symbols if str(symbol).strip()})
+        if not governed:
+            raise ValueError("at least one Finnhub symbol is required")
+        if duration_seconds <= 0:
+            raise ValueError("duration_seconds must be positive")
+        deadline = clock() + duration_seconds
+
+        def receive() -> None:
+            self.subscribe(governed)
+            try:
+                while clock() < deadline:
+                    try:
+                        raw = self.connection.recv()
+                    except Exception as exc:
+                        if "timeout" in type(exc).__name__.lower():
+                            continue
+                        raise
+                    if not raw:
+                        continue
+                    try:
+                        payload = json.loads(raw) if isinstance(raw, str) else raw
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(payload, Mapping):
+                        self.ingest_message(payload)
+            finally:
+                self.unsubscribe(governed)
+
+        try:
+            attempts = self.run_with_reconnect(receive)
+        finally:
+            self.disconnect()
+        return {
+            "provider": "Finnhub",
+            "classification": self.status,
+            "symbols": governed,
+            "quotes": [self.latest[symbol] for symbol in governed if symbol in self.latest],
+            "reconnect_attempts": attempts,
+        }
 
     def get_quote(self, symbol: str) -> Mapping[str, Any] | None:
         return self.latest.get(symbol)

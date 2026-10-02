@@ -82,7 +82,7 @@ def build_current_fundamental_snapshot(
         company = fundamentals.loc[fundamentals["ticker"].eq(member.ticker)].copy() if not fundamentals.empty else pd.DataFrame(columns=FUNDAMENTAL_COLUMNS)
         values: dict[str, float] = {}
         latest_rows: dict[str, pd.Series | None] = {}
-        for metric in ("revenue", "diluted_eps", "operating_income", "net_income", "operating_cash_flow", "capital_expenditures", "free_cash_flow", "shares_outstanding"):
+        for metric in ("revenue", "basic_eps", "diluted_eps", "operating_income", "net_income", "operating_cash_flow", "capital_expenditures", "free_cash_flow", "shares_outstanding"):
             latest_rows[metric] = _latest_metric(company, metric)
             values[metric] = float(latest_rows[metric]["raw_value"]) if latest_rows[metric] is not None else np.nan
         revenue = values["revenue"]
@@ -97,8 +97,8 @@ def build_current_fundamental_snapshot(
                 "company": getattr(member, "company_name", ""),
                 "latest_revenue": revenue,
                 "revenue_yoy": _growth(company, "revenue"),
-                "latest_eps": values["diluted_eps"],
-                "eps_yoy": _growth(company, "diluted_eps"),
+                "latest_eps": values["diluted_eps"] if pd.notna(values["diluted_eps"]) else values["basic_eps"],
+                "eps_yoy": _growth(company, "diluted_eps") if pd.notna(values["diluted_eps"]) else _growth(company, "basic_eps"),
                 "operating_margin": operating_margin,
                 "operating_margin_change": np.nan,
                 "net_margin": net_margin,
@@ -122,12 +122,49 @@ def build_current_fundamental_snapshot(
     return pd.DataFrame(rows, columns=CURRENT_SNAPSHOT_COLUMNS)
 
 
+def augment_snapshot_with_alpha(
+    snapshot: pd.DataFrame,
+    *,
+    reported_earnings: pd.DataFrame,
+    current_estimates: pd.DataFrame,
+) -> pd.DataFrame:
+    """Add only explicitly classified Alpha fields to a current company snapshot."""
+
+    result = snapshot.copy()
+    for index, row in result.iterrows():
+        symbol = row["ticker"]
+        reported = reported_earnings.loc[reported_earnings["symbol"].eq(symbol)].copy() if not reported_earnings.empty else pd.DataFrame()
+        estimates = current_estimates.loc[current_estimates["symbol"].eq(symbol)].copy() if not current_estimates.empty else pd.DataFrame()
+        sources = [value for value in str(row.get("source", "")).split("; ") if value]
+        statuses = [str(row.get("point_in_time_status", ""))]
+        if not reported.empty:
+            reported["_date"] = pd.to_datetime(reported["report_date"], errors="coerce")
+            latest = reported.sort_values("_date").iloc[-1]
+            result.at[index, "recent_eps_surprise"] = latest["raw_surprise"]
+            sources.append("Alpha Vantage EARNINGS")
+            statuses.append("PIT_SAFE")
+        if not estimates.empty:
+            estimates["_period"] = pd.to_datetime(estimates["fiscal_period"], errors="coerce")
+            quarterly = estimates.loc[estimates["horizon"].eq("QUARTERLY")]
+            latest = (quarterly if not quarterly.empty else estimates).sort_values("_period").iloc[0]
+            result.at[index, "forward_eps"] = latest["forward_eps"]
+            result.at[index, "forward_revenue"] = latest["forward_revenue"]
+            sources.append("Alpha Vantage EARNINGS_ESTIMATES")
+            statuses.append("CURRENT_ONLY")
+        result.at[index, "source"] = "; ".join(dict.fromkeys(sources))
+        if "CURRENT_ONLY" in statuses:
+            result.at[index, "point_in_time_status"] = "MIXED_PIT_AND_CURRENT_ONLY"
+    return result[CURRENT_SNAPSHOT_COLUMNS]
+
+
 def feature_audit(
     candidates: Iterable[str],
     *,
     fundamentals: pd.DataFrame,
     universe_count: int,
     alpha_available: bool,
+    reported_earnings: pd.DataFrame | None = None,
+    current_estimates: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     sec_map = {
         "revenue_yoy": "revenue", "eps_yoy": "diluted_eps",
@@ -146,6 +183,14 @@ def feature_audit(
         coverage = 100.0 * covered / universe_count if universe_count else 0.0
         if feature in sec_map and covered:
             pit, status, historical = "PIT_SAFE", "USABLE_PIT" if coverage >= 80 else "PARTIAL_COVERAGE", True
+        elif feature == "eps_surprise" and reported_earnings is not None and not reported_earnings.empty:
+            covered = reported_earnings["symbol"].nunique()
+            coverage = 100.0 * covered / universe_count if universe_count else 0.0
+            pit, status, historical = "PIT_SAFE", "USABLE_PIT" if coverage >= 80 else "PARTIAL_COVERAGE", True
+        elif feature in {"forward_eps", "forward_revenue"} and current_estimates is not None and not current_estimates.empty:
+            covered = current_estimates["symbol"].nunique()
+            coverage = 100.0 * covered / universe_count if universe_count else 0.0
+            pit, status, historical = "CURRENT_ONLY", "CURRENT_ONLY", False
         elif feature in alpha_features:
             pit, status, historical = ("UNCLEAR_PIT", "UNCLEAR_PIT", False) if alpha_available else ("UNAVAILABLE", "UNAVAILABLE", False)
         elif feature in current_only:

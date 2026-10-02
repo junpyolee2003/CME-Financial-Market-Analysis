@@ -18,6 +18,7 @@ UNIVERSE_COLUMNS = [
     "historical_membership_status", "historical_research_allowed",
     "current_dashboard_allowed", "quality_status", "notes",
 ]
+PROXY_EXCLUSION_COLUMNS = ["raw_symbol", "description", "reason", "weight", "retrieved_at"]
 MIN_SECURITY_COUNT = 95
 MAX_SECURITY_COUNT = 110
 TICKER_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9.\-]{0,9}$")
@@ -25,6 +26,10 @@ TICKER_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9.\-]{0,9}$")
 
 def empty_universe() -> pd.DataFrame:
     return pd.DataFrame(columns=UNIVERSE_COLUMNS)
+
+
+def empty_proxy_exclusions() -> pd.DataFrame:
+    return pd.DataFrame(columns=PROXY_EXCLUSION_COLUMNS)
 
 
 def _first(row: Mapping[str, Any], *names: str) -> Any:
@@ -65,8 +70,15 @@ def validate_current_universe(frame: pd.DataFrame) -> pd.DataFrame:
     company_coverage = frame["company_name"].astype(str).str.strip().ne("").mean()
     if company_coverage < 0.95:
         raise ProviderError("Nasdaq universe is missing too many company names")
-    if not frame["source"].astype(str).str.startswith("Nasdaq").all():
+    roles = set(frame["source_role"].astype(str))
+    official = roles.issubset({"OFFICIAL_CURRENT", "OFFICIAL_CURRENT_HTML"})
+    proxy = roles == {"PROXY_QQQ_HOLDINGS"}
+    if official and not frame["source"].astype(str).str.startswith("Nasdaq").all():
         raise ProviderError("Nasdaq universe source is not official")
+    if proxy and not frame["source"].eq("Alpha Vantage QQQ ETF_PROFILE").all():
+        raise ProviderError("QQQ proxy universe source label is invalid")
+    if not official and not proxy:
+        raise ProviderError("Current universe source role is unsupported")
     if frame["historical_research_allowed"].astype(bool).any():
         raise ProviderError("Current Nasdaq membership cannot be enabled for historical research")
     return frame.sort_values("ticker").reset_index(drop=True)
@@ -198,17 +210,99 @@ def parse_nasdaq_html_universe(
     return validate_current_universe(rows)
 
 
+def parse_qqq_etf_profile(
+    payload: Mapping[str, Any],
+    *,
+    as_of: date,
+    retrieved_at: str | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame, int]:
+    """Normalize current QQQ holdings as an explicitly labeled proxy universe."""
+
+    raw_holdings = payload.get("holdings")
+    if not isinstance(raw_holdings, list) or not raw_holdings:
+        raise ProviderError("Alpha Vantage ETF_PROFILE missing QQQ holdings")
+    timestamp = retrieved_at or utc_now()
+    included: list[dict[str, Any]] = []
+    excluded: list[dict[str, Any]] = []
+    for raw in raw_holdings:
+        if not isinstance(raw, Mapping):
+            excluded.append({"raw_symbol": "", "description": "", "reason": "INVALID_HOLDING_ROW", "weight": None, "retrieved_at": timestamp})
+            continue
+        raw_symbol = str(_first(raw, "symbol", "ticker") or "").strip()
+        symbol = raw_symbol.upper()
+        description = str(_first(raw, "description", "name", "companyName") or "").strip()
+        raw_weight = _first(raw, "weight", "portfolio_weight")
+        security_type = str(_first(raw, "assetType", "asset_type", "type") or "").strip().upper()
+        searchable = f"{symbol} {description} {security_type}".upper()
+        reason = ""
+        if not symbol:
+            reason = "EMPTY_SYMBOL"
+        elif any(term in searchable for term in ("CASH EQUIVALENT", "MONEY MARKET", "CURRENCY HOLDING")):
+            reason = "NON_EQUITY_PLACEHOLDER"
+        elif symbol in {"CASH", "USD", "US DOLLAR", "N/A", "NA"}:
+            reason = "NON_EQUITY_PLACEHOLDER"
+        elif security_type in {"CASH", "CURRENCY", "MONEY MARKET", "CASH EQUIVALENT"}:
+            reason = "NON_EQUITY_ASSET_TYPE"
+        elif not TICKER_PATTERN.fullmatch(symbol):
+            reason = "MALFORMED_SYMBOL"
+        if reason:
+            excluded.append({"raw_symbol": raw_symbol, "description": description, "reason": reason, "weight": raw_weight, "retrieved_at": timestamp})
+            continue
+        weight = pd.to_numeric(str(raw_weight).rstrip("%"), errors="coerce")
+        if pd.notna(weight) and isinstance(raw_weight, str) and raw_weight.strip().endswith("%"):
+            weight = float(weight) / 100.0
+        included.append({"ticker": symbol, "company_name": description, "_weight": weight})
+
+    normalized = pd.DataFrame(included)
+    if normalized.empty:
+        raise ProviderError("Alpha Vantage QQQ profile contained no usable securities")
+    numeric_weights = pd.to_numeric(normalized["_weight"], errors="coerce")
+    if numeric_weights.notna().all() and float(numeric_weights.sum()) > 1.5:
+        numeric_weights = numeric_weights / 100.0
+    valid_weights = numeric_weights.between(0, 1) | numeric_weights.isna()
+    if not valid_weights.all():
+        numeric_weights = pd.Series(pd.NA, index=normalized.index, dtype="Float64")
+    rows = pd.DataFrame(
+        {
+            "ticker": normalized["ticker"],
+            "company_name": normalized["company_name"],
+            "sector": "",
+            "industry": "",
+            "index_weight": numeric_weights.astype("Float64"),
+            "weight_type": "PROXY_QQQ_WEIGHT",
+            "as_of_date": as_of.isoformat(),
+            "source": "Alpha Vantage QQQ ETF_PROFILE",
+            "source_role": "PROXY_QQQ_HOLDINGS",
+            "retrieved_at": timestamp,
+            "historical_membership_status": "DEFERRED_SURVIVORSHIP_RISK",
+            "historical_research_allowed": False,
+            "current_dashboard_allowed": True,
+            "quality_status": "PROXY_CURRENT",
+            "notes": "Current QQQ holdings proxy; not official NDX membership and never retrospective.",
+        },
+        columns=UNIVERSE_COLUMNS,
+    )
+    exclusions = pd.DataFrame(excluded, columns=PROXY_EXCLUSION_COLUMNS)
+    return validate_current_universe(rows), exclusions, len(raw_holdings)
+
+
 class NasdaqUniverseProvider:
     def __init__(
         self,
         url: str,
         *,
         fallback_url: str,
+        proxy_url: str | None = None,
+        alpha_vantage_api_key: str | None = None,
         client: HttpClient | None = None,
     ) -> None:
         self.url = url
         self.fallback_url = fallback_url
+        self.proxy_url = proxy_url
+        self.alpha_vantage_api_key = (alpha_vantage_api_key or "").strip()
         self.client = client or HttpClient()
+        self.proxy_exclusions = empty_proxy_exclusions()
+        self.raw_proxy_holding_count = 0
 
     def fetch_json(self, as_of: date) -> pd.DataFrame:
         response = self.client.request(
@@ -237,6 +331,22 @@ class NasdaqUniverseProvider:
         )
         return parse_nasdaq_html_universe(response.text, as_of=as_of)
 
+    def fetch_qqq_proxy(self, as_of: date) -> pd.DataFrame:
+        if not self.proxy_url or not self.alpha_vantage_api_key:
+            raise ProviderError("Alpha Vantage QQQ proxy credentials are unavailable")
+        response = self.client.request(
+            "GET",
+            self.proxy_url,
+            params={"function": "ETF_PROFILE", "symbol": "QQQ", "apikey": self.alpha_vantage_api_key},
+        )
+        payload = response_json(response)
+        if not isinstance(payload, Mapping):
+            raise ProviderError("Alpha Vantage ETF_PROFILE returned non-object JSON")
+        frame, exclusions, raw_count = parse_qqq_etf_profile(payload, as_of=as_of)
+        self.proxy_exclusions = exclusions
+        self.raw_proxy_holding_count = raw_count
+        return frame
+
     def fetch(self, as_of: date) -> pd.DataFrame:
         try:
             return self.fetch_json(as_of)
@@ -244,8 +354,11 @@ class NasdaqUniverseProvider:
             try:
                 return self.fetch_official_html(as_of)
             except ProviderError as fallback_error:
-                status = fallback_error.status_code or primary_error.status_code
-                raise ProviderError(
-                    "Nasdaq JSON and official HTML universe sources both failed",
-                    status_code=status,
-                ) from fallback_error
+                try:
+                    return self.fetch_qqq_proxy(as_of)
+                except ProviderError as proxy_error:
+                    status = proxy_error.status_code or fallback_error.status_code or primary_error.status_code
+                    raise ProviderError(
+                        "Nasdaq JSON, official HTML, and QQQ proxy universe sources all failed",
+                        status_code=status,
+                    ) from proxy_error

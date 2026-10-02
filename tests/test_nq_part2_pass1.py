@@ -20,6 +20,8 @@ from src.nq.fundamentals import enforce_survivorship_guard, feature_audit
 from src.nq.live import normalize_quote
 from src.nq.part2_audit import (
     DEFAULT_CONFIG,
+    assess_part2_readiness,
+    collect_sec_fundamentals,
     classify_bls_payload,
     classify_census_http_error,
     classify_census_payload,
@@ -30,6 +32,7 @@ from src.nq.part2_audit import (
 from src.nq.providers.alpha_vantage import (
     AlphaVantageQueue,
     classify_alpha_payload,
+    collect_alpha_symbol_queue,
     normalize_earnings_calendar_csv,
 )
 from src.nq.providers.base import ProviderError, redact_secrets
@@ -37,6 +40,7 @@ from src.nq.providers.finnhub_live import FinnhubLiveProvider, classify_finnhub_
 from src.nq.providers.ndx_universe import (
     NasdaqUniverseProvider,
     parse_nasdaq_html_universe,
+    parse_qqq_etf_profile,
 )
 from src.nq.providers.sec_edgar import (
     RequestLimiter,
@@ -46,6 +50,7 @@ from src.nq.providers.sec_edgar import (
     require_sec_user_agent,
 )
 from src.nq.providers.yahoo_live import YahooAuxiliaryProvider
+from scripts.run_nq_live_feed import run_finnhub_live
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,6 +104,40 @@ def universe_html(count=100, *, include_weights=False, duplicate=False):
         "<html><body><table><thead><tr><th>Company Name</th><th>Security Symbol</th>"
         f"{weight_header}</tr></thead><tbody>{''.join(rows)}</tbody></table></body></html>"
     )
+
+
+def qqq_profile_payload(security_count=100):
+    holdings = [
+        {"symbol": f"Q{i:03d}", "description": f"QQQ Company {i}", "weight": str(1 / security_count)}
+        for i in range(security_count)
+    ]
+    holdings.extend([
+        {"symbol": "CASH", "description": "Cash and cash equivalents", "weight": "0"},
+        {"symbol": "USD", "description": "Currency holding", "weight": "0"},
+        {"symbol": "BAD SYMBOL", "description": "Aggregate placeholder", "weight": "0"},
+    ])
+    return {"net_assets": "1", "last_updated": "2026-10-02", "holdings": holdings}
+
+
+def alpha_earnings_payload(symbol):
+    return {
+        "symbol": symbol,
+        "quarterlyEarnings": [{
+            "fiscalDateEnding": "2026-06-30", "reportedDate": "2026-07-25",
+            "reportedEPS": "2.10", "estimatedEPS": "2.00", "surprise": "0.10",
+            "surprisePercentage": "5.0", "reportTime": "post-market",
+        }],
+    }
+
+
+def alpha_estimates_payload(symbol):
+    return {
+        "symbol": symbol,
+        "quarterlyEarningsEstimates": [{
+            "fiscalDateEnding": "2026-09-30", "estimatedEPS": "2.20",
+            "estimatedRevenue": "1000000", "numberAnalysts": "20",
+        }],
+    }
 
 
 class FakeClient:
@@ -266,6 +305,146 @@ class NQPart2Pass1Tests(unittest.TestCase):
         self.assertFalse(frame["historical_research_allowed"].any())
         self.assertTrue(frame["current_dashboard_allowed"].all())
         self.assertTrue(frame["historical_membership_status"].eq("DEFERRED_SURVIVORSHIP_RISK").all())
+
+    def test_both_official_sources_fail_then_qqq_proxy_is_used(self):
+        class Client:
+            def __init__(self):
+                self.functions = []
+
+            def request(self, method, url, **kwargs):
+                if "api.nasdaq.com" in url:
+                    raise ProviderError("primary failed")
+                if "indexes.nasdaq.com" in url:
+                    return FakeResponse(text="<html><body>no constituent table</body></html>")
+                self.functions.append(kwargs["params"]["function"])
+                return FakeResponse(qqq_profile_payload())
+
+        client = Client()
+        provider = NasdaqUniverseProvider(
+            "https://api.nasdaq.com/primary",
+            fallback_url="https://indexes.nasdaq.com/fallback",
+            proxy_url="https://www.alphavantage.co/query",
+            alpha_vantage_api_key="test-key",
+            client=client,
+        )
+        frame = provider.fetch(date(2026, 10, 2))
+        self.assertEqual(provider.raw_proxy_holding_count, 103)
+        self.assertEqual(len(frame), 100)
+        self.assertEqual(len(provider.proxy_exclusions), 3)
+        self.assertEqual(client.functions, ["ETF_PROFILE"])
+        self.assertTrue(frame["source_role"].eq("PROXY_QQQ_HOLDINGS").all())
+
+    def test_qqq_proxy_filters_placeholders_and_never_labels_official_weight(self):
+        frame, exclusions, raw_count = parse_qqq_etf_profile(
+            qqq_profile_payload(), as_of=date(2026, 10, 2), retrieved_at="x"
+        )
+        self.assertEqual((raw_count, len(frame), len(exclusions)), (103, 100, 3))
+        self.assertEqual(set(exclusions["reason"]), {"NON_EQUITY_PLACEHOLDER", "MALFORMED_SYMBOL"})
+        self.assertTrue(frame["weight_type"].eq("PROXY_QQQ_WEIGHT").all())
+        self.assertFalse(frame["weight_type"].eq("OFFICIAL_NDX_WEIGHT").any())
+        self.assertFalse(frame["historical_research_allowed"].any())
+
+    def test_proxy_universe_feeds_cached_sec_collector(self):
+        universe = pd.DataFrame({
+            "ticker": ["AAPL", "MSFT"],
+            "company_name": ["Apple", "Microsoft"],
+            "source_role": ["PROXY_QQQ_HOLDINGS", "PROXY_QQQ_HOLDINGS"],
+        })
+        config = yaml.safe_load(DEFAULT_CONFIG.read_text())
+        with tempfile.TemporaryDirectory() as temporary:
+            mappings, fundamentals = collect_sec_fundamentals(
+                universe,
+                config=config,
+                user_agent="Research test@example.com",
+                client=FakeClient(),
+                as_of=date(2026, 10, 2),
+                retrieved_at="2026-10-02T00:00:00+00:00",
+                cache_root=Path(temporary),
+            )
+        self.assertEqual(mappings["cik"].notna().sum(), 2)
+        self.assertEqual(fundamentals["ticker"].nunique(), 2)
+        self.assertIn("free_cash_flow", set(fundamentals["normalized_metric"]))
+
+    def test_alpha_symbol_queue_executes_and_caches_without_extra_calls(self):
+        class AlphaClient:
+            def __init__(self):
+                self.calls = []
+
+            def request(self, method, url, **kwargs):
+                function = kwargs["params"]["function"]
+                symbol = kwargs["params"]["symbol"]
+                self.calls.append((function, symbol))
+                payload = alpha_earnings_payload(symbol) if function == "EARNINGS" else alpha_estimates_payload(symbol)
+                return FakeResponse(payload)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            queue = AlphaVantageQueue(root / "queue.json", daily_budget=20)
+            client = AlphaClient()
+            reported, estimates = collect_alpha_symbol_queue(
+                queue,
+                endpoint="https://www.alphavantage.co/query", api_key="key",
+                cache_root=root / "cache", as_of=date(2026, 10, 2), client=client,
+                retrieved_at="2026-10-02T00:00:00+00:00", symbols=["AAPL"],
+            )
+            self.assertEqual(len(client.calls), 2)
+            self.assertEqual(queue.state["completed"], ["AAPL"])
+            self.assertEqual(len(reported), 1)
+            self.assertEqual(len(estimates), 1)
+            cached_client = AlphaClient()
+            collect_alpha_symbol_queue(
+                queue,
+                endpoint="https://www.alphavantage.co/query", api_key="key",
+                cache_root=root / "cache", as_of=date(2026, 10, 2), client=cached_client,
+                retrieved_at="2026-10-02T01:00:00+00:00", symbols=["AAPL"],
+            )
+            self.assertEqual(cached_client.calls, [])
+            self.assertEqual(queue.state["usage"]["2026-10-02"], 2)
+
+    def test_rate_limited_alpha_symbol_remains_pending(self):
+        class RateLimitedClient:
+            def request(self, method, url, **kwargs):
+                return FakeResponse({"Note": "API rate limit reached"})
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            queue = AlphaVantageQueue(root / "queue.json", daily_budget=20)
+            collect_alpha_symbol_queue(
+                queue,
+                endpoint="https://www.alphavantage.co/query", api_key="key",
+                cache_root=root / "cache", as_of=date(2026, 10, 2), client=RateLimitedClient(),
+                retrieved_at="2026-10-02T00:00:00+00:00", symbols=["AAPL"],
+            )
+            self.assertIn("AAPL", queue.state["pending"])
+            self.assertNotIn("AAPL", queue.state["completed"])
+            self.assertEqual(queue.state["status"]["AAPL"], "RATE_LIMITED")
+
+    def test_finnhub_script_invokes_adapter_and_no_timestamp_is_not_realtime(self):
+        class Adapter:
+            def __init__(self):
+                self.called = None
+
+            def run_smoke_test(self, symbols, *, duration_seconds):
+                self.called = (list(symbols), duration_seconds)
+                return {"provider": "Finnhub", "classification": "UNKNOWN", "symbols": list(symbols), "quotes": [], "reconnect_attempts": 1}
+
+        adapter = Adapter()
+        result = run_finnhub_live("secret", ["AAPL", "MSFT", "NVDA"], 30, provider=adapter)
+        self.assertEqual(adapter.called, (["AAPL", "MSFT", "NVDA"], 30))
+        self.assertEqual(result["classification"], "UNKNOWN")
+        self.assertEqual(classify_finnhub_entitlement(source_timestamp=None), "UNKNOWN")
+
+    def test_proxy_allows_company_readiness_but_blocks_historical_aggregate(self):
+        readiness = assess_part2_readiness(
+            current_universe_available=True,
+            sec_company_coverage_pct=85.0,
+            usable_company_pit_feature_count=3,
+            historical_membership_available=False,
+        )
+        self.assertTrue(readiness["ready_for_company_level_part2_pass2"])
+        self.assertFalse(readiness["ready_for_historical_ndx_aggregate_part2_pass2"])
+        with self.assertRaisesRegex(ValueError, "DEFERRED_SURVIVORSHIP_RISK"):
+            enforce_survivorship_guard(historical_membership_available=False, operation="historical_index_aggregation")
 
     def test_sec_user_agent_is_required(self):
         with self.assertRaisesRegex(ProviderError, "SEC_USER_AGENT"):
@@ -436,6 +615,16 @@ class NQPart2Pass1Tests(unittest.TestCase):
             with patch.dict(os.environ, secrets, clear=False):
                 result = run_part2_pass1(as_of=date(2026, 10, 2), config_path=config_path, client=FakeClient(), timestamp="2026-10-02T00:00:00+00:00", enable_live_network=False)
             manifest_text = result["manifest_path"].read_text()
+            required_handoff_fields = {
+                "current_universe_source", "current_universe_status", "raw_proxy_holding_count",
+                "filtered_proxy_security_count", "proxy_weight_coverage_pct", "sec_mapping_coverage_pct",
+                "sec_company_coverage_pct", "sec_metric_coverage", "earnings_calendar_coverage",
+                "alpha_vantage_completed_symbols", "alpha_vantage_pending_symbols",
+                "usable_company_level_pit_features", "current_only_features", "unclear_pit_features",
+                "ready_for_company_level_part2_pass2", "ready_for_historical_ndx_aggregate_part2_pass2",
+                "historical_membership_status", "finnhub_entitlement_status", "yahoo_nq_status",
+            }
+            self.assertTrue(required_handoff_fields.issubset(result["handoff"]))
             self.assertTrue(result["handoff"]["ready_for_part2_pass2"] is False)
             self.assertFalse(any(secret in manifest_text for secret in secrets.values()))
             self.assertFalse(result["handoff"]["statistical_relationship_study_performed"])

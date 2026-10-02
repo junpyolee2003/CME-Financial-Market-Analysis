@@ -15,9 +15,16 @@ from typing import Any, Mapping
 import pandas as pd
 import yaml
 
-from src.nq.events import EVENT_COLUMNS, EVENT_METRIC_COLUMNS, normalize_earnings_events
-from src.nq.fundamentals import CURRENT_SNAPSHOT_COLUMNS, build_current_fundamental_snapshot, feature_audit
-from src.nq.providers.alpha_vantage import AlphaVantageQueue, classify_alpha_payload, normalize_earnings_calendar_csv
+from src.nq.events import EVENT_COLUMNS, EVENT_METRIC_COLUMNS, normalize_earnings_events, normalize_event_metric
+from src.nq.fundamentals import CURRENT_SNAPSHOT_COLUMNS, augment_snapshot_with_alpha, build_current_fundamental_snapshot, feature_audit
+from src.nq.providers.alpha_vantage import (
+    AlphaVantageQueue,
+    CURRENT_ESTIMATE_COLUMNS,
+    REPORTED_EARNINGS_COLUMNS,
+    classify_alpha_payload,
+    collect_alpha_symbol_queue,
+    normalize_earnings_calendar_csv,
+)
 from src.nq.providers.base import (
     HEALTH_STATUSES,
     HttpClient,
@@ -29,11 +36,18 @@ from src.nq.providers.base import (
     response_json,
     utc_now,
 )
-from src.nq.providers.ndx_universe import UNIVERSE_COLUMNS, NasdaqUniverseProvider, empty_universe
+from src.nq.providers.ndx_universe import (
+    PROXY_EXCLUSION_COLUMNS,
+    UNIVERSE_COLUMNS,
+    NasdaqUniverseProvider,
+    empty_proxy_exclusions,
+    empty_universe,
+)
 from src.nq.providers.sec_edgar import (
     FUNDAMENTAL_COLUMNS,
     SecEdgarProvider,
     derive_free_cash_flow,
+    normalize_ticker,
     normalize_companyfacts,
     parse_sec_ticker_mapping,
 )
@@ -316,7 +330,7 @@ def _source_audit(
         ],
         columns=SOURCE_AUDIT_COLUMNS,
     )
-    usable_statuses = {"OK", "AUXILIARY"}
+    usable_statuses = {"OK", "AUXILIARY", "PROXY_QQQ_CURRENT"}
     result.loc[~result["availability_status"].isin(usable_statuses), "current_dashboard_allowed"] = False
     return result
 
@@ -402,6 +416,109 @@ def _cached_json(path: Path) -> Mapping[str, Any] | None:
     return value if isinstance(value, Mapping) else None
 
 
+def collect_sec_fundamentals(
+    universe: pd.DataFrame,
+    *,
+    config: Mapping[str, Any],
+    user_agent: str,
+    client: HttpClient,
+    as_of: date,
+    retrieved_at: str,
+    cache_root: Path,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Collect cached/current SEC mapping and companyfacts for a governed universe."""
+
+    mapping_columns = ["ticker", "cik", "company_name", "mapping_source", "retrieved_at"]
+    if universe.empty:
+        return pd.DataFrame(columns=mapping_columns), pd.DataFrame(columns=FUNDAMENTAL_COLUMNS)
+    provider = SecEdgarProvider(user_agent, client=client)
+    mapping_cache = cache_root / "company_tickers.json"
+    mapping_payload = _cached_json(mapping_cache)
+    if mapping_payload is None:
+        mapping_payload = provider.get_json(config["sec"]["ticker_mapping_url"])
+        atomic_json(mapping_payload, mapping_cache)
+    all_mappings = parse_sec_ticker_mapping(mapping_payload, retrieved_at=retrieved_at).rename(columns={"ticker": "sec_ticker"})
+    members = universe[["ticker"]].copy()
+    members["sec_ticker"] = members["ticker"].map(normalize_ticker)
+    mappings = members.merge(all_mappings, on="sec_ticker", how="left").drop(columns="sec_ticker")
+    mappings = mappings[mapping_columns]
+
+    collected: list[pd.DataFrame] = []
+    for mapping in mappings.dropna(subset=["cik"]).itertuples(index=False):
+        fact_cache = cache_root / "companyfacts" / f"CIK{mapping.cik}.json"
+        payload = _cached_json(fact_cache)
+        if payload is None:
+            url = config["sec"]["companyfacts_url_template"].format(cik10=mapping.cik)
+            try:
+                payload = provider.get_json(url)
+                atomic_json(payload, fact_cache)
+            except ProviderError:
+                continue
+        normalized = normalize_companyfacts(
+            payload,
+            ticker=mapping.ticker,
+            aliases=config["sec"]["concept_aliases"],
+            retrieved_at=retrieved_at,
+        )
+        if not normalized.empty:
+            normalized["ticker"] = mapping.ticker
+            collected.append(normalized)
+    if not collected:
+        return mappings, pd.DataFrame(columns=FUNDAMENTAL_COLUMNS)
+    reported = pd.concat(collected, ignore_index=True)
+    available = pd.to_datetime(reported["available_at"], errors="coerce", utc=True)
+    cutoff = pd.Timestamp(as_of.isoformat(), tz="UTC") + pd.offsets.Day(1)
+    reported = reported.loc[available.lt(cutoff)].reset_index(drop=True)
+    derived = derive_free_cash_flow(reported)
+    fundamentals = pd.concat([reported, derived], ignore_index=True)
+    fundamentals = fundamentals.sort_values(
+        ["ticker", "normalized_metric", "period_end", "available_at"]
+    ).reset_index(drop=True)
+    return mappings, fundamentals
+
+
+def build_sec_coverage(
+    universe: pd.DataFrame,
+    mappings: pd.DataFrame,
+    fundamentals: pd.DataFrame,
+) -> pd.DataFrame:
+    columns = ["ticker", "cik", "mapping_status", "sec_observation_count", "metric_count", "coverage_status", "notes"]
+    rows = []
+    for member in universe.itertuples(index=False):
+        mapping = mappings.loc[mappings["ticker"].eq(member.ticker)] if not mappings.empty else pd.DataFrame()
+        company = fundamentals.loc[fundamentals["ticker"].eq(member.ticker)] if not fundamentals.empty else pd.DataFrame()
+        cik = mapping.iloc[0]["cik"] if not mapping.empty and pd.notna(mapping.iloc[0]["cik"]) else ""
+        rows.append({
+            "ticker": member.ticker, "cik": cik,
+            "mapping_status": "MAPPED" if cik else "UNMAPPED",
+            "sec_observation_count": len(company),
+            "metric_count": company["normalized_metric"].nunique() if not company.empty else 0,
+            "coverage_status": "AVAILABLE" if not company.empty else "UNAVAILABLE",
+            "notes": "Point-in-time use requires accepted_at or filing_date.",
+        })
+    return pd.DataFrame(rows, columns=columns)
+
+
+def assess_part2_readiness(
+    *,
+    current_universe_available: bool,
+    sec_company_coverage_pct: float,
+    usable_company_pit_feature_count: int,
+    historical_membership_available: bool,
+) -> dict[str, bool]:
+    company_ready = bool(
+        current_universe_available
+        and sec_company_coverage_pct >= 80.0
+        and usable_company_pit_feature_count >= 3
+    )
+    historical_ready = bool(company_ready and historical_membership_available)
+    return {
+        "ready_for_company_level_part2_pass2": company_ready,
+        "ready_for_historical_ndx_aggregate_part2_pass2": historical_ready,
+        "ready_for_part2_pass2": company_ready or historical_ready,
+    }
+
+
 def run_part2_pass1(
     *,
     as_of: date,
@@ -424,59 +541,49 @@ def run_part2_pass1(
     atomic_csv(health, health_path)
 
     universe_status = "NETWORK_FAILED"
-    universe_note = "Official Nasdaq endpoint was unavailable; no secondary membership was fabricated."
+    universe_note = "Official and governed proxy universe sources were unavailable."
+    universe_provider = NasdaqUniverseProvider(
+        config["universe"]["official_url"],
+        fallback_url=config["universe"]["official_html_fallback_url"],
+        proxy_url=config["alpha_vantage"]["base_url"],
+        alpha_vantage_api_key=os.getenv("ALPHAVANTAGE_API_KEY", ""),
+        client=http,
+    )
     try:
-        universe = NasdaqUniverseProvider(
-            config["universe"]["official_url"],
-            fallback_url=config["universe"]["official_html_fallback_url"],
-            client=http,
-        ).fetch(as_of)
-        universe_status, universe_note = "OK", "Official current membership acquired."
+        universe = universe_provider.fetch(as_of)
+        source_role = str(universe.iloc[0]["source_role"])
+        if source_role == "PROXY_QQQ_HOLDINGS":
+            universe_status = "PROXY_QQQ_CURRENT"
+            universe_note = "Current QQQ holdings proxy acquired; official NDX membership remains unavailable."
+        else:
+            universe_status, universe_note = "OK", "Official current membership acquired."
     except ProviderError as exc:
         universe = empty_universe()
         if exc.status_code in {401, 403}:
             universe_status = "ENTITLEMENT_LIMITED"
-        universe_note = f"Official Nasdaq JSON and HTML acquisition failed safely: {type(exc).__name__}. No fallback membership was fabricated."
+        universe_note = f"Official Nasdaq and QQQ proxy acquisition failed safely: {type(exc).__name__}. No membership was fabricated."
     universe_path = paths["result_root"] / "current_ndx_universe.csv"
     atomic_csv(universe, universe_path)
+    proxy_exclusions_path = paths["result_root"] / "qqq_proxy_exclusions.csv"
+    atomic_csv(universe_provider.proxy_exclusions, proxy_exclusions_path)
 
     mappings = pd.DataFrame(columns=["ticker", "cik", "company_name", "mapping_source", "retrieved_at"])
     fundamentals = pd.DataFrame(columns=FUNDAMENTAL_COLUMNS)
     sec_user_agent = os.getenv("SEC_USER_AGENT", "").strip()
     if not universe.empty and sec_user_agent:
-        sec_provider = SecEdgarProvider(sec_user_agent, client=http)
-        sec_cache = ROOT / config["sec"]["cache_root"]
-        mapping_cache = sec_cache / "company_tickers.json"
-        mapping_payload = _cached_json(mapping_cache)
-        if mapping_payload is None:
-            try:
-                mapping_payload = sec_provider.get_json(config["sec"]["ticker_mapping_url"])
-                atomic_json(mapping_payload, mapping_cache)
-            except ProviderError:
-                mapping_payload = None
-        if mapping_payload is not None:
-            all_mappings = parse_sec_ticker_mapping(mapping_payload, retrieved_at=now)
-            mappings = universe[["ticker"]].merge(all_mappings, on="ticker", how="left")
-            collected: list[pd.DataFrame] = []
-            for mapping in mappings.dropna(subset=["cik"]).itertuples(index=False):
-                fact_cache = sec_cache / "companyfacts" / f"CIK{mapping.cik}.json"
-                payload = _cached_json(fact_cache)
-                if payload is None:
-                    url = config["sec"]["companyfacts_url_template"].format(cik10=mapping.cik)
-                    try:
-                        payload = sec_provider.get_json(url)
-                        atomic_json(payload, fact_cache)
-                    except ProviderError:
-                        payload = None
-                if payload is None:
-                    continue
-                normalized = normalize_companyfacts(payload, ticker=mapping.ticker, aliases=config["sec"]["concept_aliases"], retrieved_at=now)
-                if not normalized.empty:
-                    collected.append(normalized)
-            if collected:
-                reported = pd.concat(collected, ignore_index=True)
-                derived = derive_free_cash_flow(reported)
-                fundamentals = pd.concat([reported, derived], ignore_index=True).sort_values(["ticker", "normalized_metric", "period_end", "available_at"]).reset_index(drop=True)
+        try:
+            mappings, fundamentals = collect_sec_fundamentals(
+                universe,
+                config=config,
+                user_agent=sec_user_agent,
+                client=http,
+                as_of=as_of,
+                retrieved_at=now,
+                cache_root=ROOT / config["sec"]["cache_root"],
+            )
+        except ProviderError:
+            mappings = pd.DataFrame(columns=["ticker", "cik", "company_name", "mapping_source", "retrieved_at"])
+            fundamentals = pd.DataFrame(columns=FUNDAMENTAL_COLUMNS)
     fundamental_path = paths["fundamental_root"] / "sec_fundamentals_long.csv"
     atomic_csv(fundamentals, fundamental_path)
     mapping_path = paths["fundamental_root"] / "sec_ticker_cik_mapping.csv"
@@ -485,25 +592,13 @@ def run_part2_pass1(
     atomic_csv(current_features, paths["fundamental_root"] / "current_fundamental_features.csv")
     atomic_csv(current_features, paths["result_root"] / "current_fundamental_snapshot.csv")
 
-    coverage_columns = ["ticker", "cik", "mapping_status", "sec_observation_count", "metric_count", "coverage_status", "notes"]
-    coverage_rows = []
-    for member in universe.itertuples(index=False):
-        mapping = mappings.loc[mappings["ticker"].eq(member.ticker)] if not mappings.empty else pd.DataFrame()
-        company = fundamentals.loc[fundamentals["ticker"].eq(member.ticker)] if not fundamentals.empty else pd.DataFrame()
-        cik = mapping.iloc[0]["cik"] if not mapping.empty and pd.notna(mapping.iloc[0]["cik"]) else ""
-        coverage_rows.append({
-            "ticker": member.ticker, "cik": cik,
-            "mapping_status": "MAPPED" if cik else "UNMAPPED",
-            "sec_observation_count": len(company),
-            "metric_count": company["normalized_metric"].nunique() if not company.empty else 0,
-            "coverage_status": "AVAILABLE" if not company.empty else "UNAVAILABLE",
-            "notes": "Point-in-time use requires accepted_at or filing_date.",
-        })
-    coverage = pd.DataFrame(coverage_rows, columns=coverage_columns)
+    coverage = build_sec_coverage(universe, mappings, fundamentals)
     atomic_csv(coverage, paths["result_root"] / "fundamental_coverage.csv")
 
     alpha_queue = AlphaVantageQueue(ROOT / config["alpha_vantage"]["queue_path"], daily_budget=int(config["alpha_vantage"]["daily_budget"]))
-    alpha_queue.add_symbols(universe["ticker"].tolist() if not universe.empty else [])
+    calendar = normalize_earnings_calendar_csv("", allowed_symbols=set(), retrieved_at=now)
+    reported_earnings = pd.DataFrame(columns=REPORTED_EARNINGS_COLUMNS)
+    current_estimates = pd.DataFrame(columns=CURRENT_ESTIMATE_COLUMNS)
     events = pd.DataFrame(columns=EVENT_COLUMNS)
     metrics = pd.DataFrame(columns=EVENT_METRIC_COLUMNS)
     alpha_key = os.getenv("ALPHAVANTAGE_API_KEY", "").strip()
@@ -514,14 +609,85 @@ def run_part2_pass1(
             status = classify_alpha_payload(response.text)
             if status == "OK":
                 calendar = normalize_earnings_calendar_csv(response.text, allowed_symbols=set(universe["ticker"]), retrieved_at=now)
-                events = normalize_earnings_events(calendar.rename(columns={"report_date": "report_date"}).to_dict("records"), now)
         except ProviderError:
-            events = pd.DataFrame(columns=EVENT_COLUMNS)
+            calendar = normalize_earnings_calendar_csv("", allowed_symbols=set(), retrieved_at=now)
+        reported_earnings, current_estimates = collect_alpha_symbol_queue(
+            alpha_queue,
+            endpoint=endpoint,
+            api_key=alpha_key,
+            cache_root=ROOT / config["alpha_vantage"]["cache_root"],
+            as_of=as_of,
+            client=http,
+            retrieved_at=now,
+            symbols=universe["ticker"].tolist(),
+        )
+    elif not universe.empty:
+        alpha_queue.sync_symbols(universe["ticker"].tolist())
+
+    calendar_events = normalize_earnings_events(calendar.to_dict("records"), now)
+    reported_records = reported_earnings.to_dict("records")
+    for record in reported_records:
+        record.update({
+            "company": "",
+            "source_role": "SECONDARY_REPORTED_EARNINGS",
+            "source_identifier": f"{record['symbol']}:{record['fiscal_period']}:{record['report_date']}",
+            "quality_status": "OK",
+        })
+    reported_events = normalize_earnings_events(reported_records, now)
+    events = pd.concat([calendar_events, reported_events], ignore_index=True)
+    if not events.empty:
+        events = events.drop_duplicates("event_id", keep="last").sort_values(["scheduled_date", "event_id"]).reset_index(drop=True)
+    metric_rows: list[dict[str, Any]] = []
+    if not reported_earnings.empty:
+        event_lookup = {
+            (row.symbol, row.fiscal_period, row.scheduled_date): row.event_id
+            for row in reported_events.itertuples(index=False)
+        }
+        for row in reported_earnings.itertuples(index=False):
+            event_id = event_lookup.get((row.symbol, row.fiscal_period, row.report_date))
+            if not event_id or row.reported_eps is None:
+                continue
+            metric = normalize_event_metric(
+                event_id=event_id,
+                metric_name="EPS",
+                unit="USD/share",
+                source="Alpha Vantage EARNINGS",
+                available_at=row.available_at,
+                actual=row.reported_eps,
+                consensus=row.estimated_eps,
+                consensus_approved=row.estimated_eps is not None,
+            )
+            if row.raw_surprise is not None:
+                metric["raw_surprise"] = row.raw_surprise
+            if row.surprise_pct is not None:
+                metric["surprise_pct"] = row.surprise_pct
+            metric_rows.append(metric)
+    metrics = pd.DataFrame(metric_rows, columns=EVENT_METRIC_COLUMNS)
     atomic_csv(events, paths["event_root"] / "events.csv")
     atomic_csv(metrics, paths["event_root"] / "event_metrics.csv")
-    atomic_csv(events, paths["event_root"] / "earnings_calendar.csv")
-    event_coverage = pd.DataFrame(columns=["ticker", "event_count", "historical_event_count", "upcoming_event_count", "coverage_status", "notes"])
+    atomic_csv(calendar, paths["event_root"] / "earnings_calendar.csv")
+    event_coverage_rows = []
+    for ticker in universe["ticker"].tolist() if not universe.empty else []:
+        company_events = events.loc[events["symbol"].eq(ticker)] if not events.empty else pd.DataFrame()
+        dates = pd.to_datetime(company_events["scheduled_date"], errors="coerce") if not company_events.empty else pd.Series(dtype="datetime64[ns]")
+        event_coverage_rows.append({
+            "ticker": ticker,
+            "event_count": len(company_events),
+            "historical_event_count": int(dates.dt.date.le(as_of).sum()) if not dates.empty else 0,
+            "upcoming_event_count": int(dates.dt.date.gt(as_of).sum()) if not dates.empty else 0,
+            "coverage_status": "AVAILABLE" if not company_events.empty else "UNAVAILABLE",
+            "notes": "Exact release time is not invented.",
+        })
+    event_coverage = pd.DataFrame(event_coverage_rows, columns=["ticker", "event_count", "historical_event_count", "upcoming_event_count", "coverage_status", "notes"])
     atomic_csv(event_coverage, paths["result_root"] / "earnings_event_coverage.csv")
+
+    current_features = augment_snapshot_with_alpha(
+        build_current_fundamental_snapshot(fundamentals, universe),
+        reported_earnings=reported_earnings,
+        current_estimates=current_estimates,
+    )
+    atomic_csv(current_features, paths["fundamental_root"] / "current_fundamental_features.csv")
+    atomic_csv(current_features, paths["result_root"] / "current_fundamental_snapshot.csv")
 
     yahoo_quotes: list[Mapping[str, Any]] = []
     yahoo_status = "DEFERRED"
@@ -556,6 +722,8 @@ def run_part2_pass1(
     features = feature_audit(
         config["feature_candidates"], fundamentals=fundamentals,
         universe_count=len(universe), alpha_available=credential_detected("ALPHAVANTAGE_API_KEY"),
+        reported_earnings=reported_earnings,
+        current_estimates=current_estimates,
     )
     atomic_csv(features, paths["input_root"] / "part2_feature_audit.csv")
 
@@ -566,20 +734,55 @@ def run_part2_pass1(
     current_only = features.loc[features["status"].eq("CURRENT_ONLY"), "feature"].tolist()
     unclear = features.loc[features["status"].eq("UNCLEAR_PIT"), "feature"].tolist()
     deferred = features.loc[features["status"].isin(["UNAVAILABLE", "DEFERRED_SURVIVORSHIP", "PARTIAL_COVERAGE"]), "feature"].tolist()
-    readiness = bool(len(universe) >= 80 and len(usable) >= 3 and not coverage.empty)
-    readiness_reason = "Validated PIT company coverage and point-in-time membership are sufficient." if readiness else "Current official NDX membership and sufficient SEC PIT company coverage were not acquired; historical membership/weights also remain unavailable."
+    universe_source = str(universe.iloc[0]["source_role"]) if not universe.empty else "UNAVAILABLE"
+    official_membership = universe_source in {"OFFICIAL_CURRENT", "OFFICIAL_CURRENT_HTML"}
+    proxy_available = universe_source == "PROXY_QQQ_HOLDINGS"
+    official_weight_mask = universe["weight_type"].eq("OFFICIAL_NDX_WEIGHT") if not universe.empty else pd.Series(dtype=bool)
+    proxy_weight_mask = universe["weight_type"].eq("PROXY_QQQ_WEIGHT") if not universe.empty else pd.Series(dtype=bool)
+    sec_company_pct = float(coverage["coverage_status"].eq("AVAILABLE").mean() * 100) if not coverage.empty else 0.0
+    sec_mapping_pct = float(coverage["mapping_status"].eq("MAPPED").mean() * 100) if not coverage.empty else 0.0
+    sec_metric_coverage = {
+        metric: float(fundamentals.loc[fundamentals["normalized_metric"].eq(metric), "ticker"].nunique() / len(universe) * 100)
+        for metric in sorted(fundamentals["normalized_metric"].dropna().unique())
+    } if not fundamentals.empty and not universe.empty else {}
+    readiness = assess_part2_readiness(
+        current_universe_available=not universe.empty,
+        sec_company_coverage_pct=sec_company_pct,
+        usable_company_pit_feature_count=len(usable),
+        historical_membership_available=False,
+    )
+    readiness_reason = (
+        "Company-level PIT studies may proceed; historical NDX aggregate research remains blocked."
+        if readiness["ready_for_company_level_part2_pass2"]
+        else "Sufficient current-universe SEC PIT company coverage was not acquired; historical membership/weights also remain unavailable."
+    )
     handoff = {
-        "part": 2, "pass": 1, "status": "COMPLETE_WITH_BLOCKERS" if not readiness else "COMPLETE",
+        "part": 2, "pass": 1, "status": "COMPLETE_WITH_LIMITATIONS" if readiness["ready_for_company_level_part2_pass2"] else "COMPLETE_WITH_BLOCKERS",
         "as_of": as_of.isoformat(), "providers": providers,
         "current_ndx_constituent_count": len(universe),
-        "official_weight_coverage_pct": float(universe["index_weight"].notna().mean() * 100) if not universe.empty else 0.0,
-        "sec_company_coverage_pct": float(coverage["coverage_status"].eq("AVAILABLE").mean() * 100) if not coverage.empty else 0.0,
-        "sec_metric_coverage": {},
+        "current_universe_available": not universe.empty,
+        "current_universe_source": universe_source,
+        "current_universe_status": universe_status,
+        "official_ndx_membership_available": official_membership,
+        "official_ndx_weights_available": bool(official_weight_mask.any()),
+        "proxy_current_universe_available": proxy_available,
+        "historical_membership_available": False,
+        "raw_proxy_holding_count": universe_provider.raw_proxy_holding_count,
+        "filtered_proxy_security_count": len(universe) if proxy_available else 0,
+        "proxy_weight_coverage_pct": float((proxy_weight_mask & universe["index_weight"].notna()).mean() * 100) if proxy_available else 0.0,
+        "official_weight_coverage_pct": float((official_weight_mask & universe["index_weight"].notna()).mean() * 100) if official_membership else 0.0,
+        "sec_mapping_coverage_pct": sec_mapping_pct,
+        "sec_company_coverage_pct": sec_company_pct,
+        "sec_metric_coverage": sec_metric_coverage,
         "alpha_vantage_symbol_coverage": len(alpha_queue.state["completed"]),
         "alpha_vantage_remaining_queue": len(alpha_queue.state["pending"]),
+        "alpha_vantage_completed_symbols": len(alpha_queue.state["completed"]),
+        "alpha_vantage_pending_symbols": len(alpha_queue.state["pending"]),
         "earnings_calendar_coverage": len(events.loc[events["event_category"].eq("EARNINGS")]) if not events.empty else 0,
         "historical_membership_status": config["governance"]["historical_membership_status"],
-        "usable_pit_features": usable, "current_only_features": current_only,
+        "usable_pit_features": usable,
+        "usable_company_level_pit_features": usable,
+        "current_only_features": current_only,
         "unclear_pit_features": unclear, "deferred_features": deferred,
         "live_provider_status": live_status,
         "finnhub_entitlement_status": live_status["Finnhub"]["status"],
@@ -588,7 +791,7 @@ def run_part2_pass1(
         "survivorship_warnings": ["Current constituents cannot be used for historical index aggregation."],
         "rate_limit_warnings": ["Alpha Vantage queue is capped at 20 requests per day when a key becomes available."],
         "data_quality_warnings": [universe_note],
-        "ready_for_part2_pass2": readiness,
+        **readiness,
         "pass2_readiness_reason": readiness_reason,
         "statistical_relationship_study_performed": False,
     }
@@ -600,7 +803,7 @@ def run_part2_pass1(
     config_paths = [config_path.resolve(), EVENT_CONFIG, LIVE_CONFIG]
     output_paths = [
         health_path, paths["input_root"] / "part2_source_audit.csv", paths["input_root"] / "part2_feature_audit.csv",
-        universe_path, paths["result_root"] / "fundamental_coverage.csv", paths["result_root"] / "current_fundamental_snapshot.csv",
+        universe_path, proxy_exclusions_path, paths["result_root"] / "fundamental_coverage.csv", paths["result_root"] / "current_fundamental_snapshot.csv",
         paths["result_root"] / "earnings_event_coverage.csv", paths["result_root"] / "live_provider_status.json", handoff_path,
         fundamental_path, mapping_path, paths["fundamental_root"] / "current_fundamental_features.csv",
         paths["event_root"] / "events.csv", paths["event_root"] / "event_metrics.csv", paths["event_root"] / "earnings_calendar.csv", report_path,
