@@ -16,6 +16,7 @@ governance:
 
 universe:
   official_url: https://api.nasdaq.com/api/quote/list-type/nasdaq100
+  official_html_fallback_url: https://indexes.nasdaq.com/Index/Weighting/NDX
   source: Nasdaq
   source_role: OFFICIAL_CURRENT
   refresh_business_days: 5

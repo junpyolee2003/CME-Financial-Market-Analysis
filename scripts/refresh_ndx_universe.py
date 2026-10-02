@@ -20,7 +20,10 @@ def main() -> int:
     args = parser.parse_args()
     config = load_part2_config()
     try:
-        frame = NasdaqUniverseProvider(config["universe"]["official_url"]).fetch(args.as_of)
+        frame = NasdaqUniverseProvider(
+            config["universe"]["official_url"],
+            fallback_url=config["universe"]["official_html_fallback_url"],
+        ).fetch(args.as_of)
         status = "OK"
     except ProviderError as exc:
         frame, status = empty_universe(), f"FAILED: {type(exc).__name__}"

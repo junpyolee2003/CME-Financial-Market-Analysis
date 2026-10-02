@@ -124,6 +124,61 @@ def _status_from_error(exc: ProviderError) -> str:
     return "NETWORK_FAILED"
 
 
+def classify_bls_payload(payload: Any) -> str:
+    """Classify the documented BLS Public Data API v2 response envelope."""
+
+    if not isinstance(payload, Mapping):
+        return "SCHEMA_CHANGED"
+    status = str(payload.get("status", ""))
+    messages = payload.get("message", [])
+    message_text = " ".join(str(value) for value in messages) if isinstance(messages, list) else str(messages)
+    if status != "REQUEST_SUCCEEDED":
+        lowered = message_text.lower()
+        if any(term in lowered for term in ("registration key", "invalid key", "unauthorized")):
+            return "AUTH_FAILED"
+        return "SCHEMA_CHANGED"
+    results = payload.get("Results")
+    series = results.get("series") if isinstance(results, Mapping) else None
+    if not isinstance(series, list) or not series:
+        return "SCHEMA_CHANGED"
+    for item in series:
+        if not isinstance(item, Mapping) or not str(item.get("seriesID", "")).strip():
+            return "SCHEMA_CHANGED"
+        observations = item.get("data")
+        if not isinstance(observations, list) or not observations:
+            return "SCHEMA_CHANGED"
+        if not all(
+            isinstance(observation, Mapping)
+            and all(field in observation for field in ("year", "period", "value"))
+            for observation in observations
+        ):
+            return "SCHEMA_CHANGED"
+    return "OK"
+
+
+def classify_census_payload(payload: Any) -> str:
+    """Validate the small ACS response used only for connectivity health."""
+
+    if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[0], list):
+        return "SCHEMA_CHANGED"
+    header = [str(value) for value in payload[0]]
+    required = {"NAME", "B01001_001E", "us"}
+    if not required.issubset(header):
+        return "SCHEMA_CHANGED"
+    if not all(isinstance(row, list) and len(row) == len(header) for row in payload[1:]):
+        return "SCHEMA_CHANGED"
+    return "OK"
+
+
+def classify_census_http_error(status_code: int, response_text: str) -> str:
+    if status_code in {401, 403}:
+        return "AUTH_FAILED"
+    lowered = response_text.lower()
+    if status_code == 400 and "key" in lowered and any(term in lowered for term in ("invalid", "missing", "unauthorized")):
+        return "AUTH_FAILED"
+    return "SCHEMA_CHANGED"
+
+
 def run_provider_health(
     *,
     client: HttpClient | None = None,
@@ -143,7 +198,7 @@ def run_provider_health(
         "EIA": ("EIA_API_KEY", "https://api.eia.gov/v2/", True),
         "BEA": ("BEA_API_KEY", "https://apps.bea.gov/api/data", True),
         "BLS": ("BLS_API_KEY", "https://api.bls.gov/publicAPI/v2/timeseries/data/", True),
-        "Census": ("CENSUS_API_KEY", "https://api.census.gov/data/2020/dec/pl", True),
+        "Census": ("CENSUS_API_KEY", "https://api.census.gov/data/2023/acs/acs1", True),
         "EODHD": ("EODHD_API_KEY", "https://eodhd.com/api/real-time/AAPL.US", True),
     }
     rows: list[dict[str, Any]] = []
@@ -185,12 +240,33 @@ def run_provider_health(
                 valid = isinstance(payload, Mapping) and "BEAAPI" in payload
             elif provider == "BLS":
                 response = http.request("POST", endpoint, json={"seriesid": ["CUUR0000SA0"], "startyear": "2025", "endyear": "2025", "registrationkey": value})
-                payload = response_json(response)
-                valid = isinstance(payload, Mapping) and payload.get("status") == "REQUEST_SUCCEEDED"
+                try:
+                    payload = response_json(response)
+                except ProviderError:
+                    rows.append(_health_row(provider, credential_required=True, detected=True, status="SCHEMA_CHANGED", endpoint=endpoint, tested_at=timestamp, http_status=response.status_code, notes="BLS v2 returned a non-JSON or unsupported response envelope."))
+                    continue
+                bls_status = classify_bls_payload(payload)
+                if bls_status != "OK":
+                    rows.append(_health_row(provider, credential_required=True, detected=True, status=bls_status, endpoint=endpoint, tested_at=timestamp, http_status=response.status_code, notes="BLS v2 response did not contain a valid successful series envelope."))
+                    continue
+                valid = True
             elif provider == "Census":
-                response = http.request("GET", endpoint, params={"get": "NAME", "for": "state:06", "key": value})
-                payload = response_json(response)
-                valid = isinstance(payload, list) and len(payload) >= 2
+                response = http.request(
+                    "GET",
+                    endpoint,
+                    params={"get": "NAME,B01001_001E", "for": "us:*", "key": value},
+                    expected=(200, 400, 401, 403),
+                )
+                if response.status_code != 200:
+                    census_status = classify_census_http_error(response.status_code, response.text)
+                    rows.append(_health_row(provider, credential_required=True, detected=True, status=census_status, endpoint=endpoint, tested_at=timestamp, http_status=response.status_code, notes="Census health query returned a classified HTTP error."))
+                    continue
+                try:
+                    payload = response_json(response)
+                except ProviderError:
+                    rows.append(_health_row(provider, credential_required=True, detected=True, status="SCHEMA_CHANGED", endpoint=endpoint, tested_at=timestamp, http_status=response.status_code, notes="Census health query returned a non-JSON or unsupported response envelope."))
+                    continue
+                valid = classify_census_payload(payload) == "OK"
             else:
                 response = http.request("GET", endpoint, params={"api_token": value, "fmt": "json"})
                 payload = response_json(response)
@@ -350,13 +426,17 @@ def run_part2_pass1(
     universe_status = "NETWORK_FAILED"
     universe_note = "Official Nasdaq endpoint was unavailable; no secondary membership was fabricated."
     try:
-        universe = NasdaqUniverseProvider(config["universe"]["official_url"], client=http).fetch(as_of)
+        universe = NasdaqUniverseProvider(
+            config["universe"]["official_url"],
+            fallback_url=config["universe"]["official_html_fallback_url"],
+            client=http,
+        ).fetch(as_of)
         universe_status, universe_note = "OK", "Official current membership acquired."
     except ProviderError as exc:
         universe = empty_universe()
         if exc.status_code in {401, 403}:
             universe_status = "ENTITLEMENT_LIMITED"
-        universe_note = f"Official Nasdaq acquisition failed safely: {type(exc).__name__}. No fallback membership was fabricated."
+        universe_note = f"Official Nasdaq JSON and HTML acquisition failed safely: {type(exc).__name__}. No fallback membership was fabricated."
     universe_path = paths["result_root"] / "current_ndx_universe.csv"
     atomic_csv(universe, universe_path)
 
@@ -468,6 +548,10 @@ def run_part2_pass1(
 
     source_audit = _source_audit(health, as_of=as_of, retrieved_at=now, universe_status=universe_status, yahoo_status=yahoo_status)
     source_audit.loc[source_audit["dataset"].eq("current_ndx_universe"), "notes"] = universe_note
+    if not universe.empty:
+        source_audit.loc[
+            source_audit["dataset"].eq("current_ndx_universe"), "source_role"
+        ] = universe.iloc[0]["source_role"]
     atomic_csv(source_audit, paths["input_root"] / "part2_source_audit.csv")
     features = feature_audit(
         config["feature_candidates"], fundamentals=fundamentals,

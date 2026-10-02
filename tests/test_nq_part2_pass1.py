@@ -18,7 +18,15 @@ from src.nq.events import (
 )
 from src.nq.fundamentals import enforce_survivorship_guard, feature_audit
 from src.nq.live import normalize_quote
-from src.nq.part2_audit import DEFAULT_CONFIG, file_sha256, run_part2_pass1, run_provider_health
+from src.nq.part2_audit import (
+    DEFAULT_CONFIG,
+    classify_bls_payload,
+    classify_census_http_error,
+    classify_census_payload,
+    file_sha256,
+    run_part2_pass1,
+    run_provider_health,
+)
 from src.nq.providers.alpha_vantage import (
     AlphaVantageQueue,
     classify_alpha_payload,
@@ -26,6 +34,10 @@ from src.nq.providers.alpha_vantage import (
 )
 from src.nq.providers.base import ProviderError, redact_secrets
 from src.nq.providers.finnhub_live import FinnhubLiveProvider, classify_finnhub_entitlement
+from src.nq.providers.ndx_universe import (
+    NasdaqUniverseProvider,
+    parse_nasdaq_html_universe,
+)
 from src.nq.providers.sec_edgar import (
     RequestLimiter,
     derive_free_cash_flow,
@@ -69,6 +81,26 @@ def companyfacts(cik: int, name: str):
     }
 
 
+def universe_rows(count=100):
+    return [
+        {"symbol": f"NQ{i:03d}", "companyName": f"Nasdaq Company {i}"}
+        for i in range(count)
+    ]
+
+
+def universe_html(count=100, *, include_weights=False, duplicate=False):
+    rows = []
+    for index in range(count):
+        symbol = "NQ000" if duplicate and index == count - 1 else f"NQ{index:03d}"
+        weight = f"<td>{100 / count:.4f}%</td>" if include_weights else ""
+        rows.append(f"<tr><td>Nasdaq Company {index}</td><td>{symbol}</td>{weight}</tr>")
+    weight_header = "<th>Weight (%)</th>" if include_weights else ""
+    return (
+        "<html><body><table><thead><tr><th>Company Name</th><th>Security Symbol</th>"
+        f"{weight_header}</tr></thead><tbody>{''.join(rows)}</tbody></table></body></html>"
+    )
+
+
 class FakeClient:
     def request(self, method, url, **kwargs):
         params = kwargs.get("params", {})
@@ -86,16 +118,18 @@ class FakeClient:
         if "bea.gov" in url:
             return FakeResponse({"BEAAPI": {"Results": {}}})
         if "bls.gov" in url:
-            return FakeResponse({"status": "REQUEST_SUCCEEDED"})
+            return FakeResponse({
+                "status": "REQUEST_SUCCEEDED", "responseTime": 10, "message": [],
+                "Results": {"series": [{"seriesID": "CUUR0000SA0", "data": [
+                    {"year": "2025", "period": "M12", "periodName": "December", "value": "321.0"}
+                ]}]},
+            })
         if "census.gov" in url:
-            return FakeResponse([["NAME"], ["California"]])
+            return FakeResponse([["NAME", "B01001_001E", "us"], ["United States", "334914895", "1"]])
         if "eodhd" in url:
             return FakeResponse({"close": 100})
         if "nasdaq.com" in url:
-            return FakeResponse({"data": {"rows": [
-                {"symbol": "AAPL", "companyName": "Apple", "sector": "Technology", "industry": "Hardware", "weight": "10%"},
-                {"symbol": "MSFT", "companyName": "Microsoft", "sector": "Technology", "industry": "Software", "weight": "9%"},
-            ]}})
+            return FakeResponse({"data": {"rows": universe_rows()}})
         if "company_tickers" in url:
             return FakeResponse({
                 "0": {"ticker": "AAPL", "cik_str": 320193, "title": "Apple Inc."},
@@ -120,6 +154,118 @@ class NQPart2Pass1Tests(unittest.TestCase):
         result = run_provider_health(client=FakeClient(), tested_at="2026-10-02T00:00:00+00:00", environ=environment)
         self.assertEqual(len(result), 9)
         self.assertTrue(result["connectivity_status"].eq("OK").all())
+
+    def test_bls_v2_health_schema_and_auth_classification(self):
+        valid = {
+            "status": "REQUEST_SUCCEEDED", "message": [],
+            "Results": {"series": [{"seriesID": "CUUR0000SA0", "data": [
+                {"year": "2025", "period": "M12", "value": "321.0"}
+            ]}]},
+        }
+        self.assertEqual(classify_bls_payload(valid), "OK")
+        self.assertEqual(
+            classify_bls_payload({"status": "REQUEST_FAILED", "message": ["Invalid registration key"]}),
+            "AUTH_FAILED",
+        )
+        self.assertEqual(classify_bls_payload({"status": "REQUEST_SUCCEEDED", "Results": {}}), "SCHEMA_CHANGED")
+
+    def test_census_health_schema_and_http_classification(self):
+        payload = [["NAME", "B01001_001E", "us"], ["United States", "334914895", "1"]]
+        self.assertEqual(classify_census_payload(payload), "OK")
+        self.assertEqual(classify_census_payload([["NAME"], ["United States"]]), "SCHEMA_CHANGED")
+        self.assertEqual(classify_census_http_error(403, "forbidden"), "AUTH_FAILED")
+        self.assertEqual(classify_census_http_error(400, "invalid key argument"), "AUTH_FAILED")
+        self.assertEqual(classify_census_http_error(400, "unknown variable"), "SCHEMA_CHANGED")
+
+    def test_census_health_distinguishes_auth_network_and_schema_failures(self):
+        environment = {
+            "SEC_USER_AGENT": "Research test@example.com", "ALPHAVANTAGE_API_KEY": "a",
+            "FINNHUB_API_KEY": "b", "FRED_API_KEY": "c", "EIA_API_KEY": "d",
+            "BEA_API_KEY": "e", "BLS_API_KEY": "f", "CENSUS_API_KEY": "g", "EODHD_API_KEY": "h",
+        }
+
+        class CensusClient(FakeClient):
+            def __init__(self, mode):
+                self.mode = mode
+
+            def request(self, method, url, **kwargs):
+                if "census.gov" not in url:
+                    return super().request(method, url, **kwargs)
+                if self.mode == "auth":
+                    return FakeResponse({"error": "invalid key"}, status_code=403, text="invalid key")
+                if self.mode == "network":
+                    raise ProviderError("connection failed")
+                return FakeResponse([["unexpected"], ["value"]])
+
+        expected = {"auth": "AUTH_FAILED", "network": "NETWORK_FAILED", "schema": "SCHEMA_CHANGED"}
+        for mode, status in expected.items():
+            with self.subTest(mode=mode):
+                result = run_provider_health(client=CensusClient(mode), environ=environment)
+                actual = result.loc[result["provider"].eq("Census"), "connectivity_status"].iloc[0]
+                self.assertEqual(actual, status)
+
+    def test_ndx_json_primary_is_used_when_valid(self):
+        class Client:
+            def __init__(self):
+                self.urls = []
+
+            def request(self, method, url, **kwargs):
+                self.urls.append(url)
+                return FakeResponse({"data": {"rows": universe_rows()}})
+
+        client = Client()
+        provider = NasdaqUniverseProvider("https://api.nasdaq.com/primary", fallback_url="https://indexes.nasdaq.com/fallback", client=client)
+        frame = provider.fetch(date(2026, 10, 2))
+        self.assertEqual(len(frame), 100)
+        self.assertEqual(client.urls, ["https://api.nasdaq.com/primary"])
+        self.assertTrue(frame["source_role"].eq("OFFICIAL_CURRENT").all())
+
+    def test_ndx_json_failure_uses_official_html_fallback(self):
+        class Client:
+            def __init__(self):
+                self.urls = []
+
+            def request(self, method, url, **kwargs):
+                self.urls.append(url)
+                if "api.nasdaq.com" in url:
+                    raise ProviderError("primary unavailable", status_code=503)
+                return FakeResponse(text=universe_html())
+
+        client = Client()
+        provider = NasdaqUniverseProvider("https://api.nasdaq.com/primary", fallback_url="https://indexes.nasdaq.com/fallback", client=client)
+        frame = provider.fetch(date(2026, 10, 2))
+        self.assertEqual(len(frame), 100)
+        self.assertEqual(frame.iloc[0].company_name, "Nasdaq Company 0")
+        self.assertTrue(frame["source"].eq("Nasdaq Indexes NDX Weighting").all())
+        self.assertTrue(frame["source_role"].eq("OFFICIAL_CURRENT_HTML").all())
+
+    def test_ndx_html_unavailable_weights_remain_null(self):
+        frame = parse_nasdaq_html_universe(universe_html(), as_of=date(2026, 10, 2), retrieved_at="x")
+        self.assertTrue(frame["index_weight"].isna().all())
+        self.assertTrue(frame["weight_type"].eq("OFFICIAL_WEIGHT_UNAVAILABLE").all())
+
+    def test_ndx_html_explicit_percent_weights_are_parsed(self):
+        frame = parse_nasdaq_html_universe(universe_html(include_weights=True), as_of=date(2026, 10, 2), retrieved_at="x")
+        self.assertAlmostEqual(float(frame["index_weight"].sum()), 1.0)
+        self.assertTrue(frame["weight_type"].eq("OFFICIAL_NDX_WEIGHT").all())
+
+    def test_ndx_html_rejects_duplicates_and_malformed_tables(self):
+        with self.assertRaisesRegex(ProviderError, "duplicate"):
+            parse_nasdaq_html_universe(universe_html(duplicate=True), as_of=date(2026, 10, 2))
+        with self.assertRaisesRegex(ProviderError, "missing Company Name/Security Symbol"):
+            parse_nasdaq_html_universe("<table><tr><th>Other</th></tr><tr><td>x</td></tr></table>", as_of=date(2026, 10, 2))
+        malformed = universe_html().replace("NQ000", "BAD TICKER", 1)
+        with self.assertRaisesRegex(ProviderError, "malformed"):
+            parse_nasdaq_html_universe(malformed, as_of=date(2026, 10, 2))
+
+    def test_ndx_html_enforces_reasonable_count_and_current_only_use(self):
+        for count in (94, 111):
+            with self.subTest(count=count), self.assertRaisesRegex(ProviderError, "outside expected range"):
+                parse_nasdaq_html_universe(universe_html(count), as_of=date(2026, 10, 2))
+        frame = parse_nasdaq_html_universe(universe_html(95), as_of=date(2026, 10, 2))
+        self.assertFalse(frame["historical_research_allowed"].any())
+        self.assertTrue(frame["current_dashboard_allowed"].all())
+        self.assertTrue(frame["historical_membership_status"].eq("DEFERRED_SURVIVORSHIP_RISK").all())
 
     def test_sec_user_agent_is_required(self):
         with self.assertRaisesRegex(ProviderError, "SEC_USER_AGENT"):
