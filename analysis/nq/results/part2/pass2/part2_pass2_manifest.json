@@ -1,0 +1,74 @@
+{
+  "alpha_network_calls_performed": false,
+  "branch": "NASDAQ100",
+  "cohort_definition": "CURRENT_PROXY_COHORT",
+  "config_hash": "b5f573e0d170719d34df6d9bf265ba0be11a0edfe4f570b7610b0705403747b4",
+  "covariance_method": "TWO_WAY_CLUSTER_TICKER_SIGNAL_MONTH",
+  "fdr_family": "ALL_ELIGIBLE_SEC_FEATURE_X_HORIZON_PRIMARY_TESTS",
+  "feature_list": [
+    "revenue_yoy",
+    "eps_yoy",
+    "operating_income_yoy",
+    "operating_margin",
+    "operating_margin_change",
+    "net_margin",
+    "free_cash_flow",
+    "free_cash_flow_yoy",
+    "shares_outstanding_growth"
+  ],
+  "git_commit": "1b22f73c70e3de2306a01ec2319cc52d710c8c79",
+  "horizons": [
+    1,
+    3,
+    5,
+    10,
+    20
+  ],
+  "input_hashes": {
+    "analysis/nq/results/part2/current_fundamental_snapshot.csv": "d25513757ed97c3f41fddcb06d9fa0c03c8575dfb1ca7ac5b2809220d13a80da",
+    "analysis/nq/results/part2/current_ndx_universe.csv": "f37179117afbaa3eec26664660946d933eaec574ac0af32774ab498f8995ec21",
+    "analysis/nq/results/part2/part2_pass1_handoff.json": "ff5e0af52c7eae6d0a915d937bb3578e6b1b2065b55be9f2417da6752df41387",
+    "data/processed/nq/fundamentals/sec_fundamentals_long.csv": "f317b8700c544fb96f9981eedc02a2023e769ad33a7c08fd555234ebcd91ecc4",
+    "data/raw/yfinance/NQ_F_continuous_aux.csv": "2da262ab3d9711229179c07677abfd894e606bcca5478c8f4811636cc3fa4d7d",
+    "data/raw/yfinance/_meta/roll_suspects_return.csv": "40c456992a066312b9ba3bc4e3660500aa01504852c58d935a43e108d2d3c708",
+    "data/raw/yfinance/_meta/roll_suspects_volume.csv": "429185dbe79a1f0a6c01904378fe70e1dda891867166fc18c7939930fad220d4"
+  },
+  "output_hashes": {
+    "analysis/nq/research/PART2_FUNDAMENTAL_NQ_RESEARCH.md": "b5df8a0594dd8a97c72d5abb0cd2ecc2a2857fb209688c2741a9d9cb4065424d",
+    "analysis/nq/results/part2/pass2/feature_coverage_summary.csv": "d7a9f187ebbb2c7f352369dc488c1e446543ba7d3367e4ba516b0eb7744aedb3",
+    "analysis/nq/results/part2/pass2/feature_event_day_sensitivity.csv": "142c311568a0aa31ecab15489d89c814299b2a930aa2c14452b204a65abd3148",
+    "analysis/nq/results/part2/pass2/feature_fdr_summary.csv": "218c42e84d543e1b2ad4b7e701f86e78a21fd305991d9a39148b2d7c7bc589d3",
+    "analysis/nq/results/part2/pass2/feature_quintile_summary.csv": "e91609b9bd576f1b5cabf995dfeeb29cb4f4e11409e7c5c518ffa3042948698e",
+    "analysis/nq/results/part2/pass2/feature_relationship_summary.csv": "190fcff4eb8b2e07b14c4c62b45be7e4510f6d8d45e78ef0cf506017f45cb0ca",
+    "analysis/nq/results/part2/pass2/feature_roll_sensitivity.csv": "17838d246486cb4844a9392bef37076ccfe41bdde8c3326e2d963cfca2bb49ea",
+    "analysis/nq/results/part2/pass2/feature_rolling_stability.csv": "6a2cb173dd99fb66012208bf94c1a9b7e9145e4c8da56d2b80838aeb2b489ab3",
+    "analysis/nq/results/part2/pass2/feature_stability_summary.csv": "83227e9e36dd2947c8e1b0a2708051a6c9166c6132dc39b85d48402a23f23c68",
+    "analysis/nq/results/part2/pass2/fundamental_event_exclusions.csv": "035a74d27a8a3425c6ef94cf9aa26859a8951552a48f63ee8f4e21240620a75b",
+    "analysis/nq/results/part2/pass2/fundamental_event_panel.csv": "3968de3289b14ca6716fd3255dc7bdf97fbd30530d6f3894c4dbc7db62df9a4a",
+    "analysis/nq/results/part2/pass2/part2_pass2_handoff.json": "173c6fbc44b2609e88e132eb98f8ff238bbace481dec3b340082556d6f98ce2a"
+  },
+  "package_versions": {
+    "PyYAML": "6.0.3",
+    "numpy": "2.5.3",
+    "pandas": "2.3.3",
+    "statsmodels": "0.15.0"
+  },
+  "part": 2,
+  "pass": 2,
+  "price_source": {
+    "name": "Yahoo NQ=F",
+    "price_column": "Close",
+    "role": "CONTINUOUS_AUXILIARY",
+    "valid_for_exact_futures_pnl": false
+  },
+  "python_version": "3.12.14",
+  "random_seeds": {},
+  "real_empirical_results_generated": false,
+  "research_dates": {
+    "end": "2025-12-31",
+    "oos_start": "2026-01-01",
+    "start": "2009-11-01"
+  },
+  "run_timestamp": "2026-10-02T06:41:22+00:00",
+  "survivorship_limitation": "DEFERRED_SURVIVORSHIP_RISK"
+}

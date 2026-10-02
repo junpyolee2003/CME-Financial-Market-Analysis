@@ -1,0 +1,95 @@
+schema_version: 1
+analysis_id: nq_part2_fundamental_relationship_v1
+part: 2
+pass: 2
+
+research_sample:
+  start: 2009-11-01
+  end: 2025-12-31
+  oos_start: 2026-01-01
+
+cohort:
+  definition: CURRENT_PROXY_COHORT
+  study_type: CURRENT_PROXY_COHORT_COMPANY_EVENT_RESEARCH
+  historical_index_membership_claim: false
+  survivorship_status: DEFERRED_SURVIVORSHIP_RISK
+  use_qqq_weights_historically: false
+
+inputs:
+  fundamentals: data/processed/nq/fundamentals/sec_fundamentals_long.csv
+  current_universe: analysis/nq/results/part2/current_ndx_universe.csv
+  pass1_handoff: analysis/nq/results/part2/part2_pass1_handoff.json
+  current_snapshot: analysis/nq/results/part2/current_fundamental_snapshot.csv
+  prices: data/raw/yfinance/NQ_F_continuous_aux.csv
+  return_roll_suspects: data/raw/yfinance/_meta/roll_suspects_return.csv
+  volume_roll_suspects: data/raw/yfinance/_meta/roll_suspects_volume.csv
+
+price_source:
+  name: Yahoo NQ=F
+  role: CONTINUOUS_AUXILIARY
+  price_column: Close
+  valid_for_exact_futures_pnl: false
+
+features:
+  - revenue_yoy
+  - eps_yoy
+  - operating_income_yoy
+  - operating_margin
+  - operating_margin_change
+  - net_margin
+  - free_cash_flow
+  - free_cash_flow_yoy
+  - shares_outstanding_growth
+
+feature_engineering:
+  normalization: EXPANDING_WITHIN_TICKER_ZSCORE_PRIOR_ONLY
+  minimum_prior_history: 4
+  comparable_duration_tolerance_days: 45
+  near_zero_denominator: 1.0e-12
+  extreme_margin_absolute: 5.0
+
+returns:
+  horizons_trading_days: [1, 3, 5, 10, 20]
+  primary_horizons: [5, 10]
+  entry_rule: FIRST_TRADING_CLOSE_STRICTLY_AFTER_INFORMATION_DATE
+
+inference:
+  method: UNIVARIATE_OLS_TWO_WAY_CLUSTER
+  cluster_1: ticker
+  cluster_2: signal_calendar_month
+  confidence_level: 0.95
+  min_n: 50
+  min_unique_tickers: 20
+  min_unique_signal_months: 24
+  fdr_method: BENJAMINI_HOCHBERG
+  fdr_alpha: 0.05
+  family: ALL_ELIGIBLE_SEC_FEATURE_X_HORIZON_PRIMARY_TESTS
+
+quintiles:
+  count: 5
+  minimum_n: 25
+
+roll_sensitivity:
+  horizons: [5, 10]
+  samples: [ALL, EXCLUDE_RETURN_SUSPECTS, EXCLUDE_RETURN_OR_VOLUME_SUSPECTS]
+  material_coefficient_change: 0.005
+
+time_stability:
+  window_months: 60
+  step_months: 12
+  minimum_n: 30
+  minimum_valid_windows: 3
+  stable_direction_threshold: 0.75
+
+alpha_enrichment_status: DEFERRED_RATE_LIMITED
+
+outputs:
+  directory: analysis/nq/results/part2/pass2
+  report: analysis/nq/research/PART2_FUNDAMENTAL_NQ_RESEARCH.md
+
+scope:
+  historical_ndx_aggregate: false
+  trading_strategy: false
+  directional_recommendation: false
+  composite_fundamental_score: false
+  alpha_network_calls: false
