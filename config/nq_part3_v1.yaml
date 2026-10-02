@@ -1,0 +1,94 @@
+schema_version: 1
+analysis_id: nq_part3_market_driver_inputs_v1
+part: 3
+pass: 1
+required_base_commit: f72cd840106d4c9b94bdca49f0ed5abf2745f8ab
+frozen_part2_commit: f72cd840106d4c9b94bdca49f0ed5abf2745f8ab
+as_of: 2026-10-02
+
+governance:
+  predictive_research_performed: false
+  scenarios_allowed: false
+  directional_recommendations_allowed: false
+  trade_plans_allowed: false
+  composite_score_allowed: false
+  historical_breadth_status: DEFERRED_SURVIVORSHIP_RISK
+  consensus_policy: NULL_UNLESS_APPROVED_STRUCTURED_PROVIDER
+  completed_market_data_rule: NEXT_ELIGIBLE_NQ_SESSION
+
+paths:
+  output_directory: analysis/nq/results/part3/pass1
+  report: analysis/nq/research/PART3_PASS1_MARKET_DATA_AUDIT.md
+  event_table: data/processed/nq/events/events.csv
+  event_metrics: data/processed/nq/events/event_metrics.csv
+  earnings_calendar: data/processed/nq/events/earnings_calendar.csv
+  part2_handoff: analysis/nq/results/part2/pass2/part2_pass2_handoff.json
+  part2_live_status: analysis/nq/results/part2/live_provider_status.json
+  local_cache: data/update_cache/nq/part3
+
+series:
+  DGS2: {asset: NQ, category: RATES, feature_name: dgs2_level, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/DGS2.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_yield}
+  DGS5: {asset: NQ, category: RATES, feature_name: dgs5_level, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/DGS5.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_yield}
+  DGS10: {asset: NQ, category: RATES, feature_name: dgs10_level, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/DGS10.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_yield}
+  DGS20: {asset: NQ, category: RATES, feature_name: dgs20_level, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/frozen_baseline/DGS20.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 15, semantics: percent_yield}
+  DGS30: {asset: NQ, category: RATES, feature_name: dgs30_level, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/DGS30.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_yield}
+  DGS3MO: {asset: NQ, category: RATES, feature_name: dgs3mo_level, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/DGS3MO.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_yield}
+  DFII5: {asset: NQ, category: REAL_RATES, feature_name: dfii5_level, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/DFII5.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_real_yield}
+  DFII10: {asset: NQ, category: REAL_RATES, feature_name: dfii10_level, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/DFII10.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_real_yield}
+  DFII30: {asset: NQ, category: REAL_RATES, feature_name: dfii30_level, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/DFII30.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_real_yield}
+  T10Y2Y: {asset: NQ, category: RATES, feature_name: curve_10y_2y, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/T10Y2Y.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percentage_point_spread}
+  T10Y3M: {asset: NQ, category: RATES, feature_name: curve_10y_3m, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/T10Y3M.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percentage_point_spread}
+  DFF: {asset: NQ, category: RATES, feature_name: effective_fed_funds, provider: FRED, source_role: OFFICIAL_POLICY_RATE, source_tier: Tier 1, frequency: D, path: data/raw/fred/DFF.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_rate}
+  SOFR: {asset: NQ, category: RATES, feature_name: sofr_level, provider: FRED, source_role: OFFICIAL_POLICY_RATE, source_tier: Tier 1, frequency: D, path: data/raw/fred/SOFR.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_rate}
+  T5YIE: {asset: NQ, category: INFLATION_COMPENSATION, feature_name: breakeven_5y, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/T5YIE.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_breakeven}
+  T10YIE: {asset: NQ, category: INFLATION_COMPENSATION, feature_name: breakeven_10y, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/T10YIE.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_breakeven}
+  T5YIFR: {asset: NQ, category: INFLATION_COMPENSATION, feature_name: forward_inflation_5y5y, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/T5YIFR.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: percent_forward_inflation}
+
+  WALCL: {asset: NQ, category: LIQUIDITY, feature_name: fed_total_assets, provider: FRED, source_role: OFFICIAL_BALANCE_SHEET, source_tier: Tier 1, frequency: W, path: data/raw/nq/WALCL.csv, pit_rule: PUBLICATION_TIME_UNRESOLVED, max_age_days: 14, semantics: millions_usd}
+  WTREGEN: {asset: NQ, category: LIQUIDITY, feature_name: treasury_general_account, provider: FRED, source_role: OFFICIAL_BALANCE_SHEET, source_tier: Tier 1, frequency: W, path: data/raw/nq/WTREGEN.csv, pit_rule: PUBLICATION_TIME_UNRESOLVED, max_age_days: 14, semantics: millions_usd}
+  RRPONTSYD: {asset: NQ, category: LIQUIDITY, feature_name: overnight_reverse_repo, provider: FRED, source_role: OFFICIAL_OPERATION, source_tier: Tier 1, frequency: D, path: data/raw/nq/RRPONTSYD.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: billions_usd}
+  WRBWFRBL: {asset: NQ, category: LIQUIDITY, feature_name: reserve_balances, provider: FRED, source_role: OFFICIAL_BALANCE_SHEET, source_tier: Tier 1, frequency: W, path: data/raw/nq/WRBWFRBL.csv, pit_rule: PUBLICATION_TIME_UNRESOLVED, max_age_days: 14, semantics: millions_usd}
+
+  NFCI: {asset: NQ, category: FINANCIAL_CONDITIONS, feature_name: nfci_level, provider: FRED, source_role: OFFICIAL_INDEX_REDISTRIBUTION, source_tier: Tier 1, frequency: W, path: data/raw/fred/NFCI.csv, pit_rule: PUBLICATION_TIME_UNRESOLVED, max_age_days: 21, semantics: index_level}
+  STLFSI4: {asset: NQ, category: FINANCIAL_CONDITIONS, feature_name: stlfsi4_level, provider: FRED, source_role: OFFICIAL_INDEX_REDISTRIBUTION, source_tier: Tier 1, frequency: W, path: data/raw/fred/STLFSI4.csv, pit_rule: PUBLICATION_TIME_UNRESOLVED, max_age_days: 21, semantics: index_level}
+  BAA10Y: {asset: NQ, category: CREDIT, feature_name: baa_treasury_spread, provider: FRED, source_role: OFFICIAL_MARKET_OBSERVATION, source_tier: Tier 1, frequency: D, path: data/raw/fred/BAA10Y.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 7, semantics: percentage_point_spread}
+  BAMLH0A0HYM2: {asset: NQ, category: CREDIT, feature_name: high_yield_oas, provider: FRED, source_role: OFFICIAL_VENDOR_REDISTRIBUTION, source_tier: Tier 2, frequency: D, path: data/raw/fred/BAMLH0A0HYM2.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 7, semantics: percentage_point_spread}
+  MOVE: {asset: NQ, category: VOLATILITY, feature_name: move_level, provider: Repository frozen baseline, source_role: AUXILIARY_INDEX_HISTORY, source_tier: Tier 2, frequency: D, path: data/raw/frozen_baseline/MOVE.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 15, semantics: index_level}
+  VXN: {asset: NQ, category: VOLATILITY, feature_name: vxn_level, provider: FRED/Cboe, source_role: OFFICIAL_INDEX_REDISTRIBUTION, source_tier: Tier 1, frequency: D, path: data/raw/nq/VXNCLS.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: index_level}
+  VIX: {asset: NQ, category: VOLATILITY, feature_name: vix_level, provider: FRED/Cboe, source_role: OFFICIAL_INDEX_REDISTRIBUTION, source_tier: Tier 1, frequency: D, path: data/raw/fred/VIXCLS.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 5, semantics: index_level}
+  SKEW: {asset: NQ, category: VOLATILITY, feature_name: skew_level, provider: Repository frozen baseline, source_role: AUXILIARY_INDEX_HISTORY, source_tier: Tier 2, frequency: D, path: data/raw/frozen_baseline/SKEW.csv, pit_rule: COMPLETED_SESSION_T_PLUS_1, max_age_days: 15, semantics: index_level}
+
+cross_assets:
+  GC: {name: Gold, category: METALS, symbol: 'GC=F', path: data/raw/yfinance/GC_F_continuous_aux.csv}
+  SI: {name: Silver, category: METALS, symbol: 'SI=F', path: data/raw/yfinance/SI_F_continuous_aux.csv}
+  HG: {name: Copper, category: METALS, symbol: 'HG=F', path: data/raw/yfinance/HG_F_continuous_aux.csv}
+  CL: {name: WTI, category: ENERGY, symbol: 'CL=F', path: data/raw/yfinance/CL_F_continuous_aux.csv}
+  NG: {name: Natural Gas, category: ENERGY, symbol: 'NG=F', path: data/raw/yfinance/NG_F_continuous_aux.csv}
+  ES: {name: S&P 500 futures auxiliary, category: EQUITY_RISK, symbol: 'ES=F', path: data/raw/yfinance/ES_F_continuous_aux.csv}
+  RTY: {name: Russell 2000 futures auxiliary, category: EQUITY_RISK, symbol: 'RTY=F', path: data/raw/yfinance/RTY_F_continuous_aux.csv}
+  ZN: {name: 10Y Treasury futures auxiliary, category: RATES, symbol: 'ZN=F', path: data/raw/yfinance/ZN_F_continuous_aux.csv}
+  ZT: {name: 2Y Treasury futures auxiliary, category: RATES, symbol: 'ZT=F', path: data/raw/yfinance/ZT_F_continuous_aux.csv}
+  DXY: {name: U.S. Dollar Index auxiliary, category: FX, symbol: DX-Y.NYB, path: data/raw/yfinance/DX-Y.NYB_continuous_aux.csv}
+
+positioning:
+  tff_path: data/raw/cftc/tff/NQ_209742.csv
+  legacy_path: data/raw/cftc/legacy/NQ_209742.csv
+
+events:
+  LABOR: [NFP, UNEMPLOYMENT_RATE, AVERAGE_HOURLY_EARNINGS, INITIAL_CLAIMS]
+  INFLATION: [CPI, CORE_CPI, PPI, CORE_PPI, PCE, CORE_PCE]
+  GROWTH_ACTIVITY: [GDP, RETAIL_SALES, INDUSTRIAL_PRODUCTION, DURABLE_GOODS, HOUSING_STARTS, BUILDING_PERMITS, ISM_MANUFACTURING, ISM_SERVICES]
+  FED: [FOMC_DECISION, FOMC_MINUTES]
+  ENERGY: [EIA_CRUDE_INVENTORY, EIA_NATURAL_GAS_STORAGE]
+  RATES_SUPPLY: [TREASURY_AUCTION]
+  EARNINGS: [EARNINGS_RELEASE]
+
+live:
+  schema_version: 2
+  finnhub_status: UNKNOWN
+  yahoo_status: AUXILIARY
+  cqg_status: INTERFACE_ONLY
+  refresh_loops:
+    FAST_MARKET_LOOP: [futures_prices, cross_asset_prices, rates_fx, volatility, intraday_technical_inputs]
+    SLOW_DATA_LOOP: [macro, sec, cftc, eia, weather_fundamentals, earnings_calendar]
+    STATE_MODEL_LOOP: [affected_features_only, affected_modules_only]

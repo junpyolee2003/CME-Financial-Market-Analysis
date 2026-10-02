@@ -1,0 +1,7 @@
+report_type,asset,feature,as_of_date,release_date,available_at,research_signal_date,value,unit,point_in_time_status,provider,source_role,freshness_status,warning
+TFF,NQ,asset_manager_net,2026-09-15,2026-09-18,2026-09-18,2026-09-21,66811.0,contracts,PIT_SAFE_RELEASE_DATE,CFTC,OFFICIAL_POSITIONING,OK,Availability uses release_date; report taxonomies must not be combined.
+TFF,NQ,leveraged_funds_net,2026-09-15,2026-09-18,2026-09-18,2026-09-21,-6387.0,contracts,PIT_SAFE_RELEASE_DATE,CFTC,OFFICIAL_POSITIONING,OK,Availability uses release_date; report taxonomies must not be combined.
+TFF,NQ,dealer_net,2026-09-15,2026-09-18,2026-09-18,2026-09-21,-79229.0,contracts,PIT_SAFE_RELEASE_DATE,CFTC,OFFICIAL_POSITIONING,OK,Availability uses release_date; report taxonomies must not be combined.
+TFF,NQ,open_interest,2026-09-15,2026-09-18,2026-09-18,2026-09-21,325784.0,contracts,PIT_SAFE_RELEASE_DATE,CFTC,OFFICIAL_POSITIONING,OK,Availability uses release_date; report taxonomies must not be combined.
+LEGACY,NQ,legacy_noncommercial_net,2026-09-15,2026-09-18,2026-09-18,2026-09-21,33718.0,contracts,PIT_SAFE_RELEASE_DATE,CFTC,OFFICIAL_POSITIONING,OK,Availability uses release_date; report taxonomies must not be combined.
+LEGACY,NQ,open_interest,2026-09-15,2026-09-18,2026-09-18,2026-09-21,325784.0,contracts,PIT_SAFE_RELEASE_DATE,CFTC,OFFICIAL_POSITIONING,OK,Availability uses release_date; report taxonomies must not be combined.

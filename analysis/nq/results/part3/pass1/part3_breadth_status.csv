@@ -1,0 +1,4 @@
+dataset,scope,status,historical_research_allowed,current_dashboard_allowed,cohort_definition,warning
+historical_ndx_breadth,HISTORICAL,DEFERRED_SURVIVORSHIP_RISK,False,False,POINT_IN_TIME_MEMBERSHIP_REQUIRED,Current QQQ proxy constituents cannot be applied backward.
+current_proxy_breadth,CURRENT_ONLY,CURRENT_PROXY_BREADTH_SCHEMA_READY,False,True,CURRENT_PROXY_BREADTH,Current constituent price panel is not populated in this cloud run; no historical breadth claim.
+qqqe_equal_weight_proxy,AUXILIARY_CURRENT,MISSING,False,True,AUXILIARY_NOT_OFFICIAL_NDX_BREADTH,QQQE is not collected and must never be called official NDX historical breadth.

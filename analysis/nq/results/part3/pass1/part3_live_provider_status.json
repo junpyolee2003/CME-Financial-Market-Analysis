@@ -1,0 +1,63 @@
+{
+  "CQG": {
+    "credentials_configured": false,
+    "endpoints_configured": false,
+    "status": "INTERFACE_ONLY"
+  },
+  "Finnhub": {
+    "entitlement_status": "UNKNOWN",
+    "realtime_claim": false,
+    "status": "UNKNOWN"
+  },
+  "Yahoo": {
+    "mode": "POLLING_ONLY",
+    "official_realtime_claim": false,
+    "status": "AUXILIARY"
+  },
+  "as_of": "2026-10-02",
+  "generated_at": "2026-10-02T14:02:56+00:00",
+  "manual_refresh_required_for_final_design": false,
+  "quote_bar_schema": [
+    "schema_version",
+    "asset",
+    "symbol",
+    "contract",
+    "event_time",
+    "received_at",
+    "price",
+    "bid",
+    "ask",
+    "volume",
+    "bar_interval",
+    "provider",
+    "source_role",
+    "source_tier",
+    "is_realtime",
+    "declared_delay_seconds",
+    "observed_delay_seconds",
+    "freshness_status",
+    "entitlement_status"
+  ],
+  "refresh_loops": {
+    "FAST_MARKET_LOOP": [
+      "futures_prices",
+      "cross_asset_prices",
+      "rates_fx",
+      "volatility",
+      "intraday_technical_inputs"
+    ],
+    "SLOW_DATA_LOOP": [
+      "macro",
+      "sec",
+      "cftc",
+      "eia",
+      "weather_fundamentals",
+      "earnings_calendar"
+    ],
+    "STATE_MODEL_LOOP": [
+      "affected_features_only",
+      "affected_modules_only"
+    ]
+  },
+  "schema_version": 2
+}
