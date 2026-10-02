@@ -1,0 +1,5 @@
+component,status,details
+normalized_event_schema,READY,Part 2 earnings rows remain unchanged.
+official_macro_event_history,DEFERRED_RELEASE_TIMESTAMP_UNAVAILABLE,No historical release timestamp is guessed from value-series dates.
+event_reaction_research,DEFERRED_RELEASE_TIMESTAMP_UNAVAILABLE,No DATE_ONLY event creates an unjustified same-day reaction.
+consensus_surprise_research,NOT_PERFORMED_CONSENSUS_UNAVAILABLE,Consensus and surprise remain null.

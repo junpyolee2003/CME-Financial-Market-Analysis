@@ -1,0 +1,95 @@
+schema_version: 1
+analysis_id: nq_part3_market_driver_relationship_v1
+part: 3
+pass: 2
+required_head: 063d341c820d0a07b21fc5da1776f52572cf4042
+frozen_part2_commit: f72cd840106d4c9b94bdca49f0ed5abf2745f8ab
+
+research_sample:
+  start: 2009-11-01
+  end: 2025-12-31
+  oos_start: 2026-01-01
+
+price:
+  path: data/raw/yfinance/NQ_F_continuous_aux.csv
+  source: Yahoo NQ=F
+  source_role: CONTINUOUS_AUXILIARY
+  valid_for_exact_futures_pnl: false
+  horizons: [1, 3, 5, 10, 20]
+  primary_horizons: [5, 10]
+
+normalization:
+  method: EXPANDING_PRIOR_ONLY_ROBUST_Z
+  daily_minimum_prior_history: 126
+  weekly_minimum_prior_history: 26
+  relative_scale_floor: 1.0e-8
+  clip_limit: 10.0
+
+inference:
+  method: OLS_NEWEY_WEST_HAC
+  hac_maxlags_rule: HORIZON_DAYS
+  fdr_method: BENJAMINI_HOCHBERG
+  global_fdr_alpha: 0.05
+  daily_minimum_n: 500
+  weekly_minimum_n: 150
+  minimum_unique_signal_years: 8
+
+stability:
+  window_months: 60
+  step_months: 12
+  minimum_window_n: 250
+  minimum_valid_windows: 3
+  directional_agreement_threshold: 0.75
+
+quintiles:
+  minimum_per_quintile: 25
+
+regime:
+  path: analysis/snapshots/frozen_monthly_regimes_2009_2025.csv
+  minimum_n: 100
+
+roll_sensitivity:
+  return_suspects: data/raw/yfinance/_meta/roll_suspects_return.csv
+  volume_suspects: data/raw/yfinance/_meta/roll_suspects_volume.csv
+  material_coefficient_change: 0.005
+
+primary_features:
+  - {feature_id: dgs2_change_5d, family: A_RATES_REAL_CURVE_INFLATION, source: DGS2, kind: daily_change, path: data/raw/fred/DGS2.csv}
+  - {feature_id: dgs10_change_5d, family: A_RATES_REAL_CURVE_INFLATION, source: DGS10, kind: daily_change, path: data/raw/fred/DGS10.csv}
+  - {feature_id: dfii10_change_5d, family: A_RATES_REAL_CURVE_INFLATION, source: DFII10, kind: daily_change, path: data/raw/fred/DFII10.csv}
+  - {feature_id: t10y2y_change_5d, family: A_RATES_REAL_CURVE_INFLATION, source: T10Y2Y, kind: daily_change, path: data/raw/fred/T10Y2Y.csv}
+  - {feature_id: t10yie_change_5d, family: A_RATES_REAL_CURVE_INFLATION, source: T10YIE, kind: daily_change, path: data/raw/fred/T10YIE.csv}
+  - {feature_id: rrpontsyd_change_5d, family: B_PIT_SAFE_LIQUIDITY, source: RRPONTSYD, kind: daily_change, path: data/raw/nq/RRPONTSYD.csv}
+  - {feature_id: baa10y_change_5d, family: C_CREDIT_VOLATILITY, source: BAA10Y, kind: daily_change, path: data/raw/fred/BAA10Y.csv}
+  - {feature_id: bamlh0a0hym2_change_5d, family: C_CREDIT_VOLATILITY, source: BAMLH0A0HYM2, kind: daily_change, path: data/raw/fred/BAMLH0A0HYM2.csv}
+  - {feature_id: vxn_change_5d, family: C_CREDIT_VOLATILITY, source: VXN, kind: daily_change, path: data/raw/nq/VXNCLS.csv}
+  - {feature_id: move_change_5d, family: C_CREDIT_VOLATILITY, source: MOVE, kind: daily_change, path: data/raw/frozen_baseline/MOVE.csv}
+  - {feature_id: vix_vxn_ratio, family: C_CREDIT_VOLATILITY, source: VIX_VXN, kind: ratio, path: data/raw/fred/VIXCLS.csv, secondary_path: data/raw/nq/VXNCLS.csv}
+  - {feature_id: cftc_nq_net_pct_open_interest, family: D_CFTC_POSITIONING, source: CFTC_NQ_TFF, kind: cftc_ambiguous, path: data/raw/cftc/tff/NQ_209742.csv}
+  - {feature_id: cftc_nq_prior_only_zscore, family: D_CFTC_POSITIONING, source: CFTC_NQ_TFF, kind: cftc_ambiguous, path: data/raw/cftc/tff/NQ_209742.csv}
+  - {feature_id: cftc_nq_week_over_week_change, family: D_CFTC_POSITIONING, source: CFTC_NQ_TFF, kind: cftc_ambiguous, path: data/raw/cftc/tff/NQ_209742.csv}
+  - {feature_id: gc_return_5d, family: E_METALS_CROSS_ASSET, source: GC, kind: cross_return, path: data/raw/yfinance/GC_F_continuous_aux.csv, symbol: 'GC=F'}
+  - {feature_id: si_return_5d, family: E_METALS_CROSS_ASSET, source: SI, kind: cross_return, path: data/raw/yfinance/SI_F_continuous_aux.csv, symbol: 'SI=F'}
+  - {feature_id: hg_return_5d, family: E_METALS_CROSS_ASSET, source: HG, kind: cross_return, path: data/raw/yfinance/HG_F_continuous_aux.csv, symbol: 'HG=F'}
+  - {feature_id: cl_return_5d, family: F_ENERGY_CROSS_ASSET, source: CL, kind: cross_return, path: data/raw/yfinance/CL_F_continuous_aux.csv, symbol: 'CL=F'}
+  - {feature_id: ng_return_5d, family: F_ENERGY_CROSS_ASSET, source: NG, kind: cross_return, path: data/raw/yfinance/NG_F_continuous_aux.csv, symbol: 'NG=F'}
+  - {feature_id: es_return_5d, family: G_EQUITY_RISK_CROSS_ASSET, source: ES, kind: cross_return, path: data/raw/yfinance/ES_F_continuous_aux.csv, symbol: 'ES=F'}
+  - {feature_id: rty_return_5d, family: G_EQUITY_RISK_CROSS_ASSET, source: RTY, kind: cross_return, path: data/raw/yfinance/RTY_F_continuous_aux.csv, symbol: 'RTY=F'}
+  - {feature_id: zn_return_5d, family: H_RATES_FX_CROSS_ASSET, source: ZN, kind: cross_return, path: data/raw/yfinance/ZN_F_continuous_aux.csv, symbol: 'ZN=F'}
+  - {feature_id: zt_return_5d, family: H_RATES_FX_CROSS_ASSET, source: ZT, kind: cross_return, path: data/raw/yfinance/ZT_F_continuous_aux.csv, symbol: 'ZT=F'}
+  - {feature_id: dxy_return_5d, family: H_RATES_FX_CROSS_ASSET, source: DXY, kind: cross_return, path: data/raw/yfinance/DX-Y.NYB_continuous_aux.csv, symbol: DX-Y.NYB}
+
+pit_unclear_exclusions: [WALCL, WTREGEN, WRBWFRBL, NFCI, STLFSI4, conventional_net_liquidity]
+
+outputs:
+  directory: analysis/nq/results/part3/pass2
+  cache_directory: data/update_cache/nq/part3/pass2
+  report: analysis/nq/research/PART3_MARKET_DRIVER_NQ_RESEARCH.md
+
+scope:
+  part4_technical_analysis: false
+  integrated_model: false
+  composite_score: false
+  scenarios: false
+  directional_recommendations: false
+  trading_strategy: false

@@ -150,7 +150,9 @@ def classify_bls_payload(payload: Any) -> str:
         lowered = message_text.lower()
         if any(term in lowered for term in ("registration key", "invalid key", "unauthorized")):
             return "AUTH_FAILED"
-        return "SCHEMA_CHANGED"
+        if any(term in lowered for term in ("request limit", "daily threshold", "rate limit", "too many")):
+            return "RATE_LIMITED"
+        return "REQUEST_FAILED"
     results = payload.get("Results")
     series = results.get("series") if isinstance(results, Mapping) else None
     if not isinstance(series, list) or not series:
@@ -173,6 +175,11 @@ def classify_bls_payload(payload: Any) -> str:
 def classify_census_payload(payload: Any) -> str:
     """Validate the small ACS response used only for connectivity health."""
 
+    if isinstance(payload, Mapping) and any(key in payload for key in ("error", "errors")):
+        message = str(payload.get("error", payload.get("errors", ""))).lower()
+        if "key" in message and any(term in message for term in ("invalid", "missing", "unauthorized")):
+            return "AUTH_FAILED"
+        return "REQUEST_FAILED"
     if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[0], list):
         return "SCHEMA_CHANGED"
     header = [str(value) for value in payload[0]]

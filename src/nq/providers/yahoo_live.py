@@ -57,9 +57,11 @@ class YahooAuxiliaryProvider(MarketDataProvider):
         if timestamp.tzinfo is None:
             timestamp = timestamp.tz_localize("UTC")
         received = received_at or datetime.now(timezone.utc)
+        received_timestamp = pd.Timestamp(received)
+        received_timestamp = received_timestamp.tz_localize("UTC") if received_timestamp.tzinfo is None else received_timestamp.tz_convert("UTC")
         quote = normalize_quote(
             symbol=symbol,
-            asset_type="FUTURES_CONTINUOUS_AUXILIARY" if symbol == "NQ=F" else "US_EQUITY_ETF",
+            asset_type="FUTURES_CONTINUOUS_AUXILIARY" if symbol.endswith("=F") or symbol == "DX-Y.NYB" else "US_EQUITY_ETF",
             price=price,
             previous_close=previous,
             source="Yahoo Finance",
@@ -69,6 +71,14 @@ class YahooAuxiliaryProvider(MarketDataProvider):
             realtime_claim="AUXILIARY",
             stale_after_seconds=180,
         )
+        same_observation_date = timestamp.date() == received_timestamp.date()
+        quote.update({
+            "data_mode": "EOD_AUXILIARY",
+            "bar_interval": "1D",
+            "is_realtime": False,
+            "freshness_status": "FRESH_EOD" if same_observation_date else "STALE",
+            "freshness_basis": "TRADING_DATE" if same_observation_date else "TRADING_DATE_LAG",
+        })
         self.latest[symbol] = quote
         return quote
 
