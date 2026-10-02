@@ -1,0 +1,12 @@
+dataset,provider,source_tier,source_role,availability_status,point_in_time_status,historical_research_allowed,current_dashboard_allowed,as_of_date,retrieved_at,notes
+current_ndx_universe,Nasdaq,Tier 1,OFFICIAL_CURRENT,NETWORK_FAILED,CURRENT_ONLY,False,False,2026-10-02,2026-10-02T05:01:05+00:00,Official Nasdaq acquisition failed safely: ProviderError. No fallback membership was fabricated.
+sec_ticker_cik,SEC,Tier 1,OFFICIAL_MAPPING,KEY_MISSING,PIT_SAFE,False,False,2026-10-02,2026-10-02T05:01:05+00:00,Requires current universe and SEC_USER_AGENT.
+sec_fundamentals,SEC,Tier 1,PRIMARY_REPORTED_FUNDAMENTALS,KEY_MISSING,PIT_SAFE_WHEN_ACCEPTED_OR_FILED,False,False,2026-10-02,2026-10-02T05:01:05+00:00,accepted_at preferred; filing_date fallback.
+earnings_calendar,Alpha Vantage,Tier 2,SECONDARY_EARNINGS_CALENDAR,KEY_MISSING,CURRENT_ONLY,False,False,2026-10-02,2026-10-02T05:01:05+00:00,Date precision retained; exact time is never invented.
+earnings_estimates,Alpha Vantage,Tier 2,EXPECTATIONS_AUDIT,KEY_MISSING,UNCLEAR_PIT,False,False,2026-10-02,2026-10-02T05:01:05+00:00,Historical estimate vintages require validation before Pass 2.
+live_equities,Finnhub,Tier 2,LIVE_CANDIDATE,KEY_MISSING,CURRENT_ONLY,False,False,2026-10-02,2026-10-02T05:01:05+00:00,"Realtime entitlement must be observed, not inferred."
+live_nq_qqq,Yahoo,Tier 3,AUXILIARY,AUXILIARY,CURRENT_ONLY,False,True,2026-10-02,2026-10-02T05:01:05+00:00,Never labeled REALTIME_ENTITLED.
+macro_actuals,FRED,Tier 1,REUSED_EXISTING,OK,EXISTING_GOVERNED_PIPELINE,True,True,2026-10-02,2026-10-02T05:01:05+00:00,Existing FRED/ALFRED infrastructure is reused.
+energy_actuals,EIA,Tier 1,REUSED_EXISTING,OK,EXISTING_GOVERNED_PIPELINE,True,True,2026-10-02,2026-10-02T05:01:05+00:00,Existing EIA infrastructure is reused.
+official_macro_schedules,BLS/BEA/Federal Reserve/EIA/Census,Tier 1,OFFICIAL_SCHEDULE,DEFERRED,SCHEDULE_ONLY,False,False,2026-10-02,2026-10-02T05:01:05+00:00,Schema implemented; unavailable providers remain explicit and consensus stays null.
+valuation,Unapproved,N/A,AUDIT_ONLY,UNAVAILABLE,CURRENT_ONLY,False,False,2026-10-02,2026-10-02T05:01:05+00:00,No historical forward valuation is constructed from current estimates.

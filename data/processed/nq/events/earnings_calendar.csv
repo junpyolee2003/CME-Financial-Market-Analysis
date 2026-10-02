@@ -1,0 +1,1 @@
+event_id,event_category,event_type,symbol,company,scheduled_date,scheduled_at,scheduled_timezone,scheduled_at_utc,scheduled_at_kst,time_precision,status,reference_period,fiscal_period,source,source_role,source_identifier,collected_at,available_at,last_updated_at,quality_status,notes

@@ -1,0 +1,25 @@
+{
+  "CQG": {
+    "credentials_configured": false,
+    "status": "INTERFACE_ONLY"
+  },
+  "Finnhub": {
+    "status": "KEY_MISSING",
+    "symbols_tested": [
+      "AAPL",
+      "MSFT",
+      "NVDA"
+    ]
+  },
+  "Yahoo": {
+    "realtime_claim": "AUXILIARY",
+    "source_role": "AUXILIARY",
+    "status": "AUXILIARY",
+    "symbols": [
+      "NQ=F",
+      "QQQ"
+    ]
+  },
+  "as_of": "2026-10-02",
+  "tested_at": "2026-10-02T05:01:05+00:00"
+}

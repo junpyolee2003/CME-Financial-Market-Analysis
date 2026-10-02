@@ -1,0 +1,10 @@
+provider,credential_required,credential_detected,connectivity_status,http_status_if_applicable,entitlement_status,rate_limit_status,sample_endpoint,tested_at,notes
+SEC,True,False,KEY_MISSING,,NOT_TESTED,NOT_OBSERVED,https://www.sec.gov/files/company_tickers.json,2026-10-02T05:01:05+00:00,SEC_USER_AGENT not available in this runtime; no request attempted.
+Alpha Vantage,True,False,KEY_MISSING,,NOT_TESTED,NOT_OBSERVED,https://www.alphavantage.co/query,2026-10-02T05:01:05+00:00,ALPHAVANTAGE_API_KEY not available in this runtime; no request attempted.
+Finnhub,True,False,KEY_MISSING,,NOT_TESTED,NOT_OBSERVED,https://finnhub.io/api/v1/quote,2026-10-02T05:01:05+00:00,FINNHUB_API_KEY not available in this runtime; no request attempted.
+FRED,True,True,OK,200.0,USABLE,NOT_OBSERVED,https://api.stlouisfed.org/fred/series,2026-10-02T05:01:05+00:00,Small connectivity/schema request completed.
+EIA,True,True,OK,200.0,USABLE,NOT_OBSERVED,https://api.eia.gov/v2/,2026-10-02T05:01:05+00:00,Small connectivity/schema request completed.
+BEA,True,False,KEY_MISSING,,NOT_TESTED,NOT_OBSERVED,https://apps.bea.gov/api/data,2026-10-02T05:01:05+00:00,BEA_API_KEY not available in this runtime; no request attempted.
+BLS,True,False,KEY_MISSING,,NOT_TESTED,NOT_OBSERVED,https://api.bls.gov/publicAPI/v2/timeseries/data/,2026-10-02T05:01:05+00:00,BLS_API_KEY not available in this runtime; no request attempted.
+Census,True,False,KEY_MISSING,,NOT_TESTED,NOT_OBSERVED,https://api.census.gov/data/2020/dec/pl,2026-10-02T05:01:05+00:00,CENSUS_API_KEY not available in this runtime; no request attempted.
+EODHD,True,False,KEY_MISSING,,NOT_TESTED,NOT_OBSERVED,https://eodhd.com/api/real-time/AAPL.US,2026-10-02T05:01:05+00:00,EODHD_API_KEY not available in this runtime; no request attempted.
