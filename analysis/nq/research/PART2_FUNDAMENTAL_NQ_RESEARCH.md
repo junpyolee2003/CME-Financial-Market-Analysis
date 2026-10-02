@@ -10,11 +10,11 @@ The population is `CURRENT_PROXY_COHORT`. It is not historical NDX membership. Q
 
 ## 3. SEC PIT methodology
 
-`accepted_at` controls availability when present; `filing_date` is the fallback. `period_end` never controls information availability. Duplicate XBRL aliases are removed by economic observation/accession.
+`accepted_at` controls availability when present; `filing_date` is the fallback. `period_end` never controls information availability. Each economic identity keeps only its first-known observation. Later identical disclosures and later revisions/restatements are excluded from primary events and retained in `fundamental_revision_audit.csv`.
 
 ## 4. Feature construction
 
-Nine verified SEC features use comparable fiscal periods. Pooled inference uses prior-only expanding within-ticker z-scores with at least four prior observations; raw FCF remains descriptive only.
+Nine verified SEC features use comparable fiscal periods. Pooled inference uses prior-only within-ticker robust z-scores: median center, 1.4826×MAD scale, IQR/1.349 fallback, a numerical relative floor, and a fixed ±10 inference cap. Center, scale, method, unclipped value, and clipping status are recorded. Full-sample tail summaries are diagnostic only.
 
 ## 5. Conservative signal timing
 
@@ -30,7 +30,7 @@ Research sample: 2009-11-01 through 2025-12-31; 2026 outcomes included: `false`.
 
 ## 8. Statistical framework
 
-Primary inference is univariate OLS with two-way clustered covariance by ticker and signal calendar month. IID standard errors are never substituted.
+Primary inference is univariate OLS with two-way clustered covariance by ticker and signal calendar month. IID standard errors are never substituted. Numerical p-values are floored at machine tiny and reported with `neg_log10_p_value`; coefficients are also reported in basis points.
 
 ## 9. FDR results
 
@@ -42,7 +42,7 @@ Quintiles are descriptive and safely report insufficient variation when duplicat
 
 ## 11. Same-date sensitivity
 
-Company signals are collapsed to an unweighted event-day median. This is not an index aggregate.
+Company signals are collapsed to an unweighted event-day median. This is not an index aggregate. Primary 5D/10D rows report whether event-day and company-event coefficient signs agree.
 
 ## 12. Roll sensitivity
 
@@ -62,8 +62,8 @@ No empirical relationship results were generated in this runtime because the pop
 
 ## 16. What Part 2 does not establish
 
-No causality, historical NDX aggregate, exact futures P&L, score, optimized weights, directional recommendation, or trading rule is established.
+No causality, historical NDX aggregate, exact futures P&L, score, optimized weights, directional recommendation, or trading rule is established. `shares_outstanding_growth` remains in the 45-test family but is explicitly split-sensitive and must not be interpreted as pure dilution.
 
 ## 17. Handoff to Part 3 / Part 5
 
-Ready for Part 3: `false`. Ready for later Part 5 evidence integration: `false`. Statistical significance is not a completion requirement.
+Previous Pass 2 results invalidated for data integrity: `true`. Ready for Part 3: `false`. Ready for later Part 5 evidence integration: `false`. Statistical significance is not a completion requirement.

@@ -1,1 +1,1 @@
-test_family,feature,horizon_days,n,unique_tickers,unique_signal_months,p_value,q_value,reliable_sample,fdr_significant
+test_family,feature,horizon_days,n,unique_tickers,unique_signal_months,p_value,neg_log10_p_value,q_value,reliable_sample,fdr_significant

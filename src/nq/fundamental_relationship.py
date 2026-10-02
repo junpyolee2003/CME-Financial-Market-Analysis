@@ -37,19 +37,29 @@ HORIZONS = (1, 3, 5, 10, 20)
 PRIMARY_HORIZONS = (5, 10)
 COHORT = "CURRENT_PROXY_COHORT"
 SURVIVORSHIP_STATUS = "DEFERRED_SURVIVORSHIP_RISK"
-NORMALIZATION_METHOD = "EXPANDING_WITHIN_TICKER_ZSCORE_PRIOR_ONLY"
+NORMALIZATION_METHOD = "EXPANDING_WITHIN_TICKER_ROBUST_Z_PRIOR_ONLY"
+DEFAULT_CLIP_LIMIT = 10.0
+P_VALUE_FLOOR = np.finfo(float).tiny
 
 EVENT_COLUMNS = [
     "event_id", "ticker", "company", "form", "fiscal_year", "fiscal_period",
     "period_start", "period_end", "filing_date", "accepted_at", "available_at",
     "signal_date", "accession_number", "feature", "raw_feature_value",
-    "research_feature_value", "normalization_method", "normalization_history_n",
+    "research_feature_value", "research_feature_value_unclipped", "normalization_method",
+    "normalization_history_n", "normalization_center", "normalization_scale",
+    "normalization_scale_method", "normalization_clipped", "feature_quality_flag",
     "point_in_time_status", "backtest_allowed", "source", "source_role",
     "cohort_definition", "historical_index_membership_claim", "survivorship_status",
 ]
 EXCLUSION_COLUMNS = [
     "ticker", "feature", "fiscal_year", "fiscal_period", "period_end",
     "available_at", "accession_number", "reason", "details",
+]
+REVISION_COLUMNS = [
+    "ticker", "normalized_metric", "fiscal_period", "period_start", "period_end", "unit",
+    "original_raw_value", "later_raw_value", "original_available_at", "later_available_at",
+    "original_accession_number", "later_accession_number", "classification",
+    "absolute_change", "relative_change_if_valid",
 ]
 OUTCOME_COLUMNS = EVENT_COLUMNS + [
     "horizon_days", "entry_date", "entry_lag_calendar_days", "entry_close",
@@ -92,13 +102,15 @@ def _exclusion(row: Mapping[str, Any], feature: str, reason: str, details: str) 
     }
 
 
-def canonicalize_fundamentals(fundamentals: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Recompute information availability and remove duplicate alias observations."""
+def canonicalize_fundamentals(
+    fundamentals: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, int]]:
+    """Keep the first-known value for each economic identity and audit later filings."""
 
     required = {
         "ticker", "company", "form", "fiscal_year", "fiscal_period", "period_start",
         "period_end", "filing_date", "accepted_at", "accession_number", "raw_value",
-        "normalized_metric", "source", "source_role", "point_in_time_safe", "backtest_allowed",
+        "normalized_metric", "unit", "source", "source_role", "point_in_time_safe", "backtest_allowed",
     }
     missing = sorted(required.difference(fundamentals.columns))
     if missing:
@@ -123,21 +135,60 @@ def canonicalize_fundamentals(fundamentals: pd.DataFrame) -> tuple[pd.DataFrame,
         for row in frame.loc[~valid].to_dict("records")
     ]
     frame = frame.loc[valid].copy()
-    duplicate_keys = [
-        "ticker", "normalized_metric", "period_start", "period_end", "available_at",
-        "accession_number",
+    economic_identity = [
+        "ticker", "normalized_metric", "period_start", "period_end", "fiscal_period", "unit",
     ]
-    duplicate = frame.duplicated(duplicate_keys, keep="first")
+    frame = frame.sort_values(economic_identity + ["available_at", "filing_date", "accession_number"], na_position="last")
+    alias_keys = economic_identity + ["available_at", "accession_number"]
+    duplicate = frame.duplicated(alias_keys, keep="first")
     exclusions.extend(
         _exclusion(row, str(row["normalized_metric"]), "DUPLICATE_XBRL_ALIAS", "Duplicate economic observation from an additional XBRL alias.")
         for row in frame.loc[duplicate].to_dict("records")
     )
-    frame = frame.loc[~duplicate].sort_values(["ticker", "available_at", "normalized_metric", "period_end"]).reset_index(drop=True)
-    exclusions.extend(
-        _exclusion(row, str(row["normalized_metric"]), "AMENDMENT_RESTATEMENT_RETAINED", "Amended filing is retained at its actual later availability timestamp and identified for sensitivity review.")
-        for row in frame.loc[frame["form"].astype(str).str.upper().str.endswith("/A")].to_dict("records")
+    deduplicated = frame.loc[~duplicate].copy()
+    primary_indices: list[Any] = []
+    revisions: list[dict[str, Any]] = []
+    repeated_count = revision_count = 0
+    for _, group in deduplicated.groupby(economic_identity, sort=False, dropna=False):
+        ordered = group.sort_values(["available_at", "filing_date", "accession_number"], na_position="last")
+        original = ordered.iloc[0]
+        primary_indices.append(original.name)
+        original_value = float(original["raw_value"])
+        for _, later in ordered.iloc[1:].iterrows():
+            later_value = float(later["raw_value"])
+            same_value = bool(np.isclose(later_value, original_value, rtol=1.0e-12, atol=0.0, equal_nan=False))
+            classification = "REPEATED_DISCLOSURE_SAME_VALUE" if same_value else "LATER_REVISION_OR_RESTATEMENT"
+            repeated_count += int(same_value)
+            revision_count += int(not same_value)
+            change = later_value - original_value
+            revisions.append({
+                "ticker": original["ticker"], "normalized_metric": original["normalized_metric"],
+                "fiscal_period": original["fiscal_period"], "period_start": original["period_start"],
+                "period_end": original["period_end"], "unit": original["unit"],
+                "original_raw_value": original_value, "later_raw_value": later_value,
+                "original_available_at": original["available_at"], "later_available_at": later["available_at"],
+                "original_accession_number": original["accession_number"],
+                "later_accession_number": later["accession_number"],
+                "classification": classification, "absolute_change": abs(change),
+                "relative_change_if_valid": change / abs(original_value) if original_value != 0 else np.nan,
+            })
+            exclusions.append(_exclusion(
+                later.to_dict(), str(later["normalized_metric"]), classification,
+                "Later disclosure is retained in the revision audit but excluded from primary feature events.",
+            ))
+    primary = deduplicated.loc[primary_indices].sort_values(["ticker", "available_at", "normalized_metric", "period_end"]).reset_index(drop=True)
+    stats = {
+        "raw_economic_observation_count": int(len(frame)),
+        "canonical_economic_observation_count": int(len(primary)),
+        "repeated_disclosure_count": repeated_count,
+        "revision_restatement_count": revision_count,
+    }
+    return (
+        primary,
+        pd.DataFrame(exclusions, columns=EXCLUSION_COLUMNS),
+        pd.DataFrame(revisions, columns=REVISION_COLUMNS),
+        stats,
     )
-    return frame, pd.DataFrame(exclusions, columns=EXCLUSION_COLUMNS)
 
 
 def _base_event(row: Mapping[str, Any], feature: str, value: float, available_at: pd.Timestamp | None = None) -> dict[str, Any]:
@@ -152,8 +203,14 @@ def _base_event(row: Mapping[str, Any], feature: str, value: float, available_at
         "feature": feature,
         "raw_feature_value": float(value),
         "research_feature_value": np.nan,
+        "research_feature_value_unclipped": np.nan,
         "normalization_method": NORMALIZATION_METHOD,
         "normalization_history_n": 0,
+        "normalization_center": np.nan,
+        "normalization_scale": np.nan,
+        "normalization_scale_method": "UNAVAILABLE",
+        "normalization_clipped": False,
+        "feature_quality_flag": "SPLIT_SENSITIVE_SHARE_COUNT" if feature == "shares_outstanding_growth" else "",
         "point_in_time_status": "PIT_SAFE",
         "backtest_allowed": True,
         "cohort_definition": COHORT,
@@ -259,9 +316,16 @@ def _normalize_events(
     events: pd.DataFrame,
     *,
     minimum_prior_history: int,
+    robust_scale_relative_floor: float = 1.0e-8,
+    clip_limit: float = DEFAULT_CLIP_LIMIT,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     result = events.sort_values(["feature", "ticker", "available_at", "period_end", "event_id"]).reset_index(drop=True).copy()
     result["research_feature_value"] = np.nan
+    result["research_feature_value_unclipped"] = np.nan
+    result["normalization_center"] = np.nan
+    result["normalization_scale"] = np.nan
+    result["normalization_scale_method"] = "UNAVAILABLE"
+    result["normalization_clipped"] = False
     exclusions: list[dict[str, Any]] = []
     for (_, _), indices in result.groupby(["feature", "ticker"], sort=True).groups.items():
         history: list[float] = []
@@ -273,11 +337,31 @@ def _normalize_events(
             if n < required_history:
                 exclusions.append(_exclusion(result.loc[index].to_dict(), str(result.at[index, "feature"]), "INSUFFICIENT_NORMALIZATION_HISTORY", f"Requires {required_history} prior observations; found {n}."))
             else:
-                scale = float(np.std(history, ddof=1))
-                if not np.isfinite(scale) or scale == 0:
-                    exclusions.append(_exclusion(result.loc[index].to_dict(), str(result.at[index, "feature"]), "INSUFFICIENT_VARIATION", "Prior-only expanding standard deviation is zero or unavailable."))
+                history_values = np.asarray(history, dtype=float)
+                center = float(np.median(history_values))
+                mad_scale = float(1.4826 * np.median(np.abs(history_values - center)))
+                relative_floor = float(robust_scale_relative_floor * max(1.0, float(np.median(np.abs(history_values)))))
+                scale = mad_scale
+                method = "MAD_X_1.4826"
+                if not np.isfinite(scale) or scale < relative_floor:
+                    q25, q75 = np.quantile(history_values, [0.25, 0.75])
+                    scale = float((q75 - q25) / 1.349)
+                    method = "IQR_DIV_1.349_FALLBACK"
+                result.at[index, "normalization_center"] = center
+                result.at[index, "normalization_scale"] = scale if np.isfinite(scale) else np.nan
+                result.at[index, "normalization_scale_method"] = method
+                if not np.isfinite(scale) or scale < relative_floor:
+                    result.at[index, "normalization_scale_method"] = "INSUFFICIENT_ROBUST_VARIATION"
+                    exclusions.append(_exclusion(result.loc[index].to_dict(), str(result.at[index, "feature"]), "INSUFFICIENT_ROBUST_VARIATION", f"MAD and IQR scales were below the prior-only relative floor {relative_floor:.12g}."))
                 else:
-                    result.at[index, "research_feature_value"] = (value - float(np.mean(history))) / scale
+                    robust_z = (value - center) / scale
+                    clipped = float(np.clip(robust_z, -clip_limit, clip_limit))
+                    result.at[index, "research_feature_value_unclipped"] = robust_z
+                    result.at[index, "research_feature_value"] = clipped
+                    was_clipped = not np.isclose(robust_z, clipped)
+                    result.at[index, "normalization_clipped"] = was_clipped
+                    if was_clipped:
+                        exclusions.append(_exclusion(result.loc[index].to_dict(), str(result.at[index, "feature"]), "ROBUST_Z_CLIPPED_FOR_INFERENCE", f"Prior-only robust z-score {robust_z:.12g} was clipped to the fixed ±{clip_limit:g} inference cap."))
             history.append(value)
     return result[EVENT_COLUMNS], pd.DataFrame(exclusions, columns=EXCLUSION_COLUMNS)
 
@@ -288,13 +372,15 @@ def build_fundamental_events(
     research_start: date,
     research_end: date,
     minimum_prior_history: int = 4,
+    robust_scale_relative_floor: float = 1.0e-8,
+    normalization_clip_limit: float = DEFAULT_CLIP_LIMIT,
     comparable_duration_tolerance_days: int = 45,
     near_zero_denominator: float = 1.0e-12,
     extreme_margin_absolute: float = 5.0,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    canonical, initial_exclusions = canonicalize_fundamentals(fundamentals)
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, int]]:
+    canonical, initial_exclusions, revision_audit, canonicalization_stats = canonicalize_fundamentals(fundamentals)
     if canonical.empty:
-        return pd.DataFrame(columns=EVENT_COLUMNS), initial_exclusions
+        return pd.DataFrame(columns=EVENT_COLUMNS), initial_exclusions, revision_audit, canonicalization_stats
     if pd.to_datetime(canonical["available_at"], utc=True).dt.year.ge(2026).any():
         canonical = canonical.loc[pd.to_datetime(canonical["available_at"], utc=True).dt.date.le(research_end)].copy()
 
@@ -358,16 +444,22 @@ def build_fundamental_events(
 
     event_frame = pd.DataFrame(all_events)
     if event_frame.empty:
-        return pd.DataFrame(columns=EVENT_COLUMNS), pd.DataFrame(all_exclusions, columns=EXCLUSION_COLUMNS)
+        return pd.DataFrame(columns=EVENT_COLUMNS), pd.DataFrame(all_exclusions, columns=EXCLUSION_COLUMNS), revision_audit, canonicalization_stats
     event_frame = event_frame.drop_duplicates(["event_id"], keep="last")
-    normalized, normalization_exclusions = _normalize_events(event_frame, minimum_prior_history=minimum_prior_history)
+    normalized, normalization_exclusions = _normalize_events(
+        event_frame,
+        minimum_prior_history=minimum_prior_history,
+        robust_scale_relative_floor=robust_scale_relative_floor,
+        clip_limit=normalization_clip_limit,
+    )
     all_exclusions.extend(normalization_exclusions.to_dict("records"))
     available_dates = pd.to_datetime(normalized["available_at"], utc=True).dt.date
     normalized = normalized.loc[available_dates.between(research_start, research_end)].reset_index(drop=True)
     if pd.to_datetime(normalized["available_at"], utc=True).dt.year.ge(2026).any():
         raise Part2Pass2Error("2026 fundamental information entered the research event panel")
     exclusions_frame = pd.DataFrame(all_exclusions, columns=EXCLUSION_COLUMNS).drop_duplicates().reset_index(drop=True)
-    return normalized, exclusions_frame
+    canonicalization_stats["canonical_primary_feature_event_count"] = int(normalized["event_id"].nunique())
+    return normalized, exclusions_frame, revision_audit, canonicalization_stats
 
 
 def load_suspect_dates(path: Path, ticker: str = "NQ=F") -> set[pd.Timestamp]:
@@ -445,11 +537,15 @@ def _clustered_fit(sample: pd.DataFrame, confidence_level: float) -> dict[str, A
             cov_type="cluster", cov_kwds={"groups": groups, "use_correction": True}
         )
         interval = model.conf_int(alpha=1.0 - confidence_level).loc["feature_value"]
+        coefficient = float(model.params["feature_value"])
+        p_value = max(float(model.pvalues["feature_value"]), P_VALUE_FLOOR)
         return {
-            "coefficient": float(model.params["feature_value"]),
+            "coefficient": coefficient,
+            "coefficient_bps": coefficient * 10000.0,
             "standard_error": float(model.bse["feature_value"]),
             "t_stat": float(model.tvalues["feature_value"]),
-            "p_value": float(model.pvalues["feature_value"]),
+            "p_value": p_value,
+            "neg_log10_p_value": float(-np.log10(p_value)),
             "confidence_interval_lower": float(interval.iloc[0]),
             "confidence_interval_upper": float(interval.iloc[1]),
             "covariance_method": "TWO_WAY_CLUSTER_TICKER_SIGNAL_MONTH",
@@ -457,8 +553,8 @@ def _clustered_fit(sample: pd.DataFrame, confidence_level: float) -> dict[str, A
         }
     except (ValueError, np.linalg.LinAlgError, ZeroDivisionError):
         return {
-            "coefficient": np.nan, "standard_error": np.nan, "t_stat": np.nan,
-            "p_value": np.nan, "confidence_interval_lower": np.nan,
+            "coefficient": np.nan, "coefficient_bps": np.nan, "standard_error": np.nan, "t_stat": np.nan,
+            "p_value": np.nan, "neg_log10_p_value": np.nan, "confidence_interval_lower": np.nan,
             "confidence_interval_upper": np.nan,
             "covariance_method": "TWO_WAY_CLUSTER_TICKER_SIGNAL_MONTH_FAILED",
             "model_status": "CLUSTER_INFERENCE_FAILED",
@@ -494,8 +590,8 @@ def primary_relationships(
                 fit = _clustered_fit(sample, confidence_level)
             else:
                 fit = {
-                    "coefficient": np.nan, "standard_error": np.nan, "t_stat": np.nan,
-                    "p_value": np.nan, "confidence_interval_lower": np.nan,
+                    "coefficient": np.nan, "coefficient_bps": np.nan, "standard_error": np.nan, "t_stat": np.nan,
+                    "p_value": np.nan, "neg_log10_p_value": np.nan, "confidence_interval_lower": np.nan,
                     "confidence_interval_upper": np.nan,
                     "covariance_method": "TWO_WAY_CLUSTER_NOT_ESTIMABLE",
                     "model_status": "LOW_SAMPLE",
@@ -508,11 +604,11 @@ def primary_relationships(
                 "association_type": "DESCRIPTIVE_PREDICTIVE_RELATIONSHIP_NOT_CAUSAL",
             })
     relationships = pd.DataFrame(rows)
-    relationships["q_value"] = benjamini_hochberg(relationships["p_value"])
+    relationships["q_value"] = np.maximum(benjamini_hochberg(relationships["p_value"]), P_VALUE_FLOOR)
     relationships["fdr_significant"] = relationships["reliable_sample"] & relationships["q_value"].le(fdr_alpha)
     fdr = relationships[[
         "feature", "horizon_days", "n", "unique_tickers", "unique_signal_months",
-        "p_value", "q_value", "reliable_sample", "fdr_significant",
+        "p_value", "neg_log10_p_value", "q_value", "reliable_sample", "fdr_significant",
     ]].copy()
     fdr.insert(0, "test_family", "ALL_ELIGIBLE_SEC_FEATURE_X_HORIZON_PRIMARY_TESTS")
     return relationships, fdr
@@ -611,6 +707,27 @@ def event_day_sensitivity(panel: pd.DataFrame) -> pd.DataFrame:
             "weighting": "UNWEIGHTED_EVENT_DAY_MEDIAN", "historical_index_membership_claim": False,
         })
     return pd.DataFrame(rows)
+
+
+def add_event_day_sign_agreement(
+    relationships: pd.DataFrame,
+    sensitivity: pd.DataFrame,
+) -> pd.DataFrame:
+    result = relationships.copy()
+    result["event_day_coefficient"] = np.nan
+    result["event_day_sign_agreement"] = pd.NA
+    if sensitivity.empty:
+        return result
+    lookup = sensitivity.set_index(["feature", "horizon_days"])["coefficient"]
+    for index, row in result.loc[result["horizon_days"].isin(PRIMARY_HORIZONS)].iterrows():
+        key = (row["feature"], int(row["horizon_days"]))
+        if key not in lookup.index:
+            continue
+        event_day_coefficient = float(lookup.loc[key])
+        result.at[index, "event_day_coefficient"] = event_day_coefficient
+        if np.isfinite(row["coefficient"]) and np.isfinite(event_day_coefficient):
+            result.at[index, "event_day_sign_agreement"] = bool(np.sign(row["coefficient"]) == np.sign(event_day_coefficient))
+    return result
 
 
 def roll_sensitivity(
@@ -713,10 +830,35 @@ def feature_coverage(events: pd.DataFrame, panel: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def feature_value_diagnostics(events: pd.DataFrame) -> pd.DataFrame:
+    """Full-sample tail diagnostics only; never used to transform historical values."""
+
+    rows = []
+    for feature in FEATURES:
+        values = pd.to_numeric(events.loc[events["feature"].eq(feature), "raw_feature_value"], errors="coerce").dropna()
+        rows.append({
+            "feature": feature, "n": len(values),
+            "median": float(values.median()) if not values.empty else np.nan,
+            "p01": float(values.quantile(0.01)) if not values.empty else np.nan,
+            "p05": float(values.quantile(0.05)) if not values.empty else np.nan,
+            "p95": float(values.quantile(0.95)) if not values.empty else np.nan,
+            "p99": float(values.quantile(0.99)) if not values.empty else np.nan,
+            "min": float(values.min()) if not values.empty else np.nan,
+            "max": float(values.max()) if not values.empty else np.nan,
+            "diagnostic_only": True,
+        })
+    return pd.DataFrame(rows)
+
+
 def _empty_analysis_frames() -> dict[str, pd.DataFrame]:
     return {
         "fundamental_event_panel.csv": pd.DataFrame(columns=OUTCOME_COLUMNS),
         "fundamental_event_exclusions.csv": pd.DataFrame(columns=EXCLUSION_COLUMNS),
+        "fundamental_revision_audit.csv": pd.DataFrame(columns=REVISION_COLUMNS),
+        "feature_value_diagnostics.csv": pd.DataFrame(columns=[
+            "feature", "n", "median", "p01", "p05", "p95", "p99", "min", "max",
+            "diagnostic_only",
+        ]),
         "feature_coverage_summary.csv": pd.DataFrame(columns=[
             "feature", "event_count", "normalized_event_count", "unique_tickers",
             "valid_outcome_count", "first_signal_date", "last_signal_date",
@@ -724,14 +866,17 @@ def _empty_analysis_frames() -> dict[str, pd.DataFrame]:
         ]),
         "feature_relationship_summary.csv": pd.DataFrame(columns=[
             "feature", "horizon_days", "n", "unique_tickers", "unique_signal_months",
-            "pearson_correlation", "spearman_correlation", "coefficient", "standard_error",
-            "t_stat", "p_value", "confidence_interval_lower", "confidence_interval_upper",
+            "pearson_correlation", "spearman_correlation", "coefficient", "coefficient_bps",
+            "standard_error", "t_stat", "p_value", "neg_log10_p_value",
+            "confidence_interval_lower", "confidence_interval_upper",
             "covariance_method", "model_status", "reliable_sample", "sample_status",
-            "association_type", "q_value", "fdr_significant",
+            "association_type", "q_value", "fdr_significant", "event_day_coefficient",
+            "event_day_sign_agreement",
         ]),
         "feature_fdr_summary.csv": pd.DataFrame(columns=[
             "test_family", "feature", "horizon_days", "n", "unique_tickers",
-            "unique_signal_months", "p_value", "q_value", "reliable_sample", "fdr_significant",
+            "unique_signal_months", "p_value", "neg_log10_p_value", "q_value",
+            "reliable_sample", "fdr_significant",
         ]),
         "feature_quintile_summary.csv": pd.DataFrame(columns=[
             "feature", "horizon_days", "quintile", "n", "mean_return", "median_return",
@@ -800,11 +945,11 @@ def _render_report(handoff: Mapping[str, Any]) -> str:
         "",
         "## 3. SEC PIT methodology",
         "",
-        "`accepted_at` controls availability when present; `filing_date` is the fallback. `period_end` never controls information availability. Duplicate XBRL aliases are removed by economic observation/accession.",
+        "`accepted_at` controls availability when present; `filing_date` is the fallback. `period_end` never controls information availability. Each economic identity keeps only its first-known observation. Later identical disclosures and later revisions/restatements are excluded from primary events and retained in `fundamental_revision_audit.csv`.",
         "",
         "## 4. Feature construction",
         "",
-        "Nine verified SEC features use comparable fiscal periods. Pooled inference uses prior-only expanding within-ticker z-scores with at least four prior observations; raw FCF remains descriptive only.",
+        "Nine verified SEC features use comparable fiscal periods. Pooled inference uses prior-only within-ticker robust z-scores: median center, 1.4826×MAD scale, IQR/1.349 fallback, a numerical relative floor, and a fixed ±10 inference cap. Center, scale, method, unclipped value, and clipping status are recorded. Full-sample tail summaries are diagnostic only.",
         "",
         "## 5. Conservative signal timing",
         "",
@@ -820,7 +965,7 @@ def _render_report(handoff: Mapping[str, Any]) -> str:
         "",
         "## 8. Statistical framework",
         "",
-        "Primary inference is univariate OLS with two-way clustered covariance by ticker and signal calendar month. IID standard errors are never substituted.",
+        "Primary inference is univariate OLS with two-way clustered covariance by ticker and signal calendar month. IID standard errors are never substituted. Numerical p-values are floored at machine tiny and reported with `neg_log10_p_value`; coefficients are also reported in basis points.",
         "",
         "## 9. FDR results",
         "",
@@ -832,7 +977,7 @@ def _render_report(handoff: Mapping[str, Any]) -> str:
         "",
         "## 11. Same-date sensitivity",
         "",
-        "Company signals are collapsed to an unweighted event-day median. This is not an index aggregate.",
+        "Company signals are collapsed to an unweighted event-day median. This is not an index aggregate. Primary 5D/10D rows report whether event-day and company-event coefficient signs agree.",
         "",
         "## 12. Roll sensitivity",
         "",
@@ -852,11 +997,11 @@ def _render_report(handoff: Mapping[str, Any]) -> str:
         "",
         "## 16. What Part 2 does not establish",
         "",
-        "No causality, historical NDX aggregate, exact futures P&L, score, optimized weights, directional recommendation, or trading rule is established.",
+        "No causality, historical NDX aggregate, exact futures P&L, score, optimized weights, directional recommendation, or trading rule is established. `shares_outstanding_growth` remains in the 45-test family but is explicitly split-sensitive and must not be interpreted as pure dilution.",
         "",
         "## 17. Handoff to Part 3 / Part 5",
         "",
-        f"Ready for Part 3: `{str(handoff['ready_for_part3']).lower()}`. Ready for later Part 5 evidence integration: `{str(handoff['ready_for_part5_integration']).lower()}`. Statistical significance is not a completion requirement.",
+        f"Previous Pass 2 results invalidated for data integrity: `{str(handoff['previous_result_invalidated_due_to_data_integrity']).lower()}`. Ready for Part 3: `{str(handoff['ready_for_part3']).lower()}`. Ready for later Part 5 evidence integration: `{str(handoff['ready_for_part5_integration']).lower()}`. Statistical significance is not a completion requirement.",
         "",
     ])
 
@@ -883,12 +1028,19 @@ def run_part2_pass2(
     universe = pd.read_csv(input_paths["current_universe"], encoding="utf-8-sig")
     pass1_handoff = json.loads(input_paths["pass1_handoff"].read_text(encoding="utf-8"))
     frames = _empty_analysis_frames()
+    canonicalization_stats = {
+        "raw_economic_observation_count": 0,
+        "canonical_economic_observation_count": 0,
+        "repeated_disclosure_count": 0,
+        "revision_restatement_count": 0,
+        "canonical_primary_feature_event_count": 0,
+    }
     empirical = False
     status = "LOCAL_DATA_REQUIRED"
     if not fundamentals.empty and not universe.empty:
         governed = set(universe["ticker"].astype(str))
         fundamentals = fundamentals.loc[fundamentals["ticker"].astype(str).isin(governed)].copy()
-        events, exclusions = build_fundamental_events(
+        events, exclusions, revision_audit, canonicalization_stats = build_fundamental_events(
             fundamentals,
             research_start=research_start,
             research_end=research_end,
@@ -896,6 +1048,8 @@ def run_part2_pass2(
             comparable_duration_tolerance_days=int(config["feature_engineering"]["comparable_duration_tolerance_days"]),
             near_zero_denominator=float(config["feature_engineering"]["near_zero_denominator"]),
             extreme_margin_absolute=float(config["feature_engineering"]["extreme_margin_absolute"]),
+            robust_scale_relative_floor=float(config["feature_engineering"]["robust_scale_relative_floor"]),
+            normalization_clip_limit=float(config["feature_engineering"]["normalization_clip_limit"]),
         )
         prices = pd.read_csv(input_paths["prices"], encoding="utf-8-sig")
         panel = attach_forward_returns(
@@ -911,6 +1065,8 @@ def run_part2_pass2(
             confidence_level=float(config["inference"]["confidence_level"]),
             fdr_alpha=float(config["inference"]["fdr_alpha"]),
         )
+        event_day = event_day_sensitivity(panel)
+        relationships = add_event_day_sign_agreement(relationships, event_day)
         windows, stability = rolling_stability(
             panel, research_start=research_start, research_end=research_end,
             window_months=int(config["time_stability"]["window_months"]),
@@ -922,11 +1078,13 @@ def run_part2_pass2(
         frames = {
             "fundamental_event_panel.csv": panel,
             "fundamental_event_exclusions.csv": exclusions,
+            "fundamental_revision_audit.csv": revision_audit,
+            "feature_value_diagnostics.csv": feature_value_diagnostics(events),
             "feature_coverage_summary.csv": feature_coverage(events, panel),
             "feature_relationship_summary.csv": relationships,
             "feature_fdr_summary.csv": fdr,
             "feature_quintile_summary.csv": quintile_diagnostics(panel, minimum_n=int(config["quintiles"]["minimum_n"])),
-            "feature_event_day_sensitivity.csv": event_day_sensitivity(panel),
+            "feature_event_day_sensitivity.csv": event_day,
             "feature_roll_sensitivity.csv": roll_sensitivity(panel, material_change=float(config["roll_sensitivity"]["material_coefficient_change"])),
             "feature_rolling_stability.csv": windows,
             "feature_stability_summary.csv": stability,
@@ -949,6 +1107,16 @@ def run_part2_pass2(
     low_sample = relationships.loc[~relationships["reliable_sample"].astype(bool), ["feature", "horizon_days", "n"]].to_dict("records") if not relationships.empty else []
     roll_frame = frames["feature_roll_sensitivity.csv"]
     stability_frame = frames["feature_stability_summary.csv"]
+    exclusions_frame = frames["fundamental_event_exclusions.csv"]
+    raw_observations = int(canonicalization_stats["raw_economic_observation_count"])
+    canonical_observations = int(canonicalization_stats["canonical_economic_observation_count"])
+    clipped_event_count = int(panel.loc[panel["normalization_clipped"].astype(bool), "event_id"].nunique()) if not panel.empty else 0
+    insufficient_variation_count = int(exclusions_frame["reason"].eq("INSUFFICIENT_ROBUST_VARIATION").sum()) if not exclusions_frame.empty else 0
+    sign_disagreements = relationships.loc[
+        relationships["horizon_days"].isin(PRIMARY_HORIZONS)
+        & relationships["event_day_sign_agreement"].eq(False),
+        ["feature", "horizon_days"],
+    ].to_dict("records") if not relationships.empty else []
     handoff = {
         "part": 2, "pass": 2, "status": status, "as_of": now,
         "research_start": research_start.isoformat(), "research_end": research_end.isoformat(),
@@ -964,6 +1132,18 @@ def run_part2_pass2(
         "usable_features": usable_features,
         "primary_inferential_features": inferential,
         "descriptive_only_features": sorted(set(usable_features) - set(inferential)),
+        "raw_primary_event_count": raw_observations,
+        "canonical_primary_event_count": canonical_observations,
+        "repeated_disclosure_count": int(canonicalization_stats["repeated_disclosure_count"]),
+        "revision_restatement_count": int(canonicalization_stats["revision_restatement_count"]),
+        "event_canonicalization_ratio": canonical_observations / raw_observations if raw_observations else None,
+        "normalization_method": NORMALIZATION_METHOD,
+        "normalization_clip_limit": float(config["feature_engineering"]["normalization_clip_limit"]),
+        "normalization_clipped_event_count": clipped_event_count,
+        "insufficient_robust_variation_count": insufficient_variation_count,
+        "feature_quality_warnings": [
+            "shares_outstanding_growth is SPLIT_SENSITIVE_SHARE_COUNT and must not be interpreted as pure dilution."
+        ],
         "event_count": int(panel["event_id"].nunique()) if not panel.empty else 0,
         "valid_event_count": int(panel.loc[panel["forward_return"].notna(), "event_id"].nunique()) if not panel.empty else 0,
         "unique_ticker_count": int(panel["ticker"].nunique()) if not panel.empty else 0,
@@ -975,7 +1155,10 @@ def run_part2_pass2(
         "low_sample_relationships": low_sample,
         "roll_sensitivity_warnings": roll_frame.loc[roll_frame["material_change"].astype(bool), ["feature", "horizon_days", "sample"]].to_dict("records") if not roll_frame.empty else [],
         "stability_warnings": stability_frame.loc[~stability_frame["stable_direction"].astype(bool), ["feature", "horizon_days", "valid_window_count"]].to_dict("records") if not stability_frame.empty else [],
-        "data_quality_warnings": ["CURRENT_PROXY_COHORT is survivorship-biased and is not historical NDX membership."],
+        "data_quality_warnings": [
+            "CURRENT_PROXY_COHORT is survivorship-biased and is not historical NDX membership.",
+            *[f"Event-day coefficient sign disagrees for {item['feature']} at {item['horizon_days']}D." for item in sign_disagreements],
+        ],
         "alpha_enrichment_status": config["alpha_enrichment_status"],
         "2026_outcomes_included": False,
         "trading_strategy_generated": False,
@@ -985,6 +1168,8 @@ def run_part2_pass2(
         "ready_for_part5_integration": research_complete,
         "real_empirical_results_generated": empirical,
         "local_rerun_required": not empirical,
+        "previous_result_invalidated_due_to_data_integrity": True,
+        "previous_result_invalidation_reason": "Earlier results used repeated/revised disclosures as pseudo-events and non-robust expanding mean/std normalization with pathological leverage.",
     }
     handoff_path = output_dir / "part2_pass2_handoff.json"
     atomic_json(handoff, handoff_path)
@@ -1009,6 +1194,11 @@ def run_part2_pass2(
         "fdr_family": config["inference"]["family"],
         "covariance_method": "TWO_WAY_CLUSTER_TICKER_SIGNAL_MONTH",
         "cohort_definition": COHORT, "survivorship_limitation": SURVIVORSHIP_STATUS,
+        "event_canonicalization_policy": "FIRST_KNOWN_ECONOMIC_OBSERVATION",
+        "normalization_method": NORMALIZATION_METHOD,
+        "normalization_clip_limit": float(config["feature_engineering"]["normalization_clip_limit"]),
+        "robust_scale_relative_floor": float(config["feature_engineering"]["robust_scale_relative_floor"]),
+        "p_value_floor": P_VALUE_FLOOR,
         "random_seeds": {}, "alpha_network_calls_performed": False,
         "real_empirical_results_generated": empirical,
     }

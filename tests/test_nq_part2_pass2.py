@@ -18,10 +18,12 @@ from src.nq.fundamental_relationship import (
     OUTCOME_COLUMNS,
     SURVIVORSHIP_STATUS,
     _normalize_events,
+    add_event_day_sign_agreement,
     attach_forward_returns,
     build_fundamental_events,
     canonicalize_fundamentals,
     event_day_sensitivity,
+    feature_value_diagnostics,
     primary_relationships,
     quintile_diagnostics,
     roll_sensitivity,
@@ -95,8 +97,9 @@ def event_row(index, *, feature="revenue_yoy", ticker=None, signal_date=None, va
         "accession_number": f"acc-{index}", "feature": feature,
         "raw_feature_value": float(index),
         "research_feature_value": float(value if value is not None else (index - 30) / 10),
-        "normalization_method": "EXPANDING_WITHIN_TICKER_ZSCORE_PRIOR_ONLY",
-        "normalization_history_n": 4, "point_in_time_status": "PIT_SAFE",
+        "normalization_method": "EXPANDING_WITHIN_TICKER_ROBUST_Z_PRIOR_ONLY",
+        "normalization_history_n": 4, "normalization_clipped": False,
+        "point_in_time_status": "PIT_SAFE",
         "backtest_allowed": True, "source": "SEC", "source_role": "PRIMARY_REPORTED_FUNDAMENTALS",
         "cohort_definition": COHORT, "historical_index_membership_claim": False,
         "survivorship_status": SURVIVORSHIP_STATUS,
@@ -121,26 +124,49 @@ def panel_rows(count=60, *, feature="revenue_yoy", horizon=5, duplicate_values=F
 class NQPart2Pass2Tests(unittest.TestCase):
     def test_accepted_at_controls_availability_not_period_end(self):
         row = fundamental_row(accepted="2020-05-01T15:30:00Z", filed="2020-04-30", period_end="2020-03-31")
-        canonical, _ = canonicalize_fundamentals(pd.DataFrame([row]))
+        canonical, _, _, _ = canonicalize_fundamentals(pd.DataFrame([row]))
         self.assertEqual(canonical.iloc[0]["available_at"], pd.Timestamp("2020-05-01T15:30:00Z"))
         self.assertNotEqual(canonical.iloc[0]["available_at"].date(), canonical.iloc[0]["period_end"].date())
 
     def test_filing_date_is_conservative_fallback(self):
         row = fundamental_row(accepted="", filed="2020-04-30", period_end="2020-03-31")
-        canonical, _ = canonicalize_fundamentals(pd.DataFrame([row]))
+        canonical, _, _, _ = canonicalize_fundamentals(pd.DataFrame([row]))
         self.assertEqual(canonical.iloc[0]["available_at"], pd.Timestamp("2020-04-30T00:00:00Z"))
 
     def test_duplicate_xbrl_aliases_do_not_create_duplicate_events(self):
         row = fundamental_row()
         duplicate = {**row, "xbrl_concept": "Revenues"}
-        canonical, exclusions = canonicalize_fundamentals(pd.DataFrame([row, duplicate]))
+        canonical, exclusions, _, _ = canonicalize_fundamentals(pd.DataFrame([row, duplicate]))
         self.assertEqual(len(canonical), 1)
         self.assertIn("DUPLICATE_XBRL_ALIAS", set(exclusions["reason"]))
+
+    def test_repeated_disclosure_and_revision_are_audited_not_primary(self):
+        original = fundamental_row(value=100, accession="original")
+        repeated = fundamental_row(
+            value=100, accession="repeat", accepted="2020-05-10T20:00:00Z", filed="2020-05-10",
+        )
+        revised = fundamental_row(
+            value=110, accession="amendment", accepted="2020-06-01T20:00:00Z",
+            filed="2020-06-01", form="10-Q/A",
+        )
+        canonical, exclusions, audit, stats = canonicalize_fundamentals(
+            pd.DataFrame([revised, repeated, original])
+        )
+        self.assertEqual(len(canonical), 1)
+        self.assertEqual(canonical.iloc[0]["raw_value"], 100)
+        self.assertEqual(canonical.iloc[0]["accession_number"], "original")
+        self.assertEqual(
+            set(audit["classification"]),
+            {"REPEATED_DISCLOSURE_SAME_VALUE", "LATER_REVISION_OR_RESTATEMENT"},
+        )
+        self.assertEqual(stats["repeated_disclosure_count"], 1)
+        self.assertEqual(stats["revision_restatement_count"], 1)
+        self.assertTrue(set(audit["classification"]).issubset(set(exclusions["reason"])))
 
     def test_comparable_fiscal_period_required_for_yoy(self):
         prior = fundamental_row(fiscal_year=2019, fiscal_period="FY", form="10-K", period_start="2019-01-01", period_end="2019-12-31", accepted="2020-02-20T00:00:00Z")
         current = fundamental_row(fiscal_year=2020, fiscal_period="Q1", form="10-Q")
-        events, exclusions = build_fundamental_events(pd.DataFrame([prior, current]), research_start=date(2009, 11, 1), research_end=date(2025, 12, 31), minimum_prior_history=0)
+        events, exclusions, _, _ = build_fundamental_events(pd.DataFrame([prior, current]), research_start=date(2009, 11, 1), research_end=date(2025, 12, 31), minimum_prior_history=0)
         self.assertFalse(events["feature"].eq("revenue_yoy").any())
         self.assertIn("INCOMPATIBLE_FISCAL_PERIOD", set(exclusions["reason"]))
 
@@ -149,13 +175,13 @@ class NQPart2Pass2Tests(unittest.TestCase):
             fundamental_row(metric="operating_cash_flow", value=100),
             fundamental_row(metric="capital_expenditures", value=25, period_end="2020-06-30"),
         ]
-        events, _ = build_fundamental_events(pd.DataFrame(rows), research_start=date(2009, 11, 1), research_end=date(2025, 12, 31), minimum_prior_history=0)
+        events, _, _, _ = build_fundamental_events(pd.DataFrame(rows), research_start=date(2009, 11, 1), research_end=date(2025, 12, 31), minimum_prior_history=0)
         self.assertFalse(events["feature"].eq("free_cash_flow").any())
 
     def test_raw_fcf_uses_within_company_expanding_normalization(self):
-        events, _ = build_fundamental_events(pd.DataFrame(raw_fcf_history()), research_start=date(2009, 11, 1), research_end=date(2025, 12, 31), minimum_prior_history=4)
+        events, _, _, _ = build_fundamental_events(pd.DataFrame(raw_fcf_history()), research_start=date(2009, 11, 1), research_end=date(2025, 12, 31), minimum_prior_history=4)
         fcf = events.loc[events["feature"].eq("free_cash_flow")]
-        self.assertTrue(fcf["normalization_method"].eq("EXPANDING_WITHIN_TICKER_ZSCORE_PRIOR_ONLY").all())
+        self.assertTrue(fcf["normalization_method"].eq("EXPANDING_WITHIN_TICKER_ROBUST_Z_PRIOR_ONLY").all())
         self.assertTrue(fcf.iloc[:4]["research_feature_value"].isna().all())
         self.assertTrue(fcf.iloc[4:]["research_feature_value"].notna().all())
 
@@ -172,6 +198,59 @@ class NQPart2Pass2Tests(unittest.TestCase):
         self.assertTrue(normalized["research_feature_value"].isna().all())
         self.assertTrue(exclusions["reason"].eq("INSUFFICIENT_NORMALIZATION_HISTORY").all())
 
+    def test_robust_normalization_uses_mad_and_records_parameters(self):
+        base = pd.DataFrame([event_row(i, feature="free_cash_flow", ticker="AAPL") for i in range(5)])
+        base["raw_feature_value"] = [0, 1, 2, 3, 4]
+        normalized, _ = _normalize_events(base, minimum_prior_history=4)
+        row = normalized.iloc[4]
+        self.assertEqual(row["normalization_scale_method"], "MAD_X_1.4826")
+        self.assertAlmostEqual(row["normalization_center"], 1.5)
+        self.assertAlmostEqual(row["normalization_scale"], 1.4826)
+        self.assertAlmostEqual(row["research_feature_value"], 2.5 / 1.4826)
+
+    def test_robust_normalization_uses_iqr_fallback(self):
+        base = pd.DataFrame([event_row(i, feature="free_cash_flow", ticker="AAPL") for i in range(6)])
+        base["raw_feature_value"] = [0, 0, 0, 1, 1, 2]
+        normalized, _ = _normalize_events(base, minimum_prior_history=5)
+        row = normalized.iloc[5]
+        self.assertEqual(row["normalization_scale_method"], "IQR_DIV_1.349_FALLBACK")
+        self.assertTrue(np.isfinite(row["research_feature_value"]))
+
+    def test_insufficient_robust_variation_is_not_inferred(self):
+        base = pd.DataFrame([event_row(i, feature="free_cash_flow", ticker="AAPL") for i in range(5)])
+        base["raw_feature_value"] = [7, 7, 7, 7, 8]
+        normalized, exclusions = _normalize_events(base, minimum_prior_history=4)
+        self.assertTrue(pd.isna(normalized.iloc[4]["research_feature_value"]))
+        self.assertEqual(normalized.iloc[4]["normalization_scale_method"], "INSUFFICIENT_ROBUST_VARIATION")
+        self.assertIn("INSUFFICIENT_ROBUST_VARIATION", set(exclusions["reason"]))
+
+    def test_extreme_robust_z_is_clipped_and_audited(self):
+        base = pd.DataFrame([event_row(i, feature="free_cash_flow", ticker="AAPL") for i in range(5)])
+        base["raw_feature_value"] = [0, 1, 2, 3, 1_000_000]
+        normalized, exclusions = _normalize_events(base, minimum_prior_history=4)
+        row = normalized.iloc[4]
+        self.assertGreater(row["research_feature_value_unclipped"], 10)
+        self.assertEqual(row["research_feature_value"], 10)
+        self.assertTrue(row["normalization_clipped"])
+        self.assertIn("ROBUST_Z_CLIPPED_FOR_INFERENCE", set(exclusions["reason"]))
+
+    def test_shares_growth_remains_in_family_and_is_split_sensitive(self):
+        prior = fundamental_row(
+            metric="shares_outstanding", fiscal_year=2019, value=100, accession="shares-prior",
+            period_start="2019-01-01", period_end="2019-03-31", accepted="2019-04-25T20:00:00Z",
+            filed="2019-04-25",
+        )
+        current = fundamental_row(metric="shares_outstanding", fiscal_year=2020, value=200, accession="shares-current")
+        events, _, _, _ = build_fundamental_events(
+            pd.DataFrame([prior, current]), research_start=date(2009, 11, 1),
+            research_end=date(2025, 12, 31), minimum_prior_history=0,
+        )
+        share_event = events.loc[events["feature"].eq("shares_outstanding_growth")].iloc[0]
+        self.assertEqual(share_event["feature_quality_flag"], "SPLIT_SENSITIVE_SHARE_COUNT")
+        relationships, _ = primary_relationships(panel_rows(10))
+        self.assertEqual(len(relationships), 45)
+        self.assertIn("shares_outstanding_growth", set(relationships["feature"]))
+
     def test_information_date_maps_to_strictly_later_close(self):
         event = pd.DataFrame([event_row(0, signal_date="2025-12-01")])
         panel = attach_forward_returns(event, synthetic_prices(), research_end=date(2025, 12, 31))
@@ -186,7 +265,7 @@ class NQPart2Pass2Tests(unittest.TestCase):
 
     def test_no_2026_fundamental_information_enters_events(self):
         rows = raw_fcf_history(count=2, start_year=2025)
-        events, _ = build_fundamental_events(pd.DataFrame(rows), research_start=date(2009, 11, 1), research_end=date(2025, 12, 31), minimum_prior_history=0)
+        events, _, _, _ = build_fundamental_events(pd.DataFrame(rows), research_start=date(2009, 11, 1), research_end=date(2025, 12, 31), minimum_prior_history=0)
         self.assertFalse(pd.to_datetime(events["available_at"], utc=True).dt.year.ge(2026).any())
 
     def test_two_way_cluster_inference_executes_without_iid_fallback(self):
@@ -195,6 +274,42 @@ class NQPart2Pass2Tests(unittest.TestCase):
         self.assertEqual(row["covariance_method"], "TWO_WAY_CLUSTER_TICKER_SIGNAL_MONTH")
         self.assertNotIn("IID", row["covariance_method"])
         self.assertEqual(len(fdr), len(FEATURES) * len(HORIZONS))
+        self.assertGreater(row["p_value"], 0)
+        self.assertTrue(np.isfinite(row["neg_log10_p_value"]))
+        self.assertAlmostEqual(row["coefficient_bps"], row["coefficient"] * 10000)
+
+    def test_primary_rows_report_event_day_sign_agreement(self):
+        panel = panel_rows()
+        relationships, _ = primary_relationships(
+            panel, min_n=50, min_unique_tickers=20, min_unique_signal_months=24,
+        )
+        result = add_event_day_sign_agreement(relationships, event_day_sensitivity(panel))
+        row = result.loc[result["feature"].eq("revenue_yoy") & result["horizon_days"].eq(5)].iloc[0]
+        self.assertTrue(bool(row["event_day_sign_agreement"]))
+        self.assertTrue(np.isfinite(row["event_day_coefficient"]))
+
+    def test_zero_p_value_underflow_is_floored(self):
+        panel = panel_rows()
+        panel["forward_return"] = 0.002 * panel["research_feature_value"]
+        relationships, fdr = primary_relationships(
+            panel, min_n=50, min_unique_tickers=20, min_unique_signal_months=24,
+        )
+        row = relationships.loc[
+            relationships["feature"].eq("revenue_yoy") & relationships["horizon_days"].eq(5)
+        ].iloc[0]
+        fdr_row = fdr.loc[fdr["feature"].eq("revenue_yoy") & fdr["horizon_days"].eq(5)].iloc[0]
+        self.assertEqual(row["p_value"], np.finfo(float).tiny)
+        self.assertEqual(fdr_row["q_value"], np.finfo(float).tiny)
+        self.assertAlmostEqual(row["neg_log10_p_value"], -np.log10(np.finfo(float).tiny))
+
+    def test_feature_value_diagnostics_are_explicitly_diagnostic(self):
+        events = pd.DataFrame([event_row(i) for i in range(5)])
+        diagnostics = feature_value_diagnostics(events)
+        row = diagnostics.loc[diagnostics["feature"].eq("revenue_yoy")].iloc[0]
+        self.assertEqual(row["n"], 5)
+        self.assertTrue(row["diagnostic_only"])
+        self.assertEqual(row["min"], 0)
+        self.assertEqual(row["max"], 4)
 
     def test_low_sample_rules_remain_visible(self):
         relationships, _ = primary_relationships(panel_rows(10), min_n=50, min_unique_tickers=20, min_unique_signal_months=24)
@@ -235,7 +350,7 @@ class NQPart2Pass2Tests(unittest.TestCase):
 
     def test_current_only_alpha_fields_are_excluded(self):
         row = fundamental_row(metric="forward_eps")
-        events, _ = build_fundamental_events(pd.DataFrame([row]), research_start=date(2009, 11, 1), research_end=date(2025, 12, 31), minimum_prior_history=0)
+        events, _, _, _ = build_fundamental_events(pd.DataFrame([row]), research_start=date(2009, 11, 1), research_end=date(2025, 12, 31), minimum_prior_history=0)
         self.assertTrue(events.empty)
 
     def test_empty_local_run_makes_no_alpha_call_or_empirical_claim(self):

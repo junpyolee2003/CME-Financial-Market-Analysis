@@ -42,8 +42,10 @@ features:
   - shares_outstanding_growth
 
 feature_engineering:
-  normalization: EXPANDING_WITHIN_TICKER_ZSCORE_PRIOR_ONLY
+  normalization: EXPANDING_WITHIN_TICKER_ROBUST_Z_PRIOR_ONLY
   minimum_prior_history: 4
+  robust_scale_relative_floor: 1.0e-8
+  normalization_clip_limit: 10.0
   comparable_duration_tolerance_days: 45
   near_zero_denominator: 1.0e-12
   extreme_margin_absolute: 5.0
