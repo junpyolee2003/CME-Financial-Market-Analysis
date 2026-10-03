@@ -1,0 +1,15 @@
+component_id,workspace,status,scope,update_architecture
+python_api,SHARED,READY,FastAPI /api/v1 governed state,SCHEDULED/READ_ONLY
+nextjs_terminal,SHARED,READY,Korean-first three-workspace shell,FAST_POLL_CLIENT
+macro_workspace,MACRO_REGIME,READY_FROZEN_DATA,Read-only frozen regime and deterministic explanation,VERSIONED_RESEARCH
+asset_shell,ASSET_ANALYSIS,READY_SHELL,Five assets; no fake current quotes,PROVIDER_HOOK
+calendar_shell,EVENT_CALENDAR,READY_SHELL,Normalized contract; no fabricated schedules,PROVIDER_HOOK
+provider_health,SHARED,READY,Module-scoped degradation,STATUS_HOOK
+asset_registry,SHARED,READY,Standard/micro/option identities centralized,VERSIONED_CONFIG
+chart_registry,SHARED,READY,Truthful intervals and scalar/OHLC types,VERSIONED_CONFIG
+indicator_registry,ASSET_ANALYSIS,READY_CONTRACT,Python engines referenced; no React formulas,VERSIONED_CONFIG
+drawing_contract,ASSET_ANALYSIS,SCHEMA_ONLY,System/user source classes separated,FUTURE
+actual_contract_market,ASSET_ANALYSIS,PROVIDER_REQUIRED,No licensed market provider connected,STREAM_FUTURE
+futures_options,ASSET_ANALYSIS,LICENSE_OR_ENTITLEMENT_REQUIRED,Strict futures identities; empty states,STREAM_FUTURE
+optional_news,SHARED,OPTIONAL_PROVIDER_NOT_CONFIGURED,Terminal starts without Telegram,STREAM_FUTURE
+portable_runtime,SHARED,READY,Setup/run scripts and automatic runtime directories,LOCAL_RUNTIME

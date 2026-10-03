@@ -1,0 +1,26 @@
+import { assetSchema, overviewSchema, providerSchema, type Asset, type MacroOverview, type Provider } from "./contracts";
+
+export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+export const API_TIMEOUT_MS = 5_000;
+
+export type ApiResult<T> = { ok:true; data:T } | { ok:false; data:null; error:{code:string; messageKo:string} };
+
+async function request<T>(path:string, parse:(value:unknown)=>T):Promise<ApiResult<T>> {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),API_TIMEOUT_MS);
+  try {
+    const response=await fetch(`${API_BASE_URL}${path}`,{signal:controller.signal,cache:"no-store"});
+    if(!response.ok) throw new Error(`HTTP_${response.status}`);
+    return {ok:true,data:parse(await response.json())};
+  } catch(error) {
+    const code=error instanceof Error && error.name==="AbortError" ? "TIMEOUT" : "DEGRADED";
+    return {ok:false,data:null,error:{code,messageKo:"분석 API에 연결할 수 없습니다. 저장된 화면 계약으로 계속합니다."}};
+  } finally { clearTimeout(timer); }
+}
+
+export const api = {
+  macroOverview:()=>request<MacroOverview>("/api/v1/macro/overview",v=>overviewSchema.parse(v)),
+  assets:()=>request<Asset[]>("/api/v1/assets",v=>assetSchema.array().parse((v as {assets:unknown}).assets)),
+  providers:()=>request<Provider[]>("/api/v1/providers",v=>providerSchema.array().parse((v as {providers:unknown}).providers)),
+  systemStatus:()=>request<Record<string,unknown>>("/api/v1/system/status",v=>v as Record<string,unknown>),
+};

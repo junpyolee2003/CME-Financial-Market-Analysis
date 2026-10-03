@@ -25,6 +25,15 @@ data/processed/
 data/qa/
 data/results/
 data/update_cache/
+data/runtime/
+data/cache/terminal/
+
+# Final terminal generated files
+terminal/node_modules/
+terminal/.next/
+terminal/*.tsbuildinfo
+*.session
+*.session-journal
 
 # Large / binary data files
 *.xlsx

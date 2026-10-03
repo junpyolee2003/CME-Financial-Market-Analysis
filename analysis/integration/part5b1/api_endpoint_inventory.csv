@@ -1,0 +1,11 @@
+method,path,purpose,status,secrets_exposed
+GET,/api/v1/health,health and runtime bootstrap,IMPLEMENTED,false
+GET,/api/v1/providers,safe provider health,IMPLEMENTED,false
+GET,/api/v1/macro/overview,macro workspace payload,IMPLEMENTED,false
+GET,/api/v1/macro/regime,frozen regime; no refit,IMPLEMENTED,false
+GET,/api/v1/macro/series,macro series registry,IMPLEMENTED,false
+GET,/api/v1/macro/series/{dataset_id},scalar chart payload,IMPLEMENTED,false
+GET,/api/v1/assets,asset registry,IMPLEMENTED,false
+GET,/api/v1/assets/{asset},asset shell and options empty state,IMPLEMENTED,false
+GET,/api/v1/charts/registry,chart/indicator/drawing contracts,IMPLEMENTED,false
+GET,/api/v1/system/status,module-scoped system degradation,IMPLEMENTED,false

@@ -1,0 +1,280 @@
+{
+  "part": "5B-1",
+  "as_of": "2026-10-03T00:00:00+09:00",
+  "base_commit": "900c3f56b8ca3aa1f9865d41afd8f83bc45f8405",
+  "generator": "scripts/build_part5b1_handoff.py",
+  "outputs": [
+    {
+      "path": "analysis/integration/part5b1/api_endpoint_inventory.csv",
+      "sha256": "970e11bc27ef6114a0b857d6bda462999af4015630b0c9a8bd63b0542c73bc90",
+      "bytes": 738
+    },
+    {
+      "path": "analysis/integration/part5b1/asset_registry.csv",
+      "sha256": "8b01fa416143943a8af89a5ddd27ef35f026abfc33588f70ddd82d34f954f4db",
+      "bytes": 1153
+    },
+    {
+      "path": "analysis/integration/part5b1/chart_registry.csv",
+      "sha256": "ba0794cd1b089ba2b95292fbbfbac1f87c3fea5cdd15aecdce90edd2ef854745",
+      "bytes": 7813
+    },
+    {
+      "path": "analysis/integration/part5b1/frontend_component_inventory.csv",
+      "sha256": "2c6d9d7661e7d961e0a85552877363bdd6065fb6eac0dfd5d83fa19cf6ff6a16",
+      "bytes": 673
+    },
+    {
+      "path": "analysis/integration/part5b1/macro_series_registry.csv",
+      "sha256": "39e72ab9bce877a24eeac594e361cc90a35d04e540e0c234d94ce5dd9f665f93",
+      "bytes": 3873
+    },
+    {
+      "path": "analysis/integration/part5b1/part5b1_handoff.json",
+      "sha256": "8d85fefdb4e6a48bbfd7f4741d952edb11bfb9241c3a654fd4f25c26c038f73b",
+      "bytes": 2384
+    },
+    {
+      "path": "analysis/integration/part5b1/production_component_status.csv",
+      "sha256": "a1924d5380fe755be9264130b20692144a47fe4cef191eae9feb7ce5ed65ae9b",
+      "bytes": 1386
+    },
+    {
+      "path": "analysis/integration/part5b1/provider_registry.csv",
+      "sha256": "832847fc5cd006bfb95f483fb97585d9a496afa385ff5ba0613f2281a622f6e0",
+      "bytes": 842
+    },
+    {
+      "path": "analysis/integration/part5b1/team_runtime_audit.csv",
+      "sha256": "2be971b0c98141ca0d4ff69d5fc1432607f78fdb3f456e8851e41e9338021348",
+      "bytes": 508
+    },
+    {
+      "path": "analysis/integration/PART5B1_PRODUCTION_BACKBONE.md",
+      "sha256": "31d6d6270ccb50ebcca9c46bf3bfe2d6375d931a0cf203af3849327b4ddda7b9",
+      "bytes": 2426
+    }
+  ],
+  "implementation_sources": [
+    {
+      "path": ".env.example",
+      "sha256": "a1a8c8a81938652afabdfeb7edaa6022aa1efb19d8b10066d8924d57ade595b4"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "b8a4428c3fae46b59c5a74b2bf4f0863079a67d960d4681d40b7c9d31fcccbb0"
+    },
+    {
+      "path": "README.md",
+      "sha256": "34e58a6bf91c65d2dfa7112418228f19579c6f52d99a1532f85c3c08f1d2905c"
+    },
+    {
+      "path": "docs/part5b1_runtime.md",
+      "sha256": "fd2850a29eba93f9d0b327b86e28d2de4e59c25f81401ca05598114a9ce3b10b"
+    },
+    {
+      "path": "requirements-api.txt",
+      "sha256": "38ed0317fd23238552e07a49410d951e0ed4f88ef3470dfdb3dfa498cca9555c"
+    },
+    {
+      "path": "run_dashboard.ps1",
+      "sha256": "3249009313a94190cd706f890bbcbc1ff38cf39e292eee6b35f83c0f23975ba0"
+    },
+    {
+      "path": "scripts/build_part5b1_handoff.py",
+      "sha256": "603079d09466441676bedfd88493b837e908bc1ccb96f4545ac9b9f540c85000"
+    },
+    {
+      "path": "services/__init__.py",
+      "sha256": "2098f331c1cdfed338c8b582ff9359746ac92302dd4a3e810e250eb52c19434c"
+    },
+    {
+      "path": "services/__pycache__/__init__.cpython-312.pyc",
+      "sha256": "e5956637b045d635c16baea101c580b5e0457664a490b0e2a3ca868738d4891b"
+    },
+    {
+      "path": "services/api/__init__.py",
+      "sha256": "1ff7809d6a9090ec1ffff8fa0ac691ec0f0a81ed4309360f4adfc34380ea2cb7"
+    },
+    {
+      "path": "services/api/__pycache__/__init__.cpython-312.pyc",
+      "sha256": "2d78b63eb49af944866b65560c9551cff420b04f8c9c52dcd4d55dc49a922160"
+    },
+    {
+      "path": "services/api/__pycache__/app.cpython-312.pyc",
+      "sha256": "7727e6931075f010b21f230935ffa4def650a8eb4e1bbeb0c22593c17c2e7501"
+    },
+    {
+      "path": "services/api/__pycache__/assets.cpython-312.pyc",
+      "sha256": "f96150e624078b6578f2ff8c9a68b9a2ff2b6809c71d93e792b092613eafc1c5"
+    },
+    {
+      "path": "services/api/__pycache__/charts.cpython-312.pyc",
+      "sha256": "da0ee7ae411fde38c61a14fcb1d881bfbdf3c912d87d546775d0dbacc68ea21b"
+    },
+    {
+      "path": "services/api/__pycache__/contracts.cpython-312.pyc",
+      "sha256": "73d863d004905c664ec464f6b8f93d991e6856bf71fb6aa1cce98267146b48c4"
+    },
+    {
+      "path": "services/api/__pycache__/freshness.cpython-312.pyc",
+      "sha256": "f04d8336e29230d2a67dd02fa571307bc4295c378bba81dbcd9a86f361f50a72"
+    },
+    {
+      "path": "services/api/__pycache__/health.cpython-312.pyc",
+      "sha256": "0e286a200dfbcd8b44cd40fb5291ec9f77c9723bce1cb841c0b1a93a1a50b914"
+    },
+    {
+      "path": "services/api/__pycache__/macro.cpython-312.pyc",
+      "sha256": "791b40937915b878c6a3397905599e5c489980e1a27ad26ec8325f0566fe0dda"
+    },
+    {
+      "path": "services/api/__pycache__/providers.cpython-312.pyc",
+      "sha256": "a2466185f84cba9abe581c20736c706174ccbb6b48ea5b0358747f80a1968a40"
+    },
+    {
+      "path": "services/api/__pycache__/registry.cpython-312.pyc",
+      "sha256": "89bffaf3356de8fdc1912ecefb1dc2714ba81588062bd428359144c8c46028b8"
+    },
+    {
+      "path": "services/api/app.py",
+      "sha256": "e06aaf326db9121f3a67a986fae76bb34840aeaa9cf1e830f4dfbf6258a5c12d"
+    },
+    {
+      "path": "services/api/assets.py",
+      "sha256": "0d969dd2ccafe7846909d5df5a3f3d1837ef5144a9221ba3a26fd28a54dec0ed"
+    },
+    {
+      "path": "services/api/charts.py",
+      "sha256": "762078f161a3ce21e43d2765cc5d7d6b3349ce3590c9ff54f963156d829f6205"
+    },
+    {
+      "path": "services/api/contracts.py",
+      "sha256": "a458e3f0ea1128b12b48d26f5105d6b6f8aabc87ed5502a7ca18490270772cc2"
+    },
+    {
+      "path": "services/api/freshness.py",
+      "sha256": "56f8c769efad16f2c1fafdad76c368ac9719565ca0d6d934a42e8b3016a7c2a4"
+    },
+    {
+      "path": "services/api/health.py",
+      "sha256": "21d07e705fbbc37ce363bb79b8779e66c968c13b39ffc87e9629450372fe5036"
+    },
+    {
+      "path": "services/api/macro.py",
+      "sha256": "cbbedadaf7ebcfaeb61a59be82a033bacd1c85fce7d45c29b7bba49cecb0fa20"
+    },
+    {
+      "path": "services/api/providers.py",
+      "sha256": "5a7b19fd7c0f989ff1abf7429e2da3f9e0b803eb119ff233e12c8d22303153da"
+    },
+    {
+      "path": "services/api/registry.py",
+      "sha256": "acf1ec9a66f3f8aa2e3a0474886c2cc1195d4b12d71468b0eee393bcfc5bc146"
+    },
+    {
+      "path": "setup.ps1",
+      "sha256": "ec1aab716ac91ccd8d332ea49ada46f6efeb3ba5556c25d0df641e589a623fee"
+    },
+    {
+      "path": "terminal/README.md",
+      "sha256": "fe3bb677192f8969a323f00d42c9433e9da98ca68e7e537d20e5e169f3ebaa30"
+    },
+    {
+      "path": "terminal/app/assets/page.tsx",
+      "sha256": "5529d44f2040c13a812d16dc5fbc33286a34d1803445510f2395de17d2da19b7"
+    },
+    {
+      "path": "terminal/app/calendar/page.tsx",
+      "sha256": "b622cd477704a49c1cb55659433bcadfbaf73bf7d73051f8ae1820c0323881ba"
+    },
+    {
+      "path": "terminal/app/globals.css",
+      "sha256": "23581415935448db86b38bf2d41e74dc8c5b11d59c2b034d1479952cd28ce68e"
+    },
+    {
+      "path": "terminal/app/layout.tsx",
+      "sha256": "3ed189d6bb6ea6cc3f733369dd8db0a57f9e23f2011dbd347c0afaf36c27d466"
+    },
+    {
+      "path": "terminal/app/page.tsx",
+      "sha256": "9169d36ef7262489e7bae383d126d8a8c7ec32a3eed891f32072b19208d423c9"
+    },
+    {
+      "path": "terminal/app/status/page.tsx",
+      "sha256": "9d7cce7a411fa7f042550d1817b6a05968ad997a32d52962d110140f8bb27068"
+    },
+    {
+      "path": "terminal/components/asset-workspace.tsx",
+      "sha256": "27e04b5f12d01e73c711c1d64633df35473f45cc8fc592a0eda0929c23c35f55"
+    },
+    {
+      "path": "terminal/components/calendar-workspace.tsx",
+      "sha256": "d1f5504de282d670a7a78019d7318cf640d6a193353b3119d5da4e11c0d24212"
+    },
+    {
+      "path": "terminal/components/macro-workspace.tsx",
+      "sha256": "1e6596b805114d139e47c8eb47f7ffa0662a5c0705ea45485a44a83c5bbca959"
+    },
+    {
+      "path": "terminal/components/status-workspace.tsx",
+      "sha256": "0f01717f272df2f10ad74a51b3c6a04fe081a3f51b89bcd937d02874d47d2f11"
+    },
+    {
+      "path": "terminal/components/terminal-shell.tsx",
+      "sha256": "87c4ece9096f43f83266895443ad3ca316a7724f92b607af161915c36fa17263"
+    },
+    {
+      "path": "terminal/config/navigation.ts",
+      "sha256": "0277d46584f9dfe18e93b2b40a916e2d753fa8d023ac4e1851cc1d56825119b9"
+    },
+    {
+      "path": "terminal/lib/api.ts",
+      "sha256": "74ef6f917c352fe5a2016173a9e59403c2bde6fa7251dace6b8f4df035af879c"
+    },
+    {
+      "path": "terminal/lib/contracts.ts",
+      "sha256": "a7adda83c6ca48d8a441b85c0a5fd8e75080bcbcb974939a8bee40cb6adfa1eb"
+    },
+    {
+      "path": "terminal/next-env.d.ts",
+      "sha256": "1862ac4bbbc5192d4bf562161df66ea547ed3e67173100656ab606ae9797db2b"
+    },
+    {
+      "path": "terminal/next.config.ts",
+      "sha256": "3d3f10fb9a3d85734421dd0feaa9fd58eb112ee4906a17ccd67edb9f4147a052"
+    },
+    {
+      "path": "terminal/package-lock.json",
+      "sha256": "58ef317c969d954ac7dc6e8f6b86e1277e02b85c76efb1f377416913a8d33abd"
+    },
+    {
+      "path": "terminal/package.json",
+      "sha256": "fb5c8175a2e9b0d1a71ae5ff003ac8da9ece30e17540fc492d5f3f6b2f34edd4"
+    },
+    {
+      "path": "terminal/tests/design.test.ts",
+      "sha256": "d23dc7138f19cf75b7546b2cfd1ad1b9d15e5be90331f4765f0b7c7d4b0ff41d"
+    },
+    {
+      "path": "terminal/tests/terminal.test.tsx",
+      "sha256": "f2e8d5b2647f752e64945ddbde023863ff0464d28f9b97affa3841a7cd4164f0"
+    },
+    {
+      "path": "terminal/tsconfig.json",
+      "sha256": "8d56076ca5fd137732d69c999b6797d914c1525458ba8b0a1039ce349b2cf18b"
+    },
+    {
+      "path": "terminal/vitest.config.ts",
+      "sha256": "989e8f0c58a9b2d0053070c0b8f57216395fe976abb037a97cbed3e272a4d769"
+    },
+    {
+      "path": "tests/test_part5b1_api.py",
+      "sha256": "9a3828835ab3df003243c3ea0cf94fdcb0e0ddb294283699d4e373eb9b5f2638"
+    },
+    {
+      "path": "tests/test_part5b1_handoff.py",
+      "sha256": "f23fe55714ab27ad99773b916231efde4b2fca5ee41f7e4f039f8bdbb4794d2c"
+    }
+  ]
+}

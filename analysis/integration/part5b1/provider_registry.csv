@@ -1,0 +1,7 @@
+provider_id,provider_name,category,configuration_mode,default_connection_status,default_freshness_status,degradation_scope,secrets_exposed
+fred,FRED / ALFRED,MACRO,ENVIRONMENT_DEPENDENT,NOT_CONFIGURED,UNAVAILABLE,macro_current_refresh,false
+eia,U.S. EIA,ENERGY,ENVIRONMENT_DEPENDENT,NOT_CONFIGURED,UNAVAILABLE,energy_fundamentals,false
+cqg,CQG,MARKET_AND_OPTIONS,INTERFACE_ONLY,ENTITLEMENT_REQUIRED,ENTITLEMENT_REQUIRED,actual_contract_prices;futures_options,false
+cme_licensed,CME licensed provider,MARKET_AND_OPTIONS,INTERFACE_ONLY,LICENSE_REQUIRED,LICENSE_REQUIRED,actual_contract_prices;futures_options,false
+telegram,Telegram MTProto,NEWS,ENVIRONMENT_DEPENDENT,NOT_CONFIGURED,UNAVAILABLE,realtime_news,false
+yahoo_auxiliary,Yahoo auxiliary,RESEARCH_PRICE,INTERFACE_ONLY,VERSIONED_RESEARCH_ONLY,AUXILIARY,historical_research_charts,false

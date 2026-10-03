@@ -1,0 +1,58 @@
+{
+  "part": 5,
+  "pass": "B-1",
+  "status": "COMPLETE_WITH_PROVIDER_BLOCKERS",
+  "as_of": "2026-10-03T00:00:00+09:00",
+  "base_commit": "900c3f56b8ca3aa1f9865d41afd8f83bc45f8405",
+  "ui_architecture": "NEXTJS_PRIMARY_PYTHON_BACKEND",
+  "python_api_status": "READY_VERSIONED_READ_ONLY_GOVERNED",
+  "nextjs_terminal_status": "READY_KOREAN_THREE_WORKSPACE_SHELL",
+  "macro_workspace_status": "READY_FROZEN_REGIME_NO_REFIT",
+  "asset_shell_status": "READY_COMMON_SHELL_NO_LIVE_QUOTES",
+  "calendar_shell_status": "READY_CONTRACT_SHELL_NO_FABRICATED_SCHEDULES",
+  "asset_registry_status": "READY",
+  "chart_registry_status": "READY",
+  "provider_registry_status": "READY_MODULE_SCOPED_DEGRADATION",
+  "macro_series_count": 37,
+  "chartable_series_count": 34,
+  "realtime_market_provider_status": "PROVIDER_REQUIRED_NO_MOCK_FALLBACK",
+  "options_provider_status_by_asset": {
+    "NQ": "ENTITLEMENT_REQUIRED_OR_LICENSE_REQUIRED",
+    "GC": "ENTITLEMENT_REQUIRED_OR_LICENSE_REQUIRED",
+    "SI": "ENTITLEMENT_REQUIRED_OR_LICENSE_REQUIRED",
+    "CL": "ENTITLEMENT_REQUIRED_OR_LICENSE_REQUIRED",
+    "NG": "ENTITLEMENT_REQUIRED_OR_LICENSE_REQUIRED"
+  },
+  "news_provider_status": "OPTIONAL_NOT_REQUIRED_FOR_STARTUP",
+  "automatic_update_architecture_status": "CONTRACT_AND_PROVIDER_HOOKS_READY_STREAM_FAST_POLL_EVENT_SCHEDULED_VERSIONED",
+  "team_portability_status": "READY_CLEAN_MACHINE_SCRIPTS",
+  "setup_script_status": "READY",
+  "run_script_status": "READY",
+  "personal_path_violations": 0,
+  "embedded_secret_violations": 0,
+  "mock_market_production_violations": 0,
+  "frozen_nq_modified": false,
+  "numeric_scenario_probabilities_generated": false,
+  "monthly_forecast_generated": false,
+  "trade_recommendation_generated": false,
+  "ready_for_part5b2": true,
+  "blocking_issues": [
+    "licensed/entitled actual-contract market provider",
+    "futures-options entitlements/licenses for all assets",
+    "optional real-time news credentials and runtime",
+    "unified verified calendar provider",
+    "advanced chart/drawing implementation"
+  ],
+  "local_rerun_required": false,
+  "local_commands": [
+    "powershell -ExecutionPolicy Bypass -File .\\setup.ps1",
+    "Copy-Item .env.example .env",
+    "powershell -ExecutionPolicy Bypass -File .\\run_dashboard.ps1"
+  ],
+  "violation_files": {
+    "personal": [],
+    "secret": [],
+    "mock": []
+  },
+  "frozen_nq_changed_files": []
+}

@@ -1,8 +1,20 @@
 # CME Financial Market Analysis
 
-매크로 레짐 연구와 로컬 시장 대시보드.
+매크로 레짐 연구와 멀티에셋 터미널.
 
-## 로컬 대시보드
+## 최종 터미널 (Part 5B-1)
+
+`terminal/`은 한국어 우선 Next.js 화면이고, `services/api/`는 동결 연구 결과를 읽기 전용으로 제공하는 FastAPI 서비스다. 실제 계약 공급자가 없으면 가격을 만들지 않고 `— / 공급자 미연결`로 표시한다.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+Copy-Item .env.example .env
+powershell -ExecutionPolicy Bypass -File .\run_dashboard.ps1
+```
+
+브라우저는 `http://127.0.0.1:3000`, 분석 API 상태는 `http://127.0.0.1:8000/api/v1/health`에서 확인한다. 세부 실행·검증 절차는 [Part 5B-1 로컬 실행](docs/part5b1_runtime.md)에 있다.
+
+## 기존 Streamlit 대시보드
 
 바탕화면의 **CME 시장 대시보드**를 실행한다. 지표 행을 클릭하면 설명·시계열·비교·CSV 다운로드를 볼 수 있다. 레짐 화면은 통계·경제 엔진의 변화와 실제 운영 기록을 구분한다.
 

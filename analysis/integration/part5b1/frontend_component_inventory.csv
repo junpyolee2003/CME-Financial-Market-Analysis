@@ -1,0 +1,7 @@
+component,file,workspace,purpose,status
+TerminalShell,components/terminal-shell.tsx,all,navigation/topbar/degraded tickers,IMPLEMENTED
+MacroWorkspace,components/macro-workspace.tsx,macro,hero/blocks/chart/transmission/news status,IMPLEMENTED
+AssetWorkspace,components/asset-workspace.tsx,assets,selector/chart/state/options/later-part empty states,IMPLEMENTED
+CalendarWorkspace,components/calendar-workspace.tsx,calendar,month/week/list shell and null-consensus policy,IMPLEMENTED
+StatusWorkspace,components/status-workspace.tsx,status,provider/freshness/entitlement table,IMPLEMENTED
+Typed API client,lib/api.ts,shared,central URL/timeout/Zod/safe degradation,IMPLEMENTED

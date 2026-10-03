@@ -1,0 +1,6 @@
+asset_id,display_name_ko,display_name_en,exchange,standard_symbol,micro_symbol,asset_class,price_unit,preferred_current_contract_role,options_identity,chart_group,driver_profile_id,production_status,current_contract_status,auxiliary_research_symbol
+NQ,NASDAQ-100,NASDAQ-100,CME,NQ,MNQ,EQUITY_INDEX,index points,ACTUAL_CURRENT_CONTRACT,NQ futures options,EQUITY_INDEX,nq,PROVIDER_REQUIRED,현재 실제 계약 시세 공급자 미연결,NQ=F
+GC,금,Gold,COMEX,GC,MGC,METALS,USD/troy oz,ACTUAL_CURRENT_CONTRACT,GC futures options,METALS,gold,PROVIDER_REQUIRED,현재 실제 계약 시세 공급자 미연결,GC=F
+SI,은,Silver,COMEX,SI,SIL,METALS,USD/troy oz,ACTUAL_CURRENT_CONTRACT,SI futures options,METALS,silver,PROVIDER_REQUIRED,현재 실제 계약 시세 공급자 미연결,SI=F
+CL,WTI,WTI Crude Oil,NYMEX,CL,MCL,ENERGY,USD/barrel,ACTUAL_CURRENT_CONTRACT,CL futures options,ENERGY,wti,PROVIDER_REQUIRED,현재 실제 계약 시세 공급자 미연결,CL=F
+NG,천연가스,Natural Gas,NYMEX,NG,MNG,ENERGY,USD/MMBtu,ACTUAL_CURRENT_CONTRACT,NG futures options,ENERGY,natural_gas,PROVIDER_REQUIRED,현재 실제 계약 시세 공급자 미연결,NG=F

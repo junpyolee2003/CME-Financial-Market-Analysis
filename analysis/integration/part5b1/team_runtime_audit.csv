@@ -1,0 +1,7 @@
+item,requirement,status,evidence
+setup.ps1,dependency setup,READY,Creates venv/runtime directories; npm ci
+run_dashboard.ps1,dual-process startup,READY,Loads .env without printing values; clean shutdown
+.env.example,environment contract,READY,Blank secret placeholders only
+runtime storage,first-run bootstrap,READY,data/runtime and data/cache/terminal auto-created
+provider degradation,optional services,READY,Missing providers do not stop application
+Windows startup,documented,READY,No VS Code dependency
