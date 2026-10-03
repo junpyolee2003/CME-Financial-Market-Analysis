@@ -1,0 +1,125 @@
+schema_version: 1
+registry_version: part6a_source_availability_v1
+observation_time_contract:
+  observation_time: TRADING_SESSION_DATE_LABEL
+  feature_cutoff_semantics: COMPLETED_SESSION_EOD
+  timestamp_precision: DATE_LEVEL_UNLESS_SOURCE_TIMESTAMP_EXISTS
+calendar_policy:
+  calendar: US_FEDERAL_BUSINESS_DAY_CONSERVATIVE
+  limitation: Federal Reserve Board closures can differ from the US federal holiday calendar; the next federal business session is the documented conservative date-level approximation.
+policies:
+  H15_NEXT_RELEASE_SESSION:
+    source_family: FEDERAL_RESERVE_H15
+    observation_semantics: PRIOR_BUSINESS_DAY_RATE_OBSERVATION
+    publication_semantics: H15_POSTED_NEXT_BOARD_RELEASE_SESSION_1615_ET
+    same_session_usable: false
+    minimum_session_lag: 1
+    timing_confidence: CONSERVATIVE_DATE_LEVEL
+    official_source: Federal Reserve H.15 Selected Interest Rates
+    limitations: Uses next US federal business session because a complete historical Board-closure calendar is not archived.
+  NEXT_OFFICIAL_SESSION_CONSERVATIVE:
+    source_family: FEDERAL_RESERVE_DAILY_RATES
+    observation_semantics: COMPLETED_DAY_EFFECTIVE_RATE
+    publication_semantics: OFFICIAL_DAILY_RATE_AVAILABLE_AFTER_COMPLETED_DAY
+    same_session_usable: false
+    minimum_session_lag: 1
+    timing_confidence: CONSERVATIVE_DATE_LEVEL
+    official_source: Federal Reserve Bank of New York / FRED
+    limitations: Exact historical intraday dissemination timestamps are not archived; next federal business session is used.
+  FRED_SPREAD_POST_CLOSE_NEXT_SESSION:
+    source_family: FRED_DAILY_SPREAD
+    observation_semantics: DAILY_DERIVED_SPREAD_OBSERVATION
+    publication_semantics: SAME_DAY_DATABASE_UPDATE_TIME_AMBIGUOUS_OR_POST_CLOSE
+    same_session_usable: false
+    minimum_session_lag: 1
+    timing_confidence: CONSERVATIVE_DATE_LEVEL
+    official_source: Federal Reserve Bank of St. Louis FRED
+    limitations: Historical intraday update times are not archived; next federal business session prevents same-day lookahead.
+  CBOE_SAME_SESSION_CLOSE:
+    source_family: CBOE_MARKET_CLOSE
+    observation_semantics: COMPLETED_VIX_DAILY_CLOSE
+    publication_semantics: OBSERVABLE_AT_COMPLETED_MARKET_CLOSE
+    same_session_usable: true
+    minimum_session_lag: 0
+    timing_confidence: MARKET_CLOSE
+    official_source: Cboe VIX daily close; tracked FRED/Cboe-compatible archive
+    limitations: Date-level research close, not an executable futures fill.
+  ICE_CLOSE_NEXT_SESSION_CONSERVATIVE:
+    source_family: ICE_BOFA_INDEX
+    observation_semantics: DAILY_INDEX_CLOSE
+    publication_semantics: HISTORICAL_DISSEMINATION_TIMESTAMP_NOT_ARCHIVED
+    same_session_usable: false
+    minimum_session_lag: 1
+    timing_confidence: CONSERVATIVE_DATE_LEVEL
+    official_source: ICE BofA Indices via FRED
+    limitations: The close is delayed to the next federal business session because defensible intraday dissemination history is absent.
+  ALFRED_FIRST_RELEASE:
+    source_family: ALFRED
+    observation_semantics: ECONOMIC_REFERENCE_PERIOD
+    publication_semantics: TRUE_FIRST_RELEASE_DATE_GOVERNED_UPSTREAM
+    same_session_usable: true
+    minimum_session_lag: SOURCE_SPECIFIC
+    timing_confidence: FIRST_RELEASE_DATE
+    official_source: ALFRED release calendar
+    limitations: Date-level same-session use assumes the official release occurred before the completed-session EOD cutoff.
+  CFTC_OFFICIAL_RELEASE:
+    source_family: CFTC
+    observation_semantics: REPORT_DATE_POSITION_SNAPSHOT
+    publication_semantics: PUBLIC_RELEASE_DATE
+    same_session_usable: true
+    minimum_session_lag: SOURCE_SPECIFIC
+    timing_confidence: OFFICIAL_RELEASE_DATE
+    official_source: CFTC historical reports
+    limitations: Date-level release availability; report date is never used as availability.
+  EIA_CONSERVATIVE_RELEASE:
+    source_family: EIA_WEEKLY
+    observation_semantics: WEEKLY_REFERENCE_PERIOD
+    publication_semantics: CONSERVATIVE_REFERENCE_PLUS_7_CALENDAR_DAYS
+    same_session_usable: false
+    minimum_session_lag: 7_CALENDAR_DAYS
+    timing_confidence: CONSERVATIVE_DATE_LEVEL
+    official_source: US Energy Information Administration
+    limitations: Exact record-level historical publication timestamps remain blocked.
+  MARKET_CLOSE_SAME_SESSION:
+    source_family: MARKET_CLOSE_ARCHIVE
+    observation_semantics: COMPLETED_DAILY_MARKET_CLOSE
+    publication_semantics: OBSERVABLE_AT_COMPLETED_SESSION_CLOSE
+    same_session_usable: true
+    minimum_session_lag: 0
+    timing_confidence: MARKET_CLOSE
+    official_source: Tracked auxiliary market-price archive
+    limitations: Research-only continuous or archival closes are not exact futures execution or P&L.
+  KNOWN_CALENDAR_SAME_SESSION:
+    source_family: DETERMINISTIC_CALENDAR
+    observation_semantics: PREKNOWN_CALENDAR_STATE
+    publication_semantics: KNOWN_BEFORE_SESSION
+    same_session_usable: true
+    minimum_session_lag: 0
+    timing_confidence: DETERMINISTIC
+    official_source: Gregorian calendar
+    limitations: Encodes calendar seasonality only; no realized future data.
+  FROZEN_REGIME_GOVERNED:
+    source_family: FROZEN_MACRO_REGIME
+    observation_semantics: FROZEN_MONTH_END_REGIME_LABEL
+    publication_semantics: NEXT_US_FEDERAL_BUSINESS_SESSION
+    same_session_usable: false
+    minimum_session_lag: 1
+    timing_confidence: GOVERNED_DATE_LEVEL
+    official_source: macro_regime_v2_2026-09-23 frozen outputs
+    limitations: Consumes frozen labels only and never refits the macro model.
+series:
+  DGS2: H15_NEXT_RELEASE_SESSION
+  DGS5: H15_NEXT_RELEASE_SESSION
+  DGS10: H15_NEXT_RELEASE_SESSION
+  DFII10: H15_NEXT_RELEASE_SESSION
+  DFF: NEXT_OFFICIAL_SESSION_CONSERVATIVE
+  T10Y2Y: FRED_SPREAD_POST_CLOSE_NEXT_SESSION
+  T10YIE: FRED_SPREAD_POST_CLOSE_NEXT_SESSION
+  VIXCLS: CBOE_SAME_SESSION_CLOSE
+  BAMLH0A0HYM2: ICE_CLOSE_NEXT_SESSION_CONSERVATIVE
+  ALFRED_FIRST_RELEASE: ALFRED_FIRST_RELEASE
+  CFTC_RELEASE: CFTC_OFFICIAL_RELEASE
+  EIA_WEEKLY_RELEASE: EIA_CONSERVATIVE_RELEASE
+  AUXILIARY_MARKET_CLOSE: MARKET_CLOSE_SAME_SESSION
+  DETERMINISTIC_CALENDAR: KNOWN_CALENDAR_SAME_SESSION
+  FROZEN_REGIME: FROZEN_REGIME_GOVERNED

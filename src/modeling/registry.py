@@ -28,3 +28,4 @@ def load_feature_registry() -> list[FeatureCandidate]:
 
 def load_event_registry() -> dict: return _load("part6_event_registry_v1.yaml")
 def load_modeling_config() -> dict: return _load("part6a_modeling_v1.yaml")
+def load_source_availability_registry() -> dict: return _load("part6a_source_availability_v1.yaml")

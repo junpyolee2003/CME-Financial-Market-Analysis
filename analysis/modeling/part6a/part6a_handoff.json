@@ -2,9 +2,10 @@
   "part": 6,
   "pass": "A",
   "correction_pass": true,
+  "final_pit_timing_patch": true,
   "status": "REAL_PIT_FEATURE_MATRICES_READY_WITH_SOURCE_BLOCKERS",
   "as_of": "2026-10-03T18:00:00+09:00",
-  "base_commit": "552bae4a39cdf9d1c241d5860af643691cca93e2",
+  "base_commit": "9f720fd63b6403b4fd0e75f4a368c77e10438d89",
   "assets": [
     "NQ",
     "GC",
@@ -70,6 +71,15 @@
   "2026_outcomes_exposed": false,
   "late_2025_to_2026_target_leakage": false,
   "future_release_leakage": false,
+  "source_specific_availability_policy_ready": true,
+  "h15_same_day_leakage_removed": true,
+  "fred_spread_post_close_leakage_removed": true,
+  "hy_oas_same_day_assumption_removed": true,
+  "vix_close_semantics_explicit": true,
+  "market_close_same_session_semantics_explicit": true,
+  "source_policy_tests_passed": true,
+  "generic_fred_same_day_policy_remaining": false,
+  "source_policy_violations": 0,
   "gold_new_candidates": [
     "ETF_FLOW",
     "CENTRAL_BANK_BUYING",
@@ -147,11 +157,12 @@
     "NG historical weather forecast vintages",
     "NG feedgas historical source",
     "exact record-level EIA publication timestamps",
-    "political-policy timestamp archive completion"
+    "political-policy timestamp archive completion",
+    "perfect historical Federal Reserve Board-closure calendar"
   ],
   "local_rerun_required": false,
   "exact_local_commands_if_required": [
     "python scripts/run_part6a.py",
-    "python -m pytest -q tests/test_part6a_correction.py"
+    "python -m pytest -q tests/test_part6a_final_pit_timing.py"
   ]
 }

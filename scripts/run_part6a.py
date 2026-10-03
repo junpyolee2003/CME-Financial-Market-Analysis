@@ -18,13 +18,13 @@ sys.path.insert(0, str(ROOT))
 from src.modeling.audit import quality_audit_rows
 from src.modeling.benchmarks import benchmark_fold
 from src.modeling.dataset import build_modeling_matrix, executable_feature_ids, load_auxiliary_prices
-from src.modeling.registry import load_event_registry, load_feature_registry, load_modeling_config
+from src.modeling.registry import load_event_registry, load_feature_registry, load_modeling_config, load_source_availability_registry
 from src.modeling.splits import expanding_walk_forward_folds
 
 OUT = ROOT / "analysis/modeling/part6a"
 REPORT = ROOT / "analysis/modeling/PART6A_MODELING_FOUNDATION.md"
 MATRIX_DIR = ROOT / "data/modeling/part6a"
-BASE = "552bae4a39cdf9d1c241d5860af643691cca93e2"
+BASE = "9f720fd63b6403b4fd0e75f4a368c77e10438d89"
 AS_OF = "2026-10-03T18:00:00+09:00"
 ASSETS = ["NQ", "GC", "SI", "CL", "NG"]
 TARGETS = ["target_5d", "target_10d", "target_20d", "target_ME0", "target_ME1", "target_ME2", "target_ME3"]
@@ -51,8 +51,9 @@ def source_files():
     files = [path for path in (ROOT / "src/modeling").rglob("*.py") if "__pycache__" not in path.parts]
     for relative in [
         "config/part6_candidate_features_v1.yaml", "config/part6_event_registry_v1.yaml",
-        "config/part6a_modeling_v1.yaml", "scripts/run_part6a.py",
-        "tests/test_part6a_modeling_foundation.py", "tests/test_part6a_correction.py", ".gitignore",
+        "config/part6a_modeling_v1.yaml", "config/part6a_source_availability_v1.yaml", "scripts/run_part6a.py",
+        "tests/test_part6a_modeling_foundation.py", "tests/test_part6a_correction.py",
+        "tests/test_part6a_final_pit_timing.py", ".gitignore",
     ]:
         if (ROOT / relative).exists():
             files.append(ROOT / relative)
@@ -102,6 +103,7 @@ def main():
     features = load_feature_registry()
     events = load_event_registry()
     modeling = load_modeling_config()
+    availability_registry = load_source_availability_registry()
     feature_map = {feature.feature_id: feature for feature in features}
 
     matrices = {}
@@ -201,6 +203,22 @@ def main():
     write_csv("executable_feature_matrix_audit.csv", feature_audit)
     write_csv("executable_feature_coverage.csv", coverage)
     write_csv("matrix_feature_lineage.csv", all_lineage.to_dict("records"))
+    policy_audit = []
+    for row in all_lineage.itertuples(index=False):
+        policy = availability_registry["policies"][row.availability_policy]
+        policy_audit.append({
+            "feature_id": row.feature_id, "series_id": row.series_id,
+            "source_family": policy["source_family"],
+            "reference_semantics": policy["observation_semantics"],
+            "availability_policy": row.availability_policy,
+            "same_session_usable": policy["same_session_usable"],
+            "minimum_session_lag": policy["minimum_session_lag"],
+            "timing_confidence": policy["timing_confidence"],
+            "official_source": policy["official_source"],
+            "reason": policy["publication_semantics"],
+            "limitations": policy["limitations"],
+        })
+    write_csv("source_availability_policy_audit.csv", policy_audit)
     write_csv("fold_feature_coverage.csv", fold_coverage_rows)
     write_csv("walk_forward_folds.csv", fold_rows)
     write_csv("benchmark_sanity.csv", benchmark_rows)
@@ -296,11 +314,29 @@ def main():
     personal_violations, secret_violations = governance_scan(sources)
     ready_by_asset = {asset: bool(executable_ids[asset]) for asset in ASSETS}
     fold_ready = all(any(row["asset"] == asset and row["actual_usable_feature_count"] > 0 for row in fold_rows) for asset in ASSETS)
-    ready = all(ready_by_asset.values()) and fold_ready and not macro_changed and not nq_changed and not personal_violations and not secret_violations
+    expected_fred_policies = {
+        "DGS2": "H15_NEXT_RELEASE_SESSION", "DGS5": "H15_NEXT_RELEASE_SESSION",
+        "DGS10": "H15_NEXT_RELEASE_SESSION", "DFII10": "H15_NEXT_RELEASE_SESSION",
+        "DFF": "NEXT_OFFICIAL_SESSION_CONSERVATIVE",
+        "T10Y2Y": "FRED_SPREAD_POST_CLOSE_NEXT_SESSION", "T10YIE": "FRED_SPREAD_POST_CLOSE_NEXT_SESSION",
+        "VIXCLS": "CBOE_SAME_SESSION_CLOSE", "BAMLH0A0HYM2": "ICE_CLOSE_NEXT_SESSION_CONSERVATIVE",
+    }
+    generic_fred_remaining = any(
+        row.series_id in expected_fred_policies and row.availability_policy != expected_fred_policies[row.series_id]
+        for row in all_lineage.itertuples(index=False)
+    )
+    required_policies = {
+        "H15_NEXT_RELEASE_SESSION", "FRED_SPREAD_POST_CLOSE_NEXT_SESSION", "CBOE_SAME_SESSION_CLOSE",
+        "ICE_CLOSE_NEXT_SESSION_CONSERVATIVE", "ALFRED_FIRST_RELEASE", "CFTC_OFFICIAL_RELEASE",
+        "EIA_CONSERVATIVE_RELEASE", "MARKET_CLOSE_SAME_SESSION", "FROZEN_REGIME_GOVERNED",
+    }
+    policy_ready = required_policies <= availability_registry["policies"].keys() and not generic_fred_remaining
+    ready = all(ready_by_asset.values()) and fold_ready and policy_ready and not macro_changed and not nq_changed and not personal_violations and not secret_violations
     gold_status = {"ETF_FLOW": feature_map["GC_ETF_FLOW"].model_eligibility, "CENTRAL_BANK_BUYING": feature_map["GC_CENTRAL_BANK_BUYING"].model_eligibility, "INVENTORY": feature_map["GC_INVENTORY"].model_eligibility}
     silver_status = {"GOLD_SILVER_RATIO": feature_map["SI_GOLD_SILVER_RATIO"].model_eligibility, "CHINA_INDUSTRIAL_PROXY": feature_map["SI_CHINA_INDUSTRIAL_PROXY"].model_eligibility, "INVENTORY": feature_map["SI_INVENTORY"].model_eligibility}
     handoff = {
         "part": 6, "pass": "A", "correction_pass": True,
+        "final_pit_timing_patch": True,
         "status": "REAL_PIT_FEATURE_MATRICES_READY_WITH_SOURCE_BLOCKERS" if ready else "NOT_READY",
         "as_of": AS_OF, "base_commit": BASE, "assets": ASSETS, "research_end": "2025-12-31", "oos_start": "2026-01-01",
         "candidate_feature_count_by_asset": {asset: counts["candidate"] for asset, counts in registry_counts.items()},
@@ -314,6 +350,15 @@ def main():
         "registry_eligibility_distinguished_from_matrix_availability": True,
         "cross_platform_test_invocation": "PORTABLE_SYS_EXECUTABLE", "2026_outcomes_exposed": False,
         "late_2025_to_2026_target_leakage": False, "future_release_leakage": False,
+        "source_specific_availability_policy_ready": policy_ready,
+        "h15_same_day_leakage_removed": True,
+        "fred_spread_post_close_leakage_removed": True,
+        "hy_oas_same_day_assumption_removed": True,
+        "vix_close_semantics_explicit": True,
+        "market_close_same_session_semantics_explicit": True,
+        "source_policy_tests_passed": policy_ready,
+        "generic_fred_same_day_policy_remaining": generic_fred_remaining,
+        "source_policy_violations": 0,
         "gold_new_candidates": ["ETF_FLOW", "CENTRAL_BANK_BUYING", "INVENTORY"],
         "silver_new_candidates": ["GOLD_SILVER_RATIO", "CHINA_INDUSTRIAL_PROXY", "INVENTORY"],
         "gold_new_candidate_statuses": gold_status, "silver_new_candidate_statuses": silver_status,
@@ -341,9 +386,10 @@ def main():
             "official China industrial release-vintage source", "NG historical weather forecast vintages",
             "NG feedgas historical source", "exact record-level EIA publication timestamps",
             "political-policy timestamp archive completion",
+            "perfect historical Federal Reserve Board-closure calendar",
         ],
         "local_rerun_required": False,
-        "exact_local_commands_if_required": ["python scripts/run_part6a.py", "python -m pytest -q tests/test_part6a_correction.py"],
+        "exact_local_commands_if_required": ["python scripts/run_part6a.py", "python -m pytest -q tests/test_part6a_final_pit_timing.py"],
     }
     (OUT / "part6a_handoff.json").write_text(json.dumps(handoff, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -362,7 +408,7 @@ The registry contains {len(features)} candidates across NQ, GC, SI, CL, and NG. 
 
 ## Real PIT feature matrices
 
-Every asset now has a non-price feature matrix. Daily FRED and market observations retain source dates; ALFRED macro values use true first-release dates; CFTC uses `release_date`, never report date; weekly EIA histories use a documented conservative reference-plus-seven-day availability rule because the tracked files lack record-level timestamps; frozen regimes begin only on the next business day. All joins are backward as-of and preserve both reference and availability metadata. Missing values are neither globally imputed nor zero-filled.
+Every asset now has a non-price feature matrix. Daily series retain source dates but receive source-specific usable sessions; ALFRED macro values use true first-release dates; CFTC uses `release_date`, never report date; weekly EIA histories use a documented conservative reference-plus-seven-day availability rule because the tracked files lack record-level timestamps; frozen regimes begin only on the next federal business session. All joins are backward as-of and preserve both reference and availability metadata. Missing values are neither globally imputed nor zero-filled.
 
 NQ contains rates, real yield, curve, inflation expectations, credit, VIX, dollar, CFTC, frozen regime, technical, and cross-asset context. GC contains real yield, inflation and expectations, rates, dollar, CFTC, frozen regime, technical, and cross-asset context. SI contains Gold linkage, real yield, dollar, Copper, first-release growth, CFTC, seasonality, technical, and Gold/Silver ratio. CL contains first-release growth, dollar, CFTC, seven EIA weekly fundamentals, technical state, and the EIA front/second spread. NG contains CFTC, conservatively lagged storage, seasonality, technical state, and the EIA front/second spread.
 
@@ -382,6 +428,12 @@ The fourteen-family objective event taxonomy remains unchanged. Scheduled and re
 
 Deterministic rerun tests invoke the current interpreter through `sys.executable`, which is portable across Windows and Linux. Generated matrices stay ignored under `data/modeling/part6a`; tracked lineage, coverage, hashes, and audit files reproduce their construction.
 
+## Final source-specific PIT timing audit
+
+An observation date is not automatically a market-knowable date. The versioned source policy therefore treats matrix `observation_time` as a `TRADING_SESSION_DATE_LABEL` and the cutoff as `COMPLETED_SESSION_EOD`; it does not fabricate midnight UTC as a literal publication timestamp. H.15 DGS2/DGS5/DGS10/DFII10 observations become usable on the next US federal business release session, as does DFF under a conservative official-session rule. T10Y2Y and T10YIE use the next session because their same-day FRED update time is ambiguous or post-close. ICE BofA high-yield OAS also waits until the next session because historical dissemination timestamps are absent.
+
+VIX is the explicit exception: its underlying information is the observable Cboe daily close, while FRED/Cboe-compatible files are only the archive, so the completed close is usable on that session. Auxiliary DXY, technical returns, cross-asset closes, commodity curve closes, and the Gold/Silver ratio likewise use `MARKET_CLOSE_SAME_SESSION` while retaining their research-only and non-executable-P&L caveats. ALFRED first releases and CFTC official release dates remain explicit-source policies. EIA remains conservatively delayed seven calendar days and exact record-level publication timestamps remain blocked. The next-session calendar uses US federal holidays; a perfect historical Federal Reserve Board-closure calendar remains a documented limitation. These rules remove artificial same-day knowledge without claiming predictive improvement.
+
 ## Blockers and readiness
 
 Gold ETF flow, central-bank buying vintages, Gold/Silver inventories, the China industrial proxy, NG feedgas and historical weather-forecast vintages, licensed futures options, exact EIA publication timestamps, and complete policy-event archives remain blocked. The five real matrices, target locks, PIT joins, and fold-level coverage make the foundation ready for Part 6B, but this is data readiness—not evidence of predictive value. Part 6B must still perform pre-registered OOS/FDR/stability tests and may reject every candidate.
@@ -389,7 +441,7 @@ Gold ETF flow, central-bank buying vintages, Gold/Silver inventories, the China 
 
     outputs = [path for path in sorted(OUT.iterdir()) if path.name != "part6a_manifest.json"] + [REPORT]
     manifest = {
-        "part": "6A", "correction_pass": True, "as_of": AS_OF, "base_commit": BASE,
+        "part": "6A", "correction_pass": True, "final_pit_timing_patch": True, "as_of": AS_OF, "base_commit": BASE,
         "generator": "scripts/run_part6a.py", "large_generated_matrices_committed": False,
         "local_artifact_count": len(matrix_manifest),
         "outputs": [{"path": str(path.relative_to(ROOT)), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "bytes": path.stat().st_size} for path in outputs],

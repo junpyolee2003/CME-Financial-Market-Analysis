@@ -12,7 +12,7 @@ The registry contains 73 candidates across NQ, GC, SI, CL, and NG. Registration,
 
 ## Real PIT feature matrices
 
-Every asset now has a non-price feature matrix. Daily FRED and market observations retain source dates; ALFRED macro values use true first-release dates; CFTC uses `release_date`, never report date; weekly EIA histories use a documented conservative reference-plus-seven-day availability rule because the tracked files lack record-level timestamps; frozen regimes begin only on the next business day. All joins are backward as-of and preserve both reference and availability metadata. Missing values are neither globally imputed nor zero-filled.
+Every asset now has a non-price feature matrix. Daily series retain source dates but receive source-specific usable sessions; ALFRED macro values use true first-release dates; CFTC uses `release_date`, never report date; weekly EIA histories use a documented conservative reference-plus-seven-day availability rule because the tracked files lack record-level timestamps; frozen regimes begin only on the next federal business session. All joins are backward as-of and preserve both reference and availability metadata. Missing values are neither globally imputed nor zero-filled.
 
 NQ contains rates, real yield, curve, inflation expectations, credit, VIX, dollar, CFTC, frozen regime, technical, and cross-asset context. GC contains real yield, inflation and expectations, rates, dollar, CFTC, frozen regime, technical, and cross-asset context. SI contains Gold linkage, real yield, dollar, Copper, first-release growth, CFTC, seasonality, technical, and Gold/Silver ratio. CL contains first-release growth, dollar, CFTC, seven EIA weekly fundamentals, technical state, and the EIA front/second spread. NG contains CFTC, conservatively lagged storage, seasonality, technical state, and the EIA front/second spread.
 
@@ -31,6 +31,12 @@ The fourteen-family objective event taxonomy remains unchanged. Scheduled and re
 ## Correction-pass portability
 
 Deterministic rerun tests invoke the current interpreter through `sys.executable`, which is portable across Windows and Linux. Generated matrices stay ignored under `data/modeling/part6a`; tracked lineage, coverage, hashes, and audit files reproduce their construction.
+
+## Final source-specific PIT timing audit
+
+An observation date is not automatically a market-knowable date. The versioned source policy therefore treats matrix `observation_time` as a `TRADING_SESSION_DATE_LABEL` and the cutoff as `COMPLETED_SESSION_EOD`; it does not fabricate midnight UTC as a literal publication timestamp. H.15 DGS2/DGS5/DGS10/DFII10 observations become usable on the next US federal business release session, as does DFF under a conservative official-session rule. T10Y2Y and T10YIE use the next session because their same-day FRED update time is ambiguous or post-close. ICE BofA high-yield OAS also waits until the next session because historical dissemination timestamps are absent.
+
+VIX is the explicit exception: its underlying information is the observable Cboe daily close, while FRED/Cboe-compatible files are only the archive, so the completed close is usable on that session. Auxiliary DXY, technical returns, cross-asset closes, commodity curve closes, and the Gold/Silver ratio likewise use `MARKET_CLOSE_SAME_SESSION` while retaining their research-only and non-executable-P&L caveats. ALFRED first releases and CFTC official release dates remain explicit-source policies. EIA remains conservatively delayed seven calendar days and exact record-level publication timestamps remain blocked. The next-session calendar uses US federal holidays; a perfect historical Federal Reserve Board-closure calendar remains a documented limitation. These rules remove artificial same-day knowledge without claiming predictive improvement.
 
 ## Blockers and readiness
 

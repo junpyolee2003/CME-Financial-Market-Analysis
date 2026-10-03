@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .availability import apply_availability_policy, policy_for_series, validate_policy_assignment
 from .pit import backward_asof_join, expanding_prior_zscore
 from .registry import load_feature_registry
 from .targets import build_research_targets
@@ -56,6 +57,8 @@ class FeatureLineage:
     source: str
     source_role: str
     transform: str
+    series_id: str
+    availability_policy: str
     available_at_rule: str
     PIT_status: str
     model_eligibility: str
@@ -79,14 +82,14 @@ def _price_series(symbol: str, *, transform: str = "level") -> pd.DataFrame:
     if transform == "return_20d":
         values = values.pct_change(20, fill_method=None)
     frame["value"] = values
-    frame["available_at"] = frame["reference_date"]
+    frame["available_at"] = apply_availability_policy(frame["reference_date"], policy_for_series("AUXILIARY_MARKET_CLOSE"))
     return frame.dropna(subset=["reference_date", "value"])
 
 
 def _fred_series(series_id: str) -> pd.DataFrame:
     frame = pd.read_csv(ROOT / f"data/raw/fred/{series_id}.csv", encoding="utf-8-sig")
     frame["reference_date"] = pd.to_datetime(frame.pop("date"), utc=True)
-    frame["available_at"] = frame["reference_date"]
+    frame["available_at"] = apply_availability_policy(frame["reference_date"], policy_for_series(series_id))
     frame["value"] = pd.to_numeric(frame["value"], errors="coerce")
     return frame[["reference_date", "available_at", "value"]].dropna()
 
@@ -95,7 +98,10 @@ def _alfred_first_release(series_id: str) -> pd.DataFrame:
     calendar = pd.read_csv(ROOT / "data/raw/alfred/release_calendar.csv", encoding="utf-8-sig")
     frame = calendar.loc[calendar["series_id"].eq(series_id) & calendar["is_true_first_release"].eq(True)].copy()
     frame["reference_date"] = pd.to_datetime(frame["date"], utc=True)
-    frame["available_at"] = pd.to_datetime(frame["first_release_date"], utc=True)
+    frame["available_at"] = apply_availability_policy(
+        frame["reference_date"], policy_for_series("ALFRED_FIRST_RELEASE"),
+        explicit_available_at=frame["first_release_date"],
+    )
     frame["value"] = pd.to_numeric(frame["first_release_value"], errors="coerce")
     return frame[["reference_date", "available_at", "value"]].dropna()
 
@@ -110,9 +116,10 @@ def _cftc_series(relative_path: str) -> pd.DataFrame:
         report_col, oi_col = "As of Date in Form YYYY-MM-DD", "Open Interest (All)"
     open_interest = pd.to_numeric(frame[oi_col], errors="coerce")
     net = pd.to_numeric(frame[long_col], errors="coerce") - pd.to_numeric(frame[short_col], errors="coerce")
+    reference = pd.to_datetime(frame[report_col], utc=True, format="mixed")
     result = pd.DataFrame({
-        "reference_date": pd.to_datetime(frame[report_col], utc=True, format="mixed"),
-        "available_at": pd.to_datetime(frame["release_date"], utc=True),
+        "reference_date": reference,
+        "available_at": apply_availability_policy(reference, policy_for_series("CFTC_RELEASE"), explicit_available_at=frame["release_date"]),
         "value": net.div(open_interest.replace(0, np.nan)),
     })
     return result.dropna().sort_values("available_at").drop_duplicates("available_at", keep="last")
@@ -124,7 +131,7 @@ def _eia_weekly_series(series_id: str) -> pd.DataFrame:
     # Tracked EIA files lack record-level publication timestamps. Seven days is
     # a conservative lag for weekly releases (normally 5–6 days) and prevents
     # reference-period backdating, including common holiday shifts.
-    frame["available_at"] = frame["reference_date"] + pd.offsets.Day(7)
+    frame["available_at"] = apply_availability_policy(frame["reference_date"], policy_for_series("EIA_WEEKLY_RELEASE"))
     frame["value"] = pd.to_numeric(frame["value"], errors="coerce")
     return frame[["reference_date", "available_at", "value"]].dropna()
 
@@ -132,7 +139,7 @@ def _eia_weekly_series(series_id: str) -> pd.DataFrame:
 def _regime_series() -> pd.DataFrame:
     frame = pd.read_csv(ROOT / "analysis/snapshots/frozen_monthly_regimes_2009_2025.csv", encoding="utf-8-sig")
     frame["reference_date"] = pd.to_datetime(frame["date"], utc=True)
-    frame["available_at"] = frame["reference_date"] + pd.offsets.BDay(1)
+    frame["available_at"] = apply_availability_policy(frame["reference_date"], policy_for_series("FROZEN_REGIME"))
     frame["value"] = frame["regime"]
     return frame[["reference_date", "available_at", "value"]].dropna()
 
@@ -142,7 +149,7 @@ def _curve_series(front: str, second: str) -> pd.DataFrame:
     second_frame = pd.read_csv(ROOT / f"data/raw/eia/{second}.csv", encoding="utf-8-sig", usecols=["date", "value"]).rename(columns={"value": "second"})
     frame = first.merge(second_frame, on="date", how="inner")
     frame["reference_date"] = pd.to_datetime(frame["date"], utc=True)
-    frame["available_at"] = frame["reference_date"]
+    frame["available_at"] = apply_availability_policy(frame["reference_date"], policy_for_series("AUXILIARY_MARKET_CLOSE"))
     frame["value"] = pd.to_numeric(frame["second"], errors="coerce") - pd.to_numeric(frame["front"], errors="coerce")
     return frame[["reference_date", "available_at", "value"]].dropna()
 
@@ -154,7 +161,7 @@ def _join_feature(matrix: pd.DataFrame, releases: pd.DataFrame, column: str) -> 
     return joined.rename(columns={"value": column, "reference_date": f"{column}__reference_date", "available_at": f"{column}__available_at"})
 
 
-def _record_lineage(feature_id: str, column: str, matrix: pd.DataFrame, source: str, transform: str) -> FeatureLineage:
+def _record_lineage(feature_id: str, column: str, matrix: pd.DataFrame, source: str, transform: str, series_id: str, availability_policy: str) -> FeatureLineage:
     registry = {row.feature_id: row for row in load_feature_registry()}[feature_id]
     values = matrix[column]
     observations = pd.to_datetime(matrix["observation_time"], utc=True)
@@ -163,7 +170,8 @@ def _record_lineage(feature_id: str, column: str, matrix: pd.DataFrame, source: 
     development = observations.le(RESEARCH_END)
     return FeatureLineage(
         feature_id=feature_id, matrix_column=column, asset=registry.asset, source=source,
-        source_role=registry.source_role, transform=transform, available_at_rule=registry.available_at_rule,
+        source_role=registry.source_role, transform=transform, series_id=series_id,
+        availability_policy=availability_policy, available_at_rule=registry.available_at_rule,
         PIT_status=registry.PIT_status, model_eligibility=registry.model_eligibility,
         historical_start=dates.min().date().isoformat() if len(dates) else "",
         historical_end=dates.max().date().isoformat() if len(dates) else "",
@@ -173,7 +181,7 @@ def _record_lineage(feature_id: str, column: str, matrix: pd.DataFrame, source: 
     )
 
 
-def _materialize_ratio(matrix: pd.DataFrame) -> tuple[pd.DataFrame, list[tuple[str, str, str]]]:
+def _materialize_ratio(matrix: pd.DataFrame) -> tuple[pd.DataFrame, list[tuple[str, str, str, str, str]]]:
     base = _join_feature(matrix, _price_series("GC_F"), "feature__si_gold_silver_ratio_raw")
     silver = pd.to_numeric(base["reference_price"], errors="coerce")
     ratio = pd.to_numeric(base["feature__si_gold_silver_ratio_raw"], errors="coerce").div(silver.replace(0, np.nan))
@@ -181,12 +189,15 @@ def _materialize_ratio(matrix: pd.DataFrame) -> tuple[pd.DataFrame, list[tuple[s
     base["feature__si_gold_silver_ratio_change_5d"] = ratio.pct_change(5, fill_method=None)
     base["feature__si_gold_silver_ratio_prior_zscore"] = expanding_prior_zscore(ratio, min_periods=20)
     availability = base["feature__si_gold_silver_ratio_raw__available_at"]
+    reference = base["feature__si_gold_silver_ratio_raw__reference_date"]
     for suffix in ("change_5d", "prior_zscore"):
         base[f"feature__si_gold_silver_ratio_{suffix}__available_at"] = availability
+        base[f"feature__si_gold_silver_ratio_{suffix}__reference_date"] = reference
+    market_policy = policy_for_series("AUXILIARY_MARKET_CLOSE")
     return base, [
-        ("feature__si_gold_silver_ratio_raw", "data/raw/yfinance/GC_F_continuous_aux.csv|data/raw/yfinance/SI_F_continuous_aux.csv", "raw_ratio"),
-        ("feature__si_gold_silver_ratio_change_5d", "data/raw/yfinance/GC_F_continuous_aux.csv|data/raw/yfinance/SI_F_continuous_aux.csv", "historical_change_5d"),
-        ("feature__si_gold_silver_ratio_prior_zscore", "data/raw/yfinance/GC_F_continuous_aux.csv|data/raw/yfinance/SI_F_continuous_aux.csv", "expanding_prior_only_zscore"),
+        ("feature__si_gold_silver_ratio_raw", "data/raw/yfinance/GC_F_continuous_aux.csv|data/raw/yfinance/SI_F_continuous_aux.csv", "raw_ratio", "GC_F|SI_F", market_policy),
+        ("feature__si_gold_silver_ratio_change_5d", "data/raw/yfinance/GC_F_continuous_aux.csv|data/raw/yfinance/SI_F_continuous_aux.csv", "historical_change_5d", "GC_F|SI_F", market_policy),
+        ("feature__si_gold_silver_ratio_prior_zscore", "data/raw/yfinance/GC_F_continuous_aux.csv|data/raw/yfinance/SI_F_continuous_aux.csv", "expanding_prior_only_zscore", "GC_F|SI_F", market_policy),
     ]
 
 
@@ -196,63 +207,69 @@ def build_modeling_matrix(asset: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     matrix = build_research_targets(load_auxiliary_prices(asset))
     matrix.insert(0, "asset", asset)
     matrix["feature_cutoff_time"] = matrix["observation_time"]
+    matrix["observation_time_semantics"] = "TRADING_SESSION_DATE_LABEL"
+    matrix["feature_cutoff_semantics"] = "COMPLETED_SESSION_EOD"
     matrix["feature_lineage"] = "SEE_TRACKED_MATRIX_FEATURE_LINEAGE"
     matrix["PIT_flags"] = "RELEASE_AWARE_BACKWARD_ASOF;NO_FUTURE_BACKFILL"
-    lineage_specs: list[tuple[str, str, str, str]] = []
+    lineage_specs: list[tuple[str, str, str, str, str, str]] = []
 
-    def add(feature_id: str, releases: pd.DataFrame, source: str, transform: str = "level", column: str | None = None):
+    def add(feature_id: str, releases: pd.DataFrame, source: str, transform: str, series_id: str, policy_id: str, column: str | None = None):
         nonlocal matrix
+        validate_policy_assignment(releases["reference_date"], releases["available_at"], policy_id)
         column = column or f"feature__{feature_id.lower()}"
         matrix = _join_feature(matrix, releases, column)
-        lineage_specs.append((feature_id, column, source, transform))
+        lineage_specs.append((feature_id, column, source, transform, series_id, policy_id))
 
     for feature_id, series_id in FRED_FEATURES.items():
         if feature_id.startswith(asset + "_"):
-            add(feature_id, _fred_series(series_id), f"data/raw/fred/{series_id}.csv")
+            policy = policy_for_series(series_id)
+            add(feature_id, _fred_series(series_id), f"data/raw/fred/{series_id}.csv", "level", series_id, policy)
     for feature_id, series_id in ALFRED_FEATURES.items():
         if feature_id.startswith(asset + "_"):
-            add(feature_id, _alfred_first_release(series_id), "data/raw/alfred/release_calendar.csv", "first_release_value")
+            add(feature_id, _alfred_first_release(series_id), "data/raw/alfred/release_calendar.csv", "first_release_value", series_id, policy_for_series("ALFRED_FIRST_RELEASE"))
     for feature_id, symbol in AUX_LEVEL_FEATURES.items():
         if feature_id.startswith(asset + "_"):
-            add(feature_id, _price_series(symbol), f"data/raw/yfinance/{symbol}_continuous_aux.csv")
+            add(feature_id, _price_series(symbol), f"data/raw/yfinance/{symbol}_continuous_aux.csv", "level", symbol, policy_for_series("AUXILIARY_MARKET_CLOSE"))
     for feature_id, relative_path in CFTC_FILES.items():
         if feature_id.startswith(asset + "_"):
-            add(feature_id, _cftc_series(relative_path), relative_path, "net_position_share_of_open_interest")
+            add(feature_id, _cftc_series(relative_path), relative_path, "net_position_share_of_open_interest", feature_id.split("_", 1)[0] + "_CFTC", policy_for_series("CFTC_RELEASE"))
     for feature_id, series_id in EIA_WEEKLY_FEATURES.items():
         if feature_id.startswith(asset + "_"):
-            add(feature_id, _eia_weekly_series(series_id), f"data/raw/eia/{series_id}.csv", "level_conservative_reference_plus_7d")
+            add(feature_id, _eia_weekly_series(series_id), f"data/raw/eia/{series_id}.csv", "level_conservative_reference_plus_7d", series_id, policy_for_series("EIA_WEEKLY_RELEASE"))
     for feature_id in REGIME_FEATURES:
         if feature_id.startswith(asset + "_"):
-            add(feature_id, _regime_series(), "analysis/snapshots/frozen_monthly_regimes_2009_2025.csv", "frozen_label_next_business_day", "regime")
+            add(feature_id, _regime_series(), "analysis/snapshots/frozen_monthly_regimes_2009_2025.csv", "frozen_label_next_federal_business_session", "FROZEN_REGIME", policy_for_series("FROZEN_REGIME"), "regime")
 
     technical_id = f"{asset}_TECHNICAL"
-    add(technical_id, _price_series(SYMBOLS[asset], transform="return_20d"), f"data/raw/yfinance/{SYMBOLS[asset]}_continuous_aux.csv", "past_return_20d")
+    add(technical_id, _price_series(SYMBOLS[asset], transform="return_20d"), f"data/raw/yfinance/{SYMBOLS[asset]}_continuous_aux.csv", "past_return_20d", SYMBOLS[asset], policy_for_series("AUXILIARY_MARKET_CLOSE"))
     seasonal_id = f"{asset}_SEASONALITY"
     if seasonal_id in SEASONAL_FEATURES:
         releases = pd.DataFrame({
-            "reference_date": matrix["observation_time"], "available_at": matrix["observation_time"],
+            "reference_date": matrix["observation_time"],
             "value": np.sin(2 * np.pi * pd.to_datetime(matrix["observation_time"]).dt.dayofyear / 365.25),
         })
-        add(seasonal_id, releases, "deterministic_calendar", "day_of_year_sine_prior_known")
+        calendar_policy = policy_for_series("DETERMINISTIC_CALENDAR")
+        releases["available_at"] = apply_availability_policy(releases["reference_date"], calendar_policy)
+        add(seasonal_id, releases, "deterministic_calendar", "day_of_year_sine_prior_known", "DETERMINISTIC_CALENDAR", calendar_policy)
 
     if asset == "NQ":
-        add("NQ_CROSS_ASSET", _price_series("GC_F", transform="return_20d"), "data/raw/yfinance/GC_F_continuous_aux.csv", "gold_past_return_20d")
+        add("NQ_CROSS_ASSET", _price_series("GC_F", transform="return_20d"), "data/raw/yfinance/GC_F_continuous_aux.csv", "gold_past_return_20d", "GC_F", policy_for_series("AUXILIARY_MARKET_CLOSE"))
     elif asset == "GC":
-        add("GC_CROSS_ASSET", _price_series("NQ_F", transform="return_20d"), "data/raw/yfinance/NQ_F_continuous_aux.csv", "nq_past_return_20d")
+        add("GC_CROSS_ASSET", _price_series("NQ_F", transform="return_20d"), "data/raw/yfinance/NQ_F_continuous_aux.csv", "nq_past_return_20d", "NQ_F", policy_for_series("AUXILIARY_MARKET_CLOSE"))
     elif asset == "SI":
-        add("SI_GOLD_LINKAGE", _price_series("GC_F", transform="return_20d"), "data/raw/yfinance/GC_F_continuous_aux.csv", "gold_past_return_20d")
-        add("SI_COPPER", _price_series("HG_F", transform="return_20d"), "data/raw/yfinance/HG_F_continuous_aux.csv", "copper_past_return_20d")
+        add("SI_GOLD_LINKAGE", _price_series("GC_F", transform="return_20d"), "data/raw/yfinance/GC_F_continuous_aux.csv", "gold_past_return_20d", "GC_F", policy_for_series("AUXILIARY_MARKET_CLOSE"))
+        add("SI_COPPER", _price_series("HG_F", transform="return_20d"), "data/raw/yfinance/HG_F_continuous_aux.csv", "copper_past_return_20d", "HG_F", policy_for_series("AUXILIARY_MARKET_CLOSE"))
         matrix, ratio_columns = _materialize_ratio(matrix)
-        lineage_specs.extend(("SI_GOLD_SILVER_RATIO", column, source, transform) for column, source, transform in ratio_columns)
+        lineage_specs.extend(("SI_GOLD_SILVER_RATIO", column, source, transform, series_id, policy) for column, source, transform, series_id, policy in ratio_columns)
     elif asset == "CL":
-        add("CL_CURVE", _curve_series("PET.RCLC1.D", "PET.RCLC2.D"), "data/raw/eia/PET.RCLC1.D.csv|data/raw/eia/PET.RCLC2.D.csv", "second_minus_front")
+        add("CL_CURVE", _curve_series("PET.RCLC1.D", "PET.RCLC2.D"), "data/raw/eia/PET.RCLC1.D.csv|data/raw/eia/PET.RCLC2.D.csv", "second_minus_front", "PET.RCLC1-2.D", policy_for_series("AUXILIARY_MARKET_CLOSE"))
     elif asset == "NG":
-        add("NG_CURVE", _curve_series("NG.RNGC1.D", "NG.RNGC2.D"), "data/raw/eia/NG.RNGC1.D.csv|data/raw/eia/NG.RNGC2.D.csv", "second_minus_front")
+        add("NG_CURVE", _curve_series("NG.RNGC1.D", "NG.RNGC2.D"), "data/raw/eia/NG.RNGC1.D.csv|data/raw/eia/NG.RNGC2.D.csv", "second_minus_front", "NG.RNGC1-2.D", policy_for_series("AUXILIARY_MARKET_CLOSE"))
 
-    lineage = pd.DataFrame([asdict(_record_lineage(feature_id, column, matrix, source, transform)) for feature_id, column, source, transform in lineage_specs])
+    lineage = pd.DataFrame([asdict(_record_lineage(feature_id, column, matrix, source, transform, series_id, policy)) for feature_id, column, source, transform, series_id, policy in lineage_specs])
     feature_columns = list(lineage["matrix_column"])
     ordered = [
-        "asset", "observation_time", "feature_cutoff_time", "target_reference_time", "regime",
+        "asset", "observation_time", "observation_time_semantics", "feature_cutoff_time", "feature_cutoff_semantics", "target_reference_time", "regime",
         *[column for column in feature_columns if column != "regime"],
         *[column for column in matrix if column.endswith("__reference_date") or column.endswith("__available_at")],
         "feature_lineage", "PIT_flags", "target_5d", "target_10d", "target_20d",
