@@ -1,0 +1,3476 @@
+{
+  "2026_outcomes_used": false,
+  "assets": [
+    {
+      "account_equity_status": "ACCOUNT_EQUITY_REQUIRED",
+      "asset": "NQ",
+      "asset_display_name_ko": "\ub098\uc2a4\ub2e5 100",
+      "base_target_price": null,
+      "blocker_reasons": [
+        "DATA_STALE",
+        "REFERENCE_PRICE_PROVIDER_REQUIRED",
+        "CONTRACT_SPEC_REQUIRED",
+        "ACCOUNT_EQUITY_REQUIRED"
+      ],
+      "calendar_age_days": 15,
+      "contract_quantity": null,
+      "contract_spec_status": "CONTRACT_SPEC_REQUIRED",
+      "contract_specification": {
+        "micro_contract_point_value": null,
+        "reference_status": "STANDARD_REFERENCE_AVAILABLE_RUNTIME_INSTRUMENT_SELECTION_REQUIRED",
+        "runtime_instrument_selected": false,
+        "source": "analysis/nq/results/part4/pass1/multi_asset_options_registry.csv",
+        "standard_contract_point_value_reference": 20.0,
+        "status": "CONTRACT_SPEC_REQUIRED",
+        "tick_value": null
+      },
+      "direction_probability_by_horizon": {
+        "10D": 0.6298049611815943,
+        "20D": 0.7023335230506546,
+        "5D": 0.6021566401816119,
+        "ME0": 0.512799472427988,
+        "ME1": 0.7308787246156766,
+        "ME2": 0.7704761904761904,
+        "ME3": 0.8058159556150756
+      },
+      "entry_price": null,
+      "event_risk": {
+        "affected_assets": [],
+        "event_blocked": false,
+        "event_name": null,
+        "event_risk_action": "DO_NOT_ASSUME_NO_EVENT",
+        "event_risk_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+        "scheduled_at": null,
+        "scheduled_time_kst": null
+      },
+      "event_risk_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+      "execution_status": "MULTIPLE_BLOCKERS",
+      "expected_return_by_horizon": {
+        "10D": 0.006943557594150201,
+        "20D": 0.018863457652718747,
+        "5D": 0.00355292336796587,
+        "ME0": 0.004319595321630501,
+        "ME1": 0.02984542155453115,
+        "ME2": 0.04915049592414707,
+        "ME3": 0.06773240665091497
+      },
+      "extended_target_price": null,
+      "forecast_as_of": "2026-09-18T00:00:00+00:00",
+      "freshness_status": "STALE",
+      "historical_strategy_diagnostics": [
+        {
+          "2026_outcomes_used": false,
+          "active_count": 2045,
+          "asset": "NQ",
+          "best_realized_forward_return": 0.124597322643,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 3241,
+          "hit_rate_when_active": 0.5965770171149144,
+          "long_count": 2045,
+          "mean_actual_return_when_long": 0.003688112780921151,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": 0.003688112780921151,
+          "median_signed_strategy_return": 0.00624315443593,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5286,
+          "target": "5D",
+          "threshold_optimized": false,
+          "win_rate": 0.5965770171149144,
+          "worst_realized_forward_return": -0.165746495158
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 3218,
+          "asset": "NQ",
+          "best_realized_forward_return": 0.1741556041,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 2063,
+          "hit_rate_when_active": 0.6382846488502175,
+          "long_count": 3218,
+          "mean_actual_return_when_long": 0.006765590477841059,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": 0.006765590477841059,
+          "median_signed_strategy_return": 0.0107524908851,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5281,
+          "target": "10D",
+          "threshold_optimized": false,
+          "win_rate": 0.6382846488502175,
+          "worst_realized_forward_return": -0.197213138063
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "NQ",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5271,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5271,
+          "target": "20D",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 1277,
+          "asset": "NQ",
+          "best_realized_forward_return": 0.208334733658,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 4014,
+          "hit_rate_when_active": 0.5974941268598277,
+          "long_count": 1102,
+          "mean_actual_return_when_long": 0.011572521058281594,
+          "mean_negative_actual_return_when_short": 0.001668024454776572,
+          "mean_signed_strategy_return": 0.010215209464222566,
+          "median_signed_strategy_return": 0.0118568407863,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 175,
+          "signal_count": 5291,
+          "target": "ME0",
+          "threshold_optimized": false,
+          "win_rate": 0.5974941268598277,
+          "worst_realized_forward_return": -0.152480340274
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "NQ",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5269,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5269,
+          "target": "ME1",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "NQ",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5250,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5250,
+          "target": "ME2",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "NQ",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5227,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5227,
+          "target": "ME3",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        }
+      ],
+      "horizon_evidence": {
+        "10D": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3696,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.41514195583596214,
+            "coverage_80": 0.7053627760252366,
+            "coverage_90": 0.8384858044164037,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1585
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.6298049611815943,
+          "expected_return": 0.006943557594150201,
+          "horizon_role": "TACTICAL",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 1.42205580732e-05,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.06204386613244841,
+            "p10_return": -0.04025035317427741,
+            "p25_return": -0.013170273517158411,
+            "p75_return": 0.030131764491131592,
+            "p90_return": 0.048950425961331596,
+            "p95_return": 0.0625394839951816
+          },
+          "risk_levels": {
+            "adverse_return_distance": 0.04025035317427741,
+            "base_reward_distance": 0.030131764491131592,
+            "base_reward_to_risk": 0.748608698181256,
+            "base_target_return": 0.030131764491131592,
+            "expected_upside_or_downside": 0.006943557594150201,
+            "extended_reward_distance": 0.048950425961331596,
+            "extended_reward_to_risk": 1.216148980094269,
+            "extended_target_return": 0.048950425961331596,
+            "return_space_stop": -0.04025035317427741,
+            "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+          },
+          "strategy_signal": "LONG",
+          "variant": "CORE_ONLY"
+        },
+        "20D": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3689,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.40897597977243993,
+            "coverage_80": 0.7161820480404552,
+            "coverage_90": 0.827433628318584,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1582
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.7023335230506546,
+          "expected_return": 0.018863457652718747,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.07395120374689838,
+            "p10_return": -0.04931738857148338,
+            "p25_return": -0.008104770419133883,
+            "p75_return": 0.05290962867814662,
+            "p90_return": 0.07624440600075662,
+            "p95_return": 0.09422471681485661
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "5D": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3700,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.4104665825977301,
+            "coverage_80": 0.7181588902900379,
+            "coverage_90": 0.8398486759142497,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1586
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.6021566401816119,
+          "expected_return": 0.00355292336796587,
+          "horizon_role": "TACTICAL",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 3.80051200385e-06,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.043329024900117016,
+            "p10_return": -0.030876618567020765,
+            "p25_return": -0.010762670713426764,
+            "p75_return": 0.019671909100614733,
+            "p90_return": 0.03423408441640824,
+            "p95_return": 0.044921064840346234
+          },
+          "risk_levels": {
+            "adverse_return_distance": 0.030876618567020765,
+            "base_reward_distance": 0.019671909100614733,
+            "base_reward_to_risk": 0.6371134539203152,
+            "base_target_return": 0.019671909100614733,
+            "expected_upside_or_downside": 0.00355292336796587,
+            "extended_reward_distance": 0.03423408441640824,
+            "extended_reward_to_risk": 1.1087381327751211,
+            "extended_target_return": 0.03423408441640824,
+            "return_space_stop": -0.030876618567020765,
+            "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+          },
+          "strategy_signal": "LONG",
+          "variant": "CORE_ONLY"
+        },
+        "ME0": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3703,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.42947103274559195,
+            "coverage_80": 0.6750629722921915,
+            "coverage_90": 0.7972292191435768,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1588
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.512799472427988,
+          "expected_return": 0.004319595321630501,
+          "horizon_role": "SWING",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 1.73428835836e-05,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.06042647169047674,
+            "p10_return": -0.03706538399434174,
+            "p25_return": -0.011973570541851745,
+            "p75_return": 0.024185782969513257,
+            "p90_return": 0.04454072969882826,
+            "p95_return": 0.05993499761891876
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "CORE_ONLY"
+        },
+        "ME1": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3688,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.39152435167615435,
+            "coverage_80": 0.7109424414927261,
+            "coverage_90": 0.8317520556609741,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1581
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.7308787246156766,
+          "expected_return": 0.02984542155453115,
+          "horizon_role": "SWING",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.07554800132561929,
+            "p10_return": -0.04888378777122729,
+            "p25_return": -0.0038849484696872882,
+            "p75_return": 0.0678545377316227,
+            "p90_return": 0.09865522511319269,
+            "p95_return": 0.1218411637425806
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "ME2": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3674,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.4098984771573604,
+            "coverage_80": 0.6890862944162437,
+            "coverage_90": 0.799492385786802,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1576
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.7704761904761904,
+          "expected_return": 0.04915049592414707,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.09513489523532337,
+            "p10_return": -0.05397825099515538,
+            "p25_return": 0.006732007178555128,
+            "p75_return": 0.09462525612567463,
+            "p90_return": 0.14033417617222463,
+            "p95_return": 0.17692423082922518
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "ME3": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3658,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.3932441045251753,
+            "coverage_80": 0.6806883365200764,
+            "coverage_90": 0.8260038240917782,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1569
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.8058159556150756,
+          "expected_return": 0.06773240665091497,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.10006456939139079,
+            "p10_return": -0.05559722654547079,
+            "p25_return": 0.0214288267222242,
+            "p75_return": 0.12357977251759919,
+            "p90_return": 0.17498318642898927,
+            "p95_return": 0.2139852451217002
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        }
+      },
+      "limitations": [
+        "Research signal is not an executable trade.",
+        "Current feature snapshot is stale and not real-time.",
+        "Exact CME futures quotes, complete contract selection/specification and account equity are absent.",
+        "Return diagnostics use historical continuous auxiliary series and are not exact futures P&L.",
+        "Future event coverage is incomplete; no absence-of-event claim is made."
+      ],
+      "micro_contract": "MNQ",
+      "model_package_id": "nq_model_v1",
+      "portfolio_risk_interaction": {
+        "active_research_bias_assets": [
+          "NQ"
+        ],
+        "assets": [
+          "NQ"
+        ],
+        "cluster_open_risk_cap_fraction": 0.01,
+        "correlation": null,
+        "correlation_risk_status": "SINGLE_ASSET_CLUSTER",
+        "same_direction_correlated_exposure": false,
+        "same_direction_exposure": false,
+        "source_context": null
+      },
+      "position_sizing_contract": {
+        "account_equity": null,
+        "contract_point_value": null,
+        "dollar_risk_per_contract_formula": "abs(entry_price - stop_price) * contract_point_value",
+        "formula": "floor(account_equity * risk_budget_fraction / dollar_risk_per_contract)",
+        "quantity": null,
+        "risk_budget_fraction": 0.005
+      },
+      "predictive_horizon_count": 3,
+      "reference_price_status": "REFERENCE_PRICE_PROVIDER_REQUIRED",
+      "research_bias": "LONG_BIAS",
+      "return_risk_levels": {
+        "10D": {
+          "adverse_return_distance": 0.04025035317427741,
+          "base_reward_distance": 0.030131764491131592,
+          "base_reward_to_risk": 0.748608698181256,
+          "base_target_return": 0.030131764491131592,
+          "expected_upside_or_downside": 0.006943557594150201,
+          "extended_reward_distance": 0.048950425961331596,
+          "extended_reward_to_risk": 1.216148980094269,
+          "extended_target_return": 0.048950425961331596,
+          "return_space_stop": -0.04025035317427741,
+          "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+        },
+        "20D": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "5D": {
+          "adverse_return_distance": 0.030876618567020765,
+          "base_reward_distance": 0.019671909100614733,
+          "base_reward_to_risk": 0.6371134539203152,
+          "base_target_return": 0.019671909100614733,
+          "expected_upside_or_downside": 0.00355292336796587,
+          "extended_reward_distance": 0.03423408441640824,
+          "extended_reward_to_risk": 1.1087381327751211,
+          "extended_target_return": 0.03423408441640824,
+          "return_space_stop": -0.030876618567020765,
+          "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+        },
+        "ME0": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME1": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME2": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME3": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        }
+      },
+      "return_space_stop": {
+        "10D": -0.04025035317427741,
+        "20D": null,
+        "5D": -0.030876618567020765,
+        "ME0": null,
+        "ME1": null,
+        "ME2": null,
+        "ME3": null
+      },
+      "return_space_targets": {
+        "10D": {
+          "base": 0.030131764491131592,
+          "extended": 0.048950425961331596
+        },
+        "20D": {
+          "base": null,
+          "extended": null
+        },
+        "5D": {
+          "base": 0.019671909100614733,
+          "extended": 0.03423408441640824
+        },
+        "ME0": {
+          "base": null,
+          "extended": null
+        },
+        "ME1": {
+          "base": null,
+          "extended": null
+        },
+        "ME2": {
+          "base": null,
+          "extended": null
+        },
+        "ME3": {
+          "base": null,
+          "extended": null
+        }
+      },
+      "reward_to_risk": {
+        "10D": {
+          "base": 0.748608698181256,
+          "extended": 1.216148980094269
+        },
+        "20D": {
+          "base": null,
+          "extended": null
+        },
+        "5D": {
+          "base": 0.6371134539203152,
+          "extended": 1.1087381327751211
+        },
+        "ME0": {
+          "base": null,
+          "extended": null
+        },
+        "ME1": {
+          "base": null,
+          "extended": null
+        },
+        "ME2": {
+          "base": null,
+          "extended": null
+        },
+        "ME3": {
+          "base": null,
+          "extended": null
+        }
+      },
+      "standard_contract": "NQ",
+      "stop_price": null,
+      "swing_confirmation": "NEUTRAL",
+      "swing_signal_ME0": "FLAT",
+      "swing_signal_ME1": "FLAT",
+      "tactical_bias": "LONG_BIAS",
+      "tactical_signal_10D": "LONG",
+      "tactical_signal_5D": "LONG",
+      "trade_action": null
+    },
+    {
+      "account_equity_status": "ACCOUNT_EQUITY_REQUIRED",
+      "asset": "GC",
+      "asset_display_name_ko": "\uae08",
+      "base_target_price": null,
+      "blocker_reasons": [
+        "DATA_STALE",
+        "REFERENCE_PRICE_PROVIDER_REQUIRED",
+        "CONTRACT_SPEC_REQUIRED",
+        "ACCOUNT_EQUITY_REQUIRED"
+      ],
+      "calendar_age_days": 15,
+      "contract_quantity": null,
+      "contract_spec_status": "CONTRACT_SPEC_REQUIRED",
+      "contract_specification": {
+        "micro_contract_point_value": null,
+        "reference_status": "STANDARD_REFERENCE_AVAILABLE_RUNTIME_INSTRUMENT_SELECTION_REQUIRED",
+        "runtime_instrument_selected": false,
+        "source": "analysis/nq/results/part4/pass1/multi_asset_options_registry.csv",
+        "standard_contract_point_value_reference": 100.0,
+        "status": "CONTRACT_SPEC_REQUIRED",
+        "tick_value": null
+      },
+      "direction_probability_by_horizon": {
+        "10D": 0.7016511672044031,
+        "20D": 0.775052291310135,
+        "5D": 0.6715965111869548,
+        "ME0": 0.687440803182421,
+        "ME1": 0.7995054213429713,
+        "ME2": 0.7756948933419522,
+        "ME3": 0.6245445829338446
+      },
+      "entry_price": null,
+      "event_risk": {
+        "affected_assets": [],
+        "event_blocked": false,
+        "event_name": null,
+        "event_risk_action": "DO_NOT_ASSUME_NO_EVENT",
+        "event_risk_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+        "scheduled_at": null,
+        "scheduled_time_kst": null
+      },
+      "event_risk_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+      "execution_status": "MULTIPLE_BLOCKERS",
+      "expected_return_by_horizon": {
+        "10D": 0.015873231933760553,
+        "20D": 0.03167488307537424,
+        "5D": 0.009022141981232735,
+        "ME0": 0.011949659468096554,
+        "ME1": 0.04498809749081095,
+        "ME2": 0.02092369922378281,
+        "ME3": 0.030591592230174946
+      },
+      "extended_target_price": null,
+      "forecast_as_of": "2026-09-18T00:00:00+00:00",
+      "freshness_status": "STALE",
+      "historical_strategy_diagnostics": [
+        {
+          "2026_outcomes_used": false,
+          "active_count": 373,
+          "asset": "GC",
+          "best_realized_forward_return": 0.204235838267,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 4901,
+          "hit_rate_when_active": 0.5951742627345844,
+          "long_count": 372,
+          "mean_actual_return_when_long": 0.007066424428912946,
+          "mean_negative_actual_return_when_short": 0.05559638572,
+          "mean_signed_strategy_return": 0.0071965315637415985,
+          "median_signed_strategy_return": 0.00634056693313,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 1,
+          "signal_count": 5274,
+          "target": "5D",
+          "threshold_optimized": false,
+          "win_rate": 0.5951742627345844,
+          "worst_realized_forward_return": -0.110043683353
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 215,
+          "asset": "GC",
+          "best_realized_forward_return": 0.149919219144,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5054,
+          "hit_rate_when_active": 0.7209302325581395,
+          "long_count": 215,
+          "mean_actual_return_when_long": 0.018009352693851052,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": 0.018009352693851052,
+          "median_signed_strategy_return": 0.0174389441068,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5269,
+          "target": "10D",
+          "threshold_optimized": false,
+          "win_rate": 0.7209302325581395,
+          "worst_realized_forward_return": -0.0420238923784
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "GC",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5259,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5259,
+          "target": "20D",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 1493,
+          "asset": "GC",
+          "best_realized_forward_return": 0.179279679755,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 3786,
+          "hit_rate_when_active": 0.5291359678499665,
+          "long_count": 1290,
+          "mean_actual_return_when_long": 0.00847281157100262,
+          "mean_negative_actual_return_when_short": -0.0034771661431211285,
+          "mean_signed_strategy_return": 0.006847998794065499,
+          "median_signed_strategy_return": 0.00251799378113,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 203,
+          "signal_count": 5279,
+          "target": "ME0",
+          "threshold_optimized": false,
+          "win_rate": 0.5291359678499665,
+          "worst_realized_forward_return": -0.186101989488
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 2882,
+          "asset": "GC",
+          "best_realized_forward_return": 0.253511058282,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 2375,
+          "hit_rate_when_active": 0.6040943789035392,
+          "long_count": 2579,
+          "mean_actual_return_when_long": 0.019833771106315658,
+          "mean_negative_actual_return_when_short": 0.00043355682101609813,
+          "mean_signed_strategy_return": 0.017794123317125595,
+          "median_signed_strategy_return": 0.01584481378805,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 303,
+          "signal_count": 5257,
+          "target": "ME1",
+          "threshold_optimized": false,
+          "win_rate": 0.6040943789035392,
+          "worst_realized_forward_return": -0.206991958809
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "GC",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5238,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5238,
+          "target": "ME2",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "GC",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5215,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5215,
+          "target": "ME3",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        }
+      ],
+      "horizon_evidence": {
+        "10D": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3688,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.5458570524984188,
+            "coverage_80": 0.8431372549019608,
+            "coverage_90": 0.92662871600253,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1581
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.7016511672044031,
+          "expected_return": 0.015873231933760553,
+          "horizon_role": "TACTICAL",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 1.5138187547e-05,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.038662887629959126,
+            "p10_return": -0.024575913985496738,
+            "p25_return": -0.004451902193983136,
+            "p75_return": 0.036871203613486864,
+            "p90_return": 0.05721159882641686,
+            "p95_return": 0.07060094094231678
+          },
+          "risk_levels": {
+            "adverse_return_distance": 0.024575913985496738,
+            "base_reward_distance": 0.036871203613486864,
+            "base_reward_to_risk": 1.5002983667360688,
+            "base_target_return": 0.036871203613486864,
+            "expected_upside_or_downside": 0.015873231933760553,
+            "extended_reward_distance": 0.05721159882641686,
+            "extended_reward_to_risk": 2.327954063485891,
+            "extended_target_return": 0.05721159882641686,
+            "return_space_stop": -0.024575913985496738,
+            "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+          },
+          "strategy_signal": "LONG",
+          "variant": "CORE_ONLY"
+        },
+        "20D": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3681,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.5462610899873257,
+            "coverage_80": 0.8447401774397972,
+            "coverage_90": 0.9524714828897338,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1578
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.775052291310135,
+          "expected_return": 0.03167488307537424,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 1.11263537851e-05,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.04217961207269226,
+            "p10_return": -0.023366098586764257,
+            "p25_return": 0.003223141153202734,
+            "p75_return": 0.06142561525946273,
+            "p90_return": 0.09085544976315973,
+            "p95_return": 0.11024374965900866
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "CORE_ONLY"
+        },
+        "5D": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3691,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.5457991156032849,
+            "coverage_80": 0.8199620972836387,
+            "coverage_90": 0.9134554643082754,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1583
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.6715965111869548,
+          "expected_return": 0.009022141981232735,
+          "horizon_role": "TACTICAL",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 3.44821025682e-06,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.03072105064809694,
+            "p10_return": -0.020155380636524438,
+            "p25_return": -0.005032818707041942,
+            "p75_return": 0.02374228706858056,
+            "p90_return": 0.03693081331604356,
+            "p95_return": 0.04716107359326368
+          },
+          "risk_levels": {
+            "adverse_return_distance": 0.020155380636524438,
+            "base_reward_distance": 0.02374228706858056,
+            "base_reward_to_risk": 1.1779627235397447,
+            "base_target_return": 0.02374228706858056,
+            "expected_upside_or_downside": 0.009022141981232735,
+            "extended_reward_distance": 0.03693081331604356,
+            "extended_reward_to_risk": 1.832305426627351,
+            "extended_target_return": 0.03693081331604356,
+            "return_space_stop": -0.020155380636524438,
+            "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+          },
+          "strategy_signal": "LONG",
+          "variant": "ALL_EXECUTABLE"
+        },
+        "ME0": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3695,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.5334595959595959,
+            "coverage_80": 0.8428030303030303,
+            "coverage_90": 0.9412878787878788,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1584
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.687440803182421,
+          "expected_return": 0.011949659468096554,
+          "horizon_role": "SWING",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 2.49030936366e-05,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.03881533801043682,
+            "p10_return": -0.024551810561920816,
+            "p25_return": -0.004927067719673824,
+            "p75_return": 0.029762923910516177,
+            "p90_return": 0.050201711812715134,
+            "p95_return": 0.06516962393532116
+          },
+          "risk_levels": {
+            "adverse_return_distance": 0.024551810561920816,
+            "base_reward_distance": 0.029762923910516177,
+            "base_reward_to_risk": 1.2122496561079554,
+            "base_target_return": 0.029762923910516177,
+            "expected_upside_or_downside": 0.011949659468096554,
+            "extended_reward_distance": 0.050201711812715134,
+            "extended_reward_to_risk": 2.044725446463676,
+            "extended_target_return": 0.050201711812715134,
+            "return_space_stop": -0.024551810561920816,
+            "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+          },
+          "strategy_signal": "LONG",
+          "variant": "ALL_EXECUTABLE"
+        },
+        "ME1": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3679,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.5095057034220533,
+            "coverage_80": 0.8814955640050697,
+            "coverage_90": 0.9562737642585551,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1578
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.7995054213429713,
+          "expected_return": 0.04498809749081095,
+          "horizon_role": "SWING",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 6.96593909126e-06,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.04277035095303723,
+            "p10_return": -0.022627464729857237,
+            "p25_return": 0.008318723477312766,
+            "p75_return": 0.08255348746668276,
+            "p90_return": 0.1155715645500788,
+            "p95_return": 0.1390628357804227
+          },
+          "risk_levels": {
+            "adverse_return_distance": 0.022627464729857237,
+            "base_reward_distance": 0.08255348746668276,
+            "base_reward_to_risk": 3.6483754787496077,
+            "base_target_return": 0.08255348746668276,
+            "expected_upside_or_downside": 0.04498809749081095,
+            "extended_reward_distance": 0.1155715645500788,
+            "extended_reward_to_risk": 5.107579038564608,
+            "extended_target_return": 0.1155715645500788,
+            "return_space_stop": -0.022627464729857237,
+            "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+          },
+          "strategy_signal": "LONG",
+          "variant": "CORE_ONLY"
+        },
+        "ME2": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3666,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.5127226463104325,
+            "coverage_80": 0.821882951653944,
+            "coverage_90": 0.9389312977099237,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1572
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.7756948933419522,
+          "expected_return": 0.02092369922378281,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.09116831604756176,
+            "p10_return": -0.06996539939728677,
+            "p25_return": -0.03165044461791176,
+            "p75_return": 0.06825417475493825,
+            "p90_return": 0.11562133086495326,
+            "p95_return": 0.15149902163510323
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "ME3": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3650,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.5118210862619809,
+            "coverage_80": 0.8121405750798723,
+            "coverage_90": 0.9329073482428115,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1565
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.6245445829338446,
+          "expected_return": 0.030591592230174946,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.10300684460119237,
+            "p10_return": -0.0762230668742924,
+            "p25_return": -0.02805932360919238,
+            "p75_return": 0.08516003972465762,
+            "p90_return": 0.14748246377008767,
+            "p95_return": 0.18272450109267763
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        }
+      },
+      "limitations": [
+        "Research signal is not an executable trade.",
+        "Current feature snapshot is stale and not real-time.",
+        "Exact CME futures quotes, complete contract selection/specification and account equity are absent.",
+        "Return diagnostics use historical continuous auxiliary series and are not exact futures P&L.",
+        "Future event coverage is incomplete; no absence-of-event claim is made."
+      ],
+      "micro_contract": "MGC",
+      "model_package_id": "gold_model_v1",
+      "portfolio_risk_interaction": {
+        "active_research_bias_assets": [
+          "GC",
+          "SI"
+        ],
+        "assets": [
+          "GC",
+          "SI"
+        ],
+        "cluster_open_risk_cap_fraction": 0.01,
+        "correlation": 0.763889828921,
+        "correlation_risk_status": "FROZEN_DESCRIPTIVE_CONTEXT_AVAILABLE",
+        "same_direction_correlated_exposure": true,
+        "same_direction_exposure": true,
+        "source_context": "GC_SI"
+      },
+      "position_sizing_contract": {
+        "account_equity": null,
+        "contract_point_value": null,
+        "dollar_risk_per_contract_formula": "abs(entry_price - stop_price) * contract_point_value",
+        "formula": "floor(account_equity * risk_budget_fraction / dollar_risk_per_contract)",
+        "quantity": null,
+        "risk_budget_fraction": 0.005
+      },
+      "predictive_horizon_count": 5,
+      "reference_price_status": "REFERENCE_PRICE_PROVIDER_REQUIRED",
+      "research_bias": "LONG_BIAS",
+      "return_risk_levels": {
+        "10D": {
+          "adverse_return_distance": 0.024575913985496738,
+          "base_reward_distance": 0.036871203613486864,
+          "base_reward_to_risk": 1.5002983667360688,
+          "base_target_return": 0.036871203613486864,
+          "expected_upside_or_downside": 0.015873231933760553,
+          "extended_reward_distance": 0.05721159882641686,
+          "extended_reward_to_risk": 2.327954063485891,
+          "extended_target_return": 0.05721159882641686,
+          "return_space_stop": -0.024575913985496738,
+          "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+        },
+        "20D": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "5D": {
+          "adverse_return_distance": 0.020155380636524438,
+          "base_reward_distance": 0.02374228706858056,
+          "base_reward_to_risk": 1.1779627235397447,
+          "base_target_return": 0.02374228706858056,
+          "expected_upside_or_downside": 0.009022141981232735,
+          "extended_reward_distance": 0.03693081331604356,
+          "extended_reward_to_risk": 1.832305426627351,
+          "extended_target_return": 0.03693081331604356,
+          "return_space_stop": -0.020155380636524438,
+          "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+        },
+        "ME0": {
+          "adverse_return_distance": 0.024551810561920816,
+          "base_reward_distance": 0.029762923910516177,
+          "base_reward_to_risk": 1.2122496561079554,
+          "base_target_return": 0.029762923910516177,
+          "expected_upside_or_downside": 0.011949659468096554,
+          "extended_reward_distance": 0.050201711812715134,
+          "extended_reward_to_risk": 2.044725446463676,
+          "extended_target_return": 0.050201711812715134,
+          "return_space_stop": -0.024551810561920816,
+          "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+        },
+        "ME1": {
+          "adverse_return_distance": 0.022627464729857237,
+          "base_reward_distance": 0.08255348746668276,
+          "base_reward_to_risk": 3.6483754787496077,
+          "base_target_return": 0.08255348746668276,
+          "expected_upside_or_downside": 0.04498809749081095,
+          "extended_reward_distance": 0.1155715645500788,
+          "extended_reward_to_risk": 5.107579038564608,
+          "extended_target_return": 0.1155715645500788,
+          "return_space_stop": -0.022627464729857237,
+          "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+        },
+        "ME2": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME3": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        }
+      },
+      "return_space_stop": {
+        "10D": -0.024575913985496738,
+        "20D": null,
+        "5D": -0.020155380636524438,
+        "ME0": -0.024551810561920816,
+        "ME1": -0.022627464729857237,
+        "ME2": null,
+        "ME3": null
+      },
+      "return_space_targets": {
+        "10D": {
+          "base": 0.036871203613486864,
+          "extended": 0.05721159882641686
+        },
+        "20D": {
+          "base": null,
+          "extended": null
+        },
+        "5D": {
+          "base": 0.02374228706858056,
+          "extended": 0.03693081331604356
+        },
+        "ME0": {
+          "base": 0.029762923910516177,
+          "extended": 0.050201711812715134
+        },
+        "ME1": {
+          "base": 0.08255348746668276,
+          "extended": 0.1155715645500788
+        },
+        "ME2": {
+          "base": null,
+          "extended": null
+        },
+        "ME3": {
+          "base": null,
+          "extended": null
+        }
+      },
+      "reward_to_risk": {
+        "10D": {
+          "base": 1.5002983667360688,
+          "extended": 2.327954063485891
+        },
+        "20D": {
+          "base": null,
+          "extended": null
+        },
+        "5D": {
+          "base": 1.1779627235397447,
+          "extended": 1.832305426627351
+        },
+        "ME0": {
+          "base": 1.2122496561079554,
+          "extended": 2.044725446463676
+        },
+        "ME1": {
+          "base": 3.6483754787496077,
+          "extended": 5.107579038564608
+        },
+        "ME2": {
+          "base": null,
+          "extended": null
+        },
+        "ME3": {
+          "base": null,
+          "extended": null
+        }
+      },
+      "standard_contract": "GC",
+      "stop_price": null,
+      "swing_confirmation": "CONFIRMS_LONG",
+      "swing_signal_ME0": "LONG",
+      "swing_signal_ME1": "LONG",
+      "tactical_bias": "LONG_BIAS",
+      "tactical_signal_10D": "LONG",
+      "tactical_signal_5D": "LONG",
+      "trade_action": null
+    },
+    {
+      "account_equity_status": "ACCOUNT_EQUITY_REQUIRED",
+      "asset": "SI",
+      "asset_display_name_ko": "\uc740",
+      "base_target_price": null,
+      "blocker_reasons": [
+        "DATA_STALE",
+        "REFERENCE_PRICE_PROVIDER_REQUIRED",
+        "CONTRACT_SPEC_REQUIRED",
+        "ACCOUNT_EQUITY_REQUIRED"
+      ],
+      "calendar_age_days": 15,
+      "contract_quantity": null,
+      "contract_spec_status": "CONTRACT_SPEC_REQUIRED",
+      "contract_specification": {
+        "micro_contract_point_value": null,
+        "reference_status": "STANDARD_REFERENCE_AVAILABLE_RUNTIME_INSTRUMENT_SELECTION_REQUIRED",
+        "runtime_instrument_selected": false,
+        "source": "analysis/nq/results/part4/pass1/multi_asset_options_registry.csv",
+        "standard_contract_point_value_reference": 5000.0,
+        "status": "CONTRACT_SPEC_REQUIRED",
+        "tick_value": null
+      },
+      "direction_probability_by_horizon": {
+        "10D": 0.6242171189979123,
+        "20D": 0.6337694776872289,
+        "5D": 0.5379218809252939,
+        "ME0": 0.6664140935783293,
+        "ME1": 0.6247588423762669,
+        "ME2": 0.7060964376765407,
+        "ME3": 0.5476906175493876
+      },
+      "entry_price": null,
+      "event_risk": {
+        "affected_assets": [],
+        "event_blocked": false,
+        "event_name": null,
+        "event_risk_action": "DO_NOT_ASSUME_NO_EVENT",
+        "event_risk_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+        "scheduled_at": null,
+        "scheduled_time_kst": null
+      },
+      "event_risk_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+      "execution_status": "MULTIPLE_BLOCKERS",
+      "expected_return_by_horizon": {
+        "10D": 0.017867615412824216,
+        "20D": 0.03522216196243019,
+        "5D": 0.003506957675491396,
+        "ME0": 0.02114978947865654,
+        "ME1": 0.055528851600614444,
+        "ME2": 0.0932851154514296,
+        "ME3": 0.03774513596909722
+      },
+      "extended_target_price": null,
+      "forecast_as_of": "2026-09-18T00:00:00+00:00",
+      "freshness_status": "STALE",
+      "historical_strategy_diagnostics": [
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "SI",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5274,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5274,
+          "target": "5D",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 7,
+          "asset": "SI",
+          "best_realized_forward_return": 0.0885529666605,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5262,
+          "hit_rate_when_active": 1.0,
+          "long_count": 7,
+          "mean_actual_return_when_long": 0.041367210734157146,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": 0.041367210734157146,
+          "median_signed_strategy_return": 0.0284341540039,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5269,
+          "target": "10D",
+          "threshold_optimized": false,
+          "win_rate": 1.0,
+          "worst_realized_forward_return": 0.0103875242487
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "SI",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5259,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5259,
+          "target": "20D",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 1373,
+          "asset": "SI",
+          "best_realized_forward_return": 0.287436740134,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 3906,
+          "hit_rate_when_active": 0.5010924981791697,
+          "long_count": 943,
+          "mean_actual_return_when_long": 0.015313736923402056,
+          "mean_negative_actual_return_when_short": -0.006403054955149966,
+          "mean_signed_strategy_return": 0.008512410989114094,
+          "median_signed_strategy_return": 0.00042928569908,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 430,
+          "signal_count": 5279,
+          "target": "ME0",
+          "threshold_optimized": false,
+          "win_rate": 0.5010924981791697,
+          "worst_realized_forward_return": -0.325860549434
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 17,
+          "asset": "SI",
+          "best_realized_forward_return": 0.213209889961,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5240,
+          "hit_rate_when_active": 1.0,
+          "long_count": 17,
+          "mean_actual_return_when_long": 0.11723262330051176,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": 0.11723262330051176,
+          "median_signed_strategy_return": 0.105608181731,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5257,
+          "target": "ME1",
+          "threshold_optimized": false,
+          "win_rate": 1.0,
+          "worst_realized_forward_return": 0.0144792459454
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "SI",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5238,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5238,
+          "target": "ME2",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "SI",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5215,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5215,
+          "target": "ME3",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        }
+      ],
+      "horizon_evidence": {
+        "10D": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3688,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.465528146742568,
+            "coverage_80": 0.7773561037318153,
+            "coverage_90": 0.8956356736242884,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1581
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.6242171189979123,
+          "expected_return": 0.017867615412824216,
+          "horizon_role": "TACTICAL",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 1.10937750287e-05,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.07938038905157509,
+            "p10_return": -0.05575221124709908,
+            "p25_return": -0.01890776388567309,
+            "p75_return": 0.055894624229676906,
+            "p90_return": 0.09445796575421087,
+            "p95_return": 0.12175794991341862
+          },
+          "risk_levels": {
+            "adverse_return_distance": 0.05575221124709908,
+            "base_reward_distance": 0.055894624229676906,
+            "base_reward_to_risk": 1.0025543916446047,
+            "base_target_return": 0.055894624229676906,
+            "expected_upside_or_downside": 0.017867615412824216,
+            "extended_reward_distance": 0.09445796575421087,
+            "extended_reward_to_risk": 1.6942460871294274,
+            "extended_target_return": 0.09445796575421087,
+            "return_space_stop": -0.05575221124709908,
+            "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+          },
+          "strategy_signal": "LONG",
+          "variant": "CORE_ONLY"
+        },
+        "20D": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3681,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.5101394169835235,
+            "coverage_80": 0.811787072243346,
+            "coverage_90": 0.9068441064638784,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1578
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.6337694776872289,
+          "expected_return": 0.03522216196243019,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 4.08925579264e-05,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.09650518560732022,
+            "p10_return": -0.0641974699395902,
+            "p25_return": -0.01941668109430022,
+            "p75_return": 0.08847986457424979,
+            "p90_return": 0.14243421801826375,
+            "p95_return": 0.1815249529391597
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "CORE_ONLY"
+        },
+        "5D": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3691,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.48894504106127606,
+            "coverage_80": 0.7814276689829438,
+            "coverage_90": 0.8818698673404928,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1583
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.5379218809252939,
+          "expected_return": 0.003506957675491396,
+          "horizon_role": "TACTICAL",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.06686390419732059,
+            "p10_return": -0.04830923151583808,
+            "p25_return": -0.020245015212539096,
+            "p75_return": 0.028569349754188404,
+            "p90_return": 0.055235423188005874,
+            "p95_return": 0.07426460980928488
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "ME0": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3695,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.48674242424242425,
+            "coverage_80": 0.7904040404040404,
+            "coverage_90": 0.898989898989899,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1584
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.6664140935783293,
+          "expected_return": 0.02114978947865654,
+          "horizon_role": "SWING",
+          "model_family": "RIDGE",
+          "oos_benchmark_improvement": 1.3017265448e-06,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.06985551103701142,
+            "p10_return": -0.04706283292208842,
+            "p25_return": -0.012108776041627432,
+            "p75_return": 0.05172873107294757,
+            "p90_return": 0.09368195261299357,
+            "p95_return": 0.12216456594523652
+          },
+          "risk_levels": {
+            "adverse_return_distance": 0.04706283292208842,
+            "base_reward_distance": 0.05172873107294757,
+            "base_reward_to_risk": 1.0991418888570403,
+            "base_target_return": 0.05172873107294757,
+            "expected_upside_or_downside": 0.02114978947865654,
+            "extended_reward_distance": 0.09368195261299357,
+            "extended_reward_to_risk": 1.9905718971078978,
+            "extended_target_return": 0.09368195261299357,
+            "return_space_stop": -0.04706283292208842,
+            "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+          },
+          "strategy_signal": "LONG",
+          "variant": "CORE_ONLY"
+        },
+        "ME1": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3679,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.4955640050697085,
+            "coverage_80": 0.8244613434727504,
+            "coverage_90": 0.9233206590621039,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1578
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.6247588423762669,
+          "expected_return": 0.055528851600614444,
+          "horizon_role": "SWING",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 0.000231725415097,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.09890149374849093,
+            "p10_return": -0.06378838378426693,
+            "p25_return": -0.014915236905870918,
+            "p75_return": 0.11949178554602907,
+            "p90_return": 0.20060290909654926,
+            "p95_return": 0.25048230800135146
+          },
+          "risk_levels": {
+            "adverse_return_distance": 0.06378838378426693,
+            "base_reward_distance": 0.11949178554602907,
+            "base_reward_to_risk": 1.873253066736284,
+            "base_target_return": 0.11949178554602907,
+            "expected_upside_or_downside": 0.055528851600614444,
+            "extended_reward_distance": 0.20060290909654926,
+            "extended_reward_to_risk": 3.144818808624948,
+            "extended_target_return": 0.20060290909654926,
+            "return_space_stop": -0.06378838378426693,
+            "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+          },
+          "strategy_signal": "LONG",
+          "variant": "CORE_ONLY"
+        },
+        "ME2": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3666,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.49745547073791346,
+            "coverage_80": 0.8212468193384224,
+            "coverage_90": 0.926208651399491,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1572
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.7060964376765407,
+          "expected_return": 0.0932851154514296,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 0.000232792477018,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.12134231391325906,
+            "p10_return": -0.07837581561970407,
+            "p25_return": 0.002830420986773427,
+            "p75_return": 0.16497799218554843,
+            "p90_return": 0.27661648899272595,
+            "p95_return": 0.3535080297781366
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "CORE_ONLY"
+        },
+        "ME3": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3650,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.5808306709265175,
+            "coverage_80": 0.8127795527156549,
+            "coverage_90": 0.9105431309904153,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1565
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.5476906175493876,
+          "expected_return": 0.03774513596909722,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.20745372633978829,
+            "p10_return": -0.16150952532198828,
+            "p25_return": -0.061780650725198276,
+            "p75_return": 0.11561583366755172,
+            "p90_return": 0.2588286174094518,
+            "p95_return": 0.33843731606547167
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        }
+      },
+      "limitations": [
+        "Research signal is not an executable trade.",
+        "Current feature snapshot is stale and not real-time.",
+        "Exact CME futures quotes, complete contract selection/specification and account equity are absent.",
+        "Return diagnostics use historical continuous auxiliary series and are not exact futures P&L.",
+        "Future event coverage is incomplete; no absence-of-event claim is made."
+      ],
+      "micro_contract": "SIL",
+      "model_package_id": "silver_model_v1",
+      "portfolio_risk_interaction": {
+        "active_research_bias_assets": [
+          "GC",
+          "SI"
+        ],
+        "assets": [
+          "GC",
+          "SI"
+        ],
+        "cluster_open_risk_cap_fraction": 0.01,
+        "correlation": 0.763889828921,
+        "correlation_risk_status": "FROZEN_DESCRIPTIVE_CONTEXT_AVAILABLE",
+        "same_direction_correlated_exposure": true,
+        "same_direction_exposure": true,
+        "source_context": "GC_SI"
+      },
+      "position_sizing_contract": {
+        "account_equity": null,
+        "contract_point_value": null,
+        "dollar_risk_per_contract_formula": "abs(entry_price - stop_price) * contract_point_value",
+        "formula": "floor(account_equity * risk_budget_fraction / dollar_risk_per_contract)",
+        "quantity": null,
+        "risk_budget_fraction": 0.005
+      },
+      "predictive_horizon_count": 5,
+      "reference_price_status": "REFERENCE_PRICE_PROVIDER_REQUIRED",
+      "research_bias": "LONG_BIAS",
+      "return_risk_levels": {
+        "10D": {
+          "adverse_return_distance": 0.05575221124709908,
+          "base_reward_distance": 0.055894624229676906,
+          "base_reward_to_risk": 1.0025543916446047,
+          "base_target_return": 0.055894624229676906,
+          "expected_upside_or_downside": 0.017867615412824216,
+          "extended_reward_distance": 0.09445796575421087,
+          "extended_reward_to_risk": 1.6942460871294274,
+          "extended_target_return": 0.09445796575421087,
+          "return_space_stop": -0.05575221124709908,
+          "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+        },
+        "20D": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "5D": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME0": {
+          "adverse_return_distance": 0.04706283292208842,
+          "base_reward_distance": 0.05172873107294757,
+          "base_reward_to_risk": 1.0991418888570403,
+          "base_target_return": 0.05172873107294757,
+          "expected_upside_or_downside": 0.02114978947865654,
+          "extended_reward_distance": 0.09368195261299357,
+          "extended_reward_to_risk": 1.9905718971078978,
+          "extended_target_return": 0.09368195261299357,
+          "return_space_stop": -0.04706283292208842,
+          "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+        },
+        "ME1": {
+          "adverse_return_distance": 0.06378838378426693,
+          "base_reward_distance": 0.11949178554602907,
+          "base_reward_to_risk": 1.873253066736284,
+          "base_target_return": 0.11949178554602907,
+          "expected_upside_or_downside": 0.055528851600614444,
+          "extended_reward_distance": 0.20060290909654926,
+          "extended_reward_to_risk": 3.144818808624948,
+          "extended_target_return": 0.20060290909654926,
+          "return_space_stop": -0.06378838378426693,
+          "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+        },
+        "ME2": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME3": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        }
+      },
+      "return_space_stop": {
+        "10D": -0.05575221124709908,
+        "20D": null,
+        "5D": null,
+        "ME0": -0.04706283292208842,
+        "ME1": -0.06378838378426693,
+        "ME2": null,
+        "ME3": null
+      },
+      "return_space_targets": {
+        "10D": {
+          "base": 0.055894624229676906,
+          "extended": 0.09445796575421087
+        },
+        "20D": {
+          "base": null,
+          "extended": null
+        },
+        "5D": {
+          "base": null,
+          "extended": null
+        },
+        "ME0": {
+          "base": 0.05172873107294757,
+          "extended": 0.09368195261299357
+        },
+        "ME1": {
+          "base": 0.11949178554602907,
+          "extended": 0.20060290909654926
+        },
+        "ME2": {
+          "base": null,
+          "extended": null
+        },
+        "ME3": {
+          "base": null,
+          "extended": null
+        }
+      },
+      "reward_to_risk": {
+        "10D": {
+          "base": 1.0025543916446047,
+          "extended": 1.6942460871294274
+        },
+        "20D": {
+          "base": null,
+          "extended": null
+        },
+        "5D": {
+          "base": null,
+          "extended": null
+        },
+        "ME0": {
+          "base": 1.0991418888570403,
+          "extended": 1.9905718971078978
+        },
+        "ME1": {
+          "base": 1.873253066736284,
+          "extended": 3.144818808624948
+        },
+        "ME2": {
+          "base": null,
+          "extended": null
+        },
+        "ME3": {
+          "base": null,
+          "extended": null
+        }
+      },
+      "standard_contract": "SI",
+      "stop_price": null,
+      "swing_confirmation": "CONFIRMS_LONG",
+      "swing_signal_ME0": "LONG",
+      "swing_signal_ME1": "LONG",
+      "tactical_bias": "LONG_BIAS",
+      "tactical_signal_10D": "LONG",
+      "tactical_signal_5D": "FLAT",
+      "trade_action": null
+    },
+    {
+      "account_equity_status": "ACCOUNT_EQUITY_REQUIRED",
+      "asset": "CL",
+      "asset_display_name_ko": "WTI \uc6d0\uc720",
+      "base_target_price": null,
+      "blocker_reasons": [
+        "DATA_STALE",
+        "REFERENCE_PRICE_PROVIDER_REQUIRED",
+        "CONTRACT_SPEC_REQUIRED",
+        "ACCOUNT_EQUITY_REQUIRED"
+      ],
+      "calendar_age_days": 15,
+      "contract_quantity": null,
+      "contract_spec_status": "CONTRACT_SPEC_REQUIRED",
+      "contract_specification": {
+        "micro_contract_point_value": null,
+        "reference_status": "STANDARD_REFERENCE_AVAILABLE_RUNTIME_INSTRUMENT_SELECTION_REQUIRED",
+        "runtime_instrument_selected": false,
+        "source": "analysis/nq/results/part4/pass1/multi_asset_options_registry.csv",
+        "standard_contract_point_value_reference": 1000.0,
+        "status": "CONTRACT_SPEC_REQUIRED",
+        "tick_value": null
+      },
+      "direction_probability_by_horizon": {
+        "10D": 0.5377465857359636,
+        "20D": 0.5353477765108324,
+        "5D": 0.529467500473754,
+        "ME0": 0.5310488451344187,
+        "ME1": 0.5465779467680608,
+        "ME2": 0.5411181072314444,
+        "ME3": 0.5693752395553852
+      },
+      "entry_price": null,
+      "event_risk": {
+        "affected_assets": [],
+        "event_blocked": false,
+        "event_name": null,
+        "event_risk_action": "DO_NOT_ASSUME_NO_EVENT",
+        "event_risk_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+        "scheduled_at": null,
+        "scheduled_time_kst": null
+      },
+      "event_risk_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+      "execution_status": "MULTIPLE_BLOCKERS",
+      "expected_return_by_horizon": {
+        "10D": 0.00293931449004497,
+        "20D": 0.006389871940246227,
+        "5D": 0.0011793479943112241,
+        "ME0": 0.006838041461841532,
+        "ME1": 0.010719239790763306,
+        "ME2": 0.016522395939962225,
+        "ME3": 0.028669782370866276
+      },
+      "extended_target_price": null,
+      "forecast_as_of": "2026-09-18T00:00:00+00:00",
+      "freshness_status": "STALE",
+      "historical_strategy_diagnostics": [
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "CL",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5277,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5277,
+          "target": "5D",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "CL",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5272,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5272,
+          "target": "10D",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "CL",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5262,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5262,
+          "target": "20D",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "CL",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5282,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5282,
+          "target": "ME0",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "CL",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5260,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5260,
+          "target": "ME1",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "CL",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5241,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5241,
+          "target": "ME2",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "CL",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5218,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5218,
+          "target": "ME3",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        }
+      ],
+      "horizon_evidence": {
+        "10D": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3690,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.4835651074589128,
+            "coverage_80": 0.7989886219974716,
+            "coverage_90": 0.8975979772439949,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1582
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.5377465857359636,
+          "expected_return": 0.00293931449004497,
+          "horizon_role": "TACTICAL",
+          "model_family": "B0_ZERO",
+          "oos_benchmark_improvement": 1.42107755903e-05,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.1136878419152,
+            "p10_return": -0.08279132217498,
+            "p25_return": -0.038034318075425,
+            "p75_return": 0.044120725120575,
+            "p90_return": 0.08437894235596002,
+            "p95_return": 0.11223649517539994
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "20D": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3683,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.4743508549715009,
+            "coverage_80": 0.8030398986700443,
+            "coverage_90": 0.8980367321089296,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1579
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.5353477765108324,
+          "expected_return": 0.006389871940246227,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "B0_ZERO",
+          "oos_benchmark_improvement": 4.35108942117e-05,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.15463452915085,
+            "p10_return": -0.11393447060089999,
+            "p25_return": -0.05485100496285,
+            "p75_return": 0.0679705611746,
+            "p90_return": 0.12130072926610004,
+            "p95_return": 0.1594175321786
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "5D": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3693,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.47095959595959597,
+            "coverage_80": 0.7487373737373737,
+            "coverage_90": 0.8674242424242424,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1584
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.529467500473754,
+          "expected_return": 0.0011793479943112241,
+          "horizon_role": "TACTICAL",
+          "model_family": "B0_ZERO",
+          "oos_benchmark_improvement": 4.19697409166e-06,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.08023521143972,
+            "p10_return": -0.05963563096329999,
+            "p25_return": -0.0273121311127,
+            "p75_return": 0.03149116466,
+            "p90_return": 0.059338368632420084,
+            "p95_return": 0.08061505102366
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "ME0": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3697,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.49905362776025236,
+            "coverage_80": 0.7962145110410095,
+            "coverage_90": 0.8813880126182966,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1585
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.5310488451344187,
+          "expected_return": 0.006838041461841532,
+          "horizon_role": "SWING",
+          "model_family": "B0_ZERO",
+          "oos_benchmark_improvement": 5.12456702408e-07,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.10005185904620001,
+            "p10_return": -0.06312397152615999,
+            "p25_return": -0.02316238557725,
+            "p75_return": 0.03940587625,
+            "p90_return": 0.0786789179155,
+            "p95_return": 0.10836109936164995
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "ME1": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3681,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.45218492716909436,
+            "coverage_80": 0.77897403419886,
+            "coverage_90": 0.9018366054464851,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1579
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.5465779467680608,
+          "expected_return": 0.010719239790763306,
+          "horizon_role": "SWING",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.18047086490571898,
+            "p10_return": -0.13045484047159894,
+            "p25_return": -0.059460830535003964,
+            "p75_return": 0.08048150457389604,
+            "p90_return": 0.14586327598412108,
+            "p95_return": 0.19168867194899608
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "ME2": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3668,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.45136681500317866,
+            "coverage_80": 0.7984742530197075,
+            "coverage_90": 0.9020979020979021,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1573
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.5411181072314444,
+          "expected_return": 0.016522395939962225,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.2520195980897007,
+            "p10_return": -0.1750000631387007,
+            "p25_return": -0.0743758473312007,
+            "p75_return": 0.11352007927039931,
+            "p90_return": 0.1989640057270993,
+            "p95_return": 0.2725488015612993
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "ME3": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3652,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.46360153256704983,
+            "coverage_80": 0.7867177522349936,
+            "coverage_90": 0.8908045977011494,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1566
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.5693752395553852,
+          "expected_return": 0.028669782370866276,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "B0_ZERO",
+          "oos_benchmark_improvement": 8.31756054575e-05,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.29524943978625,
+            "p10_return": -0.201066966351,
+            "p25_return": -0.082314061467675,
+            "p75_return": 0.13959183407,
+            "p90_return": 0.24478763257360006,
+            "p95_return": 0.3267382817456999
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        }
+      },
+      "limitations": [
+        "Research signal is not an executable trade.",
+        "Current feature snapshot is stale and not real-time.",
+        "Exact CME futures quotes, complete contract selection/specification and account equity are absent.",
+        "Return diagnostics use historical continuous auxiliary series and are not exact futures P&L.",
+        "Future event coverage is incomplete; no absence-of-event claim is made."
+      ],
+      "micro_contract": "MCL",
+      "model_package_id": "wti_model_v1",
+      "portfolio_risk_interaction": {
+        "active_research_bias_assets": [],
+        "assets": [
+          "CL",
+          "NG"
+        ],
+        "cluster_open_risk_cap_fraction": 0.01,
+        "correlation": null,
+        "correlation_risk_status": "CONTEXT_UNAVAILABLE",
+        "same_direction_correlated_exposure": false,
+        "same_direction_exposure": false,
+        "source_context": null
+      },
+      "position_sizing_contract": {
+        "account_equity": null,
+        "contract_point_value": null,
+        "dollar_risk_per_contract_formula": "abs(entry_price - stop_price) * contract_point_value",
+        "formula": "floor(account_equity * risk_budget_fraction / dollar_risk_per_contract)",
+        "quantity": null,
+        "risk_budget_fraction": 0.005
+      },
+      "predictive_horizon_count": 0,
+      "reference_price_status": "REFERENCE_PRICE_PROVIDER_REQUIRED",
+      "research_bias": "INSUFFICIENT_PREDICTIVE_EVIDENCE",
+      "return_risk_levels": {
+        "10D": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "20D": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "5D": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME0": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME1": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME2": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME3": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        }
+      },
+      "return_space_stop": {
+        "10D": null,
+        "20D": null,
+        "5D": null,
+        "ME0": null,
+        "ME1": null,
+        "ME2": null,
+        "ME3": null
+      },
+      "return_space_targets": {
+        "10D": {
+          "base": null,
+          "extended": null
+        },
+        "20D": {
+          "base": null,
+          "extended": null
+        },
+        "5D": {
+          "base": null,
+          "extended": null
+        },
+        "ME0": {
+          "base": null,
+          "extended": null
+        },
+        "ME1": {
+          "base": null,
+          "extended": null
+        },
+        "ME2": {
+          "base": null,
+          "extended": null
+        },
+        "ME3": {
+          "base": null,
+          "extended": null
+        }
+      },
+      "reward_to_risk": {
+        "10D": {
+          "base": null,
+          "extended": null
+        },
+        "20D": {
+          "base": null,
+          "extended": null
+        },
+        "5D": {
+          "base": null,
+          "extended": null
+        },
+        "ME0": {
+          "base": null,
+          "extended": null
+        },
+        "ME1": {
+          "base": null,
+          "extended": null
+        },
+        "ME2": {
+          "base": null,
+          "extended": null
+        },
+        "ME3": {
+          "base": null,
+          "extended": null
+        }
+      },
+      "standard_contract": "CL",
+      "stop_price": null,
+      "swing_confirmation": "NO_VALIDATED_SWING_MODEL",
+      "swing_signal_ME0": "FLAT",
+      "swing_signal_ME1": "FLAT",
+      "tactical_bias": "INSUFFICIENT_PREDICTIVE_EVIDENCE",
+      "tactical_signal_10D": "FLAT",
+      "tactical_signal_5D": "FLAT",
+      "trade_action": null
+    },
+    {
+      "account_equity_status": "ACCOUNT_EQUITY_REQUIRED",
+      "asset": "NG",
+      "asset_display_name_ko": "\ucc9c\uc5f0\uac00\uc2a4",
+      "base_target_price": null,
+      "blocker_reasons": [
+        "DATA_STALE",
+        "REFERENCE_PRICE_PROVIDER_REQUIRED",
+        "CONTRACT_SPEC_REQUIRED",
+        "ACCOUNT_EQUITY_REQUIRED"
+      ],
+      "calendar_age_days": 15,
+      "contract_quantity": null,
+      "contract_spec_status": "CONTRACT_SPEC_REQUIRED",
+      "contract_specification": {
+        "micro_contract_point_value": null,
+        "reference_status": "STANDARD_REFERENCE_AVAILABLE_RUNTIME_INSTRUMENT_SELECTION_REQUIRED",
+        "runtime_instrument_selected": false,
+        "source": "analysis/nq/results/part4/pass1/multi_asset_options_registry.csv",
+        "standard_contract_point_value_reference": 10000.0,
+        "status": "CONTRACT_SPEC_REQUIRED",
+        "tick_value": null
+      },
+      "direction_probability_by_horizon": {
+        "10D": 0.5317053958251279,
+        "20D": 0.5026411954685256,
+        "5D": 0.4834705050979102,
+        "ME0": 0.5479617613659407,
+        "ME1": 0.6078692263828169,
+        "ME2": 0.5051507058374666,
+        "ME3": 0.515041195631347
+      },
+      "entry_price": null,
+      "event_risk": {
+        "affected_assets": [],
+        "event_blocked": false,
+        "event_name": null,
+        "event_risk_action": "DO_NOT_ASSUME_NO_EVENT",
+        "event_risk_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+        "scheduled_at": null,
+        "scheduled_time_kst": null
+      },
+      "event_risk_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+      "execution_status": "MULTIPLE_BLOCKERS",
+      "expected_return_by_horizon": {
+        "10D": 0.013603279549008898,
+        "20D": 0.023984796343921717,
+        "5D": 0.008135830089275467,
+        "ME0": 0.0389590542152324,
+        "ME1": 0.05538320358382152,
+        "ME2": 0.031715513710140544,
+        "ME3": 0.03939053869251723
+      },
+      "extended_target_price": null,
+      "forecast_as_of": "2026-09-18T00:00:00+00:00",
+      "freshness_status": "STALE",
+      "historical_strategy_diagnostics": [
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "NG",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5278,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5278,
+          "target": "5D",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 363,
+          "asset": "NG",
+          "best_realized_forward_return": 0.506379693581,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 4910,
+          "hit_rate_when_active": 0.7603305785123967,
+          "long_count": 193,
+          "mean_actual_return_when_long": 0.09774797799221373,
+          "mean_negative_actual_return_when_short": 0.06582387267086388,
+          "mean_signed_strategy_return": 0.08279729505935017,
+          "median_signed_strategy_return": 0.0672311625619,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 170,
+          "signal_count": 5273,
+          "target": "10D",
+          "threshold_optimized": false,
+          "win_rate": 0.7603305785123967,
+          "worst_realized_forward_return": -0.289890885086
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "NG",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "OVERLAPPING_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5263,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5263,
+          "target": "20D",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 1069,
+          "asset": "NG",
+          "best_realized_forward_return": 0.930223396697,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 4214,
+          "hit_rate_when_active": 0.5640785781103835,
+          "long_count": 535,
+          "mean_actual_return_when_long": 0.056394438364447755,
+          "mean_negative_actual_return_when_short": 0.02535216833782031,
+          "mean_signed_strategy_return": 0.04088782265423349,
+          "median_signed_strategy_return": 0.0164923122957,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 534,
+          "signal_count": 5283,
+          "target": "ME0",
+          "threshold_optimized": false,
+          "win_rate": 0.5640785781103835,
+          "worst_realized_forward_return": -0.493466379261
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 1472,
+          "asset": "NG",
+          "best_realized_forward_return": 1.01156311143,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 3789,
+          "hit_rate_when_active": 0.5835597826086957,
+          "long_count": 1173,
+          "mean_actual_return_when_long": 0.07155741248648931,
+          "mean_negative_actual_return_when_short": 0.11354597450856121,
+          "mean_signed_strategy_return": 0.08008633914722267,
+          "median_signed_strategy_return": 0.03961262097575,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 299,
+          "signal_count": 5261,
+          "target": "ME1",
+          "threshold_optimized": false,
+          "win_rate": 0.5835597826086957,
+          "worst_realized_forward_return": -0.387657382197
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "NG",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5242,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5242,
+          "target": "ME2",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        },
+        {
+          "2026_outcomes_used": false,
+          "active_count": 0,
+          "asset": "NG",
+          "best_realized_forward_return": null,
+          "diagnostic_label": "MONTH_END_FORWARD_RETURN_RESEARCH_DIAGNOSTIC",
+          "flat_count": 5219,
+          "hit_rate_when_active": null,
+          "long_count": 0,
+          "mean_actual_return_when_long": null,
+          "mean_negative_actual_return_when_short": null,
+          "mean_signed_strategy_return": null,
+          "median_signed_strategy_return": null,
+          "pnl_validity": "NOT_EXACT_FUTURES_PNL",
+          "short_count": 0,
+          "signal_count": 5219,
+          "target": "ME3",
+          "threshold_optimized": false,
+          "win_rate": null,
+          "worst_realized_forward_return": null
+        }
+      ],
+      "horizon_evidence": {
+        "10D": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3691,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.3350189633375474,
+            "coverage_80": 0.6144121365360303,
+            "coverage_90": 0.7730720606826802,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1582
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.5317053958251279,
+          "expected_return": 0.013603279549008898,
+          "horizon_role": "TACTICAL",
+          "model_family": "RIDGE",
+          "oos_benchmark_improvement": 0.000287310169131,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.14892884920164823,
+            "p10_return": -0.10912377207578824,
+            "p25_return": -0.050719175209078246,
+            "p75_return": 0.07142302851809175,
+            "p90_return": 0.1409302074397919,
+            "p95_return": 0.19473419816529958
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "ALL_EXECUTABLE"
+        },
+        "20D": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3684,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.34388853704876504,
+            "coverage_80": 0.6586447118429386,
+            "coverage_90": 0.7656744775174161,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1579
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.5026411954685256,
+          "expected_return": 0.023984796343921717,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "RIDGE",
+          "oos_benchmark_improvement": 0.00138643181721,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.21164509523639294,
+            "p10_return": -0.15196948359647297,
+            "p25_return": -0.06636574265686297,
+            "p75_return": 0.10619311663133203,
+            "p90_return": 0.20518583770802704,
+            "p95_return": 0.266127333523413
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "ALL_EXECUTABLE"
+        },
+        "5D": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3694,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.34974747474747475,
+            "coverage_80": 0.6092171717171717,
+            "coverage_90": 0.7651515151515151,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1584
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.4834705050979102,
+          "expected_return": 0.008135830089275467,
+          "horizon_role": "TACTICAL",
+          "model_family": "ELASTIC_NET",
+          "oos_benchmark_improvement": 0.000100349528689,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.11566029320494456,
+            "p10_return": -0.08205735897393256,
+            "p25_return": -0.03755827911821006,
+            "p75_return": 0.050008196744032445,
+            "p90_return": 0.10054573610815246,
+            "p95_return": 0.13941333512643236
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "ALL_EXECUTABLE"
+        },
+        "ME0": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3698,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.3634069400630915,
+            "coverage_80": 0.6277602523659306,
+            "coverage_90": 0.7892744479495268,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1585
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.5479617613659407,
+          "expected_return": 0.0389590542152324,
+          "horizon_role": "SWING",
+          "model_family": "RIDGE",
+          "oos_benchmark_improvement": 0.000933735459423,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.13073135758086854,
+            "p10_return": -0.07726191339572751,
+            "p25_return": -0.015628337650192524,
+            "p75_return": 0.09315268893963247,
+            "p90_return": 0.15674756602603251,
+            "p95_return": 0.20570481079974537
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "ALL_EXECUTABLE"
+        },
+        "ME1": {
+          "active_signal_eligible": true,
+          "calibration_diagnostics": {
+            "calibration_rows": 3682,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.29385687143761874,
+            "coverage_80": 0.6155794806839772,
+            "coverage_90": 0.7720075997466751,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1579
+          },
+          "component_type": "SELECTED_PREDICTIVE_MODEL",
+          "direction_probability": 0.6078692263828169,
+          "expected_return": 0.05538320358382152,
+          "horizon_role": "SWING",
+          "model_family": "RIDGE",
+          "oos_benchmark_improvement": 0.0023288711635,
+          "predictive": true,
+          "return_quantiles": {
+            "p05_return": -0.22902276772302196,
+            "p10_return": -0.16889527931114198,
+            "p25_return": -0.06385058124914199,
+            "p75_return": 0.15514276368385801,
+            "p90_return": 0.287819077118158,
+            "p95_return": 0.4020525327069491
+          },
+          "risk_levels": {
+            "adverse_return_distance": 0.16889527931114198,
+            "base_reward_distance": 0.15514276368385801,
+            "base_reward_to_risk": 0.9185737121642765,
+            "base_target_return": 0.15514276368385801,
+            "expected_upside_or_downside": 0.05538320358382152,
+            "extended_reward_distance": 0.287819077118158,
+            "extended_reward_to_risk": 1.7041274231704986,
+            "extended_target_return": 0.287819077118158,
+            "return_space_stop": -0.16889527931114198,
+            "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+          },
+          "strategy_signal": "LONG",
+          "variant": "ALL_EXECUTABLE"
+        },
+        "ME2": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3669,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.3273998728544183,
+            "coverage_80": 0.5842339478703115,
+            "coverage_90": 0.7374443738080102,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1573
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.5051507058374666,
+          "expected_return": 0.031715513710140544,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.3135714834110953,
+            "p10_return": -0.24519480985932038,
+            "p25_return": -0.13114049640343034,
+            "p75_return": 0.16114126772156964,
+            "p90_return": 0.36524647833121976,
+            "p95_return": 0.4836615794128196
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        },
+        "ME3": {
+          "active_signal_eligible": false,
+          "calibration_diagnostics": {
+            "calibration_rows": 3653,
+            "calibration_status": "CALIBRATED",
+            "coverage_50": 0.34610472541507026,
+            "coverage_80": 0.6417624521072797,
+            "coverage_90": 0.7707535121328225,
+            "diagnostic_label": "POST_SELECTION_CALIBRATION_DIAGNOSTIC",
+            "evaluation_rows": 1566
+          },
+          "component_type": "BENCHMARK_FALLBACK",
+          "direction_probability": 0.515041195631347,
+          "expected_return": 0.03939053869251723,
+          "horizon_role": "CONTEXT_ONLY",
+          "model_family": "B1_EXPANDING_MEAN",
+          "oos_benchmark_improvement": 0.0,
+          "predictive": false,
+          "return_quantiles": {
+            "p05_return": -0.363845373662153,
+            "p10_return": -0.299166551144733,
+            "p25_return": -0.13545260757528305,
+            "p75_return": 0.18927817523521695,
+            "p90_return": 0.4099710426649468,
+            "p95_return": 0.5768677361479269
+          },
+          "risk_levels": {
+            "adverse_return_distance": null,
+            "base_reward_distance": null,
+            "base_reward_to_risk": null,
+            "base_target_return": null,
+            "expected_upside_or_downside": null,
+            "extended_reward_distance": null,
+            "extended_reward_to_risk": null,
+            "extended_target_return": null,
+            "return_space_stop": null,
+            "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+          },
+          "strategy_signal": "FLAT",
+          "variant": "BENCHMARK"
+        }
+      },
+      "limitations": [
+        "Research signal is not an executable trade.",
+        "Current feature snapshot is stale and not real-time.",
+        "Exact CME futures quotes, complete contract selection/specification and account equity are absent.",
+        "Return diagnostics use historical continuous auxiliary series and are not exact futures P&L.",
+        "Future event coverage is incomplete; no absence-of-event claim is made."
+      ],
+      "micro_contract": "MNG",
+      "model_package_id": "ng_model_v1",
+      "portfolio_risk_interaction": {
+        "active_research_bias_assets": [],
+        "assets": [
+          "CL",
+          "NG"
+        ],
+        "cluster_open_risk_cap_fraction": 0.01,
+        "correlation": null,
+        "correlation_risk_status": "CONTEXT_UNAVAILABLE",
+        "same_direction_correlated_exposure": false,
+        "same_direction_exposure": false,
+        "source_context": null
+      },
+      "position_sizing_contract": {
+        "account_equity": null,
+        "contract_point_value": null,
+        "dollar_risk_per_contract_formula": "abs(entry_price - stop_price) * contract_point_value",
+        "formula": "floor(account_equity * risk_budget_fraction / dollar_risk_per_contract)",
+        "quantity": null,
+        "risk_budget_fraction": 0.005
+      },
+      "predictive_horizon_count": 5,
+      "reference_price_status": "REFERENCE_PRICE_PROVIDER_REQUIRED",
+      "research_bias": "NEUTRAL",
+      "return_risk_levels": {
+        "10D": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "20D": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "5D": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME0": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME1": {
+          "adverse_return_distance": 0.16889527931114198,
+          "base_reward_distance": 0.15514276368385801,
+          "base_reward_to_risk": 0.9185737121642765,
+          "base_target_return": 0.15514276368385801,
+          "expected_upside_or_downside": 0.05538320358382152,
+          "extended_reward_distance": 0.287819077118158,
+          "extended_reward_to_risk": 1.7041274231704986,
+          "extended_target_return": 0.287819077118158,
+          "return_space_stop": -0.16889527931114198,
+          "risk_level_status": "VALID_RETURN_SPACE_LEVELS"
+        },
+        "ME2": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        },
+        "ME3": {
+          "adverse_return_distance": null,
+          "base_reward_distance": null,
+          "base_reward_to_risk": null,
+          "base_target_return": null,
+          "expected_upside_or_downside": null,
+          "extended_reward_distance": null,
+          "extended_reward_to_risk": null,
+          "extended_target_return": null,
+          "return_space_stop": null,
+          "risk_level_status": "NO_VALIDATED_ACTIVE_SIGNAL"
+        }
+      },
+      "return_space_stop": {
+        "10D": null,
+        "20D": null,
+        "5D": null,
+        "ME0": null,
+        "ME1": -0.16889527931114198,
+        "ME2": null,
+        "ME3": null
+      },
+      "return_space_targets": {
+        "10D": {
+          "base": null,
+          "extended": null
+        },
+        "20D": {
+          "base": null,
+          "extended": null
+        },
+        "5D": {
+          "base": null,
+          "extended": null
+        },
+        "ME0": {
+          "base": null,
+          "extended": null
+        },
+        "ME1": {
+          "base": 0.15514276368385801,
+          "extended": 0.287819077118158
+        },
+        "ME2": {
+          "base": null,
+          "extended": null
+        },
+        "ME3": {
+          "base": null,
+          "extended": null
+        }
+      },
+      "reward_to_risk": {
+        "10D": {
+          "base": null,
+          "extended": null
+        },
+        "20D": {
+          "base": null,
+          "extended": null
+        },
+        "5D": {
+          "base": null,
+          "extended": null
+        },
+        "ME0": {
+          "base": null,
+          "extended": null
+        },
+        "ME1": {
+          "base": 0.9185737121642765,
+          "extended": 1.7041274231704986
+        },
+        "ME2": {
+          "base": null,
+          "extended": null
+        },
+        "ME3": {
+          "base": null,
+          "extended": null
+        }
+      },
+      "standard_contract": "NG",
+      "stop_price": null,
+      "swing_confirmation": "CONFIRMS_LONG",
+      "swing_signal_ME0": "FLAT",
+      "swing_signal_ME1": "LONG",
+      "tactical_bias": "NEUTRAL",
+      "tactical_signal_10D": "FLAT",
+      "tactical_signal_5D": "FLAT",
+      "trade_action": null
+    }
+  ],
+  "research_bias_is_trade_action": false,
+  "runtime_date_status": "FROZEN_PART7_BUILD_RUNTIME_DATE",
+  "runtime_evaluation_date": "2026-10-03",
+  "schema_version": 1
+}

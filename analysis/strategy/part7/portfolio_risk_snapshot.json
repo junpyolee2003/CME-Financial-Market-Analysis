@@ -1,0 +1,66 @@
+{
+  "cluster_open_risk_cap_fraction": 0.01,
+  "clusters": {
+    "ENERGY": {
+      "active_research_bias_assets": [],
+      "assets": [
+        "CL",
+        "NG"
+      ],
+      "cluster_open_risk_cap_fraction": 0.01,
+      "correlation": null,
+      "correlation_risk_status": "CONTEXT_UNAVAILABLE",
+      "same_direction_correlated_exposure": false,
+      "same_direction_exposure": false,
+      "source_context": null
+    },
+    "EQUITY_INDEX": {
+      "active_research_bias_assets": [
+        "NQ"
+      ],
+      "assets": [
+        "NQ"
+      ],
+      "cluster_open_risk_cap_fraction": 0.01,
+      "correlation": null,
+      "correlation_risk_status": "SINGLE_ASSET_CLUSTER",
+      "same_direction_correlated_exposure": false,
+      "same_direction_exposure": false,
+      "source_context": null
+    },
+    "METALS": {
+      "active_research_bias_assets": [
+        "GC",
+        "SI"
+      ],
+      "assets": [
+        "GC",
+        "SI"
+      ],
+      "cluster_open_risk_cap_fraction": 0.01,
+      "correlation": 0.763889828921,
+      "correlation_risk_status": "FROZEN_DESCRIPTIVE_CONTEXT_AVAILABLE",
+      "same_direction_correlated_exposure": true,
+      "same_direction_exposure": true,
+      "source_context": "GC_SI"
+    }
+  },
+  "contract_status": "READY_GOVERNANCE_EXECUTION_INPUTS_PENDING",
+  "event_risk_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+  "executable_open_risk_fraction": null,
+  "limitations": [
+    "Frozen cross-asset context is descriptive, not predictive or causal.",
+    "Executable risk requires account equity, exact quotes, contract selection and open-position state."
+  ],
+  "normalized_research_risk_units": {
+    "CL": 0.0,
+    "GC": 1.0,
+    "NG": 0.0,
+    "NQ": 1.0,
+    "SI": 1.0
+  },
+  "per_trade_risk_budget_fraction": 0.005,
+  "policy_label": "GOVERNANCE_RISK_ASSUMPTION_NOT_MODEL_OPTIMIZED",
+  "portfolio_total_open_risk_cap_fraction": 0.02,
+  "runtime_evaluation_date": "2026-10-03"
+}

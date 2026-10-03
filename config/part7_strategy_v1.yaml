@@ -1,0 +1,50 @@
+schema_version: 1
+part6a_frozen_commit: 2537b4fd00f5c1455336572c958293a28cbeede6
+part6b_frozen_commit: 1a6bec2690779a6cb4465f01c04dcb35bf7ec627
+part6c_frozen_commit: 0f7d3c55f9f0387f0d9f23bc399a55e28bdeb8f2
+runtime_evaluation_date: 2026-10-03
+runtime_date_status: FROZEN_PART7_BUILD_RUNTIME_DATE
+assets: [NQ, GC, SI, CL, NG]
+instruments:
+  NQ: {standard: NQ, micro: MNQ}
+  GC: {standard: GC, micro: MGC}
+  SI: {standard: SI, micro: SIL}
+  CL: {standard: CL, micro: MCL}
+  NG: {standard: NG, micro: MNG}
+targets: [5D, 10D, 20D, ME0, ME1, ME2, ME3]
+horizon_roles:
+  TACTICAL: [5D, 10D]
+  SWING: [ME0, ME1]
+  CONTEXT_ONLY: [20D, ME2, ME3]
+signal_policy:
+  long_probability_threshold: 0.60
+  short_probability_threshold: 0.40
+  threshold_label: FIXED_STRATEGY_POLICY_THRESHOLD_NOT_MODEL_OPTIMIZED
+  predictive_component_required: true
+freshness_policy:
+  fresh_max_calendar_days: 2
+  aging_max_calendar_days: 5
+  policy_label: OPERATIONAL_DASHBOARD_FRESHNESS_RULE
+return_risk_policy:
+  LONG: {stop_quantile: p10_return, base_target_quantile: p75_return, extended_target_quantile: p90_return}
+  SHORT: {stop_quantile: p90_return, base_target_quantile: p25_return, extended_target_quantile: p10_return}
+  policy_label: FIXED_FORECAST_DISTRIBUTION_POLICY_NOT_OPTIMIZED
+portfolio_policy:
+  per_trade_risk_budget_fraction: 0.005
+  portfolio_total_open_risk_cap_fraction: 0.02
+  cluster_open_risk_cap_fraction: 0.01
+  policy_label: GOVERNANCE_RISK_ASSUMPTION_NOT_MODEL_OPTIMIZED
+  clusters:
+    METALS: [GC, SI]
+    ENERGY: [CL, NG]
+    EQUITY_INDEX: [NQ]
+event_policy:
+  new_position_gate_hours: 24
+  action: REDUCE_OR_DEFER_NEW_RISK
+  policy_label: GOVERNANCE_EVENT_WINDOW_NOT_MODEL_OPTIMIZED
+reference_price_required_status: REFERENCE_PRICE_PROVIDER_REQUIRED
+account_equity_status: ACCOUNT_EQUITY_REQUIRED
+contract_spec_status: CONTRACT_SPEC_REQUIRED
+contract_reference_source: analysis/nq/results/part4/pass1/multi_asset_options_registry.csv
+event_registry_source: analysis/modeling/part6a/event_registry.csv
+random_seed: 42
