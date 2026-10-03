@@ -1,0 +1,48 @@
+schema_version: '1.0'
+application_title: CME 모의투자 대회용 대시보드
+branch: NASDAQ100
+starting_commit: f84de286cdd2208b5f273eabe446ac22ff0ee6c0
+workspaces: [매크로 레짐, 상품 분석, 이벤트 캘린더]
+assets: [NQ, GC, SI, CL, NG]
+horizons: [5D, 10D, 20D, ME0, ME1, ME2, ME3]
+forecast_contract: analysis/modeling/part6c/dashboard_model_contract.json
+strategy_contract: analysis/strategy/part7/current_strategy_snapshot.json
+runtime_mode: TRACKED_CONTRACTS_READ_ONLY
+model_fitting_allowed: false
+research_runner_allowed: false
+outcomes_2026_allowed: false
+exact_prices_without_provider_allowed: false
+options_substitutes_allowed: false
+political_direction_mapping: null
+calendar:
+  timezone: Asia/Seoul
+  unknown_time_policy: PRESERVE_NULL_DATE_ONLY
+  future_coverage: FUTURE_EVENT_COVERAGE_INCOMPLETE
+  consensus_provider: null
+  event_gate_hours: 24
+  gate_policy: GOVERNANCE_NOT_MODEL_OPTIMIZED
+charts:
+  auxiliary_intervals: [1D, 1W]
+  actual_intraday_requires_provider: true
+  user_drawings: BROWSER_LOCAL_TIME_PRICE_ANCHORS
+  system_overlays: CONFIRMED_TECHNICAL_ENGINE_GEOMETRY
+  forecast_ranges: RETURN_SPACE_ONLY
+  indicators: DETERMINISTIC_TRAILING_DISPLAY_CALCULATIONS_NOT_MODEL_INPUTS
+  price_quotes_from_auxiliary_series: false
+risk:
+  source: FROZEN_PART7_GOVERNANCE
+  per_trade_fraction: 0.005
+  portfolio_fraction: 0.02
+  cluster_fraction: 0.01
+  active_quote_adapter: null
+  automatic_execution_enabled: false
+launcher:
+  implementation: scripts/launch_competition_dashboard.py
+  shortcut: CME 모의투자 대회용 대시보드
+  frontend_mode: PRODUCTION_NEXT_START
+  api_host: 127.0.0.1
+  api_port: 8000
+  frontend_port: 3000
+  supervisor_port: 8769
+  runtime_directory: data/runtime/terminal
+  native_windows_acceptance: NOT_VERIFIED_ON_LINUX

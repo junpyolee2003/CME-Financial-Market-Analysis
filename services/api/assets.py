@@ -8,6 +8,7 @@ import yaml
 
 from services.calendar.service import calendar_payload
 from services.integration.technical import technical_state
+from services.integration.frozen import forecast, strategy as strategy_contract, evidence
 from services.runtime.providers import EIA_SERIES
 from services.runtime.store import RuntimeStateStore
 from .contracts import AssetState,ComponentState,ErrorCode,FreshnessStatus,SafeError
@@ -40,10 +41,30 @@ def _runtime_component(asset: str,component: str,provider: str,dataset_ids: list
         return _component(asset,component,"CONFIGURED_NOT_PROBED_OR_NO_SUCCESS","UNAVAILABLE",provider.upper(),"CURRENT_OPERATIONAL_OFFICIAL",None,
             auto=True,automatic="IMPLEMENTED_NO_SUCCESSFUL_COLLECTION_YET",limitations=["성공한 수집 시각 전에는 신선도를 주장하지 않습니다."],
             error=SafeError(code=ErrorCode.NO_DATA,message_ko="운영 저장소에 성공한 공급자 수집이 없습니다."))
-    latest=max(record["last_successful_update"] for record in records); as_of=datetime.fromisoformat(latest.replace("Z","+00:00"))
-    max_age=timedelta(days=8 if provider=="cftc" else 2); fresh=datetime.now(timezone.utc)-as_of<=max_age
-    return _component(asset,component,"READY_CURRENT","CURRENT_OPERATIONAL_STATE",provider.upper(),"CURRENT_OPERATIONAL_OFFICIAL",{"datasets":records},
-        freshness=FreshnessStatus.CURRENT_SCHEDULED if fresh else FreshnessStatus.STALE,auto=True,automatic="IMPLEMENTED",as_of=as_of,validation="NORMALIZED_ATOMIC_RUNTIME_STORE")
+    now=datetime.now(timezone.utc)
+    source_dates=[];stale=False
+    for record in records:
+        raw=record.get("latest_observation_date") or record.get("latest_observation_period")
+        if not raw and record.get("records"): raw=record["records"][-1].get("report_date")
+        source_time=None
+        if raw:
+            try: source_time=datetime.fromisoformat(raw+"-01" if len(raw)==7 else raw).replace(tzinfo=timezone.utc)
+            except ValueError: pass
+        received=datetime.fromisoformat(record["last_successful_update"].replace("Z","+00:00"))
+        age=(now-source_time).total_seconds() if source_time else None
+        cadence=65 if record.get("frequency")=="monthly" else 14 if provider in {"cftc","eia"} else 65
+        is_stale=age is None or age>cadence*86400 or (now-received).total_seconds()>8*86400
+        stale=stale or is_stale
+        if source_time: source_dates.append(source_time)
+        record["provenance"]={"source":provider.upper(),"source_role":record.get("source_role"),"source_timestamp":raw,
+            "source_time_precision":"OBSERVATION_DATE_OR_PERIOD_NOT_RELEASE_TIME","received_at":received.isoformat(),
+            "age_seconds":age,"freshness_status":"STALE" if is_stale else "CURRENT_SCHEDULED","realtime_claim":False}
+    as_of=min(source_dates) if source_dates else None
+    result=_component(asset,component,"READY_CURRENT","CURRENT_OPERATIONAL_STATE",provider.upper(),"CURRENT_OPERATIONAL_OFFICIAL",{"datasets":records},
+        freshness=FreshnessStatus.STALE if stale else FreshnessStatus.CURRENT_SCHEDULED,auto=True,automatic="IMPLEMENTED",as_of=as_of,validation="NORMALIZED_ATOMIC_RUNTIME_STORE")
+    result.received_at=max(datetime.fromisoformat(r["last_successful_update"].replace("Z","+00:00")) for r in records)
+    return result
+
 
 
 def _relationship_summary(asset):
@@ -75,6 +96,17 @@ def asset_state(asset_id: str) -> AssetState | None:
     if not macro.payload: macro.payload={"frozen_regime_reference":{"final_regime":regime["final_regime"],"effective_date":regime["effective_date"]},"current_operational_data":None}
     eia_ids=[spec.dataset_id for spec in EIA_SERIES if spec.asset==aid]
     fundamentals=_runtime_component(aid,"fundamentals","eia",eia_ids) if eia_ids else _component(aid,"fundamentals","MIGRATION_OR_PROVIDER_REQUIRED","UNAVAILABLE","SEC" if aid=="NQ" else "UNCONFIGURED","ASSET_SPECIFIC_FUNDAMENTALS",{"driver_requirements":DRIVERS[aid]["fundamentals"]},automatic="HOOK_READY_NOT_IMPLEMENTED",limitations=["자동화 가능한 공식 공급원만 향후 연결합니다."])
+    if aid=="NQ":
+        sec_rows=[]
+        for record in RuntimeStateStore().list_provider("sec"):
+            facts=record.get("facts",{}).get("us-gaap",{})
+            for name in ["Revenues","RevenueFromContractWithCustomerExcludingAssessedTax","NetIncomeLoss","EarningsPerShareDiluted"]:
+                for unit,rows in facts.get(name,{}).get("units",{}).items():
+                    if rows:
+                        row=max(rows,key=lambda r:(r.get("filed",""),r.get("end","")))
+                        sec_rows.append({"ticker":record["ticker"],"metric":name,"value":row.get("val"),"unit":unit,"period_end":row.get("end"),"available_at":row.get("filed"),"received_at":record.get("retrieved_at"),"source_role":"CURRENT_PROXY_UNIVERSE_NOT_HISTORICAL_MEMBERSHIP","realtime_claim":False})
+        if sec_rows:
+            fundamentals=_component(aid,"fundamentals","READY_CURRENT_PROXY","CURRENT_OPERATIONAL_STATE","SEC","CURRENT_PROXY_UNIVERSE_NOT_HISTORICAL_MEMBERSHIP",{"records":sec_rows},freshness=FreshnessStatus.AUXILIARY,auto=True,automatic="IMPLEMENTED",limitations=["일부 현재 대형주 공시 맥락이며 역사 NDX 구성·전체 지수 이익 합계가 아닙니다."],validation="OFFICIAL_FILING_CONTEXT")
     technical_payload=technical_state(aid)
     technical=_component(aid,"technical","READY_HISTORICAL","HISTORICAL_RESEARCH_EVIDENCE","Yahoo auxiliary","CONTINUOUS_RESEARCH_SERIES",technical_payload,
         freshness=FreshnessStatus.AUXILIARY,automatic="VERSIONED_RESEARCH_ONLY",research="AUXILIARY_RESEARCH_CONTEXT",validation="COMMON_ENGINE_DETERMINISTIC")
@@ -87,9 +119,14 @@ def asset_state(asset_id: str) -> AssetState | None:
     events_rows=calendar_payload(asset=aid)["events"][-25:]
     events=_component(aid,"events","READY_VERIFIED_HISTORY_FUTURE_PROVIDER_PENDING","HISTORICAL_RESEARCH_EVIDENCE","FRED/ALFRED","VERIFIED_EVENT_CALENDAR",{"events":events_rows,"routing_types":DRIVERS[aid]["events"]},freshness=FreshnessStatus.AUXILIARY,automatic="HISTORICAL_READY_FUTURE_SCHEDULE_PROVIDER_PENDING")
     historical=_historical(aid)
-    scenario=_component(aid,"scenario_inputs","SCHEMA_READY_VALIDATION_PENDING","UNAVAILABLE","INTERNAL","SCENARIO_INPUT_CONTRACT",{"groups":{name:[] for name in ["macro_conditions","fundamental_conditions","technical_conditions","curve_conditions","positioning_conditions","options_conditions","cross_asset_conditions","event_conditions"]},"numeric_probabilities":None},automatic="NOT_APPLICABLE",validation="PART6_PENDING")
-    monthly=_component(aid,"monthly_outlook","PART6_VALIDATION_PENDING","UNAVAILABLE","INTERNAL","UNCALIBRATED_CONTRACT",{"horizon_month_end":None,"expected_return":None,"expected_price":None,"expected_range":None,"distribution":None,"tail_risk":None,"confidence":None},automatic="NOT_APPLICABLE")
-    strategy=_component(aid,"strategy","PART7_PENDING","UNAVAILABLE","INTERNAL","NO_PRODUCTION_RECOMMENDATION",{"direction":None,"entry":None,"stop":None,"target":None,"position_size":None},automatic="NOT_APPLICABLE")
+    scenario=_component(aid,"scenario_inputs","HISTORICAL_TERCILE_STATES","UNAVAILABLE","INTERNAL","SCENARIO_INPUT_CONTRACT",{"groups":{name:[] for name in ["macro_conditions","fundamental_conditions","technical_conditions","curve_conditions","positioning_conditions","options_conditions","cross_asset_conditions","event_conditions"]},"numeric_probabilities":None},automatic="NOT_APPLICABLE",validation="FROZEN_PART6C")
+    frozen_forecast=forecast(aid); frozen_strategy=strategy_contract(aid)
+    monthly=_component(aid,"monthly_outlook","FROZEN_CALIBRATED_FORECAST","HISTORICAL_RESEARCH_EVIDENCE","REPOSITORY","PART6C_FROZEN_CONTRACT",frozen_forecast,freshness=FreshnessStatus.STALE,validation="FROZEN_PART6C")
+    strategy=_component(aid,"strategy","FROZEN_STRATEGY_EXECUTION_BLOCKED","HISTORICAL_RESEARCH_EVIDENCE","REPOSITORY","PART7_FROZEN_CONTRACT",frozen_strategy,freshness=FreshnessStatus.STALE,validation="FROZEN_PART7")
+    scenario.status="HISTORICAL_TERCILE_STATES"
+    scenario.payload={"states":frozen_forecast["monthly_states"],"event_probabilities":None,"interpretation_ko":"2026년 이전 수익률 삼분위 상태 확률 · 이벤트 인과 확률 아님"}
+    historical.payload=evidence(aid)
+    cross.payload={"current_metrics":None,"candidates":DRIVERS[aid]["cross_asset"],"relationships":historical.payload["cross_asset"],"causal_claim":False}
     drivers=_component(aid,"market_drivers","READY_REGISTRY","HISTORICAL_RESEARCH_EVIDENCE","CONFIG","ASSET_DRIVER_REGISTRY",DRIVERS[aid],freshness=FreshnessStatus.AUXILIARY,automatic="VERSIONED_CONFIG")
     blocks=[current,macro,fundamentals,drivers,technical,curve,positioning,options,cross,events,historical,scenario,monthly,strategy]
     return AssetState(asset_id=aid,standard_symbol=asset.standard_symbol,micro_symbol=asset.micro_symbol,as_of=now,computed_at=now,

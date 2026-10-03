@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+from functools import lru_cache
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 
@@ -109,6 +110,7 @@ def series_registry_payload() -> list[dict]:
              "data_available":macro_path(s) is not None or RuntimeStateStore().read("fred",s.dataset_id) is not None} for s in MACRO_SERIES]
 
 
+@lru_cache(maxsize=128)
 def _points(spec: MacroSeriesSpec) -> list[ScalarPoint]:
     path=macro_path(spec)
     if not path: return []
@@ -134,7 +136,9 @@ def series_envelope(dataset_id: str) -> DataEnvelope:
     points=[ScalarPoint(event_time=datetime.combine(datetime.fromisoformat(row["observation_date"]).date(),time(),tzinfo=timezone.utc),value=row["value"]) for row in operational.get("observations",[])] if operational else _points(match)
     latest=points[-1].event_time if points else None
     received=_dt(operational["last_successful_update"]) if operational else None
-    status=(FreshnessStatus.CURRENT_SCHEDULED if datetime.now(timezone.utc)-received<=timedelta(days=2) else FreshnessStatus.STALE) if received else (FreshnessStatus.AUXILIARY if points else FreshnessStatus.UNAVAILABLE)
+    cadence_days={"DAILY":5,"EOD":5,"WEEKLY":14,"MONTHLY":65,"QUARTERLY":140}.get(match.cadence,5)
+    # Source observation age and collection age are distinct. A recent fetch is not a new observation.
+    status=(FreshnessStatus.CURRENT_SCHEDULED if latest and now-latest<=timedelta(days=cadence_days) and now-received<=timedelta(days=2) else FreshnessStatus.STALE) if received else (FreshnessStatus.AUXILIARY if points else FreshnessStatus.UNAVAILABLE)
     return DataEnvelope(dataset_id=match.dataset_id,component_id="macro_series",category=match.group,payload={"points":[p.model_dump(mode="json") for p in points],"chart_type":"LINE","regime_overlay_metadata":{"available":True,"source":"frozen regime history"}},
         provider=match.provider_id,source_role="CURRENT_OPERATIONAL_OFFICIAL" if operational else match.source_role,source_tier="RUNTIME_ATOMIC_STORE" if operational else "GOVERNED_REPOSITORY",event_time=latest,received_at=received,computed_at=now,last_successful_update=received or latest,last_update_attempt=received,
         declared_delay_seconds=None,observed_delay_seconds=observed_delay_seconds(latest,now=now),freshness_status=status,freshness_label_ko=label_ko(status),entitlement_status="NOT_REQUIRED",

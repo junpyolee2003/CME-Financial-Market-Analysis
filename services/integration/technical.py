@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+from functools import lru_cache
+import json
 from typing import Any
 
 import pandas as pd
@@ -21,6 +23,7 @@ def auxiliary_bars(asset: str) -> pd.DataFrame:
         freshness_status="AUXILIARY",invalid_ohlc_policy="EXCLUDE_WITH_AUDIT")
 
 
+@lru_cache(maxsize=5)
 def technical_state(asset: str) -> dict[str,Any]:
     bars=auxiliary_bars(asset); result=calculate_technical_features(bars,interval="1D")
     latest=result["indicators"].iloc[-1]
@@ -28,6 +31,7 @@ def technical_state(asset: str) -> dict[str,Any]:
     values={key:_value(latest.get(key)) for key in keys}
     return {"asset":asset.upper(),"as_of":latest["timestamp"].isoformat(),"interval":"1D","provider":"Yahoo auxiliary","source_role":"CONTINUOUS_RESEARCH_SERIES",
         "historical_or_current":"HISTORICAL_RESEARCH_EVIDENCE","freshness_status":"AUXILIARY","valid_for_actual_contract_execution":False,"indicators":values,
+        "system_overlays":{"source":"SYSTEM_GENERATED","as_of":latest["timestamp"].isoformat(),"structures":json.loads(result["structures"].to_json(orient="records",date_format="iso")),"trendlines":json.loads(result["trendlines"].to_json(orient="records",date_format="iso")),"fibonacci":result["fibonacci"],"patterns":json.loads(result["chart_patterns"].to_json(orient="records",date_format="iso"))},
         "limitations":["연속선물 보조 연구계열이며 실제 현재 계약 체결 상태가 아닙니다.","장중 계산이 아니며 방향 예측을 주장하지 않습니다."]}
 
 

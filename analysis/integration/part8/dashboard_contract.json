@@ -1,0 +1,48 @@
+{
+  "actual_quote_provider": null,
+  "application_title": "CME 모의투자 대회용 대시보드",
+  "assets": {
+    "CL": "MCL",
+    "GC": "MGC",
+    "NG": "MNG",
+    "NQ": "MNQ",
+    "SI": "SIL"
+  },
+  "calendar_categories": [
+    "ECONOMIC",
+    "MONETARY_POLICY",
+    "EARNINGS",
+    "ENERGY",
+    "POSITIONING",
+    "FUTURES_OPTIONS",
+    "POLITICAL_FISCAL_POLICY",
+    "GEOPOLITICAL"
+  ],
+  "chart_library": "lightweight-charts",
+  "consensus_provider": null,
+  "exact_trade_prices_generated": false,
+  "execution_enabled": false,
+  "forecast_horizons": [
+    "5D",
+    "10D",
+    "20D",
+    "ME0",
+    "ME1",
+    "ME2",
+    "ME3"
+  ],
+  "forecast_integration": "TRACKED_PART6C_CONTRACT_READ_ONLY",
+  "frontend_mode": "NEXT_PRODUCTION",
+  "future_schedule_status": "FUTURE_EVENT_COVERAGE_INCOMPLETE",
+  "intraday_synthetic_bars_generated": false,
+  "options_scope": "ACTUAL_CME_FUTURES_ONLY_ENTITLEMENT_REQUIRED",
+  "political_direction_mapping": null,
+  "primary_workspaces": [
+    "매크로 레짐",
+    "상품 분석",
+    "이벤트 캘린더"
+  ],
+  "strategy_integration": "TRACKED_PART7_RESEARCH_SIGNAL_EXECUTION_SEPARATED",
+  "system_overlay_source": "COMMON_CONFIRMED_SWING_TECHNICAL_ENGINE",
+  "user_drawing_storage": "localStorage"
+}

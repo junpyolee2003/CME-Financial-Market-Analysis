@@ -15,8 +15,44 @@ from .macro import overview_payload, regime_payload, series_envelope, series_reg
 from .providers import provider_registry
 from .registry import ASSETS
 from services.calendar.service import calendar_payload,event_payload
+from services.integration import frozen
+from services.runtime.store import RuntimeStateStore
+from services.integration.futures_options import validate_identity
+from datetime import datetime,timezone
+from fastapi import HTTPException
+from services.integration.dashboard import macro_detail, topbar, data_status
 
-app=FastAPI(title="CME Governed Analysis API",version="1.0.0",docs_url="/api/docs",openapi_url="/api/openapi.json")
+app=FastAPI(title=frozen.TITLE,version="1.0.0",docs_url="/api/docs",openapi_url="/api/openapi.json")
+
+
+@app.get("/api/v1/models")
+async def models(): return frozen.models()
+
+
+@app.get("/api/v1/assets/{asset_id}/forecast")
+async def forecast_contract(asset_id: str): return frozen.forecast(asset_id) or {"status":"NO_DATA"}
+
+
+@app.get("/api/v1/assets/{asset_id}/strategy")
+async def strategy_contract(asset_id: str): return frozen.strategy(asset_id) or {"status":"NO_DATA"}
+
+
+@app.get("/api/v1/assets/{asset_id}/risk")
+async def risk_contract(asset_id: str):
+    item=frozen.strategy(asset_id)
+    return {k:item[k] for k in ["return_risk_levels","position_sizing_contract","blocker_reasons","execution_status","provenance"]} if item else {"status":"NO_DATA"}
+
+
+@app.get("/api/v1/portfolio/risk")
+async def portfolio_contract(): return frozen.portfolio()
+
+
+@app.get("/api/v1/dashboard/topbar")
+async def dashboard_topbar(): return topbar()
+
+
+@app.get("/api/v1/dashboard/macro")
+async def dashboard_macro(): return macro_detail()
 origins=os.getenv("TERMINAL_CORS_ORIGINS","http://127.0.0.1:3000,http://localhost:3000").split(",")
 app.add_middleware(CORSMiddleware,allow_origins=[x.strip() for x in origins if x.strip()],allow_credentials=False,allow_methods=["GET"],allow_headers=["Content-Type"])
 
@@ -140,3 +176,22 @@ async def event_stream():
             yield "event: provider_status\ndata: {\"action\":\"refetch_runtime_status\"}\n\n"
             await asyncio.sleep(30)
     return StreamingResponse(updates(),media_type="text/event-stream",headers={"Cache-Control":"no-cache"})
+
+
+@app.get("/api/v1/live/{asset}/{contract}/bars")
+async def actual_bars(asset: str,contract: str,interval_seconds: int=60):
+    try: validate_identity(asset,contract)
+    except ValueError: raise HTTPException(422,"ACTUAL_MATCHING_FUTURES_REQUIRED")
+    if interval_seconds not in (60,300,900,3600,14400): raise HTTPException(422,"UNSUPPORTED_INTERVAL")
+    data=RuntimeStateStore().read("futures",f"{asset}_{contract}_{interval_seconds}")
+    if not data: return {"status":"PROVIDER_REQUIRED","bars":[],"realtime_claim":False}
+    now=datetime.now(timezone.utc)
+    for bar in data["bars"]:
+        bar["age_seconds"]=max(0,(now-datetime.fromisoformat(bar["source_timestamp"])).total_seconds())
+        bar["freshness_status"]="STALE" if bar["age_seconds"]>max(300,interval_seconds*2) else "DELAYED" if bar["declared_delay_seconds"] else "UNKNOWN"
+        bar["realtime_claim"]=False
+    return data
+
+
+@app.get("/api/v1/dashboard/data-status")
+async def dashboard_data_status(): return data_status()

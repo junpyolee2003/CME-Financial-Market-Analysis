@@ -36,6 +36,11 @@ def _m(dataset_id, ko, en, group, provider="fred", symbol=None, cadence="DAILY",
 
 
 MACRO_SERIES = [
+    _m("HG_AUX", "구리 보조 종가", "Copper auxiliary close", "CROSS_ASSET", "yahoo", "HG=F", "EOD", source_role="CONTINUOUS_AUXILIARY", production_readiness="RESEARCH_ONLY", path="data/raw/yfinance/HG_F_continuous_aux.csv"),
+    _m("ES_AUX", "S&P 500 보조 종가", "ES auxiliary close", "CROSS_ASSET", "yahoo", "ES=F", "EOD", source_role="CONTINUOUS_AUXILIARY", production_readiness="RESEARCH_ONLY", path="data/raw/yfinance/ES_F_continuous_aux.csv"),
+    _m("WALCL", "연준 총자산", "Fed assets", "LIQUIDITY", cadence="WEEKLY"),
+    _m("RRPONTSYD", "역레포 잔액", "Reverse repo", "LIQUIDITY"),
+    _m("WTREGEN", "재무부 일반계정", "Treasury general account", "LIQUIDITY", cadence="WEEKLY"),
     _m("DFF", "연방기금 실효금리", "Effective Federal Funds Rate", "RATES"), _m("SOFR", "SOFR", "SOFR", "RATES"),
     _m("DGS2", "미국채 2년", "US Treasury 2Y", "RATES"), _m("DGS5", "미국채 5년", "US Treasury 5Y", "RATES"),
     _m("DGS10", "미국채 10년", "US Treasury 10Y", "RATES"), _m("DGS20", "미국채 20년", "US Treasury 20Y", "RATES", path="data/raw/frozen_baseline/DGS20.csv"),
@@ -65,7 +70,8 @@ MACRO_SERIES = [
 
 def macro_path(spec: MacroSeriesSpec) -> Path | None:
     if spec.path:
-        return ROOT / spec.path
+        candidate = ROOT / spec.path
+        return candidate if candidate.is_file() else None
     candidate = ROOT / "data" / "raw" / "fred" / f"{spec.symbol}.csv"
     return candidate if candidate.exists() else None
 

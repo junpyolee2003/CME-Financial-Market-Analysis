@@ -1,18 +1,10 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
-import type { Provider } from "@/lib/contracts";
-import { SectionTitle } from "./macro-workspace";
-
-const fallback:Provider[]=[
- {provider_id:"cqg",provider_name:"CQG",category:"MARKET_AND_OPTIONS",configured:false,connection_status:"ENTITLEMENT_REQUIRED",freshness_status:"ENTITLEMENT_REQUIRED",degraded_mode:true,affected_components:["NQ 실제계약","선물옵션"]},
- {provider_id:"fred",provider_name:"FRED / ALFRED",category:"MACRO",configured:false,connection_status:"NOT_CONFIGURED",freshness_status:"UNAVAILABLE",degraded_mode:true,affected_components:["미국 10년물","매크로 갱신"]},
- {provider_id:"telegram",provider_name:"Telegram MTProto",category:"NEWS",configured:false,connection_status:"NOT_CONFIGURED",freshness_status:"UNAVAILABLE",degraded_mode:true,affected_components:["실시간 뉴스"]},
-];
-const labels:Record<string,string>={ENTITLEMENT_REQUIRED:"권한 필요",LICENSE_REQUIRED:"라이선스 필요",UNAVAILABLE:"공급자 미연결",CURRENT_SCHEDULED:"최신 공식 발표 기준",AUXILIARY:"보조 데이터",STALE:"오래된 데이터",PROVIDER_ERROR:"공급자 오류",DELAYED:"지연",EOD:"장 마감 기준",REALTIME_ENTITLED:"실시간"};
-
-export function StatusWorkspace(){const [providers,setProviders]=useState(fallback);useEffect(()=>{const load=()=>void api.providers().then(r=>{if(r.ok)setProviders(r.data);});load();const timer=setInterval(load,15_000);return()=>clearInterval(timer);},[]);return <div className="workspace">
- <header className="page-heading"><div><span className="eyebrow">운영 상태</span><h1>데이터 상태</h1><p>오류는 해당 모듈에만 적용되며 전체 터미널은 계속 동작합니다.</p></div></header>
- <section className="panel"><SectionTitle title="공급자 상태" meta="비밀값 미노출"/><div className="health-table"><div className="health-head"><span>구성요소</span><span>공급자</span><span>마지막 업데이트</span><span>신선도·권한</span><span>상태</span></div>{providers.flatMap(p=>p.affected_components.map(component=><div key={`${p.provider_id}-${component}`}><b>{component}</b><span>{p.provider_name}</span><span>—</span><span>{labels[p.freshness_status]??p.freshness_status}</span><span className={p.degraded_mode?"bad":"good"}>{p.connection_status}</span></div>))}</div></section>
- </div>}
+import {useEffect,useState} from 'react';
+import {api} from '@/lib/api';
+import {ko} from '@/lib/presentation';
+import {Evidence} from './evidence';
+export function StatusWorkspace(){
+ const [providers,setProviders]=useState<any[]>([]),[runtime,setRuntime]=useState<any>(null),[error,setError]=useState('');
+ useEffect(()=>{const load=()=>{void api.resource('/api/v1/providers').then(r=>{if(r.ok){setProviders(r.data.providers);setError('')}else setError('분석 API 연결 실패')});void api.resource('/api/v1/dashboard/data-status').then(r=>{if(r.ok)setRuntime(r.data)})};load();const timer=setInterval(load,30000);return()=>clearInterval(timer)},[]);
+ return <div className="workspace"><header className="page-heading"><div><h1>데이터 상태</h1><p>공급자 미연결 · 권한 필요 항목은 모듈별로 제한됩니다. 최근 수집과 실제 관측 신선도는 별개입니다.</p></div></header>{error&&<p role="alert">{error}</p>}<section className="panel"><h2>공급자 상태</h2><div className="table-scroll"><table><thead><tr>{['공급자','설정','연결','최근 성공 수집','수집 신선도','권한','영향 모듈','안전한 오류 안내'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{providers.map(p=><tr key={p.provider_id}><th>{p.provider_name}</th><td>{p.configured?'설정됨':'미설정'}</td><td>{ko(p.connection_status)}</td><td>{p.last_success??'—'}</td><td>{ko(p.freshness_status)}</td><td>{p.entitled===null?'미확인':p.entitled?'확인':'권한 필요'}</td><td>{p.affected_components.map(ko).join(' · ')}</td><td>{p.error_message_safe??'—'}</td></tr>)}</tbody></table></div></section><section className="panel"><h2>실제 수집 데이터 · 출처/관측/수집 시각</h2><Evidence value={runtime}/></section></div>
+}

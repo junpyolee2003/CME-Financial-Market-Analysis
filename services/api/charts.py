@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from fastapi import HTTPException
 
 import pandas as pd
 
@@ -14,7 +15,7 @@ def chart_registry_payload() -> dict:
     return {"datasets":[d.model_dump(mode="json") for d in macro_chart_registry()+asset_chart_registry()],
             "indicators":[i.model_dump(mode="json") for i in INDICATORS],
             "drawing_contract":{"source_classes":["SYSTEM_GENERATED","USER_GENERATED"],"drawing_types":["trendline","horizontal_line","vertical_line","parallel_channel","fibonacci","rectangle","measurement","text"],
-                "persistent_implementation_status":"SCHEMA_ONLY"},
+                "persistent_implementation_status":"BROWSER_LOCAL_TIME_PRICE_ANCHORS"},
             "bar_contract":{"fields":["dataset_id","asset","symbol","contract","interval","event_time","open","high","low","close","volume","provider","source_role","freshness_status","is_actual_contract","is_continuous_research_series","data_quality_status"],"fake_ohlc_allowed":False}}
 
 
@@ -22,13 +23,14 @@ def chart_payload(dataset_id: str,start: str | None=None,end: str | None=None,in
     dataset_id=dataset_id.upper()
     if dataset_id.endswith("_CONTINUOUS_RESEARCH"):
         asset=dataset_id.split("_")[0]
+        if asset not in {"NQ","GC","SI","CL","NG"}: raise HTTPException(404,"UNKNOWN_DATASET")
         bars=auxiliary_bars(asset)
         if start: bars=bars.loc[bars["timestamp"].ge(_utc(start))]
         if end: bars=bars.loc[bars["timestamp"].le(_utc(end))]
         if interval=="1W":
             indexed=bars.set_index("timestamp")
             bars=indexed.resample("W-FRI").agg({"Open":"first","High":"max","Low":"min","Close":"last","Volume":"sum"}).dropna().reset_index()
-        elif interval!="1D": raise ValueError("AUXILIARY_INTERVAL_NOT_AVAILABLE")
+        elif interval!="1D": raise HTTPException(422,"AUXILIARY_INTERVAL_NOT_AVAILABLE")
         bars=bars.tail(1500)
         return {"dataset_id":dataset_id,"asset":asset,"data_type":"OHLC","interval":interval,"source_role":"CONTINUOUS_RESEARCH_SERIES",
             "freshness_status":"AUXILIARY","actual_contract":False,"live_label_allowed":False,

@@ -1,38 +1,160 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import type { MacroOverview } from "@/lib/contracts";
-
-const FALLBACK_BLOCKS=["성장","물가","고용","금리","금융여건","시장위험"].map((label,i)=>({id:String(i),label_ko:label,state:"API 연결 대기"}));
-
-export function MacroWorkspace(){
-  const [overview,setOverview]=useState<MacroOverview|null>(null);
-  const [degraded,setDegraded]=useState(false);
-  useEffect(()=>{void api.macroOverview().then(r=>{if(r.ok)setOverview(r.data);else setDegraded(true);});},[]);
-  const regime=overview?.regime;
-  const blocks=overview?.blocks??FALLBACK_BLOCKS;
-  return <div className="workspace macro-workspace">
-    <section className="hero panel accent-panel" data-testid="macro-hero">
-      <div><span className="eyebrow">현재 매크로 레짐</span><h1>{regime?.final_regime??"동결 데이터 연결 대기"}</h1><p>{overview?.explanation.summary_ko??"Python 분석 API가 동결 기준선을 읽어 제공하며, 화면 시작 시 모델을 재산출하지 않습니다."}</p></div>
-      <div className="hero-metrics">
-        <Metric label="통계 레짐" value={regime?.statistical_regime??"—"}/><Metric label="경제 레짐" value={regime?.economic_regime??"—"}/>
-        <Metric label="위험 오버레이" value={regime?.risk_overlay??"—"}/><Metric label="근거 상태" value={regime?.evidence_state??"—"}/>
-        <Metric label="유효일" value={regime?.effective_date?.slice(0,10)??"—"}/><Metric label="신선도" value={regime?.freshness_label_ko??(degraded?"공급자 연결 끊김":"—")}/>
-      </div>
-    </section>
-    <section className="block-grid" data-testid="macro-blocks">{blocks.map(b=><article className="panel state-card" key={b.id}><span>{b.label_ko}</span><strong>{b.state}</strong><small>근거 계열과 출처 확인</small></article>)}</section>
-    <section className="two-column">
-      <article className="panel"><SectionTitle title="금리·수익률곡선" meta="FRED · 최신 공식 발표 기준"/><div className="chart-placeholder"><div className="chart-line"/><span>계열 선택 · 비교 · 정규화 · 레짐 오버레이 계약 준비</span></div></article>
-      <article className="panel"><SectionTitle title="신용·변동성" meta="출처와 지연 상태 분리"/><div className="metric-list"><span>하이일드 OAS <b>—</b></span><span>VIX <b>—</b></span><span>MOVE <b>권한 상태 확인</b></span></div></article>
-    </section>
-    <section className="two-column">
-      <article className="panel"><SectionTitle title="매크로 → 자산 영향" meta="인과 주장 아님"/>{(overview?.transmission??[]).map(x=><div className="transmission" key={`${x.driver}-${x.affected_asset}`}><b>{x.driver}</b><span>→</span><strong>{x.affected_asset}</strong><p>{x.mechanism_description_ko}</p></div>)}{!overview&&<Empty text="분석 API 연결 후 설명 계약을 표시합니다."/>}</article>
-      <article className="panel"><SectionTitle title="실시간 시장 이벤트 / 상태" meta="선택적 공급자"/><Empty text="실시간 뉴스 · 공급자 미연결"/><p className="safe-note">뉴스 방향 분류는 라우팅과 설명에만 사용하며 검증된 모델 가중치에 포함하지 않습니다.</p></article>
-    </section>
-  </div>;
+import { ko, num, pct } from "@/lib/presentation";
+import { InteractiveChart } from "./interactive-chart";
+import { Evidence } from "./evidence";
+export function MacroWorkspace() {
+  const [overview, setOverview] = useState<any>(null),
+    [detail, setDetail] = useState<any>(null),
+    [metric, setMetric] = useState<any>(null);
+  useEffect(() => {
+    void api.macroOverview().then((r) => {
+      if (r.ok) setOverview(r.data);
+    });
+    void api.resource("/api/v1/dashboard/macro").then((r) => {
+      if (r.ok) setDetail(r.data);
+    });
+  }, []);
+  const regime = overview?.regime;
+  return (
+    <div className="workspace">
+      <section className="panel hero accent-panel" data-testid="macro-hero">
+        <div>
+          <small>현재 매크로 레짐 · 동결 기준</small>
+          <h1>{ko(regime?.final_regime)}</h1>
+          <p>{overview?.explanation?.summary_ko}</p>
+          <p>
+            기준일 {regime?.effective_date?.slice(0, 10) ?? "—"} · 부분 월 관측
+            · 신뢰도 0.1662 · 동결 연구이며 현재 레짐 재추정 아님
+          </p>
+        </div>
+        <Evidence
+          value={
+            regime
+              ? {
+                  statistical_regime: regime.statistical_regime,
+                  economic_regime: regime.economic_regime,
+                  risk_overlay: regime.risk_overlay,
+                  confidence: regime.confidence,
+                  evidence_state: regime.evidence_state,
+                  effective_date: regime.effective_date,
+                  source_mode: regime.source_mode,
+                  refit_performed: regime.refit_performed,
+                }
+              : null
+          }
+        />
+      </section>
+      <section className="block-grid" data-testid="macro-blocks">
+        {Object.entries(detail?.blocks ?? {}).map(
+          ([name, rows]: [string, any]) => (
+            <article className="panel" key={name}>
+              <h2>{name}</h2>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      {[
+                        "계열",
+                        "최신값",
+                        "변화",
+                        "방향",
+                        "Z 점수",
+                        "백분위",
+                        "기준일 / 신선도",
+                      ].map((x) => (
+                        <th key={x}>{x}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((m: any) => (
+                      <tr key={m.dataset_id}>
+                        <td>
+                          <button onClick={() => setMetric(m)}>
+                            {m.dataset_id}
+                          </button>
+                        </td>
+                        <td>{num(m.value)}</td>
+                        <td>{num(m.change)}</td>
+                        <td>{m.direction}</td>
+                        <td>{num(m.z_score)}</td>
+                        <td>{pct(m.percentile)}</td>
+                        <td>
+                          {m.source_timestamp?.slice(0, 10) ?? "—"}
+                          <small>
+                            {ko(m.freshness_status)} · {m.source}
+                          </small>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p>최근 최대 252개 관측 기술통계 · 클릭하여 역사/출처 확인</p>
+            </article>
+          ),
+        )}
+      </section>
+      {metric && (
+        <section className="panel">
+          <h2>{metric.dataset_id}</h2>
+          <InteractiveChart
+            bars={metric.history.map((p: any) => ({
+              event_time: p.event_time,
+              open: p.value,
+              high: p.value,
+              low: p.value,
+              close: p.value,
+              volume: null,
+            }))}
+            scalar
+            datasetId={metric.dataset_id}
+            source={`${metric.source} · ${metric.source_role} · ${metric.source_timestamp}`}
+          />
+          <p>{metric.interpretation_ko}</p>
+        </section>
+      )}
+      <section className="two-column">
+        <article className="panel">
+          <SectionTitle
+            title="매크로 → 자산 영향"
+            meta="역사적 설명 · 인과 주장 아님"
+          />
+          <Evidence value={overview?.transmission} />
+        </article>
+        <article className="panel">
+          <SectionTitle
+            title="시장 이벤트 / 데이터 한계"
+            meta="공식 근거만 사용"
+          />
+          <p>
+            실시간 뉴스 공급자 미연결 · MOVE 라이선스 필요 · 미래 공식 일정 확인
+            불완전
+          </p>
+          <p>
+            성장 둔화·인플레이션·금리·달러의 영향은 자산별 역사 근거와 함께
+            해석합니다. 보조 시계열은 현재 CME 계약 시세가 아닙니다.
+          </p>
+        </article>
+      </section>
+    </div>
+  );
 }
-
-function Metric({label,value}:{label:string;value:string}){return <div><span>{label}</span><b>{value}</b></div>}
-export function SectionTitle({title,meta}:{title:string;meta:string}){return <header className="section-title"><h2>{title}</h2><span>{meta}</span></header>}
-export function Empty({text}:{text:string}){return <div className="empty-state"><b>—</b><span>{text}</span></div>}
+export function SectionTitle({ title, meta }: { title: string; meta: string }) {
+  return (
+    <header className="section-title">
+      <h2>{title}</h2>
+      <span>{meta}</span>
+    </header>
+  );
+}
+export function Empty({ text }: { text: string }) {
+  return (
+    <div className="empty-state">
+      <b>—</b>
+      <span>{text}</span>
+    </div>
+  );
+}

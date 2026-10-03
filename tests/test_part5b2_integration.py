@@ -36,9 +36,9 @@ def test_all_five_asset_states_and_driver_profiles():
         assert state.current_state.historical_or_current=="UNAVAILABLE"
         assert state.current_state.payload is None
         assert state.historical_evidence.historical_or_current=="HISTORICAL_RESEARCH_EVIDENCE"
-        assert state.scenario_inputs.status=="SCHEMA_READY_VALIDATION_PENDING"
-        assert state.monthly_outlook.payload["expected_return"] is None
-        assert state.strategy.payload["direction"] is None
+        assert state.scenario_inputs.status=="HISTORICAL_TERCILE_STATES"
+        assert len(state.monthly_outlook.payload["selected_component_by_target"]) == 7
+        assert state.strategy.payload["trade_action"] is None
 
 
 def test_team_branch_provenance_is_explicit():
@@ -81,7 +81,7 @@ def test_scheduler_cadence_and_auto_update_kpi():
     assert SCHEDULES["eia"].interval_seconds>=86400
     assert SCHEDULES["cftc"].interval_seconds>=86400
     assert SCHEDULES["sec"].interval_seconds>=86400
-    assert len(automated_dataset_ids())==44
+    assert len(automated_dataset_ids())==47
 
 
 def test_failed_or_stale_provider_is_never_fresh():
@@ -116,7 +116,7 @@ def test_cross_asset_current_and_history_are_separate():
 
 def test_calendar_null_consensus_kst_and_routing():
     payload=calendar_payload()
-    assert payload["source_count"]==1 and payload["future_schedule_status"]=="NO_FABRICATED_FUTURE_EVENTS"
+    assert payload["source_count"]==1 and payload["future_schedule_status"]=="FUTURE_EVENT_COVERAGE_INCOMPLETE"
     event=payload["events"][-1]
     assert event["consensus"] is None and event["scheduled_time_kst"].endswith("+09:00")
     assert event_payload(event["event_id"])["event_id"]==event["event_id"]
