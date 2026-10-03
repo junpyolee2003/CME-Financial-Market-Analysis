@@ -21,6 +21,7 @@ Thumbs.db
 data/features/
 data/master/
 data/models/
+data/modeling/
 data/processed/
 data/qa/
 data/results/

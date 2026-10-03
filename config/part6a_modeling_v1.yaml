@@ -1,0 +1,34 @@
+schema_version: 1
+research_end: 2025-12-31
+oos_start: 2026-01-01
+development_policy: PRE_2026_ONLY
+minimum_training_years: 5
+validation_years: 1
+expanding_window: true
+targets:
+  - {target_id: 5D, kind: trading_session_forward, periods: 5, role: TACTICAL_RESEARCH_HORIZON}
+  - {target_id: 10D, kind: trading_session_forward, periods: 10, role: TACTICAL_RESEARCH_HORIZON}
+  - {target_id: 20D, kind: trading_session_forward, periods: 20, role: MONTHLY_APPROXIMATION_HORIZON}
+  - {target_id: ME0, kind: calendar_month_end, month_offset: 0, role: CURRENT_CALENDAR_MONTH_END}
+  - {target_id: ME1, kind: calendar_month_end, month_offset: 1, role: NEXT_CALENDAR_MONTH_END}
+  - {target_id: ME2, kind: calendar_month_end, month_offset: 2, role: PLUS_2_CALENDAR_MONTH_END}
+  - {target_id: ME3, kind: calendar_month_end, month_offset: 3, role: PLUS_3_CALENDAR_MONTH_END}
+target_source_role: HISTORICAL_CONTINUOUS_AUXILIARY
+target_validity: VALID_FOR_RESEARCH_FORECAST_TARGETS_ONLY
+pnl_validity: NOT_VALID_FOR_EXACT_FUTURES_PNL
+eod_contract:
+  feature_cutoff: COMPLETED_DAY_T_CLOSE_AND_PUBLIC_INFORMATION
+  earliest_executable_session: T_PLUS_1
+  target_reference: RESEARCH_FORECAST_TARGET
+normalization: [EXPANDING_PRIOR_ONLY, FOLD_TRAINING_ONLY]
+forbidden_normalization: [FULL_SAMPLE_ZSCORE, FUTURE_AWARE_QUANTILES, FULL_SAMPLE_WINSORIZATION, FUTURE_INFORMED_CLIPPING]
+benchmarks: [B0_ZERO_RETURN, B1_EXPANDING_HISTORICAL_MEAN]
+part6b_preregistration:
+  global_fdr_alpha: 0.05
+  analyses: [incremental_oos_value, bh_fdr, rolling_stability, sign_stability, subsample_stability, regime_stability, roll_sensitivity, missingness_sensitivity, cross_asset_incremental_value, event_window_analysis, event_regime_conditioning]
+cross_asset_preregistration:
+  rule: RELATIONSHIP_NOT_CAUSALITY
+  analyses: [rolling_correlation_20D, rolling_correlation_60D, rolling_correlation_120D, regime_conditioning, lead_lag, relative_strength, spreads_divergence, volatility_spillover, partial_relationships_controlling_macro]
+  candidate_contexts: [REAL_YIELD_GC, DXY_GC, GC_SI, GOLD_SILVER_RATIO_SI, COPPER_SI, COPPER_NQ, VIX_VXN_NQ, WTI_INFLATION_RATES]
+event_windows: [T-20D, T-10D, T-5D, T-1D, T, T+1D, T+5D, T+10D, T+20D]
+options_model_status: DEFERRED_LICENSE_REQUIRED

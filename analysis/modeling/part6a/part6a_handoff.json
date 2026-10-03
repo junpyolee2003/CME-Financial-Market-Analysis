@@ -1,0 +1,120 @@
+{
+  "part": 6,
+  "pass": "A",
+  "status": "MODELING_FOUNDATION_READY_WITH_SOURCE_BLOCKERS",
+  "as_of": "2026-10-03T18:00:00+09:00",
+  "base_commit": "245f62261d7b5e34192d399b1449dc1a4e24245c",
+  "assets": [
+    "NQ",
+    "GC",
+    "SI",
+    "CL",
+    "NG"
+  ],
+  "research_end": "2025-12-31",
+  "oos_start": "2026-01-01",
+  "candidate_feature_count_by_asset": {
+    "NQ": 18,
+    "GC": 13,
+    "SI": 14,
+    "CL": 15,
+    "NG": 13
+  },
+  "eligible_feature_count_by_asset": {
+    "NQ": 16,
+    "GC": 11,
+    "SI": 10,
+    "CL": 15,
+    "NG": 9
+  },
+  "blocked_feature_count_by_asset": {
+    "NQ": 2,
+    "GC": 2,
+    "SI": 4,
+    "CL": 0,
+    "NG": 4
+  },
+  "gold_new_candidates": [
+    "ETF_FLOW",
+    "CENTRAL_BANK_BUYING",
+    "INVENTORY"
+  ],
+  "silver_new_candidates": [
+    "GOLD_SILVER_RATIO",
+    "CHINA_INDUSTRIAL_PROXY",
+    "INVENTORY"
+  ],
+  "gold_new_candidate_statuses": {
+    "ETF_FLOW": "DEFERRED_PROVIDER",
+    "CENTRAL_BANK_BUYING": "LOW_FREQUENCY_CONTEXT",
+    "INVENTORY": "DEFERRED_PROVIDER"
+  },
+  "silver_new_candidate_statuses": {
+    "GOLD_SILVER_RATIO": "RESEARCH_ONLY",
+    "CHINA_INDUSTRIAL_PROXY": "DEFERRED_PROVIDER",
+    "INVENTORY": "DEFERRED_PROVIDER"
+  },
+  "event_family_count": 14,
+  "political_event_families": [
+    "US_ELECTION",
+    "US_LEGISLATION",
+    "US_FISCAL",
+    "US_TRADE_POLICY",
+    "US_SANCTIONS",
+    "EXECUTIVE_ACTION",
+    "US_REGULATION",
+    "GEOPOLITICAL_POLICY"
+  ],
+  "scheduled_vs_realized_event_separation": true,
+  "election_result_lookahead_protection": true,
+  "legislative_stage_separation": true,
+  "future_unknown_policy_dates_fabricated": false,
+  "political_directional_assumptions_generated": false,
+  "pit_safe_count": 43,
+  "pit_unclear_count": 27,
+  "pit_unsafe_count": 3,
+  "target_horizons": [
+    "5D",
+    "10D",
+    "20D",
+    "ME0",
+    "ME1",
+    "ME2",
+    "ME3"
+  ],
+  "twenty_day_role": "MONTHLY_APPROXIMATION_HORIZON",
+  "calendar_month_end_targets_ready": true,
+  "walk_forward_framework_status": "READY_EXPANDING_PRE_2026_ONLY",
+  "benchmark_framework_status": "READY_SANITY_PRE_2026_ONLY",
+  "benchmark_2026_outcomes_used": false,
+  "feature_selection_performed": false,
+  "model_competition_performed": false,
+  "event_predictive_conclusions_generated": false,
+  "scenario_probabilities_generated": false,
+  "monthly_expected_values_generated": false,
+  "trade_recommendations_generated": false,
+  "options_model_status": "DEFERRED_LICENSE_REQUIRED",
+  "nq_part3_global_fdr_significant_count": 0,
+  "nq_part4_technical_global_fdr_significant_count": 0,
+  "frozen_macro_modified": false,
+  "frozen_nq_parts_modified": false,
+  "lookahead_violations": 0,
+  "personal_path_violations": 0,
+  "secret_violations": 0,
+  "ready_for_part6b": true,
+  "blocking_issues": [
+    "actual futures-options history license",
+    "Gold ETF holdings/flow PIT archive",
+    "central-bank gold vintage archive",
+    "Gold/Silver exchange inventory archive",
+    "official China industrial release-vintage source",
+    "NG historical weather forecast vintages",
+    "actual multi-contract curve histories",
+    "political-policy timestamp archive completion"
+  ],
+  "local_rerun_required": false,
+  "exact_local_commands_if_required": [
+    ".\\.venv\\Scripts\\python.exe scripts\\run_part6a.py",
+    ".\\.venv\\Scripts\\python.exe -m pytest -q tests\\test_part6a_modeling_foundation.py"
+  ]
+}

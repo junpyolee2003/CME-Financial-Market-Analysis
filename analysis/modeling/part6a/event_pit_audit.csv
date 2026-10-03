@@ -1,0 +1,15 @@
+event_family,scheduled_vs_realized_separate,reference_date_distinct_from_available_at,result_available_at_required,unknown_future_date,directional_effect,PIT_status,lookahead_risk
+MACRO,true,true,source_specific,NULL,NULL,PIT_SAFE,LOW
+MONETARY_POLICY,true,true,source_specific,NULL,NULL,PIT_UNCLEAR,HIGH
+CORPORATE,true,true,source_specific,NULL,NULL,PIT_UNCLEAR,HIGH
+ENERGY,true,true,source_specific,NULL,NULL,PIT_UNCLEAR,HIGH
+POSITIONING,true,true,source_specific,NULL,NULL,PIT_SAFE,LOW
+FUTURES_MARKET_STRUCTURE,true,true,source_specific,NULL,NULL,PIT_UNCLEAR,HIGH
+US_ELECTION,true,true,true,NULL,NULL,PIT_UNCLEAR,HIGH
+US_LEGISLATION,true,true,source_specific,NULL,NULL,PIT_UNCLEAR,HIGH
+US_FISCAL,true,true,source_specific,NULL,NULL,PIT_UNCLEAR,HIGH
+US_TRADE_POLICY,true,true,source_specific,NULL,NULL,PIT_UNCLEAR,HIGH
+US_SANCTIONS,true,true,source_specific,NULL,NULL,PIT_UNCLEAR,HIGH
+EXECUTIVE_ACTION,true,true,source_specific,NULL,NULL,PIT_UNCLEAR,HIGH
+US_REGULATION,true,true,source_specific,NULL,NULL,PIT_UNCLEAR,HIGH
+GEOPOLITICAL_POLICY,true,true,source_specific,NULL,NULL,PIT_UNCLEAR,HIGH
