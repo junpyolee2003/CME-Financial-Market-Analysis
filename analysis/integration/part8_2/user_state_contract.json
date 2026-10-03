@@ -1,0 +1,46 @@
+{
+  "schema_version": "2",
+  "browser_key": "cme.workstation.preferences.v2",
+  "sections": [
+    "watchlists",
+    "recentAssets",
+    "assetOrder",
+    "favoriteMacro",
+    "favoriteEvents",
+    "chart",
+    "layouts",
+    "shortcuts",
+    "alerts",
+    "portfolio",
+    "journal",
+    "report",
+    "ui",
+    "notes"
+  ],
+  "features": {
+    "safe_defaults": true,
+    "legacy_migration": true,
+    "malformed_state_fallback": true,
+    "section_reset": true,
+    "reset_all": true,
+    "validated_json_import": true,
+    "json_export": true,
+    "portable_runtime_backup": true,
+    "atomic_runtime_write": true
+  },
+  "runtime_api": {
+    "get": "/api/v1/user-state/{section}",
+    "post": "/api/v1/user-state/{section}",
+    "delete": "/api/v1/user-state/{section}",
+    "allowed_sections": ["preferences", "portfolio", "journal", "alerts", "reports"],
+    "path": "data/runtime/user-data",
+    "git_ignored": true
+  },
+  "secret_policy": {
+    "browser_unknown_fields_dropped": true,
+    "import_secret_like_fields_rejected": true,
+    "runtime_secret_like_fields_rejected": true,
+    "committed_secrets_allowed": false
+  },
+  "research_model_input": false
+}

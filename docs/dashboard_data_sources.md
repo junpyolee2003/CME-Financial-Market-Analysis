@@ -37,3 +37,9 @@ Finnhub 키, SEC 식별자, Alpha Vantage/BEA/BLS/Census/EODHD 키는 구성되�
 시간대가 있는 공식 timestamp만 KST로 변환합니다. 날짜만 알면 `scheduled_at=null`; 실적의 BMO/AMC/세션 중은 시간 추정 없이 표시합니다. `announced_at`, `available_at`, `effective_at`, `result_available_at`은 별개입니다. `available_at`은 이번 시스템이 검증 자료를 받은 시각이며 연구 PIT 신호로 사용하지 않습니다. 컨센서스/미래 actual/revised/surprise는 NULL입니다.
 
 소스별 fetch 시각, 공개 URL/식별자, 원본문서 SHA256, 마지막 성공, 마지막 시도, 안전한 오류, 다음 시도 주기를 기록합니다. 비밀이 포함될 수 있는 예외 메시지나 요청 쿼리를 저장하지 않습니다. 일정/보조지수/FRED는 6시간, EIA/CFTC/SEC는 24시간입니다. 서로 다른 공급자는 독립 실행하며 실패 시 마지막 성공 자료를 보존합니다. 스케줄 신선도와 실제 관측 날짜는 따로 표시합니다.
+
+## Pass B 계산·알림 출처 규칙
+
+가격 알림, 미실현 손익, 달러 위험, 계약 수량에는 실제 일치 CME 계약가격과 검증된 계약 승수가 필요합니다. 현재 해당 공급자/권한은 없으므로 Yahoo 보조 연속선물로 대체하지 않고 계산 불가로 표시합니다. NQ/GC/SI/CL/NG의 연구 차트는 역사 연구 역할만 유지합니다. 실제 CME 선물 옵션 체인이 없으므로 QQQ/NDX/GLD/SLV/USO/UNG 옵션은 대체 입력으로 사용하지 않습니다.
+
+기술 알림은 실제 제공된 시간봉만, 전략 알림은 동결 Part 7 계약의 `research_bias`, `strategy_signal`, `execution_status`, 차단 사유 변경만, 이벤트 알림은 검증 캘린더만 사용합니다. 데이터 상태 알림은 데이터 상태 화면이 사용하는 공급자 상태와 같은 런타임 자료를 읽습니다. 사용자 포트폴리오와 일지는 `USER_INPUT`이며 연구나 표본외 성과에 합치지 않습니다.

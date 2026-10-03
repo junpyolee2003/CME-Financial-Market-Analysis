@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 import asyncio
 
-from fastapi import FastAPI
+from fastapi import Body, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
@@ -21,6 +21,8 @@ from services.integration.futures_options import validate_identity
 from datetime import datetime,timezone
 from fastapi import HTTPException
 from services.integration.dashboard import macro_detail, topbar, data_status
+from services.runtime.notifications import channel_statuses
+from services.runtime.user_data import UserDataStore
 
 app=FastAPI(title=frozen.TITLE,version="1.0.0",docs_url="/api/docs",openapi_url="/api/openapi.json")
 
@@ -54,7 +56,7 @@ async def dashboard_topbar(): return topbar()
 @app.get("/api/v1/dashboard/macro")
 async def dashboard_macro(): return macro_detail()
 origins=os.getenv("TERMINAL_CORS_ORIGINS","http://127.0.0.1:3000,http://localhost:3000").split(",")
-app.add_middleware(CORSMiddleware,allow_origins=[x.strip() for x in origins if x.strip()],allow_credentials=False,allow_methods=["GET"],allow_headers=["Content-Type"])
+app.add_middleware(CORSMiddleware,allow_origins=[x.strip() for x in origins if x.strip()],allow_credentials=False,allow_methods=["GET","POST","DELETE"],allow_headers=["Content-Type"])
 
 
 @app.get("/api/v1/health")
@@ -195,3 +197,35 @@ async def actual_bars(asset: str,contract: str,interval_seconds: int=60):
 
 @app.get("/api/v1/dashboard/data-status")
 async def dashboard_data_status(): return data_status()
+
+
+@app.get("/api/v1/notifications/status")
+async def notification_status():
+    return {"channels": [item.__dict__ for item in channel_statuses()]}
+
+
+@app.get("/api/v1/user-state/{section}")
+async def user_state(section: str):
+    try:
+        payload = UserDataStore().read(section)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"section": section, "payload": payload, "source_role": "LOCAL_USER_DATA_NOT_RESEARCH_INPUT"}
+
+
+@app.post("/api/v1/user-state/{section}")
+async def save_user_state(section: str, payload: dict = Body(...)):
+    try:
+        UserDataStore().write(section, payload)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"section": section, "saved": True, "storage": "data/runtime/user-data", "research_model_input": False}
+
+
+@app.delete("/api/v1/user-state/{section}")
+async def delete_user_state(section: str):
+    try:
+        deleted = UserDataStore().delete(section)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"section": section, "deleted": deleted}

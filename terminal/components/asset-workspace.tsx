@@ -6,6 +6,12 @@ import { ASSET_SECTIONS, ko, pct, num } from "@/lib/presentation";
 import { InteractiveChart, type ChartBar } from "./interactive-chart";
 import { Badge, Evidence } from "./evidence";
 import { ResearchTools } from "./research-tools";
+import {
+  readPreferences,
+  subscribePreferences,
+  updatePreferences,
+  type UserPreferences,
+} from "@/lib/preferences";
 export function ForecastTable({ forecast }: { forecast: any }) {
   return (
     <>
@@ -264,10 +270,38 @@ export function AssetWorkspace() {
     [comparison, setComparison] = useState<ChartBar[]>([]),
     [compare, setCompare] = useState(""),
     [catalog, setCatalog] = useState<any[]>([]),
-    [multi, setMulti] = useState(false),
+    [chartLayout, setChartLayout] = useState<1 | 2 | 4>(1),
+    [syncCharts, setSyncCharts] = useState(false),
+    [syncCrosshair, setSyncCrosshair] = useState(false),
+    [paneDatasets, setPaneDatasets] = useState<string[]>([
+      "NQ_CONTINUOUS_RESEARCH",
+      "GC_CONTINUOUS_RESEARCH",
+      "SI_CONTINUOUS_RESEARCH",
+      "CL_CONTINUOUS_RESEARCH",
+    ]),
+    [paneBars, setPaneBars] = useState<Record<string, ChartBar[]>>({}),
+    [preferences, setPreferences] = useState<UserPreferences | null>(null),
     [events, setEvents] = useState<{ time: string; title: string }[]>([]),
     [ratio, setRatio] = useState(false);
   useEffect(() => {
+    const pref = readPreferences();
+    setPreferences(pref);
+    setChartLayout(pref.chart.layout);
+    setSyncCharts(pref.chart.syncRange);
+    setSyncCrosshair(pref.chart.syncCrosshair);
+    setPaneDatasets(
+      pref.chart.panes.length ? pref.chart.panes : ["NQ_CONTINUOUS_RESEARCH"],
+    );
+    const wanted = new URLSearchParams(location.search).get("asset");
+    if (wanted && ["NQ", "GC", "SI", "CL", "NG"].includes(wanted))
+      setSelected(wanted);
+    const unsubscribe = subscribePreferences((next) => {
+      setPreferences(next);
+      setChartLayout(next.chart.layout);
+      setSyncCharts(next.chart.syncRange);
+      setSyncCrosshair(next.chart.syncCrosshair);
+      setPaneDatasets(next.chart.panes);
+    });
     void api.calendar().then((r) => {
       if (r.ok)
         setEvents(
@@ -279,6 +313,7 @@ export function AssetWorkspace() {
     void api.resource("/api/v1/charts/registry").then((r) => {
       if (r.ok) setCatalog(r.data.datasets);
     });
+    return unsubscribe;
   }, []);
   useEffect(() => {
     let alive = true;
@@ -324,6 +359,53 @@ export function AssetWorkspace() {
     };
   }, [selected, interval]);
   useEffect(() => {
+    updatePreferences((p) => {
+      p.recentAssets = [
+        selected,
+        ...p.recentAssets.filter((x) => x !== selected),
+      ].slice(0, 10);
+      if (!p.chart.panes.length)
+        p.chart.panes = [`${selected}_CONTINUOUS_RESEARCH`];
+    });
+  }, [selected]);
+  useEffect(() => {
+    let alive = true;
+    const defaults = [
+      "GC_CONTINUOUS_RESEARCH",
+      "SI_CONTINUOUS_RESEARCH",
+      "CL_CONTINUOUS_RESEARCH",
+    ];
+    const extras = Array.from(
+      { length: chartLayout - 1 },
+      (_, index) => paneDatasets[index + 1] ?? defaults[index],
+    );
+    void Promise.all(
+      extras.map(async (dataset) => {
+        const result = await api.chart(dataset, interval);
+        return [
+          dataset,
+          result.ok
+            ? ((result.data as any).bars ??
+              (result.data as any).points?.map((x: any) => ({
+                event_time: x.event_time,
+                open: x.value,
+                high: x.value,
+                low: x.value,
+                close: x.value,
+                volume: null,
+              })) ??
+              [])
+            : [],
+        ] as const;
+      }),
+    ).then((rows) => {
+      if (alive) setPaneBars(Object.fromEntries(rows));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [paneDatasets, chartLayout, interval]);
+  useEffect(() => {
     let alive = true;
     setComparison([]);
     if (compare)
@@ -348,6 +430,16 @@ export function AssetWorkspace() {
     };
   }, [compare]);
   const asset = ASSET_FALLBACKS.find((a) => a[0] === selected)!;
+  const layout =
+    preferences?.layouts.presets.find(
+      (x) => x.id === preferences.layouts.activeByAsset[selected],
+    ) ?? preferences?.layouts.presets[0];
+  const panelStyle = (id: string) => ({
+    order: layout?.order.indexOf(id) ?? 0,
+    display: layout?.hidden.includes(id) ? "none" : undefined,
+    gridColumn: `span ${layout?.widths[id] ?? 12}`,
+    minHeight: layout?.heights[id] ? `${layout.heights[id]}px` : undefined,
+  });
   const blocks: Record<string, string> = {
     "매크로 요인": "macro",
     펀더멘털: "fundamentals",
@@ -393,7 +485,7 @@ export function AssetWorkspace() {
           {error}
         </p>
       )}
-      <section className="panel">
+      <section className="panel" style={panelStyle("chart")}>
         <div className="chart-toolbar">
           <label>
             비교 데이터{" "}
@@ -412,12 +504,48 @@ export function AssetWorkspace() {
             ))}
           </datalist>
           <label>
+            차트 분할{" "}
+            <select
+              aria-label="차트 분할"
+              value={chartLayout}
+              onChange={(e) => {
+                const value = Number(e.target.value) as 1 | 2 | 4;
+                setChartLayout(value);
+                updatePreferences((p) => {
+                  p.chart.layout = value;
+                });
+              }}
+            >
+              <option value="1">1 차트</option>
+              <option value="2">2분할</option>
+              <option value="4">4분할</option>
+            </select>
+          </label>
+          <label>
             <input
               type="checkbox"
-              checked={multi}
-              onChange={(e) => setMulti(e.target.checked)}
+              checked={syncCharts}
+              onChange={(e) => {
+                setSyncCharts(e.target.checked);
+                updatePreferences((p) => {
+                  p.chart.syncRange = e.target.checked;
+                });
+              }}
             />
-            복수 차트
+            시간 범위 동기화
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={syncCrosshair}
+              onChange={(e) => {
+                setSyncCrosshair(e.target.checked);
+                updatePreferences((p) => {
+                  p.chart.syncCrosshair = e.target.checked;
+                });
+              }}
+            />
+            크로스헤어 동기화
           </label>
         </div>
         <label>
@@ -428,38 +556,88 @@ export function AssetWorkspace() {
           />
           상대 비율 (일치 관측만)
         </label>
-        <InteractiveChart
-          bars={
-            ratio
-              ? bars.flatMap((b) => {
-                  const ref = comparison.find(
-                    (x) =>
-                      x.event_time.slice(0, 10) === b.event_time.slice(0, 10),
-                  );
-                  return ref && ref.close !== 0
-                    ? [{ ...b, close: b.close / ref.close }]
-                    : [];
-                })
-              : bars
-          }
-          scalar={ratio}
-          events={events}
-          system={state?.technical?.payload?.system_overlays}
-          datasetId={selected}
-          interval={interval}
-          onInterval={setInterval}
-          comparison={multi ? undefined : comparison}
-        />
-        {multi && compare && (
+        <div className={`multi-chart-grid panes-${chartLayout}`}>
           <InteractiveChart
-            bars={comparison}
-            scalar
-            datasetId={compare}
-            source={`${compare} · 별도 출처 / 기준일 확인`}
+            bars={
+              ratio
+                ? bars.flatMap((b) => {
+                    const ref = comparison.find(
+                      (x) =>
+                        x.event_time.slice(0, 10) === b.event_time.slice(0, 10),
+                    );
+                    return ref && ref.close !== 0
+                      ? [{ ...b, close: b.close / ref.close }]
+                      : [];
+                  })
+                : bars
+            }
+            scalar={ratio}
+            events={events}
+            system={state?.technical?.payload?.system_overlays}
+            datasetId={selected}
+            interval={interval}
+            onInterval={setInterval}
+            comparison={chartLayout > 1 ? undefined : comparison}
+            syncGroup={
+              syncCharts || syncCrosshair ? "asset-workspace" : undefined
+            }
+            syncCrosshair={syncCrosshair}
           />
-        )}
+          {Array.from({ length: chartLayout - 1 }, (_, index) => {
+            const pane = index + 1,
+              dataset =
+                paneDatasets[pane] ??
+                [
+                  "GC_CONTINUOUS_RESEARCH",
+                  "SI_CONTINUOUS_RESEARCH",
+                  "CL_CONTINUOUS_RESEARCH",
+                ][index];
+            return (
+              <div className="chart-pane" key={pane}>
+                <select
+                  aria-label={`차트 ${pane + 1} 데이터셋`}
+                  value={dataset}
+                  onChange={(e) => {
+                    const next = [...paneDatasets];
+                    next[pane] = e.target.value;
+                    setPaneDatasets(next);
+                    updatePreferences((p) => {
+                      p.chart.panes = next;
+                    });
+                  }}
+                >
+                  {catalog
+                    .filter((d) => d.data_available !== false)
+                    .map((d) => (
+                      <option key={d.dataset_id} value={d.dataset_id}>
+                        {d.display_name_ko} · {d.dataset_id}
+                      </option>
+                    ))}
+                </select>
+                <InteractiveChart
+                  bars={paneBars[dataset] ?? []}
+                  scalar={!dataset.includes("CONTINUOUS_RESEARCH")}
+                  datasetId={dataset}
+                  interval={interval}
+                  source={`${dataset} · 레지스트리 출처/기준일 확인`}
+                  syncGroup={
+                    syncCharts || syncCrosshair
+                      ? "asset-workspace"
+                      : undefined
+                  }
+                  syncCrosshair={syncCrosshair}
+                />
+              </div>
+            );
+          })}
+        </div>
       </section>
-      <div className="analysis-tabs" role="tablist" aria-label="상품 상세">
+      <div
+        className="analysis-tabs"
+        style={panelStyle("tabs")}
+        role="tablist"
+        aria-label="상품 상세"
+      >
         {ASSET_SECTIONS.map((t) => (
           <button
             role="tab"
@@ -472,7 +650,7 @@ export function AssetWorkspace() {
           </button>
         ))}
       </div>
-      <section className="panel" role="tabpanel">
+      <section className="panel" style={panelStyle("analysis")} role="tabpanel">
         <h2>{tab}</h2>
         {tab === "종합" && (
           <>
@@ -569,12 +747,14 @@ export function AssetWorkspace() {
           </>
         )}
       </section>
-      <ResearchTools
-        asset={selected}
-        forecast={forecast}
-        strategy={strategy}
-        state={state}
-      />
+      <div style={panelStyle("research")}>
+        <ResearchTools
+          asset={selected}
+          forecast={forecast}
+          strategy={strategy}
+          state={state}
+        />
+      </div>
     </div>
   );
 }

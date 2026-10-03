@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "supported_contracts": ["NQ", "MNQ", "GC", "MGC", "SI", "SIL", "CL", "MCL", "NG", "MNG"],
+  "position_fields": ["asset", "micro", "contract", "direction", "entryPrice", "quantity", "stop", "target", "openedAt", "notes"],
+  "account_equity_source_role": "USER_INPUT",
+  "position_source_role": "USER_INPUT",
+  "risk_policy": {
+    "per_trade": 0.005,
+    "portfolio": 0.02,
+    "cluster": 0.01
+  },
+  "clusters": {
+    "METALS": ["GC", "SI"],
+    "ENERGY": ["CL", "NG"],
+    "EQUITY_INDEX": ["NQ"]
+  },
+  "calculation_gate": {
+    "verified_contract_multiplier_required": true,
+    "exact_reference_price_required_for_unrealized_pnl": true,
+    "current_verified_multipliers": "UNAVAILABLE",
+    "current_exact_contract_prices": "UNAVAILABLE",
+    "fabricated_dollar_pnl": false,
+    "fabricated_contract_sizing": false
+  },
+  "persistence": "COMMON_USER_PREFERENCES_AND_OPTIONAL_PORTABLE_LOCAL_BACKUP",
+  "research_model_input": false
+}

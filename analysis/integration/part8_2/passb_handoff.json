@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "scope": "PART8_2_PASS_B_FINAL_PRODUCT_EXPANSION",
+  "branch": "NASDAQ100",
+  "starting_sha": "ef2fbf3dc223890b24d964483b50a87fb91e7bd0",
+  "final_commit": {
+    "type": "CONTAINING_GIT_COMMIT",
+    "resolve_command": "git log -1 --format=%H -- analysis/integration/part8_2/passb_handoff.json",
+    "reason": "A tracked artifact cannot embed the hash of the commit that contains itself."
+  },
+  "product_title": "CME 모의투자 대회용 대시보드",
+  "primary_workspaces": ["매크로 레짐", "상품 분석", "이벤트 캘린더"],
+  "auxiliary_workflows": [
+    "Watchlist",
+    "Alert Center",
+    "Trade Playbook",
+    "Scenario Center",
+    "Portfolio Monitor",
+    "Trade Journal",
+    "Reports / Export",
+    "Data / Model Status",
+    "User Settings"
+  ],
+  "user_state_storage": {
+    "browser_schema": "cme.workstation.preferences.v2",
+    "portable_backup": "data/runtime/user-data",
+    "git_ignored": true,
+    "research_model_input": false
+  },
+  "calendar_taxonomy_subtypes": 106,
+  "calendar_full_taxonomy_retained": true,
+  "frozen_hash_count": 45,
+  "frozen_hash_status": "PASS",
+  "research_artifact_changes": false,
+  "native_windows_acceptance": false,
+  "ready_for_competition_dashboard": false,
+  "2026_outcomes_used": false,
+  "model_fitting_performed": false,
+  "part6_runner_invoked": false,
+  "part7_runner_invoked": false,
+  "next_action": "Perform native Windows clone/setup/double-click/reuse/notification/shutdown acceptance before any competition-ready claim."
+}

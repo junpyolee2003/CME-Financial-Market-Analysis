@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "entry_fields": ["id", "createdAt", "asset", "contract", "micro", "direction", "entryPrice", "quantity", "stop", "targets", "thesis", "invalidation", "plannedRisk", "tags"],
+  "snapshot_policy": {
+    "copy": "structuredClone",
+    "immutable_role": "IMMUTABLE_VISIBLE_CONTEXT_SNAPSHOT",
+    "includes": ["macro", "forecast", "strategy", "technical", "fundamentals", "market drivers", "cross-asset", "events", "portfolio", "freshness", "chart state"],
+    "later_runtime_updates_rewrite_snapshot": false
+  },
+  "exit_fields": ["at", "price", "reason", "holdingMinutes", "adheredToPlan", "note", "realizedPnl_when_valid"],
+  "exit_reasons": ["STOP", "TARGET", "MANUAL", "OTHER"],
+  "workflow": ["create", "edit user narrative", "filter", "exit", "archive", "delete", "export"],
+  "analytics": ["trade count", "win rate", "average win", "average loss", "expectancy", "asset", "direction", "plan adherence", "mistake tags"],
+  "analytics_source_role": "USER_TRADE_ANALYTICS_ONLY_NOT_MODEL_OOS",
+  "frozen_research_pnl_contamination": false,
+  "realized_pnl_current_status": "UNAVAILABLE_WITHOUT_VERIFIED_CONTRACT_MULTIPLIER"
+}

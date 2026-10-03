@@ -30,33 +30,51 @@ const ema = (x: number[], n: number) => {
 export function indicators(
   bars: Bar[],
   name: string,
+  parameters: Record<string, number> = {},
 ): { name: string; values: (number | null)[] }[] {
+  const period = Math.max(
+    2,
+    Math.floor(
+      parameters.period ??
+        (name === "Volatility"
+          ? 21
+          : name === "SMA" ||
+              name === "EMA" ||
+              name === "Bollinger" ||
+              name === "RelativeVolume"
+            ? 20
+            : 14),
+    ),
+  );
   const c = bars.map((b) => b.close),
-    fast = ema(c, 12),
-    slow = ema(c, 26);
+    fast = ema(c, Math.max(2, Math.floor(parameters.fast ?? 12))),
+    slow = ema(c, Math.max(3, Math.floor(parameters.slow ?? 26)));
   let obv = 0;
   const series = (n: string, v: (number | null)[]) => ({ name: n, values: v });
   const rolling = (n: number, fn: (i: number) => number) =>
     c.map((_, i) => (i < n - 1 ? null : fn(i)));
-  if (name === "EMA") return [series(name, ema(c, 20))];
+  if (name === "EMA") return [series(name, ema(c, period))];
   if (name === "SMA")
     return [
       series(
         name,
-        rolling(20, (i) => avg(c.slice(i - 19, i + 1))),
+        rolling(period, (i) => avg(c.slice(i - period + 1, i + 1))),
       ),
     ];
   if (name === "MACD") {
     const m = fast.map((v, i) => v - slow[i]);
-    return [series("MACD", m), series("Signal", ema(m, 9))];
+    return [
+      series("MACD", m),
+      series("Signal", ema(m, Math.max(2, Math.floor(parameters.signal ?? 9)))),
+    ];
   }
   if (name === "RelativeVolume")
     return [
       series(
         name,
         bars.map((b, i) => {
-          const w = bars.slice(i - 19, i + 1).map((x) => x.volume);
-          if (i < 19 || w.some((x) => x === null)) return null;
+          const w = bars.slice(i - period + 1, i + 1).map((x) => x.volume);
+          if (i < period - 1 || w.some((x) => x === null)) return null;
           const m = avg(w as number[]);
           return m ? b.volume! / m : null;
         }),
@@ -81,9 +99,11 @@ export function indicators(
       ),
     ];
   if (name === "Bollinger") {
-    const mid = rolling(20, (i) => avg(c.slice(i - 19, i + 1)));
-    const sd = rolling(20, (i) =>
-      Math.sqrt(avg(c.slice(i - 19, i + 1).map((v) => (v - mid[i]!) ** 2))),
+    const mid = rolling(period, (i) => avg(c.slice(i - period + 1, i + 1)));
+    const sd = rolling(period, (i) =>
+      Math.sqrt(
+        avg(c.slice(i - period + 1, i + 1).map((v) => (v - mid[i]!) ** 2)),
+      ),
     );
     return [
       series("Middle", mid),
@@ -100,11 +120,13 @@ export function indicators(
   return [
     series(
       name,
-      rolling(name === "Volatility" ? 21 : 15, (i) => {
-        if (name === "Momentum") return c[i] - c[i - 14];
-        if (name === "ROC") return (c[i] / c[i - 14] - 1) * 100;
+      rolling(period + 1, (i) => {
+        if (name === "Momentum") return c[i] - c[i - period];
+        if (name === "ROC") return (c[i] / c[i - period] - 1) * 100;
         if (name === "RSI") {
-          const d = c.slice(i - 14, i).map((v, j) => c[i - 13 + j] - v);
+          const d = c
+            .slice(i - period, i)
+            .map((v, j) => c[i - period + 1 + j] - v);
           const up = avg(d.map((v) => Math.max(0, v))),
             down = avg(d.map((v) => Math.max(0, -v)));
           return down === 0
@@ -114,7 +136,7 @@ export function indicators(
             : 100 - 100 / (1 + up / down);
         }
         if (name === "Stochastic") {
-          const w = bars.slice(i - 13, i + 1),
+          const w = bars.slice(i - period + 1, i + 1),
             lo = Math.min(...w.map((b) => b.low)),
             hi = Math.max(...w.map((b) => b.high));
           return hi === lo ? 50 : ((c[i] - lo) / (hi - lo)) * 100;
@@ -122,16 +144,18 @@ export function indicators(
         if (name === "ATR")
           return avg(
             bars
-              .slice(i - 13, i + 1)
+              .slice(i - period + 1, i + 1)
               .map((b, j) =>
                 Math.max(
                   b.high - b.low,
-                  Math.abs(b.high - c[i - 14 + j]),
-                  Math.abs(b.low - c[i - 14 + j]),
+                  Math.abs(b.high - c[i - period + j]),
+                  Math.abs(b.low - c[i - period + j]),
                 ),
               ),
           );
-        const r = c.slice(i - 20, i).map((v, j) => Math.log(c[i - 19 + j] / v)),
+        const r = c
+            .slice(i - period, i)
+            .map((v, j) => Math.log(c[i - period + 1 + j] / v)),
           m = avg(r);
         return Math.sqrt(avg(r.map((v) => (v - m) ** 2)) * 252) * 100;
       }),

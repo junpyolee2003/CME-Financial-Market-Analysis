@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "status": "PASS_WITH_EXTERNAL_PROVIDER_LIMITATIONS",
+  "production_browser": {
+    "engine": "Chromium",
+    "viewports": [[1600, 1100], [900, 1000]],
+    "console_errors": [],
+    "page_errors": [],
+    "checked": ["macro", "NQ", "GC", "calendar", "watchlist", "command palette", "multi-chart", "indicator preset", "alerts", "playbook", "scenario", "portfolio", "journal", "reports", "status", "settings"]
+  },
+  "accepted": {
+    "exact_three_primary_workspaces": true,
+    "common_preferences_v2": true,
+    "multi_chart_1_2_4": true,
+    "optional_range_and_crosshair_sync": true,
+    "multiple_indicators_and_presets": true,
+    "persistent_user_drawings": true,
+    "part_a_system_overlays_preserved": true,
+    "return_space_forecast_and_strategy_levels": true,
+    "unsupported_intraday_disabled": true,
+    "watchlist_groups_and_reorder": true,
+    "command_palette_and_shortcuts": true,
+    "asset_specific_named_layouts": true,
+    "rule_based_alert_engine": true,
+    "playbook_separation": true,
+    "historical_tercile_scenario_semantics": true,
+    "portfolio_calculation_gates": true,
+    "immutable_journal_snapshot": true,
+    "exports_and_reports": true,
+    "calendar_taxonomy_106": true,
+    "options_entitlement_honesty": true
+  },
+  "disabled_or_unavailable": {
+    "intraday_bars": "REAL_PROVIDER_REQUIRED",
+    "exact_CME_contract_quotes": "PROVIDER_AND_ENTITLEMENT_REQUIRED",
+    "exact_price_alerts": "DISABLED",
+    "dollar_pnl_and_contract_sizing": "VERIFIED_MULTIPLIER_AND_EXACT_REFERENCE_REQUIRED",
+    "actual_CME_futures_options_chain": "ENTITLEMENT_REQUIRED",
+    "Telegram_email_send": "OFF_REQUIRES_EXPLICIT_CONFIGURATION",
+    "native_Windows_validation": "NOT_PERFORMED"
+  }
+}

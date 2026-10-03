@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "master_toggle": true,
+  "scopes": ["asset", "category", "rule"],
+  "rule_types": {
+    "PRICE": ["ABOVE", "BELOW", "CROSSES_ABOVE", "CROSSES_BELOW"],
+    "TECHNICAL": ["RSI", "MACD", "moving-average crossover", "Bollinger interaction"],
+    "STRATEGY": ["research_bias", "strategy_signal", "execution_status", "blocker added", "blocker removed"],
+    "DATA_HEALTH": ["STALE", "provider failure", "provider recovered", "source unavailable"],
+    "EVENT": ["CPI", "PPI", "PCE", "NFP", "FOMC", "EIA", "CFTC", "earnings", "futures/options lifecycle"],
+    "PORTFOLIO": ["per-trade risk", "cluster risk", "total open risk", "HIGH event exposure"]
+  },
+  "rule_options": ["threshold", "once/repeating", "cooldown", "active window", "asset", "importance", "lead time", "enabled"],
+  "duplicate_suppression": ["cooldown", "once history"],
+  "history": ["timestamp", "source", "rule", "read/unread", "dismiss"],
+  "runtime_poll_seconds": 60,
+  "channels": {
+    "IN_APP": "AVAILABLE",
+    "WINDOWS_BROWSER_NOTIFICATION": "USER_OPT_IN_AND_PERMISSION_REQUIRED",
+    "WINDOWS_NATIVE_RUNTIME_ADAPTER": "IMPLEMENTED_BEST_EFFORT_NOT_NATIVE_VALIDATED",
+    "TELEGRAM": "ADAPTER_STATUS_ONLY_OFF_BY_DEFAULT",
+    "EMAIL": "ADAPTER_STATUS_ONLY_OFF_BY_DEFAULT"
+  },
+  "external_send_without_explicit_configuration": false,
+  "exact_price_source": "UNAVAILABLE",
+  "auxiliary_price_substitution": false,
+  "price_rule_current_status": "DISABLED_WITH_EXPLANATION"
+}

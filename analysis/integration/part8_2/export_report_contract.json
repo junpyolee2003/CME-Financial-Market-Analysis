@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "formats": {
+    "JSON": "IMPLEMENTED",
+    "CSV": "IMPLEMENTED_FOR_TABULAR_TARGETS",
+    "CLIPBOARD": "IMPLEMENTED",
+    "PDF": "IMPLEMENTED_VIA_PRINT_DIALOG",
+    "PNG": "IMPLEMENTED_FOR_CHART_SCREENSHOT"
+  },
+  "targets": ["asset/chart snapshot", "Trade Playbook", "Scenario Center", "Portfolio Monitor", "Trade Journal entry", "Journal table/statistics", "calendar/event detail", "data status"],
+  "reports": ["Daily Brief", "Weekly Strategy Update", "Event Note", "Trade Playbook Report", "Portfolio Risk Summary", "Post-Trade Review"],
+  "required_labels": ["as-of timestamp", "frozen research", "auxiliary not actual", "USER_INPUT", "missing-data limitations"],
+  "historical_change_policy": "NO_CHANGE_CLAIM_WITHOUT_RECORDED_PRIOR_SNAPSHOT",
+  "unavailable_current_price_claimed": false
+}

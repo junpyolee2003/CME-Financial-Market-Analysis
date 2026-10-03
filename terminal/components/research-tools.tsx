@@ -1,5 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
+import {
+  readPreferences,
+  subscribePreferences,
+  updatePreferences,
+} from "@/lib/preferences";
+import { exportJson } from "@/lib/workstation";
 const outputs: Record<string, string> = {
   "Scenario Book": "시나리오 북",
   "Trade Playbook": "거래 검토서",
@@ -23,8 +29,12 @@ export function ResearchTools({
     [note, setNote] = useState(""),
     [saved, setSaved] = useState(false);
   useEffect(() => {
-    setNote(localStorage.getItem(`cme.note.${asset}.${kind}`) ?? "");
+    const key = `${asset}:${kind}`;
+    setNote(readPreferences().notes[key] ?? "");
     setSaved(false);
+    return subscribePreferences((preferences) => {
+      setNote(preferences.notes[key] ?? "");
+    });
   }, [asset, kind]);
   const exportNote = () => {
     const data = {
@@ -37,14 +47,7 @@ export function ResearchTools({
       state,
       created_at: new Date().toISOString(),
     };
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-    );
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${asset}-${kind.replaceAll(" ", "-")}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    exportJson(`${asset}-${kind.replaceAll(" ", "-")}`, data);
   };
   return (
     <details className="panel research-tools">
@@ -75,7 +78,9 @@ export function ResearchTools({
       />
       <button
         onClick={() => {
-          localStorage.setItem(`cme.note.${asset}.${kind}`, note);
+          updatePreferences((preferences) => {
+            preferences.notes[`${asset}:${kind}`] = note;
+          });
           setSaved(true);
         }}
       >

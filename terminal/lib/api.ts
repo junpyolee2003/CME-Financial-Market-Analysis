@@ -48,8 +48,45 @@ async function request<T>(
   }
 }
 
+async function mutate<T>(
+  path: string,
+  method: "POST" | "DELETE",
+  payload?: unknown,
+): Promise<ApiResult<T>> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      signal: controller.signal,
+      headers: payload === undefined ? undefined : { "Content-Type": "application/json" },
+      body: payload === undefined ? undefined : JSON.stringify(payload),
+    });
+    if (!response.ok) throw new Error(`HTTP_${response.status}`);
+    return { ok: true, data: (await response.json()) as T };
+  } catch (error) {
+    return {
+      ok: false,
+      data: null,
+      error: {
+        code:
+          error instanceof Error && error.name === "AbortError"
+            ? "TIMEOUT"
+            : "DEGRADED",
+        messageKo: "로컬 사용자 데이터 저장소에 연결할 수 없습니다.",
+      },
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export const api = {
   resource: (path: string) => request<any>(path, (v) => v),
+  saveUserState: (section: string, payload: unknown) =>
+    mutate<Record<string, unknown>>(`/api/v1/user-state/${section}`, "POST", payload),
+  deleteUserState: (section: string) =>
+    mutate<Record<string, unknown>>(`/api/v1/user-state/${section}`, "DELETE"),
   macroOverview: () =>
     request<MacroOverview>("/api/v1/macro/overview", (v) =>
       overviewSchema.parse(v),

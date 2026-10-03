@@ -58,7 +58,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install_dashboard_
 
 Git 업데이트 후에는 앱을 종료하고 `git pull --ff-only origin NASDAQ100`, `setup.ps1`을 실행합니다. 모델 pickle이나 Part 6B 대용량 OOS 파일을 복원할 필요가 없습니다. 해시 검증 실패를 피하려고 동결 연구를 재생성하지 마세요.
 
-이 구현은 Linux에서 실제 프로덕션 API·화면·프로세스 재사용·종료와 Chromium을 검증했습니다. **실제 Windows 바탕화면 더블클릭 검증은 아직 수행하지 않았습니다.** 팀 Windows PC에서 위 설치 → 더블클릭 → 재사용 → 종료 절차를 확인하기 전 최종 대회 준비 상태는 false입니다.
+## Pass B 사용자 데이터
+
+`setup.ps1`은 `data/runtime/user-data/`를 만들되 기존 파일을 삭제하거나 덮어쓰지 않습니다. 이 폴더와 브라우저 localStorage에는 사용자 설정, 알림 기록, 포트폴리오, 거래 일지가 들어갈 수 있으며 Git에 포함되지 않습니다. 동결 연구 데이터와 완전히 분리됩니다. 설정 화면의 프로젝트 로컬 백업은 API가 실행 중일 때만 동작하며 실패해도 브라우저 상태는 유지됩니다.
+
+Windows 알림은 대시보드가 실행 중이고 사용자가 알림 채널을 켜고 브라우저 권한을 허용한 경우에만 요청됩니다. 사용할 수 없으면 앱 내 알림 기록만 유지합니다. Telegram과 이메일은 어댑터 상태만 제공하며 기본 OFF입니다. 자격증명이 없거나 사용자가 명시적으로 활성화하지 않으면 외부 전송은 없습니다.
+
+이 구현은 Linux에서 프로덕션 API와 화면을 검증합니다. **최종 Pass B의 실제 Windows 바탕화면 더블클릭 및 네이티브 알림 검증은 아직 수행하지 않았습니다.** 팀 Windows PC에서 위 설치 → 더블클릭 → 재사용 → 알림 → 종료 절차를 확인하기 전 최종 대회 준비 상태는 false입니다.
 
 ## Pass A: Python 3.12 고정 및 새 일정 계층
 

@@ -569,6 +569,202 @@ footer {
   }
 }
 
+/* Pass B auxiliary workstation tools. They retain the three primary workspaces. */
+.workstation-drawer {
+  width: min(980px, 96vw);
+  z-index: 40;
+}
+.tool-stack {
+  display: grid;
+  gap: var(--space-4, 16px);
+}
+.tool-grid,
+.form-grid,
+.watch-grid,
+.scenario-grid,
+.indicator-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+}
+.tool-grid > *,
+.indicator-grid > * {
+  grid-column: span 4;
+}
+.form-grid > * {
+  grid-column: span 3;
+}
+.watch-grid > *,
+.scenario-grid > * {
+  grid-column: span 4;
+}
+.tool-card {
+  padding: 14px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: 10px;
+  min-width: 0;
+}
+.tool-card small,
+.tool-card label {
+  display: block;
+  margin: 6px 0;
+  color: var(--muted);
+}
+.tool-stack input,
+.tool-stack select,
+.tool-stack textarea,
+.indicator-controls input,
+.indicator-controls select {
+  max-width: 100%;
+  background: #14172e;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px;
+}
+.tool-stack textarea {
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+}
+.tool-stack button,
+.export-bar button,
+.drawing-row button {
+  background: #25294c;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 10px;
+  margin: 2px;
+}
+.export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.journal-list {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.journal-list .active {
+  border-color: var(--accent);
+}
+.command-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #050612aa;
+  display: grid;
+  place-items: start center;
+  padding-top: 12vh;
+}
+.command-palette {
+  width: min(680px, 94vw);
+  border: 1px solid #565b8e;
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--bg2);
+  box-shadow: 0 24px 80px #000a;
+}
+.command-palette > input {
+  width: 100%;
+  padding: 13px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: white;
+}
+.command-palette [role="listbox"] {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+}
+.command-palette [role="option"] {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  text-align: left;
+}
+.command-palette [aria-selected="true"] {
+  border-color: var(--accent);
+}
+.multi-chart-grid {
+  display: grid;
+  gap: 10px;
+}
+.multi-chart-grid.panes-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.multi-chart-grid.panes-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.multi-chart-grid.panes-2 .chart-canvas,
+.multi-chart-grid.panes-4 .chart-canvas {
+  height: 300px;
+}
+.multi-chart-grid.panes-2 .interactive-chart,
+.multi-chart-grid.panes-4 .interactive-chart {
+  min-height: 390px;
+}
+.chart-pane > select {
+  max-width: 100%;
+  margin-bottom: 6px;
+}
+.indicator-controls {
+  margin: 8px 0;
+}
+.indicator-grid label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #171a32;
+  padding: 6px;
+  border-radius: 7px;
+}
+.indicator-grid input[type="number"] {
+  width: 68px;
+}
+.drawing-row {
+  display: grid;
+  grid-template-columns: 140px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 1000px) {
+  .multi-chart-grid.panes-2,
+  .multi-chart-grid.panes-4 {
+    grid-template-columns: 1fr;
+  }
+  .tool-grid > *,
+  .form-grid > *,
+  .watch-grid > *,
+  .scenario-grid > *,
+  .indicator-grid > * {
+    grid-column: span 6;
+  }
+}
+@media (max-width: 620px) {
+  .tool-grid > *,
+  .form-grid > *,
+  .watch-grid > *,
+  .scenario-grid > *,
+  .indicator-grid > * {
+    grid-column: 1/-1;
+  }
+  .drawing-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Final competition layout: restrained surfaces, readable data, explicit empty states. */
 html,
 body {

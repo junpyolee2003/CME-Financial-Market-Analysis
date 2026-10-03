@@ -19,6 +19,12 @@ import {
   selectAutomaticLevels,
   type OverlayPreferences,
 } from "@/lib/chart-preferences";
+import {
+  readPreferences,
+  subscribePreferences,
+  updatePreferences,
+  type IndicatorSetting,
+} from "@/lib/preferences";
 export type ChartBar = Bar;
 type Anchor = { time: number; price: number };
 type Drawing = {
@@ -49,6 +55,8 @@ export function InteractiveChart({
   comparison = EMPTY_BARS,
   events = EMPTY_EVENTS,
   system,
+  syncGroup,
+  syncCrosshair = false,
 }: {
   bars?: Bar[];
   scalar?: boolean;
@@ -59,30 +67,46 @@ export function InteractiveChart({
   comparison?: Bar[];
   events?: { time: string; title: string }[];
   system?: any;
+  syncGroup?: string;
+  syncCrosshair?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null),
     box = useRef<HTMLDivElement>(null),
     chartRef = useRef<IChartApi | null>(null),
     seriesRef = useRef<ISeriesApi<any> | null>(null);
   const [mode, setMode] = useState("CANDLE"),
-    [indicator, setIndicator] = useState(""),
+    [indicatorSettings, setIndicatorSettings] = useState<IndicatorSetting[]>(
+      [],
+    ),
     [tool, setTool] = useState(""),
     [drawings, setDrawings] = useState<Drawing[]>([]),
     [pending, setPending] = useState<Anchor[]>([]),
     [hover, setHover] = useState(""),
     [revision, redraw] = useState(0),
     [annotation, setAnnotation] = useState("주석"),
-    [range, setRange] = useState("ALL");
+    [range, setRange] = useState("ALL"),
+    [presetName, setPresetName] = useState("");
   const [overlays, setOverlays] = useState<OverlayPreferences>({
     ...DEFAULT_OVERLAYS,
   });
   useEffect(() => {
     try {
+      const preferences = readPreferences();
       setOverlays(
-        parseOverlayPreferences(localStorage.getItem(OVERLAY_STORAGE_KEY)),
+        preferences.chart.overlays ??
+          parseOverlayPreferences(localStorage.getItem(OVERLAY_STORAGE_KEY)),
+      );
+      setIndicatorSettings(
+        preferences.chart.indicators[`${datasetId}:${interval}`] ?? [],
       );
     } catch {}
-  }, []);
+    return subscribePreferences((preferences) => {
+      setOverlays(preferences.chart.overlays);
+      setIndicatorSettings(
+        preferences.chart.indicators[`${datasetId}:${interval}`] ?? [],
+      );
+    });
+  }, [datasetId, interval]);
   const changeOverlay = (
     key: keyof OverlayPreferences,
     value: boolean | string,
@@ -90,7 +114,9 @@ export function InteractiveChart({
     setOverlays((prior) => {
       const next = { ...prior, [key]: value } as OverlayPreferences;
       try {
-        localStorage.setItem(OVERLAY_STORAGE_KEY, JSON.stringify(next));
+        updatePreferences((p) => {
+          p.chart.overlays = next;
+        });
       } catch {}
       return next;
     });
@@ -111,19 +137,25 @@ export function InteractiveChart({
     overlays.density,
   );
   const viewCache = useRef<any>(null);
-  const storageKey = `cme.drawings.v1.${datasetId}`;
+  const applyingSynchronizedRange = useRef(false);
+  const applyingSynchronizedCrosshair = useRef(false);
+  const drawingKey = `${datasetId}:${interval}`;
   useEffect(() => {
     try {
-      setDrawings(JSON.parse(localStorage.getItem(storageKey) ?? "[]"));
+      setDrawings(
+        (readPreferences().chart.drawings[drawingKey] ?? []) as Drawing[],
+      );
     } catch {
       setDrawings([]);
     }
     setPending([]);
-  }, [storageKey]);
+  }, [drawingKey]);
   const save = (values: Drawing[]) => {
     setDrawings(values);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(values));
+      updatePreferences((p) => {
+        p.chart.drawings[drawingKey] = values;
+      });
     } catch {}
   };
   useEffect(() => {
@@ -182,31 +214,40 @@ export function InteractiveChart({
           })),
       );
     }
-    if (indicator && !scalar)
-      for (const [i, s] of indicators(bars, indicator).entries()) {
-        const overlay = ["SMA", "EMA", "Bollinger"].includes(indicator);
-        const line = chart.addSeries(
-          LineSeries,
-          {
-            color: ["#f6c85f", "#3ee58a", "#ff6b7a"][i % 3],
-            priceScaleId: overlay ? "right" : "indicator",
-          },
-          overlay ? 0 : 1,
-        );
-        line.setData(
-          s.values.flatMap((v, j) =>
-            v === null || !Number.isFinite(v)
-              ? []
-              : [
-                  {
-                    time: (Date.parse(bars[j].event_time) /
-                      1000) as UTCTimestamp,
-                    value: v,
-                  },
-                ],
-          ),
-        );
-      }
+    if (!scalar)
+      for (const [indicatorIndex, setting] of indicatorSettings
+        .filter((x) => x.enabled)
+        .entries())
+        for (const [i, s] of indicators(
+          bars,
+          setting.name,
+          setting.parameters,
+        ).entries()) {
+          const overlay = ["SMA", "EMA", "Bollinger"].includes(setting.name);
+          const line = chart.addSeries(
+            LineSeries,
+            {
+              color: ["#f6c85f", "#3ee58a", "#ff6b7a", "#5dbaed", "#925cff"][
+                (i + indicatorIndex) % 5
+              ],
+              priceScaleId: overlay ? "right" : `indicator-${indicatorIndex}`,
+            },
+            overlay ? 0 : 1,
+          );
+          line.setData(
+            s.values.flatMap((v, j) =>
+              v === null || !Number.isFinite(v)
+                ? []
+                : [
+                    {
+                      time: (Date.parse(bars[j].event_time) /
+                        1000) as UTCTimestamp,
+                      value: v,
+                    },
+                  ],
+            ),
+          );
+        }
     if (comparison.length) {
       const ref = chart.addSeries(LineSeries, {
         color: "#f6c85f",
@@ -280,10 +321,64 @@ export function InteractiveChart({
     chart.subscribeCrosshairMove((p) => {
       const d = p.seriesData.get(main) as any;
       setHover(d ? `${p.time} · ${d.close ?? d.value}` : "");
+      if (syncGroup && syncCrosshair && !applyingSynchronizedCrosshair.current) {
+        window.dispatchEvent(
+          new CustomEvent(`cme-chart-crosshair:${syncGroup}`, {
+            detail: {
+              datasetId,
+              time: p.time,
+              value: d?.close ?? d?.value ?? null,
+            },
+          }),
+        );
+      }
     });
-    chart
-      .timeScale()
-      .subscribeVisibleLogicalRangeChange(() => redraw((x) => x + 1));
+    chart.subscribeClick((p) => {
+      if (!p.time) return;
+      const date =
+        typeof p.time === "string"
+          ? p.time
+          : new Date(Number(p.time) * 1000).toISOString().slice(0, 10);
+      const title = eventDates.get(date);
+      if (title)
+        window.dispatchEvent(
+          new CustomEvent("cme-event-detail", { detail: { date, title } }),
+        );
+    });
+    chart.timeScale().subscribeVisibleLogicalRangeChange((visible) => {
+      redraw((x) => x + 1);
+      if (syncGroup && visible && !applyingSynchronizedRange.current)
+        window.dispatchEvent(
+          new CustomEvent(`cme-chart-range:${syncGroup}`, {
+            detail: { datasetId, visible },
+          }),
+        );
+    });
+    const sync = (event: Event) => {
+      const detail = (event as CustomEvent<any>).detail;
+      if (detail.datasetId !== datasetId && detail.visible) {
+        applyingSynchronizedRange.current = true;
+        chart.timeScale().setVisibleLogicalRange(detail.visible);
+        queueMicrotask(() => {
+          applyingSynchronizedRange.current = false;
+        });
+      }
+    };
+    const syncCursor = (event: Event) => {
+      const detail = (event as CustomEvent<any>).detail;
+      if (detail.datasetId === datasetId) return;
+      applyingSynchronizedCrosshair.current = true;
+      if (detail.time && typeof detail.value === "number")
+        chart.setCrosshairPosition(detail.value, detail.time, main);
+      else chart.clearCrosshairPosition();
+      queueMicrotask(() => {
+        applyingSynchronizedCrosshair.current = false;
+      });
+    };
+    if (syncGroup)
+      window.addEventListener(`cme-chart-range:${syncGroup}`, sync);
+    if (syncGroup && syncCrosshair)
+      window.addEventListener(`cme-chart-crosshair:${syncGroup}`, syncCursor);
     chart.timeScale().fitContent();
     if (range !== "ALL" && bars.length) {
       const last = bars.length - 1,
@@ -312,6 +407,13 @@ export function InteractiveChart({
         range,
         visible: chart.timeScale().getVisibleLogicalRange(),
       };
+      if (syncGroup)
+        window.removeEventListener(`cme-chart-range:${syncGroup}`, sync);
+      if (syncGroup && syncCrosshair)
+        window.removeEventListener(
+          `cme-chart-crosshair:${syncGroup}`,
+          syncCursor,
+        );
       chart.remove();
       chartRef.current = null;
       seriesRef.current = null;
@@ -320,14 +422,59 @@ export function InteractiveChart({
     bars,
     mode,
     scalar,
-    indicator,
+    indicatorSettings,
     comparison,
     events,
     range,
     system,
     overlays,
     datasetId,
+    syncGroup,
+    syncCrosshair,
   ]);
+  const persistIndicators = (next: IndicatorSetting[]) => {
+    setIndicatorSettings(next);
+    updatePreferences((p) => {
+      p.chart.indicators[`${datasetId}:${interval}`] = next;
+    });
+  };
+  const toggleIndicator = (name: string) => {
+    const existing = indicatorSettings.find((x) => x.name === name);
+    persistIndicators(
+      existing
+        ? indicatorSettings.map((x) =>
+            x.name === name ? { ...x, enabled: !x.enabled } : x,
+          )
+        : [
+            ...indicatorSettings,
+            {
+              id: crypto.randomUUID(),
+              name,
+              enabled: true,
+              parameters: { period: 20 },
+            },
+          ],
+    );
+  };
+  const savePreset = () => {
+    if (!presetName.trim()) return;
+    updatePreferences((p) => {
+      p.chart.indicatorPresets.push({
+        id: crypto.randomUUID(),
+        name: presetName.trim(),
+        indicators: structuredClone(indicatorSettings),
+      });
+    });
+    setPresetName("");
+  };
+  const png = () => {
+    const canvas = chartRef.current?.takeScreenshot();
+    if (!canvas) return;
+    const a = document.createElement("a");
+    a.download = `${datasetId}-${interval}-${new Date().toISOString().slice(0, 10)}.png`;
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  };
   const anchor = (x: number, y: number): Anchor | null => {
     const t = chartRef.current?.timeScale().coordinateToTime(x),
       p = seriesRef.current?.coordinateToPrice(y);
@@ -396,18 +543,7 @@ export function InteractiveChart({
             {t}
           </button>
         ))}
-        <b>지표</b>
-        <select
-          aria-label="지표"
-          value={indicator}
-          disabled={scalar}
-          onChange={(e) => setIndicator(e.target.value)}
-        >
-          <option value="">지표 없음</option>
-          {INDICATORS.map((i) => (
-            <option key={i}>{i}</option>
-          ))}
-        </select>
+        <b>지표 {indicatorSettings.filter((x) => x.enabled).length}</b>
         <b>보기</b>
         <select
           aria-label="표시 범위"
@@ -429,7 +565,129 @@ export function InteractiveChart({
         >
           전체화면
         </button>
+        <button onClick={png}>PNG</button>
       </div>
+      <details className="indicator-controls">
+        <summary>지표 · 다중 선택 · 매개변수 · 프리셋</summary>
+        <div className="indicator-grid">
+          {INDICATORS.map((name) => {
+            const setting = indicatorSettings.find((x) => x.name === name);
+            return (
+              <label key={name}>
+                <input
+                  type="checkbox"
+                  disabled={scalar}
+                  checked={Boolean(setting?.enabled)}
+                  onChange={() => toggleIndicator(name)}
+                />
+                {name}
+                {setting && (
+                  <>
+                    <input
+                      aria-label={`${name} 기간`}
+                      type="number"
+                      min="2"
+                      max="252"
+                      value={setting.parameters.period ?? 20}
+                      onChange={(e) =>
+                        persistIndicators(
+                          indicatorSettings.map((x) =>
+                            x.id === setting.id
+                              ? {
+                                  ...x,
+                                  parameters: {
+                                    ...x.parameters,
+                                    period: Number(e.target.value),
+                                  },
+                                }
+                              : x,
+                          ),
+                        )
+                      }
+                    />
+                    {name === "MACD" &&
+                      ([
+                        ["fast", 12],
+                        ["slow", 26],
+                        ["signal", 9],
+                      ] as const).map(([parameter, fallback]) => (
+                        <input
+                          key={parameter}
+                          aria-label={`MACD ${parameter}`}
+                          type="number"
+                          min="2"
+                          max="100"
+                          value={setting.parameters[parameter] ?? fallback}
+                          onChange={(e) =>
+                            persistIndicators(
+                              indicatorSettings.map((x) =>
+                                x.id === setting.id
+                                  ? {
+                                      ...x,
+                                      parameters: {
+                                        ...x.parameters,
+                                        [parameter]: Number(e.target.value),
+                                      },
+                                    }
+                                  : x,
+                              ),
+                            )
+                          }
+                        />
+                      ))}
+                  </>
+                )}
+              </label>
+            );
+          })}
+        </div>
+        <div className="chart-toolbar">
+          <input
+            aria-label="지표 프리셋 이름"
+            value={presetName}
+            onChange={(e) => setPresetName(e.target.value)}
+            placeholder="프리셋 이름"
+          />
+          <button onClick={savePreset}>현재 지표 저장</button>
+          {readPreferences().chart.indicatorPresets.map((preset) => (
+            <span key={preset.id}>
+              <button
+                onClick={() =>
+                  persistIndicators(structuredClone(preset.indicators))
+                }
+              >
+                {preset.name}
+              </button>
+              <button
+                aria-label={`${preset.name} 덮어쓰기`}
+                onClick={() =>
+                  updatePreferences((p) => {
+                    const target = p.chart.indicatorPresets.find(
+                      (x) => x.id === preset.id,
+                    );
+                    if (target)
+                      target.indicators = structuredClone(indicatorSettings);
+                  })
+                }
+              >
+                현재값 저장
+              </button>
+              <button
+                aria-label={`${preset.name} 삭제`}
+                onClick={() =>
+                  updatePreferences((p) => {
+                    p.chart.indicatorPresets = p.chart.indicatorPresets.filter(
+                      (x) => x.id !== preset.id,
+                    );
+                  })
+                }
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      </details>
       <details className="overlay-controls">
         <summary>자동 분석 · 표시 설정</summary>
         <div className="chart-toolbar">
@@ -521,6 +779,33 @@ export function InteractiveChart({
             : "줌 · 팬 · 크로스헤어"}
         </span>
       </div>
+      {drawings.length > 0 && (
+        <details>
+          <summary>사용자 그리기 {drawings.length}개 · 개별 편집/삭제</summary>
+          {drawings.map((drawing, i) => (
+            <div className="drawing-row" key={i}>
+              <b>{tools[drawing.kind]}</b>
+              <input
+                aria-label={`${i + 1} 그리기 메모`}
+                value={drawing.text}
+                onChange={(e) =>
+                  save(
+                    drawings.map((x, j) =>
+                      j === i ? { ...x, text: e.target.value } : x,
+                    ),
+                  )
+                }
+              />
+              <button onClick={() => save(drawings.filter((_, j) => j !== i))}>
+                삭제
+              </button>
+              <small>
+                USER_GENERATED · {datasetId} · {interval}
+              </small>
+            </div>
+          ))}
+        </details>
+      )}
       <div className="chart-layer">
         <div ref={host} />
         <svg

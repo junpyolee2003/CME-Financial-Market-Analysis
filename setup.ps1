@@ -65,7 +65,7 @@ try {
     & npm.cmd run build
     Check-Exit
 } finally { Pop-Location }
-@('data\runtime\terminal','data\runtime\providers','data\cache\terminal') | ForEach-Object { New-Item -ItemType Directory -Force -Path (Join-Path $taskRoot $_) | Out-Null }
+@('data\runtime\terminal','data\runtime\providers','data\runtime\user-data','data\cache\terminal') | ForEach-Object { New-Item -ItemType Directory -Force -Path (Join-Path $taskRoot $_) | Out-Null }
 Write-Host 'CME 모의투자 대회용 대시보드 설치 완료. 기존 .env는 보존되었습니다.'
 Write-Host '바로가기 설치: powershell -ExecutionPolicy Bypass -File .\scripts\install_dashboard_shortcut.ps1'
 Write-Host '실행: .\run_dashboard.bat / 종료: .\stop_dashboard.bat'

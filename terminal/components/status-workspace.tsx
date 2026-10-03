@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { ko } from "@/lib/presentation";
 import { Evidence, Badge } from "./evidence";
+import { ExportBar } from "./workstation-tools";
 export function StatusWorkspace() {
   const [providers, setProviders] = useState<any[]>([]),
     [runtime, setRuntime] = useState<any>(null),
@@ -175,6 +176,20 @@ export function StatusWorkspace() {
         <summary>전체 원본 상태 · 연구 출처</summary>
         <Evidence value={runtime} />
       </details>
+      <section className="panel">
+        <h2>상태 내보내기</h2>
+        <ExportBar
+          name="data-model-status"
+          payload={{
+            asOf: new Date().toISOString(),
+            providers,
+            runtime,
+            exactFuturesQuoteProvider: "UNAVAILABLE",
+            futuresOptionsProvider: "ENTITLEMENT_REQUIRED",
+          }}
+          rows={providers}
+        />
+      </section>
     </div>
   );
 }

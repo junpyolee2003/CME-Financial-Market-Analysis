@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "branch": "NASDAQ100",
+  "starting_sha": "ef2fbf3dc223890b24d964483b50a87fb91e7bd0",
+  "final_containing_commit": {
+    "type": "CONTAINING_GIT_COMMIT",
+    "resolve_command": "git log -1 --format=%H -- analysis/integration/part8_2/passb_manifest.json",
+    "reason": "The manifest cannot contain the hash of its own containing commit."
+  },
+  "artifact_hashes": {
+    "analysis/integration/part8_2/alert_contract.json": "ac0046b8fd2281181894e6ff0a0a632973a592d8dddf1dbff08bb2b3bf198358",
+    "analysis/integration/part8_2/export_report_contract.json": "db0ae06abe89fba51da721ed5b829a9ff9346568890c9bc7558af11f7d1e482f",
+    "analysis/integration/part8_2/feature_acceptance.json": "1fb88f6cbe60b0334e95dfd38ae8bea0ed97c637b847ae8f9c384e1e0f9d5d84",
+    "analysis/integration/part8_2/final_runtime_dependency_audit.json": "8ba06f55dca4e06bd4116fee08906ece43b9bd104e31d391edb9ef9def358bc6",
+    "analysis/integration/part8_2/journal_contract.json": "83db180e135bf094feb6f4e056b265261f08dc033aebce0214fb29438f63dfac",
+    "analysis/integration/part8_2/passb_handoff.json": "647527e28a4e95d61350ad5010d842dcae1ee348af095d76cd88c691f91f4564",
+    "analysis/integration/part8_2/portfolio_contract.json": "41d94eed5000f473b716a861bfc51485bb9759261773ac4da591c508f11f62ac",
+    "analysis/integration/part8_2/user_state_contract.json": "fca68d6463523e563576242cb53c43a2b02778795fa49815c08f2ce2fb653296"
+  },
+  "frozen_hash_verification": {"status": "PASS", "count": 45},
+  "research_artifact_changes": false,
+  "tests": {
+    "python_selected_runtime_frozen_suite": {"passed": 172, "failed": 0},
+    "frontend_vitest": {"passed": 34, "failed": 0},
+    "frontend_typecheck": "PASS",
+    "frontend_production_build": "PASS",
+    "production_chromium": {"status": "PASS", "console_errors": 0, "page_errors": 0, "taxonomy_rows": 106}
+  },
+  "user_state_storage_path": "data/runtime/user-data",
+  "alert_support": ["IN_APP", "WINDOWS_BEST_EFFORT", "TELEGRAM_ADAPTER_STATUS", "EMAIL_ADAPTER_STATUS"],
+  "export_support": ["JSON", "CSV", "CLIPBOARD", "PDF_PRINT", "CHART_PNG"],
+  "known_provider_limitations": ["exact CME contract quotes unavailable", "actual CME futures options entitlement unavailable", "intraday bar provider unavailable", "some official future-calendar sources coverage-unavailable"],
+  "native_windows_acceptance": false,
+  "ready_for_competition_dashboard": false,
+  "2026_outcomes_used": false,
+  "model_fitting_performed": false,
+  "part6_runner_invoked": false,
+  "part7_runner_invoked": false
+}

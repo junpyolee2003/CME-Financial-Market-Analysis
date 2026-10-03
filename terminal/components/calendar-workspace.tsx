@@ -3,6 +3,12 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { ko } from "@/lib/presentation";
 import { Evidence, Badge } from "./evidence";
+import { ExportBar } from "./workstation-tools";
+import {
+  readPreferences,
+  subscribePreferences,
+  updatePreferences,
+} from "@/lib/preferences";
 const CATEGORIES = [
   "ECONOMIC",
   "MONETARY_POLICY",
@@ -48,7 +54,8 @@ export function CalendarWorkspace() {
     [selected, setSelected] = useState(""),
     [view, setView] = useState("월간"),
     [days, setDays] = useState(7),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [favorites, setFavorites] = useState<string[]>([]);
   useEffect(() => {
     const load = () =>
       void api.calendar().then((r) => {
@@ -61,6 +68,18 @@ export function CalendarWorkspace() {
     const timer = setInterval(load, 60000);
     return () => clearInterval(timer);
   }, []);
+  useEffect(() => {
+    setFavorites(readPreferences().favoriteEvents);
+    return subscribePreferences((preferences) =>
+      setFavorites(preferences.favoriteEvents),
+    );
+  }, []);
+  const toggleFavorite = (eventId: string) =>
+    updatePreferences((preferences) => {
+      preferences.favoriteEvents = favorites.includes(eventId)
+        ? favorites.filter((item) => item !== eventId)
+        : [...favorites, eventId];
+    });
   const events: any[] = data?.events ?? [];
   const matches = (e: any) =>
     (!category || e.event_type === category) &&
@@ -347,7 +366,15 @@ export function CalendarWorkspace() {
                 .filter((e) => e.event_type === k)
                 .map((e) => (
                   <article className="panel" key={e.event_id}>
-                    <h4>{e.title_ko}</h4>
+                    <h4>
+                      {e.title_ko}{" "}
+                      <button
+                        aria-label={`${e.title_ko} 즐겨찾기`}
+                        onClick={() => toggleFavorite(e.event_id)}
+                      >
+                        {favorites.includes(e.event_id) ? "★" : "☆"}
+                      </button>
+                    </h4>
                     <p>
                       {eventTime(e)} · 원본 시간대{" "}
                       {e.source_timezone ?? "미확인"}
@@ -392,6 +419,16 @@ export function CalendarWorkspace() {
               )}
             </section>
           ))}
+          <ExportBar
+            name={`calendar-${selected}`}
+            payload={{
+              asOf: new Date().toISOString(),
+              date: selected,
+              events: dayEvents,
+              sourceRole: "VERIFIED_CALENDAR_WITH_EXPLICIT_COVERAGE_STATUS",
+            }}
+            rows={dayEvents}
+          />
         </aside>
       )}
     </div>

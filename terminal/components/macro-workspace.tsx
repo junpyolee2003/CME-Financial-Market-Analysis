@@ -4,10 +4,16 @@ import { api } from "@/lib/api";
 import { ko, num, pct } from "@/lib/presentation";
 import { InteractiveChart } from "./interactive-chart";
 import { Evidence } from "./evidence";
+import {
+  readPreferences,
+  subscribePreferences,
+  updatePreferences,
+} from "@/lib/preferences";
 export function MacroWorkspace() {
   const [overview, setOverview] = useState<any>(null),
     [detail, setDetail] = useState<any>(null),
-    [metric, setMetric] = useState<any>(null);
+    [metric, setMetric] = useState<any>(null),
+    [favorites, setFavorites] = useState<string[]>([]);
   useEffect(() => {
     void api.macroOverview().then((r) => {
       if (r.ok) setOverview(r.data);
@@ -15,6 +21,12 @@ export function MacroWorkspace() {
     void api.resource("/api/v1/dashboard/macro").then((r) => {
       if (r.ok) setDetail(r.data);
     });
+  }, []);
+  useEffect(() => {
+    setFavorites(readPreferences().favoriteMacro);
+    return subscribePreferences((preferences) =>
+      setFavorites(preferences.favoriteMacro),
+    );
   }, []);
   const regime = overview?.regime;
   return (
@@ -75,6 +87,22 @@ export function MacroWorkspace() {
                           <button onClick={() => setMetric(m)}>
                             {ko(m.dataset_id)}
                             <small>{m.dataset_id}</small>
+                          </button>
+                          <button
+                            aria-label={`${m.dataset_id} 즐겨찾기`}
+                            onClick={() =>
+                              updatePreferences((preferences) => {
+                                preferences.favoriteMacro = favorites.includes(
+                                  m.dataset_id,
+                                )
+                                  ? favorites.filter(
+                                      (item) => item !== m.dataset_id,
+                                    )
+                                  : [...favorites, m.dataset_id];
+                              })
+                            }
+                          >
+                            {favorites.includes(m.dataset_id) ? "★" : "☆"}
                           </button>
                         </td>
                         <td>
