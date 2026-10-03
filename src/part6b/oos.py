@@ -9,7 +9,7 @@ import pandas as pd
 
 from .metrics import classification_metrics, continuous_metrics
 from .model_families import FitSpec, fit_continuous, fit_logistic, tune_continuous, tune_logistic
-from .preprocessing import FoldPreprocessor, add_calendar_controls
+from .preprocessing import FoldPreprocessor, add_calendar_controls, calendar_control_column
 
 TARGET_COLUMNS = {"5D": "target_5d", "10D": "target_10d", "20D": "target_20d", "ME0": "target_ME0", "ME1": "target_ME1", "ME2": "target_ME2", "ME3": "target_ME3"}
 FIXED_PERIODS = {"5D": 5, "10D": 10, "20D": 20}
@@ -71,12 +71,14 @@ def feature_groups_for_fold(frame: pd.DataFrame, metadata: dict[str, FeatureMeta
     return candidates, available, dropped
 
 
-def _columns_for_ids(metadata: dict[str, FeatureMeta], ids: list[str]) -> tuple[list[str], list[str]]:
+def _columns_for_ids(metadata: dict[str, FeatureMeta], ids: list[str], target: str) -> tuple[list[str], list[str]]:
     numeric, categorical = [], []
     for feature_id in ids:
         for column in metadata[feature_id].columns:
             (categorical if column == "regime" else numeric).append(column)
-    numeric.append("calendar__days_to_month_end")
+    control = calendar_control_column(target)
+    if control is not None:
+        numeric.append(control)
     return sorted(set(numeric)), sorted(set(categorical))
 
 
@@ -84,8 +86,42 @@ def _fit_fold(frame: pd.DataFrame, train_mask, validation_mask, feature_ids: lis
     target_col = TARGET_COLUMNS[target]
     train = frame.loc[train_mask & frame[target_col].notna()].copy()
     valid = frame.loc[validation_mask & frame[target_col].notna()].copy()
-    numeric, categorical = _columns_for_ids(metadata, feature_ids)
-    prep = FoldPreprocessor(numeric, categorical).fit(train.set_index(pd.DatetimeIndex(pd.to_datetime(train["observation_time"], utc=True))))
+    numeric, categorical = _columns_for_ids(metadata, feature_ids, target)
+    raw_y_train = pd.to_numeric(train[target_col], errors="coerce").to_numpy(dtype=float)
+    raw_y_valid = pd.to_numeric(valid[target_col], errors="coerce").to_numpy(dtype=float)
+    if len(raw_y_train) < 30 or len(valid) == 0:
+        return None
+    if not numeric and not categorical:
+        if task == "continuous":
+            actual = raw_y_valid
+            prediction = np.repeat(float(np.mean(raw_y_train)), len(actual))
+        else:
+            binary_train = (raw_y_train > 0).astype(int)
+            if len(np.unique(binary_train)) < 2:
+                return None
+            actual = (raw_y_valid > 0).astype(int)
+            prediction = np.repeat(float(binary_train.mean()), len(actual))
+        return {
+            "valid": valid, "actual": actual, "prediction": prediction,
+            "spec": FitSpec(model_id, {}, "INTERCEPT_ONLY_NO_FEATURES"),
+            "coefficient_names": [], "coefficients": np.array([]), "preprocessor": None,
+        }
+    tuning_frame = train.reset_index(drop=True)
+    if task == "continuous":
+        spec = tune_continuous(
+            model_id, tuning_frame, raw_y_train, numeric, categorical,
+            config["hyperparameter_grids"], config["inner_cv_policy"], complete_case=complete_case,
+        )
+    else:
+        binary_for_tuning = (raw_y_train > 0).astype(int)
+        if len(np.unique(binary_for_tuning)) < 2:
+            return None
+        spec = tune_logistic(
+            tuning_frame, binary_for_tuning, numeric, categorical,
+            config["hyperparameter_grids"], config["inner_cv_policy"], complete_case=complete_case,
+        )
+    outer_fit = train.set_index(pd.DatetimeIndex(pd.to_datetime(train["observation_time"], utc=True)))
+    prep = FoldPreprocessor(numeric, categorical).fit(outer_fit)
     x_train, train_complete, names = prep.transform(train, complete_case=complete_case)
     x_valid, valid_complete, _ = prep.transform(valid, complete_case=complete_case)
     y_train = pd.to_numeric(train[target_col], errors="coerce").to_numpy(dtype=float)
@@ -97,7 +133,6 @@ def _fit_fold(frame: pd.DataFrame, train_mask, validation_mask, feature_ids: lis
     if len(y_train) < 30 or len(y_valid) == 0:
         return None
     if task == "continuous":
-        spec = tune_continuous(model_id, x_train, y_train, config["hyperparameter_grids"], config["inner_cv_policy"])
         model = fit_continuous(spec, x_train, y_train); prediction = model.predict(x_valid)
         coefficients = np.asarray(getattr(model, "coef_", np.full(len(names), np.nan))).ravel()
         actual = y_valid
@@ -105,7 +140,6 @@ def _fit_fold(frame: pd.DataFrame, train_mask, validation_mask, feature_ids: lis
         binary_train, binary_valid = (y_train > 0).astype(int), (y_valid > 0).astype(int)
         if len(np.unique(binary_train)) < 2:
             return None
-        spec = tune_logistic(x_train, binary_train, config["hyperparameter_grids"], config["inner_cv_policy"])
         model = fit_logistic(spec, x_train, binary_train); prediction = model.predict_proba(x_valid)[:, 1]
         coefficients = np.asarray(model.coef_).ravel(); actual = binary_valid
     return {

@@ -68,7 +68,7 @@ def validate_frozen_inputs() -> dict[str, pd.DataFrame]:
 
 def computation_cache_key(config: dict) -> str:
     digest = hashlib.sha256()
-    digest.update(b"part6b-computation-v1")
+    digest.update(b"part6b-computation-v2-inner-local-target-calendar-row-coherent")
     paths = [ROOT / "config/part6b_modeling_v1.yaml", *sorted((ROOT / "src/part6b").glob("*.py")), ROOT / "analysis/modeling/part6a/modeling_matrix_manifest.json"]
     for path in paths:
         digest.update(str(path.relative_to(ROOT)).encode()); digest.update(path.read_bytes())
@@ -119,19 +119,27 @@ def prediction_manifests(predictions: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def report_text(feature_table, family_table, aggregate, shortlist, event_status) -> str:
+def significance_counts(tests: pd.DataFrame) -> tuple[int, int]:
+    significant = tests[tests["global_primary_q"].le(.05)]
+    positive = significant[significant["absolute_loss_improvement"].gt(0)]
+    keys = ["asset", "unit_id"]
+    return len(significant[keys].drop_duplicates()), len(positive[keys].drop_duplicates())
+
+
+def report_text(feature_table, family_table, aggregate, shortlist, event_status, feature_tests, family_tests) -> str:
     decision_counts = feature_table.groupby(["asset", "part6b_decision"]).size().to_dict()
     lines = [
         "# Part 6B — Walk-Forward OOS Model Validation", "",
         f"Frozen Part 6A base: `{FROZEN}`. All model development and validation outcomes end on 2025-12-31; no 2026 outcome or current forecast is used.", "",
         "## Design", "",
-        "Five historical continuous auxiliary markets (NQ, GC, SI, CL, NG) are evaluated on 5D, 10D, 20D and ME0–ME3 targets with frozen expanding annual outer folds. Preprocessing, median imputation, standardization, regime encoding, and compact hyperparameter tuning are fit inside each training fold. Inner validation is expanding and never sees the outer validation year.", "",
+        "Five historical continuous auxiliary markets (NQ, GC, SI, CL, NG) are evaluated on 5D, 10D, 20D and ME0–ME3 targets with frozen expanding annual outer folds. Every inner split fits its own median imputer, numeric scaler, and regime encoder on inner-train rows only. After tuning, preprocessing is freshly fit on the full outer train and never sees outer validation.", "",
+        "Fixed-session targets receive no month-end control. ME0–ME3 each receive a target-specific known-calendar days-to-destination control derived only from observation time and the deterministic calendar; it is excluded from feature/FDR governance.", "",
         "B0 zero return, B1 expanding mean and B2 expanding direction base rate are benchmarks. OLS, Ridge and Elastic Net compete for returns; L2 Logistic competes for direction. Part 6B provides candidates only and does not freeze a winner.", "",
         "## Inference and governance", "",
         "Incremental continuous tests use squared-error differentials and direction tests use Brier-loss differentials. 5D/10D/20D inference uses Newey–West lags 4/9/19. ME0–ME3 differentials are first aggregated by destination target month. Benjamini–Hochberg correction uses alpha 0.05 separately for primary continuous, primary direction, and secondary 20D families.", "",
-        "CORE_RETAINED requires positive primary genuine OOS value, global-primary q <= 0.05, at least 60% positive eligible folds, adequate coverage, source governance, and no research-only role. 20D alone and research-only sources cannot promote a feature. Negative findings are retained as valid evidence.", "",
+        "CORE_RETAINED requires one row-coherent primary asset/feature/target/task cell with positive genuine OOS value, global-primary q <= 0.05, at least 60% positive eligible folds, adequate coverage, no instability disqualifier, source governance, and no research-only role. Evidence is never mixed across horizons or tasks. 20D alone and research-only sources cannot promote a feature. Negative findings are retained as valid evidence.", "",
         "## Results", "",
-        f"Aggregate model rows: {len(aggregate)}. Shortlisted model candidates: {len(shortlist)}. Feature decisions: {len(feature_table)}; family decisions: {len(family_table)}.", "",
+        f"Aggregate model rows: {len(aggregate)}. Shortlisted model candidates: {len(shortlist)}. Feature decisions: {len(feature_table)}; family decisions: {len(family_table)}. Global-primary significant feature counts are any-direction={significance_counts(feature_tests)[0]} and positive-improvement={significance_counts(feature_tests)[1]}; family counts are any-direction={significance_counts(family_tests)[0]} and positive-improvement={significance_counts(family_tests)[1]}.", "",
     ]
     for asset in ASSETS:
         counts = {status: decision_counts.get((asset, status), 0) for status in sorted(feature_table.part6b_decision.unique())}
@@ -152,7 +160,10 @@ def main():
     if cache_path.exists():
         with cache_path.open("rb") as handle:
             candidate = pickle.load(handle)
-        if candidate.get("cache_key") == cache_key: cache = candidate
+        if candidate.get("cache_key") == cache_key:
+            cache = candidate
+        else:
+            del candidate
     if cache is None:
         performance_parts=[]; prediction_parts=[]; coefficient_parts=[]; registry_parts=[]; feature_detail_parts=[]; feature_fold_parts=[]; family_detail_parts=[]; family_fold_parts=[]; missingness_parts=[]
         for asset in ASSETS:
@@ -200,9 +211,11 @@ def main():
         "family_decisions.csv": family_table, "asset_model_shortlist.csv": shortlist,
     }
     for name, frame in outputs.items(): write_csv(OUT / name, frame.sort_values(list(frame.columns[:min(5, len(frame.columns))])).reset_index(drop=True))
-    REPORT.write_text(report_text(feature_table, family_table, aggregate, shortlist, event_status), encoding="utf-8")
+    REPORT.write_text(report_text(feature_table, family_table, aggregate, shortlist, event_status, feature_tests, family_tests), encoding="utf-8")
     counts = feature_table.groupby(["asset", "part6b_decision"]).size().unstack(fill_value=0).to_dict("index")
     shortlist_counts = shortlist.groupby(["asset", "target"]).size().to_dict()
+    feature_significant_any, feature_significant_positive = significance_counts(feature_tests)
+    family_significant_any, family_significant_positive = significance_counts(family_tests)
     handoff = {
         "part": 6, "pass": "B", "part6a_frozen_commit": FROZEN, "assets": ASSETS,
         "primary_targets": config["primary_targets"], "secondary_target": "20D",
@@ -213,14 +226,22 @@ def main():
         "secondary_context_by_asset": {a: feature_table[(feature_table.asset.eq(a)) & feature_table.part6b_decision.eq("SECONDARY_CONTEXT")].feature_id.tolist() for a in ASSETS},
         "rejected_by_asset": {a: feature_table[(feature_table.asset.eq(a)) & feature_table.part6b_decision.str.startswith("REJECTED")].feature_id.tolist() for a in ASSETS},
         "model_shortlist_count_by_asset_target": {f"{a}_{t}": int(shortlist_counts.get((a,t),0)) for a in ASSETS for t in TARGETS},
-        "global_primary_fdr_significant_feature_count": int(len(feature_tests.loc[feature_tests.global_primary_q.le(.05), ["asset", "unit_id"]].drop_duplicates())),
-        "global_primary_fdr_significant_family_count": int(len(family_tests.loc[family_tests.global_primary_q.le(.05), ["asset", "unit_id"]].drop_duplicates())),
+        "global_primary_fdr_significant_feature_count": feature_significant_any,
+        "global_primary_fdr_significant_family_count": family_significant_any,
+        "global_primary_fdr_significant_feature_count_any_direction": feature_significant_any,
+        "global_primary_fdr_positive_improvement_feature_count": feature_significant_positive,
+        "global_primary_fdr_significant_family_count_any_direction": family_significant_any,
+        "global_primary_fdr_positive_improvement_family_count": family_significant_positive,
         "NQ_part3_prior_global_fdr_significant_count": 0, "NQ_part4_prior_global_fdr_significant_count": 0,
         "cross_asset_validation_complete": True, "event_study_complete": True,
         "political_event_predictive_conclusions_generated": False, "2026_outcomes_used": False,
         "2026_current_forecasts_generated": False, "scenario_probabilities_generated": False,
         "monthly_expected_values_generated": False, "trade_recommendations_generated": False,
         "options_status": "DEFERRED_LICENSE_REQUIRED", "part6a_modified": False,
+        "true_inner_cv_preprocessing_confirmed": True,
+        "fixed_horizon_calendar_control_removed": True,
+        "me_target_specific_calendar_control": True,
+        "row_coherent_decisions_confirmed": True,
         "ready_for_part6c": True, "blocking_issues": [], "local_rerun_required": False,
     }
     (OUT / "part6b_handoff.json").write_text(json.dumps(handoff, indent=2, sort_keys=True) + "\n", encoding="utf-8")

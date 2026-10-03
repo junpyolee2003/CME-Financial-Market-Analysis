@@ -29,10 +29,14 @@ hyperparameter_grids:
   logistic_c: [0.1, 1.0, 10.0]
   defaults: {ridge_alpha: 1.0, elastic_alpha: 0.01, elastic_l1_ratio: 0.5, logistic_c: 1.0}
 preprocessing_policy:
-  scaler: FOLD_TRAIN_ONLY_STANDARD_SCALER
-  imputer: FOLD_TRAIN_ONLY_MEDIAN
-  regime_encoder: FOLD_TRAIN_ONLY_ONE_HOT_UNKNOWN_SAFE
-  calendar_controls: [month_end_days_remaining]
+  outer_scaler: OUTER_TRAIN_ONLY_STANDARD_SCALER
+  outer_imputer: OUTER_TRAIN_ONLY_MEDIAN
+  outer_regime_encoder: OUTER_TRAIN_ONLY_ONE_HOT_UNKNOWN_SAFE
+  inner_scaler: INNER_TRAIN_ONLY_STANDARD_SCALER
+  inner_imputer: INNER_TRAIN_ONLY_MEDIAN
+  inner_regime_encoder: INNER_TRAIN_ONLY_ONE_HOT_UNKNOWN_SAFE
+  fixed_session_calendar_controls: []
+  month_end_calendar_control: TARGET_SPECIFIC_KNOWN_CALENDAR_DAYS_TO_DESTINATION
   complete_case_sensitivity: true
 subsample_boundaries:
   PRE_2018: [2000-01-01, 2017-12-31]

@@ -49,9 +49,19 @@ class FoldPreprocessor:
         return matrix, valid, names
 
 
+ME_TARGET_OFFSETS = {"ME0": 0, "ME1": 1, "ME2": 2, "ME3": 3}
+
+
+def calendar_control_column(target: str) -> str | None:
+    return f"calendar__days_to_target_{target}" if target in ME_TARGET_OFFSETS else None
+
+
 def add_calendar_controls(frame: pd.DataFrame) -> pd.DataFrame:
+    """Add known-calendar ME controls derived only from observation time."""
     result = frame.copy()
     dates = pd.to_datetime(result["observation_time"], utc=True)
-    month_end = dates.dt.to_period("M").dt.to_timestamp("M").dt.tz_localize("UTC")
-    result["calendar__days_to_month_end"] = (month_end - dates.dt.normalize()).dt.days.astype(float)
+    periods = dates.dt.tz_localize(None).dt.to_period("M")
+    for target, offset in ME_TARGET_OFFSETS.items():
+        destination = (periods + offset).dt.to_timestamp("M").dt.tz_localize("UTC")
+        result[calendar_control_column(target)] = (destination - dates.dt.normalize()).dt.days.astype(float)
     return result

@@ -27,12 +27,12 @@
       "NG_SEASONALITY"
     ],
     "NQ": [
-      "NQ_DGS10",
       "NQ_DGS2",
       "NQ_DGS5"
     ],
     "SI": [
-      "SI_REAL_YIELD"
+      "SI_REAL_YIELD",
+      "SI_SEASONALITY"
     ]
   },
   "core_retained_by_asset": {
@@ -41,39 +41,43 @@
     "NG": [],
     "NQ": [
       "NQ_DFII10",
+      "NQ_DGS10",
       "NQ_T10Y2Y"
     ],
-    "SI": [
-      "SI_SEASONALITY"
-    ]
+    "SI": []
   },
   "cross_asset_validation_complete": true,
   "event_study_complete": true,
   "family_decision_counts_by_asset": {
     "CL": {
-      "CONDITIONAL_OOS": 4,
+      "CONDITIONAL_OOS": 3,
       "NO_OOS_VALUE": 7,
-      "SUPPORTED_PRIMARY_OOS": 0
+      "SUPPORTED_PRIMARY_OOS": 0,
+      "UNSTABLE": 1
     },
     "GC": {
-      "CONDITIONAL_OOS": 4,
+      "CONDITIONAL_OOS": 5,
       "NO_OOS_VALUE": 8,
-      "SUPPORTED_PRIMARY_OOS": 1
+      "SUPPORTED_PRIMARY_OOS": 0,
+      "UNSTABLE": 0
     },
     "NG": {
       "CONDITIONAL_OOS": 4,
       "NO_OOS_VALUE": 7,
-      "SUPPORTED_PRIMARY_OOS": 0
+      "SUPPORTED_PRIMARY_OOS": 0,
+      "UNSTABLE": 0
     },
     "NQ": {
-      "CONDITIONAL_OOS": 1,
+      "CONDITIONAL_OOS": 3,
       "NO_OOS_VALUE": 9,
-      "SUPPORTED_PRIMARY_OOS": 4
+      "SUPPORTED_PRIMARY_OOS": 2,
+      "UNSTABLE": 0
     },
     "SI": {
       "CONDITIONAL_OOS": 4,
       "NO_OOS_VALUE": 8,
-      "SUPPORTED_PRIMARY_OOS": 1
+      "SUPPORTED_PRIMARY_OOS": 0,
+      "UNSTABLE": 1
     }
   },
   "feature_decision_counts_by_asset": {
@@ -105,8 +109,8 @@
       "SECONDARY_CONTEXT": 2
     },
     "NQ": {
-      "CONDITIONAL_RETAINED": 3,
-      "CORE_RETAINED": 2,
+      "CONDITIONAL_RETAINED": 2,
+      "CORE_RETAINED": 3,
       "DEFERRED_PROVIDER": 2,
       "REJECTED_DATA_QUALITY": 3,
       "REJECTED_NO_OOS_VALUE": 5,
@@ -114,8 +118,8 @@
       "SECONDARY_CONTEXT": 3
     },
     "SI": {
-      "CONDITIONAL_RETAINED": 1,
-      "CORE_RETAINED": 1,
+      "CONDITIONAL_RETAINED": 2,
+      "CORE_RETAINED": 0,
       "DEFERRED_PROVIDER": 4,
       "REJECTED_DATA_QUALITY": 1,
       "REJECTED_NO_OOS_VALUE": 1,
@@ -123,9 +127,15 @@
       "SECONDARY_CONTEXT": 6
     }
   },
+  "fixed_horizon_calendar_control_removed": true,
+  "global_primary_fdr_positive_improvement_family_count": 2,
+  "global_primary_fdr_positive_improvement_feature_count": 4,
   "global_primary_fdr_significant_family_count": 16,
-  "global_primary_fdr_significant_feature_count": 21,
+  "global_primary_fdr_significant_family_count_any_direction": 16,
+  "global_primary_fdr_significant_feature_count": 22,
+  "global_primary_fdr_significant_feature_count_any_direction": 22,
   "local_rerun_required": false,
+  "me_target_specific_calendar_control": true,
   "model_shortlist_count_by_asset_target": {
     "CL_10D": 0,
     "CL_20D": 0,
@@ -136,11 +146,11 @@
     "CL_ME3": 0,
     "GC_10D": 1,
     "GC_20D": 1,
-    "GC_5D": 1,
+    "GC_5D": 2,
     "GC_ME0": 3,
     "GC_ME1": 1,
     "GC_ME2": 2,
-    "GC_ME3": 2,
+    "GC_ME3": 0,
     "NG_10D": 5,
     "NG_20D": 4,
     "NG_5D": 4,
@@ -151,9 +161,9 @@
     "NQ_10D": 2,
     "NQ_20D": 0,
     "NQ_5D": 2,
-    "NQ_ME0": 3,
-    "NQ_ME1": 1,
-    "NQ_ME2": 2,
+    "NQ_ME0": 4,
+    "NQ_ME1": 0,
+    "NQ_ME2": 0,
     "NQ_ME3": 0,
     "SI_10D": 1,
     "SI_20D": 2,
@@ -232,6 +242,7 @@
       "SI_EVENT_STATE"
     ]
   },
+  "row_coherent_decisions_confirmed": true,
   "scenario_probabilities_generated": false,
   "secondary_context_by_asset": {
     "CL": [
@@ -263,5 +274,6 @@
     ]
   },
   "secondary_target": "20D",
-  "trade_recommendations_generated": false
+  "trade_recommendations_generated": false,
+  "true_inner_cv_preprocessing_confirmed": true
 }

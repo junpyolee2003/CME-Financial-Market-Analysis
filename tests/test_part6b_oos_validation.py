@@ -10,12 +10,12 @@ import pandas as pd
 import pytest
 import yaml
 
-from src.part6b.decisions import feature_decisions
+from src.part6b.decisions import family_decisions, feature_decisions
 from src.part6b.fdr import benjamini_hochberg
 from src.part6b.inference import HAC_LAGS, incremental_inference
-from src.part6b.model_families import inner_splits
-from src.part6b.oos import FeatureMeta, load_feature_metadata, target_sessions
-from src.part6b.preprocessing import FoldPreprocessor
+from src.part6b.model_families import build_inner_folds, inner_splits
+from src.part6b.oos import FeatureMeta, _columns_for_ids, load_feature_metadata, target_sessions
+from src.part6b.preprocessing import FoldPreprocessor, add_calendar_controls, calendar_control_column
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "analysis/modeling/part6b"
@@ -68,6 +68,25 @@ def test_no_random_split_and_outer_time_order():
 def test_inner_splits_never_see_future():
     splits = inner_splits(1200)
     assert splits and all(train.max() < valid.min() for train, valid in splits)
+
+
+def test_inner_preprocessing_is_local_to_each_inner_train():
+    frame = pd.DataFrame({
+        "observation_time": pd.date_range("2010-01-01", periods=600, tz="UTC"),
+        "x": np.arange(600, dtype=float), "regime": ["A"] * 600,
+    })
+    y = np.linspace(-1, 1, 600)
+    policy = {"minimum_training_rows": 100, "minimum_validation_rows": 100, "maximum_splits": 3}
+    baseline = build_inner_folds(frame, y, ["x"], ["regime"], policy)
+    changed = frame.copy()
+    first_future_start = baseline[0].validation_indices.min()
+    changed.loc[first_future_start:, "x"] = 1_000_000
+    changed.loc[first_future_start:, "regime"] = "FUTURE_ONLY"
+    rerun = build_inner_folds(changed, y, ["x"], ["regime"], policy)
+    pd.testing.assert_series_equal(baseline[0].preprocessor.medians_, rerun[0].preprocessor.medians_)
+    pd.testing.assert_series_equal(baseline[0].preprocessor.means_, rerun[0].preprocessor.means_)
+    pd.testing.assert_series_equal(baseline[0].preprocessor.scales_, rerun[0].preprocessor.scales_)
+    assert baseline[0].preprocessor.categories_ == rerun[0].preprocessor.categories_ == {"regime": ["A"]}
 
 
 def test_training_only_preprocessor_and_unknown_regime_safe():
@@ -126,24 +145,90 @@ def _synthetic_meta(eligibility="CORE_CANDIDATE", source_role="OFFICIAL", execut
     return FeatureMeta("X", "NQ", "rates", eligibility, source_role, ("5D",), executable, pit, ("x",))
 
 
+def _evidence_row(target, task, q, improvement, *, unit_type="feature", unit_id="X"):
+    return {"asset":"NQ", "target":target, "task":task, "unit_type":unit_type, "unit_id":unit_id, "global_primary_q":q, "secondary_q":q if target == "20D" else np.nan, "absolute_loss_improvement":improvement, "n_oos":100}
+
+
+def _stability_row(target, task, share, *, unit_type="feature", unit_id="X"):
+    return {"asset":"NQ", "target":target, "task":task, "unit_type":unit_type, "unit_id":unit_id, "eligible_fold_count":5, "positive_fold_share":share, "instability_flag":False}
+
+
 def test_twenty_day_alone_and_research_only_cannot_be_core():
-    tests = pd.DataFrame([{"unit_type":"feature","unit_id":"X","target":"20D","global_primary_q":np.nan,"secondary_q":.001,"absolute_loss_improvement":1.0}])
-    empty_stability = pd.DataFrame([{"unit_type":"feature","unit_id":"X","positive_fold_share":1.0}])
-    result = feature_decisions({"X": _synthetic_meta()}, tests, empty_stability, pd.DataFrame())
+    tests = pd.DataFrame([_evidence_row("20D", "continuous", np.nan, 1.0)])
+    stability = pd.DataFrame([_stability_row("20D", "continuous", 1.0)])
+    result = feature_decisions({"X": _synthetic_meta()}, tests, stability, pd.DataFrame())
     assert result.iloc[0].part6b_decision != "CORE_RETAINED"
     tests.loc[0, "target"] = "5D"; tests.loc[0, "global_primary_q"] = .001
-    result = feature_decisions({"X": _synthetic_meta("RESEARCH_ONLY", "RESEARCH_ONLY")}, tests, empty_stability, pd.DataFrame())
+    stability.loc[0, "target"] = "5D"
+    result = feature_decisions({"X": _synthetic_meta("RESEARCH_ONLY", "RESEARCH_ONLY")}, tests, stability, pd.DataFrame())
     assert result.iloc[0].part6b_decision == "SECONDARY_CONTEXT"
 
 
 def test_core_rule_deterministic_and_rejection_possible():
-    tests = pd.DataFrame([{"unit_type":"feature","unit_id":"X","target":"5D","global_primary_q":.01,"secondary_q":np.nan,"absolute_loss_improvement":.1}])
-    stability = pd.DataFrame([{"unit_type":"feature","unit_id":"X","positive_fold_share":.7}])
+    tests = pd.DataFrame([_evidence_row("5D", "continuous", .01, .1)])
+    stability = pd.DataFrame([_stability_row("5D", "continuous", .7)])
     one = feature_decisions({"X": _synthetic_meta()}, tests, stability, pd.DataFrame())
     two = feature_decisions({"X": _synthetic_meta()}, tests, stability, pd.DataFrame())
     pd.testing.assert_frame_equal(one, two); assert one.iloc[0].part6b_decision == "CORE_RETAINED"
     tests.loc[0, "absolute_loss_improvement"] = -.1
     assert feature_decisions({"X": _synthetic_meta()}, tests, stability, pd.DataFrame()).iloc[0].part6b_decision.startswith("REJECTED")
+
+
+def test_old_si_seasonality_cross_cell_pattern_cannot_create_core():
+    tests = pd.DataFrame([
+        _evidence_row("5D", "direction", .01, -.2),
+        _evidence_row("ME0", "direction", .30, .1),
+        _evidence_row("ME3", "continuous", .20, .2),
+    ])
+    stability = pd.DataFrame([
+        _stability_row("5D", "direction", .40),
+        _stability_row("ME0", "direction", .70),
+        _stability_row("ME3", "continuous", .40),
+    ])
+    result = feature_decisions({"X": _synthetic_meta()}, tests, stability, pd.DataFrame()).iloc[0]
+    assert result.part6b_decision == "CONDITIONAL_RETAINED"
+    assert result.support_target == "ME0" and result.support_task == "direction"
+    assert result.support_global_primary_q == pytest.approx(.30)
+
+
+def test_family_decision_does_not_mix_significance_direction_and_fold_share():
+    feature_table = pd.DataFrame([{"asset":"NQ", "feature_family":"rates"}])
+    tests = pd.DataFrame([
+        _evidence_row("5D", "direction", .01, -.2, unit_type="family", unit_id="rates"),
+        _evidence_row("ME0", "continuous", .20, .1, unit_type="family", unit_id="rates"),
+    ])
+    stability = pd.DataFrame([
+        _stability_row("5D", "direction", .70, unit_type="family", unit_id="rates"),
+        _stability_row("ME0", "continuous", .60, unit_type="family", unit_id="rates"),
+    ])
+    result = family_decisions(feature_table, tests, stability).iloc[0]
+    assert result.part6b_family_status == "CONDITIONAL_OOS"
+    assert result.support_target == "ME0" and result.support_global_primary_q == pytest.approx(.20)
+
+
+@pytest.mark.parametrize("target", ["5D", "10D", "20D"])
+def test_fixed_targets_have_no_month_end_calendar_control(target):
+    numeric, categorical = _columns_for_ids({}, [], target)
+    assert numeric == [] and categorical == []
+
+
+def test_me_calendar_controls_are_target_specific_and_price_independent():
+    base = pd.DataFrame({"observation_time": ["2020-01-15T00:00:00Z"], "future_price": [1.0]})
+    changed = base.assign(future_price=999999.0)
+    first, second = add_calendar_controls(base), add_calendar_controls(changed)
+    expected = {"ME0": 16.0, "ME1": 45.0, "ME2": 76.0, "ME3": 106.0}
+    for target, days in expected.items():
+        column = calendar_control_column(target)
+        assert _columns_for_ids({}, [], target)[0] == [column]
+        assert first.loc[0, column] == days
+        assert first.loc[0, column] == second.loc[0, column]
+
+
+def test_calendar_control_is_not_a_registered_feature_or_fdr_unit():
+    decisions = pd.read_csv(OUT / "feature_decisions.csv")
+    fdr = pd.read_csv(OUT / "multiple_testing_fdr.csv")
+    assert not decisions.feature_id.astype(str).str.startswith("CALENDAR").any()
+    assert not fdr.unit_id.astype(str).str.startswith("CALENDAR").any()
 
 
 def test_prior_nq_fdr_facts_preserved(handoff):

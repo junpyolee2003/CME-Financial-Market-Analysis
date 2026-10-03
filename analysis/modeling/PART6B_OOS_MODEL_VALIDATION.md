@@ -4,7 +4,9 @@ Frozen Part 6A base: `2537b4fd00f5c1455336572c958293a28cbeede6`. All model devel
 
 ## Design
 
-Five historical continuous auxiliary markets (NQ, GC, SI, CL, NG) are evaluated on 5D, 10D, 20D and ME0–ME3 targets with frozen expanding annual outer folds. Preprocessing, median imputation, standardization, regime encoding, and compact hyperparameter tuning are fit inside each training fold. Inner validation is expanding and never sees the outer validation year.
+Five historical continuous auxiliary markets (NQ, GC, SI, CL, NG) are evaluated on 5D, 10D, 20D and ME0–ME3 targets with frozen expanding annual outer folds. Every inner split fits its own median imputer, numeric scaler, and regime encoder on inner-train rows only. After tuning, preprocessing is freshly fit on the full outer train and never sees outer validation.
+
+Fixed-session targets receive no month-end control. ME0–ME3 each receive a target-specific known-calendar days-to-destination control derived only from observation time and the deterministic calendar; it is excluded from feature/FDR governance.
 
 B0 zero return, B1 expanding mean and B2 expanding direction base rate are benchmarks. OLS, Ridge and Elastic Net compete for returns; L2 Logistic competes for direction. Part 6B provides candidates only and does not freeze a winner.
 
@@ -12,15 +14,15 @@ B0 zero return, B1 expanding mean and B2 expanding direction base rate are bench
 
 Incremental continuous tests use squared-error differentials and direction tests use Brier-loss differentials. 5D/10D/20D inference uses Newey–West lags 4/9/19. ME0–ME3 differentials are first aggregated by destination target month. Benjamini–Hochberg correction uses alpha 0.05 separately for primary continuous, primary direction, and secondary 20D families.
 
-CORE_RETAINED requires positive primary genuine OOS value, global-primary q <= 0.05, at least 60% positive eligible folds, adequate coverage, source governance, and no research-only role. 20D alone and research-only sources cannot promote a feature. Negative findings are retained as valid evidence.
+CORE_RETAINED requires one row-coherent primary asset/feature/target/task cell with positive genuine OOS value, global-primary q <= 0.05, at least 60% positive eligible folds, adequate coverage, no instability disqualifier, source governance, and no research-only role. Evidence is never mixed across horizons or tasks. 20D alone and research-only sources cannot promote a feature. Negative findings are retained as valid evidence.
 
 ## Results
 
-Aggregate model rows: 385. Shortlisted model candidates: 50. Feature decisions: 73; family decisions: 62.
+Aggregate model rows: 385. Shortlisted model candidates: 47. Feature decisions: 73; family decisions: 62. Global-primary significant feature counts are any-direction=22 and positive-improvement=4; family counts are any-direction=16 and positive-improvement=2.
 
-- NQ: CONDITIONAL_RETAINED=3, CORE_RETAINED=2, DEFERRED_PROVIDER=2, REJECTED_DATA_QUALITY=3, REJECTED_NO_OOS_VALUE=5, REJECTED_PIT_RISK=0, SECONDARY_CONTEXT=3
+- NQ: CONDITIONAL_RETAINED=2, CORE_RETAINED=3, DEFERRED_PROVIDER=2, REJECTED_DATA_QUALITY=3, REJECTED_NO_OOS_VALUE=5, REJECTED_PIT_RISK=0, SECONDARY_CONTEXT=3
 - GC: CONDITIONAL_RETAINED=3, CORE_RETAINED=0, DEFERRED_PROVIDER=2, REJECTED_DATA_QUALITY=2, REJECTED_NO_OOS_VALUE=4, REJECTED_PIT_RISK=0, SECONDARY_CONTEXT=2
-- SI: CONDITIONAL_RETAINED=1, CORE_RETAINED=1, DEFERRED_PROVIDER=4, REJECTED_DATA_QUALITY=1, REJECTED_NO_OOS_VALUE=1, REJECTED_PIT_RISK=0, SECONDARY_CONTEXT=6
+- SI: CONDITIONAL_RETAINED=2, CORE_RETAINED=0, DEFERRED_PROVIDER=4, REJECTED_DATA_QUALITY=1, REJECTED_NO_OOS_VALUE=1, REJECTED_PIT_RISK=0, SECONDARY_CONTEXT=6
 - CL: CONDITIONAL_RETAINED=3, CORE_RETAINED=0, DEFERRED_PROVIDER=0, REJECTED_DATA_QUALITY=3, REJECTED_NO_OOS_VALUE=5, REJECTED_PIT_RISK=0, SECONDARY_CONTEXT=4
 - NG: CONDITIONAL_RETAINED=2, CORE_RETAINED=0, DEFERRED_PROVIDER=1, REJECTED_DATA_QUALITY=4, REJECTED_NO_OOS_VALUE=1, REJECTED_PIT_RISK=3, SECONDARY_CONTEXT=2
 

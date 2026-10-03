@@ -1,63 +1,63 @@
-asset,feature_family,feature_count,primary_targets_tested,best_primary_loss_improvement,global_primary_q_min,positive_fold_share,stability_status,part6b_family_status,limitations
-CL,dollar,1,10D;5D;ME0;ME1;ME2;ME3,6.84868261547e-05,0.191311947621,0.619047619048,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-CL,eia_demand,1,10D;5D;ME0;ME1;ME2;ME3,0.000152251470561,0.19253000631,0.619047619048,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-CL,eia_flows,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-CL,eia_inventory,5,10D;5D;ME0;ME1;ME2;ME3,-5.03003559788e-05,0.0258292631227,0.571428571429,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-CL,eia_supply,1,10D;5D;ME0;ME1;ME2;ME3,-4.59519309218e-05,0.0154578356192,0.52380952381,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-CL,event,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-CL,futures_curve,1,10D;5D;ME0;ME1;ME2;ME3,-0.000160475556995,0.127883801376,0.619047619048,STABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-CL,macro_growth,1,ME1;ME2;ME3,0.000816231869869,0.142387578219,0.619047619048,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-CL,policy_event,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-CL,positioning,1,10D;5D;ME0;ME1;ME2;ME3,0.00114062946714,0.5139180718,0.666666666667,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-CL,technical,1,10D;5D;ME0;ME1;ME2;ME3,-7.38644400071e-05,0.0154578356192,0.571428571429,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-GC,central_bank_demand,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-GC,cross_asset,1,10D;5D;ME0;ME1;ME2;ME3,0.00109258104961,0.460350305525,0.52380952381,WEAK_OR_UNSTABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-GC,dollar,1,10D;5D;ME0;ME1;ME2;ME3,0.00406479056289,0.0258292631227,0.619047619048,STABLE,SUPPORTED_PRIMARY_OOS,Associational OOS evidence; no causal claim
-GC,etf_flow,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-GC,event,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-GC,exchange_inventory,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-GC,inflation,1,10D;5D;ME0;ME1;ME2;ME3,-5.80575223253e-07,0.0296561732024,0.666666666667,STABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-GC,inflation_expectations,1,10D;5D;ME0;ME1;ME2;ME3,0.00452655153992,0.334920428402,0.705882352941,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-GC,macro_regime,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-GC,monetary_policy,1,10D;5D;ME0;ME1;ME2;ME3,-4.33272846283e-06,0.0395672767477,0.619047619048,STABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-GC,positioning,1,10D;5D;ME0;ME1;ME2;ME3,-3.85348346922e-06,0.00597743400809,0.571428571429,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-GC,real_yield,1,10D;5D;ME0;ME1;ME2;ME3,0.0142929383028,0.447739581978,0.764705882353,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-GC,technical,1,10D;5D;ME0;ME1;ME2;ME3,0.00136442657038,0.134450487649,0.761904761905,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-NG,climate,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NG,eia_lng,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NG,eia_storage,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NG,eia_supply,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NG,event,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NG,feedgas,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NG,futures_curve,1,10D;5D;ME0;ME1;ME2;ME3,0.00817973500048,0.0616122655115,0.809523809524,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-NG,positioning,1,10D;5D;ME0;ME1;ME2;ME3,0.000462843741731,0.127883801376,0.619047619048,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-NG,seasonality,1,10D;5D;ME0;ME1;ME2;ME3,6.08107188254e-05,0.0761324203908,0.571428571429,WEAK_OR_UNSTABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-NG,technical,1,10D;5D;ME0;ME1;ME2;ME3,0.00119267257115,0.481956041471,0.761904761905,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-NG,weather,3,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NQ,credit,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NQ,cross_asset,1,10D;5D;ME0;ME1;ME2;ME3,-2.95636830966e-07,0.172563366436,0.619047619048,STABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NQ,dollar,1,10D;5D;ME0;ME1;ME2;ME3,-3.07363955671e-05,0.0107098647963,0.571428571429,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NQ,event,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NQ,fundamentals,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NQ,inflation_expectations,1,10D;5D;ME0;ME1;ME2;ME3,-1.63693959252e-06,0.0296561732024,0.470588235294,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NQ,liquidity,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NQ,macro_regime,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NQ,positioning,1,10D;5D;ME0;ME1;ME2;ME3,0.000103200333832,0.00973022644785,0.6,STABLE,SUPPORTED_PRIMARY_OOS,Associational OOS evidence; no causal claim
-NQ,rates,3,10D;5D;ME0;ME1;ME2;ME3,0.00171512159891,0.279019585428,0.714285714286,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-NQ,real_yield,1,10D;5D;ME0;ME1;ME2;ME3,0.00559778232955,0.000253962012859,0.823529411765,STABLE,SUPPORTED_PRIMARY_OOS,Associational OOS evidence; no causal claim
-NQ,technical,1,10D;5D;ME0;ME1;ME2;ME3,3.56346671269e-06,0.0327158119112,0.619047619048,STABLE,SUPPORTED_PRIMARY_OOS,Associational OOS evidence; no causal claim
-NQ,volatility,3,10D;5D;ME0;ME1;ME2;ME3,-2.86401389546e-05,0.00597743400809,0.52380952381,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-NQ,yield_curve,1,10D;5D;ME0;ME1;ME2;ME3,0.000437154671608,0.0327158119112,0.714285714286,STABLE,SUPPORTED_PRIMARY_OOS,Associational OOS evidence; no causal claim
-SI,china_industrial,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-SI,cross_asset,2,10D;5D;ME0;ME1;ME2;ME3,-1.91130130889e-06,0.172563366436,0.52380952381,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-SI,dollar,1,10D;5D;ME0;ME1;ME2;ME3,-3.96098449643e-06,0.570967935659,0.666666666667,STABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-SI,event,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-SI,exchange_inventory,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-SI,futures_curve,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-SI,gold_silver_ratio,1,10D;5D;ME0;ME1;ME2;ME3,0.000633504780873,0.407498213877,0.571428571429,WEAK_OR_UNSTABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-SI,macro_growth,1,ME1;ME2;ME3,0.000574737448337,0.664606471882,0.666666666667,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-SI,manufacturing,1,,,,,WEAK_OR_UNSTABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-SI,positioning,1,10D;5D;ME0;ME1;ME2;ME3,-2.015680964e-06,0.0433171753636,0.619047619048,STABLE,NO_OOS_VALUE,Associational OOS evidence; no causal claim
-SI,real_yield,1,10D;5D;ME0;ME1;ME2;ME3,0.00413397901072,0.487414588898,0.764705882353,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
-SI,seasonality,1,10D;5D;ME0;ME1;ME2;ME3,0.000945795135602,0.0258292631227,0.666666666667,STABLE,SUPPORTED_PRIMARY_OOS,Associational OOS evidence; no causal claim
-SI,technical,1,10D;5D;ME0;ME1;ME2;ME3,0.00194749608061,0.664606471882,0.666666666667,STABLE,CONDITIONAL_OOS,Associational OOS evidence; no causal claim
+asset,feature_family,feature_count,primary_targets_tested,best_primary_loss_improvement,global_primary_q_min,positive_fold_share,stability_status,support_target,support_task,support_global_primary_q,support_loss_improvement,support_positive_fold_share,part6b_family_status,limitations
+CL,dollar,1,10D;5D;ME0;ME1;ME2;ME3,6.84868261547e-05,0.178829407549,0.619047619048,WEAK_OR_UNSTABLE,,,,,,UNSTABLE,Associational OOS evidence; support must be one target/task cell; no causal claim
+CL,eia_demand,1,10D;5D;ME0;ME1;ME2;ME3,0.000110555063411,0.157252114486,0.619047619048,STABLE,5D,continuous,0.929047855031,2.29414721552e-06,0.52380952381,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+CL,eia_flows,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+CL,eia_inventory,5,10D;5D;ME0;ME1;ME2;ME3,-4.9792527339e-05,0.0236724614289,0.571428571429,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+CL,eia_supply,1,10D;5D;ME0;ME1;ME2;ME3,-4.57264114254e-05,0.0116854734232,0.52380952381,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+CL,event,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+CL,futures_curve,1,10D;5D;ME0;ME1;ME2;ME3,-0.000173314864366,0.141054618269,0.619047619048,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+CL,macro_growth,1,ME1;ME2;ME3,0.000812589139644,0.241022449621,0.619047619048,STABLE,ME1,continuous,0.608525340663,0.000504516409015,0.52380952381,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+CL,policy_event,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+CL,positioning,1,10D;5D;ME0;ME1;ME2;ME3,0.00116404249243,0.502907557093,0.666666666667,STABLE,ME2,continuous,0.502907557093,0.000600639958611,0.619047619048,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+CL,technical,1,10D;5D;ME0;ME1;ME2;ME3,-7.39193582081e-05,0.00511105955533,0.571428571429,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,central_bank_demand,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,cross_asset,1,10D;5D;ME0;ME1;ME2;ME3,0.000539338819485,0.683866203851,0.52380952381,STABLE,ME1,direction,0.972103759918,0.00018442812093,0.52380952381,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,dollar,1,10D;5D;ME0;ME1;ME2;ME3,0.00583932026963,0.0182639186605,0.619047619048,STABLE,ME3,direction,0.777609877096,0.00583932026963,0.619047619048,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,etf_flow,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,event,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,exchange_inventory,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,inflation,1,10D;5D;ME0;ME1;ME2;ME3,-5.65938262139e-07,0.025586123221,0.666666666667,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,inflation_expectations,1,10D;5D;ME0;ME1;ME2;ME3,0.00452061892497,0.304128310661,0.705882352941,STABLE,ME0,continuous,0.660786983688,1.17810637085e-05,0.705882352941,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,macro_regime,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,monetary_policy,1,10D;5D;ME0;ME1;ME2;ME3,-4.39170762563e-06,0.0394564450432,0.619047619048,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,positioning,1,10D;5D;ME0;ME1;ME2;ME3,-3.90890458141e-06,0.00402827933179,0.52380952381,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,real_yield,1,10D;5D;ME0;ME1;ME2;ME3,0.0144452274184,0.440246910358,0.764705882353,STABLE,ME2,direction,0.440246910358,0.0144452274184,0.764705882353,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+GC,technical,1,10D;5D;ME0;ME1;ME2;ME3,0.00165616556671,0.133595522576,0.761904761905,STABLE,ME3,continuous,0.133595522576,0.000243229266127,0.619047619048,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+NG,climate,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NG,eia_lng,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NG,eia_storage,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NG,eia_supply,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NG,event,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NG,feedgas,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NG,futures_curve,1,10D;5D;ME0;ME1;ME2;ME3,0.00817973500048,0.0663980101229,0.809523809524,STABLE,ME0,direction,0.0663980101229,0.00817973500048,0.809523809524,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+NG,positioning,1,10D;5D;ME0;ME1;ME2;ME3,0.000468660785818,0.119753205543,0.619047619048,STABLE,5D,continuous,0.955081654465,1.49002238386e-06,0.52380952381,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+NG,seasonality,1,10D;5D;ME0;ME1;ME2;ME3,6.08107188254e-05,0.078636583945,0.571428571429,STABLE,ME0,continuous,0.873560054919,6.08107188254e-05,0.52380952381,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+NG,technical,1,10D;5D;ME0;ME1;ME2;ME3,0.00119533845629,0.492609321949,0.761904761905,STABLE,ME1,continuous,0.769959868837,0.000193770252791,0.52380952381,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+NG,weather,3,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,credit,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,cross_asset,1,10D;5D;ME0;ME1;ME2;ME3,-4.49524301812e-07,0.176327581407,0.571428571429,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,dollar,1,10D;5D;ME0;ME1;ME2;ME3,-3.08589846778e-05,0.00691489736778,0.571428571429,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,event,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,fundamentals,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,inflation_expectations,1,10D;5D;ME0;ME1;ME2;ME3,-1.63693959252e-06,0.0236724614289,0.588235294118,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,liquidity,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,macro_regime,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,positioning,1,10D;5D;ME0;ME1;ME2;ME3,1.72500152516e-06,0.00691489736778,0.6,STABLE,ME0,continuous,0.870311821056,1.72500152516e-06,0.6,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,rates,3,10D;5D;ME0;ME1;ME2;ME3,0.00168904141903,0.265947091009,0.714285714286,STABLE,ME0,continuous,0.265947091009,8.14451936928e-05,0.666666666667,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,real_yield,1,10D;5D;ME0;ME1;ME2;ME3,0.00586718152551,7.00964175984e-05,0.764705882353,STABLE,5D,continuous,7.00964175984e-05,3.31926330728e-05,0.647058823529,SUPPORTED_PRIMARY_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,technical,1,10D;5D;ME0;ME1;ME2;ME3,9.50313843741e-06,0.039669858343,0.666666666667,STABLE,ME0,continuous,0.815915489163,3.59879489002e-06,0.52380952381,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,volatility,3,10D;5D;ME0;ME1;ME2;ME3,-2.48039816411e-05,0.00249602704133,0.47619047619,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+NQ,yield_curve,1,10D;5D;ME0;ME1;ME2;ME3,0.000438220948372,0.00691489736778,0.619047619048,STABLE,ME2,continuous,0.0312268171928,9.7992446148e-05,0.619047619048,SUPPORTED_PRIMARY_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,china_industrial,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,cross_asset,2,10D;5D;ME0;ME1;ME2;ME3,-1.89123279404e-06,0.176327581407,0.52380952381,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,dollar,1,10D;5D;ME0;ME1;ME2;ME3,-3.62750337992e-06,0.579637986258,0.666666666667,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,event,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,exchange_inventory,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,futures_curve,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,gold_silver_ratio,1,10D;5D;ME0;ME1;ME2;ME3,0.000457680928374,0.440246910358,0.571428571429,STABLE,ME3,continuous,0.873560054919,0.000457680928374,0.52380952381,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,macro_growth,1,ME1;ME2;ME3,0.000682456183557,0.660786983688,0.666666666667,WEAK_OR_UNSTABLE,,,,,,UNSTABLE,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,manufacturing,1,,,,,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,positioning,1,10D;5D;ME0;ME1;ME2;ME3,-2.34729720603e-06,0.0394564450432,0.619047619048,WEAK_OR_UNSTABLE,,,,,,NO_OOS_VALUE,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,real_yield,1,10D;5D;ME0;ME1;ME2;ME3,0.0041324432033,0.476717875318,0.764705882353,STABLE,ME1,direction,0.821530136255,0.0041324432033,0.705882352941,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,seasonality,1,10D;5D;ME0;ME1;ME2;ME3,0.000990903419471,0.0182639186605,0.666666666667,STABLE,ME3,continuous,0.824217141744,0.000306869490868,0.52380952381,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
+SI,technical,1,10D;5D;ME0;ME1;ME2;ME3,0.0017787464612,0.660786983688,0.666666666667,STABLE,ME3,direction,0.816823648117,0.0017787464612,0.571428571429,CONDITIONAL_OOS,Associational OOS evidence; support must be one target/task cell; no causal claim
