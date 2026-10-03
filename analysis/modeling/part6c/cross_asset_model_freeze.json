@@ -1,0 +1,20 @@
+{
+  "limitations": [
+    "Descriptive and incremental research evidence only.",
+    "No new cross-asset directional predictor is created in Part 6C."
+  ],
+  "model_package_id": "cross_asset_model_v1",
+  "package_type": "DESCRIPTIVE_VALIDATED_RESEARCH_PACKAGE",
+  "part6b_frozen_commit": "1a6bec2690779a6cb4465f01c04dcb35bf7ec627",
+  "predictive_model": false,
+  "source_artifacts": {
+    "cross_asset_lead_lag.csv": {
+      "path": "analysis/modeling/part6b/cross_asset_lead_lag.csv",
+      "sha256": "5d02ca1e3b7a6333ba11d9903587372108bd3211db895fe984521040a2c07190"
+    },
+    "cross_asset_validation.csv": {
+      "path": "analysis/modeling/part6b/cross_asset_validation.csv",
+      "sha256": "d0cb61a6e2650573baa68581bd0e243fabcf9a18b6adfc95ed43fc3cc9113adb"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "2026_outcomes_used": false,
+  "benchmark_fallback_component_count": 42,
+  "deterministic_timestamp_policy": "NO_WALL_CLOCK_TIMESTAMP",
+  "frozen_part6b_manifest_hash": "3aafd18de80b5591c57082134c15efea2e0e821f240ab5b7aaf25b4fa1ae38cc",
+  "frozen_part6b_oos_hashes_validated": true,
+  "generated_model_objects": [
+    {
+      "asset": "NQ",
+      "model_package_id": "nq_model_v1",
+      "path": "data/modeling/part6c/nq_model_v1.pkl",
+      "sha256": "b7ea136baabed8628a2d9be94cd4ce39dcb19a92dfbe43b3f552a36c19f8c7ab"
+    },
+    {
+      "asset": "GC",
+      "model_package_id": "gold_model_v1",
+      "path": "data/modeling/part6c/gold_model_v1.pkl",
+      "sha256": "694b8fd57145cded7cd747c59e62fbafd545e16818e29ca8f913d3ec45aaa355"
+    },
+    {
+      "asset": "SI",
+      "model_package_id": "silver_model_v1",
+      "path": "data/modeling/part6c/silver_model_v1.pkl",
+      "sha256": "a7173db12e00a0ee882dd2b7490d723842254f1e5eb994968624d0a0e6a36b78"
+    },
+    {
+      "asset": "CL",
+      "model_package_id": "wti_model_v1",
+      "path": "data/modeling/part6c/wti_model_v1.pkl",
+      "sha256": "1ebd0ec528a64eb6f52a599b9d08b8360ea90c82a5a9ddd87dea3a516d62fa94"
+    },
+    {
+      "asset": "NG",
+      "model_package_id": "ng_model_v1",
+      "path": "data/modeling/part6c/ng_model_v1.pkl",
+      "sha256": "90d5f5511aef8c2628e5e95bce45b0549a46e897e015e79cd8ae21063f13685c"
+    }
+  ],
+  "model_package_ids": [
+    "nq_model_v1",
+    "gold_model_v1",
+    "silver_model_v1",
+    "wti_model_v1",
+    "ng_model_v1",
+    "cross_asset_model_v1"
+  ],
+  "part6a_frozen_commit": "2537b4fd00f5c1455336572c958293a28cbeede6",
+  "part6a_matrix_hashes": {
+    "CL": "b2aacc645002fccfc74ee810e9a7b91c7f6c27be417659f36cbcea928265a13f",
+    "GC": "6fd2cc77bb71dad6f79c5271e9ba70ebce2d32c8dd4bca0e65b24c47e9659163",
+    "NG": "fe4f5d946245120dcf78cfb6be09da16f35e676481fafbc35870dd78d7c1fca3",
+    "NQ": "c79cbc69218ba8bd93e6e154e09ddcfe99b1770c853a69f77fdc59242f6da411",
+    "SI": "2667bd8ec76f1b149db437241d220a226276bd3d6333cb4dbfa11bb248c65a80"
+  },
+  "part6b_frozen_commit": "1a6bec2690779a6cb4465f01c04dcb35bf7ec627",
+  "random_seed": 42,
+  "research_end": "2025-12-31",
+  "schema_version": 1,
+  "selected_predictive_component_count": 28,
+  "source_file_hashes": {
+    "config/part6c_modeling_v1.yaml": "6247c1d93ac9c4d082f9648e8f6d28e4883a98edfa67b99509cc4251475069f9",
+    "scripts/run_part6c.py": "93de96dac3eec25ac4b60a86ce4af1d022c56b985d8c6c939a9875a778cbcbfc",
+    "src/part6c/__init__.py": "82b8177c1b2f4ace3e8849cabd82a9a4c875d54691c7ebeaa8d768c560a127de",
+    "src/part6c/calibration.py": "13b3d038b0522b54a220d292ed855a7a3609b42e5452540e72de142c0b86be11",
+    "src/part6c/contracts.py": "affc2f28251c34d06c9c53322f82b4e36c5df2dd1dfb250a4e8814a4e706362a",
+    "src/part6c/distribution.py": "88fc2b1d3f8886bb3b153b56d1463c2645eeafb511cc8e72afef8448c3a9c84b",
+    "src/part6c/final_fit.py": "39082a10e5d4ef0c4be1fdc63f850378a8be4cd90bc57fcdcf526167319ec82a",
+    "src/part6c/selection.py": "e3a7cfa375eb8ffbfe412fa857866d3613cab791ab134b5aa31d7121bc187cf4"
+  },
+  "tracked_output_hashes": {
+    "analysis/modeling/PART6C_FINAL_MODEL_CALIBRATION.md": "6b8bb6cbe5f1d6e381d637cc0706c7be2679c71a66e1376126ee8a69c406c8f2",
+    "analysis/modeling/part6c/calibration_summary.csv": "9ee9b1cd31ee383649fdfeae01416ec45134ef6f7e20ce25128a3a0efacf595d",
+    "analysis/modeling/part6c/cross_asset_model_freeze.json": "f7b8c1495e4cd1a725511f8b312dad69dd5bcc32cbe4b338dcf7a252b00f8f79",
+    "analysis/modeling/part6c/current_forecast_snapshot.json": "4b0bd212278dfc9a84caf69726acc6c262668964b12c49b1529219c94dc985e7",
+    "analysis/modeling/part6c/dashboard_model_contract.json": "737ff02b42743688735b72fa131c7e7da4d4dcd96c31bab2e940ceb92280631e",
+    "analysis/modeling/part6c/distribution_calibration.csv": "f12c6e87075b99555b9fc6aedcf72455bd06f70c2da4e7371d1f4012452b613c",
+    "analysis/modeling/part6c/final_model_registry.csv": "f0d7f6ad99c27e2899087017a69bb66de49161b99e0b7932de21224136ad7cb2",
+    "analysis/modeling/part6c/final_target_components.csv": "bfaa825f0d3adc7b5a1cf0b4948f65639e4f9d1b389b7c195c60929c7030e9e4",
+    "analysis/modeling/part6c/market_state_probabilities.csv": "4079f815c0c169b05dfc672afb731848606dc3b44d601c35fe611e7bce34d671",
+    "analysis/modeling/part6c/monthly_forecast_distribution.csv": "41517b1803b1b4f9fa040325fe84fe47524cc50d9b397b7af30779f1abc31653",
+    "analysis/modeling/part6c/part6c_handoff.json": "4d93b7747b48d556ad92945f59eddc616e8ad7915a27f8df2dc040d04e05d9a9"
+  }
+}
