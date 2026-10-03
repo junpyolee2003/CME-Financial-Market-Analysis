@@ -1,0 +1,165 @@
+dashboard_workspace,asset,component,status,evidence,required_action,part5b_order
+MACRO_REGIME,MACRO,Current regime hero,READY,Streamlit regime card and frozen regime artifacts,Expose through shared service,2
+MACRO_REGIME,MACRO,Regime explanation,PARTIAL,Korean dashboard copy; no unified cross-asset narrative API,Formalize explanation payload,2
+MACRO_REGIME,MACRO,Growth,READY,Frozen macro input block,Register series,2
+MACRO_REGIME,MACRO,Inflation,READY,Frozen macro input block,Register series,2
+MACRO_REGIME,MACRO,Employment,READY,Frozen macro input block,Register series,2
+MACRO_REGIME,MACRO,Rates,READY,FRED rate series,Register series,2
+MACRO_REGIME,MACRO,Yield curve,READY,Dashboard yield curve and spreads,Port component,2
+MACRO_REGIME,MACRO,Real yields,READY,FRED and asset research,Register series,2
+MACRO_REGIME,MACRO,Liquidity,PARTIAL,NQ driver research has PIT-unclear current-only components,Label PIT and automate,2
+MACRO_REGIME,MACRO,Credit,PARTIAL,HY OAS/BAA available; freshness uneven,Normalize health,2
+MACRO_REGIME,MACRO,Volatility,PARTIAL,VIX available; VXN/MOVE coverage/provider limits,Add licensed/approved sources,2
+MACRO_REGIME,MACRO,Dollar,READY,DXY auxiliary series and dashboard,Register auxiliary status,2
+MACRO_REGIME,MACRO,Macro chart,PARTIAL,Streamlit Plotly chart,Move to common chart registry,2
+MACRO_REGIME,MACRO,Regime history,READY,Frozen history and explicit records,Reuse read-only,2
+MACRO_REGIME,MACRO,Regime overlay,READY,Streamlit overlay charts,Port overlay contract,2
+MACRO_REGIME,MACRO,Macro → asset transmission,PARTIAL,Asset research and news rules exist separately,Unify explanatory links; no causal claims,2
+MACRO_REGIME,MACRO,Real-time macro/news pulse,PARTIAL,Real Telegram path requires user credentials,Integrate graceful offline state,2
+MACRO_REGIME,MACRO,Data health,PARTIAL,Streamlit manifests and terminal health APIs,Unify schema and Korean statuses,2
+ASSET_ANALYSIS,NQ,Asset header,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Live chart,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Current State,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Macro,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Fundamentals,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Market Drivers,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Technical,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Futures Curve,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,NQ,Positioning/CFTC,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Futures Options,BLOCKED_LICENSE,Provider-neutral engine exists; actual futures-options chain absent,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Cross-Asset,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Events,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Historical Evidence,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NQ,Scenario,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,NQ,Monthly Forward Outlook,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,NQ,Investment Strategy/Risk,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,GC,Asset header,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,GC,Live chart,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,GC,Current State,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,GC,Macro,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,GC,Fundamentals,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,GC,Market Drivers,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,GC,Technical,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,GC,Futures Curve,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,GC,Positioning/CFTC,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,GC,Futures Options,BLOCKED_LICENSE,Provider-neutral engine exists; actual futures-options chain absent,Integrate under common contract,3
+ASSET_ANALYSIS,GC,Cross-Asset,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,GC,Events,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,GC,Historical Evidence,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,GC,Scenario,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,GC,Monthly Forward Outlook,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,GC,Investment Strategy/Risk,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,SI,Asset header,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Live chart,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Current State,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Macro,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Fundamentals,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Market Drivers,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,SI,Technical,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Futures Curve,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Positioning/CFTC,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Futures Options,BLOCKED_LICENSE,Provider-neutral engine exists; actual futures-options chain absent,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Cross-Asset,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Events,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Historical Evidence,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,SI,Scenario,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,SI,Monthly Forward Outlook,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,SI,Investment Strategy/Risk,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,CL,Asset header,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,CL,Live chart,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,CL,Current State,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,CL,Macro,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,CL,Fundamentals,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,CL,Market Drivers,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,CL,Technical,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,CL,Futures Curve,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,CL,Positioning/CFTC,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,CL,Futures Options,BLOCKED_LICENSE,Provider-neutral engine exists; actual futures-options chain absent,Integrate under common contract,3
+ASSET_ANALYSIS,CL,Cross-Asset,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,CL,Events,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,CL,Historical Evidence,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,CL,Scenario,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,CL,Monthly Forward Outlook,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,CL,Investment Strategy/Risk,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,NG,Asset header,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Live chart,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Current State,MIGRATION_REQUIRED,No production component in audited branches,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Macro,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Fundamentals,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Market Drivers,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,NG,Technical,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Futures Curve,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Positioning/CFTC,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Futures Options,BLOCKED_LICENSE,Provider-neutral engine exists; actual futures-options chain absent,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Cross-Asset,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,NG,Events,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Historical Evidence,READY,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Scenario,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,NG,Monthly Forward Outlook,MISSING,No production component in audited branches,Implement after provider/schema prerequisites,3
+ASSET_ANALYSIS,NG,Investment Strategy/Risk,PARTIAL,Existing audited research artifact,Integrate under common contract,3
+ASSET_ANALYSIS,ALL,Shared live chart,MIGRATION_REQUIRED,No production actual-contract multi-interval chart,Build shared contract; preserve validation labels,3
+ASSET_ANALYSIS,ALL,Chart registry,PARTIAL,NQ catalogs exist; no cross-branch registry,Build shared contract; preserve validation labels,3
+ASSET_ANALYSIS,ALL,Indicators,PARTIAL,Common technical engine exists,Build shared contract; preserve validation labels,3
+ASSET_ANALYSIS,ALL,Drawing tools,MISSING,Neither UI provides TradingView-like drawings,Build shared contract; preserve validation labels,3
+ASSET_ANALYSIS,ALL,Technical auto-overlays,PARTIAL,Deterministic NQ engine exists,Build shared contract; preserve validation labels,3
+ASSET_ANALYSIS,ALL,Cross-Asset,PARTIAL,NQ research strongest; uneven assets,Build shared contract; preserve validation labels,3
+ASSET_ANALYSIS,ALL,Historical Evidence,PARTIAL,Governed evidence exists but schemas differ,Build shared contract; preserve validation labels,3
+ASSET_ANALYSIS,ALL,Bull/Base/Bear,PARTIAL,NG structure only; uncalibrated,Build shared contract; preserve validation labels,3
+ASSET_ANALYSIS,ALL,Monthly Forward Outlook,MISSING,No validated monthly forecast,Build shared contract; preserve validation labels,3
+ASSET_ANALYSIS,ALL,Expected Value,MISSING,Part 6 calibration required,Build shared contract; preserve validation labels,3
+ASSET_ANALYSIS,ALL,Trade/Risk,PARTIAL,Silver/NG unvalidated structures,Build shared contract; preserve validation labels,3
+ASSET_ANALYSIS,ALL,Options — ATM IV,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — 25-delta skew,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Put/Call Volume,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Put/Call OI,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Expected Move,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — IV term structure,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — strike-level volume,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — strike-level OI,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — expiry concentration,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — top call OI strikes,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — top put OI strikes,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — IV/skew changes,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Greeks,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Call Wall candidate,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Put Wall candidate,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Max Pain,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Gamma concentration,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Expiry gamma,BLOCKED_LICENSE,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Dealer GEX,BLOCKED_PROVIDER,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Dealer positioning,BLOCKED_PROVIDER,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+ASSET_ANALYSIS,ALL,Options — Gamma Flip,BLOCKED_PROVIDER,No entitled multi-asset futures-options chain/history,Observe/derive with explicit classification; assumption-dependent dealer metrics excluded by default,4
+EVENT_CALENDAR,ALL,monthly view,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,weekly view,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,list view,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,economic events,PARTIAL,ALFRED/NG/NQ fragments,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,earnings,PARTIAL,ALFRED/NG/NQ fragments,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,EIA,PARTIAL,ALFRED/NG/NQ fragments,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,CFTC,PARTIAL,ALFRED/NG/NQ fragments,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,OPEC,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,futures expiry,PARTIAL,ALFRED/NG/NQ fragments,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,options expiry,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,first notice,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,last trade,PARTIAL,ALFRED/NG/NQ fragments,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,roll,PARTIAL,ALFRED/NG/NQ fragments,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,unscheduled events,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,event detail,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,prior,PARTIAL,ALFRED/NG/NQ fragments,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,consensus,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,actual,PARTIAL,ALFRED/NG/NQ fragments,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,revision,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,surprise,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,affected assets,PARTIAL,ALFRED/NG/NQ fragments,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,transmission,PARTIAL,ALFRED/NG/NQ fragments,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,scenario linkage,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,forecast recalculation,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+EVENT_CALENDAR,ALL,chart marker linkage,MISSING,No unified implementation,Build normalized official-source event service; keep consensus null when absent,5
+SHARED,ALL,real-time news,PARTIAL,Capabilities distributed across Streamlit and macro-terminal,Consolidate without copying secrets or mock market data,1
+SHARED,ALL,notifications,PARTIAL,Capabilities distributed across Streamlit and macro-terminal,Consolidate without copying secrets or mock market data,1
+SHARED,ALL,provider health,PARTIAL,Capabilities distributed across Streamlit and macro-terminal,Consolidate without copying secrets or mock market data,1
+SHARED,ALL,data/model status,PARTIAL,Capabilities distributed across Streamlit and macro-terminal,Consolidate without copying secrets or mock market data,1
+SHARED,ALL,team portability,MIGRATION_REQUIRED,Capabilities distributed across Streamlit and macro-terminal,Consolidate without copying secrets or mock market data,1
+SHARED,ALL,automatic update,MIGRATION_REQUIRED,Capabilities distributed across Streamlit and macro-terminal,Consolidate without copying secrets or mock market data,1
+SHARED,ALL,graceful degradation,PARTIAL,Capabilities distributed across Streamlit and macro-terminal,Consolidate without copying secrets or mock market data,1
+SHARED,ALL,local startup,PARTIAL,Capabilities distributed across Streamlit and macro-terminal,Consolidate without copying secrets or mock market data,1
+SHARED,ALL,production deployment,PARTIAL,Capabilities distributed across Streamlit and macro-terminal,Consolidate without copying secrets or mock market data,1

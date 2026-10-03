@@ -1,0 +1,29 @@
+component_id,branch,update_method,streaming_capable,scheduled_polling_capable,event_triggered_capable,manual_dependency,AUTO_UPDATE_CAPABLE,audit_status,required_action
+macro_frozen_regime,main,VERSIONED_RESEARCH,false,false,false,false,false,MIGRATION_REQUIRED,Expose without refitting; retain vintage caveats
+streamlit_macro_dashboard,main,SCHEDULED,false,true,false,true,false,MIGRATION_REQUIRED,Reuse Korean cards and regime semantics behind shared APIs
+alfred_release_calendar,main,SCHEDULED,false,true,false,false,true,MIGRATION_REQUIRED,"Add official event timestamps, actual/consensus schema and scheduler"
+explicit_regime_recording,feature/dashboard-explicit-regime-recording,EVENT_TRIGGERED,false,false,true,true,false,MIGRATION_REQUIRED,Preserve explicit provisional/weekly immutable record contract
+release_zip_viewer,feature/dashboard-explicit-regime-recording,MANUAL_FILE_ONLY,false,false,false,true,false,MIGRATION_REQUIRED,Retain viewer fallback only; replace production delivery with service/API
+streamlit_korean_ui,feature/dashboard-explicit-regime-recording,VERSIONED_RESEARCH,false,false,false,false,false,MIGRATION_REQUIRED,"Port design tokens, labels, cards and detail interactions"
+nextjs_terminal_shell,gold,FAST_POLL_AND_STREAM,true,true,false,false,true,MIGRATION_REQUIRED,Use as primary UI shell; integrate governed Python/data APIs
+sse_event_stream,gold,STREAM,true,false,false,false,true,MIGRATION_REQUIRED,Retain SSE semantics and add provider/status channels
+telegram_real_news,gold,STREAM,true,true,false,false,true,MIGRATION_REQUIRED,Deploy only with user-authorized credentials and source terms
+macro_terminal_mock_market,gold,GENERATED_DEMO,false,false,false,false,false,MIGRATION_REQUIRED,Never expose as production; replace with licensed actual-contract provider
+terminal_storage,gold,EVENT_TRIGGERED,false,false,true,false,true,MIGRATION_REQUIRED,"Reuse migrations, idempotency, local/prod split and health checks"
+rule_news_classifier,gold,EVENT_TRIGGERED,false,false,true,false,true,READY,Use for routing/explanation only; exclude direction from model weights until validated
+gold_macro_research,gold,VERSIONED_RESEARCH,false,false,false,false,false,MIGRATION_REQUIRED,Register evidence outputs; preserve auxiliary futures caveats
+nq_macro_evidence,NASDAQ100,VERSIONED_RESEARCH,false,false,false,false,false,MIGRATION_REQUIRED,Expose frozen results read-only
+nq_fundamentals,NASDAQ100,SCHEDULED,false,true,false,false,false,MIGRATION_REQUIRED,Add production scheduler/provider health; retain PIT/revision exclusions
+nq_market_driver_cross_asset,NASDAQ100,VERSIONED_RESEARCH,false,false,false,false,false,MIGRATION_REQUIRED,Expose association/lead-lag/stability without causal claims
+common_technical_engine,NASDAQ100,EVENT_TRIGGERED,false,false,true,false,true,MIGRATION_REQUIRED,Connect fresh actual-contract bars and chart overlay schema
+common_futures_options_engine,NASDAQ100,EVENT_TRIGGERED,false,false,true,false,false,MIGRATION_REQUIRED,Connect entitled NQ/GC/SI/CL/NG futures-options providers; no ETF substitution
+nq_technical_evidence,NASDAQ100,VERSIONED_RESEARCH,false,false,false,false,false,MIGRATION_REQUIRED,Expose stale label and non-significant global-FDR findings
+silver_integrated_research,silver,VERSIONED_RESEARCH,false,false,false,true,false,MIGRATION_REQUIRED,Remove personal snapshot path; split current from history; automate legal providers; retain diagnostics
+silver_trade_risk,silver,VERSIONED_RESEARCH,false,false,false,true,false,MIGRATION_REQUIRED,Treat as unvalidated structure only; remove production approval implication
+silver_telegram_alerts,silver,STREAM_AND_SCHEDULED,true,true,false,false,true,MIGRATION_REQUIRED,Consolidate with macro-terminal ingestion; preserve dedupe/health/fallback tests
+wti_first_pass_research,analysis/wti-first-pass,VERSIONED_RESEARCH,false,false,false,true,false,MIGRATION_REQUIRED,Automate EIA/CFTC and actual-contract curve; register provenance/freshness
+ng_macro_research,NG-Analysis,VERSIONED_RESEARCH,false,false,false,false,false,MIGRATION_REQUIRED,Register frozen evidence and roll sensitivity
+ng_fundamentals_weather,NG-Analysis,VERSIONED_RESEARCH,false,true,false,true,false,MIGRATION_REQUIRED,Add scheduled incremental ingestion and normalized freshness/provenance
+ng_current_strategy_bundle,NG-Analysis,VERSIONED_RESEARCH,false,false,false,true,false,MIGRATION_REQUIRED,Reuse schemas; do not present scenarios/trades as validated production decisions
+ng_options_attempt,NG-Analysis,MANUAL_FILE_ONLY,false,false,false,true,false,MIGRATION_REQUIRED,Do not ingest blank/partial attempt; use common futures-options engine with licensed NG chain
+ng_catalyst_calendar,NG-Analysis,VERSIONED_RESEARCH,false,false,false,true,false,MIGRATION_REQUIRED,"Verify official schedules, automate updates, retain no-consensus nulls"

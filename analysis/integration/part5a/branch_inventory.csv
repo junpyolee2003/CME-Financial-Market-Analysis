@@ -1,0 +1,8 @@
+branch,head,audited_ref,role,audit_method,merged
+main,669ad77f2d136cd1efe9f98fe9e353af3c642961,main,shared macro/regime and Streamlit baseline,git tree/show without checkout or merge,false
+NASDAQ100,8f5758da3ce1002e6e515cb33903948a137a99f2,NASDAQ100,frozen NQ Parts 0-4 and common engines,git tree/show without checkout or merge,false
+feature/dashboard-explicit-regime-recording,cbcc7a7ab421706a8ec81a40df12711326fdda27,origin/feature/dashboard-explicit-regime-recording,explicit regime recording and viewer workflow,git tree/show without checkout or merge,false
+gold,63db5c540d0aab64505fc61ce447ce2143c4380a,origin/gold,gold research and Next.js macro terminal,git tree/show without checkout or merge,false
+silver,34a58b5efb1bd3e9c3713bb181c3707f77ebc9ee,origin/silver,silver research and Telegram alert service,git tree/show without checkout or merge,false
+analysis/wti-first-pass,1ca3bd6fd7816d7e5be9d5925de49dab05c3f118,origin/analysis/wti-first-pass,WTI first-pass research,git tree/show without checkout or merge,false
+NG-Analysis,2f33019cd1725a5985430fe6c276d120dcdc78c2,NG-Analysis,NG Parts 1-3 research,git tree/show without checkout or merge,false

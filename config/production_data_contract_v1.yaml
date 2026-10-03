@@ -1,0 +1,25 @@
+version: "1.0"
+production_current_non_negotiables:
+  AUTO_UPDATE_CAPABLE: true
+  TEAM_PORTABLE: true
+  MANUAL_DEPENDENCY: false
+  ABSOLUTE_PATH_DEPENDENCY: false
+  SECRET_EMBEDDED: false
+allowed_update_modes: [STREAM, FAST_POLL, EVENT_TRIGGERED, SCHEDULED, VERSIONED_RESEARCH]
+prohibited_current_update_modes: [MANUAL_FILE_ONLY]
+not_ready_classes: [RESEARCH_ONLY, MIGRATION_REQUIRED, PROVIDER_REQUIRED, ENTITLEMENT_REQUIRED, LICENSE_REQUIRED, REJECTED]
+required_provenance_fields: [provider, source_role, source_tier, event_time, received_at, computed_at, last_successful_update, last_update_attempt, declared_delay, observed_delay, freshness_status, freshness_sla, entitlement_status, error_state]
+freshness_labels_ko:
+  REALTIME_ENTITLED: 실시간
+  DELAYED: 지연
+  STALE: 오래된 데이터
+  AUXILIARY: 보조 데이터
+  EOD: 장 마감 기준
+futures_identity:
+  contracts: [NQ, GC, SI, CL, NG]
+  options_must_match_underlying_future: true
+  prohibited_option_substitutions: [QQQ_for_NQ, NDX_for_NQ, GLD_for_GC, SLV_for_SI, USO_for_CL, UNG_for_NG]
+options_metric_classification: [OBSERVED, DERIVED, ASSUMPTION_DEPENDENT]
+assumption_dependent_default_model_weight: excluded
+scenario_probability_policy: "ordinal only until empirical calibration and OOS validation in Part 6"
+consensus_policy: "null unless supplied by an approved structured provider"

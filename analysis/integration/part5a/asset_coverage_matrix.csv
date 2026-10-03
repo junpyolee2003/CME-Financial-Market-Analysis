@@ -1,0 +1,72 @@
+asset,display_name,target_driver,coverage_status,production_current_ready,evidence_note
+NQ,NASDAQ-100,macro,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,rates,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,real rates,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,liquidity,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,credit,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,VIX/VXN,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,fundamentals/earnings,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,breadth,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,positioning,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,technical,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,options,BLOCKED_LICENSE,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,cross-asset,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NQ,NASDAQ-100,events,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+GC,Gold,real yields,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+GC,Gold,DXY,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+GC,Gold,inflation,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+GC,Gold,Fed,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+GC,Gold,central-bank demand,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+GC,Gold,ETF flows,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+GC,Gold,CFTC,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+GC,Gold,curve,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+GC,Gold,technical,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+GC,Gold,options,BLOCKED_LICENSE,false,Research-ready does not imply production current-state readiness.
+GC,Gold,cross-asset,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+GC,Gold,events,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+SI,Silver,Gold linkage,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+SI,Silver,real yields,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+SI,Silver,DXY,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+SI,Silver,industrial demand,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+SI,Silver,growth,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+SI,Silver,China,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+SI,Silver,Copper,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+SI,Silver,solar context,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+SI,Silver,CFTC,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+SI,Silver,seasonality,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+SI,Silver,curve,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+SI,Silver,technical,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+SI,Silver,options,BLOCKED_LICENSE,false,Research-ready does not imply production current-state readiness.
+SI,Silver,cross-asset,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+SI,Silver,events,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+CL,WTI,EIA inventories,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+CL,WTI,Cushing,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+CL,WTI,gasoline,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+CL,WTI,distillates,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+CL,WTI,SPR,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+CL,WTI,production,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+CL,WTI,refinery utilization,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+CL,WTI,imports/exports,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+CL,WTI,curve,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+CL,WTI,CFTC,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+CL,WTI,OPEC,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+CL,WTI,geopolitics,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+CL,WTI,technical,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+CL,WTI,options,BLOCKED_LICENSE,false,Research-ready does not imply production current-state readiness.
+CL,WTI,cross-asset,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+CL,WTI,events,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,storage,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,production,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,LNG,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,feedgas,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,weather,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,HDD/CDD,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,ENSO,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,seasonality,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,curve,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,CFTC,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,pipeline/terminal events,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,technical,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,options,BLOCKED_LICENSE,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,cross-asset,MISSING_OR_PARTIAL,false,Research-ready does not imply production current-state readiness.
+NG,Natural Gas,events,READY_RESEARCH,false,Research-ready does not imply production current-state readiness.

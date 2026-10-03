@@ -1,0 +1,30 @@
+version: "2.0"
+title: CME Multi-Asset Research, Forecast & Trading Terminal
+language: ko-first
+visual_system:
+  background: ["#14162B", "#17192F"]
+  panels: ["#1B1E36", "#202442"]
+  accent: indigo-purple
+  positive: bright-green
+  negative: red
+  warning: amber
+  typography: "Pretendard-like system fallback; tabular numerals"
+  card_radius_px: [14, 20]
+workspaces:
+  - id: MACRO_REGIME
+    label_ko: 매크로 레짐
+    components: [current_regime, statistical_regime, economic_regime, risk_overlay, confidence_evidence, korean_explanation, macro_blocks, macro_charts, regime_history, regime_overlay, asset_transmission, live_news_pulse, data_health]
+  - id: ASSET_ANALYSIS
+    label_ko: 상품 분석
+    assets: [NQ, GC, SI, CL, NG]
+    micro_contracts: {NQ: MNQ, GC: MGC, SI: SIL, CL: MCL, NG: MNG}
+    layers: [asset_header, live_chart, current_state, macro, fundamentals, market_drivers, technical, futures_curve, positioning_cftc, futures_options, cross_asset, events, historical_evidence, scenario, monthly_forward_outlook, investment_strategy_risk]
+  - id: EVENT_CALENDAR
+    label_ko: 이벤트 캘린더
+    views: [month, week, list]
+    links: [affected_assets, scenario_engine, forecast_recalculation, chart_event_markers]
+constraints:
+  frozen_nq_parts: [0, 1, 2, 3, 4]
+  no_ohlc_fabrication: true
+  no_numeric_scenario_probability_before_part6: true
+  no_historical_association_as_direct_signal: true

@@ -1,0 +1,15 @@
+requirement,streamlit_status,nextjs_macro_terminal_status,preferred_layer,decision_note
+real-time streaming,PARTIAL,READY,Next.js,Evidence-based capability comparison; no migration performed.
+SSE/WebSocket,MISSING,READY_SSE,Next.js,Evidence-based capability comparison; no migration performed.
+TradingView-like interaction,PARTIAL,PARTIAL,Next.js,Evidence-based capability comparison; no migration performed.
+multi-panel chart,PARTIAL,MISSING,Next.js,Evidence-based capability comparison; no migration performed.
+drawing tools,MISSING,MISSING,Next.js,Evidence-based capability comparison; no migration performed.
+indicator controls,PARTIAL,PARTIAL,Next.js,Evidence-based capability comparison; no migration performed.
+Korean UI,READY,PARTIAL,Streamlit assets,Evidence-based capability comparison; no migration performed.
+responsive desktop layout,PARTIAL,READY,Next.js,Evidence-based capability comparison; no migration performed.
+event drawer,MISSING,PARTIAL,Next.js,Evidence-based capability comparison; no migration performed.
+live status,PARTIAL,READY,Next.js,Evidence-based capability comparison; no migration performed.
+team installation,PARTIAL,PARTIAL,Hybrid backend packaging,Evidence-based capability comparison; no migration performed.
+local Windows startup,READY,READY,Both,Evidence-based capability comparison; no migration performed.
+production deployment,MISSING,PARTIAL,Next.js,Evidence-based capability comparison; no migration performed.
+reuse Python research,READY,MISSING_DIRECT,Python API backend,Evidence-based capability comparison; no migration performed.

@@ -1,0 +1,86 @@
+{
+  "part": "5A",
+  "as_of": "2026-10-03T00:00:00Z",
+  "generator": "scripts/build_part5a_audit.py",
+  "source_branch_heads": {
+    "main": "669ad77f2d136cd1efe9f98fe9e353af3c642961",
+    "NASDAQ100": "8f5758da3ce1002e6e515cb33903948a137a99f2",
+    "feature/dashboard-explicit-regime-recording": "cbcc7a7ab421706a8ec81a40df12711326fdda27",
+    "gold": "63db5c540d0aab64505fc61ce447ce2143c4380a",
+    "silver": "34a58b5efb1bd3e9c3713bb181c3707f77ebc9ee",
+    "analysis/wti-first-pass": "1ca3bd6fd7816d7e5be9d5925de49dab05c3f118",
+    "NG-Analysis": "2f33019cd1725a5985430fe6c276d120dcdc78c2"
+  },
+  "outputs": [
+    {
+      "path": "analysis/integration/part5a/asset_coverage_matrix.csv",
+      "sha256": "343ee308075bc34c62c79214db3f575ab59a4ce48a1e4de9e7c00ecfdcaeac7d",
+      "bytes": 7834
+    },
+    {
+      "path": "analysis/integration/part5a/auto_update_audit.csv",
+      "sha256": "5e52168436013d440bc14249a741d8d5a28639978ce918b36d08a89e64633f17",
+      "bytes": 4831
+    },
+    {
+      "path": "analysis/integration/part5a/branch_inventory.csv",
+      "sha256": "bcc07e46ca2f62a60f61a3ebf03511c553baf48775b0e6ff375a61c13593b245",
+      "bytes": 1158
+    },
+    {
+      "path": "analysis/integration/part5a/calendar_integration_audit.csv",
+      "sha256": "ec0512d34907880c81cff666b9c60e16605a5e1d46b7c0d05edbb36cad69718d",
+      "bytes": 859
+    },
+    {
+      "path": "analysis/integration/part5a/chart_engine_requirements.csv",
+      "sha256": "db1e4f26c20a474197739983b860cb3efdc6c284f74bf95df457fbec5dadd2d0",
+      "bytes": 1905
+    },
+    {
+      "path": "analysis/integration/part5a/component_audit.csv",
+      "sha256": "a0bd31b9140d937e3dfb57d54ede5e230053e8e01f7023868ba3c4a785d309b7",
+      "bytes": 16263
+    },
+    {
+      "path": "analysis/integration/part5a/dashboard_component_gap_map.csv",
+      "sha256": "224d747d5e6ba95a8ff0c93df4a8248d07f4469e7d5ec336b9eebdbe5efa8b88",
+      "bytes": 22870
+    },
+    {
+      "path": "analysis/integration/part5a/data_pipeline_audit.csv",
+      "sha256": "e5f94e0c88a7cb68407b5f77afdd9414d5037ad4269521ba7ae5f3230481aca4",
+      "bytes": 6669
+    },
+    {
+      "path": "analysis/integration/part5a/options_integration_audit.csv",
+      "sha256": "22e6b869075a23196d643c3a154d5f5b4fe7df0980df1995709bda63fe34b44e",
+      "bytes": 1331
+    },
+    {
+      "path": "analysis/integration/part5a/part5a_handoff.json",
+      "sha256": "a2559309f84c49aae1ba022035c51dc017fdff1a01e599c1c0ced641e7fa634b",
+      "bytes": 3052
+    },
+    {
+      "path": "analysis/integration/part5a/reuse_plan.csv",
+      "sha256": "a9a1a3405550f924bb948109ac1f6c33b6a6cc214452228a3a7c98b204d9df1c",
+      "bytes": 3314
+    },
+    {
+      "path": "analysis/integration/part5a/team_portability_audit.csv",
+      "sha256": "992150527e3f03fa74f5a80af17ed8c6ceba1cb4e1f4702e9046dca958c8e9e6",
+      "bytes": 4966
+    },
+    {
+      "path": "analysis/integration/part5a/ui_technology_decision.csv",
+      "sha256": "7e89a56c8cb36c2b1140c625e561999de0051c9b063cbf70dec1ca7973528de6",
+      "bytes": 1580
+    },
+    {
+      "path": "analysis/integration/PART5A_MULTI_BRANCH_DASHBOARD_AUDIT.md",
+      "sha256": "24b5baef066f4745cd0db5cf930ee07a0805d690e467a203efff3bf016945291",
+      "bytes": 3795
+    }
+  ]
+}

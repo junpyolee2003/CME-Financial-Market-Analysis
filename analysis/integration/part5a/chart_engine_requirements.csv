@@ -1,0 +1,14 @@
+requirement,status,evidence_or_gap,recommended_action
+CANDLE and LINE,PARTIAL,Plotly/technical engines exist; no final shared actual-contract chart,Implement reusable Next.js chart adapter with Python-produced overlays
+LINE-only scalar series,READY,Streamlit line charts exist,Implement reusable Next.js chart adapter with Python-produced overlays
+1m/5m/15m/1h/4h/1D/1W,BLOCKED_PROVIDER,No licensed complete interval feed,Implement reusable Next.js chart adapter with Python-produced overlays
+zoom/pan/crosshair/tooltip/fullscreen,PARTIAL,Plotly covers most; fullscreen/common shell incomplete,Implement reusable Next.js chart adapter with Python-produced overlays
+SMA/EMA/Bollinger,READY,Common technical engine,Implement reusable Next.js chart adapter with Python-produced overlays
+support/resistance/trendline/Fibonacci,READY,Deterministic engine; chart adapter needed,Implement reusable Next.js chart adapter with Python-produced overlays
+options strikes,BLOCKED_LICENSE,No chains,Implement reusable Next.js chart adapter with Python-produced overlays
+event markers,PARTIAL,Events exist; chart linkage missing,Implement reusable Next.js chart adapter with Python-produced overlays
+Volume/relative volume/RSI/MACD/ATR,PARTIAL,Research outputs available; multi-panel UI absent,Implement reusable Next.js chart adapter with Python-produced overlays
+user drawings,MISSING,No persistent drawing toolkit,Implement reusable Next.js chart adapter with Python-produced overlays
+system/user drawing separation,MISSING,Contract required,Implement reusable Next.js chart adapter with Python-produced overlays
+confirmed swings/breakouts/H&S/candlesticks,PARTIAL,NQ deterministic research engine exists,Implement reusable Next.js chart adapter with Python-produced overlays
+never fabricate OHLC,READY,Required contract; scalar series line-only,Implement reusable Next.js chart adapter with Python-produced overlays

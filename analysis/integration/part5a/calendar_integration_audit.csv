@@ -1,0 +1,7 @@
+calendar_component,branch,provider,update_mode,status,required_action
+ALFRED release calendar,main,FRED/ALFRED,date-level vintage/release logic,PARTIAL,Add official timestamps and unified fields; no intraday claim
+NG catalyst calendar,NG-Analysis,EIA/CFTC/NOAA/rules,snapshot and rule-generated,MIGRATION_REQUIRED,Automate and verify expiry/official schedules
+NDX earnings coverage,NASDAQ100,SEC/Alpha Vantage optional,partial schemas/data,PARTIAL,Add approved current provider and official timestamps
+CFTC release logic,NASDAQ100/NG-Analysis,CFTC,recurring/rule-derived,PARTIAL,Reconcile holiday exceptions with official schedule
+Futures expiry logic,NG-Analysis,rule-generated,calculated verify with broker,PARTIAL,Use exchange contract calendar; add first notice/options expiry/roll
+Consensus,ALL,none approved,null,BLOCKED_PROVIDER,Never invent consensus

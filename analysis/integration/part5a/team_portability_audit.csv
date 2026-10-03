@@ -1,0 +1,33 @@
+component_id,branch,TEAM_PORTABLE,absolute_path_dependency,manual_dependency,secret_risk,audit_status,required_action
+macro_frozen_regime,main,true,false,false,ENV_ONLY_OR_NONE,READY,Expose without refitting; retain vintage caveats
+streamlit_macro_dashboard,main,true,false,true,ENV_ONLY_OR_NONE,MIGRATION_REQUIRED,Reuse Korean cards and regime semantics behind shared APIs
+alfred_release_calendar,main,true,false,false,ENV_ONLY_OR_NONE,READY,"Add official event timestamps, actual/consensus schema and scheduler"
+explicit_regime_recording,feature/dashboard-explicit-regime-recording,true,false,true,ENV_ONLY_OR_NONE,MIGRATION_REQUIRED,Preserve explicit provisional/weekly immutable record contract
+release_zip_viewer,feature/dashboard-explicit-regime-recording,true,false,true,ENV_ONLY_OR_NONE,MIGRATION_REQUIRED,Retain viewer fallback only; replace production delivery with service/API
+streamlit_korean_ui,feature/dashboard-explicit-regime-recording,true,false,false,ENV_ONLY_OR_NONE,READY,"Port design tokens, labels, cards and detail interactions"
+nextjs_terminal_shell,gold,true,false,false,ENV_ONLY_OR_NONE,READY,Use as primary UI shell; integrate governed Python/data APIs
+sse_event_stream,gold,true,false,false,ENV_ONLY_OR_NONE,READY,Retain SSE semantics and add provider/status channels
+telegram_real_news,gold,true,false,false,ENV_AND_PRIVATE_SESSION_REQUIRED,MIGRATION_REQUIRED,Deploy only with user-authorized credentials and source terms
+macro_terminal_mock_market,gold,true,false,false,ENV_ONLY_OR_NONE,READY,Never expose as production; replace with licensed actual-contract provider
+terminal_storage,gold,true,false,false,ENV_ONLY_OR_NONE,READY,"Reuse migrations, idempotency, local/prod split and health checks"
+rule_news_classifier,gold,true,false,false,ENV_ONLY_OR_NONE,READY,Use for routing/explanation only; exclude direction from model weights until validated
+gold_macro_research,gold,true,false,false,ENV_ONLY_OR_NONE,READY,Register evidence outputs; preserve auxiliary futures caveats
+nq_macro_evidence,NASDAQ100,true,false,false,ENV_ONLY_OR_NONE,READY,Expose frozen results read-only
+nq_fundamentals,NASDAQ100,true,false,false,ENV_ONLY_OR_NONE,READY,Add production scheduler/provider health; retain PIT/revision exclusions
+nq_market_driver_cross_asset,NASDAQ100,true,false,false,ENV_ONLY_OR_NONE,READY,Expose association/lead-lag/stability without causal claims
+common_technical_engine,NASDAQ100,true,false,false,ENV_ONLY_OR_NONE,READY,Connect fresh actual-contract bars and chart overlay schema
+common_futures_options_engine,NASDAQ100,true,false,false,ENV_ONLY_OR_NONE,READY,Connect entitled NQ/GC/SI/CL/NG futures-options providers; no ETF substitution
+nq_technical_evidence,NASDAQ100,true,false,false,ENV_ONLY_OR_NONE,READY,Expose stale label and non-significant global-FDR findings
+silver_integrated_research,silver,false,true,true,ENV_ONLY_OR_NONE,MIGRATION_REQUIRED,Remove personal snapshot path; split current from history; automate legal providers; retain diagnostics
+silver_trade_risk,silver,true,false,true,ENV_ONLY_OR_NONE,MIGRATION_REQUIRED,Treat as unvalidated structure only; remove production approval implication
+silver_telegram_alerts,silver,true,false,false,ENV_CREDENTIALS_REQUIRED,MIGRATION_REQUIRED,Consolidate with macro-terminal ingestion; preserve dedupe/health/fallback tests
+wti_first_pass_research,analysis/wti-first-pass,true,false,true,ENV_ONLY_OR_NONE,MIGRATION_REQUIRED,Automate EIA/CFTC and actual-contract curve; register provenance/freshness
+ng_macro_research,NG-Analysis,true,false,false,ENV_ONLY_OR_NONE,READY,Register frozen evidence and roll sensitivity
+ng_fundamentals_weather,NG-Analysis,true,false,true,ENV_ONLY_OR_NONE,MIGRATION_REQUIRED,Add scheduled incremental ingestion and normalized freshness/provenance
+ng_current_strategy_bundle,NG-Analysis,true,false,true,ENV_ONLY_OR_NONE,MIGRATION_REQUIRED,Reuse schemas; do not present scenarios/trades as validated production decisions
+ng_options_attempt,NG-Analysis,true,false,true,ENV_ONLY_OR_NONE,MIGRATION_REQUIRED,Do not ingest blank/partial attempt; use common futures-options engine with licensed NG chain
+ng_catalyst_calendar,NG-Analysis,true,false,true,ENV_ONLY_OR_NONE,MIGRATION_REQUIRED,"Verify official schedules, automate updates, retain no-consensus nulls"
+silver_snapshot_cli_default,silver,false,true,true,NONE,MIGRATION_REQUIRED,Remove documented/developer-specific snapshot path assumptions; use repo config/CLI.
+legacy_windows_shortcut_documentation,main and derivatives,false,true,true,NONE,MIGRATION_REQUIRED,Replace C:/Users/a1shi OneDrive example with dynamic known-folder documentation.
+wti_source_provenance_path,analysis/wti-first-pass,false,true,true,NONE,MIGRATION_REQUIRED,Preserve hashes but replace C:/Users/a1shi source-path requirement with configured portable acquisition.
+telegram_session_default,gold,true,false,true,PRIVATE_SESSION_FILE,MIGRATION_REQUIRED,First-run authenticated bootstrap; never distribute session.

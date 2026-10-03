@@ -1,0 +1,29 @@
+component_id,branch,asset,reuse_decision,required_action,target_part
+macro_frozen_regime,main,MACRO,REUSE,Expose without refitting; retain vintage caveats,5B
+streamlit_macro_dashboard,main,MACRO,EXTEND,Reuse Korean cards and regime semantics behind shared APIs,5B
+alfred_release_calendar,main,MACRO,EXTEND,"Add official event timestamps, actual/consensus schema and scheduler",5B
+explicit_regime_recording,feature/dashboard-explicit-regime-recording,MACRO,REUSE,Preserve explicit provisional/weekly immutable record contract,5B
+release_zip_viewer,feature/dashboard-explicit-regime-recording,ALL,REPLACE,Retain viewer fallback only; replace production delivery with service/API,5B
+streamlit_korean_ui,feature/dashboard-explicit-regime-recording,MACRO,REUSE,"Port design tokens, labels, cards and detail interactions",5B
+nextjs_terminal_shell,gold,ALL,EXTEND,Use as primary UI shell; integrate governed Python/data APIs,5B
+sse_event_stream,gold,ALL,REUSE,Retain SSE semantics and add provider/status channels,5B
+telegram_real_news,gold,ALL,REUSE,Deploy only with user-authorized credentials and source terms,5B
+macro_terminal_mock_market,gold,ALL,REJECT,Never expose as production; replace with licensed actual-contract provider,5B
+terminal_storage,gold,ALL,REUSE,"Reuse migrations, idempotency, local/prod split and health checks",5B
+rule_news_classifier,gold,ALL,REUSE,Use for routing/explanation only; exclude direction from model weights until validated,6
+gold_macro_research,gold,GC,REUSE,Register evidence outputs; preserve auxiliary futures caveats,5B
+nq_macro_evidence,NASDAQ100,NQ,REUSE,Expose frozen results read-only,5B
+nq_fundamentals,NASDAQ100,NQ,EXTEND,Add production scheduler/provider health; retain PIT/revision exclusions,5B
+nq_market_driver_cross_asset,NASDAQ100,NQ,REUSE,Expose association/lead-lag/stability without causal claims,5B
+common_technical_engine,NASDAQ100,ALL,REUSE,Connect fresh actual-contract bars and chart overlay schema,5B
+common_futures_options_engine,NASDAQ100,ALL,EXTEND,Connect entitled NQ/GC/SI/CL/NG futures-options providers; no ETF substitution,5B
+nq_technical_evidence,NASDAQ100,NQ,REUSE,Expose stale label and non-significant global-FDR findings,5B
+silver_integrated_research,silver,SI,EXTEND,Remove personal snapshot path; split current from history; automate legal providers; retain diagnostics,5B
+silver_trade_risk,silver,SI,FIX,Treat as unvalidated structure only; remove production approval implication,7
+silver_telegram_alerts,silver,ALL,EXTEND,Consolidate with macro-terminal ingestion; preserve dedupe/health/fallback tests,5B
+wti_first_pass_research,analysis/wti-first-pass,CL,EXTEND,Automate EIA/CFTC and actual-contract curve; register provenance/freshness,5B
+ng_macro_research,NG-Analysis,NG,REUSE,Register frozen evidence and roll sensitivity,5B
+ng_fundamentals_weather,NG-Analysis,NG,EXTEND,Add scheduled incremental ingestion and normalized freshness/provenance,5B
+ng_current_strategy_bundle,NG-Analysis,NG,FIX,Reuse schemas; do not present scenarios/trades as validated production decisions,6/7
+ng_options_attempt,NG-Analysis,NG,REJECT,Do not ingest blank/partial attempt; use common futures-options engine with licensed NG chain,5B
+ng_catalyst_calendar,NG-Analysis,NG,EXTEND,"Verify official schedules, automate updates, retain no-consensus nulls",5B

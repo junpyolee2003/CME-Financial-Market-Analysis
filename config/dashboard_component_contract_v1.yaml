@@ -1,0 +1,45 @@
+version: "1.0"
+required_component_fields:
+  - component_id
+  - dashboard_workspace
+  - dashboard_section
+  - asset
+  - purpose
+  - provider
+  - source_role
+  - historical_or_current
+  - update_mode
+  - freshness_status
+  - provenance_status
+  - validation_status
+  - production_readiness
+  - reuse_decision
+reuse_decisions: [REUSE, FIX, EXTEND, REPLACE, REJECT]
+gap_statuses: [READY, PARTIAL, MISSING, BLOCKED_PROVIDER, BLOCKED_LICENSE, MIGRATION_REQUIRED]
+chart_registry_fields:
+  - dataset_id
+  - display_name_ko
+  - asset_or_macro_group
+  - chart_available
+  - chart_types_supported
+  - available_intervals
+  - ohlc_available
+  - volume_available
+  - indicator_compatible
+  - compare_supported
+  - event_overlay_supported
+  - options_overlay_supported
+  - provider
+  - source_role
+  - update_mode
+  - update_cadence
+  - freshness
+  - AUTO_UPDATE_CAPABLE
+  - TEAM_PORTABLE
+chart_rules:
+  ohlc_series: [CANDLE, LINE]
+  scalar_series: [LINE]
+  distinguish_system_and_user_drawings: true
+historical_evidence_fields: [sample, effect, p_value, q_value, global_fdr_status, rolling_stability, roll_sensitivity, research_status, validation_status]
+scenario_fields: [conditions, trigger, catalyst, invalidation, expected_path, major_risks, relevant_events]
+strategy_target_fields: [decision, preferred_contract, entry_zone, trigger, invalidation, stop, target_1, target_2, risk_reward, position_size, major_catalyst, next_major_event, roll_expiry_risk]

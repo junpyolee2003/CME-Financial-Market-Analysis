@@ -1,0 +1,19 @@
+version: "1.0"
+clean_machine_workflow: [git_clone, setup, copy_env_example, run_dashboard]
+required_infrastructure: [.env.example, dependency_locking, centralized_config, automatic_storage_creation, health_checks, first_run_bootstrap, graceful_provider_degradation, documented_windows_startup]
+prohibited:
+  - hard_coded_personal_paths
+  - embedded_credentials
+  - required_developer_cache
+  - secret_or_session_distribution
+degradation_contract:
+  provider_failure_is_module_scoped: true
+  entitlement_missing_label_ko: 권한 필요
+  application_must_continue: true
+viewer_policy:
+  manual_release_zip_allowed_as_fallback: true
+  manual_release_zip_is_production_auto_update: false
+secret_policy:
+  environment_or_private_secret_store_only: true
+  never_log_values: true
+  private_telegram_session_is_secret: true
