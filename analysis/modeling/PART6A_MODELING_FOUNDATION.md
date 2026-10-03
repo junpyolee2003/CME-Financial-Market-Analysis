@@ -6,50 +6,32 @@ As of: 2026-10-03T18:00:00+09:00
 
 Part 6A freezes feature, target, PIT, split, benchmark, and event-study contracts without selecting a feature or competing a model. Parts 0–5, `macro_regime_v2_2026-09-23`, and NQ Parts 1–4 remain read-only. NQ Part 3 and Part 4 global-FDR significant counts remain zero.
 
-## Candidate universe
+## Candidate universe and correction-pass distinction
 
-The registry covers NQ, GC, SI, CL, and NG with 73 candidates. Gold explicitly includes ETF flow (`DEFERRED_PROVIDER`), central-bank buying (`LOW_FREQUENCY_CONTEXT`), and registered/eligible/total inventory (`DEFERRED_PROVIDER`). Silver explicitly includes the auxiliary Gold/Silver ratio (`RESEARCH_ONLY` with roll sensitivity required), a China/industrial proxy (`DEFERRED_PROVIDER`), and exchange inventory (`DEFERRED_PROVIDER`). No candidate is retained for a final model.
+The registry contains 73 candidates across NQ, GC, SI, CL, and NG. Registration, historical-data availability, and Part 6B executability are now separate fields. No candidate is retained for a final model. The correction materializes NQ 13, GC 9, SI 9, CL 12, NG 5 executable feature IDs from tracked sources; feature names without defensible histories remain absent from matrices.
 
-By asset the registry contains NQ 18, GC 13, SI 14, CL 15, and NG 13 candidates. NQ preserves rates, real yield, curve, inflation expectations, liquidity, credit, dollar, volatility, positioning, SEC fundamentals, technical, cross-asset, and event context. GC adds the three audited demand/inventory gaps. SI keeps Gold linkage separate from Copper and the unverified China proxy. CL covers EIA supply, inventory, refining and flow series plus curve, positioning, macro, dollar, technical, event, and OPEC context. NG separates realized observations from unavailable historical forecast vintages and blocks unsafe weather/HDD/CDD features.
+## Real PIT feature matrices
 
-## Source, PIT, and release-aware alignment
+Every asset now has a non-price feature matrix. Daily FRED and market observations retain source dates; ALFRED macro values use true first-release dates; CFTC uses `release_date`, never report date; weekly EIA histories use a documented conservative reference-plus-seven-day availability rule because the tracked files lack record-level timestamps; frozen regimes begin only on the next business day. All joins are backward as-of and preserve both reference and availability metadata. Missing values are neither globally imputed nor zero-filled.
 
-Reference dates never substitute for trader availability. Backward as-of joins use `available_at`, permit forward-fill only after publication for latest-known-state semantics, preserve missingness, and prohibit release interpolation and full-sample normalization. Allowed transforms are expanding-prior-only or fold-training-only. CFTC uses release date rather than report date; EIA observation periods remain distinct from release availability; SEC uses filing acceptance availability.
+NQ contains rates, real yield, curve, inflation expectations, credit, VIX, dollar, CFTC, frozen regime, technical, and cross-asset context. GC contains real yield, inflation and expectations, rates, dollar, CFTC, frozen regime, technical, and cross-asset context. SI contains Gold linkage, real yield, dollar, Copper, first-release growth, CFTC, seasonality, technical, and Gold/Silver ratio. CL contains first-release growth, dollar, CFTC, seven EIA weekly fundamentals, technical state, and the EIA front/second spread. NG contains CFTC, conservatively lagged storage, seasonality, technical state, and the EIA front/second spread.
 
-The transformation registry stays deliberately small: levels, limited pre-registered changes, expanding-prior-only states, or fold-training-only normalization. Full-sample z-scores, future-aware thresholds, full-sample winsorization, and future-informed clipping are forbidden.
+## Gold/Silver ratio and continuous-futures limits
 
-## Targets and timing
+The Silver matrix materializes same-or-earlier aligned `GC=F / SI=F`, its registered historical 5D change, and expanding-prior-only z-score. These remain `RESEARCH_ONLY` and `HISTORICAL_CONTINUOUS_AUXILIARY`; they do not represent actual-contract execution, authoritative curve construction, roll cost, or exact futures P&L.
 
-5D, 10D, and 20D use trading-session horizons. 20D is only `MONTHLY_APPROXIMATION_HORIZON`. ME0–ME3 use the final valid observed trading session of the destination calendar month. Auxiliary continuous futures are `VALID_FOR_RESEARCH_FORECAST_TARGETS_ONLY` and `NOT_VALID_FOR_EXACT_FUTURES_PNL`. Day-T-close features have earliest executable session T+1. All 2026 target values are suppressed; 2026 rows are feature-only and final-OOS locked.
+## Targets, walk-forward coverage, and benchmarks
 
-The EOD contract uses the completed Day T close plus information public by the cutoff. Day T is an explicitly labeled research reference, not executable P&L; Part 7 owns execution assumptions. Late-2025 forward targets whose outcome falls in 2026 are suppressed as well.
+5D, 10D, and 20D use trading sessions; 20D remains `MONTHLY_APPROXIMATION_HORIZON`. ME0–ME3 use final observed sessions. All 2026 outcomes and late-2025 targets landing in 2026 remain hidden. Expanding folds retain five-year minimum training and annual validation through 2025. `fold_feature_coverage.csv` records actual non-null training and validation coverage, so later-starting features are not counted in earlier folds. B0/B1 remain training-only sanity benchmarks; no predictive model or feature ranking was run.
 
-## Walk-forward and benchmarks
+## Events and transformation governance
 
-Expanding folds use at least five calendar years of training and approximately one calendar year of validation, ending with validation year 2025. No 2026 fold exists. B0 zero return and B1 training historical mean are framework sanity checks estimated only on each fold's training sample; they are not model competition.
+The fourteen-family objective event taxonomy remains unchanged. Scheduled and realized states are separate, result availability is enforced, unknown dates remain null, and political direction is not encoded. Only pre-registered past-only transformations are materialized. Full-sample normalization, future-aware thresholds, global imputation, and arbitrary interpolation remain prohibited.
 
-## Continuous futures and options
+## Correction-pass portability
 
-Yahoo continuous series remain auxiliary research targets, never exact futures P&L, roll cost, or execution prices. Options modeling for all five assets is `DEFERRED_LICENSE_REQUIRED`; no ETF proxy substitution or options feature was created.
+Deterministic rerun tests invoke the current interpreter through `sys.executable`, which is portable across Windows and Linux. Generated matrices stay ignored under `data/modeling/part6a`; tracked lineage, coverage, hashes, and audit files reproduce their construction.
 
-## Market-impact event taxonomy and PIT
+## Blockers and readiness
 
-Fourteen families cover macro, monetary policy, corporate, energy, positioning, futures structure, elections, legislation, fiscal policy, trade policy, sanctions, executive action, regulation, and geopolitical policy. Election schedules and results are distinct. Results require `result_available_at`. Legislation preserves every documented stage from introduction through implementing rule. `scheduled_at`, `announced_at`, `available_at`, and `effective_at` are distinct; unknown future dates and consensus remain null. Political affiliation is never mapped to direction.
-
-Official-source due diligence is recorded for FEC and election authorities, Congress.gov, the Federal Register, White House publications, Treasury/OFAC, USTR, SEC/CFTC, and relevant agencies. Source-specific gaps remain conditional rather than being filled with inferred timestamps. Event timing, affected assets, and transmission channels are objective context fields; directional effect stays null and Part 6B pending.
-
-## Future Part 6B event studies
-
-Windows T-20D, T-10D, T-5D, T-1D, T, T+1D, T+5D, T+10D, and T+20D are pre-registered for association studies, not causal conclusions. Small election and legislation samples may remain context-only or insufficient-sample; pseudo-precision and probability generation are prohibited.
-
-Cross-asset work is likewise pre-registered, not executed: 20D/60D/120D correlation, regime conditioning, lead/lag, relative strength, divergence, volatility spillover, and partial relationships controlling macro factors. A relationship is never promoted to causality.
-
-## Data-quality governance
-
-The tracked audit records duplicates, sorting, OHLC validity, stale spans, gaps, extreme moves, possible unit changes, calendar mismatch, roll artifacts, missingness clusters, timezone issues, and metadata checks for provider definitions, release dates, and ambiguous event or legislative timing. Suspicious observations are flagged and retained for review; none are silently deleted.
-
-## Source blockers and readiness
-
-Known blockers are the licensed options archive, Gold ETF/central-bank/inventory PIT archives, a defensible China release-vintage proxy, Silver inventory archives, NG historical forecast vintages, actual multi-contract curve histories, and complete official political-policy timestamp archives. The minimally defensible pre-2026 foundation is ready for Part 6B, but predictive power has not been claimed and every blocked family stays excluded until resolved.
-
-Exact limitations are that auxiliary continuous futures cannot supply actual-contract execution or roll P&L; options remain license-blocked; several commodity fundamental archives lack defensible PIT vintages; current SEC proxy cohorts are not historical NDX membership; and sparse political samples may never support predictive use. Part 6B must resolve or exclude these items, apply the pre-registered FDR/stability tests, and may still conclude that no feature adds value.
+Gold ETF flow, central-bank buying vintages, Gold/Silver inventories, the China industrial proxy, NG feedgas and historical weather-forecast vintages, licensed futures options, exact EIA publication timestamps, and complete policy-event archives remain blocked. The five real matrices, target locks, PIT joins, and fold-level coverage make the foundation ready for Part 6B, but this is data readiness—not evidence of predictive value. Part 6B must still perform pre-registered OOS/FDR/stability tests and may reject every candidate.

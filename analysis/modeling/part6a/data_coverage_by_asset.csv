@@ -1,6 +1,6 @@
-asset,price_start,development_end,feature_only_oos_start,candidate_feature_count,eligible_feature_count,blocked_feature_count,target_source,exact_pnl_valid
-NQ,2000-09-18,2025-12-31,2026-01-01,18,16,2,HISTORICAL_CONTINUOUS_AUXILIARY,false
-GC,2000-08-30,2025-12-31,2026-01-01,13,11,2,HISTORICAL_CONTINUOUS_AUXILIARY,false
-SI,2000-08-30,2025-12-31,2026-01-01,14,10,4,HISTORICAL_CONTINUOUS_AUXILIARY,false
-CL,2000-08-23,2025-12-31,2026-01-01,15,15,0,HISTORICAL_CONTINUOUS_AUXILIARY,false
-NG,2000-08-30,2025-12-31,2026-01-01,13,9,4,HISTORICAL_CONTINUOUS_AUXILIARY,false
+asset,price_start,development_end,feature_only_oos_start,candidate_feature_count,registry_eligible_feature_count,executable_feature_count,matrix_feature_column_count,blocked_feature_count,target_source,exact_pnl_valid
+NQ,2000-09-18,2025-12-31,2026-01-01,18,16,13,13,5,HISTORICAL_CONTINUOUS_AUXILIARY,false
+GC,2000-08-30,2025-12-31,2026-01-01,13,11,9,9,4,HISTORICAL_CONTINUOUS_AUXILIARY,false
+SI,2000-08-30,2025-12-31,2026-01-01,14,10,9,11,5,HISTORICAL_CONTINUOUS_AUXILIARY,false
+CL,2000-08-23,2025-12-31,2026-01-01,15,15,12,12,3,HISTORICAL_CONTINUOUS_AUXILIARY,false
+NG,2000-08-30,2025-12-31,2026-01-01,13,9,5,5,8,HISTORICAL_CONTINUOUS_AUXILIARY,false

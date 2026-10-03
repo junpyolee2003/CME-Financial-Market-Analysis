@@ -1,9 +1,10 @@
 {
   "part": 6,
   "pass": "A",
-  "status": "MODELING_FOUNDATION_READY_WITH_SOURCE_BLOCKERS",
+  "correction_pass": true,
+  "status": "REAL_PIT_FEATURE_MATRICES_READY_WITH_SOURCE_BLOCKERS",
   "as_of": "2026-10-03T18:00:00+09:00",
-  "base_commit": "245f62261d7b5e34192d399b1449dc1a4e24245c",
+  "base_commit": "552bae4a39cdf9d1c241d5860af643691cca93e2",
   "assets": [
     "NQ",
     "GC",
@@ -28,12 +29,47 @@
     "NG": 9
   },
   "blocked_feature_count_by_asset": {
-    "NQ": 2,
-    "GC": 2,
-    "SI": 4,
-    "CL": 0,
-    "NG": 4
+    "NQ": 5,
+    "GC": 4,
+    "SI": 5,
+    "CL": 3,
+    "NG": 8
   },
+  "real_feature_matrix_ready_by_asset": {
+    "NQ": true,
+    "GC": true,
+    "SI": true,
+    "CL": true,
+    "NG": true
+  },
+  "executable_feature_count_by_asset": {
+    "NQ": 13,
+    "GC": 9,
+    "SI": 9,
+    "CL": 12,
+    "NG": 5
+  },
+  "matrix_feature_count_by_asset": {
+    "NQ": 13,
+    "GC": 9,
+    "SI": 11,
+    "CL": 12,
+    "NG": 5
+  },
+  "actual_matrix_coverage_status_by_asset": {
+    "NQ": "REAL_FEATURES_WITH_FOLD_COVERAGE",
+    "GC": "REAL_FEATURES_WITH_FOLD_COVERAGE",
+    "SI": "REAL_FEATURES_WITH_FOLD_COVERAGE",
+    "CL": "REAL_FEATURES_WITH_FOLD_COVERAGE",
+    "NG": "REAL_FEATURES_WITH_FOLD_COVERAGE"
+  },
+  "fold_feature_coverage_ready": true,
+  "gold_silver_ratio_materialized": true,
+  "registry_eligibility_distinguished_from_matrix_availability": true,
+  "cross_platform_test_invocation": "PORTABLE_SYS_EXECUTABLE",
+  "2026_outcomes_exposed": false,
+  "late_2025_to_2026_target_leakage": false,
+  "future_release_leakage": false,
   "gold_new_candidates": [
     "ETF_FLOW",
     "CENTRAL_BANK_BUYING",
@@ -84,7 +120,7 @@
   ],
   "twenty_day_role": "MONTHLY_APPROXIMATION_HORIZON",
   "calendar_month_end_targets_ready": true,
-  "walk_forward_framework_status": "READY_EXPANDING_PRE_2026_ONLY",
+  "walk_forward_framework_status": "READY_EXPANDING_PRE_2026_WITH_ACTUAL_COVERAGE",
   "benchmark_framework_status": "READY_SANITY_PRE_2026_ONLY",
   "benchmark_2026_outcomes_used": false,
   "feature_selection_performed": false,
@@ -109,12 +145,13 @@
     "Gold/Silver exchange inventory archive",
     "official China industrial release-vintage source",
     "NG historical weather forecast vintages",
-    "actual multi-contract curve histories",
+    "NG feedgas historical source",
+    "exact record-level EIA publication timestamps",
     "political-policy timestamp archive completion"
   ],
   "local_rerun_required": false,
   "exact_local_commands_if_required": [
-    ".\\.venv\\Scripts\\python.exe scripts\\run_part6a.py",
-    ".\\.venv\\Scripts\\python.exe -m pytest -q tests\\test_part6a_modeling_foundation.py"
+    "python scripts/run_part6a.py",
+    "python -m pytest -q tests/test_part6a_correction.py"
   ]
 }

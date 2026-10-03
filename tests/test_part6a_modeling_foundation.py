@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -210,6 +211,6 @@ def test_manifest_references_only_repository_outputs_and_implementation_files():
 def test_generator_is_deterministic_for_tracked_audit_outputs():
     tracked = sorted(OUTPUT.glob("*")) + [ROOT / "analysis/modeling/PART6A_MODELING_FOUNDATION.md"]
     before = {path.relative_to(ROOT): hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
-    subprocess.run([str(ROOT / ".venv/bin/python"), "scripts/run_part6a.py"], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "scripts/run_part6a.py"], cwd=ROOT, check=True)
     after = {path.relative_to(ROOT): hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
     assert before == after
