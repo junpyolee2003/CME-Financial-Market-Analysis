@@ -1,0 +1,17 @@
+method,path,status,fabricated_data
+GET,/api/v1/assets/{asset}/state,IMPLEMENTED,false
+GET,/api/v1/assets/{asset}/macro,IMPLEMENTED,false
+GET,/api/v1/assets/{asset}/fundamentals,IMPLEMENTED,false
+GET,/api/v1/assets/{asset}/technical,IMPLEMENTED,false
+GET,/api/v1/assets/{asset}/curve,IMPLEMENTED,false
+GET,/api/v1/assets/{asset}/positioning,IMPLEMENTED,false
+GET,/api/v1/assets/{asset}/options,IMPLEMENTED,false
+GET,/api/v1/assets/{asset}/cross-asset,IMPLEMENTED,false
+GET,/api/v1/assets/{asset}/historical-evidence,IMPLEMENTED,false
+GET,/api/v1/assets/{asset}/events,IMPLEMENTED,false
+GET,/api/v1/assets/{asset}/scenario-inputs,IMPLEMENTED,false
+GET,/api/v1/charts/{dataset_id},IMPLEMENTED,false
+GET,/api/v1/calendar,IMPLEMENTED,false
+GET,/api/v1/calendar/{event_id},IMPLEMENTED,false
+GET,/api/v1/runtime/status,IMPLEMENTED,false
+GET,/api/v1/events/stream,IMPLEMENTED,false

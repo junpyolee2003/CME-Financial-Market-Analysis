@@ -40,11 +40,13 @@ $missingLabels = $optionalProviders | Where-Object { -not $_.Ready } | ForEach-O
 if ($missingLabels) { Write-Host ("선택 공급자 미설정: " + ($missingLabels -join ", ")) }
 
 $apiArgs = @("-m", "uvicorn", "services.api.app:app", "--host", $apiHost, "--port", $apiPort)
+$schedulerArgs = @("-m", "services.runtime.scheduler")
 $apiProcess = Start-Process -FilePath $venvPython -ArgumentList $apiArgs -WorkingDirectory $projectRoot -PassThru -NoNewWindow
+$schedulerProcess = Start-Process -FilePath $venvPython -ArgumentList $schedulerArgs -WorkingDirectory $projectRoot -PassThru -NoNewWindow
 $webProcess = Start-Process -FilePath "npm.cmd" -ArgumentList @("run", "dev") -WorkingDirectory $terminalRoot -PassThru -NoNewWindow
 
 try {
-    Write-Host "API PID: $($apiProcess.Id) · Terminal PID: $($webProcess.Id)"
+    Write-Host "API PID: $($apiProcess.Id) · Scheduler PID: $($schedulerProcess.Id) · Terminal PID: $($webProcess.Id)"
     Write-Host "종료하려면 Ctrl+C를 누르세요."
     while (-not $apiProcess.HasExited -and -not $webProcess.HasExited) {
         Start-Sleep -Seconds 1
@@ -54,7 +56,7 @@ try {
     if ($apiProcess.HasExited) { Write-Warning "Python API가 종료되었습니다. exit=$($apiProcess.ExitCode)" }
     if ($webProcess.HasExited) { Write-Warning "Next.js terminal이 종료되었습니다. exit=$($webProcess.ExitCode)" }
 } finally {
-    foreach ($process in @($apiProcess, $webProcess)) {
+    foreach ($process in @($apiProcess, $schedulerProcess, $webProcess)) {
         if ($process -and -not $process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
     }
     Write-Host "로컬 터미널 프로세스를 종료했습니다."

@@ -1,0 +1,6 @@
+asset,source_branch,source_commit,source_file,reuse_decision,port_status
+NQ,NASDAQ100,67b4ac7568fc71e956860176debfa8e85cb5b4cd,analysis/nq/results/part1-4,REUSE,READ_ONLY_ADAPTER
+GC,gold,63db5c540d0aab64505fc61ce447ce2143c4380a,analysis/results/gold,REUSE,COMPACT_EVIDENCE_ADAPTER
+SI,silver,34a58b5efb1bd3e9c3713bb181c3707f77ebc9ee,analysis/results/silver_research,EXTEND,COMPACT_EVIDENCE_ADAPTER_TRADE_PLAN_EXCLUDED
+CL,analysis/wti-first-pass,1ca3bd6fd7816d7e5be9d5925de49dab05c3f118,analysis/results/wti_first_pass,EXTEND,COMPACT_EVIDENCE_ADAPTER
+NG,NG-Analysis,2f33019cd1725a5985430fe6c276d120dcdc78c2,analysis/results/ng/part1;analysis/results/ng/part2;analysis/results/ng/part3,REUSE_EXTEND,COMPACT_EVIDENCE_ADAPTER_OPTIONS_AND_TRADE_REJECTED

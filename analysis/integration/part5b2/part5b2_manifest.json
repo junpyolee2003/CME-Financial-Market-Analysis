@@ -1,0 +1,300 @@
+{
+  "part": "5B-2",
+  "as_of": "2026-10-03T15:16:00+09:00",
+  "base_commit": "67b4ac7568fc71e956860176debfa8e85cb5b4cd",
+  "generator": "scripts/build_part5b2_handoff.py",
+  "local_artifact_count": 0,
+  "outputs": [
+    {
+      "path": "analysis/integration/part5b2/api_endpoint_inventory.csv",
+      "sha256": "74d5e28c4236bf1c6b1fcf462aa6a314e9863c016483b757640418c17cd9cab6",
+      "bytes": 874
+    },
+    {
+      "path": "analysis/integration/part5b2/asset_component_matrix.csv",
+      "sha256": "ce17c313f67171233c22d2f1c0c1179ee0af1b5ce99f53bf07907d794a26e7e7",
+      "bytes": 4126
+    },
+    {
+      "path": "analysis/integration/part5b2/asset_driver_registry.csv",
+      "sha256": "c4cb2fef38020e63ce4eadd3459adad5eb7ce6f61bc993dd2d158fd8002d834e",
+      "bytes": 835
+    },
+    {
+      "path": "analysis/integration/part5b2/auto_update_status.csv",
+      "sha256": "2df7a8554952e3ea5575918c767137e3722bc01da1047b8e1934c00317147318",
+      "bytes": 3202
+    },
+    {
+      "path": "analysis/integration/part5b2/calendar_component_status.csv",
+      "sha256": "d19396b62a47f5bc8382043e0f1c761ebbc91bc5b1ecf11ad6bf484a23bf1006",
+      "bytes": 196
+    },
+    {
+      "path": "analysis/integration/part5b2/calendar_source_registry.csv",
+      "sha256": "4d443d59cd2a68aa4f234070ad0a973626647bbdd8f94b45c0863fa91ad48a75",
+      "bytes": 182
+    },
+    {
+      "path": "analysis/integration/part5b2/cross_asset_integration_status.csv",
+      "sha256": "f1ffca8acfedce4ea47ce087d85ce7da84a2b71043df2856244851e8e5a14100",
+      "bytes": 437
+    },
+    {
+      "path": "analysis/integration/part5b2/current_data_coverage.csv",
+      "sha256": "be5c59bce090f68bfd2e95c2c488281586f9d3643bf7a12501182ecea2006269",
+      "bytes": 942
+    },
+    {
+      "path": "analysis/integration/part5b2/curve_positioning_status.csv",
+      "sha256": "47796d3919fa36d4d8c586b17257f87d37eb3be3b133fbee24d00091f6f236ac",
+      "bytes": 437
+    },
+    {
+      "path": "analysis/integration/part5b2/frontend_component_status.csv",
+      "sha256": "3f7cd927935390f5c1d5f3755846928268c754f8acc140cc678b7217e6c4cdd4",
+      "bytes": 264
+    },
+    {
+      "path": "analysis/integration/part5b2/historical_evidence_registry.csv",
+      "sha256": "4604c6d9f632fab5667ac3c1161c0d423d73e60c298d3d74905905c5772bf9f7",
+      "bytes": 727
+    },
+    {
+      "path": "analysis/integration/part5b2/integration_provenance.csv",
+      "sha256": "83d745d015abbb52dee7c2c9b4b73ef68b099ec9a43884b0404756b2120b53cc",
+      "bytes": 748
+    },
+    {
+      "path": "analysis/integration/part5b2/options_integration_status.csv",
+      "sha256": "8f5ac547ce5cbcd53142728b97840e5f715d95ccf749a08022c944f0fde1a731",
+      "bytes": 387
+    },
+    {
+      "path": "analysis/integration/part5b2/part5b2_handoff.json",
+      "sha256": "8e4ad06cccfe98890f469fe6efd8df345be39dbc0ace77f096c17e3b306eaffe",
+      "bytes": 5864
+    },
+    {
+      "path": "analysis/integration/part5b2/provider_implementation_status.csv",
+      "sha256": "20f888b33937bcda67f9a10ce4162be9249f822687f1dd3343638cf39f7a4e39",
+      "bytes": 683
+    },
+    {
+      "path": "analysis/integration/part5b2/technical_integration_status.csv",
+      "sha256": "9cee3e60b69ce2f0057b7a8add6bf82bb37c51dbff51bc25076fc1436edeceec",
+      "bytes": 366
+    },
+    {
+      "path": "analysis/integration/PART5B2_MULTI_ASSET_INTEGRATION.md",
+      "sha256": "15a35f61d5075e7730b815190c3dd983a3e90ab805bf59757f750544cd11007e",
+      "bytes": 944
+    }
+  ],
+  "implementation_sources": [
+    {
+      "path": "config/asset_driver_registry_v1.yaml",
+      "sha256": "7e462f73b7b76365ca4c1a3ffab41659f134d5118f3343ccf3adff23af5e6ff7"
+    },
+    {
+      "path": "run_dashboard.ps1",
+      "sha256": "4ba3db589e7065c3859f743bb82a779381dac044dd10d25233260a57c70c8629"
+    },
+    {
+      "path": "scripts/build_part5b2_handoff.py",
+      "sha256": "776bd5ac9fa6b2238422f8905021c734f32c12c2029ed057dc82c6abecda8bd5"
+    },
+    {
+      "path": "scripts/run_part5b2_provider_smoke.py",
+      "sha256": "3661b4d2960430aaf4bba03644b2aa9045be462fbe252c56b6370b8f17faf392"
+    },
+    {
+      "path": "services/__init__.py",
+      "sha256": "2098f331c1cdfed338c8b582ff9359746ac92302dd4a3e810e250eb52c19434c"
+    },
+    {
+      "path": "services/api/__init__.py",
+      "sha256": "9f7feb79def65eacfc9cc9e4b8a81d66a56124ebf77ef09687142e0a99487c16"
+    },
+    {
+      "path": "services/api/app.py",
+      "sha256": "9945c778c52d49b1ccb30fa5d035cac06cdfd6cfd5a76f2e85ff2df860f3acd6"
+    },
+    {
+      "path": "services/api/assets.py",
+      "sha256": "3e60b0973b94daa12cde47b0f2b3827b8b74bb08e6b7bdafb79225dc504d2d94"
+    },
+    {
+      "path": "services/api/charts.py",
+      "sha256": "f2452369242f4e3b945cfb35c3a0e5c3ef6c191fb00ceac46099b2db64e3f8be"
+    },
+    {
+      "path": "services/api/contracts.py",
+      "sha256": "896808263bfec48557b204d0f54ea2019c234622a12a7788719c96971ff414d8"
+    },
+    {
+      "path": "services/api/freshness.py",
+      "sha256": "56f8c769efad16f2c1fafdad76c368ac9719565ca0d6d934a42e8b3016a7c2a4"
+    },
+    {
+      "path": "services/api/health.py",
+      "sha256": "fd59ff996fac140b71a01c5fa87ba07b8e69488fb6dbdc19b84e1c4d74a9f9bd"
+    },
+    {
+      "path": "services/api/macro.py",
+      "sha256": "6cb6eff06d02445f95edcf2c27e8931b361bf7ef6c84e6554bce8457b06bd183"
+    },
+    {
+      "path": "services/api/providers.py",
+      "sha256": "5c8b16bf307f52c1fb32ae9bf57f93d4f699c41a9c67e11694da04bc9171e2d9"
+    },
+    {
+      "path": "services/api/registry.py",
+      "sha256": "259871d553a2e393b2b1a12e5d648ede22668f98f03645e7894efbb284317ae3"
+    },
+    {
+      "path": "services/calendar/__init__.py",
+      "sha256": "b70c1b0f09efa6b55187007de4b61a16017779a6e28d84f025ade3c98bf1cfdc"
+    },
+    {
+      "path": "services/calendar/service.py",
+      "sha256": "687a9509db85cb30901d96c9a3df5b63f3390cfaf3089bb28084fb5d25b19e2d"
+    },
+    {
+      "path": "services/integration/__init__.py",
+      "sha256": "c90180c8bf80b88ea9df0d2a4e47864fd8acbb855dc3299a4527847629ae6f76"
+    },
+    {
+      "path": "services/integration/technical.py",
+      "sha256": "871b3f6dd91e60a01e83e46709baa42d9128a237449d3f44accf35d8305aff00"
+    },
+    {
+      "path": "services/runtime/__init__.py",
+      "sha256": "22015775494a9666091d36cfecb11a160a82f105cfccd7596c71a728496008e5"
+    },
+    {
+      "path": "services/runtime/providers.py",
+      "sha256": "695398fce982bd00e6d67c73a5ba78bbbd7cb3c1f77b6a29291f210f60e46a64"
+    },
+    {
+      "path": "services/runtime/scheduler.py",
+      "sha256": "e7a271c2267cba440507147319b44fb5d766ee8b9ac73323c39ec418c520f14c"
+    },
+    {
+      "path": "services/runtime/sec.py",
+      "sha256": "a0eaf0565899a84d0a8abf2bd5a0cd30b97e7a8379d0ae1c0d8274e3dd861ca1"
+    },
+    {
+      "path": "services/runtime/store.py",
+      "sha256": "52f759e8eb97fb2aa592e0ac02f5f063b487e4d88d836afff7c7b0eec783e151"
+    },
+    {
+      "path": "services/runtime/update_manager.py",
+      "sha256": "b45c6f9fd1167b6f15b1522aee3b18d63a0c9425c0345ba7e10073122b0f16d7"
+    },
+    {
+      "path": "terminal/README.md",
+      "sha256": "fe3bb677192f8969a323f00d42c9433e9da98ca68e7e537d20e5e169f3ebaa30"
+    },
+    {
+      "path": "terminal/app/assets/page.tsx",
+      "sha256": "5529d44f2040c13a812d16dc5fbc33286a34d1803445510f2395de17d2da19b7"
+    },
+    {
+      "path": "terminal/app/calendar/page.tsx",
+      "sha256": "b622cd477704a49c1cb55659433bcadfbaf73bf7d73051f8ae1820c0323881ba"
+    },
+    {
+      "path": "terminal/app/globals.css",
+      "sha256": "23581415935448db86b38bf2d41e74dc8c5b11d59c2b034d1479952cd28ce68e"
+    },
+    {
+      "path": "terminal/app/integration.css",
+      "sha256": "ff4e5f53ea84dea9f2fc665f01a5f61fcb76b6caa228d198a07b73764bd21fa0"
+    },
+    {
+      "path": "terminal/app/layout.tsx",
+      "sha256": "114ccf5f1d4cf86c8799d0eab6eda235f55edbd3bf86b87b51891bece343c56d"
+    },
+    {
+      "path": "terminal/app/page.tsx",
+      "sha256": "9169d36ef7262489e7bae383d126d8a8c7ec32a3eed891f32072b19208d423c9"
+    },
+    {
+      "path": "terminal/app/status/page.tsx",
+      "sha256": "9d7cce7a411fa7f042550d1817b6a05968ad997a32d52962d110140f8bb27068"
+    },
+    {
+      "path": "terminal/components/asset-workspace.tsx",
+      "sha256": "2b6bac2c072959f4d7a19dc66340415d2f628b57e08b7079f69e42f572e728e4"
+    },
+    {
+      "path": "terminal/components/calendar-workspace.tsx",
+      "sha256": "76ffeb82e392d9c1dd131bb94330b3781d3fb1a04886f131cf424ef81c04fcc3"
+    },
+    {
+      "path": "terminal/components/interactive-chart.tsx",
+      "sha256": "a018860d03d63aacab073262d03e97dfa270267f1b45b199693a022f8c4fa205"
+    },
+    {
+      "path": "terminal/components/macro-workspace.tsx",
+      "sha256": "1e6596b805114d139e47c8eb47f7ffa0662a5c0705ea45485a44a83c5bbca959"
+    },
+    {
+      "path": "terminal/components/status-workspace.tsx",
+      "sha256": "0f01717f272df2f10ad74a51b3c6a04fe081a3f51b89bcd937d02874d47d2f11"
+    },
+    {
+      "path": "terminal/components/terminal-shell.tsx",
+      "sha256": "87c4ece9096f43f83266895443ad3ca316a7724f92b607af161915c36fa17263"
+    },
+    {
+      "path": "terminal/config/navigation.ts",
+      "sha256": "0277d46584f9dfe18e93b2b40a916e2d753fa8d023ac4e1851cc1d56825119b9"
+    },
+    {
+      "path": "terminal/lib/api.ts",
+      "sha256": "3eeea4573e30180b0ff3738fd2944861c3514ac55747f8b10e58a229e92ec87a"
+    },
+    {
+      "path": "terminal/lib/contracts.ts",
+      "sha256": "a7adda83c6ca48d8a441b85c0a5fd8e75080bcbcb974939a8bee40cb6adfa1eb"
+    },
+    {
+      "path": "terminal/next-env.d.ts",
+      "sha256": "1862ac4bbbc5192d4bf562161df66ea547ed3e67173100656ab606ae9797db2b"
+    },
+    {
+      "path": "terminal/next.config.ts",
+      "sha256": "3d3f10fb9a3d85734421dd0feaa9fd58eb112ee4906a17ccd67edb9f4147a052"
+    },
+    {
+      "path": "terminal/package-lock.json",
+      "sha256": "3ab4eb50953e6805f3010a8aa904b8841830ce35d94e673e10cb0b2ea0e61c76"
+    },
+    {
+      "path": "terminal/package.json",
+      "sha256": "9186f8a1518bc115a3ecc109dbf86c1a539b1731b7fd5771fdaffc35c5fe84ce"
+    },
+    {
+      "path": "terminal/tests/design.test.ts",
+      "sha256": "969b604ad8f9fd6c386d224c2c28f053f04043374ead0351e37136cfa1df08d6"
+    },
+    {
+      "path": "terminal/tests/terminal.test.tsx",
+      "sha256": "bfec68374bee72c404c4d0a24c6118f8f68172fd6fcf3f0629df7efe529e647b"
+    },
+    {
+      "path": "terminal/tsconfig.json",
+      "sha256": "8d56076ca5fd137732d69c999b6797d914c1525458ba8b0a1039ce349b2cf18b"
+    },
+    {
+      "path": "terminal/vitest.config.ts",
+      "sha256": "989e8f0c58a9b2d0053070c0b8f57216395fe976abb037a97cbed3e272a4d769"
+    },
+    {
+      "path": "tests/test_part5b2_integration.py",
+      "sha256": "5675ffbd60f81bb769a2f6bc3200c97af8110f834642f3f811567d0eb510e28e"
+    }
+  ]
+}

@@ -1,5 +1,1 @@
-"""Versioned governed-analysis API for the final terminal."""
-
-from .app import app
-
-__all__ = ["app"]
+"""Versioned governed-analysis API package; import ``services.api.app`` for ASGI."""

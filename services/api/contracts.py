@@ -182,6 +182,58 @@ class DrawingContract(BaseModel):
     source_class: Literal["SYSTEM_GENERATED", "USER_GENERATED"]
 
 
+class ComponentState(BaseModel):
+    component_id: str
+    asset: str
+    status: str
+    historical_or_current: Literal["CURRENT_OPERATIONAL_STATE","HISTORICAL_RESEARCH_EVIDENCE","UNAVAILABLE"]
+    as_of: datetime | None = None
+    event_time: datetime | None = None
+    received_at: datetime | None = None
+    computed_at: datetime
+    provider: str
+    source_role: str
+    freshness_status: FreshnessStatus
+    freshness_label_ko: str
+    auto_update_capable: bool
+    automatic_update_status: str
+    research_status: str
+    validation_status: str
+    pit_status: str
+    lookahead_status: str
+    data_quality_status: str
+    payload: dict[str, Any] | list[Any] | None = None
+    limitations: list[str] = Field(default_factory=list)
+    error_state: SafeError | None = None
+
+
+class AssetState(BaseModel):
+    schema_version: str = "1.0"
+    asset_id: Literal["NQ","GC","SI","CL","NG"]
+    standard_symbol: str
+    micro_symbol: str
+    as_of: datetime
+    computed_at: datetime
+    current_contract: dict[str, Any]
+    current_state: ComponentState
+    macro: ComponentState
+    fundamentals: ComponentState
+    market_drivers: ComponentState
+    technical: ComponentState
+    curve: ComponentState
+    positioning: ComponentState
+    options: ComponentState
+    cross_asset: ComponentState
+    events: ComponentState
+    historical_evidence: ComponentState
+    scenario_inputs: ComponentState
+    monthly_outlook: ComponentState
+    strategy: ComponentState
+    provider_health: list[ProviderHealth]
+    component_status: dict[str,str]
+    overall_data_status: str
+
+
 class CalendarEvent(BaseModel):
     event_id: str
     event_type: str

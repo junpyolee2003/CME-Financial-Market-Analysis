@@ -1,0 +1,6 @@
+asset,engine,status,actual_contract_current,predictive_claim
+NQ,src.market.technical,READY_AUXILIARY_RESEARCH,false,false
+GC,src.market.technical,READY_AUXILIARY_RESEARCH,false,false
+SI,src.market.technical,READY_AUXILIARY_RESEARCH,false,false
+CL,src.market.technical,READY_AUXILIARY_RESEARCH,false,false
+NG,src.market.technical,READY_AUXILIARY_RESEARCH,false,false

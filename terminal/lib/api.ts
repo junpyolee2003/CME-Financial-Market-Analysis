@@ -21,6 +21,9 @@ async function request<T>(path:string, parse:(value:unknown)=>T):Promise<ApiResu
 export const api = {
   macroOverview:()=>request<MacroOverview>("/api/v1/macro/overview",v=>overviewSchema.parse(v)),
   assets:()=>request<Asset[]>("/api/v1/assets",v=>assetSchema.array().parse((v as {assets:unknown}).assets)),
+  assetState:(asset:string)=>request<Record<string,unknown>>(`/api/v1/assets/${asset}/state`,v=>v as Record<string,unknown>),
+  chart:(dataset:string)=>request<Record<string,unknown>>(`/api/v1/charts/${dataset}?interval=1D`,v=>v as Record<string,unknown>),
+  calendar:()=>request<Record<string,unknown>>("/api/v1/calendar",v=>v as Record<string,unknown>),
   providers:()=>request<Provider[]>("/api/v1/providers",v=>providerSchema.array().parse((v as {providers:unknown}).providers)),
   systemStatus:()=>request<Record<string,unknown>>("/api/v1/system/status",v=>v as Record<string,unknown>),
 };

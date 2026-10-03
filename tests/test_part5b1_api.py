@@ -48,6 +48,7 @@ def test_configured_but_unprobed_providers_are_not_claimed_fresh(monkeypatch):
     monkeypatch.setenv("EIA_API_KEY","configured-secret-not-read")
     monkeypatch.setenv("TELEGRAM_API_ID","configured-secret-not-read")
     monkeypatch.setenv("TELEGRAM_API_HASH","configured-secret-not-read")
+    monkeypatch.setattr("services.api.providers.RuntimeStateStore.list_provider",lambda self,provider:[])
     providers={provider.provider_id:provider for provider in provider_registry()}
     for provider_id in ["fred","eia","telegram"]:
         provider=providers[provider_id]
@@ -72,8 +73,9 @@ def test_macro_registry_and_chart_truthfulness():
     assert all(s["intraday_available"] is False for s in series)
     charts=macro_chart_registry()
     assert all("CANDLE" not in c.chart_types_supported for c in charts)
-    assert all(c.AUTO_UPDATE_CAPABLE is False for c in charts+asset_chart_registry())
-    assert all(c.automatic_update_status in {"HOOK_READY_NOT_IMPLEMENTED","NOT_IMPLEMENTED"} for c in charts+asset_chart_registry())
+    assert all(c.AUTO_UPDATE_CAPABLE is (c.provider_id=="fred") for c in charts)
+    assert all(c.AUTO_UPDATE_CAPABLE is False for c in asset_chart_registry())
+    assert all(c.automatic_update_status in {"IMPLEMENTED","HOOK_READY_NOT_IMPLEMENTED","NOT_IMPLEMENTED"} for c in charts+asset_chart_registry())
     asset_charts=get("/api/v1/charts/registry").json()["datasets"]
     nq=next(x for x in asset_charts if x["dataset_id"]=="NQ_CONTINUOUS_RESEARCH")
     assert nq["chart_types_supported"]==["CANDLE","LINE"]

@@ -2,16 +2,19 @@
 from __future__ import annotations
 
 import os
+import asyncio
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 
-from .assets import asset_payload
-from .charts import chart_registry_payload
-from .health import health_payload, system_status_payload
+from .assets import asset_payload,asset_state
+from .charts import chart_payload,chart_registry_payload
+from .health import health_payload, runtime_status_payload, system_status_payload
 from .macro import overview_payload, regime_payload, series_envelope, series_registry_payload
 from .providers import provider_registry
 from .registry import ASSETS
+from services.calendar.service import calendar_payload,event_payload
 
 app=FastAPI(title="CME Governed Analysis API",version="1.0.0",docs_url="/api/docs",openapi_url="/api/openapi.json")
 origins=os.getenv("TERMINAL_CORS_ORIGINS","http://127.0.0.1:3000,http://localhost:3000").split(",")
@@ -52,9 +55,88 @@ async def asset(asset_id: str):
     return payload if payload is not None else {"status":"NO_DATA","error":{"code":"NO_DATA","message_ko":"등록되지 않은 자산입니다."}}
 
 
+@app.get("/api/v1/assets/{asset_id}/state")
+async def asset_full_state(asset_id: str):
+    state=asset_state(asset_id)
+    return state.model_dump(mode="json") if state else {"status":"NO_DATA"}
+
+
+def _asset_block(asset_id: str,block: str):
+    state=asset_state(asset_id)
+    return getattr(state,block).model_dump(mode="json") if state else {"status":"NO_DATA"}
+
+
+@app.get("/api/v1/assets/{asset_id}/macro")
+async def asset_macro(asset_id: str): return _asset_block(asset_id,"macro")
+
+
+@app.get("/api/v1/assets/{asset_id}/fundamentals")
+async def asset_fundamentals(asset_id: str): return _asset_block(asset_id,"fundamentals")
+
+
+@app.get("/api/v1/assets/{asset_id}/technical")
+async def asset_technical(asset_id: str): return _asset_block(asset_id,"technical")
+
+
+@app.get("/api/v1/assets/{asset_id}/curve")
+async def asset_curve(asset_id: str): return _asset_block(asset_id,"curve")
+
+
+@app.get("/api/v1/assets/{asset_id}/positioning")
+async def asset_positioning(asset_id: str): return _asset_block(asset_id,"positioning")
+
+
+@app.get("/api/v1/assets/{asset_id}/options")
+async def asset_options(asset_id: str): return _asset_block(asset_id,"options")
+
+
+@app.get("/api/v1/assets/{asset_id}/cross-asset")
+async def asset_cross_asset(asset_id: str): return _asset_block(asset_id,"cross_asset")
+
+
+@app.get("/api/v1/assets/{asset_id}/historical-evidence")
+async def asset_historical_evidence(asset_id: str): return _asset_block(asset_id,"historical_evidence")
+
+
+@app.get("/api/v1/assets/{asset_id}/events")
+async def asset_events(asset_id: str): return _asset_block(asset_id,"events")
+
+
+@app.get("/api/v1/assets/{asset_id}/scenario-inputs")
+async def asset_scenario_inputs(asset_id: str): return _asset_block(asset_id,"scenario_inputs")
+
+
 @app.get("/api/v1/charts/registry")
 async def charts_registry(): return chart_registry_payload()
 
 
+@app.get("/api/v1/charts/{dataset_id}")
+async def chart_data(dataset_id: str,start: str | None=None,end: str | None=None,interval: str="1D"):
+    return chart_payload(dataset_id,start,end,interval)
+
+
+@app.get("/api/v1/calendar")
+async def calendar(start: str | None=None,end: str | None=None,event_type: str | None=None,asset: str | None=None):
+    return calendar_payload(start,end,event_type,asset)
+
+
+@app.get("/api/v1/calendar/{event_id}")
+async def calendar_event(event_id: str):
+    return event_payload(event_id) or {"status":"NO_DATA"}
+
+
 @app.get("/api/v1/system/status")
 async def system_status(): return system_status_payload()
+
+
+@app.get("/api/v1/runtime/status")
+async def runtime_status(): return runtime_status_payload()
+
+
+@app.get("/api/v1/events/stream")
+async def event_stream():
+    async def updates():
+        while True:
+            yield "event: provider_status\ndata: {\"action\":\"refetch_runtime_status\"}\n\n"
+            await asyncio.sleep(30)
+    return StreamingResponse(updates(),media_type="text/event-stream",headers={"Cache-Control":"no-cache"})

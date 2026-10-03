@@ -1,0 +1,2 @@
+source_id,provider,event_types,verification_status,future_schedule,consensus
+alfred_release_vintages,FRED/ALFRED,ECONOMIC,VERIFIED_HISTORICAL_RELEASE,NOT_FABRICATED,NULL_NO_PROVIDER

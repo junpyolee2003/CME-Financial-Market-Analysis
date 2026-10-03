@@ -1,0 +1,7 @@
+component,status
+normalization,READY
+month_week_list,READY
+KST_conversion,READY_DST_AWARE
+event_routing,READY_NON_DIRECTIONAL
+future_official_schedules,PROVIDER_MISSING
+consensus,NULL_NO_PROVIDER
