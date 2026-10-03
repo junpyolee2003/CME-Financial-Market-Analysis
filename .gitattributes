@@ -1,2 +1,7 @@
 # Preserve collected raw files byte-for-byte while accepting their CRLF endings.
 data/raw/** -text whitespace=cr-at-eol
+
+# Hash-governed analytical artifacts must retain repository bytes on every OS.
+analysis/snapshots/dashboard_baseline_v1/** -text
+analysis/modeling/** -text
+analysis/strategy/** -text

@@ -51,7 +51,25 @@ def test_part6_commits_and_tracked_paths_are_unchanged(config):
 def test_all_frozen_part6c_hashes_match_and_were_recorded():
     frozen = json.loads((ROOT / "analysis/modeling/part6c/part6c_manifest.json").read_text())
     assert all(sha(ROOT / path) == expected for path, expected in frozen["tracked_output_hashes"].items())
-    assert all(sha(ROOT / item["path"]) == item["sha256"] for item in frozen["generated_model_objects"])
+
+    # Part 6C fitted model objects are research-regeneration artifacts under
+    # git-ignored data/modeling/.  A fresh runtime/dashboard clone may
+    # legitimately omit them.  If present they must match their frozen hash;
+    # if absent they must be explicitly ignored rather than silently missing
+    # from a supposedly tracked runtime contract.
+    assert len(frozen["generated_model_objects"]) == 5
+    for item in frozen["generated_model_objects"]:
+        path = ROOT / item["path"]
+        if path.exists():
+            assert sha(path) == item["sha256"]
+        else:
+            relative = str(path.relative_to(ROOT))
+            ignored = subprocess.run(
+                ["git", "check-ignore", "-q", relative],
+                cwd=ROOT,
+            ).returncode == 0
+            assert ignored, f"missing non-ignored Part 6C model object: {relative}"
+
     manifest = json.loads((OUT / "part7_manifest.json").read_text())
     assert len(manifest["part6c_input_hashes"]) == 16
 
