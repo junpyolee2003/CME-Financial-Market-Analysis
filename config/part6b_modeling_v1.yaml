@@ -1,0 +1,55 @@
+schema_version: 1
+part6a_frozen_commit: 2537b4fd00f5c1455336572c958293a28cbeede6
+research_end: 2025-12-31
+oos_start: 2006-01-01
+development_policy: PRE_2026_ONLY
+assets: [NQ, GC, SI, CL, NG]
+primary_targets: [5D, 10D, ME0, ME1, ME2, ME3]
+secondary_targets: [20D]
+outer_fold_source: analysis/modeling/part6a/walk_forward_folds.csv
+inner_cv_policy:
+  method: expanding_time_series
+  validation_years: 1
+  minimum_training_rows: 252
+  minimum_validation_rows: 60
+  maximum_splits: 3
+  insufficient_policy: FIXED_DEFAULT_RECORDED
+minimum_feature_coverage: 0.70
+minimum_validation_rows: 30
+minimum_complete_case_rows: 60
+minimum_event_sample: 30
+context_event_sample: 10
+fdr_alpha: 0.05
+random_seed: 42
+model_families: [B0_ZERO, B1_EXPANDING_MEAN, OLS, RIDGE, ELASTIC_NET, B2_BASE_RATE, LOGISTIC_L2]
+hyperparameter_grids:
+  ridge_alpha: [0.1, 1.0, 10.0, 100.0]
+  elastic_alpha: [0.001, 0.01, 0.1]
+  elastic_l1_ratio: [0.25, 0.5, 0.75]
+  logistic_c: [0.1, 1.0, 10.0]
+  defaults: {ridge_alpha: 1.0, elastic_alpha: 0.01, elastic_l1_ratio: 0.5, logistic_c: 1.0}
+preprocessing_policy:
+  scaler: FOLD_TRAIN_ONLY_STANDARD_SCALER
+  imputer: FOLD_TRAIN_ONLY_MEDIAN
+  regime_encoder: FOLD_TRAIN_ONLY_ONE_HOT_UNKNOWN_SAFE
+  calendar_controls: [month_end_days_remaining]
+  complete_case_sensitivity: true
+subsample_boundaries:
+  PRE_2018: [2000-01-01, 2017-12-31]
+  "2018_2021": [2018-01-01, 2021-12-31]
+  "2022_2025": [2022-01-01, 2025-12-31]
+regime_minimum_sample: 30
+cross_asset_lags: [-5, -1, 0, 1, 5]
+rolling_correlation_windows: [20, 60, 120]
+inference:
+  fixed_horizon_hac_lags: {5D: 4, 10D: 9, 20D: 19}
+  month_end_aggregation: destination_target_month
+retention_rules:
+  core_primary_q_max: 0.05
+  core_positive_fold_share_min: 0.60
+  twenty_day_alone_core_allowed: false
+  research_only_core_allowed: false
+  manual_promotion_allowed: false
+event_windows: [-20, -10, -5, -1, 0, 1, 5, 10, 20]
+event_random_seed: 42
+options_status: DEFERRED_LICENSE_REQUIRED

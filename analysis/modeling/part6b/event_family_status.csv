@@ -1,0 +1,15 @@
+event_family,registered_model_eligibility,tracked_event_count,part6b_status,consensus,surprise,directional_effect,political_direction_mapping,result_available_at_required,limitations
+CORPORATE,DEFERRED_SOURCE,0,DEFERRED_SOURCE,,,,,False,No ad-hoc web events; association only
+ENERGY,EVENT_CONTEXT_ONLY,2256,EVENT_CONTEXT_ONLY,,,,,False,No ad-hoc web events; association only
+EXECUTIVE_ACTION,EVENT_CONTEXT_ONLY,0,EVENT_CONTEXT_ONLY,,,,,False,No ad-hoc web events; association only
+FUTURES_MARKET_STRUCTURE,DEFERRED_SOURCE,0,DEFERRED_SOURCE,,,,,False,No ad-hoc web events; association only
+GEOPOLITICAL_POLICY,EVENT_CONTEXT_ONLY,0,EVENT_CONTEXT_ONLY,,,,,False,No ad-hoc web events; association only
+MACRO,EVENT_MODEL_ELIGIBLE,3945,STATISTICALLY_TESTED,,,,,False,No ad-hoc web events; association only
+MONETARY_POLICY,EVENT_CONTEXT_ONLY,0,EVENT_CONTEXT_ONLY,,,,,False,No ad-hoc web events; association only
+POSITIONING,EVENT_MODEL_ELIGIBLE,1883,STATISTICALLY_TESTED,,,,,False,No ad-hoc web events; association only
+US_ELECTION,EVENT_CONTEXT_ONLY,0,EVENT_CONTEXT_ONLY,,,,,True,No ad-hoc web events; association only
+US_FISCAL,EVENT_CONTEXT_ONLY,0,EVENT_CONTEXT_ONLY,,,,,False,No ad-hoc web events; association only
+US_LEGISLATION,EVENT_CONTEXT_ONLY,0,EVENT_CONTEXT_ONLY,,,,,False,No ad-hoc web events; association only
+US_REGULATION,EVENT_CONTEXT_ONLY,0,EVENT_CONTEXT_ONLY,,,,,False,No ad-hoc web events; association only
+US_SANCTIONS,EVENT_CONTEXT_ONLY,0,EVENT_CONTEXT_ONLY,,,,,False,No ad-hoc web events; association only
+US_TRADE_POLICY,EVENT_CONTEXT_ONLY,0,EVENT_CONTEXT_ONLY,,,,,False,No ad-hoc web events; association only

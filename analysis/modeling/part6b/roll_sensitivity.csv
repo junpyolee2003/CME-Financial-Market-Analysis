@@ -1,0 +1,6 @@
+asset,roll_status,target_source_role,pnl_validity,sensitivity_run,limitations
+CL,LIMITED_NO_EXACT_ROLL_MAP,HISTORICAL_CONTINUOUS_AUXILIARY,NOT_VALID_FOR_EXACT_FUTURES_PNL,False,No defensible exact contract roll map; none fabricated
+GC,LIMITED_NO_EXACT_ROLL_MAP,HISTORICAL_CONTINUOUS_AUXILIARY,NOT_VALID_FOR_EXACT_FUTURES_PNL,False,No defensible exact contract roll map; none fabricated
+NG,LIMITED_NO_EXACT_ROLL_MAP,HISTORICAL_CONTINUOUS_AUXILIARY,NOT_VALID_FOR_EXACT_FUTURES_PNL,False,No defensible exact contract roll map; none fabricated
+NQ,LIMITED_NO_EXACT_ROLL_MAP,HISTORICAL_CONTINUOUS_AUXILIARY,NOT_VALID_FOR_EXACT_FUTURES_PNL,False,No defensible exact contract roll map; none fabricated
+SI,LIMITED_NO_EXACT_ROLL_MAP,HISTORICAL_CONTINUOUS_AUXILIARY,NOT_VALID_FOR_EXACT_FUTURES_PNL,False,No defensible exact contract roll map; none fabricated

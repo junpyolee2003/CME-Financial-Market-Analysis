@@ -1,0 +1,41 @@
+context,left_series,right_series,analysis,n,value,latest_pre2026_value,relationship_status,causal_claim,limitations,raw_p
+COPPER_NQ,COPPER,NQ,relative_strength_divergence_20D,6326,0.00332049178412,0.0972695999079,DESCRIPTIVE_RELATIONSHIP,False,Association only,
+COPPER_NQ,COPPER,NQ,rolling_correlation_120D,6227,0.221968098898,0.230198250756,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+COPPER_NQ,COPPER,NQ,rolling_correlation_20D,6327,0.215119612863,0.138902773819,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+COPPER_NQ,COPPER,NQ,rolling_correlation_60D,6287,0.22223753347,0.451351430292,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+COPPER_NQ,COPPER,NQ,volatility_spillover_association,6327,0.211380044938,,DESCRIPTIVE_RELATIONSHIP,False,Contemporaneous volatility association; no direction or causality,7.82499971819e-65
+COPPER_SI,COPPER,SI,relative_strength_divergence_20D,6338,0.000952020857384,-0.098124410319,DESCRIPTIVE_RELATIONSHIP,False,Association only,
+COPPER_SI,COPPER,SI,rolling_correlation_120D,6239,0.389224276958,0.417986639014,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+COPPER_SI,COPPER,SI,rolling_correlation_20D,6339,0.378723445517,0.79078938172,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+COPPER_SI,COPPER,SI,rolling_correlation_60D,6299,0.385674269991,0.636011909263,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+COPPER_SI,COPPER,SI,volatility_spillover_association,6339,0.538390893623,,DESCRIPTIVE_RELATIONSHIP,False,Contemporaneous volatility association; no direction or causality,0
+DXY_GC,DXY,GC,relative_strength_divergence_20D,6334,-0.00733794019411,-0.0382803034895,DESCRIPTIVE_RELATIONSHIP,False,Association only,
+DXY_GC,DXY,GC,rolling_correlation_120D,6235,-0.42818802293,-0.31413130613,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+DXY_GC,DXY,GC,rolling_correlation_20D,6335,-0.431525694067,-0.2080528557,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+DXY_GC,DXY,GC,rolling_correlation_60D,6295,-0.428963536775,-0.182110062081,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+DXY_GC,DXY,GC,volatility_spillover_association,6335,0.480084190923,,DESCRIPTIVE_RELATIONSHIP,False,Contemporaneous volatility association; no direction or causality,0
+GC_SI,GC,SI,relative_strength_divergence_20D,6336,0.00239443882995,-0.149690335859,DESCRIPTIVE_RELATIONSHIP,False,Association only,
+GC_SI,GC,SI,rolling_correlation_120D,6237,0.776487292665,0.729465824411,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+GC_SI,GC,SI,rolling_correlation_20D,6337,0.778514121386,0.724488962144,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+GC_SI,GC,SI,rolling_correlation_60D,6297,0.777775131162,0.763889828921,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+GC_SI,GC,SI,volatility_spillover_association,6337,0.765577480994,,DESCRIPTIVE_RELATIONSHIP,False,Contemporaneous volatility association; no direction or causality,0
+GOLD_SILVER_RATIO_SI,GOLD_SILVER_RATIO,SI,relative_strength_divergence_20D,6336,0.00231448703238,-0.297009940669,DESCRIPTIVE_RELATIONSHIP,False,Association only,
+GOLD_SILVER_RATIO_SI,GOLD_SILVER_RATIO,SI,rolling_correlation_120D,6237,-0.823913209501,-0.899280007665,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+GOLD_SILVER_RATIO_SI,GOLD_SILVER_RATIO,SI,rolling_correlation_20D,6337,-0.806676017401,-0.975088473177,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+GOLD_SILVER_RATIO_SI,GOLD_SILVER_RATIO,SI,rolling_correlation_60D,6297,-0.818766339751,-0.922695731595,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+GOLD_SILVER_RATIO_SI,GOLD_SILVER_RATIO,SI,volatility_spillover_association,6337,0.910907708054,,DESCRIPTIVE_RELATIONSHIP,False,Contemporaneous volatility association; no direction or causality,0
+REAL_YIELD_GC,REAL_YIELD,GC,relative_strength_divergence_20D,5471,-0.0107384800898,0.0718085445118,DESCRIPTIVE_RELATIONSHIP,False,Association only,
+REAL_YIELD_GC,REAL_YIELD,GC,rolling_correlation_120D,5372,-0.248207010587,-0.119772829311,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+REAL_YIELD_GC,REAL_YIELD,GC,rolling_correlation_20D,5472,-0.249852960449,0.172379679215,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+REAL_YIELD_GC,REAL_YIELD,GC,rolling_correlation_60D,5432,-0.25018294452,0.0755553947092,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+REAL_YIELD_GC,REAL_YIELD,GC,volatility_spillover_association,5472,0.491209846566,,DESCRIPTIVE_RELATIONSHIP,False,Contemporaneous volatility association; no direction or causality,0
+VIX_NQ,VIX,NQ,relative_strength_divergence_20D,6136,0.0112164110176,-0.143900629215,DESCRIPTIVE_RELATIONSHIP,False,Association only,
+VIX_NQ,VIX,NQ,rolling_correlation_120D,6037,-0.73472263037,-0.752275311335,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+VIX_NQ,VIX,NQ,rolling_correlation_20D,6137,-0.725794196238,-0.679712043765,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+VIX_NQ,VIX,NQ,rolling_correlation_60D,6097,-0.733823466753,-0.7791529961,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+VIX_NQ,VIX,NQ,volatility_spillover_association,6137,0.280451080749,,DESCRIPTIVE_RELATIONSHIP,False,Contemporaneous volatility association; no direction or causality,2.67827711873e-111
+WTI_RATES,CL,REAL_YIELD,relative_strength_divergence_20D,5476,0.0718911070216,-0.0753045549326,DESCRIPTIVE_RELATIONSHIP,False,Association only,
+WTI_RATES,CL,REAL_YIELD,rolling_correlation_120D,5377,-0.0193140233385,0.194805715521,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+WTI_RATES,CL,REAL_YIELD,rolling_correlation_20D,5477,-0.00858066470817,-0.0331087277777,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+WTI_RATES,CL,REAL_YIELD,rolling_correlation_60D,5437,-0.0186004947555,0.268780546957,DESCRIPTIVE_RELATIONSHIP,False,Historical continuous auxiliary series where applicable,
+WTI_RATES,CL,REAL_YIELD,volatility_spillover_association,5477,0.179144674917,,DESCRIPTIVE_RELATIONSHIP,False,Contemporaneous volatility association; no direction or causality,9.9301713427e-41
