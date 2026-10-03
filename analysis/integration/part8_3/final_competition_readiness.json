@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-10-03",
+  "implemented": true,
+  "locally_verified": true,
+  "browser_verified": true,
+  "external_provider_unavailable": true,
+  "requires_native_windows_retest": true,
+  "competition_ready": false,
+  "readiness_blockers": [
+    "Native Windows retest of repaired official calendar sources and native toast path",
+    "Official sources that remain inaccessible or lack a verified structured future schedule",
+    "Actual entitled CME contract quote and options adapters remain unavailable"
+  ],
+  "2026_outcomes_used": false,
+  "model_fitting_performed": false,
+  "part6_runner_invoked": false,
+  "part7_runner_invoked": false
+}

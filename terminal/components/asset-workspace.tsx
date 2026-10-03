@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { api, API_BASE_URL } from "@/lib/api";
 import { ASSET_FALLBACKS } from "@/config/navigation";
 import { ASSET_SECTIONS, ko, pct, num } from "@/lib/presentation";
@@ -35,10 +35,27 @@ export function ForecastTable({ forecast }: { forecast: any }) {
             </tr>
           </thead>
           <tbody>
+            <tr className="forecast-group predictive-group">
+              <td colSpan={9}>
+                <b>단기 예측 구성요소 · 5D / 10D</b>
+                <small>검증된 경우에만 방향 신호에 참여</small>
+              </td>
+            </tr>
             {["5D", "10D", "20D", "ME0", "ME1", "ME2", "ME3"].map((t) => {
               const f = forecast.selected_component_by_target[t];
               return (
-                <tr key={t}>
+                <Fragment key={t}>
+                {t === "20D" && (
+                  <tr className="forecast-group benchmark-group" key="benchmark-heading">
+                    <td colSpan={9}>
+                      <b>중기·월말 벤치마크 · 20D / ME0–ME3</b>
+                      <small>
+                        예측 신호가 아닙니다. 벤치마크 분포이며 실제 월말·현재 계약 가격을 뜻하지 않습니다.
+                      </small>
+                    </td>
+                  </tr>
+                )}
+                <tr key={t} className={t === "5D" || t === "10D" ? "predictive-row" : "benchmark-row"}>
                   <th>
                     {t}
                     {t === "20D" && <small>월간 근사 · 실제 월말 아님</small>}
@@ -65,6 +82,7 @@ export function ForecastTable({ forecast }: { forecast: any }) {
                     </small>
                   </td>
                 </tr>
+                </Fragment>
               );
             })}
           </tbody>
@@ -574,7 +592,7 @@ export function AssetWorkspace() {
             scalar={ratio}
             events={events}
             system={state?.technical?.payload?.system_overlays}
-            datasetId={selected}
+            datasetId={`${selected}_CONTINUOUS_RESEARCH`}
             interval={interval}
             onInterval={setInterval}
             comparison={chartLayout > 1 ? undefined : comparison}

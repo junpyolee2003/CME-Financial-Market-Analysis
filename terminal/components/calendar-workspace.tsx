@@ -323,9 +323,11 @@ export function CalendarWorkspace() {
             <thead>
               <tr>
                 <th>공식 소스</th>
-                <th>연결</th>
+                <th>접근 / 파서</th>
+                <th>미래 건수 / 최근 일정</th>
                 <th>마지막 성공</th>
                 <th>다음 확인</th>
+                <th>세부 유형</th>
                 <th>안내</th>
               </tr>
             </thead>
@@ -343,10 +345,13 @@ export function CalendarWorkspace() {
                   </td>
                   <td>
                     <Badge value={s.status} />
+                    <small>{ko(s.access_status)} / {ko(s.parser_status)}</small>
                   </td>
+                  <td>{s.future_event_count ?? s.event_count ?? 0}<small>{s.nearest_verified_future_event ?? "검증 미래 일정 없음"}</small></td>
                   <td>{s.last_successful_update ?? "성공 기록 없음"}</td>
                   <td>{s.next_retry_at ?? "예정 확인 필요"}</td>
-                  <td>{s.error_message_safe ?? "확인된 일정만 제공"}</td>
+                  <td>{s.affected_event_subtypes?.join(" / ") || "확인된 세부 유형 없음"}</td>
+                  <td>{s.safe_error_reason ?? s.error_message_safe ?? "확인된 일정만 제공"}<small>{ko(s.freshness_status)}</small></td>
                 </tr>
               ))}
             </tbody>
@@ -369,6 +374,7 @@ export function CalendarWorkspace() {
                     <h4>
                       {e.title_ko}{" "}
                       <button
+                        className="favorite-star"
                         aria-label={`${e.title_ko} 즐겨찾기`}
                         onClick={() => toggleFavorite(e.event_id)}
                       >

@@ -49,6 +49,18 @@ const COMMANDS = [
     ["사용자 설정", "tool:설정"],
   ],
 ] as [string, string][];
+function nextEventKst(event: any): string {
+  if (!event?.scheduled_at) return `${event?.display_date ?? "—"} · 시간 미정`;
+  return new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(event.scheduled_at));
+}
 export function TerminalShell({
   children,
   active,
@@ -68,7 +80,10 @@ export function TerminalShell({
     const unsubscribe = subscribePreferences(setPreferences);
     const load = () =>
       void api.resource("/api/v1/dashboard/topbar").then((r) => {
-        if (r.ok) setData(r.data);
+        if (r.ok) {
+          setData(r.data);
+          window.dispatchEvent(new Event("cme-runtime-refresh"));
+        }
       });
     load();
     const timer = setInterval(load, 60000);
@@ -190,7 +205,7 @@ export function TerminalShell({
             다음 주요 이벤트{" "}
             <b>
               {data?.next_verified_event
-                ? `${data.next_verified_event.title_ko} · ${data.next_verified_event.scheduled_time_kst ?? data.next_verified_event.display_date} ${!data.next_verified_event.scheduled_at ? "시간 미정" : ""}`
+                ? `${data.next_verified_event.title_ko} · ${nextEventKst(data.next_verified_event)} KST`
                 : "확인된 미래 주요 일정 없음 · 범위 확인 필요"}
             </b>
           </span>

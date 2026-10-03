@@ -60,6 +60,8 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
+  white-space: nowrap;
+  min-width: max-content;
 }
 .brand-mark {
   padding: 8px 9px;
@@ -71,6 +73,15 @@ button {
 .brand strong {
   display: block;
   font-weight: 800;
+}
+.favorite-star {
+  min-width: 26px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  margin-left: 5px;
+  line-height: 24px;
+  text-align: center;
 }
 .brand small {
   display: block;
@@ -1279,6 +1290,25 @@ summary {
 }
 .forecast-table + p {
   margin-top: 12px;
+}
+.forecast-group td {
+  position: static !important;
+  padding: 10px 12px;
+  background: #202442;
+  border-top: 2px solid var(--accent);
+  color: var(--text);
+}
+.forecast-group small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.benchmark-group td {
+  border-top-color: var(--warning);
+  background: #29233b;
+}
+.benchmark-row {
+  background: rgba(246, 200, 95, 0.035);
 }
 .table-scroll a {
   color: #b7b9ff;

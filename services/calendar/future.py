@@ -6,7 +6,9 @@ from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlparse
 from services.runtime.store import RuntimeStateStore
 from services.calendar.sources import (
@@ -20,6 +22,9 @@ from services.calendar.sources import (
     parse_ics,
     parse_html_schedule,
     parse_fomc,
+    parse_bea,
+    parse_g17,
+    parse_ism,
     parse_earnings,
     parse_cme,
     parse_official_structured,
@@ -85,6 +90,12 @@ def collect(source, today, fetcher=fetch):
             events = parse_ics(body, source)
         elif source == "fed":
             events = parse_fomc(body)
+        elif source == "bea":
+            events = parse_bea(body)
+        elif source == "fed_g17":
+            events = parse_g17(body)
+        elif source == "ism":
+            events = parse_ism(body)
         elif source == "cftc_schedule":
             events = parse_cftc(body)
         elif source == "eia_petroleum":
@@ -99,7 +110,11 @@ def collect(source, today, fetcher=fetch):
             events = parse_html_schedule(body, source)
     events = [e for e in events if e["scheduled_date"] >= today.isoformat()]
     if not events:
-        raise ValueError("NO_VERIFIABLE_FUTURE_SCHEDULE_ROWS")
+        reason = {
+            "cme_calendar": "NO_VERIFIED_PUBLIC_CME_STRUCTURED_ROWS",
+            "dol": "NO_EXPLICIT_DOL_FUTURE_SCHEDULE",
+        }.get(source, "NO_VERIFIABLE_FUTURE_SCHEDULE_ROWS")
+        raise ValueError(reason)
     for e in events:
         if source == "policy_calendar":
             e["source_url"] = url
@@ -150,14 +165,26 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
             )
         status.update(
             status="VERIFIED_FUTURE_SCHEDULE",
+            access_status="ACCESS_OK",
+            parser_status="PARSED",
             events=events,
             fetched_at=stamp,
             last_successful_update=stamp,
             source_document_sha256=digest,
             source_url=url,
             error_state=None,
+            error_message_safe=None,
+            safe_error_reason=None,
         )
     except Exception as exc:
+        access_ok = isinstance(exc, ValueError)
+        safe_reason = (
+            f"HTTP_{exc.code}"
+            if isinstance(exc, HTTPError)
+            else str(exc)
+            if re.fullmatch(r"[A-Z0-9_]+", str(exc))
+            else type(exc).__name__
+        )
         status.update(
             status=(
                 "PROVIDER_UNAVAILABLE"
@@ -165,6 +192,15 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
                 else "SOURCE_ERROR"
             ),
             error_state=type(exc).__name__,
+            access_status=(
+                "ACCESS_OK"
+                if access_ok
+                else "NOT_CONFIGURED"
+                if isinstance(exc, LookupError)
+                else "ACCESS_FAILED"
+            ),
+            parser_status="PARSER_FAILED" if access_ok else "NOT_RUN",
+            safe_error_reason=safe_reason,
             error_message_safe=(
                 "필수 공급자 설정 없음"
                 if isinstance(exc, LookupError)
@@ -172,6 +208,15 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
             ),
         )
     status["event_count"] = len(status["events"])
+    future = [e for e in status["events"] if e.get("scheduled_date", "") >= now.date().isoformat()]
+    status["future_event_count"] = len(future)
+    status["nearest_verified_future_event"] = min(
+        (e.get("scheduled_at") or e.get("scheduled_date") for e in future),
+        default=None,
+    )
+    status["affected_event_subtypes"] = sorted(
+        {e.get("event_subtype") for e in status["events"] if e.get("event_subtype")}
+    )
     store.write("calendar", source, status)
     return status
 
@@ -208,6 +253,31 @@ def schedule_state(store=None, now=None):
                 "configured": False,
             }
         )
+        record.setdefault("access_status", "NOT_ATTEMPTED")
+        record.setdefault("parser_status", "NOT_RUN")
+        record.setdefault("event_count", len(record.get("events", [])))
+        retained_future = [
+            event
+            for event in record.get("events", [])
+            if event.get("scheduled_date", "") >= now.date().isoformat()
+        ]
+        record.setdefault("future_event_count", len(retained_future))
+        record.setdefault(
+            "nearest_verified_future_event",
+            min(
+                (
+                    event.get("scheduled_at") or event.get("scheduled_date")
+                    for event in retained_future
+                ),
+                default=None,
+            ),
+        )
+        record.setdefault("last_attempt", None)
+        record.setdefault("next_retry_at", None)
+        record.setdefault("affected_event_subtypes", sorted({
+            e.get("event_subtype") for e in record.get("events", []) if e.get("event_subtype")
+        }))
+        record.setdefault("safe_error_reason", record.get("error_message_safe"))
         stamp = record.get("last_successful_update")
         age = (now - datetime.fromisoformat(stamp)).total_seconds() if stamp else None
         freshness = (

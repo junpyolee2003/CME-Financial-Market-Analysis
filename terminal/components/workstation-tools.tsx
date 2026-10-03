@@ -19,6 +19,7 @@ import {
 } from "@/lib/preferences";
 import {
   copyJson,
+  buildTechnicalIndicatorContext,
   evaluateAlerts,
   exportCsv,
   exportJson,
@@ -267,6 +268,8 @@ export function AlertCenterTool() {
     [condition, setCondition] = useState("ANY_VERIFIED"),
     [threshold, setThreshold] = useState(""),
     [lead, setLead] = useState("1440"),
+    [dateLead, setDateLead] = useState("1"),
+    [timeframe, setTimeframe] = useState<"1D" | "1W">("1D"),
     [cooldown, setCooldown] = useState("60"),
     [repeating, setRepeating] = useState(true),
     [importance, setImportance] = useState("HIGH"),
@@ -288,7 +291,15 @@ export function AlertCenterTool() {
       condition,
       asset,
       threshold: threshold ? Number(threshold) : undefined,
-      leadMinutes: type === "EVENT" ? Number(lead) : undefined,
+      timeframe: type === "TECHNICAL" ? timeframe : undefined,
+      leadMinutes:
+        type === "EVENT" || (type === "PORTFOLIO" && condition === "HIGH_EVENT")
+          ? Number(lead)
+          : undefined,
+      dateLeadDays:
+        type === "EVENT" || (type === "PORTFOLIO" && condition === "HIGH_EVENT")
+          ? Number(dateLead)
+          : undefined,
       importance: type === "EVENT" ? importance : undefined,
       activeStart: activeStart || undefined,
       activeEnd: activeEnd || undefined,
@@ -400,8 +411,18 @@ export function AlertCenterTool() {
             onChange={(e) => setThreshold(e.target.value)}
           />
         )}
-        {type === "EVENT" && (
+        {type === "TECHNICAL" && (
+          <label>
+            실제 가용 연구 주기{" "}
+            <select value={timeframe} onChange={(e) => setTimeframe(e.target.value as "1D" | "1W")}>
+              <option value="1D">일간 1D</option>
+              <option value="1W">주간 1W</option>
+            </select>
+          </label>
+        )}
+        {(type === "EVENT" || (type === "PORTFOLIO" && condition === "HIGH_EVENT")) && (
           <>
+            <label>정확한 시각 일정 선행 분</label>
             <input
               aria-label="이벤트 선행 분"
               type="number"
@@ -409,6 +430,16 @@ export function AlertCenterTool() {
               value={lead}
               onChange={(e) => setLead(e.target.value)}
             />
+            <label>
+              날짜만 확인된 일정 선행 일수{" "}
+              <input
+                aria-label="날짜 일정 선행 일"
+                type="number"
+                min="0"
+                value={dateLead}
+                onChange={(e) => setDateLead(e.target.value)}
+              />
+            </label>
             <select value={importance} onChange={(e) => setImportance(e.target.value)}>
               <option>HIGH</option><option>MEDIUM</option><option>LOW</option>
             </select>
@@ -531,6 +562,9 @@ export function AlertCenterTool() {
           )
             for (const record of records)
               new Notification(record.title, { body: record.message });
+          if (records.length && p.alerts.channels.windows)
+            for (const record of records)
+              void api.notifyWindows(record.title, record.message, true);
           setStatus(
             records.length
               ? `${records.length}건 기록됨`
@@ -606,10 +640,30 @@ export function AlertRuntime() {
         preferences.portfolio.accountEquity,
         preferences.portfolio.positions,
       );
+      const technicalRules = preferences.alerts.rules.filter(
+        (rule) => rule.enabled && rule.type === "TECHNICAL" && rule.asset,
+      );
+      const requested = [
+        ...new Set(
+          technicalRules.map((rule) => `${rule.asset}:${rule.timeframe ?? "1D"}`),
+        ),
+      ];
+      const chartResults = await Promise.all(
+        requested.map(async (key) => {
+          const [asset, timeframe] = key.split(":");
+          const result = await api.chart(`${asset}_CONTINUOUS_RESEARCH`, timeframe);
+          return [key, result.ok ? result.data.bars ?? [] : []] as const;
+        }),
+      );
+      if (!active) return;
+      const technical = buildTechnicalIndicatorContext(
+        Object.fromEntries(chartResults) as Record<string, import("@/lib/indicators").Bar[]>,
+      );
       const now = new Date().toISOString();
       const records = evaluateAlerts(preferences, {
         now,
         exactPrices: {},
+        ...technical,
         strategy,
         previousStrategy: previous.current.strategy,
         providerStates,
@@ -634,6 +688,9 @@ export function AlertRuntime() {
       )
         for (const record of records)
           new Notification(record.title, { body: record.message });
+      if (preferences.alerts.channels.windows)
+        for (const record of records)
+          void api.notifyWindows(record.title, record.message, true);
     };
     void evaluate();
     const timer = window.setInterval(() => void evaluate(), 60_000);

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-10-03",
+  "command_windows": ".\\.venv\\Scripts\\python.exe .\\scripts\\calendar_source_acceptance.py",
+  "loads_root_dotenv": true,
+  "prints_secret_values": false,
+  "normal_provider_unavailable_exit_code": 0,
+  "fields": ["source_id", "status", "event_count", "nearest_event", "error_type", "safe_message"],
+  "native_windows_baseline": {
+    "verified": {"bls": 8, "census": 7, "eia_petroleum": 13, "eia_storage": 8, "cftc_schedule": 12, "fred_calendar": 41, "earnings": 2},
+    "source": "user-supplied native Windows acceptance results"
+  },
+  "cloud_retest": {
+    "verified": {"cftc_schedule": 12, "eia_petroleum": 13, "eia_storage": 8, "fred_calendar": 41},
+    "provider_unavailable": ["earnings", "policy_calendar"],
+    "network_or_source_error": ["bea", "bls", "budget", "census", "cme_calendar", "dol", "executive", "fed", "fed_g17", "geopolitical", "ism", "legislation", "opec", "regulatory", "sanctions", "supply_disruptions", "tariffs", "treasury", "us_elections"],
+    "authoritative_for_native_windows": false
+  }
+}

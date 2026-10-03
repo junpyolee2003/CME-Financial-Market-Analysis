@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "technical_timeframes": ["1D", "1W"],
+  "technical_inputs": ["RSI", "MACD", "MACD_SIGNAL", "SMA", "BOLLINGER_UPPER", "BOLLINGER_LOWER", "CLOSE"],
+  "input_source_role": "CONTINUOUS_RESEARCH_SERIES",
+  "intraday_fabrication": false,
+  "unsupported_reason": "AVAILABLE_TIMEFRAME_INDICATOR_REQUIRED",
+  "date_only_policy": {
+    "midnight_timestamp_invented": false,
+    "window_unit": "KST_CALENDAR_DAY",
+    "reason": "DATE_ONLY_VERIFIED_EVENT_WINDOW_TIME_UNKNOWN"
+  },
+  "auxiliary_price_substitutes_exact_cme": false,
+  "portfolio_or_journal_enters_research": false
+}

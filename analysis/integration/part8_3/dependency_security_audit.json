@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "initial_findings": [
+    {"package": "vitest", "severity": "critical", "advisory": "GHSA-5xrq-8626-4rwp", "scope": "development test runner UI server"},
+    {"package": "vitest/@vitest/mocker", "severity": "moderate", "advisory": "GHSA-82fw-gwwq-j7x9", "scope": "development test mocking server"}
+  ],
+  "resolution": "Updated direct dev dependency vitest from 3.2.4 to 4.1.11 without force.",
+  "post_update_npm_audit": {"total": 0, "critical": 0, "high": 0, "moderate": 0, "low": 0},
+  "production_dependency_exposure": false,
+  "force_update_used": false
+}

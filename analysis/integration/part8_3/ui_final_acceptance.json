@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "implemented": [
+    "macro runtime refresh signal and 60-second body refresh",
+    "dynamic governed macro confidence",
+    "persistent continuous-research chart watermark",
+    "forecast predictive versus benchmark grouping",
+    "localized Korean KST next-event text",
+    "desktop brand no-wrap",
+    "compact favorite-star control",
+    "expanded per-source calendar status audit"
+  ],
+  "labels": {
+    "chart": "연속 연구계열 · 실제 CME 계약가 아님",
+    "benchmark": "예측 신호가 아닙니다. 벤치마크 분포이며 실제 월말·현재 계약 가격을 뜻하지 않습니다."
+  },
+  "browser_verified": true,
+  "browser": {
+    "engine": "Chromium",
+    "viewports": [[1600, 1100], [900, 1000]],
+    "console_errors": 0,
+    "page_errors": 0,
+    "taxonomy_rows": 106
+  },
+  "native_windows_retest_required": true
+}

@@ -211,8 +211,8 @@ for family in GOVERNED_REGISTRY["families"]:
 for subtype in ("ISM_MANUFACTURING", "ISM_SERVICES"):
     TAXONOMY[subtype] = ("ECONOMIC", GOVERNED_LABELS[subtype], ["ism"])
 OFFICIAL_SOURCES["ism"] = (
-    "ISM 공식 발표 일정 · 공급자 확인 필요",
-    "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/",
+    "ISM 공식 발표 일정",
+    "https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/",
 )
 
 # Mapping is only for shared-release coverage, not inferred values or model features.

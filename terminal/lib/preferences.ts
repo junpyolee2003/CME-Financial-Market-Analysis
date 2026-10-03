@@ -24,7 +24,9 @@ export type AlertRule = {
   condition: string;
   asset?: string;
   threshold?: number;
+  timeframe?: "1D" | "1W";
   leadMinutes?: number;
+  dateLeadDays?: number;
   importance?: string;
   activeStart?: string;
   activeEnd?: string;

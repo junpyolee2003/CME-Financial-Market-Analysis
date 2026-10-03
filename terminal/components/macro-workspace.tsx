@@ -15,12 +15,21 @@ export function MacroWorkspace() {
     [metric, setMetric] = useState<any>(null),
     [favorites, setFavorites] = useState<string[]>([]);
   useEffect(() => {
-    void api.macroOverview().then((r) => {
-      if (r.ok) setOverview(r.data);
-    });
-    void api.resource("/api/v1/dashboard/macro").then((r) => {
-      if (r.ok) setDetail(r.data);
-    });
+    const load = () => {
+      void api.macroOverview().then((r) => {
+        if (r.ok) setOverview(r.data);
+      });
+      void api.resource("/api/v1/dashboard/macro").then((r) => {
+        if (r.ok) setDetail(r.data);
+      });
+    };
+    load();
+    const timer = window.setInterval(load, 60_000);
+    window.addEventListener("cme-runtime-refresh", load);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("cme-runtime-refresh", load);
+    };
   }, []);
   useEffect(() => {
     setFavorites(readPreferences().favoriteMacro);
@@ -38,7 +47,7 @@ export function MacroWorkspace() {
           <p>{overview?.explanation?.summary_ko}</p>
           <p>
             기준일 {regime?.effective_date?.slice(0, 10) ?? "—"} · 부분 월 관측
-            · 신뢰도 0.1662 · 동결 연구이며 현재 레짐 재추정 아님
+            · 신뢰도 {pct(regime?.confidence)} · 동결 연구이며 현재 레짐 재추정 아님
           </p>
         </div>
         <Evidence
@@ -89,6 +98,7 @@ export function MacroWorkspace() {
                             <small>{m.dataset_id}</small>
                           </button>
                           <button
+                            className="favorite-star"
                             aria-label={`${m.dataset_id} 즐겨찾기`}
                             onClick={() =>
                               updatePreferences((preferences) => {

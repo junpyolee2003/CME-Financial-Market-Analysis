@@ -27,7 +27,10 @@ SOURCES = {
         "Census 공식 일정",
         "https://www.census.gov/economic-indicators/calendar-listview.html",
     ),
-    "fed_g17": ("연준 산업생산 일정", "https://www.federalreserve.gov/releases/g17/"),
+    "fed_g17": (
+        "연준 산업생산 일정",
+        "https://www.federalreserve.gov/releases/g17/release_dates.htm",
+    ),
     "dol": ("DOL 실업수당 일정", "https://www.dol.gov/newsroom/releases"),
     "eia_petroleum": (
         "EIA 원유·휘발유·정제유 일정",
@@ -381,36 +384,133 @@ def parse_html_schedule(text, source):
     return rows
 
 
+def _date_from_value(value, year=None):
+    """Parse an explicitly printed date. Never supply a month/day by inference."""
+    value = re.sub(r"\s+", " ", value or "").strip()
+    iso = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", value)
+    if iso:
+        try:
+            return date.fromisoformat(iso[1])
+        except ValueError:
+            return None
+    named = re.search(
+        r"\b(" + "|".join(calendar.month_name[1:]) + r")\.?\s+(\d{1,2})(?:,?\s+(20\d{2}))?\b",
+        value,
+        re.I,
+    )
+    if not named or not (named[3] or year):
+        return None
+    try:
+        month = next(
+            i for i, name in enumerate(calendar.month_name) if name.lower() == named[1].lower()
+        )
+        return date(int(named[3] or year), month, int(named[2]))
+    except (StopIteration, ValueError):
+        return None
+
+
+def _explicit_datetime(node, page_text="", fallback_year=None):
+    """Return a publisher-provided day and optional zoned clock time."""
+    values = []
+    for item in node.select("time[datetime], [content]"):
+        values.extend([item.get("datetime", ""), item.get("content", "")])
+    values.append(node.get_text(" ", strip=True))
+    day = None
+    parsed = None
+    for value in values:
+        try:
+            candidate = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+            if candidate.year >= 2000:
+                day, parsed = candidate.date(), candidate
+                break
+        except (ValueError, AttributeError):
+            candidate_day = _date_from_value(value, fallback_year)
+            if candidate_day:
+                day = candidate_day
+                break
+    if day is None:
+        return None, None, None
+    explicit = " ".join(values)
+    tm = re.search(r"\b(\d{1,2}):(\d{2})\s*([ap])\.?m\.?\b", explicit, re.I)
+    zone = None
+    if re.search(r"\b(?:Eastern|ET|EST|EDT)\b", explicit + " " + page_text, re.I):
+        zone = "America/New_York"
+    if parsed is not None and parsed.tzinfo is not None:
+        # Preserve only the clock; event() gives the canonical publisher zone.
+        tm_value = (parsed.hour, parsed.minute)
+        zone = zone or "America/New_York"
+    elif tm and zone:
+        tm_value = (
+            int(tm[1]) % 12 + (12 if tm[3].lower() == "p" else 0),
+            int(tm[2]),
+        )
+    else:
+        tm_value = None
+    return day, tm_value, zone
+
+
+def _explicit_year_context(node, page_text):
+    for candidate in [node, *list(node.parents)[:4]]:
+        years = re.findall(r"\b(20\d{2})\b", candidate.get_text(" ", strip=True))
+        if len(set(years)) == 1:
+            return int(years[0])
+    previous = node.find_previous(string=re.compile(r"\b20\d{2}\b"))
+    match = re.search(r"\b(20\d{2})\b", previous or "")
+    if match:
+        return int(match[1])
+    years = set(re.findall(r"\b(20\d{2})\b", page_text))
+    return int(next(iter(years))) if len(years) == 1 else None
+
+
 def parse_fomc(text):
     soup = BeautifulSoup(text, "html.parser")
     rows = []
-    for panel in soup.select(".panel"):
-        heading = panel.select_one(".panel-heading")
-        year = re.search(r"20\d{2}", heading.get_text() if heading else "")
-        if not year:
+    # The Board has used both panel/fomc-meeting containers and flat BEM rows.
+    for month_node in soup.select('[class*="fomc-meeting"][class*="month"]'):
+        item = month_node.parent
+        date_node = item.select_one('[class*="fomc-meeting"][class*="date"]')
+        if not date_node:
+            date_node = month_node.find_next('[class*="fomc-meeting"][class*="date"]')
+        if not date_node:
             continue
-        for item in panel.select(".fomc-meeting"):
-            month = item.select_one('[class*="--month"]')
-            days = item.select_one('[class*="--date"]')
-            if not month or not days:
-                continue
+        year = None
+        for ancestor in [item, *list(item.parents)[:5]]:
+            match = re.search(r"\b(20\d{2})\b", ancestor.get_text(" ", strip=True))
+            if match:
+                year = int(match[1])
+                break
+        if year is None:
+            previous = month_node.find_previous(string=re.compile(r"\b20\d{2}\b"))
+            match = re.search(r"\b(20\d{2})\b", previous or "")
+            year = int(match[1]) if match else None
+        month_text = month_node.get_text(" ", strip=True)
+        try:
+            month = next(
+                i
+                for i, name in enumerate(calendar.month_name[1:], start=1)
+                if name.lower() in month_text.lower()
+            )
+        except StopIteration:
+            continue
+        if year is None:
+            continue
+        # Meeting ranges are explicit: e.g. "27-28" means both published days.
+        for value in re.findall(r"\b\d{1,2}\b", date_node.get_text(" ", strip=True)):
             try:
-                m = list(calendar.month_name).index(month.get_text(strip=True))
+                meeting_day = date(year, month, int(value)).isoformat()
             except ValueError:
                 continue
-            ds = [int(v) for v in re.findall(r"\d+", days.get_text())]
-            for d in ds:
-                rows.append(
-                    event(
-                        "fed",
-                        "FOMC_MEETING",
-                        "FOMC 회의",
-                        date(int(year[0]), m, d).isoformat(),
-                        category="MONETARY_POLICY",
-                        zone="America/New_York",
-                        stage="MEETING",
-                    )
+            rows.append(
+                event(
+                    "fed",
+                    "FOMC_MEETING",
+                    "FOMC 회의",
+                    meeting_day,
+                    category="MONETARY_POLICY",
+                    zone="America/New_York",
+                    stage="MEETING",
                 )
+            )
     # Statement/minutes/speech dates are admitted only when explicit in dated rows.
     for tr in soup.select("tr"):
         value = tr.get_text(" ", strip=True)
@@ -435,7 +535,109 @@ def parse_fomc(text):
                     zone="America/New_York",
                 )
             )
-    return rows
+    # Some dated statement/minutes links encode the explicit Board release date.
+    for link in soup.select("a[href]"):
+        label = link.get_text(" ", strip=True)
+        if not re.search(r"minutes|statement", label, re.I):
+            continue
+        context = link.parent.get_text(" ", strip=True) if link.parent else label
+        release_day = _date_from_value(context)
+        if release_day is None:
+            compact = re.search(r"(20\d{2})(\d{2})(\d{2})", link.get("href", ""))
+            if compact:
+                try:
+                    release_day = date(int(compact[1]), int(compact[2]), int(compact[3]))
+                except ValueError:
+                    pass
+        if release_day:
+            subtype = "FOMC_MINUTES" if "minutes" in label.lower() else "FOMC_STATEMENT"
+            rows.append(
+                event(
+                    "fed",
+                    subtype,
+                    "FOMC 의사록" if subtype == "FOMC_MINUTES" else "FOMC 성명",
+                    release_day.isoformat(),
+                    category="MONETARY_POLICY",
+                    zone="America/New_York",
+                    source_identifier=link.get("href"),
+                )
+            )
+    return _deduplicate_events(rows)
+
+
+def _schedule_blocks(soup):
+    selectors = (
+        "tr", ".views-row", ".event", ".release", ".calendar-item", "article", "li"
+    )
+    blocks = []
+    seen = set()
+    for node in soup.select(", ".join(selectors)):
+        value = node.get_text(" ", strip=True)
+        if value and value not in seen:
+            seen.add(value)
+            blocks.append(node)
+    return blocks
+
+
+def parse_bea(text):
+    soup = BeautifulSoup(text, "html.parser")
+    page = soup.get_text(" ", strip=True)
+    rows = []
+    for node in _schedule_blocks(soup):
+        value = node.get_text(" ", strip=True)
+        if re.search(r"gross domestic product|\bGDP\b", value, re.I):
+            subtype, title = "GDPC1", "미국 실질 GDP"
+        elif re.search(r"personal income|personal consumption|\bPCE\b", value, re.I):
+            subtype, title = "PCEPI", "미국 PCE · 근원 PCE"
+        else:
+            continue
+        day, hour, zone = _explicit_datetime(node, page, _explicit_year_context(node, page))
+        if day:
+            rows.append(event("bea", subtype, title, day.isoformat(), hour=hour, zone=zone))
+    return _deduplicate_events(rows)
+
+
+def parse_g17(text):
+    soup = BeautifulSoup(text, "html.parser")
+    page = soup.get_text(" ", strip=True)
+    rows = []
+    for node in _schedule_blocks(soup):
+        value = node.get_text(" ", strip=True)
+        if not re.search(r"industrial production|G\.17", value, re.I) and not re.search(
+            r"G\.17.*release dates|industrial production.*release dates", page, re.I
+        ):
+            continue
+        day, hour, zone = _explicit_datetime(node, page, _explicit_year_context(node, page))
+        if day:
+            rows.append(
+                event("fed_g17", "INDPRO", "미국 산업생산", day.isoformat(), hour=hour, zone=zone)
+            )
+    return _deduplicate_events(rows)
+
+
+def parse_ism(text):
+    soup = BeautifulSoup(text, "html.parser")
+    page = soup.get_text(" ", strip=True)
+    rows = []
+    for node in _schedule_blocks(soup):
+        value = node.get_text(" ", strip=True)
+        if re.search(r"manufacturing", value, re.I):
+            subtype, title = "ISM_MANUFACTURING", "ISM 제조업"
+        elif re.search(r"services", value, re.I):
+            subtype, title = "ISM_SERVICES", "ISM 서비스업"
+        else:
+            continue
+        day, hour, zone = _explicit_datetime(node, page, _explicit_year_context(node, page))
+        if day:
+            rows.append(event("ism", subtype, title, day.isoformat(), hour=hour, zone=zone))
+    return _deduplicate_events(rows)
+
+
+def _deduplicate_events(rows):
+    unique = {}
+    for row in rows:
+        unique[(row["source_id"], row["event_subtype"], row["scheduled_date"])] = row
+    return list(unique.values())
 
 
 def parse_earnings(raw):

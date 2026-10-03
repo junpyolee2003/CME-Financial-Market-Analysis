@@ -5,6 +5,7 @@ import type {
   Position,
   UserPreferences,
 } from "./preferences";
+import { indicators, type Bar } from "./indicators";
 
 export const RISK_POLICY = {
   perTrade: 0.005,
@@ -22,6 +23,7 @@ export type AlertContext = {
   exactPrices?: Record<string, number | null>;
   auxiliaryPrices?: Record<string, number | null>;
   indicators?: Record<string, number | null>;
+  indicatorPrevious?: Record<string, number | null>;
   strategy?: Record<string, unknown>;
   previousStrategy?: Record<string, unknown>;
   providerStates?: Record<string, string>;
@@ -38,6 +40,58 @@ export type AlertContext = {
   portfolioRiskFraction?: number;
   openPositionAssets?: string[];
 };
+
+export function buildTechnicalIndicatorContext(
+  series: Record<string, Bar[]>,
+): {
+  indicators: Record<string, number | null>;
+  indicatorPrevious: Record<string, number | null>;
+} {
+  const current: Record<string, number | null> = {};
+  const previous: Record<string, number | null> = {};
+  for (const [key, bars] of Object.entries(series)) {
+    if (!/:(1D|1W)$/.test(key) || bars.length < 2) continue;
+    const output = [
+      ...indicators(bars, "RSI"),
+      ...indicators(bars, "MACD"),
+      ...indicators(bars, "SMA"),
+      ...indicators(bars, "Bollinger"),
+    ];
+    const aliases: Record<string, string> = {
+      Signal: "MACD_SIGNAL",
+      Middle: "BOLLINGER_MIDDLE",
+      Upper: "BOLLINGER_UPPER",
+      Lower: "BOLLINGER_LOWER",
+    };
+    for (const item of output) {
+      const name = aliases[item.name] ?? item.name.toUpperCase();
+      current[`${key}:${name}`] = item.values.at(-1) ?? null;
+      previous[`${key}:${name}`] = item.values.at(-2) ?? null;
+    }
+    current[`${key}:CLOSE`] = bars.at(-1)?.close ?? null;
+    previous[`${key}:CLOSE`] = bars.at(-2)?.close ?? null;
+  }
+  return { indicators: current, indicatorPrevious: previous };
+}
+
+function kstDate(value: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(value));
+  const get = (type: string) => parts.find((part) => part.type === type)?.value;
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+function dateDistance(from: string, to: string): number {
+  const [fy, fm, fd] = from.split("-").map(Number);
+  const [ty, tm, td] = to.split("-").map(Number);
+  return Math.round(
+    (Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000,
+  );
+}
 
 export function canCreatePriceRule(
   asset: string,
@@ -80,16 +134,35 @@ export function shouldTrigger(
     };
   }
   if (rule.type === "TECHNICAL") {
-    const value =
-      context.indicators?.[`${rule.asset}:${rule.condition.split("_")[0]}`];
-    if (typeof value !== "number" || typeof rule.threshold !== "number")
+    const key = `${rule.asset}:${rule.timeframe ?? "1D"}`;
+    const value = (name: string) => context.indicators?.[`${key}:${name}`];
+    const prior = (name: string) => context.indicatorPrevious?.[`${key}:${name}`];
+    let hit: boolean | null = null;
+    if (rule.condition === "RSI_ABOVE" || rule.condition === "RSI_BELOW") {
+      const rsi = value("RSI");
+      if (typeof rsi === "number" && typeof rule.threshold === "number")
+        hit = rule.condition.endsWith("ABOVE") ? rsi > rule.threshold : rsi < rule.threshold;
+    } else if (rule.condition === "MACD_CROSSOVER") {
+      const macd = value("MACD"), signal = value("MACD_SIGNAL");
+      const oldMacd = prior("MACD"), oldSignal = prior("MACD_SIGNAL");
+      if ([macd, signal, oldMacd, oldSignal].every((item) => typeof item === "number"))
+        hit = oldMacd! <= oldSignal! && macd! > signal!;
+    } else if (rule.condition === "SMA_CROSSOVER") {
+      const close = value("CLOSE"), sma = value("SMA");
+      const oldClose = prior("CLOSE"), oldSma = prior("SMA");
+      if ([close, sma, oldClose, oldSma].every((item) => typeof item === "number"))
+        hit = oldClose! <= oldSma! && close! > sma!;
+    } else if (rule.condition.startsWith("BOLLINGER_")) {
+      const close = value("CLOSE");
+      const band = value(rule.condition.endsWith("ABOVE") ? "BOLLINGER_UPPER" : "BOLLINGER_LOWER");
+      if (typeof close === "number" && typeof band === "number")
+        hit = rule.condition.endsWith("ABOVE") ? close > band : close < band;
+    }
+    if (hit === null)
       return {
         triggered: false,
         reason: "AVAILABLE_TIMEFRAME_INDICATOR_REQUIRED",
       };
-    const hit = rule.condition.endsWith("ABOVE")
-      ? value > rule.threshold
-      : value < rule.threshold;
     return {
       triggered: hit,
       reason: hit ? "TECHNICAL_RULE_MATCH" : "NO_MATCH",
@@ -127,20 +200,27 @@ export function shouldTrigger(
   if (rule.type === "PORTFOLIO" && rule.condition === "HIGH_EVENT") {
     const assets = context.openPositionAssets ?? [];
     const now = Date.parse(context.now);
+    let dateOnly = false;
     const hit = context.events?.some((event) => {
-      const stamp = event.scheduled_at
-        ? Date.parse(event.scheduled_at)
-        : Date.parse(`${event.scheduled_date}T00:00:00Z`);
-      return (
+      const relevant =
         event.importance === "HIGH" &&
-        event.affected_assets.some((asset) => assets.includes(asset)) &&
-        stamp >= now &&
-        stamp - now <= (rule.leadMinutes ?? 1440) * 60_000
-      );
+        event.affected_assets.some((asset) => assets.includes(asset));
+      if (!relevant) return false;
+      if (event.scheduled_at) {
+        const stamp = Date.parse(event.scheduled_at);
+        return stamp >= now && stamp - now <= (rule.leadMinutes ?? 1440) * 60_000;
+      }
+      const days = dateDistance(kstDate(context.now), event.scheduled_date);
+      dateOnly = days >= 0 && days <= (rule.dateLeadDays ?? 1);
+      return dateOnly;
     });
     return {
       triggered: Boolean(hit),
-      reason: hit ? "HIGH_EVENT_AFFECTS_OPEN_POSITION" : "NO_MATCH",
+      reason: hit
+        ? dateOnly
+          ? "DATE_ONLY_VERIFIED_EVENT_WINDOW_TIME_UNKNOWN"
+          : "HIGH_EVENT_AFFECTS_OPEN_POSITION"
+        : "NO_MATCH",
     };
   }
   if (rule.type === "DATA_HEALTH") {
@@ -161,6 +241,7 @@ export function shouldTrigger(
   if (rule.type === "EVENT") {
     const lead = (rule.leadMinutes ?? 0) * 60_000,
       now = Date.parse(context.now);
+    let dateOnly = false;
     const hit = context.events?.some((e) => {
       if (rule.asset && !e.affected_assets.includes(rule.asset)) return false;
       if (rule.importance && e.importance !== rule.importance) return false;
@@ -169,14 +250,21 @@ export function shouldTrigger(
         !e.event_subtype.includes(rule.condition)
       )
         return false;
-      const stamp = e.scheduled_at
-        ? Date.parse(e.scheduled_at)
-        : Date.parse(`${e.scheduled_date}T00:00:00Z`);
-      return stamp >= now && stamp - now <= lead;
+      if (e.scheduled_at) {
+        const stamp = Date.parse(e.scheduled_at);
+        return stamp >= now && stamp - now <= lead;
+      }
+      const days = dateDistance(kstDate(context.now), e.scheduled_date);
+      dateOnly = days >= 0 && days <= (rule.dateLeadDays ?? 1);
+      return dateOnly;
     });
     return {
       triggered: Boolean(hit),
-      reason: hit ? "VERIFIED_EVENT_LEAD_WINDOW" : "NO_MATCH",
+      reason: hit
+        ? dateOnly
+          ? "DATE_ONLY_VERIFIED_EVENT_WINDOW_TIME_UNKNOWN"
+          : "VERIFIED_EVENT_LEAD_WINDOW"
+        : "NO_MATCH",
     };
   }
   const limit =

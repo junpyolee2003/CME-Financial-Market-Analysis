@@ -21,7 +21,7 @@ from services.integration.futures_options import validate_identity
 from datetime import datetime,timezone
 from fastapi import HTTPException
 from services.integration.dashboard import macro_detail, topbar, data_status
-from services.runtime.notifications import channel_statuses
+from services.runtime.notifications import channel_statuses, send_windows
 from services.runtime.user_data import UserDataStore
 
 app=FastAPI(title=frozen.TITLE,version="1.0.0",docs_url="/api/docs",openapi_url="/api/openapi.json")
@@ -202,6 +202,17 @@ async def dashboard_data_status(): return data_status()
 @app.get("/api/v1/notifications/status")
 async def notification_status():
     return {"channels": [item.__dict__ for item in channel_statuses()]}
+
+
+@app.post("/api/v1/notifications/windows")
+async def windows_notification(payload: dict = Body(...)):
+    if payload.get("enabled") is not True:
+        raise HTTPException(422, "WINDOWS_NOTIFICATION_USER_OPT_IN_REQUIRED")
+    title = str(payload.get("title") or "CME 알림")[:120]
+    message = str(payload.get("message") or "")[:500]
+    if not message:
+        raise HTTPException(422, "WINDOWS_NOTIFICATION_MESSAGE_REQUIRED")
+    return send_windows(title, message)
 
 
 @app.get("/api/v1/user-state/{section}")

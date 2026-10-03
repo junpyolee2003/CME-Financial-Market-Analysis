@@ -12,6 +12,7 @@ from playwright.sync_api import sync_playwright
 
 
 WEB_URL = os.getenv("PASS_B_WEB_URL", "http://127.0.0.1:3000")
+API_URL = os.getenv("PASS_B_API_URL", "http://127.0.0.1:8000")
 ARTIFACT_DIR = Path(os.getenv("PASS_B_ARTIFACT_DIR", tempfile.gettempdir()))
 ARTIFACT_DIR.mkdir(exist_ok=True, parents=True)
 
@@ -36,6 +37,13 @@ def main():
             if message.type == "error"
             else None,
         )
+        if API_URL != "http://127.0.0.1:8000":
+            page.route(
+                "http://127.0.0.1:8000/**",
+                lambda route: route.continue_(
+                    url=route.request.url.replace("http://127.0.0.1:8000", API_URL)
+                ),
+            )
 
         def open_tool(query: str, heading: str):
             page.get_by_role("button", name="검색 Ctrl+K", exact=True).click()
@@ -58,11 +66,16 @@ def main():
         assert page.get_by_role("navigation", name="주요 작업공간").get_by_role(
             "link"
         ).count() == 3
+        assert "신뢰도" in page.get_by_test_id("macro-hero").inner_text()
+        assert "T00:" not in page.locator(".system-pills").inner_text()
         page.screenshot(path=str(ARTIFACT_DIR / "passb-macro.png"), full_page=True)
 
         page.get_by_role("link", name="상품 분석", exact=True).click()
         page.locator(".asset-selector button").filter(has_text="NQ ·").click()
         page.get_by_test_id("interactive-chart").first.wait_for(timeout=60_000)
+        page.get_by_text("연속 연구계열 · 실제 CME 계약가 아님", exact=True).first.wait_for()
+        page.get_by_text("단기 예측 구성요소 · 5D / 10D", exact=True).first.wait_for()
+        page.get_by_text("중기·월말 벤치마크 · 20D / ME0–ME3", exact=True).first.wait_for()
         page.get_by_label("차트 분할").select_option("2")
         assert page.get_by_test_id("interactive-chart").count() == 2
         page.get_by_label("시간 범위 동기화").check()
@@ -152,6 +165,9 @@ def main():
             "assets_checked": ["NQ", "GC"],
             "multi_chart": True,
             "indicator_preset": True,
+            "research_series_watermark": True,
+            "forecast_semantic_groups": True,
+            "localized_topbar_event": True,
             "watchlist": True,
             "command_palette": True,
             "alerts": True,

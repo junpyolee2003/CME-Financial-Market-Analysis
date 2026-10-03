@@ -21,7 +21,15 @@ def channel_statuses() -> list[ChannelStatus]:
     return [
         ChannelStatus("IN_APP", True, True, "AVAILABLE_BROWSER_LOCAL"),
         ChannelStatus("WINDOWS", windows, False, "AVAILABLE_RUNTIME_ACTIVE" if windows else "UNAVAILABLE_NON_WINDOWS"),
-        ChannelStatus("TELEGRAM", bool(os.getenv("TELEGRAM_BOT_TOKEN") and os.getenv("TELEGRAM_CHAT_ID")), False, "ADAPTER_DISABLED_USER_OPT_IN_REQUIRED"),
+        ChannelStatus(
+            "TELEGRAM",
+            bool(
+                (os.getenv("TELEGRAM_ALERT_BOT_TOKEN") or os.getenv("TELEGRAM_BOT_TOKEN"))
+                and (os.getenv("TELEGRAM_ALERT_CHAT_ID") or os.getenv("TELEGRAM_CHAT_ID"))
+            ),
+            False,
+            "ADAPTER_DISABLED_USER_OPT_IN_REQUIRED",
+        ),
         ChannelStatus("EMAIL", bool(os.getenv("SMTP_HOST") and os.getenv("SMTP_FROM")), False, "ADAPTER_DISABLED_USER_OPT_IN_REQUIRED"),
     ]
 

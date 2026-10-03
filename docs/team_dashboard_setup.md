@@ -81,3 +81,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 Node.js 22.12 이상, `npm ci`, `npm run build`를 사용합니다. 정상 실행은 프로덕션 서버이며 `npm run dev`는 사용하지 않습니다. 네이티브 Windows 3.14 환경 교체/바로가기 검증은 아직 미수행입니다.
 
 캘린더와 Yahoo 보조 달러지수는 6시간 주기로 독립 갱신합니다. FRED/EIA/CFTC/SEC도 기존 주기로 유지합니다. `FINNHUB_API_KEY`가 있으면 주요 나스닥 기업 실적 일정을 시도합니다. 키가 없어도 다른 일정은 유지됩니다. 키가 있다는 이유만으로 연결 성공을 표시하지 않습니다. [데이터 출처](dashboard_data_sources.md)와 [사용 안내](dashboard_user_guide.md)를 함께 확인하세요.
+
+공식 미래 일정 공급자를 로컬에서 다시 점검할 때는 프로젝트 루트에서 다음 명령을 실행합니다. 스크립트는 루트 `.env`를 직접 읽지만 키 값은 출력하지 않으며, 설정되지 않았거나 접근할 수 없는 공급자는 정상적인 가용성 상태로 보고합니다.
+
+```powershell
+.\.venv\Scripts\python.exe .\scripts\calendar_source_acceptance.py
+```
+
+선택 알림 설정은 `TELEGRAM_ALERT_BOT_TOKEN`과 `TELEGRAM_ALERT_CHAT_ID`를 표준 이름으로 사용합니다. 이메일 어댑터를 구성할 때는 `.env.example`의 `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD`를 참고합니다. 두 외부 채널은 사용자가 켜기 전까지 전송하지 않습니다.

@@ -87,6 +87,12 @@ export const api = {
     mutate<Record<string, unknown>>(`/api/v1/user-state/${section}`, "POST", payload),
   deleteUserState: (section: string) =>
     mutate<Record<string, unknown>>(`/api/v1/user-state/${section}`, "DELETE"),
+  notifyWindows: (title: string, message: string, enabled: boolean) =>
+    mutate<Record<string, unknown>>("/api/v1/notifications/windows", "POST", {
+      title,
+      message,
+      enabled,
+    }),
   macroOverview: () =>
     request<MacroOverview>("/api/v1/macro/overview", (v) =>
       overviewSchema.parse(v),

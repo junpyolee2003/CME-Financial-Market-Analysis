@@ -808,6 +808,11 @@ export function InteractiveChart({
       )}
       <div className="chart-layer">
         <div ref={host} />
+        {!scalar && datasetId.includes("CONTINUOUS_RESEARCH") && (
+          <div className="chart-provenance-watermark">
+            연속 연구계열 · 실제 CME 계약가 아님
+          </div>
+        )}
         <svg
           className="drawing-layer"
           aria-label="사용자 차트 그리기"

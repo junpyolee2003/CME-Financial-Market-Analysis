@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "starting_sha": "f8aec8f71db4fd063fb54075162792d09dd2d895",
+  "branch": "NASDAQ100",
+  "artifact_files": [
+    "analysis/integration/part8_3/calendar_local_acceptance_contract.json",
+    "analysis/integration/part8_3/calendar_source_fix_audit.json",
+    "analysis/integration/part8_3/alert_runtime_fix_contract.json",
+    "analysis/integration/part8_3/windows_notification_contract.json",
+    "analysis/integration/part8_3/ui_final_acceptance.json",
+    "analysis/integration/part8_3/dependency_security_audit.json",
+    "analysis/integration/part8_3/final_competition_readiness.json"
+  ],
+  "frozen_research_change_count": 0,
+  "frozen_hash_expected_count": 45,
+  "frozen_hash_verification": {"status": "PASS", "count": 45},
+  "tests": {
+    "python_selected_runtime_frozen": {"passed": 172, "failed": 0},
+    "python_part6c_read_only": {"passed": 16, "deselected": 18},
+    "frontend_vitest": {"passed": 38, "failed": 0},
+    "frontend_typecheck": "PASS",
+    "frontend_production_build": "PASS",
+    "chromium_production": {"status": "PASS", "viewports": [[1600, 1100], [900, 1000]], "console_errors": 0, "page_errors": 0}
+  },
+  "2026_outcomes_used": false,
+  "model_fitting_performed": false,
+  "part6_runner_invoked": false,
+  "part7_runner_invoked": false,
+  "secret_values_recorded": false
+}

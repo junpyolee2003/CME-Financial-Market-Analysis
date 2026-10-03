@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "taxonomy_subtype_count": 106,
+  "taxonomy_changed": false,
+  "fixed_adapters": {
+    "fed": {"parser": "parse_fomc", "fixture": "tests/fixtures/calendar/fomc_current.html", "time_policy": "DATE_ONLY_UNLESS_EXPLICIT"},
+    "bea": {"parser": "parse_bea", "fixture": "tests/fixtures/calendar/bea_schedule.html", "subtypes": ["GDPC1", "PCEPI"]},
+    "fed_g17": {"parser": "parse_g17", "url": "https://www.federalreserve.gov/releases/g17/release_dates.htm", "fixture": "tests/fixtures/calendar/g17_release_dates.html"},
+    "ism": {"parser": "parse_ism", "url": "https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/", "fixture": "tests/fixtures/calendar/ism_release_calendar.html"}
+  },
+  "explicit_unavailable_policy": {
+    "cme_calendar": "No verified stable public CME-owned structured endpoint was established; fail closed.",
+    "dol": "No weekly dates are inferred without an explicit official future schedule.",
+    "policy_calendar": "Optional OFFICIAL_POLICY_CALENDAR_URL; unavailable when not configured.",
+    "policy_opec_geopolitical": "Only explicit scheduled/effective official fields are admitted; access/parser failures remain visible."
+  },
+  "status_fields": ["access_status", "parser_status", "future_event_count", "nearest_verified_future_event", "last_attempt", "last_successful_update", "next_retry_at", "source_url", "freshness_status", "affected_event_subtypes", "safe_error_reason"],
+  "publication_date_used_as_effective_date": false
+}
