@@ -127,6 +127,9 @@ class ChartDataset(BaseModel):
     update_cadence: str
     freshness_status: FreshnessStatus
     AUTO_UPDATE_CAPABLE: bool
+    automatic_update_status: str
+    provider_hook_status: str
+    data_presence_status: str
     TEAM_PORTABLE: bool
     production_readiness: str
 

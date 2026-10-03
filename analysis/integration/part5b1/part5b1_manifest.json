@@ -16,8 +16,8 @@
     },
     {
       "path": "analysis/integration/part5b1/chart_registry.csv",
-      "sha256": "ba0794cd1b089ba2b95292fbbfbac1f87c3fea5cdd15aecdce90edd2ef854745",
-      "bytes": 7813
+      "sha256": "64dcd85a6b0911c516b9642570113d5d9cf17787ae66091b28307dcbb07f22ea",
+      "bytes": 11155
     },
     {
       "path": "analysis/integration/part5b1/frontend_component_inventory.csv",
@@ -26,13 +26,13 @@
     },
     {
       "path": "analysis/integration/part5b1/macro_series_registry.csv",
-      "sha256": "39e72ab9bce877a24eeac594e361cc90a35d04e540e0c234d94ce5dd9f665f93",
-      "bytes": 3873
+      "sha256": "7850b3ded32b55fd7bbfbdbbfef67cd6918ad62742927c767367d5650ad6a758",
+      "bytes": 6957
     },
     {
       "path": "analysis/integration/part5b1/part5b1_handoff.json",
-      "sha256": "8d85fefdb4e6a48bbfd7f4741d952edb11bfb9241c3a654fd4f25c26c038f73b",
-      "bytes": 2384
+      "sha256": "968697ea6583b5e973cdaa9db2a984fde4f2a79a7732d24f7fbf8d0cec9263c6",
+      "bytes": 2689
     },
     {
       "path": "analysis/integration/part5b1/production_component_status.csv",
@@ -51,8 +51,8 @@
     },
     {
       "path": "analysis/integration/PART5B1_PRODUCTION_BACKBONE.md",
-      "sha256": "31d6d6270ccb50ebcca9c46bf3bfe2d6375d931a0cf203af3849327b4ddda7b9",
-      "bytes": 2426
+      "sha256": "54ff02f5f5a93fe9044ac9c062a8b0c3d16a4719d6a6b0b713055f6fab1eac55",
+      "bytes": 2918
     }
   ],
   "implementation_sources": [
@@ -69,6 +69,22 @@
       "sha256": "34e58a6bf91c65d2dfa7112418228f19579c6f52d99a1532f85c3c08f1d2905c"
     },
     {
+      "path": "analysis/snapshots/dashboard_baseline_v1/macro_regime_snapshot.csv",
+      "sha256": "409190c16661ce27cace24a0a24cdf8546fa95bd2d729c2f782f3c3b95ce41b8"
+    },
+    {
+      "path": "analysis/snapshots/dashboard_baseline_v1/macro_state_snapshot.csv",
+      "sha256": "090cc8e8ecdb19fa3315e1bc57bebc521ed89f57323398211db0360f0ad388fb"
+    },
+    {
+      "path": "analysis/snapshots/dashboard_baseline_v1/manifest.json",
+      "sha256": "93ff2ba22c3f16f5e302e7b5a424d3d8ffcbae70e4e55a25495285d881fb834d"
+    },
+    {
+      "path": "analysis/snapshots/dashboard_baseline_v1/verification.json",
+      "sha256": "9ab94fa60157630c5ac57964645d084857da3ffc04aabb67d8c246507918d656"
+    },
+    {
       "path": "docs/part5b1_runtime.md",
       "sha256": "fd2850a29eba93f9d0b327b86e28d2de4e59c25f81401ca05598114a9ce3b10b"
     },
@@ -82,59 +98,15 @@
     },
     {
       "path": "scripts/build_part5b1_handoff.py",
-      "sha256": "603079d09466441676bedfd88493b837e908bc1ccb96f4545ac9b9f540c85000"
+      "sha256": "79127116f90c54312352e3517b4620efadc5759fc4cfc801c28baf9229bafb58"
     },
     {
       "path": "services/__init__.py",
       "sha256": "2098f331c1cdfed338c8b582ff9359746ac92302dd4a3e810e250eb52c19434c"
     },
     {
-      "path": "services/__pycache__/__init__.cpython-312.pyc",
-      "sha256": "e5956637b045d635c16baea101c580b5e0457664a490b0e2a3ca868738d4891b"
-    },
-    {
       "path": "services/api/__init__.py",
       "sha256": "1ff7809d6a9090ec1ffff8fa0ac691ec0f0a81ed4309360f4adfc34380ea2cb7"
-    },
-    {
-      "path": "services/api/__pycache__/__init__.cpython-312.pyc",
-      "sha256": "2d78b63eb49af944866b65560c9551cff420b04f8c9c52dcd4d55dc49a922160"
-    },
-    {
-      "path": "services/api/__pycache__/app.cpython-312.pyc",
-      "sha256": "7727e6931075f010b21f230935ffa4def650a8eb4e1bbeb0c22593c17c2e7501"
-    },
-    {
-      "path": "services/api/__pycache__/assets.cpython-312.pyc",
-      "sha256": "f96150e624078b6578f2ff8c9a68b9a2ff2b6809c71d93e792b092613eafc1c5"
-    },
-    {
-      "path": "services/api/__pycache__/charts.cpython-312.pyc",
-      "sha256": "da0ee7ae411fde38c61a14fcb1d881bfbdf3c912d87d546775d0dbacc68ea21b"
-    },
-    {
-      "path": "services/api/__pycache__/contracts.cpython-312.pyc",
-      "sha256": "73d863d004905c664ec464f6b8f93d991e6856bf71fb6aa1cce98267146b48c4"
-    },
-    {
-      "path": "services/api/__pycache__/freshness.cpython-312.pyc",
-      "sha256": "f04d8336e29230d2a67dd02fa571307bc4295c378bba81dbcd9a86f361f50a72"
-    },
-    {
-      "path": "services/api/__pycache__/health.cpython-312.pyc",
-      "sha256": "0e286a200dfbcd8b44cd40fb5291ec9f77c9723bce1cb841c0b1a93a1a50b914"
-    },
-    {
-      "path": "services/api/__pycache__/macro.cpython-312.pyc",
-      "sha256": "791b40937915b878c6a3397905599e5c489980e1a27ad26ec8325f0566fe0dda"
-    },
-    {
-      "path": "services/api/__pycache__/providers.cpython-312.pyc",
-      "sha256": "a2466185f84cba9abe581c20736c706174ccbb6b48ea5b0358747f80a1968a40"
-    },
-    {
-      "path": "services/api/__pycache__/registry.cpython-312.pyc",
-      "sha256": "89bffaf3356de8fdc1912ecefb1dc2714ba81588062bd428359144c8c46028b8"
     },
     {
       "path": "services/api/app.py",
@@ -150,7 +122,7 @@
     },
     {
       "path": "services/api/contracts.py",
-      "sha256": "a458e3f0ea1128b12b48d26f5105d6b6f8aabc87ed5502a7ca18490270772cc2"
+      "sha256": "8916cfbcb0487b3e684881df80eb05c7e7bcb352cb9a66e3ac17ad042d83de95"
     },
     {
       "path": "services/api/freshness.py",
@@ -162,15 +134,15 @@
     },
     {
       "path": "services/api/macro.py",
-      "sha256": "cbbedadaf7ebcfaeb61a59be82a033bacd1c85fce7d45c29b7bba49cecb0fa20"
+      "sha256": "8bec629bd523a581ed3ca693c53bfd3acefa8c446567102bead0c5f679a545b4"
     },
     {
       "path": "services/api/providers.py",
-      "sha256": "5a7b19fd7c0f989ff1abf7429e2da3f9e0b803eb119ff233e12c8d22303153da"
+      "sha256": "438273659c2e89b91a32ce97369a75d8fdcdfdfb72ce76500cab510dbf297587"
     },
     {
       "path": "services/api/registry.py",
-      "sha256": "acf1ec9a66f3f8aa2e3a0474886c2cc1195d4b12d71468b0eee393bcfc5bc146"
+      "sha256": "fc8b9fc4bfc3270833a77fa4fb5d969ef1fb3c9d2e6b08d1937090db597d3bec"
     },
     {
       "path": "setup.ps1",
@@ -270,11 +242,15 @@
     },
     {
       "path": "tests/test_part5b1_api.py",
-      "sha256": "9a3828835ab3df003243c3ea0cf94fdcb0e0ddb294283699d4e373eb9b5f2638"
+      "sha256": "f0260a0b8bff3474073770202a3a5f157af6a3121235484dca444a68bb1a3033"
     },
     {
       "path": "tests/test_part5b1_handoff.py",
-      "sha256": "f23fe55714ab27ad99773b916231efde4b2fca5ee41f7e4f039f8bdbb4794d2c"
+      "sha256": "20676cc67dc8ffcf61dead32a69ba64949d82c7b736ff25080dd261db30984ef"
+    },
+    {
+      "path": "tests/test_part5b1_portability.py",
+      "sha256": "171f86604be3a9f7d53524c442179e47f6788dcb974ee291d4c3c09a63aeea65"
     }
   ]
 }

@@ -75,12 +75,17 @@ def macro_chart_registry() -> list[ChartDataset]:
     for spec in MACRO_SERIES:
         available = macro_path(spec) is not None
         intervals = {"DAILY":["1D"],"EOD":["1D"],"WEEKLY":["1W"],"MONTHLY":["1M"],"QUARTERLY":["3M"]}.get(spec.cadence,[])
-        freshness = FreshnessStatus.AUXILIARY if spec.source_role in {"CONTINUOUS_AUXILIARY", "MANUAL_RESEARCH"} else (FreshnessStatus.CURRENT_SCHEDULED if available else FreshnessStatus.UNAVAILABLE)
+        freshness = FreshnessStatus.AUXILIARY if available else FreshnessStatus.UNAVAILABLE
+        hook_ready = spec.provider_id in {"fred", "cboe", "eodhd", "yahoo"}
         out.append(ChartDataset(dataset_id=spec.dataset_id, display_name_ko=spec.display_name_ko, display_name_en=spec.display_name_en,
             asset_or_macro_group=spec.group, chart_available=available, chart_types_supported=["LINE"], available_intervals=intervals if available else [],
             ohlc_available=False, volume_available=False, indicator_compatible=False, compare_supported=True, event_overlay_supported=True,
-            options_overlay_supported=False, provider_id=spec.provider_id, source_role=spec.source_role, update_mode="SCHEDULED" if spec.production_readiness == "READY" else "VERSIONED_RESEARCH",
-            update_cadence=spec.cadence, freshness_status=freshness, AUTO_UPDATE_CAPABLE=spec.production_readiness == "READY", TEAM_PORTABLE=True, production_readiness=spec.production_readiness))
+            options_overlay_supported=False, provider_id=spec.provider_id, source_role=spec.source_role, update_mode="VERSIONED_RESEARCH",
+            update_cadence=spec.cadence, freshness_status=freshness, AUTO_UPDATE_CAPABLE=False,
+            automatic_update_status="HOOK_READY_NOT_IMPLEMENTED" if hook_ready else "NOT_IMPLEMENTED",
+            provider_hook_status="PROVIDER_HOOK_READY" if hook_ready else "NO_PRODUCTION_HOOK",
+            data_presence_status="DATA_PRESENT_IN_TRACKED_BASELINE" if available else "NO_TRACKED_DATA",
+            TEAM_PORTABLE=True, production_readiness=spec.production_readiness))
     return out
 
 
@@ -89,7 +94,9 @@ def asset_chart_registry() -> list[ChartDataset]:
         asset_or_macro_group=a.asset_id, chart_available=True, chart_types_supported=["CANDLE", "LINE"], available_intervals=["1D", "1W"], ohlc_available=True,
         volume_available=True, indicator_compatible=True, compare_supported=True, event_overlay_supported=True, options_overlay_supported=False,
         provider_id="yahoo_auxiliary", source_role="CONTINUOUS_RESEARCH_SERIES", update_mode="VERSIONED_RESEARCH", update_cadence="EOD_SNAPSHOT",
-        freshness_status=FreshnessStatus.AUXILIARY, AUTO_UPDATE_CAPABLE=False, TEAM_PORTABLE=True, production_readiness="RESEARCH_ONLY") for a in ASSETS]
+        freshness_status=FreshnessStatus.AUXILIARY, AUTO_UPDATE_CAPABLE=False, automatic_update_status="HOOK_READY_NOT_IMPLEMENTED",
+        provider_hook_status="PROVIDER_HOOK_READY", data_presence_status="DATA_PRESENT_IN_TRACKED_BASELINE",
+        TEAM_PORTABLE=True, production_readiness="RESEARCH_ONLY") for a in ASSETS]
 
 
 INDICATORS = [

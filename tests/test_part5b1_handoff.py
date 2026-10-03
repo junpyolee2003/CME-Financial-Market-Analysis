@@ -1,5 +1,6 @@
 import csv
 import json
+import subprocess
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -20,6 +21,12 @@ def test_required_outputs_and_handoff_guards():
     assert h["monthly_forecast_generated"] is False
     assert h["trade_recommendation_generated"] is False
     assert h["personal_path_violations"]==h["embedded_secret_violations"]==h["mock_market_production_violations"]==0
+    assert h["clean_clone_baseline_ready"] is True
+    assert h["runtime_cache_required_for_startup"] is False
+    assert h["auto_update_capable_count"]==0
+    assert h["auto_update_hook_only_count"]>0
+    assert h["configured_provider_freshness_truthful"] is True
+    assert h["manifest_local_artifact_count"]==0
 
 
 def test_registries_and_api_inventory():
@@ -34,4 +41,10 @@ def test_registries_and_api_inventory():
 
 def test_manifest_does_not_include_generated_market_data():
     manifest=json.loads((OUT/"part5b1_manifest.json").read_text())
-    assert all(not x["path"].startswith("data/") for x in manifest["implementation_sources"])
+    sources=manifest["implementation_sources"]
+    assert all(not x["path"].startswith("data/") for x in sources)
+    forbidden=("__pycache__",".pyc","node_modules",".next","data/runtime","data/cache","session")
+    assert all(not any(token in x["path"].lower() for token in forbidden) for x in sources)
+    for source in sources:
+        result=subprocess.run(["git","ls-files","--error-unmatch",source["path"]],cwd=ROOT,capture_output=True,text=True)
+        assert result.returncode==0,source["path"]

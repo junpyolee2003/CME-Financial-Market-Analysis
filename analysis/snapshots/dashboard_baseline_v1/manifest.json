@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "snapshot_id": "dashboard_baseline_v1",
+  "model_version": "regime_baseline_v2",
+  "effective_date": "2026-09-23",
+  "recorded_at": "2026-10-01T03:42:47+00:00",
+  "frozen": true,
+  "immutable": true,
+  "purpose": "Compact tracked baseline required to render the clean-clone macro workspace",
+  "source_artifacts": [
+    {
+      "path": "config/regime_baseline_v2.yaml",
+      "sha256": "1756428091a7fd22055b25bef412833a57293cac388a312e88d8c30f57b441c5",
+      "role": "model configuration"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "macro_regime_snapshot.csv",
+      "sha256": "409190c16661ce27cace24a0a24cdf8546fa95bd2d729c2f782f3c3b95ce41b8",
+      "rows": 9
+    },
+    {
+      "path": "macro_state_snapshot.csv",
+      "sha256": "090cc8e8ecdb19fa3315e1bc57bebc521ed89f57323398211db0360f0ad388fb",
+      "rows": 1
+    },
+    {
+      "path": "verification.json",
+      "sha256": "9ab94fa60157630c5ac57964645d084857da3ffc04aabb67d8c246507918d656",
+      "rows": 1
+    }
+  ],
+  "runtime_policy": "Current operational refreshes write only to ignored data/runtime or data/cache paths and never mutate this directory."
+}

@@ -22,10 +22,10 @@ def provider_registry() -> list[ProviderHealth]:
     telegram = _configured("TELEGRAM_API_ID", "TELEGRAM_API_HASH")
     return [
         ProviderHealth(provider_id="fred", provider_name="FRED / ALFRED", category="MACRO", configured=fred, authenticated=None, entitled=True,
-            connection_status="CONFIGURED_NOT_PROBED" if fred else "NOT_CONFIGURED", freshness_status=FreshnessStatus.CURRENT_SCHEDULED if fred else FreshnessStatus.UNAVAILABLE,
+            connection_status="CONFIGURED_NOT_PROBED" if fred else "NOT_CONFIGURED", freshness_status=FreshnessStatus.UNAVAILABLE,
             error_code=None if fred else ErrorCode.PROVIDER_NOT_CONFIGURED, error_message_safe=None if fred else "FRED 키가 설정되지 않았습니다.", degraded_mode=not fred, affected_components=["macro_current_refresh"]),
         ProviderHealth(provider_id="eia", provider_name="U.S. EIA", category="ENERGY", configured=eia, authenticated=None, entitled=True,
-            connection_status="CONFIGURED_NOT_PROBED" if eia else "NOT_CONFIGURED", freshness_status=FreshnessStatus.CURRENT_SCHEDULED if eia else FreshnessStatus.UNAVAILABLE,
+            connection_status="CONFIGURED_NOT_PROBED" if eia else "NOT_CONFIGURED", freshness_status=FreshnessStatus.UNAVAILABLE,
             error_code=None if eia else ErrorCode.PROVIDER_NOT_CONFIGURED, error_message_safe=None if eia else "EIA 키가 설정되지 않았습니다.", degraded_mode=not eia, affected_components=["energy_fundamentals"]),
         ProviderHealth(provider_id="cqg", provider_name="CQG", category="MARKET_AND_OPTIONS", configured=False, authenticated=False, entitled=False,
             connection_status="ENTITLEMENT_REQUIRED", freshness_status=FreshnessStatus.ENTITLEMENT_REQUIRED, error_code=ErrorCode.ENTITLEMENT_REQUIRED,
@@ -34,7 +34,7 @@ def provider_registry() -> list[ProviderHealth]:
             connection_status="LICENSE_REQUIRED", freshness_status=FreshnessStatus.LICENSE_REQUIRED, error_code=ErrorCode.LICENSE_REQUIRED,
             error_message_safe="라이선스가 연결되지 않았습니다.", degraded_mode=True, affected_components=["actual_contract_prices","futures_options"]),
         ProviderHealth(provider_id="telegram", provider_name="Telegram MTProto", category="NEWS", configured=telegram, authenticated=None, entitled=None,
-            connection_status="CONFIGURED_NOT_CONNECTED" if telegram else "NOT_CONFIGURED", freshness_status=FreshnessStatus.DELAYED if telegram else FreshnessStatus.UNAVAILABLE,
+            connection_status="CONFIGURED_NOT_CONNECTED" if telegram else "NOT_CONFIGURED", freshness_status=FreshnessStatus.UNAVAILABLE,
             error_code=ErrorCode.DEGRADED if telegram else ErrorCode.PROVIDER_NOT_CONFIGURED,
             error_message_safe="실시간 뉴스 연결은 선택 사항이며 현재 오프라인입니다.", degraded_mode=True, affected_components=["realtime_news"]),
         ProviderHealth(provider_id="yahoo_auxiliary", provider_name="Yahoo auxiliary", category="RESEARCH_PRICE", configured=True, authenticated=None, entitled=None,

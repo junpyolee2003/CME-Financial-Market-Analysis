@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from datetime import datetime, time, timezone
 from pathlib import Path
@@ -10,9 +11,26 @@ from .contracts import DataEnvelope, ErrorCode, FreshnessStatus, SafeError, Scal
 from .freshness import label_ko, observed_delay_seconds
 from .registry import MACRO_SERIES, ROOT, MacroSeriesSpec, macro_path
 
-REGIME_PATH = ROOT / "data/processed/offline_final_regime/2026_monthly_macro_regime.csv"
-MACRO_PATH = ROOT / "data/update_cache/dashboard/baseline/macro.csv"
-VERIFY_PATH = ROOT / "data/update_cache/dashboard/baseline/verification.json"
+BASELINE_DIR = ROOT / "analysis/snapshots/dashboard_baseline_v1"
+REGIME_PATH = BASELINE_DIR / "macro_regime_snapshot.csv"
+MACRO_PATH = BASELINE_DIR / "macro_state_snapshot.csv"
+VERIFY_PATH = BASELINE_DIR / "verification.json"
+BASELINE_MANIFEST_PATH = BASELINE_DIR / "manifest.json"
+REQUIRED_BASELINE_PATHS = (REGIME_PATH, MACRO_PATH, VERIFY_PATH, BASELINE_MANIFEST_PATH)
+
+
+def verify_tracked_baseline() -> dict:
+    """Verify compact immutable inputs without consulting runtime/cache paths."""
+    manifest=json.loads(BASELINE_MANIFEST_PATH.read_text(encoding="utf-8"))
+    if not manifest.get("frozen") or not manifest.get("immutable"):
+        raise RuntimeError("Tracked dashboard baseline is not declared immutable")
+    for artifact in manifest["artifacts"]:
+        path=BASELINE_DIR/artifact["path"]
+        if path.parent != BASELINE_DIR or not path.is_file():
+            raise RuntimeError("Tracked dashboard baseline artifact is missing")
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=artifact["sha256"]:
+            raise RuntimeError("Tracked dashboard baseline checksum mismatch")
+    return manifest
 
 
 def _rows(path: Path) -> list[dict[str, str]]:
@@ -33,12 +51,13 @@ def _num(value: str | None) -> float | None:
 
 
 def regime_payload() -> dict:
+    baseline_manifest=verify_tracked_baseline()
     regime_rows = _rows(REGIME_PATH)
     latest = regime_rows[-1]
     macro = _rows(MACRO_PATH)[-1]
     verified = json.loads(VERIFY_PATH.read_text(encoding="utf-8"))
     effective = _dt(latest["Date"])
-    recorded = _dt(verified["verified_at"])
+    recorded = _dt(verified["recorded_at"])
     agreement = latest["Engine_Agreement"].lower() == "true"
     return {
         "schema_version":"1.0", "source_mode":"FROZEN_RECONSTRUCTED_BASELINE", "record_kind":"FROZEN_VALIDATED_BASELINE",
@@ -47,6 +66,7 @@ def regime_payload() -> dict:
         "risk_overlay":latest["Risk_Overlay"], "confidence":_num(latest["Final_Confidence"]), "evidence_state":"ENGINE_AGREEMENT" if agreement else "MIXED",
         "effective_date":effective.isoformat(), "recorded_at":recorded.isoformat(), "freshness_status":"AUXILIARY", "freshness_label_ko":"보조 데이터",
         "data_status":latest["Data_Status"], "immutable_source":str(REGIME_PATH.relative_to(ROOT)),
+        "baseline_snapshot_id":baseline_manifest["snapshot_id"], "model_version":baseline_manifest["model_version"],
         "history":[{"effective_date":row["Date"],"final_regime":row["Final_Regime"],"statistical_regime":row["KMeans_Macro_Regime"],
             "economic_regime":row["Economic_Engine_Regime"],"risk_overlay":row["Risk_Overlay"],"confidence":_num(row["Final_Confidence"]),"data_status":row["Data_Status"]} for row in regime_rows],
         "macro_state":{k:_num(macro.get(k)) for k in ["Growth_Momentum","Inflation_Momentum","Financial_Tightness_State","2s10s_Level"]},
@@ -111,12 +131,12 @@ def series_envelope(dataset_id: str) -> DataEnvelope:
             error_state=SafeError(code=ErrorCode.NO_DATA,message_ko="등록되지 않은 데이터셋입니다."))
     points=_points(match)
     latest=points[-1].event_time if points else None
-    status=FreshnessStatus.AUXILIARY if match.source_role in {"CONTINUOUS_AUXILIARY","MANUAL_RESEARCH"} else (FreshnessStatus.CURRENT_SCHEDULED if points else FreshnessStatus.UNAVAILABLE)
+    status=FreshnessStatus.AUXILIARY if points else FreshnessStatus.UNAVAILABLE
     return DataEnvelope(dataset_id=match.dataset_id,component_id="macro_series",category=match.group,payload={"points":[p.model_dump(mode="json") for p in points],"chart_type":"LINE","regime_overlay_metadata":{"available":True,"source":"frozen regime history"}},
         provider=match.provider_id,source_role=match.source_role,source_tier="GOVERNED_REPOSITORY",event_time=latest,received_at=None,computed_at=now,last_successful_update=latest,last_update_attempt=None,
         declared_delay_seconds=None,observed_delay_seconds=observed_delay_seconds(latest,now=now),freshness_status=status,freshness_label_ko=label_ko(status),entitlement_status="NOT_REQUIRED",
-        data_quality_status="AVAILABLE" if points else "NO_DATA",validation_status="READ_ONLY_GOVERNED",historical_or_current="HISTORICAL_RESEARCH" if status==FreshnessStatus.AUXILIARY else "CURRENT",
-        pit_status="CURRENT_VINTAGE_UNLESS_ALFRED",lookahead_status="NO_FUTURE_DATA_IN_PAYLOAD",production_readiness=match.production_readiness,
+        data_quality_status="AVAILABLE" if points else "NO_DATA",validation_status="READ_ONLY_GOVERNED",historical_or_current="HISTORICAL_RESEARCH" if points else "UNAVAILABLE",
+        pit_status="CURRENT_VINTAGE_UNLESS_ALFRED",lookahead_status="NO_FUTURE_DATA_IN_PAYLOAD",production_readiness="TRACKED_BASELINE_ONLY" if points else match.production_readiness,
         error_state=None if points else SafeError(code=ErrorCode.NO_DATA,message_ko="현재 저장된 계열이 없습니다."))
 
 
