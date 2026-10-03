@@ -73,10 +73,13 @@ export function MacroWorkspace() {
                       <tr key={m.dataset_id}>
                         <td>
                           <button onClick={() => setMetric(m)}>
-                            {m.dataset_id}
+                            {ko(m.dataset_id)}
+                            <small>{m.dataset_id}</small>
                           </button>
                         </td>
-                        <td>{num(m.value)}</td>
+                        <td>
+                          {m.value === null ? "공급자 미연결" : num(m.value)}
+                        </td>
                         <td>{num(m.change)}</td>
                         <td>{m.direction}</td>
                         <td>{num(m.z_score)}</td>
@@ -84,7 +87,7 @@ export function MacroWorkspace() {
                         <td>
                           {m.source_timestamp?.slice(0, 10) ?? "—"}
                           <small>
-                            {ko(m.freshness_status)} · {m.source}
+                            {ko(m.freshness_status)} · {ko(m.source)}
                           </small>
                         </td>
                       </tr>
@@ -99,7 +102,10 @@ export function MacroWorkspace() {
       </section>
       {metric && (
         <section className="panel">
-          <h2>{metric.dataset_id}</h2>
+          <h2>
+            {ko(metric.dataset_id)}
+            <small>{metric.dataset_id}</small>
+          </h2>
           <InteractiveChart
             bars={metric.history.map((p: any) => ({
               event_time: p.event_time,

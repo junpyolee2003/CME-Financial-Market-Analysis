@@ -13,7 +13,7 @@ DEFAULT_ROOT=ROOT/"data/runtime/providers"
 
 class RuntimeStateStore:
     def __init__(self, root: Path | None=None):
-        self.root=(root or DEFAULT_ROOT).resolve()
+        self.root=(root or Path(os.getenv('DASHBOARD_PROVIDER_STATE_DIR',str(DEFAULT_ROOT)))).resolve()
         self.root.mkdir(parents=True,exist_ok=True)
 
     def path(self, provider: str, dataset_id: str) -> Path:

@@ -83,7 +83,7 @@ describe("Part 8 integrated terminal", () => {
       "정치·재정·정책",
       "지정학/기타",
       "컨센서스 공급자 없음",
-      "미래 이벤트 확인 불완전",
+      "미래 일정 소스 범위 불완전",
     ])
       expect(html).toContain(label);
     expect(monthCells("2024-02").filter(Boolean)).toHaveLength(29);

@@ -1,0 +1,2005 @@
+{
+  "consensus_provider": null,
+  "direct_blocked_parsers_acceptance": "Fixtures only; SOURCE_ERROR, not provider-ready",
+  "eia_storage_exception_policy": "Official regular weekly rule; all federal holiday weeks excluded pending accessible official exceptions",
+  "future_event_rows_before_merge": 74,
+  "governed_registry_path": "config/part6_event_registry_v1.yaml",
+  "governed_registry_sha256": "599c3bb71a7ca0bb411594eabc0a1d69fb2e516aee1e39f8695c51a814f6eb8c",
+  "political_direction_mapping": null,
+  "publication_dates_promoted_to_effective_dates": false,
+  "schema_version": 1,
+  "scope": "Full previously agreed read-only Part6 event taxonomy plus Pass A additions",
+  "source_statuses": [
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.224288+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.224288+00:00",
+      "provider": "BLS 공식 발표 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "bls",
+      "source_url": "https://www.bls.gov/schedule/news_release/bls.ics",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.225456+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.225456+00:00",
+      "provider": "BEA 공식 발표 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "bea",
+      "source_url": "https://www.bea.gov/news/schedule",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.228353+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.228353+00:00",
+      "provider": "연준 FOMC 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "fed",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.229989+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.229989+00:00",
+      "provider": "Census 공식 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "census",
+      "source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.231207+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.231207+00:00",
+      "provider": "연준 산업생산 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "fed_g17",
+      "source_url": "https://www.federalreserve.gov/releases/g17/",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.231502+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.231502+00:00",
+      "provider": "DOL 실업수당 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "dol",
+      "source_url": "https://www.dol.gov/newsroom/releases",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": 866.239702,
+      "configured": true,
+      "connection_status": "VERIFIED_FUTURE_SCHEDULE",
+      "error_state": null,
+      "event_count": 13,
+      "fetched_at": "2026-10-03T18:43:08.237636+00:00",
+      "freshness_status": "CURRENT_SCHEDULED",
+      "last_attempt": "2026-10-03T18:43:08.237636+00:00",
+      "last_successful_update": "2026-10-03T18:43:08.237636+00:00",
+      "next_retry_at": "2026-10-04T00:43:08.237636+00:00",
+      "provider": "EIA 원유·휘발유·정제유 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": "cbfca2aaf784d8259a7b25909a1ce4f54689ddff096073d575b339e3313d4d65",
+      "source_id": "eia_petroleum",
+      "source_url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php",
+      "status": "VERIFIED_FUTURE_SCHEDULE",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": 866.235829,
+      "configured": true,
+      "connection_status": "VERIFIED_FUTURE_SCHEDULE",
+      "error_state": null,
+      "event_count": 8,
+      "fetched_at": "2026-10-03T18:43:08.241509+00:00",
+      "freshness_status": "CURRENT_SCHEDULED",
+      "last_attempt": "2026-10-03T18:43:08.241509+00:00",
+      "last_successful_update": "2026-10-03T18:43:08.241509+00:00",
+      "next_retry_at": "2026-10-04T00:43:08.241509+00:00",
+      "provider": "EIA 천연가스 저장 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": "54eb27c75312d169cd8aa55bafbba1c1bce4a6c3dab2b87b5ba0ebdcfc15664a",
+      "source_id": "eia_storage",
+      "source_url": "https://www.eia.gov/reports/upcoming.php",
+      "status": "VERIFIED_FUTURE_SCHEDULE",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": 866.233429,
+      "configured": true,
+      "connection_status": "VERIFIED_FUTURE_SCHEDULE",
+      "error_state": null,
+      "event_count": 12,
+      "fetched_at": "2026-10-03T18:43:08.243909+00:00",
+      "freshness_status": "CURRENT_SCHEDULED",
+      "last_attempt": "2026-10-03T18:43:08.243909+00:00",
+      "last_successful_update": "2026-10-03T18:43:08.243909+00:00",
+      "next_retry_at": "2026-10-04T00:43:08.243909+00:00",
+      "provider": "CFTC COT 발표 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": "07759dd75299d5c9b4c0925441f00b3250c1bf84594f0aa5fccffd65e4dc0d9f",
+      "source_id": "cftc_schedule",
+      "source_url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+      "status": "VERIFIED_FUTURE_SCHEDULE",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": 118.396601,
+      "configured": true,
+      "connection_status": "VERIFIED_FUTURE_SCHEDULE",
+      "error_state": null,
+      "event_count": 41,
+      "fetched_at": "2026-10-03T18:55:36.080737+00:00",
+      "freshness_status": "CURRENT_SCHEDULED",
+      "last_attempt": "2026-10-03T18:55:36.080737+00:00",
+      "last_successful_update": "2026-10-03T18:55:36.080737+00:00",
+      "next_retry_at": "2026-10-04T00:55:36.080737+00:00",
+      "provider": "FRED 게시 발표 일정 · 날짜만",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": "2816e8d742c6c8870d9b02f50b1e27ab6151b7116885ec9d5165155ddd44da06",
+      "source_id": "fred_calendar",
+      "source_url": "https://api.stlouisfed.org/fred/release/dates",
+      "status": "VERIFIED_FUTURE_SCHEDULE",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": false,
+      "connection_status": "PROVIDER_UNAVAILABLE",
+      "error_message_safe": "필수 공급자 설정 없음",
+      "error_state": "LookupError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.244596+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.244596+00:00",
+      "provider": "Finnhub 기업 실적 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "earnings",
+      "source_url": "https://finnhub.io/api/v1/calendar/earnings",
+      "status": "PROVIDER_UNAVAILABLE",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.250233+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.250233+00:00",
+      "provider": "CME 계약·옵션 공식 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "cme_calendar",
+      "source_url": "https://www.cmegroup.com/tools-information/calendars/expiration-calendar.html",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": false,
+      "connection_status": "PROVIDER_UNAVAILABLE",
+      "error_message_safe": "필수 공급자 설정 없음",
+      "error_state": "LookupError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.251458+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.251458+00:00",
+      "provider": "공식 정치·재정·정책 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "policy_calendar",
+      "source_url": null,
+      "status": "PROVIDER_UNAVAILABLE",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.253648+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.253648+00:00",
+      "provider": "OPEC/OPEC+ 공식 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "opec",
+      "source_url": "https://www.opec.org/press-releases.html",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.256878+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.256878+00:00",
+      "provider": "FEC 미국 선거 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "us_elections",
+      "source_url": "https://www.fec.gov/introduction-campaign-finance/election-and-voting-information/",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.259837+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.259837+00:00",
+      "provider": "미 의회 입법·표결 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "legislation",
+      "source_url": "https://www.congress.gov/event",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.262496+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.262496+00:00",
+      "provider": "미 의회 예산·재정 일정",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "budget",
+      "source_url": "https://www.congress.gov/appropriations",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.267562+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.267562+00:00",
+      "provider": "미 재무부 부채한도 공지",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "treasury",
+      "source_url": "https://home.treasury.gov/policy-issues/financial-markets-financial-institutions-and-fiscal-service/debt-limit",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.269021+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.269021+00:00",
+      "provider": "USTR 관세 공식 공지",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "tariffs",
+      "source_url": "https://ustr.gov/about-us/policy-offices/press-office/press-releases",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.273072+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.273072+00:00",
+      "provider": "OFAC 제재 공식 공지",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "sanctions",
+      "source_url": "https://ofac.treasury.gov/recent-actions",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.275566+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.275566+00:00",
+      "provider": "백악관 행정 조치",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "executive",
+      "source_url": "https://www.whitehouse.gov/presidential-actions/",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.279309+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.279309+00:00",
+      "provider": "연방관보 규제 발효일",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "regulatory",
+      "source_url": "https://www.federalregister.gov/api/v1/documents.json",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.284484+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.284484+00:00",
+      "provider": "UN 공식 지정학·휴전 공지",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "geopolitical",
+      "source_url": "https://press.un.org/en",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.288959+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.288959+00:00",
+      "provider": "미 에너지부 공급 차질 공지",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "supply_disruptions",
+      "source_url": "https://www.energy.gov/ceser/energy-emergency-response",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "affected_components": [
+        "이벤트 캘린더",
+        "다음 주요 이벤트"
+      ],
+      "age_seconds": null,
+      "configured": true,
+      "connection_status": "SOURCE_ERROR",
+      "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+      "error_state": "URLError",
+      "event_count": 0,
+      "fetched_at": null,
+      "freshness_status": "UNAVAILABLE",
+      "last_attempt": "2026-10-03T18:43:08.292704+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-04T00:43:08.292704+00:00",
+      "provider": "ISM 공식 발표 일정 · 공급자 확인 필요",
+      "realtime_claim": false,
+      "record_origin": "RUNTIME",
+      "source_document_sha256": null,
+      "source_id": "ism",
+      "source_url": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/",
+      "status": "SOURCE_ERROR",
+      "update_cadence_seconds": 21600
+    }
+  ],
+  "subtype_count": 106,
+  "taxonomy_coverage": [
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "CORE_PPI",
+      "event_type": "ECONOMIC",
+      "label_ko": "근원 생산자물가 · 별도 일정 확인 필요",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "bls"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "CPI",
+      "event_type": "ECONOMIC",
+      "label_ko": "소비자물가·근원 CPI",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "bls",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "PPI",
+      "event_type": "ECONOMIC",
+      "label_ko": "생산자물가·지원되는 근원 PPI",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "bls",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "PCE",
+      "event_type": "ECONOMIC",
+      "label_ko": "PCE·근원 PCE",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "bea",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "EMPLOYMENT",
+      "event_type": "ECONOMIC",
+      "label_ko": "고용보고서·실업률",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "bls",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "GDP",
+      "event_type": "ECONOMIC",
+      "label_ko": "국내총생산",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "bea",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "RETAIL_SALES",
+      "event_type": "ECONOMIC",
+      "label_ko": "소매판매",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "census",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "INDUSTRIAL_PRODUCTION",
+      "event_type": "ECONOMIC",
+      "label_ko": "산업생산",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "fed_g17",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "JOBLESS_CLAIMS",
+      "event_type": "ECONOMIC",
+      "label_ko": "실업수당 청구",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "dol",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FOMC_MEETING",
+      "event_type": "MONETARY_POLICY",
+      "label_ko": "FOMC 회의",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "fed"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FOMC_STATEMENT",
+      "event_type": "MONETARY_POLICY",
+      "label_ko": "FOMC 성명",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "fed"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FOMC_MINUTES",
+      "event_type": "MONETARY_POLICY",
+      "label_ko": "FOMC 의사록",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "fed"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FED_SPEECH",
+      "event_type": "MONETARY_POLICY",
+      "label_ko": "연준 공식 연설·행사",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "fed"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "NDX_EARNINGS",
+      "event_type": "EARNINGS",
+      "label_ko": "주요 나스닥 기업 실적",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "earnings"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "EIA_PETROLEUM",
+      "event_type": "ENERGY",
+      "label_ko": "원유·휘발유·정제유 통계",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "eia_petroleum"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "EIA_STORAGE",
+      "event_type": "ENERGY",
+      "label_ko": "천연가스 저장",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "eia_storage"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "OPEC_MEETING",
+      "event_type": "ENERGY",
+      "label_ko": "OPEC 공식 회의",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "opec"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "OPEC_PLUS_MEETING",
+      "event_type": "ENERGY",
+      "label_ko": "OPEC+ 공식 회의",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "opec"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "CFTC_COT",
+      "event_type": "POSITIONING",
+      "label_ko": "CFTC COT 발표",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "cftc_schedule"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FUTURES_LIFECYCLE",
+      "event_type": "FUTURES_OPTIONS",
+      "label_ko": "표준·마이크로 계약/옵션 만기·최초통지·최종거래·공식 롤 기간",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "cme_calendar"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "US_ELECTION",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "미국 선거",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "us_elections"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "LEGISLATION",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "입법 절차",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "LEGISLATIVE_VOTE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "의회 표결",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "BUDGET_DEADLINE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "예산 기한",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "budget"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "SHUTDOWN_DEADLINE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "연방정부 셧다운 기한",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "budget"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "DEBT_CEILING_DEADLINE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "부채한도 기한",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "treasury"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "TARIFF_EFFECTIVE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "관세 발효",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "tariffs",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "SANCTION_EFFECTIVE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "제재 발효",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "sanctions",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "EXECUTIVE_EFFECTIVE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "행정명령 발효",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "executive",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "REGULATORY_EFFECTIVE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "규제 발효",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "CEASEFIRE",
+      "event_type": "GEOPOLITICAL",
+      "label_ko": "공식 휴전·합의 발효",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "geopolitical"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "SUPPLY_DISRUPTION",
+      "event_type": "GEOPOLITICAL",
+      "label_ko": "공식 확인 공급 차질",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "supply_disruptions"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "OFFICIAL_GEOPOLITICAL",
+      "event_type": "GEOPOLITICAL",
+      "label_ko": "객관적으로 확인된 기타 지정학 사건",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "geopolitical"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "CORE_CPI",
+      "event_type": "ECONOMIC",
+      "label_ko": "근원 소비자물가",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "bls",
+        "bea",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "CORE_PCE",
+      "event_type": "ECONOMIC",
+      "label_ko": "근원 PCE",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "bls",
+        "bea",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "NFP",
+      "event_type": "ECONOMIC",
+      "label_ko": "비농업 고용",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "bls",
+        "bea",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "UNEMPLOYMENT",
+      "event_type": "ECONOMIC",
+      "label_ko": "실업률",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "bls",
+        "bea",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "AVERAGE_HOURLY_EARNINGS",
+      "event_type": "ECONOMIC",
+      "label_ko": "시간당 평균임금",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "bls",
+        "bea",
+        "fred_calendar"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "ISM_MANUFACTURING",
+      "event_type": "ECONOMIC",
+      "label_ko": "ISM 제조업",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "ism"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "ISM_SERVICES",
+      "event_type": "ECONOMIC",
+      "label_ko": "ISM 서비스업",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "ism"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FOMC_DECISION",
+      "event_type": "MONETARY_POLICY",
+      "label_ko": "FOMC 정책 결정",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "fed"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FED_COMMUNICATION",
+      "event_type": "MONETARY_POLICY",
+      "label_ko": "연준 공식 커뮤니케이션",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "fed"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "NDX_MAJOR_EARNINGS",
+      "event_type": "EARNINGS",
+      "label_ko": "나스닥 주요 기업 실적",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "earnings"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "EARNINGS_REVISION",
+      "event_type": "EARNINGS",
+      "label_ko": "기업 실적 수정",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "earnings"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "EIA_CRUDE",
+      "event_type": "ENERGY",
+      "label_ko": "EIA 원유 재고",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "eia_petroleum",
+        "eia_storage",
+        "opec",
+        "supply_disruptions"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "EIA_GASOLINE",
+      "event_type": "ENERGY",
+      "label_ko": "EIA 휘발유 재고",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "eia_petroleum",
+        "eia_storage",
+        "opec",
+        "supply_disruptions"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "EIA_DISTILLATES",
+      "event_type": "ENERGY",
+      "label_ko": "EIA 정제유 재고",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "eia_petroleum",
+        "eia_storage",
+        "opec",
+        "supply_disruptions"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "EIA_NATURAL_GAS_STORAGE",
+      "event_type": "ENERGY",
+      "label_ko": "EIA 천연가스 저장",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "eia_petroleum",
+        "eia_storage",
+        "opec",
+        "supply_disruptions"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "OPEC_OFFICIAL",
+      "event_type": "ENERGY",
+      "label_ko": "OPEC/OPEC+ 공식 일정",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "eia_petroleum",
+        "eia_storage",
+        "opec",
+        "supply_disruptions"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "LNG_OUTAGE",
+      "event_type": "ENERGY",
+      "label_ko": "공식 LNG 공급 중단",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "eia_petroleum",
+        "eia_storage",
+        "opec",
+        "supply_disruptions"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "PARTIAL_VERIFIED_SOURCE",
+      "event_subtype": "CFTC_RELEASE",
+      "event_type": "POSITIONING",
+      "label_ko": "CFTC 포지셔닝 발표",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "cftc_schedule"
+      ],
+      "source_operational": true,
+      "verified_subtype_events_present": true
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FUTURES_EXPIRY",
+      "event_type": "FUTURES_OPTIONS",
+      "label_ko": "선물 만기",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "cme_calendar"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "OPTIONS_EXPIRY",
+      "event_type": "FUTURES_OPTIONS",
+      "label_ko": "옵션 만기",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "cme_calendar"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FIRST_NOTICE",
+      "event_type": "FUTURES_OPTIONS",
+      "label_ko": "최초 통지일",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "cme_calendar"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "LAST_TRADE",
+      "event_type": "FUTURES_OPTIONS",
+      "label_ko": "최종 거래일",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "cme_calendar"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "ROLL_WINDOW",
+      "event_type": "FUTURES_OPTIONS",
+      "label_ko": "공식 롤 기간",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "cme_calendar"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "ELECTION_SCHEDULED",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "예정된 미국 선거",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "us_elections"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "ELECTION_RESULT",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "공식 선거 결과",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "us_elections"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "CONGRESSIONAL_CONTROL_DETERMINATION",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "의회 다수당 공식 결정",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "us_elections"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "BILL_INTRODUCED",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "법안 발의",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "COMMITTEE_HEARING",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "위원회 청문회",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "COMMITTEE_MARKUP",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "위원회 법안 심사",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "COMMITTEE_PASSED",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "위원회 통과",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "HOUSE_VOTE_SCHEDULED",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "하원 표결 일정",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "HOUSE_PASSED",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "하원 통과",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "SENATE_VOTE_SCHEDULED",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "상원 표결 일정",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "SENATE_PASSED",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "상원 통과",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "CONFERENCE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "양원 협의",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FINAL_PASSAGE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "최종 의결",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "PRESIDENT_SIGNATURE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "대통령 서명",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "VETO",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "거부권 행사",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "EFFECTIVE_DATE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "법률 발효일",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "IMPLEMENTING_RULE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "법률 시행 규칙",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "legislation",
+        "regulatory",
+        "executive"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FEDERAL_BUDGET",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "연방 예산",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "budget",
+        "treasury"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "CONTINUING_RESOLUTION",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "임시 예산안",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "budget",
+        "treasury"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FUNDING_DEADLINE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "재정 지출 기한",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "budget",
+        "treasury"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "SHUTDOWN_START",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "정부 셧다운 시작",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "budget",
+        "treasury"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "SHUTDOWN_END",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "정부 셧다운 종료",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "budget",
+        "treasury"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "DEBT_CEILING",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "부채한도",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "budget",
+        "treasury"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "TREASURY_FUNDING_STRESS",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "재무부 자금조달 공식 공지",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "budget",
+        "treasury"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "TAX_FISCAL_PACKAGE",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "조세·재정 패키지",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "budget",
+        "treasury"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "TARIFF_ANNOUNCEMENT",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "관세 공식 발표",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "tariffs",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "SECTION_301",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "무역법 301조 조치",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "tariffs",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "SECTION_232",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "무역확장법 232조 조치",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "tariffs",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "EXPORT_IMPORT_RESTRICTION",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "수출입 제한",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "tariffs",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "TRADE_AGREEMENT",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "무역협정",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "tariffs",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "TARIFF_ESCALATION",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "관세 확대",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "tariffs",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "TARIFF_DEESCALATION",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "관세 완화",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "tariffs",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "FINANCIAL_SANCTIONS",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "금융 제재",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "sanctions",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "ENERGY_SANCTIONS",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "에너지 제재",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "sanctions",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "COUNTRY_SECTOR_SANCTIONS",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "국가·산업 제재",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "sanctions",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "SANCTIONS_EASING",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "제재 완화",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "sanctions",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "EXECUTIVE_ORDER",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "행정명령",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "executive",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "PRESIDENTIAL_MEMORANDUM",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "대통령 각서",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "executive",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "PROCLAMATION",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "대통령 포고",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "executive",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "EXECUTIVE_REGULATORY_ACTION",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "행정부 규제 조치",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "executive",
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "SEC",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "SEC 공식 규제",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "CFTC",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "CFTC 공식 규제",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "BANKING_REGULATOR",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "은행 감독 규제",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "DIGITAL_ASSET",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "디지털자산 규제",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "AI_SEMICONDUCTOR_TECHNOLOGY",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "AI·반도체·기술 규제",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "ENERGY_ENVIRONMENT",
+      "event_type": "POLITICAL_FISCAL_POLICY",
+      "label_ko": "에너지·환경 규제",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "regulatory"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "MILITARY_ESCALATION",
+      "event_type": "GEOPOLITICAL",
+      "label_ko": "공식 확인 군사 긴장 확대",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "geopolitical",
+        "supply_disruptions"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "PEACE_AGREEMENT",
+      "event_type": "GEOPOLITICAL",
+      "label_ko": "공식 평화협정",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "geopolitical",
+        "supply_disruptions"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "STRATEGIC_SANCTIONS",
+      "event_type": "GEOPOLITICAL",
+      "label_ko": "공식 전략적 제재",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "geopolitical",
+        "supply_disruptions"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    },
+    {
+      "coverage_status": "COVERAGE_UNAVAILABLE",
+      "event_subtype": "DIPLOMATIC_AGREEMENT",
+      "event_type": "GEOPOLITICAL",
+      "label_ko": "공식 외교 합의",
+      "political_direction_mapping": null,
+      "source_ids": [
+        "geopolitical",
+        "supply_disruptions"
+      ],
+      "source_operational": false,
+      "verified_subtype_events_present": false
+    }
+  ],
+  "unknown_times_inferred": false
+}

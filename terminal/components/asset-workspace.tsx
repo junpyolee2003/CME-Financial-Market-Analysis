@@ -8,81 +8,71 @@ import { Badge, Evidence } from "./evidence";
 import { ResearchTools } from "./research-tools";
 export function ForecastTable({ forecast }: { forecast: any }) {
   return (
-    <div className="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            {[
-              "기간",
-              "모델 / 범위",
-              "구성요소",
-              "기대 수익률",
-              "방향 확률",
-              "수익 > 0",
-              "p05",
-              "p10",
-              "p25",
-              "중앙값",
-              "p75",
-              "p90",
-              "p95",
-              "표본외 개선",
-              "구간 포괄률 50/80/90",
-              "대상 월 / 거래세션",
-            ].map((x) => (
-              <th key={x}>{x}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {["5D", "10D", "20D", "ME0", "ME1", "ME2", "ME3"].map((t) => {
-            const f = forecast.selected_component_by_target[t];
-            return (
-              <tr key={t}>
-                <th>
-                  {t}
-                  {t === "20D" && <small>월간 근사 · 실제 월말 아님</small>}
-                </th>
-                <td>
-                  {f.model_family}
-                  <small>{f.variant}</small>
-                </td>
-                <td>
-                  <Badge value={f.component_type} />
-                </td>
-                <td>{pct(f.expected_return)}</td>
-                <td>
-                  {pct(f.direction_probability)}
-                  <small>{f.direction_probability_source}</small>
-                </td>
-                <td>{pct(f.probability_return_gt_0)}</td>
-                {["p05_return", "p10_return", "p25_return"].map((k) => (
-                  <td key={k}>{pct(f.return_quantiles[k])}</td>
-                ))}
-                <td>{pct(f.median_return)}</td>
-                {["p75_return", "p90_return", "p95_return"].map((k) => (
-                  <td key={k}>{pct(f.return_quantiles[k])}</td>
-                ))}
-                <td>{num(f.oos_benchmark_improvement)}</td>
-                <td>
-                  {[50, 80, 90]
-                    .map((n) => pct(f.calibration_diagnostics[`coverage_${n}`]))
-                    .join(" / ")}
-                </td>
-                <td>
-                  {f.target_period ?? "—"}
-                  <small>{f.target_session ?? "정확한 거래세션 미확인"}</small>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <>
+      <div className="table-scroll forecast-table">
+        <table>
+          <thead>
+            <tr>
+              {[
+                "기간",
+                "모델",
+                "구성요소",
+                "기대수익률",
+                "방향확률",
+                "중앙값",
+                "p10",
+                "p90",
+                "상태",
+              ].map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {["5D", "10D", "20D", "ME0", "ME1", "ME2", "ME3"].map((t) => {
+              const f = forecast.selected_component_by_target[t];
+              return (
+                <tr key={t}>
+                  <th>
+                    {t}
+                    {t === "20D" && <small>월간 근사 · 실제 월말 아님</small>}
+                  </th>
+                  <td title={`${f.model_family} / ${f.variant}`}>
+                    {ko(f.model_family)}
+                    <small>{ko(f.variant)}</small>
+                  </td>
+                  <td>
+                    <Badge value={f.component_type} />
+                  </td>
+                  <td>{pct(f.expected_return)}</td>
+                  <td title={f.direction_probability_source}>
+                    {pct(f.direction_probability)}
+                    <small>{ko(f.direction_probability_source)}</small>
+                  </td>
+                  <td>{pct(f.median_return)}</td>
+                  <td>{pct(f.return_quantiles.p10_return)}</td>
+                  <td>{pct(f.return_quantiles.p90_return)}</td>
+                  <td>
+                    {f.target_period ?? "고정 기간"}
+                    <small>
+                      {f.target_session ?? "정확한 거래세션 미확인"}
+                    </small>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       <p>
-        경험적 표본외 잔차 분포 · 정규분포 가정 없음 · 모델 선택 이후 보정 진단
-        · 실제 선물 기준가격 부재로 기대가격 미제공
+        경험적 표본외 잔차 분포 · 정규분포 가정 없음 · 실제 선물 기준가격 부재로
+        기대가격 미제공
       </p>
-    </div>
+      <details className="advanced-diagnostics">
+        <summary>고급 진단 · 전체 분위수 / 보정 / 변수 / 원본 식별자</summary>
+        <Evidence value={forecast.selected_component_by_target} />
+      </details>
+    </>
   );
 }
 export function ForecastRange({

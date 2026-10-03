@@ -81,7 +81,7 @@ def test_scheduler_cadence_and_auto_update_kpi():
     assert SCHEDULES["eia"].interval_seconds>=86400
     assert SCHEDULES["cftc"].interval_seconds>=86400
     assert SCHEDULES["sec"].interval_seconds>=86400
-    assert len(automated_dataset_ids())==47
+    assert len(automated_dataset_ids())==49
 
 
 def test_failed_or_stale_provider_is_never_fresh():
@@ -116,8 +116,8 @@ def test_cross_asset_current_and_history_are_separate():
 
 def test_calendar_null_consensus_kst_and_routing():
     payload=calendar_payload()
-    assert payload["source_count"]==1 and payload["future_schedule_status"]=="FUTURE_EVENT_COVERAGE_INCOMPLETE"
-    event=payload["events"][-1]
+    assert payload["source_count"]>=1 and payload["future_schedule_status"]=="FUTURE_EVENT_COVERAGE_INCOMPLETE"
+    event=next(e for e in payload["events"] if e["scheduled_time_kst"])
     assert event["consensus"] is None and event["scheduled_time_kst"].endswith("+09:00")
     assert event_payload(event["event_id"])["event_id"]==event["event_id"]
     assert event["affected_assets"]

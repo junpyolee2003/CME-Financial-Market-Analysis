@@ -1,0 +1,618 @@
+"""Official schedule adapters. No category-based time or price assumptions."""
+
+from __future__ import annotations
+import calendar
+from datetime import date, datetime, time, timedelta, timezone
+import hashlib
+import json
+import os
+import re
+from urllib.parse import urlencode, urlparse
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+from bs4 import BeautifulSoup
+from pandas.tseries.holiday import USFederalHolidayCalendar
+from services.calendar.service import normalize_event
+from services.calendar.taxonomy import TAXONOMY, OFFICIAL_SOURCES
+
+ALL_ASSETS = ["NQ", "GC", "SI", "CL", "NG"]
+SOURCES = {
+    "bls": ("BLS 공식 발표 일정", "https://www.bls.gov/schedule/news_release/bls.ics"),
+    "bea": ("BEA 공식 발표 일정", "https://www.bea.gov/news/schedule"),
+    "fed": (
+        "연준 FOMC 일정",
+        "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+    ),
+    "census": (
+        "Census 공식 일정",
+        "https://www.census.gov/economic-indicators/calendar-listview.html",
+    ),
+    "fed_g17": ("연준 산업생산 일정", "https://www.federalreserve.gov/releases/g17/"),
+    "dol": ("DOL 실업수당 일정", "https://www.dol.gov/newsroom/releases"),
+    "eia_petroleum": (
+        "EIA 원유·휘발유·정제유 일정",
+        "https://www.eia.gov/petroleum/supply/weekly/schedule.php",
+    ),
+    "eia_storage": (
+        "EIA 천연가스 저장 일정",
+        "https://www.eia.gov/reports/upcoming.php",
+    ),
+    "cftc_schedule": (
+        "CFTC COT 발표 일정",
+        "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+    ),
+    "fred_calendar": (
+        "FRED 게시 발표 일정 · 날짜만",
+        "https://api.stlouisfed.org/fred/release/dates",
+    ),
+    "earnings": (
+        "Finnhub 기업 실적 일정",
+        "https://finnhub.io/api/v1/calendar/earnings",
+    ),
+    "cme_calendar": (
+        "CME 계약·옵션 공식 일정",
+        "https://www.cmegroup.com/tools-information/calendars/expiration-calendar.html",
+    ),
+    "policy_calendar": ("공식 정치·재정·정책 일정", None),
+}
+SOURCES.update(OFFICIAL_SOURCES)
+RELEASES = {
+    9: [("RETAIL_SALES", "미국 소매판매")],
+    10: [("CPIAUCSL", "미국 CPI"), ("CPILFESL", "미국 근원 CPI")],
+    13: [("INDPRO", "미국 산업생산")],
+    46: [("PPIFIS", "미국 생산자물가")],
+    50: [("PAYEMS", "미국 비농업 고용"), ("UNRATE", "미국 실업률")],
+    53: [("GDPC1", "미국 실질 GDP")],
+    54: [("PCEPI", "미국 PCE 물가지수"), ("PCEPILFE", "미국 근원 PCE")],
+    180: [("ICSA", "신규 실업수당 청구")],
+}
+
+
+def fetch(url, params=None):
+    target = url + ("?" + urlencode(params) if params else "")
+    with urlopen(
+        Request(
+            target,
+            headers={
+                "User-Agent": "CME-Research-Dashboard/1.0",
+                "Accept": "text/html,text/calendar,application/json",
+            },
+        ),
+        timeout=15,
+    ) as response:
+        body = response.read(8_000_000)
+    return body.decode("utf-8-sig", errors="replace")
+
+
+def event(
+    source,
+    subtype,
+    title,
+    day,
+    *,
+    category="ECONOMIC",
+    hour=None,
+    zone=None,
+    assets=None,
+    precision="DATE_ONLY",
+    stage="RELEASE",
+    **extra,
+):
+    stamp = (
+        datetime.combine(
+            date.fromisoformat(day), time(*hour), ZoneInfo(zone)
+        ).isoformat()
+        if hour is not None and zone
+        else None
+    )
+    row = {
+        "event_id": f"{source}:{subtype}:{day}:{stage}",
+        "event_type": category,
+        "event_subtype": subtype,
+        "title_ko": title,
+        "scheduled_date": day,
+        "scheduled_at": stamp,
+        "scheduled_time": stamp,
+        "source_timezone": zone,
+        "timezone": zone,
+        "source": SOURCES[source][0],
+        "source_id": source,
+        "source_url": SOURCES[source][1],
+        "source_identifier": f"{subtype}:{day}",
+        "source_role": "OFFICIAL_PUBLISHED_SCHEDULE",
+        "status": "SCHEDULED",
+        "stage": stage,
+        "verification_status": (
+            "VERIFIED_FUTURE_SCHEDULE" if stamp else "DATE_ONLY_VERIFIED"
+        ),
+        "time_precision": "EXACT_TIME" if stamp else precision,
+        "prior": None,
+        "consensus": None,
+        "actual": None,
+        "revised": None,
+        "surprise": None,
+        "affected_assets": assets or ALL_ASSETS,
+        "importance": "HIGH",
+        "transmission": "확인된 발표 일정에 따른 관찰 맥락입니다. 방향을 확정하지 않습니다.",
+        "chart_marker_status": "AVAILABLE_SCHEDULE_DATE",
+        "scenario_link_status": "CONTEXT_ONLY",
+        "part6_model_eligibility": "CONTEXT_ONLY",
+        "historical_evidence": None,
+        **extra,
+    }
+    return normalize_event(row)
+
+
+def parse_cftc(text, source="cftc_schedule"):
+    soup = BeautifulSoup(text, "html.parser")
+    plain = soup.get_text(" ", strip=True)
+    year = re.search(r"(20\d{2}) Release Schedule", plain)
+    if not year or not re.search(r"3:30\s*p\.m\.\s*Eastern", plain, re.I):
+        raise ValueError("CFTC_SCHEDULE_SCHEMA_CHANGED")
+    rows = []
+    for tr in soup.select("table tr"):
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+        if not cells or cells[0] not in list(calendar.month_name):
+            continue
+        month = list(calendar.month_name).index(cells[0])
+        for cell in cells[1:]:
+            match = re.fullmatch(r"(\d{1,2})\*?", cell)
+            if match:
+                day = date(int(year[1]), month, int(match[1])).isoformat()
+                rows.append(
+                    event(
+                        source,
+                        "CFTC_COT",
+                        "CFTC 선물 포지셔닝 발표",
+                        day,
+                        category="POSITIONING",
+                        hour=(15, 30),
+                        zone="America/New_York",
+                        schedule_note="공식 잠정 일정 · 공휴일 변경 반영",
+                    )
+                )
+    return rows
+
+
+def parse_eia_oil(text, today):
+    soup = BeautifulSoup(text, "html.parser")
+    plain = soup.get_text(" ", strip=True)
+    if (
+        not re.search(r"10:30.*?Wednesdays", plain, re.I)
+        or "eastern" not in plain.lower()
+    ):
+        raise ValueError("EIA_RULE_NOT_VERIFIED")
+    overrides = {}
+    years = set()
+    for tr in soup.select("table tr"):
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+        if len(cells) < 4:
+            continue
+        try:
+            period = datetime.strptime(cells[0], "%B %d, %Y").date()
+            release = datetime.strptime(cells[1], "%B %d, %Y").date()
+        except ValueError:
+            continue
+        tm = re.search(r"(\d{1,2}):(\d{2})\s*([ap])", cells[3], re.I)
+        if not tm:
+            continue
+        normal = period + timedelta(days=(2 - period.weekday()) % 7)
+        hour = int(tm[1]) % 12 + (12 if tm[3].lower() == "p" else 0)
+        overrides[normal] = (release, (hour, int(tm[2])))
+        years.add(release.year)
+    if today.year not in years:
+        raise ValueError("EIA_HOLIDAY_SCHEDULE_YEAR_NOT_AVAILABLE")
+    rows = []
+    day = today
+    while day.year == today.year:
+        if day.weekday() == 2:
+            release, hour = overrides.get(day, (day, (10, 30)))
+            rows.append(
+                event(
+                    "eia_petroleum",
+                    "EIA_WPSR",
+                    "EIA 원유·휘발유·정제유 재고",
+                    release.isoformat(),
+                    category="ENERGY",
+                    hour=hour,
+                    zone="America/New_York",
+                    assets=["CL"],
+                    schedule_basis="OFFICIAL_WEEKLY_RULE_WITH_PUBLISHED_EXCEPTIONS",
+                )
+            )
+        day += timedelta(days=1)
+    return rows
+
+
+def parse_eia_storage(text, today):
+    plain = BeautifulSoup(text, "html.parser").get_text(" ", strip=True)
+    if (
+        not re.search(
+            r"Weekly Natural Gas Storage Report Thursday at 10:30 a\.m\.", plain
+        )
+        or "eastern time" not in plain.lower()
+    ):
+        raise ValueError("EIA_STORAGE_RULE_NOT_VERIFIED")
+    end = min(today + timedelta(days=90), date(today.year, 12, 31))
+    holidays = USFederalHolidayCalendar().holidays(
+        start=today - timedelta(days=7), end=end + timedelta(days=7)
+    )
+    excluded_weeks = {h.date() - timedelta(days=h.weekday()) for h in holidays}
+    rows = []
+    day = today
+    while day <= end:
+        if (
+            day.weekday() == 3
+            and day - timedelta(days=day.weekday()) not in excluded_weeks
+        ):
+            rows.append(
+                event(
+                    "eia_storage",
+                    "EIA_STORAGE",
+                    "EIA 천연가스 저장",
+                    day.isoformat(),
+                    category="ENERGY",
+                    hour=(10, 30),
+                    zone="America/New_York",
+                    assets=["NG"],
+                    schedule_basis="OFFICIAL_REGULAR_WEEKLY_RULE_HOLIDAY_WEEKS_EXCLUDED",
+                    schedule_note="공휴일 주는 별도 예외 일정 미확인으로 제외 · 범위 불완전",
+                )
+            )
+        day += timedelta(days=1)
+    return rows
+
+
+def parse_fred(raw, rid):
+    rows = []
+    for r in raw.get("release_dates", []):
+        if int(r.get("release_id", rid)) != rid:
+            continue
+        day = date.fromisoformat(r["date"]).isoformat()
+        for subtype, title in RELEASES[rid]:
+            rows.append(
+                event(
+                    "fred_calendar",
+                    subtype,
+                    title,
+                    day,
+                    zone=None,
+                    source_identifier=f"FRED_RELEASE:{rid}:{day}",
+                    release_id=rid,
+                    source_url=f"https://fred.stlouisfed.org/releases/calendar?rid={rid}",
+                    source_role="FRED_PUBLISHED_RELEASE_DATES_NOT_ORIGIN_AGENCY_TIME",
+                    schedule_note="FRED 게시 날짜 · 원 발표기관 시각 미확인 · 관련 지표는 공동 발표",
+                )
+            )
+    return rows
+
+
+def parse_ics(text, source):
+    """Unfold ICS; exact time requires UTC or a valid explicit TZID."""
+    unfolded = re.sub(r"\r?\n[ \t]", "", text)
+    rows = []
+    for block in re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", unfolded, re.S):
+        start = re.search(r"^DTSTART([^:]*):([^\r\n]+)", block, re.M)
+        summary = re.search(r"^SUMMARY:(.*)", block, re.M)
+        if not start or not summary:
+            continue
+        title = summary[1].strip()
+        match = classify_title(title)
+        if not match and source != "policy_calendar":
+            continue
+        subtype, korean = match or ("OFFICIAL_POLICY", title)
+        value = start[2].strip()
+        day = datetime.strptime(value[:8], "%Y%m%d").date().isoformat()
+        hour = None
+        zone = None
+        if len(value) >= 15:
+            tz = re.search(r"TZID=([^;]+)", start[1])
+            zone = "UTC" if value.endswith("Z") else tz[1] if tz else None
+            if zone:
+                try:
+                    ZoneInfo(zone)
+                    hour = (int(value[9:11]), int(value[11:13]))
+                except (ValueError, KeyError):
+                    zone = None
+        rows.append(
+            event(
+                source,
+                subtype,
+                korean,
+                day,
+                hour=hour,
+                zone=zone,
+                category=(
+                    "POLITICAL_FISCAL_POLICY"
+                    if source == "policy_calendar"
+                    else "ECONOMIC"
+                ),
+            )
+        )
+    return rows
+
+
+def classify_title(title):
+    for pattern, subtype, label in [
+        ("consumer price", "CPIAUCSL", "미국 CPI · 근원 CPI"),
+        ("producer price", "PPIFIS", "미국 생산자물가"),
+        ("employment situation", "PAYEMS", "미국 고용보고서 · 실업률"),
+        ("gross domestic product", "GDPC1", "미국 실질 GDP"),
+        ("personal income", "PCEPI", "미국 PCE · 근원 PCE"),
+        ("retail", "RETAIL_SALES", "미국 소매판매"),
+        ("industrial production", "INDPRO", "미국 산업생산"),
+        ("jobless|unemployment insurance", "ICSA", "신규 실업수당 청구"),
+    ]:
+        if re.search(pattern, title, re.I):
+            return subtype, label
+    return None
+
+
+def parse_html_schedule(text, source):
+    soup = BeautifulSoup(text, "html.parser")
+    plain = soup.get_text(" ", strip=True)
+    rows = []
+    for tr in soup.select("tr"):
+        value = tr.get_text(" ", strip=True)
+        match = classify_title(value)
+        if not match:
+            continue
+        found = re.search(
+            r"([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2})|(20\d{2}-\d{2}-\d{2})", value
+        )
+        if not found:
+            continue
+        try:
+            day = (
+                date.fromisoformat(found[2])
+                if found[2]
+                else datetime.strptime(found[1].replace(",", ""), "%B %d %Y").date()
+            ).isoformat()
+        except ValueError:
+            continue
+        tm = re.search(r"(\d{1,2}):(\d{2})\s*([AP])\.?M", value, re.I)
+        zone = "America/New_York" if re.search("Eastern|ET\\b", plain) else None
+        hour = (
+            (int(tm[1]) % 12 + (12 if tm[3].upper() == "P" else 0), int(tm[2]))
+            if tm and zone
+            else None
+        )
+        rows.append(event(source, *match, day, hour=hour, zone=zone))
+    return rows
+
+
+def parse_fomc(text):
+    soup = BeautifulSoup(text, "html.parser")
+    rows = []
+    for panel in soup.select(".panel"):
+        heading = panel.select_one(".panel-heading")
+        year = re.search(r"20\d{2}", heading.get_text() if heading else "")
+        if not year:
+            continue
+        for item in panel.select(".fomc-meeting"):
+            month = item.select_one('[class*="--month"]')
+            days = item.select_one('[class*="--date"]')
+            if not month or not days:
+                continue
+            try:
+                m = list(calendar.month_name).index(month.get_text(strip=True))
+            except ValueError:
+                continue
+            ds = [int(v) for v in re.findall(r"\d+", days.get_text())]
+            for d in ds:
+                rows.append(
+                    event(
+                        "fed",
+                        "FOMC_MEETING",
+                        "FOMC 회의",
+                        date(int(year[0]), m, d).isoformat(),
+                        category="MONETARY_POLICY",
+                        zone="America/New_York",
+                        stage="MEETING",
+                    )
+                )
+    # Statement/minutes/speech dates are admitted only when explicit in dated rows.
+    for tr in soup.select("tr"):
+        value = tr.get_text(" ", strip=True)
+        match = re.search(r"(20\d{2}-\d{2}-\d{2})", value)
+        if match and re.search("minutes|statement|speech", value, re.I):
+            subtype = (
+                "FOMC_MINUTES"
+                if "minutes" in value.lower()
+                else "FOMC_STATEMENT" if "statement" in value.lower() else "FED_SPEECH"
+            )
+            rows.append(
+                event(
+                    "fed",
+                    subtype,
+                    {
+                        "FOMC_MINUTES": "FOMC 의사록",
+                        "FOMC_STATEMENT": "FOMC 성명",
+                        "FED_SPEECH": "연준 공식 연설",
+                    }[subtype],
+                    match[1],
+                    category="MONETARY_POLICY",
+                    zone="America/New_York",
+                )
+            )
+    return rows
+
+
+def parse_earnings(raw):
+    names = {
+        "GOOGL": "Alphabet",
+        "GOOG": "Alphabet",
+        "MSFT": "Microsoft",
+        "NVDA": "NVIDIA",
+        "AAPL": "Apple",
+        "AMZN": "Amazon",
+        "META": "Meta",
+        "AVGO": "Broadcom",
+        "TSLA": "Tesla",
+    }
+    rows = []
+    for r in raw.get("earningsCalendar", []):
+        symbol = r.get("symbol")
+        if symbol not in names or not r.get("date"):
+            continue
+        precision = {"bmo": "BMO", "amc": "AMC", "dmh": "DURING_SESSION"}.get(
+            r.get("hour"), "TIME_UNKNOWN"
+        )
+        rows.append(
+            event(
+                "earnings",
+                "EARNINGS_" + ("GOOGL" if symbol == "GOOG" else symbol),
+                names[symbol] + " 실적 발표",
+                r["date"],
+                category="EARNINGS",
+                assets=["NQ"],
+                zone="America/New_York",
+                precision=precision,
+                importance="HIGH",
+                source_identifier=f'FINNHUB:{symbol}:{r["date"]}',
+            )
+        )
+    return rows
+
+
+def parse_cme(text):
+    """Admit only explicitly dated structured official product calendar rows."""
+    soup = BeautifulSoup(text, "html.parser")
+    candidates = []
+    try:
+        candidates = json.loads(text).get("events", [])
+    except (ValueError, AttributeError):
+        for node in soup.select('script[type="application/ld+json"]'):
+            try:
+                item = json.loads(node.string or "{}")
+                candidates.extend(item if isinstance(item, list) else [item])
+            except ValueError:
+                pass
+    rows = []
+    roots = {
+        "NQ": "NQ",
+        "MNQ": "NQ",
+        "GC": "GC",
+        "MGC": "GC",
+        "SI": "SI",
+        "SIL": "SI",
+        "CL": "CL",
+        "MCL": "CL",
+        "NG": "NG",
+        "MNG": "NG",
+    }
+    types = {
+        "EXPIRATION": "계약 만기",
+        "OPTIONS_EXPIRATION": "옵션 만기",
+        "FIRST_NOTICE": "최초 통지일",
+        "LAST_TRADE": "최종 거래일",
+        "ROLL_WINDOW": "공식 롤 기간",
+    }
+    for r in candidates:
+        symbol = r.get("product_symbol")
+        kind = r.get("event_type")
+        day = r.get("date") or r.get("startDate")
+        if symbol not in roots or kind not in types or not day:
+            continue
+        day = date.fromisoformat(day[:10]).isoformat()
+        rows.append(
+            event(
+                "cme_calendar",
+                f'{symbol}_{kind}_{r.get("contract","")}',
+                f"{symbol} {types[kind]}",
+                day,
+                category="FUTURES_OPTIONS",
+                assets=[roots[symbol]],
+                stage=kind,
+                contract=r.get("contract"),
+                zone=r.get("source_timezone"),
+            )
+        )
+    return rows
+
+
+def parse_official_structured(text, source):
+    """Use explicit scheduled/effective fields, never a publication date as an event date.
+    Accept structured publisher calendar entries; unexpected HTML fails closed.
+    """
+    try:
+        raw = json.loads(text)
+    except ValueError:
+        raw = {"events": []}
+        for node in BeautifulSoup(text, "html.parser").select(
+            'script[type="application/ld+json"]'
+        ):
+            try:
+                item = json.loads(node.string or "{}")
+            except ValueError:
+                continue
+            raw["events"].extend(item if isinstance(item, list) else [item])
+    rows = []
+    candidates = raw.get("events", []) if isinstance(raw, dict) else raw
+    # Federal Register provides an explicit effective_on independent of publication_date.
+    if source == "regulatory" and isinstance(raw, dict) and "results" in raw:
+        candidates = [
+            {
+                "event_subtype": "REGULATORY_EFFECTIVE",
+                "scheduled_date": r.get("effective_on"),
+                "title": r.get("title"),
+                "announced_at": r.get("publication_date"),
+                "source_url": r.get("html_url"),
+                "source_identifier": r.get("document_number"),
+                "stage": "EFFECTIVE",
+            }
+            for r in raw.get("results", [])
+            if r.get("effective_on")
+        ]
+    for r in candidates:
+        subtype = r.get("event_subtype")
+        if subtype not in TAXONOMY or source not in TAXONOMY[subtype][2]:
+            continue
+        scheduled = (
+            r.get("scheduled_at")
+            or r.get("effective_at")
+            or r.get("scheduled_date")
+            or r.get("startDate")
+        )
+        if not scheduled:
+            continue
+        try:
+            day = date.fromisoformat(scheduled[:10]).isoformat()
+        except ValueError:
+            continue
+        category, label, _ = TAXONOMY[subtype]
+        timestamp = None
+        if len(scheduled) > 10:
+            try:
+                dt = datetime.fromisoformat(scheduled.replace("Z", "+00:00"))
+                if dt.tzinfo is not None:
+                    timestamp = dt.isoformat()
+            except ValueError:
+                pass
+        item = event(
+            source,
+            subtype,
+            r.get("title") or label,
+            day,
+            category=category,
+            zone=r.get("source_timezone"),
+            stage=r.get("stage", "EFFECTIVE" if r.get("effective_at") else "SCHEDULED"),
+            announced_at=r.get("announced_at"),
+            effective_at=r.get("effective_at"),
+            result_available_at=r.get("result_available_at"),
+            scheduled_at=timestamp,
+            scheduled_time=timestamp,
+            source_identifier=r.get(
+                "source_identifier", f'{source}:{subtype}:{day}:{r.get("title",label)}'
+            ),
+            source_url=r.get("source_url") or SOURCES[source][1],
+        )
+        if timestamp:
+            item["verification_status"] = "VERIFIED_FUTURE_SCHEDULE"
+        item["event_id"] += (
+            ":"
+            + hashlib.sha256(str(item["source_identifier"]).encode()).hexdigest()[:16]
+        )
+        item["political_direction_mapping"] = None
+        rows.append(item)
+    return rows

@@ -1,0 +1,544 @@
+{
+  "2026_outcomes_used": false,
+  "artifact_hashes": {
+    "analysis/integration/part8_1/future_calendar_source_audit.json": "ece649de7405b818f6d818975d83d63f97b6c4b58900e25883ee329e54b25685",
+    "analysis/integration/part8_1/provider_runtime_audit.json": "72a8b0cda09a809870252d73c4c54f96c3b12c4e2babf34659e7b4154cd5f319",
+    "analysis/integration/part8_1/stabilization_handoff.json": "2e510c17b520d23b6928c43f142d531d0b16d42028502b04e3657a1472b0b295",
+    "analysis/integration/part8_1/ui_acceptance_contract.json": "0747563253351a8ba163d9deeed2092eac5472d29642ee75265d5b8e5b7f48c9",
+    "analysis/integration/part8_1/verified_schedule_snapshot.json": "40ed256a6411a3741208d8a8d1c55292223bb4df4857a46b127d3c038d284304",
+    "docs/dashboard_data_sources.md": "8cac928de189a60bfa87aaa53ed87f4ae8efe15c454571a52930977bef3058ab",
+    "docs/dashboard_user_guide.md": "493199ab01ea4a4a00dc84b290418df67792c329095e50e159cfe139a6c1347e",
+    "docs/team_dashboard_setup.md": "6440cc45567d97b7276ef5eb34c2498ed68d6115d6f31e03dd64676d26331177"
+  },
+  "branch": "NASDAQ100",
+  "connected_provider_statuses": [
+    {
+      "operational": true,
+      "provider": "FRED / ALFRED",
+      "provider_id": "fred",
+      "status": "SUCCESS"
+    },
+    {
+      "operational": true,
+      "provider": "U.S. EIA",
+      "provider_id": "eia",
+      "status": "SUCCESS"
+    },
+    {
+      "operational": true,
+      "provider": "CFTC Public Reporting",
+      "provider_id": "cftc",
+      "status": "SUCCESS"
+    },
+    {
+      "operational": false,
+      "provider": "SEC Company Facts",
+      "provider_id": "sec",
+      "status": "NOT_CONFIGURED"
+    },
+    {
+      "operational": false,
+      "provider": "CQG",
+      "provider_id": "cqg",
+      "status": "ENTITLEMENT_REQUIRED"
+    },
+    {
+      "operational": false,
+      "provider": "CME licensed provider",
+      "provider_id": "cme_licensed",
+      "status": "LICENSE_REQUIRED"
+    },
+    {
+      "operational": false,
+      "provider": "Telegram MTProto",
+      "provider_id": "telegram",
+      "status": "NOT_CONFIGURED"
+    },
+    {
+      "operational": true,
+      "provider": "Yahoo auxiliary",
+      "provider_id": "yahoo_auxiliary",
+      "status": "SUCCESS"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "BLS 공식 발표 일정",
+      "provider_id": "bls",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "BEA 공식 발표 일정",
+      "provider_id": "bea",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "연준 FOMC 일정",
+      "provider_id": "fed",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "Census 공식 일정",
+      "provider_id": "census",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "연준 산업생산 일정",
+      "provider_id": "fed_g17",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "DOL 실업수당 일정",
+      "provider_id": "dol",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": true,
+      "provider": "EIA 원유·휘발유·정제유 일정",
+      "provider_id": "eia_petroleum",
+      "status": "VERIFIED_FUTURE_SCHEDULE"
+    },
+    {
+      "calendar": true,
+      "operational": true,
+      "provider": "EIA 천연가스 저장 일정",
+      "provider_id": "eia_storage",
+      "status": "VERIFIED_FUTURE_SCHEDULE"
+    },
+    {
+      "calendar": true,
+      "operational": true,
+      "provider": "CFTC COT 발표 일정",
+      "provider_id": "cftc_schedule",
+      "status": "VERIFIED_FUTURE_SCHEDULE"
+    },
+    {
+      "calendar": true,
+      "operational": true,
+      "provider": "FRED 게시 발표 일정 · 날짜만",
+      "provider_id": "fred_calendar",
+      "status": "VERIFIED_FUTURE_SCHEDULE"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "Finnhub 기업 실적 일정",
+      "provider_id": "earnings",
+      "status": "PROVIDER_UNAVAILABLE"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "CME 계약·옵션 공식 일정",
+      "provider_id": "cme_calendar",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "공식 정치·재정·정책 일정",
+      "provider_id": "policy_calendar",
+      "status": "PROVIDER_UNAVAILABLE"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "OPEC/OPEC+ 공식 일정",
+      "provider_id": "opec",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "FEC 미국 선거 일정",
+      "provider_id": "us_elections",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "미 의회 입법·표결 일정",
+      "provider_id": "legislation",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "미 의회 예산·재정 일정",
+      "provider_id": "budget",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "미 재무부 부채한도 공지",
+      "provider_id": "treasury",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "USTR 관세 공식 공지",
+      "provider_id": "tariffs",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "OFAC 제재 공식 공지",
+      "provider_id": "sanctions",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "백악관 행정 조치",
+      "provider_id": "executive",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "연방관보 규제 발효일",
+      "provider_id": "regulatory",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "UN 공식 지정학·휴전 공지",
+      "provider_id": "geopolitical",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "미 에너지부 공급 차질 공지",
+      "provider_id": "supply_disruptions",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "calendar": true,
+      "operational": false,
+      "provider": "ISM 공식 발표 일정 · 공급자 확인 필요",
+      "provider_id": "ism",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "operational": true,
+      "provider": "Yahoo 보조 달러지수",
+      "status": "SUCCESS"
+    }
+  ],
+  "final_commit": {
+    "reason": "A tracked file cannot embed its own containing commit hash; the final response reports the resolved SHA.",
+    "resolve_command": "git log -1 --format=%H -- analysis/integration/part8_1/stabilization_manifest.json",
+    "type": "CONTAINING_GIT_COMMIT"
+  },
+  "frontend_build_result": "PASS_NEXT_PRODUCTION",
+  "frozen_hash_verification": {
+    "count": 45,
+    "hashes": {
+      "analysis/modeling/PART6B_OOS_MODEL_VALIDATION.md": "8eb254e36c674ea72d19552865d7fd0b5a0f82a0539e8e5a964ebb92e6c2e86a",
+      "analysis/modeling/PART6C_FINAL_MODEL_CALIBRATION.md": "6b8bb6cbe5f1d6e381d637cc0706c7be2679c71a66e1376126ee8a69c406c8f2",
+      "analysis/modeling/part6b/aggregate_model_performance.csv": "5d1a9c4549ae42127acf8879125567503f7f87b58e74ea026c16e65d2d891192",
+      "analysis/modeling/part6b/asset_model_shortlist.csv": "ad9839aa0bb307020b863a3fa8518e9a54f7916c5894777933f4c0c94db35565",
+      "analysis/modeling/part6b/benchmark_comparison.csv": "af1a99e4ffe17423e60b935e028d9b9b5c2b30e1cc0c9922f0a8f9c1cd7c0c40",
+      "analysis/modeling/part6b/coefficient_stability.csv": "ba35edd4e31cfbf38a0a1676358989ad843448fdd11979eecdad6c3540a6a77e",
+      "analysis/modeling/part6b/cross_asset_lead_lag.csv": "5d02ca1e3b7a6333ba11d9903587372108bd3211db895fe984521040a2c07190",
+      "analysis/modeling/part6b/cross_asset_validation.csv": "d0cb61a6e2650573baa68581bd0e243fabcf9a18b6adfc95ed43fc3cc9113adb",
+      "analysis/modeling/part6b/event_family_status.csv": "0d5bdb8b6602764047959f07e435ef58f355cf88e55aa75271c68137d87adbbf",
+      "analysis/modeling/part6b/event_study_summary.csv": "004c7ec8814305156d28da39c305baab0fbd5c3dfb8a9ba13849ffa2585e4ff7",
+      "analysis/modeling/part6b/event_window_results.csv": "a4a62f29178b89ed221c0925923e4a8f43a3a62db94dcaabe6c869fd16f71bc8",
+      "analysis/modeling/part6b/family_decisions.csv": "8e0b95715bad509bb5783710a6e469511fd07ddc0624309ee0256d860b186fdf",
+      "analysis/modeling/part6b/family_incremental_tests.csv": "f198d4b0d79e4650d591120f98e39785198f6b69e55ff604a93246e11081dbbf",
+      "analysis/modeling/part6b/feature_decisions.csv": "37b61be86e098e327003b6d2f22fec8f38e83d20cf77fce1b914dc63bf44214b",
+      "analysis/modeling/part6b/feature_incremental_tests.csv": "20ab3c4e884dfc9dc6af434a0bd51824b6a6a3a54cfbb19223cd970a7664c217",
+      "analysis/modeling/part6b/fold_model_performance.csv": "db8a50ae09789b3fa3460083fe34dcb53d70dfdabf765318670c4faed0c4fa1d",
+      "analysis/modeling/part6b/fold_stability.csv": "731dbc3e60763795cbfbefce83240bc6fabc5497197067947eb52592e3699305",
+      "analysis/modeling/part6b/missingness_sensitivity.csv": "715fd534492b1c356deb55ab9f4969ee1106642fab1ef28ff552d215dbfbf7fd",
+      "analysis/modeling/part6b/model_registry.csv": "e27d4ff2649a11170bcbb83d94752096e0cc34ba6eac8e337846b85f8bfcb0fd",
+      "analysis/modeling/part6b/multiple_testing_fdr.csv": "4a09f447b90fbf8193905e5f7e436fd8105c3a7a6b905cbee180a2cc6a8cf988",
+      "analysis/modeling/part6b/oos_prediction_manifest.csv": "acb49d843a0b1ceddbc6dbf452df9c123a19d34c9fad0e2c08c0366b27fab2ed",
+      "analysis/modeling/part6b/part6b_handoff.json": "14927a340535757eebd0c55eff213fb92ca883950a93d62c53d7a9f5910f5a32",
+      "analysis/modeling/part6b/regime_stability.csv": "cd07ceb60bd131fabab4ea9c7a91f67e8f8b832100f1b29ed2add0562f0f0fe6",
+      "analysis/modeling/part6b/roll_sensitivity.csv": "6fc72343781b9104ae964b72545fd473025b6af83a57b4d71ad397bcde80a2bc",
+      "analysis/modeling/part6b/subsample_stability.csv": "b646e1dd3cd8acaebe24bb1150d90dd39b8178f241f0e5d5debfe4041bd06018",
+      "analysis/modeling/part6c/calibration_summary.csv": "9ee9b1cd31ee383649fdfeae01416ec45134ef6f7e20ce25128a3a0efacf595d",
+      "analysis/modeling/part6c/cross_asset_model_freeze.json": "f7b8c1495e4cd1a725511f8b312dad69dd5bcc32cbe4b338dcf7a252b00f8f79",
+      "analysis/modeling/part6c/current_forecast_snapshot.json": "4b0bd212278dfc9a84caf69726acc6c262668964b12c49b1529219c94dc985e7",
+      "analysis/modeling/part6c/dashboard_model_contract.json": "737ff02b42743688735b72fa131c7e7da4d4dcd96c31bab2e940ceb92280631e",
+      "analysis/modeling/part6c/distribution_calibration.csv": "f12c6e87075b99555b9fc6aedcf72455bd06f70c2da4e7371d1f4012452b613c",
+      "analysis/modeling/part6c/final_model_registry.csv": "f0d7f6ad99c27e2899087017a69bb66de49161b99e0b7932de21224136ad7cb2",
+      "analysis/modeling/part6c/final_target_components.csv": "bfaa825f0d3adc7b5a1cf0b4948f65639e4f9d1b389b7c195c60929c7030e9e4",
+      "analysis/modeling/part6c/market_state_probabilities.csv": "4079f815c0c169b05dfc672afb731848606dc3b44d601c35fe611e7bce34d671",
+      "analysis/modeling/part6c/monthly_forecast_distribution.csv": "41517b1803b1b4f9fa040325fe84fe47524cc50d9b397b7af30779f1abc31653",
+      "analysis/modeling/part6c/part6c_handoff.json": "4d93b7747b48d556ad92945f59eddc616e8ad7915a27f8df2dc040d04e05d9a9",
+      "analysis/strategy/PART7_MULTI_ASSET_STRATEGY_RISK.md": "22726974ede52fc174ffd3d1f7747887fde6fa77911f4e322890f6e0482602c0",
+      "analysis/strategy/part7/asset_strategy_snapshot.csv": "44b5e878f198e5fef689823541721c57720cc2d49137eb64fcdefc05db1f686e",
+      "analysis/strategy/part7/current_strategy_snapshot.json": "955385922d7b8487c01d303c174f4c244b9f076adfaab07b096bb7531d2df30c",
+      "analysis/strategy/part7/dashboard_strategy_contract.json": "0348b9ae3e6c30afa05afdc043c9a5b096659de4473cf44a210342699e285d49",
+      "analysis/strategy/part7/non_overlapping_strategy_audit.csv": "e5eeff0fc9ccb41ce017ff84e91960939054531aa8fbca78b65eb9965cac1adc",
+      "analysis/strategy/part7/part7_handoff.json": "9b4e13a50f5532f232bc2d01223044d7abc594a285b60e80ecb6b559795dc804",
+      "analysis/strategy/part7/portfolio_risk_snapshot.json": "38f03f821a76e5a1fe661400ab38eb41ef6a0caf3d24dc5a394c6c96221574f1",
+      "analysis/strategy/part7/return_risk_levels.csv": "70e56fa14d109195aca3d4d46ba510ab62b2e09a645436ca71482e43988e81d2",
+      "analysis/strategy/part7/strategy_policy_registry.csv": "7aac58cdc4f026822a8969a6d752cbc36677f3d0f67bac76ab5efd30c3ad0ffe",
+      "analysis/strategy/part7/strategy_research_audit.csv": "cab6105bb3209cc81408e2d65d1c44e9dea7311be8ef52dcf991d225975306d8"
+    },
+    "status": "PASS"
+  },
+  "future_calendar_source_statuses": [
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "bls",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "bea",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "fed",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "census",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "fed_g17",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "dol",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": null,
+      "event_count": 13,
+      "last_successful_update": "2026-10-03T18:43:08.237636+00:00",
+      "source_id": "eia_petroleum",
+      "status": "VERIFIED_FUTURE_SCHEDULE"
+    },
+    {
+      "error_state": null,
+      "event_count": 8,
+      "last_successful_update": "2026-10-03T18:43:08.241509+00:00",
+      "source_id": "eia_storage",
+      "status": "VERIFIED_FUTURE_SCHEDULE"
+    },
+    {
+      "error_state": null,
+      "event_count": 12,
+      "last_successful_update": "2026-10-03T18:43:08.243909+00:00",
+      "source_id": "cftc_schedule",
+      "status": "VERIFIED_FUTURE_SCHEDULE"
+    },
+    {
+      "error_state": null,
+      "event_count": 41,
+      "last_successful_update": "2026-10-03T18:55:36.080737+00:00",
+      "source_id": "fred_calendar",
+      "status": "VERIFIED_FUTURE_SCHEDULE"
+    },
+    {
+      "error_state": "LookupError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "earnings",
+      "status": "PROVIDER_UNAVAILABLE"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "cme_calendar",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "LookupError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "policy_calendar",
+      "status": "PROVIDER_UNAVAILABLE"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "opec",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "us_elections",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "legislation",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "budget",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "treasury",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "tariffs",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "sanctions",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "executive",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "regulatory",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "geopolitical",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "supply_disruptions",
+      "status": "SOURCE_ERROR"
+    },
+    {
+      "error_state": "URLError",
+      "event_count": 0,
+      "last_successful_update": null,
+      "source_id": "ism",
+      "status": "SOURCE_ERROR"
+    }
+  ],
+  "known_entitlement_and_source_limitations": [
+    "Direct BLS/BEA/Fed/Census/DOL/CME and added policy/OPEC/geopolitical/ISM sources not verified in cloud: SOURCE_ERROR",
+    "Finnhub key and SEC_USER_AGENT not configured",
+    "EIA gas holiday-week exceptions excluded pending official verification",
+    "FRED future macro dates have unknown time and timezone",
+    "No entitled actual CME quotes/options; no ETF substitution",
+    "Native Windows setup/shortcut acceptance not performed; Linux production lifecycle tested"
+  ],
+  "model_fitting_performed": false,
+  "native_windows_acceptance": false,
+  "node_policy": ">=22.12.0",
+  "node_tested": "v24.19.0",
+  "part6_runner_invoked": false,
+  "part7_runner_invoked": false,
+  "python_policy": "3.12.x only",
+  "python_tested": "3.12.14",
+  "recorded_at": "2026-10-03T18:57:34.822545+00:00",
+  "research_artifact_changes": false,
+  "schema_version": 1,
+  "starting_commit": "72f8ca870627c820546147d991b6ff499bf1aa3f",
+  "tests": [
+    {
+      "command": ".venv/bin/python -m pytest tests/test_part8_1_stabilization.py tests/test_part8_dashboard.py tests/test_part8_runtime_portability.py tests/test_part5b1_api.py tests/test_part5b1_portability.py tests/test_part5b2_integration.py tests/test_part7_strategy_engine.py -q",
+      "failed": 0,
+      "includes_fresh_clone_and_linux_production_lifecycle": true,
+      "includes_part7_tests": 26,
+      "passed": 156,
+      "skipped": 0
+    },
+    {
+      "command": ".venv/bin/python -m pytest tests/test_part6c_finalization.py -q -k 'part6a_frozen_commit or part6b_frozen_commit or all_frozen_part6b_tracked or exact_asset_and_cross_asset_packages or development_calibration_and_threshold_governance or cl_has_no_fabricated or unverified_target_session or monthly_outputs_complete or current_probabilities_bounded or no_exact_futures_price_fabricated or dashboard_has_assets_provenance or unsupported_event_probabilities or no_arbitrary_score or manifest_is_deterministic or required_component_contract or ready_for_part7'",
+      "deselected": 18,
+      "failed": 0,
+      "model_fitting_excluded": true,
+      "passed": 16
+    },
+    {
+      "command": "npm --prefix terminal run typecheck",
+      "status": "PASS"
+    },
+    {
+      "command": "npm --prefix terminal test",
+      "failed": 0,
+      "passed": 25
+    },
+    {
+      "command": "npm --prefix terminal run build",
+      "status": "PASS"
+    },
+    {
+      "command": ".venv/bin/python tests/browser_pass_a.py",
+      "result": {
+        "all_overlay_toggles": true,
+        "assets": 5,
+        "console_errors": [],
+        "forecasts_and_strategy_preserved": true,
+        "future_calendar_month": "2026-10",
+        "overlay_and_drawing_persistence": true,
+        "production_browser": "Chromium",
+        "provider_status": true,
+        "taxonomy_rows": 106,
+        "upcoming_30": true
+      },
+      "status": "PASS"
+    }
+  ]
+}

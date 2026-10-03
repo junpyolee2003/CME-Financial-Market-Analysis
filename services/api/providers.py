@@ -40,7 +40,7 @@ def provider_registry() -> list[ProviderHealth]:
     sec_success=store.list_provider("sec")
     fred_last,fred_freshness=_observation(fred_success,2);eia_last,eia_freshness=_observation(eia_success,2)
     cftc_last,cftc_freshness=_observation(cftc_success,8);sec_last,sec_freshness=_observation(sec_success,2)
-    return [
+    providers = [
         ProviderHealth(provider_id="fred", provider_name="FRED / ALFRED", category="MACRO", configured=fred, authenticated=None, entitled=True,
             connection_status=("SUCCESS" if fred_freshness==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE") if fred_success else ("CONFIGURED_NOT_PROBED" if fred else "NOT_CONFIGURED"), last_success=fred_last,freshness_status=fred_freshness,
             error_code=None if fred_success else (ErrorCode.DEGRADED if fred else ErrorCode.PROVIDER_NOT_CONFIGURED), error_message_safe=None if fred_success else ("FRED 수집 성공 기록이 없습니다." if fred else "FRED 키가 설정되지 않았습니다."), degraded_mode=not bool(fred_success), affected_components=["macro_current_refresh"]),
@@ -67,6 +67,24 @@ def provider_registry() -> list[ProviderHealth]:
             connection_status="VERSIONED_RESEARCH_ONLY", freshness_status=FreshnessStatus.AUXILIARY, degraded_mode=False,
             affected_components=["historical_research_charts"]),
     ]
+    # Last-good observations survive failures; connection state reflects latest attempts.
+    attempts=store.list_provider("health")
+    for provider in providers:
+        failures=[r for r in attempts if r.get("provider")==provider.provider_id and r.get("status")=="FAILED"]
+        if failures:
+            provider.connection_status="DEGRADED"
+            provider.degraded_mode=True
+            provider.error_message_safe="최근 일부 계열 수집 실패 · 마지막 성공 관측 보존"
+    aux=store.read("yahoo","DXY")
+    if aux:
+        provider=next(p for p in providers if p.provider_id=="yahoo_auxiliary")
+        provider.last_success,provider.freshness_status=_observation([aux],2)
+        provider.connection_status="SUCCESS" if provider.freshness_status==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE"
+        provider.affected_components.append("auxiliary_context")
+        if any(r.get("provider")=="yahoo" and r.get("status")=="FAILED" for r in attempts):
+            provider.connection_status="DEGRADED";provider.degraded_mode=True
+    return providers
+
 
 
 def option_status(asset: str) -> dict:

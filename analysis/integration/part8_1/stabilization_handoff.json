@@ -1,0 +1,35 @@
+{
+  "2026_outcomes_used": false,
+  "branch": "NASDAQ100",
+  "calendar_event_rows": 74,
+  "connected_calendar_sources": [
+    "eia_petroleum",
+    "eia_storage",
+    "cftc_schedule",
+    "fred_calendar"
+  ],
+  "frozen_hash_count": 45,
+  "full_taxonomy_subtypes": 106,
+  "model_fitting_performed": false,
+  "next_pass_rule": "Preserve upstream research; expose partial coverage; direct adapters remain unverified until real source success",
+  "part6_runner_invoked": false,
+  "part7_runner_invoked": false,
+  "ready_for_competition_dashboard": false,
+  "remaining_external_limitations": [
+    "Direct BLS/BEA/Fed/Census/DOL/CME and added policy/OPEC/geopolitical/ISM sources not verified in cloud: SOURCE_ERROR",
+    "Finnhub key and SEC_USER_AGENT not configured",
+    "EIA gas holiday-week exceptions excluded pending official verification",
+    "FRED future macro dates have unknown time and timezone",
+    "No entitled actual CME quotes/options; no ETF substitution",
+    "Native Windows setup/shortcut acceptance not performed; Linux production lifecycle tested"
+  ],
+  "schema_version": 1,
+  "scope": "Part 8.1 Pass A stabilization + data integration + UX; additive full taxonomy",
+  "setup_document": "docs/team_dashboard_setup.md",
+  "source_independent_degradation": true,
+  "sources_document": "docs/dashboard_data_sources.md",
+  "starting_commit": "72f8ca870627c820546147d991b6ff499bf1aa3f",
+  "taxonomy_coverage_unavailable_count": 85,
+  "unavailable_subtypes_preserved": true,
+  "user_guide": "docs/dashboard_user_guide.md"
+}

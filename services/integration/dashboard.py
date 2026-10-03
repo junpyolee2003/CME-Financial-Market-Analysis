@@ -44,22 +44,43 @@ def macro_detail():
 
 
 def topbar():
+    from services.calendar.service import calendar_payload
+    calendar=calendar_payload()
     missing={"value":None,"source":None,"source_role":"ACTUAL_CURRENT_CONTRACT","source_timestamp":None,"received_at":None,"age_seconds":None,"freshness_status":"UNAVAILABLE","realtime_claim":False}
     return {"quotes":{a:dict(missing) for a in ["NQ","GC","SI","CL","NG"]},
             "context":{x:scalar_metrics(x) for x in ["DGS2","DGS10","DXY","VIX"]},
-            "regime":regime_payload(),"next_verified_event":None,"future_schedule_status":"FUTURE_EVENT_COVERAGE_INCOMPLETE"}
+            "regime":regime_payload(),"next_verified_event":calendar["next_verified_high_event"],"provider_summary":provider_summary(),"future_schedule_status":"FUTURE_EVENT_COVERAGE_INCOMPLETE"}
 
 
 def data_status():
     from services.runtime.store import RuntimeStateStore
     from services.runtime.scheduler import SCHEDULES
     store=RuntimeStateStore();rows=[]
-    for provider in ["fred","eia","cftc","sec"]:
+    for provider in ["fred","eia","cftc","sec","yahoo"]:
         for record in store.list_provider(provider):
             date=record.get("latest_observation_date") or record.get("latest_observation_period")
             if not date and record.get("records"): date=record["records"][-1].get("report_date")
             rows.append({"dataset_id":record["dataset_id"],"source":provider,"source_role":record.get("source_role"),
                          "source_timestamp":date,"received_at":record.get("retrieved_at"),"last_successful_update":record.get("last_successful_update"),
                          "realtime_claim":False,"source_time_precision":"OBSERVATION_DATE_OR_PERIOD_NOT_RELEASE_TIME"})
-    return {"datasets":rows,"automatic_update_intervals_seconds":{k:v.interval_seconds for k,v in SCHEDULES.items()},
+    from services.calendar.future import schedule_state
+    _,sources=schedule_state()
+    attempts=[{**p,"source_timestamp":p.get("source_timestamp") or next((r["source_timestamp"] for r in rows if r["source"]==p.get("provider") and r["dataset_id"]==p.get("dataset_id")),None)} for p in store.list_provider("health")]
+    return {"datasets":rows,"provider_summary":provider_summary(),"provider_attempts":attempts,"calendar_sources":sources,"automatic_update_intervals_seconds":{k:v.interval_seconds for k,v in SCHEDULES.items()},
             "actual_futures_provider":"NOT_CONNECTED","futures_options":"ENTITLEMENT_REQUIRED","future_events":"FUTURE_EVENT_COVERAGE_INCOMPLETE"}
+
+
+def provider_summary():
+    from services.api.providers import provider_registry
+    from services.runtime.store import RuntimeStateStore
+    from services.calendar.future import schedule_state
+    store=RuntimeStateStore();_,sources=schedule_state()
+    now=datetime.now(timezone.utc);output=[]
+    for p in provider_registry():
+        healthy=p.connection_status=="SUCCESS" and p.last_success is not None and (now-p.last_success).total_seconds()<172800
+        output.append({"provider_id":p.provider_id,"provider":p.provider_name,"status":"SUCCESS" if healthy else p.connection_status,"operational":healthy})
+    for source in sources:
+        output.append({"provider_id":source["source_id"],"calendar":True,"provider":source["provider"],"status":source["status"],"operational":source.get("record_origin")=="RUNTIME" and source.get("last_successful_update") is not None and source["freshness_status"]!="STALE" and source["status"]=="VERIFIED_FUTURE_SCHEDULE"})
+    aux=store.read("yahoo","DXY")
+    output.append({"provider":"Yahoo 보조 달러지수","operational":bool(aux and (now-datetime.fromisoformat(aux["last_successful_update"])).total_seconds()<172800),"status":"SUCCESS" if aux else "PROVIDER_UNAVAILABLE"})
+    return output

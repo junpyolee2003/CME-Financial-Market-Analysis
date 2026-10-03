@@ -12,6 +12,13 @@ import {
   type UTCTimestamp,
 } from "lightweight-charts";
 import { indicators, INDICATORS, type Bar } from "@/lib/indicators";
+import {
+  DEFAULT_OVERLAYS,
+  OVERLAY_STORAGE_KEY,
+  parseOverlayPreferences,
+  selectAutomaticLevels,
+  type OverlayPreferences,
+} from "@/lib/chart-preferences";
 export type ChartBar = Bar;
 type Anchor = { time: number; price: number };
 type Drawing = {
@@ -66,6 +73,44 @@ export function InteractiveChart({
     [revision, redraw] = useState(0),
     [annotation, setAnnotation] = useState("주석"),
     [range, setRange] = useState("ALL");
+  const [overlays, setOverlays] = useState<OverlayPreferences>({
+    ...DEFAULT_OVERLAYS,
+  });
+  useEffect(() => {
+    try {
+      setOverlays(
+        parseOverlayPreferences(localStorage.getItem(OVERLAY_STORAGE_KEY)),
+      );
+    } catch {}
+  }, []);
+  const changeOverlay = (
+    key: keyof OverlayPreferences,
+    value: boolean | string,
+  ) => {
+    setOverlays((prior) => {
+      const next = { ...prior, [key]: value } as OverlayPreferences;
+      try {
+        localStorage.setItem(OVERLAY_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+  const lastClose = bars.at(-1)?.close;
+  const supportLevels = selectAutomaticLevels(
+    (system?.structures ?? []) as { price: number }[],
+    lastClose,
+    overlays.density,
+  );
+  const fibLevels = selectAutomaticLevels(
+    Object.entries(system?.fibonacci ?? {}).flatMap(([label, price]) =>
+      label.startsWith("fib_") && typeof price === "number"
+        ? [{ label, price }]
+        : [],
+    ),
+    lastClose,
+    overlays.density,
+  );
+  const viewCache = useRef<any>(null);
   const storageKey = `cme.drawings.v1.${datasetId}`;
   useEffect(() => {
     try {
@@ -77,7 +122,9 @@ export function InteractiveChart({
   }, [storageKey]);
   const save = (values: Drawing[]) => {
     setDrawings(values);
-    localStorage.setItem(storageKey, JSON.stringify(values));
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(values));
+    } catch {}
   };
   useEffect(() => {
     if (!host.current) return;
@@ -114,7 +161,12 @@ export function InteractiveChart({
           : { value: b.close }),
       })),
     );
-    if (!scalar && bars.some((b) => b.volume !== null)) {
+    if (
+      overlays.master &&
+      overlays.volume &&
+      !scalar &&
+      bars.some((b) => b.volume !== null)
+    ) {
       const v = chart.addSeries(HistogramSeries, {
         priceFormat: { type: "volume" },
         priceScaleId: "volume",
@@ -167,43 +219,47 @@ export function InteractiveChart({
         })),
       );
     }
-    if (system && !scalar) {
-      for (const level of system.structures ?? [])
-        main.createPriceLine({
-          price: level.price,
-          color: "#7478ff",
-          lineWidth: 1,
-          lineStyle: 2,
-          title: "자동 지지/저항 · 연구",
-        });
-      for (const [label, price] of Object.entries(system.fibonacci ?? {}))
-        if (label.startsWith("fib_") && typeof price === "number")
+    if (system && !scalar && overlays.master) {
+      if (overlays.support)
+        for (const level of supportLevels)
+          main.createPriceLine({
+            price: level.price,
+            color: "#7478ff",
+            lineWidth: 1,
+            lineStyle: 2,
+            title: "",
+            axisLabelVisible: false,
+          });
+      if (overlays.fibonacci)
+        for (const { price } of fibLevels)
           main.createPriceLine({
             price,
             color: "#925cff",
             lineWidth: 1,
             lineStyle: 3,
-            title: `자동 ${label}`,
+            title: "",
+            axisLabelVisible: false,
           });
-      for (const t of system.trendlines ?? [])
-        if (t.valid) {
-          const line = chart.addSeries(LineSeries, {
-            color: "#7478ff",
-            lineWidth: 1,
-            lastValueVisible: false,
-            priceLineVisible: false,
-          });
-          line.setData([
-            {
-              time: (Date.parse(t.first_anchor_date) / 1000) as UTCTimestamp,
-              value: t.first_anchor_price,
-            },
-            {
-              time: (Date.parse(t.second_anchor_date) / 1000) as UTCTimestamp,
-              value: t.second_anchor_price,
-            },
-          ]);
-        }
+      if (overlays.trend)
+        for (const t of system.trendlines ?? [])
+          if (t.valid) {
+            const line = chart.addSeries(LineSeries, {
+              color: "#7478ff",
+              lineWidth: 1,
+              lastValueVisible: false,
+              priceLineVisible: false,
+            });
+            line.setData([
+              {
+                time: (Date.parse(t.first_anchor_date) / 1000) as UTCTimestamp,
+                value: t.first_anchor_price,
+              },
+              {
+                time: (Date.parse(t.second_anchor_date) / 1000) as UTCTimestamp,
+                value: t.second_anchor_price,
+              },
+            ]);
+          }
     }
     const eventDates = new Map(
       events.map((e) => [e.time.slice(0, 10), e.title]),
@@ -217,7 +273,10 @@ export function InteractiveChart({
         color: "#f6c85f",
         text: undefined,
       }));
-    createSeriesMarkers(main, markers);
+    createSeriesMarkers(
+      main,
+      overlays.master && overlays.events ? markers : [],
+    );
     chart.subscribeCrosshairMove((p) => {
       const d = p.seriesData.get(main) as any;
       setHover(d ? `${p.time} · ${d.close ?? d.value}` : "");
@@ -233,6 +292,13 @@ export function InteractiveChart({
         .timeScale()
         .setVisibleLogicalRange({ from: Math.max(0, last - n), to: last });
     }
+    if (
+      viewCache.current?.datasetId === datasetId &&
+      viewCache.current?.count === bars.length &&
+      viewCache.current?.range === range &&
+      viewCache.current?.visible
+    )
+      chart.timeScale().setVisibleLogicalRange(viewCache.current.visible);
     const observer = new ResizeObserver((entries) => {
       chart.applyOptions({ width: entries[0].contentRect.width });
       redraw((x) => x + 1);
@@ -240,11 +306,28 @@ export function InteractiveChart({
     observer.observe(host.current);
     return () => {
       observer.disconnect();
+      viewCache.current = {
+        datasetId,
+        count: bars.length,
+        range,
+        visible: chart.timeScale().getVisibleLogicalRange(),
+      };
       chart.remove();
       chartRef.current = null;
       seriesRef.current = null;
     };
-  }, [bars, mode, scalar, indicator, comparison, events, range, system]);
+  }, [
+    bars,
+    mode,
+    scalar,
+    indicator,
+    comparison,
+    events,
+    range,
+    system,
+    overlays,
+    datasetId,
+  ]);
   const anchor = (x: number, y: number): Anchor | null => {
     const t = chartRef.current?.timeScale().coordinateToTime(x),
       p = seriesRef.current?.coordinateToPrice(y);
@@ -283,9 +366,19 @@ export function InteractiveChart({
     <section
       className="interactive-chart"
       data-testid="interactive-chart"
+      data-support-count={
+        overlays.master && overlays.support ? supportLevels.length : 0
+      }
+      data-fibonacci-count={
+        overlays.master && overlays.fibonacci ? fibLevels.length : 0
+      }
+      data-trend-enabled={overlays.master && overlays.trend}
+      data-events-enabled={overlays.master && overlays.events}
+      data-volume-enabled={overlays.master && overlays.volume}
       ref={box}
     >
       <div className="chart-toolbar">
+        <b>시간봉</b>
         <button disabled={scalar} onClick={() => setMode("CANDLE")}>
           캔들
         </button>
@@ -303,6 +396,7 @@ export function InteractiveChart({
             {t}
           </button>
         ))}
+        <b>지표</b>
         <select
           aria-label="지표"
           value={indicator}
@@ -314,6 +408,7 @@ export function InteractiveChart({
             <option key={i}>{i}</option>
           ))}
         </select>
+        <b>보기</b>
         <select
           aria-label="표시 범위"
           value={range}
@@ -335,7 +430,69 @@ export function InteractiveChart({
           전체화면
         </button>
       </div>
+      <details className="overlay-controls">
+        <summary>자동 분석 · 표시 설정</summary>
+        <div className="chart-toolbar">
+          <label>
+            <input
+              type="checkbox"
+              aria-label="자동 분석 전체 ON/OFF"
+              checked={overlays.master}
+              onChange={(e) => changeOverlay("master", e.target.checked)}
+            />
+            자동 분석 전체 ON/OFF
+          </label>
+          {(
+            [
+              ["support", "자동 지지/저항"],
+              ["trend", "자동 추세선"],
+              ["fibonacci", "자동 피보나치"],
+              ["events", "이벤트 마커"],
+              ["volume", "거래량"],
+              ["labels", "자동 수준 라벨"],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key}>
+              <input
+                type="checkbox"
+                aria-label={label}
+                checked={overlays[key]}
+                onChange={(e) => changeOverlay(key, e.target.checked)}
+              />
+              {label}
+            </label>
+          ))}
+          <select
+            aria-label="자동 수준 밀도"
+            value={overlays.density}
+            onChange={(e) => changeOverlay("density", e.target.value)}
+          >
+            <option value="major">주요 수준만</option>
+            <option value="near">현재가 근처</option>
+            <option value="all">전체</option>
+          </select>
+        </div>
+        <small>
+          표시 기준: 보조 계열 마지막 종가 · 근처는 ±3% 화면 필터 · 모델/수준
+          변경 없음
+        </small>
+      </details>
+      {overlays.master && overlays.labels && (
+        <div className="overlay-legend" aria-label="자동 수준 라벨 목록">
+          {[
+            ...(overlays.support
+              ? supportLevels.map((x) => ({ ...x, label: "지지/저항" }))
+              : []),
+            ...(overlays.fibonacci ? fibLevels : []),
+          ].map((x, i) => (
+            <span key={i}>
+              자동 {x.label.replace("fib_", "피보나치 ")}: {x.price.toFixed(3)}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="chart-toolbar">
+        <b>그리기</b>
         <select
           aria-label="그리기 도구"
           value={tool}

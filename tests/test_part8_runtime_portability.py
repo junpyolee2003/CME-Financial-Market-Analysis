@@ -83,6 +83,7 @@ raise SystemExit(m.main([]))
     env=os.environ.copy()
     for key in list(env):
         if key.endswith('_API_KEY') or key in {'SEC_USER_AGENT','PYTHON_API_HOST','PYTHON_API_PORT','NEXT_PUBLIC_API_BASE_URL'}: env.pop(key)
+    env['DASHBOARD_PROVIDER_STATE_DIR']=str(tmp_path/'provider-state')
     log=(tmp_path/'test-supervisor.log').open('wb')
     child=subprocess.Popen([sys.executable,'-c',code],cwd=ROOT,env=env,stdout=log,stderr=log)
     try:

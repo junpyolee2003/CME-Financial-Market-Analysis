@@ -30,9 +30,10 @@ def normalize_event(row):
         if parsed.tzinfo is None:
             value["scheduled_at"]=None;value["scheduled_time"]=None;value["scheduled_time_kst"]=None
         else:
+            value["source_timezone"]=value.get("source_timezone") or parsed.strftime("%z")
             value["scheduled_time_kst"]=parsed.astimezone(ZoneInfo("Asia/Seoul")).isoformat()
     else: value["scheduled_time_kst"]=None
-    value["time_precision"]="EXACT_TIME" if value["scheduled_at"] else value.get("time_precision","DATE_ONLY")
+    value["time_precision"]="EXACT_TIME" if value["scheduled_at"] else (value.get("time_precision") if value.get("time_precision") in {"DATE_ONLY","TIME_UNKNOWN","BMO","AMC","DURING_SESSION"} else "TIME_UNKNOWN")
     value["display_date"]=(value.get("scheduled_time_kst") or value.get("scheduled_date") or "")[:10]
     return value
 
@@ -57,16 +58,19 @@ def _events() -> list[dict]:
 
 
 def calendar_payload(start: str | None=None,end: str | None=None,event_type: str | None=None,asset: str | None=None) -> dict:
-    rows=_events()
+    from .future import schedule_state,merge_events,upcoming,nearest_high,taxonomy_coverage
+    future,sources=schedule_state()
+    rows=merge_events(_events(),future)
+    all_rows=rows
     if start: rows=[row for row in rows if row["display_date"]>=start]
     if end: rows=[row for row in rows if row["display_date"]<=end]
     if event_type: rows=[row for row in rows if row["event_type"]==event_type]
     if asset: rows=[row for row in rows if asset.upper() in row["affected_assets"]]
-    return {"events":rows,"categories":CATEGORIES,"source_count":int(SOURCE.is_file()),"consensus_provider_status":"NOT_CONFIGURED_CONSENSUS_NULL","future_schedule_status":"FUTURE_EVENT_COVERAGE_INCOMPLETE","event_gate_hours":24,"event_gate_policy":"GOVERNANCE_EVENT_WINDOW_NOT_MODEL_OPTIMIZED"}
+    return {"events":rows,"categories":CATEGORIES,"source_count":int(SOURCE.is_file())+sum(s.get("last_successful_update") is not None for s in sources),"source_statuses":sources,"taxonomy_coverage":taxonomy_coverage(sources,all_rows),"upcoming_7_days":upcoming(all_rows,7),"upcoming_30_days":upcoming(all_rows,30),"next_verified_high_event":nearest_high(all_rows),"consensus_provider_status":"NOT_CONFIGURED_CONSENSUS_NULL","future_schedule_status":"FUTURE_EVENT_COVERAGE_INCOMPLETE","event_gate_hours":24,"event_gate_policy":"GOVERNANCE_EVENT_WINDOW_NOT_MODEL_OPTIMIZED"}
 
 
 def event_payload(event_id: str) -> dict | None:
-    return next((row for row in _events() if row["event_id"]==event_id),None)
+    return next((row for row in calendar_payload()["events"] if row["event_id"]==event_id),None)
 
 
 def _number(value):

@@ -58,8 +58,12 @@ export function TerminalShell({
               key={name}
               title={`${d.source ?? "실제 시세 공급자 필요"} · ${d.source_timestamp ?? "시각 미확인"} · ${d.source_role}`}
             >
-              <b>{name}</b>
-              <span>{num(d.value)}</span>
+              <b title={name}>{ko(name)}</b>
+              <span>
+                {["NQ", "GC", "SI", "CL", "NG"].includes(name)
+                  ? `실제 계약: ${num(d.value)}`
+                  : num(d.value)}
+              </span>
               <small>{ko(d.freshness_status)}</small>
             </div>
           ))}
@@ -72,9 +76,25 @@ export function TerminalShell({
             위험 오버레이 <b>{ko(data?.regime?.risk_overlay)}</b>
           </span>
           <span>
-            다음 주요 이벤트 <b>미래 일정 확인 불완전</b>
+            다음 주요 이벤트{" "}
+            <b>
+              {data?.next_verified_event
+                ? `${data.next_verified_event.title_ko} · ${data.next_verified_event.scheduled_time_kst ?? data.next_verified_event.display_date} ${!data.next_verified_event.scheduled_at ? "시간 미정" : ""}`
+                : "확인된 미래 주요 일정 없음 · 범위 확인 필요"}
+            </b>
           </span>
-          <Link href="/status">데이터 상태</Link>
+          <Link href="/status">
+            데이터 상태: 부분 연결
+            <small>
+              {["fred", "eia", "cftc", "sec"]
+                .map(
+                  (id) =>
+                    `${id.toUpperCase()} ${data?.provider_summary?.find((p: any) => p.provider_id === id)?.operational ? "✓" : "△"}`,
+                )
+                .join(" · ")}{" "}
+              · 미래 일정 △ · 실제 CME 시세 — · CME 옵션 —
+            </small>
+          </Link>
         </div>
       </header>
       <nav className="primary-nav" aria-label="주요 작업공간">
@@ -140,8 +160,8 @@ export function TerminalShell({
             <>
               {drawer === "실시간 이벤트" && (
                 <p>
-                  실시간 뉴스 공급자 미연결 · 공식 역사 일정만 제공 · 미래 일정
-                  불완전
+                  실시간 뉴스 공급자 미연결 · 검증된 공식 일정과 소스별 범위를
+                  확인하세요
                 </p>
               )}
               <Evidence value={detail} />

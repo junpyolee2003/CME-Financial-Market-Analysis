@@ -1,17 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { Evidence } from "./evidence";
-const CATEGORIES: Record<string, string> = {
-  ECONOMIC: "경제지표",
-  MONETARY_POLICY: "통화정책",
-  EARNINGS: "기업실적",
-  ENERGY: "에너지",
-  POSITIONING: "포지셔닝",
-  FUTURES_OPTIONS: "선물/옵션 시장 구조",
-  POLITICAL_FISCAL_POLICY: "정치·재정·정책",
-  GEOPOLITICAL: "지정학/기타",
-};
+import { ko } from "@/lib/presentation";
+import { Evidence, Badge } from "./evidence";
+const CATEGORIES = [
+  "ECONOMIC",
+  "MONETARY_POLICY",
+  "EARNINGS",
+  "ENERGY",
+  "POSITIONING",
+  "FUTURES_OPTIONS",
+  "POLITICAL_FISCAL_POLICY",
+  "GEOPOLITICAL",
+];
 export function monthCells(month: string) {
   const [year, m] = month.split("-").map(Number);
   const start = new Date(Date.UTC(year, m - 1, 1)).getUTCDay(),
@@ -22,8 +23,17 @@ export function monthCells(month: string) {
       : null,
   );
 }
+export function eventTime(e: any) {
+  return e.scheduled_time_kst
+    ? new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "Asia/Seoul",
+        dateStyle: "short",
+        timeStyle: "short",
+      }).format(new Date(e.scheduled_time_kst))
+    : `${e.display_date} · ${ko(e.time_precision ?? "TIME_UNKNOWN")}`;
+}
 export function CalendarWorkspace() {
-  const [events, setEvents] = useState<any[]>([]),
+  const [data, setData] = useState<any>(null),
     [month, setMonth] = useState(
       new Intl.DateTimeFormat("sv-SE", {
         timeZone: "Asia/Seoul",
@@ -36,35 +46,86 @@ export function CalendarWorkspace() {
     [importance, setImportance] = useState(""),
     [verification, setVerification] = useState(""),
     [selected, setSelected] = useState(""),
-    [view, setView] = useState("월간");
+    [view, setView] = useState("월간"),
+    [days, setDays] = useState(7),
+    [error, setError] = useState("");
   useEffect(() => {
-    void api.calendar().then((r) => {
-      if (r.ok) setEvents((r.data as any).events);
-    });
+    const load = () =>
+      void api.calendar().then((r) => {
+        if (r.ok) {
+          setData(r.data);
+          setError("");
+        } else setError("캘린더 API 연결 실패 · 소스 상태 확인 필요");
+      });
+    load();
+    const timer = setInterval(load, 60000);
+    return () => clearInterval(timer);
   }, []);
-  const visible = events.filter(
-    (e) =>
-      (!category || e.event_type === category) &&
-      (!asset || e.affected_assets.includes(asset)) &&
-      (!importance || e.importance === importance) &&
-      (!verification || e.verification_status === verification),
-  );
+  const events: any[] = data?.events ?? [];
+  const matches = (e: any) =>
+    (!category || e.event_type === category) &&
+    (!asset || e.affected_assets.includes(asset)) &&
+    (!importance || e.importance === importance) &&
+    (!verification || e.verification_status === verification);
+  const visible = events.filter(matches),
+    rail = (data?.[`upcoming_${days}_days`] ?? []).filter(matches);
   const move = (delta: number) => {
     const [y, m] = month.split("-").map(Number);
     setMonth(new Date(Date.UTC(y, m - 1 + delta, 1)).toISOString().slice(0, 7));
   };
   const dayEvents = events.filter((e) => e.display_date === selected);
   return (
-    <div className="workspace">
+    <div className="workspace calendar-workspace">
       <header className="page-heading">
         <div>
           <h1>이벤트 캘린더</h1>
-          <p>
-            미래 이벤트 확인 불완전 · 컨센서스 공급자 없음 · 날짜만 확인된
-            일정은 시간을 추정하지 않습니다.
+          <p>공식 미래 일정 + 역사 발표 · KST · 컨센서스 공급자 없음</p>
+          <p className="warning">
+            미래 일정 소스 범위 불완전 · 빈 날짜는 이벤트 부재를 뜻하지
+            않습니다.
           </p>
         </div>
       </header>
+      {error && <p role="alert">{error}</p>}
+      <details className="panel coverage-panel">
+        <summary>일정 종류별 확인 범위 · 전체 합의 분류</summary>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>분류</th>
+                <th>세부 일정</th>
+                <th>확인 범위</th>
+                <th>출처</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(data?.taxonomy_coverage ?? []).map((c: any) => (
+                <tr key={c.event_subtype}>
+                  <td>{ko(c.event_type)}</td>
+                  <td title={c.event_subtype}>{c.label_ko}</td>
+                  <td>
+                    <Badge value={c.coverage_status} />
+                    {!c.verified_subtype_events_present && (
+                      <small>이 세부 유형의 검증된 일정 확인 필요</small>
+                    )}
+                  </td>
+                  <td>
+                    {c.source_ids
+                      .map(
+                        (id: string) =>
+                          data.source_statuses.find(
+                            (s: any) => s.source_id === id,
+                          )?.provider ?? ko(id),
+                      )
+                      .join(" / ")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
       <div className="calendar-controls">
         <button onClick={() => move(-1)}>이전 달</button>
         <input
@@ -75,7 +136,11 @@ export function CalendarWorkspace() {
         />
         <button onClick={() => move(1)}>다음 달</button>
         {["월간", "리스트"].map((v) => (
-          <button key={v} onClick={() => setView(v)}>
+          <button
+            key={v}
+            className={view === v ? "active" : ""}
+            onClick={() => setView(v)}
+          >
             {v}
           </button>
         ))}
@@ -87,9 +152,9 @@ export function CalendarWorkspace() {
           onChange={(e) => setCategory(e.target.value)}
         >
           <option value="">전체 종류</option>
-          {Object.entries(CATEGORIES).map(([k, v]) => (
+          {CATEGORIES.map((k) => (
             <option key={k} value={k}>
-              {v}
+              {ko(k)}
             </option>
           ))}
         </select>
@@ -109,9 +174,11 @@ export function CalendarWorkspace() {
           onChange={(e) => setImportance(e.target.value)}
         >
           <option value="">전체 중요도</option>
-          <option value="HIGH">높음</option>
-          <option value="MEDIUM">보통</option>
-          <option value="LOW">낮음</option>
+          {["HIGH", "MEDIUM", "LOW"].map((v) => (
+            <option key={v} value={v}>
+              {ko(v)}
+            </option>
+          ))}
         </select>
         <select
           aria-label="검증 상태"
@@ -119,91 +186,209 @@ export function CalendarWorkspace() {
           onChange={(e) => setVerification(e.target.value)}
         >
           <option value="">전체 검증 상태</option>
-          {[...new Set(events.map((e) => e.verification_status))].map((v) => (
-            <option key={v}>{v}</option>
+          {[
+            "VERIFIED_FUTURE_SCHEDULE",
+            "DATE_ONLY_VERIFIED",
+            "VERIFIED_HISTORICAL_RELEASE",
+          ].map((v) => (
+            <option key={v} value={v}>
+              {ko(v)}
+            </option>
           ))}
         </select>
       </div>
-      <section className="panel" data-testid="calendar-shell">
-        {view === "월간" ? (
-          <>
-            <div className="month-grid weekdays">
-              {"일월화수목금토".split("").map((d) => (
-                <b key={d}>{d}</b>
-              ))}
-            </div>
-            <div className="month-grid">
-              {monthCells(month).map((day, i) => {
-                const es = visible.filter((e) => e.display_date === day);
-                return day ? (
-                  <button
-                    className="calendar-day"
-                    key={day}
-                    onClick={() => setSelected(day)}
-                  >
-                    <b>{Number(day.slice(-2))}</b>
-                    <small>{es.length}건</small>
-                    {es.slice(0, 3).map((e) => (
-                      <span
-                        key={e.event_id}
-                        className={`category-${e.event_type}`}
-                      >
-                        {CATEGORIES[e.event_type]} · {e.title_ko}
-                      </span>
-                    ))}
-                  </button>
-                ) : (
-                  <div className="calendar-day empty" key={i} />
-                );
-              })}
-            </div>
-          </>
-        ) : (
-          visible
-            .filter((e) => e.display_date.startsWith(month))
-            .map((e) => (
+      <div className="calendar-layout">
+        <section className="panel calendar-main" data-testid="calendar-shell">
+          {view === "월간" ? (
+            <>
+              <div className="month-grid weekdays">
+                {"일월화수목금토".split("").map((d) => (
+                  <b key={d}>{d}</b>
+                ))}
+              </div>
+              <div className="month-grid">
+                {monthCells(month).map((day, i) => {
+                  const es = visible
+                    .filter((e) => e.display_date === day)
+                    .sort(
+                      (a, b) =>
+                        Number(b.importance === "HIGH") -
+                        Number(a.importance === "HIGH"),
+                    );
+                  return day ? (
+                    <button
+                      className="calendar-day"
+                      key={day}
+                      aria-label={`${day} ${es.length}건`}
+                      onClick={() => setSelected(day)}
+                    >
+                      <b>{Number(day.slice(-2))}</b>
+                      <small>{es.length}건</small>
+                      {es.slice(0, 3).map((e) => (
+                        <span
+                          key={e.event_id}
+                          className={`category-${e.event_type}`}
+                          title={`${ko(e.event_type)} · ${eventTime(e)}`}
+                        >
+                          {e.title_ko}
+                        </span>
+                      ))}
+                      {es.length > 3 && <strong>+{es.length - 3}</strong>}
+                    </button>
+                  ) : (
+                    <div className="calendar-day empty" key={i} />
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            visible
+              .filter((e) => e.display_date.startsWith(month))
+              .map((e) => (
+                <button
+                  className="event-card"
+                  key={e.event_id}
+                  onClick={() => setSelected(e.display_date)}
+                >
+                  {eventTime(e)} · {e.title_ko}
+                </button>
+              ))
+          )}
+          {!visible.some((e) => e.display_date.startsWith(month)) && (
+            <p>확인된 이벤트 없음 · 미래 일정 소스 범위 불완전</p>
+          )}
+          <small>
+            날짜 클릭: 필터와 무관하게 해당 날짜의 모든 확인된 이벤트
+          </small>
+        </section>
+        <aside className="panel upcoming-rail">
+          <h2>예정 이벤트</h2>
+          <div className="chart-toolbar">
+            {[7, 30].map((n) => (
               <button
-                className="event-card"
-                key={e.event_id}
-                onClick={() => setSelected(e.display_date)}
+                className={days === n ? "active" : ""}
+                key={n}
+                onClick={() => setDays(n)}
               >
-                {e.display_date} · {e.title_ko}
+                다음 {n}일
               </button>
-            ))
-        )}
-        <p>
-          날짜 클릭: 필터와 무관하게 해당 날짜의 모든 이벤트 표시 · 확인되지
-          않은 미래 일정은 추가하지 않습니다.
-        </p>
-      </section>
+            ))}
+          </div>
+          <p>중요도 높음 우선 · KST</p>
+          {rail.map((e: any) => (
+            <button
+              className="event-card"
+              key={e.event_id}
+              onClick={() => setSelected(e.display_date)}
+            >
+              <b>{e.title_ko}</b>
+              <small>{eventTime(e)}</small>
+              <small>
+                {ko(e.event_type)} · {e.affected_assets.join(" / ")}
+              </small>
+              <Badge value={e.verification_status} />
+              <small>
+                {e.source} · {ko(e.freshness_status)}
+              </small>
+            </button>
+          ))}
+          {!rail.length && (
+            <p>이 기간 확인된 이벤트 없음 · 소스 범위 확인 필요</p>
+          )}
+        </aside>
+      </div>
+      <details className="panel">
+        <summary>공식 소스별 연결·갱신 상태</summary>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>공식 소스</th>
+                <th>연결</th>
+                <th>마지막 성공</th>
+                <th>다음 확인</th>
+                <th>안내</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(data?.source_statuses ?? []).map((s: any) => (
+                <tr key={s.source_id}>
+                  <td>
+                    {s.source_url ? (
+                      <a href={s.source_url} target="_blank" rel="noreferrer">
+                        {s.provider}
+                      </a>
+                    ) : (
+                      s.provider
+                    )}
+                  </td>
+                  <td>
+                    <Badge value={s.status} />
+                  </td>
+                  <td>{s.last_successful_update ?? "성공 기록 없음"}</td>
+                  <td>{s.next_retry_at ?? "예정 확인 필요"}</td>
+                  <td>{s.error_message_safe ?? "확인된 일정만 제공"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
       {selected && (
         <aside className="event-drawer" data-testid="event-detail">
           <button onClick={() => setSelected("")}>닫기</button>
           <h2>
             {selected} · {dayEvents.length}건
           </h2>
-          {Object.entries(CATEGORIES).map(([k, label]) => (
+          {CATEGORIES.map((k) => (
             <section key={k}>
-              <h3>{label}</h3>
+              <h3>{ko(k)}</h3>
               {dayEvents
                 .filter((e) => e.event_type === k)
                 .map((e) => (
                   <article className="panel" key={e.event_id}>
                     <h4>{e.title_ko}</h4>
                     <p>
-                      KST {e.scheduled_time_kst ?? "시간 미확정"} · 원본{" "}
-                      {e.source_timezone}
+                      {eventTime(e)} · 원본 시간대{" "}
+                      {e.source_timezone ?? "미확인"}
                     </p>
                     <p>
-                      컨센서스 {e.consensus ?? "공급자 없음"} · 실제{" "}
-                      {e.actual ?? "—"} · 이전 {e.prior ?? "—"} · 수정{" "}
-                      {e.revised ?? "—"}
+                      이전 {e.prior ?? "—"} · 컨센서스{" "}
+                      {e.consensus ?? "공급자 없음"} · 실제 {e.actual ?? "—"} ·
+                      수정 {e.revised ?? "—"} · 예상 대비 {e.surprise ?? "—"}
                     </p>
-                    <Evidence value={e} />
+                    <Badge value={e.verification_status} />
+                    <p>{e.transmission}</p>
+                    {e.source_url && (
+                      <a href={e.source_url} target="_blank" rel="noreferrer">
+                        출처: {e.source}
+                      </a>
+                    )}
+                    <Evidence
+                      value={{
+                        stage: e.stage,
+                        affected_assets: e.affected_assets,
+                        historical_evidence: e.historical_evidence,
+                        part6_model_eligibility: e.part6_model_eligibility,
+                        chart_marker_status: e.chart_marker_status,
+                        scenario_model_impact_status:
+                          e.scenario_model_impact_status,
+                        announced_at: e.announced_at,
+                        available_at: e.available_at,
+                        effective_at: e.effective_at,
+                        result_available_at: e.result_available_at,
+                      }}
+                    />
+                    <details>
+                      <summary>원본 식별자·전체 근거</summary>
+                      <Evidence value={e} />
+                    </details>
                   </article>
                 ))}
               {!dayEvents.some((e) => e.event_type === k) && (
-                <p>확인된 이벤트 없음</p>
+                <p>
+                  확인된 이벤트 없음 · 세부 종류의 소스 범위는 상단에서 확인
+                </p>
               )}
             </section>
           ))}

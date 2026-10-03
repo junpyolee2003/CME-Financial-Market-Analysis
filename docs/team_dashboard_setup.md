@@ -59,3 +59,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install_dashboard_
 Git 업데이트 후에는 앱을 종료하고 `git pull --ff-only origin NASDAQ100`, `setup.ps1`을 실행합니다. 모델 pickle이나 Part 6B 대용량 OOS 파일을 복원할 필요가 없습니다. 해시 검증 실패를 피하려고 동결 연구를 재생성하지 마세요.
 
 이 구현은 Linux에서 실제 프로덕션 API·화면·프로세스 재사용·종료와 Chromium을 검증했습니다. **실제 Windows 바탕화면 더블클릭 검증은 아직 수행하지 않았습니다.** 팀 Windows PC에서 위 설치 → 더블클릭 → 재사용 → 종료 절차를 확인하기 전 최종 대회 준비 상태는 false입니다.
+
+## Pass A: Python 3.12 고정 및 새 일정 계층
+
+`setup.ps1`은 `py -3.12`, `python3.12`, `%LOCALAPPDATA%/Programs/Python/Python312/python.exe` 순으로 실제 3.12 인터프리터를 확인합니다. 기본 `py -3`이나 기본 `python`으로 새 환경을 만들지 않습니다. 기존 `.venv`가 3.12가 아니면 일반 가상환경인지 확인한 후 `data/runtime/venv_backups/` 아래로 이동하고 다시 만듭니다. 기존 `.env`, 사용자 기록, 런타임 자료는 삭제하지 않습니다. 설치/업데이트 전에 `stop_dashboard.bat`으로 대시보드를 종료하세요. 링크/정션이나 출처 불명의 `.venv`는 자동 교체하지 않습니다.
+
+3.12가 없다면 설치 명령을 안내하고 중단합니다. winget이 있는 Windows에서는 다음 명령 후 새 PowerShell을 열고 setup을 재실행합니다.
+
+```powershell
+winget install --exact --id Python.Python.3.12 --source winget
+py -3.12 --version
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+Node.js 22.12 이상, `npm ci`, `npm run build`를 사용합니다. 정상 실행은 프로덕션 서버이며 `npm run dev`는 사용하지 않습니다. 네이티브 Windows 3.14 환경 교체/바로가기 검증은 아직 미수행입니다.
+
+캘린더와 Yahoo 보조 달러지수는 6시간 주기로 독립 갱신합니다. FRED/EIA/CFTC/SEC도 기존 주기로 유지합니다. `FINNHUB_API_KEY`가 있으면 주요 나스닥 기업 실적 일정을 시도합니다. 키가 없어도 다른 일정은 유지됩니다. 키가 있다는 이유만으로 연결 성공을 표시하지 않습니다. [데이터 출처](dashboard_data_sources.md)와 [사용 안내](dashboard_user_guide.md)를 함께 확인하세요.

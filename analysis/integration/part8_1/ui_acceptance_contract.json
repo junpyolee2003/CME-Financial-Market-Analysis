@@ -1,0 +1,51 @@
+{
+  "browser_command": ".venv/bin/python tests/browser_pass_a.py",
+  "calendar_subtypes": 106,
+  "canonical_ids_renamed": false,
+  "exact_CME_quote_fabricated": false,
+  "intraday_synthetic_bars": false,
+  "native_windows_acceptance": false,
+  "overlay_controls": {
+    "automatic_axis_labels": false,
+    "density": [
+      "major",
+      "near",
+      "all"
+    ],
+    "drawings_independent_key": "cme.drawings.v1.<dataset>",
+    "event_markers": true,
+    "fibonacci": true,
+    "level_labels": true,
+    "master": true,
+    "persisted_key": "cme.chart.overlays.v1",
+    "support_resistance": true,
+    "system_evidence_deleted_on_hide": false,
+    "trendlines": true,
+    "volume": true
+  },
+  "primary_workspaces": [
+    "매크로 레짐",
+    "상품 분석",
+    "이벤트 캘린더"
+  ],
+  "production_browser_acceptance": {
+    "all_overlay_toggles": true,
+    "assets": 5,
+    "console_errors": [],
+    "forecasts_and_strategy_preserved": true,
+    "future_calendar_month": "2026-10",
+    "overlay_and_drawing_persistence": true,
+    "production_browser": "Chromium",
+    "provider_status": true,
+    "taxonomy_rows": 106,
+    "upcoming_30": true
+  },
+  "title": "CME 모의투자 대회용 대시보드",
+  "visual_inspection": [
+    "macro Korean labels and paired cards",
+    "loaded NQ research candles + compact forecast + unchanged strategy",
+    "October 2026 verified future calendar with corrected weekday row",
+    "provider status at 1600 and 800 CSS pixels"
+  ],
+  "windows_policy": "Python 3.12 only; checked before venv; non-3.12 normal venv moved to ignored backup; .env/data preserved; no native Windows run"
+}

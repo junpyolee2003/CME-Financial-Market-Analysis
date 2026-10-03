@@ -1,7 +1,7 @@
 """End-to-end ingestion orchestration: fetch, normalize, atomic store, timestamps."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 from services.api.registry import MACRO_SERIES
 from .providers import CFTCAdapter,EIAAdapter,EIA_SERIES,FREDAdapter,CFTC_CONTRACTS
@@ -13,7 +13,13 @@ class UpdateManager:
     def __init__(self,store: RuntimeStateStore | None=None): self.store=store or RuntimeStateStore()
     def update_fred(self,series_ids: list[str] | None=None) -> list[dict]:
         ids=series_ids or [spec.dataset_id for spec in MACRO_SERIES if spec.provider_id=="fred"]
-        adapter=FREDAdapter(); return [self._persist("fred",series_id,lambda series_id=series_id:adapter.fetch(series_id)) for series_id in ids]
+        adapter=FREDAdapter()
+        specs={s.dataset_id:s for s in MACRO_SERIES}
+        def fetch_series(dataset):
+            symbol=specs[dataset].symbol if dataset in specs else dataset
+            data=adapter.fetch(symbol);data.update(dataset_id=dataset,source_series_id=symbol)
+            return data
+        return [self._persist("fred",series_id,lambda series_id=series_id:fetch_series(series_id)) for series_id in ids]
     def update_eia(self,dataset_ids: list[str] | None=None) -> list[dict]:
         wanted=set(dataset_ids or [spec.dataset_id for spec in EIA_SERIES]); adapter=EIAAdapter()
         return [self._persist("eia",spec.dataset_id,lambda spec=spec:adapter.fetch(spec)) for spec in EIA_SERIES if spec.dataset_id in wanted]
@@ -21,13 +27,32 @@ class UpdateManager:
         adapter=CFTCAdapter(); return [self._persist("cftc",f"{asset}_CFTC_POSITIONING",lambda asset=asset:adapter.fetch(asset)) for asset in (assets or list(CFTC_CONTRACTS))]
     def update_sec(self,tickers: list[str] | None=None) -> list[dict]:
         return SECCompanyFactsAdapter(store=self.store).refresh_proxy(tickers)
+    def update_calendar(self):
+        from services.calendar.future import refresh_all
+        return refresh_all(self.store)
+    def update_context(self):
+        from .context import yahoo_context
+        return [self._persist("yahoo","DXY",yahoo_context)]
     def _persist(self,provider,dataset_id,fetcher):
         attempted=datetime.now(timezone.utc).isoformat()
         try:
             payload=fetcher(); path=self.store.write(provider,dataset_id,payload)
-            return {"provider":provider,"dataset_id":dataset_id,"status":"SUCCESS","last_attempt":attempted,"last_successful_update":payload["last_successful_update"],"path":str(path)}
+            result={"provider":provider,"dataset_id":dataset_id,"status":"SUCCESS","last_attempt":attempted,"last_successful_update":payload["last_successful_update"],"path":str(path)}
+            self._health(provider,dataset_id,result,attempted)
+            return result
         except Exception as exc:
-            return {"provider":provider,"dataset_id":dataset_id,"status":"FAILED","last_attempt":attempted,"last_successful_update":None,"error_type":type(exc).__name__}
+            result={"provider":provider,"dataset_id":dataset_id,"status":"FAILED","last_attempt":attempted,"last_successful_update":None,"error_type":type(exc).__name__}
+            self._health(provider,dataset_id,result,attempted)
+            return result
+
+    def _health(self,provider,dataset,result,attempted):
+        prior=self.store.read(provider,dataset) or {}
+        cadence=21600 if provider in {"fred","yahoo"} else 86400
+        self.store.write("health",f"{provider}_{dataset}",{k:v for k,v in result.items() if k!="path"}|{
+            "last_attempt":attempted,"last_successful_update":prior.get("last_successful_update"),
+            "source_timestamp":prior.get("latest_observation_date") or prior.get("latest_observation_period"),
+            "received_at":prior.get("retrieved_at"),"next_retry_at":(datetime.fromisoformat(attempted)+timedelta(seconds=cadence)).isoformat(),
+            "update_cadence_seconds":cadence,"error_message_safe":None if result["status"]=="SUCCESS" else "수집 실패 · 기존 검증 자료 보존"})
 
 
 def automated_dataset_ids() -> list[str]:

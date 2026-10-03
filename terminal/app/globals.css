@@ -905,3 +905,223 @@ summary {
     grid-template-columns: 1fr 1fr;
   }
 }
+/* Pass A: one terminal grid, consistent table viewports and overlay controls. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --table-head: 38px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.workspace > * {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.panel {
+  padding: var(--space-4);
+}
+.block-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--space-4);
+  margin: 0;
+}
+.block-grid > .panel {
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  min-height: 330px;
+  max-height: 420px;
+  margin: 0;
+}
+.block-grid h2 {
+  margin: 0 0 var(--space-4);
+  height: 24px;
+}
+.block-grid .table-scroll {
+  flex: 1;
+  min-height: 230px;
+  max-height: 290px;
+}
+.block-grid p {
+  margin: var(--space-2) 0 0;
+}
+.table-scroll th {
+  height: var(--table-head);
+}
+.table-scroll td,
+.table-scroll th {
+  font-variant-numeric: tabular-nums;
+}
+.forecast-table {
+  max-height: 500px;
+}
+.forecast-table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 80px;
+}
+.forecast-table thead th:first-child {
+  z-index: 3;
+}
+.advanced-diagnostics {
+  max-height: 650px;
+  overflow: auto;
+}
+.overlay-controls {
+  margin: 0;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.overlay-controls summary {
+  font-size: 12px;
+}
+.overlay-controls label {
+  white-space: nowrap;
+}
+.overlay-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-height: 90px;
+  overflow: auto;
+  color: var(--accent);
+  font-size: 11px;
+}
+.chart-toolbar > b {
+  color: var(--muted);
+  font-size: 11px;
+  border-left: 1px solid var(--border);
+  padding-left: 8px;
+}
+.chart-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.chart-toolbar input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+.calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(230px, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.calendar-main {
+  min-height: 650px;
+}
+.calendar-day {
+  height: 130px;
+  min-height: 130px;
+}
+.calendar-day span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+  line-height: 1.5;
+}
+.calendar-day strong {
+  color: var(--accent);
+  font-size: 10px;
+}
+.calendar-day .category-MONETARY_POLICY {
+  border-color: var(--warning);
+}
+.calendar-day .category-EARNINGS {
+  border-color: #925cff;
+}
+.calendar-day .category-POSITIONING {
+  border-color: #5dbaed;
+}
+.calendar-day .category-FUTURES_OPTIONS {
+  border-color: #e29053;
+}
+.calendar-day .category-GEOPOLITICAL {
+  border-color: var(--negative);
+}
+.upcoming-rail {
+  max-height: 850px;
+  overflow: auto;
+}
+.upcoming-rail h2 {
+  margin-top: 0;
+}
+.upcoming-rail .event-card {
+  padding: 12px;
+}
+.upcoming-rail small {
+  display: block;
+  margin: 6px 0;
+}
+.system-pills {
+  flex-wrap: wrap;
+}
+.system-pills > a {
+  max-width: 480px;
+}
+.ticker-strip {
+  grid-template-columns: repeat(9, minmax(70px, 1fr));
+}
+.ticker b {
+  font-size: 10px;
+}
+.ticker span {
+  font-size: 10px;
+}
+.coverage-panel .table-scroll {
+  max-height: 420px;
+}
+.forecast-table + p {
+  margin-top: 12px;
+}
+.table-scroll a {
+  color: #b7b9ff;
+}
+.event-drawer a {
+  color: #b7b9ff;
+}
+@media (max-width: 1100px) {
+  .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+  .upcoming-rail {
+    max-height: 440px;
+  }
+  .block-grid > .panel {
+    grid-column: span 6;
+  }
+  .ticker-strip {
+    grid-template-columns: repeat(5, minmax(80px, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .block-grid > .panel {
+    grid-column: 1/-1;
+  }
+  .calendar-day {
+    height: 90px;
+    min-height: 90px;
+  }
+  .calendar-day span {
+    display: none;
+  }
+  .workspace {
+    gap: 12px;
+  }
+  .calendar-main {
+    min-height: 0;
+  }
+  .forecast-table {
+    max-height: none;
+  }
+}

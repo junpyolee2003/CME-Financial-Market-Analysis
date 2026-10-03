@@ -1,0 +1,415 @@
+"""Independent schedule refresh, durable last-good cache and deterministic merge."""
+
+from __future__ import annotations
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+from urllib.parse import urlparse
+from services.runtime.store import RuntimeStateStore
+from services.calendar.sources import (
+    SOURCES,
+    RELEASES,
+    fetch,
+    parse_cftc,
+    parse_eia_oil,
+    parse_eia_storage,
+    parse_fred,
+    parse_ics,
+    parse_html_schedule,
+    parse_fomc,
+    parse_earnings,
+    parse_cme,
+    parse_official_structured,
+    OFFICIAL_SOURCES,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+SNAPSHOT = ROOT / "analysis/integration/part8_1/verified_schedule_snapshot.json"
+CADENCE = 21600
+
+
+def collect(source, today, fetcher=fetch):
+    url = SOURCES[source][1]
+    texts = []
+    events = []
+    if source == "fred_calendar":
+        key = os.getenv("FRED_API_KEY")
+        if not key:
+            raise LookupError("FRED_KEY_REQUIRED")
+        for rid in RELEASES:
+            body = fetcher(
+                url,
+                {
+                    "api_key": key,
+                    "file_type": "json",
+                    "release_id": rid,
+                    "include_release_dates_with_no_data": "true",
+                    "realtime_start": today.isoformat(),
+                    "realtime_end": (today + timedelta(days=180)).isoformat(),
+                    "sort_order": "asc",
+                },
+            )
+            texts.append(body)
+            events.extend(parse_fred(json.loads(body), rid))
+        # FRED release 101 can enumerate daily dates; it is NOT a meeting calendar.
+    elif source == "earnings":
+        key = os.getenv("FINNHUB_API_KEY")
+        if not key:
+            raise LookupError("FINNHUB_KEY_REQUIRED")
+        body = fetcher(
+            url,
+            {
+                "token": key,
+                "from": today.isoformat(),
+                "to": (today + timedelta(days=90)).isoformat(),
+            },
+        )
+        texts.append(body)
+        events = parse_earnings(json.loads(body))
+    else:
+        if source == "policy_calendar":
+            url = os.getenv("OFFICIAL_POLICY_CALENDAR_URL")
+            if not url:
+                raise LookupError("OFFICIAL_SOURCE_NOT_CONFIGURED")
+            host = urlparse(url).hostname or ""
+            if urlparse(url).scheme != "https" or not (
+                host.endswith(".gov") or host.endswith(".europa.eu")
+            ):
+                raise ValueError("OFFICIAL_HTTPS_SOURCE_REQUIRED")
+        body = fetcher(url)
+        texts.append(body)
+        if source == "bls" or source == "policy_calendar":
+            events = parse_ics(body, source)
+        elif source == "fed":
+            events = parse_fomc(body)
+        elif source == "cftc_schedule":
+            events = parse_cftc(body)
+        elif source == "eia_petroleum":
+            events = parse_eia_oil(body, today)
+        elif source == "eia_storage":
+            events = parse_eia_storage(body, today)
+        elif source == "cme_calendar":
+            events = parse_cme(body)
+        elif source in OFFICIAL_SOURCES:
+            events = parse_official_structured(body, source)
+        else:
+            events = parse_html_schedule(body, source)
+    events = [e for e in events if e["scheduled_date"] >= today.isoformat()]
+    if not events:
+        raise ValueError("NO_VERIFIABLE_FUTURE_SCHEDULE_ROWS")
+    for e in events:
+        if source == "policy_calendar":
+            e["source_url"] = url
+    return events, hashlib.sha256("\n".join(texts).encode()).hexdigest(), url
+
+
+def refresh_source(source, store=None, now=None, fetcher=fetch):
+    store = store or RuntimeStateStore()
+    now = now or datetime.now(timezone.utc)
+    stamp = now.isoformat()
+    baseline = (
+        json.loads(SNAPSHOT.read_text()) if SNAPSHOT.exists() else {"sources": []}
+    )
+    prior = store.read("calendar", source) or next(
+        (r for r in baseline["sources"] if r["source_id"] == source), {}
+    )
+    status = {
+        "source_id": source,
+        "provider": SOURCES[source][0],
+        "source_url": SOURCES[source][1],
+        "configured": (
+            bool(
+                os.getenv(
+                    {
+                        "earnings": "FINNHUB_API_KEY",
+                        "policy_calendar": "OFFICIAL_POLICY_CALENDAR_URL",
+                        "fred_calendar": "FRED_API_KEY",
+                    }[source]
+                )
+            )
+            if source in {"earnings", "policy_calendar", "fred_calendar"}
+            else True
+        ),
+        "last_attempt": stamp,
+        "next_retry_at": (now + timedelta(seconds=CADENCE)).isoformat(),
+        "update_cadence_seconds": CADENCE,
+        "affected_components": ["이벤트 캘린더", "다음 주요 이벤트"],
+        "last_successful_update": prior.get("last_successful_update"),
+        "fetched_at": prior.get("fetched_at"),
+        "events": prior.get("events", []),
+        "source_document_sha256": prior.get("source_document_sha256"),
+    }
+    try:
+        events, digest, url = collect(source, now.date(), fetcher)
+        for e in events:
+            e.update(
+                fetched_at=stamp, available_at=stamp, source_document_sha256=digest
+            )
+        status.update(
+            status="VERIFIED_FUTURE_SCHEDULE",
+            events=events,
+            fetched_at=stamp,
+            last_successful_update=stamp,
+            source_document_sha256=digest,
+            source_url=url,
+            error_state=None,
+        )
+    except Exception as exc:
+        status.update(
+            status=(
+                "PROVIDER_UNAVAILABLE"
+                if isinstance(exc, LookupError)
+                else "SOURCE_ERROR"
+            ),
+            error_state=type(exc).__name__,
+            error_message_safe=(
+                "필수 공급자 설정 없음"
+                if isinstance(exc, LookupError)
+                else "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존"
+            ),
+        )
+    status["event_count"] = len(status["events"])
+    store.write("calendar", source, status)
+    return status
+
+
+def refresh_all(store=None, now=None):
+    store = store or RuntimeStateStore()
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        return list(
+            pool.map(lambda source: refresh_source(source, store, now), SOURCES)
+        )
+
+
+def schedule_state(store=None, now=None):
+    store = store or RuntimeStateStore()
+    now = now or datetime.now(timezone.utc)
+    baseline = (
+        json.loads(SNAPSHOT.read_text()) if SNAPSHOT.exists() else {"sources": []}
+    )
+    cached = {s["source_id"]: s for s in baseline["sources"]}
+    events = []
+    statuses = []
+    for source in SOURCES:
+        runtime = store.read("calendar", source)
+        record = (
+            runtime
+            or cached.get(source)
+            or {
+                "source_id": source,
+                "provider": SOURCES[source][0],
+                "source_url": SOURCES[source][1],
+                "status": "PROVIDER_UNAVAILABLE",
+                "events": [],
+                "last_successful_update": None,
+                "configured": False,
+            }
+        )
+        stamp = record.get("last_successful_update")
+        age = (now - datetime.fromisoformat(stamp)).total_seconds() if stamp else None
+        freshness = (
+            "STALE"
+            if age is not None and age > 2 * 86400
+            else "CURRENT_SCHEDULED" if age is not None else "UNAVAILABLE"
+        )
+        statuses.append(
+            {k: v for k, v in record.items() if k != "events"}
+            | {
+                "freshness_status": freshness,
+                "age_seconds": age,
+                "realtime_claim": False,
+                "record_origin": "RUNTIME" if runtime else "TRACKED_VERIFIED_SNAPSHOT",
+                "connection_status": (
+                    record["status"]
+                    if runtime
+                    else "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+                ),
+                "configured": (
+                    bool(
+                        os.getenv(
+                            {
+                                "earnings": "FINNHUB_API_KEY",
+                                "policy_calendar": "OFFICIAL_POLICY_CALENDAR_URL",
+                                "fred_calendar": "FRED_API_KEY",
+                            }[source]
+                        )
+                    )
+                    if source in {"earnings", "policy_calendar", "fred_calendar"}
+                    else True
+                ),
+            }
+        )
+        for event in record.get("events", []):
+            events.append(
+                {
+                    **event,
+                    "freshness_status": freshness,
+                    "source_connection_status": record["status"],
+                }
+            )
+    return events, statuses
+
+
+def merge_events(history, scheduled):
+    aliases = {"RSAFS": "RETAIL_SALES"}
+    merged = {}
+    # History takes precedence for actual/revised; schedules can supply verified time.
+    for item in sorted(
+        scheduled + history,
+        key=lambda e: (
+            e.get("source_role") == "OFFICIAL_RELEASE_HISTORY",
+            e.get("scheduled_at") is not None,
+            e.get("source_id", ""),
+        ),
+    ):
+        key = (
+            item["event_type"],
+            aliases.get(item.get("event_subtype"), item.get("event_subtype")),
+            (item.get("scheduled_date") or item.get("display_date", ""))[:10],
+            item.get("stage", "RELEASE"),
+        )
+        if item["event_type"] in {
+            "POLITICAL_FISCAL_POLICY",
+            "GEOPOLITICAL",
+        } or item.get("event_subtype") in {
+            "OPEC_MEETING",
+            "OPEC_PLUS_MEETING",
+            "FED_SPEECH",
+        }:
+            key += (item.get("source_identifier") or item.get("title_ko"),)
+        prior = merged.get(key)
+        if prior:
+            retained = {k: v for k, v in item.items() if v is not None}
+            merged[key] = {
+                **prior,
+                **retained,
+                "source_references": sorted(
+                    set(
+                        prior.get(
+                            "source_references",
+                            [prior.get("source_url") or prior.get("source", "")],
+                        )
+                        + [item.get("source_url") or item.get("source", "")]
+                    )
+                ),
+            }
+        else:
+            merged[key] = dict(item)
+    from .service import normalize_event
+
+    return sorted(
+        (normalize_event(e) for e in merged.values()),
+        key=lambda e: (
+            e.get("display_date", ""),
+            e.get("scheduled_at") or "",
+            e["event_id"],
+        ),
+    )
+
+
+def upcoming(events, days=30, now=None):
+    from zoneinfo import ZoneInfo
+
+    now = now or datetime.now(timezone.utc)
+    today = now.astimezone(ZoneInfo("Asia/Seoul")).date()
+    end = today + timedelta(days=days)
+    rows = []
+    for e in events:
+        d = e.get("display_date", "")
+        if not (today.isoformat() <= d <= end.isoformat()):
+            continue
+        if e.get("status") == "RELEASED":
+            continue
+        if e.get("scheduled_at") and datetime.fromisoformat(e["scheduled_at"]) <= now:
+            continue
+        rows.append(e)
+    return sorted(
+        rows,
+        key=lambda e: (
+            e.get("importance") != "HIGH",
+            e["display_date"],
+            e.get("scheduled_at") or "",
+            e["event_id"],
+        ),
+    )
+
+
+def nearest_high(events, now=None):
+    from zoneinfo import ZoneInfo
+
+    now = now or datetime.now(timezone.utc)
+    today = now.astimezone(ZoneInfo("Asia/Seoul")).date().isoformat()
+    rows = [
+        e
+        for e in upcoming(events, 365, now)
+        if e.get("importance") == "HIGH"
+        and e.get("freshness_status") != "STALE"
+        and e.get("verification_status")
+        in {"VERIFIED_FUTURE_SCHEDULE", "DATE_ONLY_VERIFIED"}
+        and (e.get("scheduled_at") or e["display_date"] > today)
+    ]
+    return (
+        min(
+            rows,
+            key=lambda e: (
+                e["display_date"],
+                e.get("scheduled_at") or "",
+                e["event_id"],
+            ),
+        )
+        if rows
+        else None
+    )
+
+
+def taxonomy_coverage(statuses, events):
+    from .taxonomy import TAXONOMY, COVERAGE_ALIASES
+
+    available = {s["source_id"]: s for s in statuses}
+    rows = []
+    future_events = upcoming(events, 365)
+    for subtype, (category, label, sources) in TAXONOMY.items():
+        live = [
+            s
+            for s in sources
+            if available.get(s, {}).get("status") == "VERIFIED_FUTURE_SCHEDULE"
+            and available[s].get("freshness_status") != "STALE"
+        ]
+        # A working source does not prove that a specific subtype is covered.
+        aliases = COVERAGE_ALIASES
+        present = any(
+            e.get("source_id") in live
+            and e.get("status") == "SCHEDULED"
+            and (
+                e.get("event_subtype") in aliases.get(subtype, {subtype})
+                or subtype in {"NDX_EARNINGS", "NDX_MAJOR_EARNINGS"}
+                and e.get("event_type") == "EARNINGS"
+                or subtype == "FUTURES_LIFECYCLE"
+                and e.get("event_type") == "FUTURES_OPTIONS"
+                or e.get("event_type") == "FUTURES_OPTIONS"
+                and e.get("stage")
+                == {
+                    "FUTURES_EXPIRY": "EXPIRATION",
+                    "OPTIONS_EXPIRY": "OPTIONS_EXPIRATION",
+                }.get(subtype, subtype)
+            )
+            for e in future_events
+        )
+        rows.append(
+            {
+                "event_subtype": subtype,
+                "event_type": category,
+                "label_ko": label,
+                "source_ids": sources,
+                "coverage_status": (
+                    "PARTIAL_VERIFIED_SOURCE" if present else "COVERAGE_UNAVAILABLE"
+                ),
+                "source_operational": bool(live),
+                "verified_subtype_events_present": present,
+                "political_direction_mapping": None,
+            }
+        )
+    return rows

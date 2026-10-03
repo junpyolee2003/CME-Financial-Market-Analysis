@@ -132,15 +132,16 @@ def series_envelope(dataset_id: str) -> DataEnvelope:
             freshness_status=FreshnessStatus.UNAVAILABLE,freshness_label_ko=label_ko(FreshnessStatus.UNAVAILABLE),entitlement_status="NOT_APPLICABLE",data_quality_status="NO_DATA",
             validation_status="UNAVAILABLE",historical_or_current="UNAVAILABLE",pit_status="NOT_ASSESSED",lookahead_status="NOT_ASSESSED",production_readiness="REJECTED",
             error_state=SafeError(code=ErrorCode.NO_DATA,message_ko="등록되지 않은 데이터셋입니다."))
-    operational=RuntimeStateStore().read("fred",match.dataset_id) if match.provider_id=="fred" else None
+    operational=RuntimeStateStore().read(match.provider_id,match.dataset_id) if match.provider_id in {"fred","yahoo"} else None
     points=[ScalarPoint(event_time=datetime.combine(datetime.fromisoformat(row["observation_date"]).date(),time(),tzinfo=timezone.utc),value=row["value"]) for row in operational.get("observations",[])] if operational else _points(match)
     latest=points[-1].event_time if points else None
     received=_dt(operational["last_successful_update"]) if operational else None
     cadence_days={"DAILY":5,"EOD":5,"WEEKLY":14,"MONTHLY":65,"QUARTERLY":140}.get(match.cadence,5)
     # Source observation age and collection age are distinct. A recent fetch is not a new observation.
     status=(FreshnessStatus.CURRENT_SCHEDULED if latest and now-latest<=timedelta(days=cadence_days) and now-received<=timedelta(days=2) else FreshnessStatus.STALE) if received else (FreshnessStatus.AUXILIARY if points else FreshnessStatus.UNAVAILABLE)
+    if operational and match.provider_id=="yahoo" and status==FreshnessStatus.CURRENT_SCHEDULED: status=FreshnessStatus.AUXILIARY
     return DataEnvelope(dataset_id=match.dataset_id,component_id="macro_series",category=match.group,payload={"points":[p.model_dump(mode="json") for p in points],"chart_type":"LINE","regime_overlay_metadata":{"available":True,"source":"frozen regime history"}},
-        provider=match.provider_id,source_role="CURRENT_OPERATIONAL_OFFICIAL" if operational else match.source_role,source_tier="RUNTIME_ATOMIC_STORE" if operational else "GOVERNED_REPOSITORY",event_time=latest,received_at=received,computed_at=now,last_successful_update=received or latest,last_update_attempt=received,
+        provider=match.provider_id,source_role=operational.get("source_role","CURRENT_OPERATIONAL_OFFICIAL") if operational else match.source_role,source_tier="RUNTIME_ATOMIC_STORE" if operational else "GOVERNED_REPOSITORY",event_time=latest,received_at=received,computed_at=now,last_successful_update=received or latest,last_update_attempt=received,
         declared_delay_seconds=None,observed_delay_seconds=observed_delay_seconds(latest,now=now),freshness_status=status,freshness_label_ko=label_ko(status),entitlement_status="NOT_REQUIRED",
         data_quality_status="AVAILABLE" if points else "NO_DATA",validation_status="NORMALIZED_OPERATIONAL" if operational else "READ_ONLY_GOVERNED",historical_or_current="CURRENT" if operational else ("HISTORICAL_RESEARCH" if points else "UNAVAILABLE"),
         pit_status="CURRENT_VINTAGE_UNLESS_ALFRED",lookahead_status="NO_FUTURE_DATA_IN_PAYLOAD",production_readiness="AUTOMATED_OPERATIONAL" if operational else ("TRACKED_BASELINE_ONLY" if points else match.production_readiness),

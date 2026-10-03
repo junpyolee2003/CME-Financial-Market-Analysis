@@ -1,10 +1,180 @@
 "use client";
-import {useEffect,useState} from 'react';
-import {api} from '@/lib/api';
-import {ko} from '@/lib/presentation';
-import {Evidence} from './evidence';
-export function StatusWorkspace(){
- const [providers,setProviders]=useState<any[]>([]),[runtime,setRuntime]=useState<any>(null),[error,setError]=useState('');
- useEffect(()=>{const load=()=>{void api.resource('/api/v1/providers').then(r=>{if(r.ok){setProviders(r.data.providers);setError('')}else setError('분석 API 연결 실패')});void api.resource('/api/v1/dashboard/data-status').then(r=>{if(r.ok)setRuntime(r.data)})};load();const timer=setInterval(load,30000);return()=>clearInterval(timer)},[]);
- return <div className="workspace"><header className="page-heading"><div><h1>데이터 상태</h1><p>공급자 미연결 · 권한 필요 항목은 모듈별로 제한됩니다. 최근 수집과 실제 관측 신선도는 별개입니다.</p></div></header>{error&&<p role="alert">{error}</p>}<section className="panel"><h2>공급자 상태</h2><div className="table-scroll"><table><thead><tr>{['공급자','설정','연결','최근 성공 수집','수집 신선도','권한','영향 모듈','안전한 오류 안내'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>{providers.map(p=><tr key={p.provider_id}><th>{p.provider_name}</th><td>{p.configured?'설정됨':'미설정'}</td><td>{ko(p.connection_status)}</td><td>{p.last_success??'—'}</td><td>{ko(p.freshness_status)}</td><td>{p.entitled===null?'미확인':p.entitled?'확인':'권한 필요'}</td><td>{p.affected_components.map(ko).join(' · ')}</td><td>{p.error_message_safe??'—'}</td></tr>)}</tbody></table></div></section><section className="panel"><h2>실제 수집 데이터 · 출처/관측/수집 시각</h2><Evidence value={runtime}/></section></div>
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { ko } from "@/lib/presentation";
+import { Evidence, Badge } from "./evidence";
+export function StatusWorkspace() {
+  const [providers, setProviders] = useState<any[]>([]),
+    [runtime, setRuntime] = useState<any>(null),
+    [error, setError] = useState("");
+  useEffect(() => {
+    const load = () => {
+      void api.resource("/api/v1/providers").then((r) => {
+        if (r.ok) {
+          setProviders(r.data.providers);
+          setError("");
+        } else setError("분석 API 연결 실패");
+      });
+      void api.resource("/api/v1/dashboard/data-status").then((r) => {
+        if (r.ok) setRuntime(r.data);
+      });
+    };
+    load();
+    const timer = setInterval(load, 30000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div className="workspace">
+      <header className="page-heading">
+        <div>
+          <h1>데이터 상태</h1>
+          <p>
+            최근 수집 성공과 원본 관측 신선도는 별개입니다. 실제 계약 시세·CME
+            옵션은 권한 미연결입니다.
+          </p>
+        </div>
+      </header>
+      {error && <p role="alert">{error}</p>}
+      <section className="panel">
+        <h2>공급자 상태</h2>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  "공급자",
+                  "설정",
+                  "연결",
+                  "최근 성공 수집",
+                  "수집 신선도",
+                  "권한",
+                  "영향 모듈",
+                  "안전한 오류 안내",
+                ].map((x) => (
+                  <th key={x}>{x}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {providers.map((p) => (
+                <tr key={p.provider_id}>
+                  <th>{p.provider_name}</th>
+                  <td>{p.configured ? "설정됨" : "미설정"}</td>
+                  <td>{ko(p.connection_status)}</td>
+                  <td>{p.last_success ?? "성공 기록 없음"}</td>
+                  <td>{ko(p.freshness_status)}</td>
+                  <td>
+                    {p.entitled === null
+                      ? "미확인"
+                      : p.entitled
+                        ? "확인"
+                        : "권한 필요"}
+                  </td>
+                  <td>{p.affected_components.map(ko).join(" · ")}</td>
+                  <td>{p.error_message_safe ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="panel">
+        <h2>미래 일정 · 실적 · 정책 공식 소스</h2>
+        <p>
+          한 소스 실패 시 나머지 검증 자료는 유지합니다. 공식 날짜와 시각이 없는
+          항목은 생성하지 않습니다.
+        </p>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  "공급자",
+                  "설정",
+                  "연결 / 신선도",
+                  "최근 성공",
+                  "확인된 일정 수",
+                  "다음 확인",
+                  "안내",
+                ].map((x) => (
+                  <th key={x}>{x}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {(runtime?.calendar_sources ?? []).map((s: any) => (
+                <tr key={s.source_id}>
+                  <th>{s.provider}</th>
+                  <td>{s.configured ? "설정됨" : "미설정"}</td>
+                  <td>
+                    <Badge value={s.status} />
+                    <small>{ko(s.freshness_status)}</small>
+                  </td>
+                  <td>{s.last_successful_update ?? "성공 기록 없음"}</td>
+                  <td>{s.event_count ?? 0}</td>
+                  <td>
+                    {s.next_retry_at ?? "미확인"}
+                    <small>
+                      {s.update_cadence_seconds
+                        ? `${s.update_cadence_seconds / 3600}시간 주기`
+                        : ""}
+                    </small>
+                  </td>
+                  <td>{s.error_message_safe ?? "확인된 범위만 제공"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="panel">
+        <h2>계열별 갱신 · 보조 달러지수 포함</h2>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  "계열 / 공급자",
+                  "최근 시도",
+                  "연결",
+                  "마지막 성공",
+                  "원본 관측 날짜",
+                  "수신 시각",
+                  "다음 확인",
+                  "오류",
+                ].map((x) => (
+                  <th key={x}>{x}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {(runtime?.provider_attempts ?? []).map((p: any) => (
+                <tr key={`${p.provider}-${p.dataset_id}`}>
+                  <th title={p.dataset_id}>
+                    {ko(p.dataset_id)}
+                    <small>
+                      {p.provider === "yahoo" ? "Yahoo 보조 EOD" : p.provider}
+                    </small>
+                  </th>
+                  <td>{p.last_attempt}</td>
+                  <td>
+                    <Badge value={p.status} />
+                  </td>
+                  <td>{p.last_successful_update ?? "없음"}</td>
+                  <td>{p.source_timestamp ?? "미확인"}</td>
+                  <td>{p.received_at ?? "미확인"}</td>
+                  <td>{p.next_retry_at}</td>
+                  <td>{p.error_message_safe ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <details className="panel">
+        <summary>전체 원본 상태 · 연구 출처</summary>
+        <Evidence value={runtime} />
+      </details>
+    </div>
+  );
 }
