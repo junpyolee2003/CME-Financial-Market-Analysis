@@ -23,6 +23,10 @@ ISM_REPORTS_URL = (
     "https://www.ismworld.org/supply-management-news-and-reports/reports/"
     "ism-pmi-reports/"
 )
+ISM_RELEASE_CALENDAR_URL = (
+    "https://www.ismworld.org/supply-management-news-and-reports/reports/"
+    "rob-report-calendar/"
+)
 CURRENT_NDX_UNIVERSE = (
     Path(__file__).resolve().parents[2]
     / "analysis/nq/results/part2/current_ndx_universe.csv"
@@ -677,13 +681,7 @@ def official_ism_schedule_urls(text, base_url=ISM_REPORTS_URL):
     urls = []
     for node in soup.select("a[href], iframe[src]"):
         raw = node.get("href") or node.get("src")
-        label = " ".join((node.get_text(" ", strip=True), raw or ""))
-        if not raw or not re.search(
-            r"(?:PMI.{0,40}(?:release\s+date\s+)?calendar|"
-            r"(?:release\s+date\s+)?calendar.{0,40}PMI)",
-            label,
-            re.I,
-        ):
+        if not raw:
             continue
         target = urljoin(base_url, raw)
         parsed = urlparse(target)
@@ -691,6 +689,26 @@ def official_ism_schedule_urls(text, base_url=ISM_REPORTS_URL):
         if parsed.scheme != "https" or not (
             host == "ismworld.org" or host.endswith(".ismworld.org")
         ):
+            continue
+
+        visible_label = node.get_text(" ", strip=True)
+        label = " ".join((visible_label, raw))
+        semantic_calendar_link = bool(
+            re.search(
+                r"(?:PMI.{0,40}(?:release\s+date\s+)?calendar|"
+                r"(?:release\s+date\s+)?calendar.{0,40}PMI)",
+                label,
+                re.I,
+            )
+        )
+        # The current official PMI landing page labels the explicit dated
+        # schedule link simply "View Calendar". Accept that terse label only
+        # when its resolved target is the known ISM-owned release-calendar URL.
+        current_view_calendar = (
+            target.rstrip("/") == ISM_RELEASE_CALENDAR_URL.rstrip("/")
+            and bool(re.fullmatch(r"\s*View\s+Calendar\s*", visible_label, re.I))
+        )
+        if not (semantic_calendar_link or current_view_calendar):
             continue
         if target != base_url and target not in urls:
             urls.append(target)
@@ -702,7 +720,11 @@ def parse_ism(text):
     page = soup.get_text(" ", strip=True)
     rows = []
     explicit_ten_et = bool(
-        re.search(r"10:00\s*a\.?m\.?\s*(?:ET|Eastern(?:\s+Time)?)", page, re.I)
+        re.search(
+            r"10:00\s*a\.?m\.?\s*\(?\s*(?:ET|EST|EDT|Eastern(?:\s+Time)?)\s*\)?",
+            page,
+            re.I,
+        )
         and re.search(r"Manufacturing\s+PMI", page, re.I)
         and re.search(r"Services\s+PMI", page, re.I)
     )

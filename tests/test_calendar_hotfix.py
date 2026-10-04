@@ -12,6 +12,7 @@ import pytest
 from services.calendar.future import refresh_source
 from services.calendar.sources import (
     FED_G17_FEED_URL,
+    ISM_RELEASE_CALENDAR_URL,
     ISM_REPORTS_URL,
     SOURCES,
     load_current_earnings_universe,
@@ -137,6 +138,7 @@ def test_ism_semantic_columns_preserve_published_shifted_days(tmp_path):
         ("ISM_SERVICES", "2026-12-03"),
     }
     assert all(row["source_timezone"] == "America/New_York" for row in status["events"])
+    assert all(row["scheduled_at"] is not None for row in status["events"])
     assert not any("FORECAST" in row["event_subtype"] for row in status["events"])
     assert SOURCES["ism"][1] == ISM_REPORTS_URL
 
@@ -144,10 +146,7 @@ def test_ism_semantic_columns_preserve_published_shifted_days(tmp_path):
 def test_ism_follows_only_official_calendar_link_and_never_synthesizes(tmp_path):
     landing = fixture("ism_reports_landing.html")
     linked = official_ism_schedule_urls(landing)
-    assert linked == [
-        "https://www.ismworld.org/supply-management-news-and-reports/reports/"
-        "ism-pmi-reports/release-calendar/"
-    ]
+    assert linked == [ISM_RELEASE_CALENDAR_URL]
     calls = []
 
     def fetcher(url):
@@ -170,8 +169,7 @@ def test_ism_follows_only_official_calendar_link_and_never_synthesizes(tmp_path)
         RuntimeStateStore(tmp_path / "unavailable"),
         ENDPOINT_NOW,
         lambda _: landing.replace(
-            "/supply-management-news-and-reports/reports/ism-pmi-reports/"
-            "release-calendar/",
+            "/supply-management-news-and-reports/reports/rob-report-calendar/",
             "https://calendar.example.com/pmi-calendar",
         ),
     )
