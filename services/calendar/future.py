@@ -24,6 +24,7 @@ from services.calendar.sources import (
     parse_fomc,
     parse_bea,
     FED_G17_FEED_URL,
+    ISM_RELEASE_CALENDAR_URL,
     official_ism_schedule_urls,
     parse_g17,
     parse_ism,
@@ -105,8 +106,10 @@ def collect(source, today, fetcher=fetch):
         body = fetcher(url)
         texts.append(body)
         events = parse_ism(body)
+        attempted_urls = {url}
         if not any(event["scheduled_date"] >= today.isoformat() for event in events):
             for linked_url in official_ism_schedule_urls(body, url):
+                attempted_urls.add(linked_url)
                 linked_body = fetcher(linked_url)
                 texts.append(linked_body)
                 linked_events = parse_ism(linked_body)
@@ -117,6 +120,24 @@ def collect(source, today, fetcher=fetch):
                     url = linked_url
                     events = linked_events
                     break
+        # Native Windows may receive a landing-page variant that omits the
+        # View Calendar anchor. The official release-calendar URL is stable and
+        # publisher-owned, so try it directly when discovery yielded no
+        # verified future schedule. Dates are still parsed only from explicit
+        # published rows; no business-day calculation is performed.
+        if (
+            not any(event["scheduled_date"] >= today.isoformat() for event in events)
+            and ISM_RELEASE_CALENDAR_URL not in attempted_urls
+        ):
+            direct_body = fetcher(ISM_RELEASE_CALENDAR_URL)
+            texts.append(direct_body)
+            direct_events = parse_ism(direct_body)
+            if any(
+                event["scheduled_date"] >= today.isoformat()
+                for event in direct_events
+            ):
+                url = ISM_RELEASE_CALENDAR_URL
+                events = direct_events
         for item in events:
             item["source_url"] = url
     else:

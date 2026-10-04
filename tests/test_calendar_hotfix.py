@@ -181,18 +181,26 @@ def test_ism_follows_only_official_calendar_link_and_never_synthesizes(tmp_path)
     assert status["source_url"] == linked[0]
     assert calls == [ISM_REPORTS_URL, linked[0]]
 
-    unavailable = refresh_source(
-        "ism",
-        RuntimeStateStore(tmp_path / "unavailable"),
-        ENDPOINT_NOW,
-        lambda _: landing.replace(
+    calls.clear()
+
+    def direct_fallback_fetcher(url):
+        calls.append(url)
+        if url == ISM_RELEASE_CALENDAR_URL:
+            return fixture("ism_release_calendar.html")
+        return landing.replace(
             "/supply-management-news-and-reports/reports/rob-report-calendar/",
             "https://calendar.example.com/pmi-calendar",
-        ),
+        )
+
+    direct = refresh_source(
+        "ism",
+        RuntimeStateStore(tmp_path / "direct"),
+        ENDPOINT_NOW,
+        direct_fallback_fetcher,
     )
-    assert unavailable["status"] == "SOURCE_ERROR"
-    assert unavailable["safe_error_reason"] == "NO_VERIFIABLE_FUTURE_SCHEDULE_ROWS"
-    assert unavailable["events"] == []
+    assert direct["status"] == "VERIFIED_FUTURE_SCHEDULE"
+    assert direct["source_url"] == ISM_RELEASE_CALENDAR_URL
+    assert calls == [ISM_REPORTS_URL, ISM_RELEASE_CALENDAR_URL]
 
 
 def test_earnings_uses_current_universe_sessions_and_share_class_ids(tmp_path):
