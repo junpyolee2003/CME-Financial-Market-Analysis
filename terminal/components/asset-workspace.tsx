@@ -710,8 +710,9 @@ export function AssetWorkspace() {
           <>
             <h3>자동 운영 컨텍스트</h3>
             <p>
-              최신 자동 수집 데이터로 재계산되는 서술형 컨텍스트입니다. 실제
-              CME 계약 주문 신호나 Part 6C 확률을 의미하지 않습니다.
+              각 상품의 장기 기술·교차자산 분석은 Yahoo 연속선물 최대 이력을 동일 기준으로
+              사용합니다. 장중 Binance proxy는 보조 운용 오버레이이며 실제 CME 계약 주문 신호나
+              Part 6C 확률을 의미하지 않습니다.
             </p>
             <Evidence
               value={{
@@ -758,8 +759,9 @@ export function AssetWorkspace() {
           <>
             <h3>실시간 운용 오버레이</h3>
             <p>
-              Binance TradFi proxy 기반 단기 모멘텀·변동성 맥락입니다. CME 실제 계약
-              가격이나 자동 주문 신호가 아니며 동결 Part 7 전략을 덮어쓰지 않습니다.
+              장기 전략 판단의 기준 데이터는 Yahoo 연속선물 최대 이력입니다. Binance TradFi
+              proxy는 장중 확인용 보조 오버레이일 뿐 core 분석 점수·CME 가격·자동 주문 신호로
+              사용하지 않으며 동결 Part 7 전략을 덮어쓰지 않습니다.
             </p>
             <Evidence
               value={{
