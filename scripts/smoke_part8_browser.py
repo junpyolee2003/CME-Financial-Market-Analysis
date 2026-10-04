@@ -15,7 +15,8 @@ with sync_playwright() as p:
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.route('http://127.0.0.1:8000/**',lambda route:route.continue_(url=route.request.url.replace('http://127.0.0.1:8000',args.api)))
  page.goto(args.web+'/')
- page.get_by_role('heading',name='고물가 · 성장 둔화').wait_for(timeout=60000)
+ page.get_by_test_id('macro-hero').wait_for(timeout=60000)
+ page.wait_for_function("document.querySelector('[data-testid=macro-hero] h1') && document.querySelector('[data-testid=macro-hero] h1').textContent.trim() !== '—'",timeout=60000)
  page.get_by_role('button',name='DGS2',exact=True).wait_for(timeout=60000)
  page.get_by_role('button',name='DGS2',exact=True).click()
  page.locator('canvas').first.wait_for()
@@ -33,11 +34,19 @@ with sync_playwright() as p:
   page.get_by_role('heading',name='현재 옵션 체인: 권한 필요 / 라이선스 필요').wait_for()
  page.get_by_role('tab',name='월별 전망',exact=True).click()
  page.evaluate('window.scrollTo(0,0)'); page.screenshot(path=str(output/'asset.png'),full_page=True)
- page.get_by_role('button',name='1W',exact=True).click()
- page.get_by_label('지표',exact=True).select_option('RSI')
- page.get_by_label('그리기 도구').select_option('horizontal_line')
- page.locator('.drawing-layer').click(position={'x':350,'y':120})
- assert page.evaluate("JSON.parse(localStorage.getItem('cme.drawings.v1.NG')).length")==1
+ source_select=page.get_by_label('차트 데이터 출처')
+ assert source_select.input_value()=='yahoo'
+ assert source_select.locator('option').all_text_contents()==['Yahoo 연속선물 · 최대 이력','Binance TradFi Proxy · 최대 이력 + 실시간']
+ page.get_by_role('button',name='1W',exact=True).first.click()
+ page.get_by_text('지표 · 다중 선택 · 매개변수 · 프리셋',exact=True).first.click()
+ page.locator('.indicator-grid label').filter(has_text='RSI').get_by_role('checkbox').check()
+ page.get_by_label('그리기 도구').first.select_option('horizontal_line')
+ page.locator('.drawing-layer').first.click(position={'x':350,'y':120})
+ drawing_count=page.evaluate("""() => {
+   const p=JSON.parse(localStorage.getItem('cme.workstation.preferences.v2')||'{}');
+   return (p.chart?.drawings?.['NG_YAHOO_MAX_HISTORY:1W']||[]).length;
+ }""")
+ assert drawing_count==1
  page.get_by_role('link',name='이벤트 캘린더',exact=True).click()
  page.get_by_label('월 선택').fill('2026-09')
  page.wait_for_function("document.querySelectorAll('.calendar-day span').length>0",timeout=30000)
