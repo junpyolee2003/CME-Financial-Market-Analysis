@@ -221,6 +221,8 @@ def test_ism_captcha_uses_verified_snapshot_and_expires(tmp_path):
     assert status["live_access_status"] == "CAPTCHA_CHALLENGE"
     assert status["access_status"] == "ACCESS_BLOCKED_CAPTCHA_SNAPSHOT_FALLBACK"
     assert status["parser_status"] == "VERIFIED_SNAPSHOT_PARSED"
+    assert status["error_state"] is None
+    assert status["safe_error_reason"] is None
     assert status["source_url"] == ISM_RELEASE_CALENDAR_URL
     assert status["snapshot_verified_at"] == "2026-10-04"
     assert status["snapshot_valid_through"] == "2026-12-03"
@@ -250,9 +252,10 @@ def test_ism_captcha_uses_verified_snapshot_and_expires(tmp_path):
     assert expired["safe_error_reason"] == "ISM_VERIFIED_SNAPSHOT_EXPIRED"
 
 
-def test_ism_http_404_uses_verified_snapshot(tmp_path):
+@pytest.mark.parametrize("code", [403, 404, 429])
+def test_ism_blocked_http_uses_verified_snapshot(tmp_path, code):
     def blocked(url):
-        raise HTTPError(url, 404, "Not Found", hdrs=None, fp=None)
+        raise HTTPError(url, code, "Blocked", hdrs=None, fp=None)
 
     status = refresh_source(
         "ism",
@@ -262,12 +265,47 @@ def test_ism_http_404_uses_verified_snapshot(tmp_path):
     )
     assert status["status"] == "VERIFIED_FUTURE_SCHEDULE"
     assert status["schedule_delivery_mode"] == "VERIFIED_OFFICIAL_SNAPSHOT_FALLBACK"
-    assert status["live_access_status"] == "HTTP_404"
+    assert status["live_access_status"] == f"HTTP_{code}"
     assert status["access_status"] == "ACCESS_FAILED_HTTP_SNAPSHOT_FALLBACK"
     assert status["parser_status"] == "VERIFIED_SNAPSHOT_PARSED"
+    assert status["error_state"] is None
+    assert status["safe_error_reason"] is None
     assert status["source_url"] == ISM_RELEASE_CALENDAR_URL
     assert status["future_event_count"] == 5
     assert status["nearest_verified_future_event"].startswith("2026-10-05T10:00")
+
+
+def test_ism_unexpected_http_error_does_not_use_snapshot(tmp_path):
+    def failed(url):
+        raise HTTPError(url, 500, "Server Error", hdrs=None, fp=None)
+
+    status = refresh_source(
+        "ism",
+        RuntimeStateStore(tmp_path),
+        ENDPOINT_NOW,
+        failed,
+    )
+    assert status["status"] == "SOURCE_ERROR"
+    assert status["error_state"] == "HTTPError"
+    assert status["safe_error_reason"] == "HTTP_500"
+    assert status["events"] == []
+    assert status.get("schedule_delivery_mode") is None
+
+
+def test_ism_live_schedule_keeps_live_transport_metadata(tmp_path):
+    body = fixture("ism_release_calendar.html")
+    status = refresh_source(
+        "ism",
+        RuntimeStateStore(tmp_path),
+        ENDPOINT_NOW,
+        lambda _: body,
+    )
+    assert status["status"] == "VERIFIED_FUTURE_SCHEDULE"
+    assert status["access_status"] == "ACCESS_OK"
+    assert status["parser_status"] == "PARSED"
+    assert status.get("schedule_delivery_mode") is None
+    assert status.get("live_access_status") is None
+    assert status["future_event_count"] == 5
 
 
 def test_earnings_uses_current_universe_sessions_and_share_class_ids(tmp_path):

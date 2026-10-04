@@ -41,6 +41,7 @@ ISM_VERIFIED_SNAPSHOT = (
     ROOT / "services/calendar/snapshots/ism_2026_verified_schedule.json"
 )
 CADENCE = 21600
+ISM_SNAPSHOT_FALLBACK_HTTP_CODES = {403, 404, 429}
 
 
 def _is_ism_captcha_challenge(text):
@@ -200,7 +201,7 @@ def collect(source, today, fetcher=fetch):
             body = fetcher(url)
             texts.append(body)
         except HTTPError as exc:
-            if exc.code not in {403, 404, 429}:
+            if exc.code not in ISM_SNAPSHOT_FALLBACK_HTTP_CODES:
                 raise
             live_access_status = f"HTTP_{exc.code}"
 
@@ -219,7 +220,7 @@ def collect(source, today, fetcher=fetch):
                     linked_body = fetcher(linked_url)
                     texts.append(linked_body)
                 except HTTPError as exc:
-                    if exc.code not in {403, 404, 429}:
+                    if exc.code not in ISM_SNAPSHOT_FALLBACK_HTTP_CODES:
                         raise
                     live_access_status = f"HTTP_{exc.code}"
                     continue
@@ -244,7 +245,7 @@ def collect(source, today, fetcher=fetch):
                 direct_body = fetcher(ISM_RELEASE_CALENDAR_URL)
                 texts.append(direct_body)
             except HTTPError as exc:
-                if exc.code not in {403, 404, 429}:
+                if exc.code not in ISM_SNAPSHOT_FALLBACK_HTTP_CODES:
                     raise
                 live_access_status = f"HTTP_{exc.code}"
             else:
@@ -404,20 +405,24 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
             e.update(
                 fetched_at=stamp, available_at=stamp, source_document_sha256=digest
             )
-        status.update(
-            status="VERIFIED_FUTURE_SCHEDULE",
-            access_status="ACCESS_OK",
-            parser_status="PARSED",
-            events=events,
-            fetched_at=stamp,
-            last_successful_update=stamp,
-            source_document_sha256=digest,
-            source_url=url,
-            error_state=None,
-            error_message_safe=None,
-            safe_error_reason=None,
-            **coverage_metadata,
-        )
+        success_payload = {
+            "status": "VERIFIED_FUTURE_SCHEDULE",
+            "access_status": "ACCESS_OK",
+            "parser_status": "PARSED",
+            "events": events,
+            "fetched_at": stamp,
+            "last_successful_update": stamp,
+            "source_document_sha256": digest,
+            "source_url": url,
+            "error_state": None,
+            "error_message_safe": None,
+            "safe_error_reason": None,
+        }
+        # Source-specific metadata may intentionally refine generic transport/parser
+        # status (for example, a verified snapshot used after CAPTCHA/HTTP blocking).
+        # Merge dictionaries instead of passing duplicate keyword arguments.
+        success_payload.update(coverage_metadata)
+        status.update(success_payload)
     except Exception as exc:
         access_ok = isinstance(exc, ValueError)
         safe_reason = (
