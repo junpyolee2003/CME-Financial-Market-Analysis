@@ -6,6 +6,7 @@ from datetime import datetime, timezone, timedelta
 from services.api.registry import MACRO_SERIES
 from .providers import CFTCAdapter,EIAAdapter,EIA_SERIES,FREDAdapter,CFTC_CONTRACTS
 from .market import YahooMarketContextAdapter, MARKET_SYMBOLS
+from .fast_market import FAST_MARKET_ASSETS, refresh_fast_market_overlay
 from .sec import SECCompanyFactsAdapter
 from .universe import refresh_current_universe
 from .regime import refresh_operational_regime
@@ -34,6 +35,9 @@ class UpdateManager:
         adapter=YahooMarketContextAdapter()
         wanted=keys or list(MARKET_SYMBOLS)
         return [self._persist("market",f"{key}_AUTO_AUX",lambda key=key:adapter.fetch(key)) for key in wanted]
+    def update_fast_market(self,assets: list[str] | None=None) -> list[dict]:
+        wanted=assets or list(FAST_MARKET_ASSETS)
+        return [self._persist("fast_market",f"{asset}_FAST_MARKET_OVERLAY",lambda asset=asset:refresh_fast_market_overlay(asset)) for asset in wanted]
     def update_universe(self):
         return self._persist("universe","CURRENT_NDX_UNIVERSE",refresh_current_universe)
     def update_regime(self):
@@ -76,7 +80,7 @@ class UpdateManager:
 
     def _health(self,provider,dataset,result,attempted):
         prior=self.store.read(provider,dataset) or {}
-        cadence=900 if provider=="market" else 21600 if provider in {"fred","yahoo"} else 86400
+        cadence=60 if provider=="fast_market" else 900 if provider=="market" else 21600 if provider in {"fred","yahoo"} else 86400
         self.store.write("health",f"{provider}_{dataset}",{k:v for k,v in result.items() if k!="path"}|{
             "last_attempt":attempted,"last_successful_update":prior.get("last_successful_update"),
             "source_timestamp":prior.get("latest_observation_date") or prior.get("latest_observation_period"),
