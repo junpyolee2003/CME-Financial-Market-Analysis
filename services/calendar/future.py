@@ -924,6 +924,16 @@ def _annotate_schedule_changes(prior_events, events, stamp):
     return counts
 
 
+def _source_configured(source):
+    if source == "earnings":
+        return True
+    if source == "policy_calendar":
+        return bool(os.getenv("OFFICIAL_POLICY_CALENDAR_URL"))
+    if source == "fred_calendar":
+        return bool(os.getenv("FRED_API_KEY"))
+    return True
+
+
 def refresh_source(source, store=None, now=None, fetcher=fetch):
     store = store or RuntimeStateStore()
     now = now or datetime.now(timezone.utc)
@@ -938,19 +948,7 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
         "source_id": source,
         "provider": SOURCES[source][0],
         "source_url": SOURCES[source][1],
-        "configured": (
-            bool(
-                os.getenv(
-                    {
-                        "earnings": "FINNHUB_API_KEY",
-                        "policy_calendar": "OFFICIAL_POLICY_CALENDAR_URL",
-                        "fred_calendar": "FRED_API_KEY",
-                    }[source]
-                )
-            )
-            if source in {"earnings", "policy_calendar", "fred_calendar"}
-            else True
-        ),
+        "configured": _source_configured(source),
         "last_attempt": stamp,
         "next_retry_at": (now + timedelta(seconds=CADENCE)).isoformat(),
         "update_cadence_seconds": CADENCE,
@@ -962,6 +960,9 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
     }
     if source == "earnings":
         status.update(
+            official_ir_collection_enabled=True,
+            finnhub_configured=bool(os.getenv("FINNHUB_API_KEY")),
+            alpha_vantage_configured=bool(os.getenv("ALPHAVANTAGE_API_KEY")),
             universe_security_count=prior.get("universe_security_count"),
             universe_source_role=prior.get("universe_source_role"),
             matched_earnings_security_count=prior.get(
@@ -1159,19 +1160,7 @@ def schedule_state(store=None, now=None):
                     if runtime
                     else "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
                 ),
-                "configured": (
-                    bool(
-                        os.getenv(
-                            {
-                                "earnings": "FINNHUB_API_KEY",
-                                "policy_calendar": "OFFICIAL_POLICY_CALENDAR_URL",
-                                "fred_calendar": "FRED_API_KEY",
-                            }[source]
-                        )
-                    )
-                    if source in {"earnings", "policy_calendar", "fred_calendar"}
-                    else True
-                ),
+                "configured": _source_configured(source),
             }
         )
         for event in record.get("events", []):

@@ -1140,17 +1140,40 @@ def parse_issuer_earnings_ir(text, ticker, company_name, source_url):
             if re.search(r"before\s+(?:the\s+)?market\s+(?:open|opens)|before\s+market\s+open", value, re.I)
             else "TIME_UNKNOWN"
         )
-        exact_et = re.search(
-            r"\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\s*(?:ET|EST|EDT|Eastern)\b",
+        clock_pattern = (
+            r"(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)"
+            r"\s*(?:ET|EST|EDT|Eastern)"
+        )
+        # Webcast/Q&A clocks are not earnings-release clocks. Exact time is
+        # admitted only when the issuer explicitly binds it to the result release.
+        release_clock = re.search(
+            rf"(?:earnings|financial results|quarterly results).{{0,140}}?"
+            rf"(?:released|announced|reported|posted|available).{{0,60}}?"
+            rf"(?:at\s+)?{clock_pattern}",
             value,
             re.I,
         )
         exact_hour = None
-        if exact_et:
-            hour = int(exact_et[1]) % 12
-            if exact_et[3].lower().startswith("p"):
+        if precision == "TIME_UNKNOWN" and release_clock:
+            hour = int(release_clock[1]) % 12
+            if release_clock[3].lower().startswith("p"):
                 hour += 12
-            exact_hour = (hour, int(exact_et[2] or 0))
+            exact_hour = (hour, int(release_clock[2] or 0))
+
+        call_clock = re.search(
+            rf"(?:Q&A|webcast|conference\s+call|earnings\s+call).{{0,120}}?"
+            rf"(?:at\s+)?{clock_pattern}",
+            value,
+            re.I,
+        )
+        conference_call_time_et = None
+        if call_clock:
+            call_hour = int(call_clock[1]) % 12
+            if call_clock[3].lower().startswith("p"):
+                call_hour += 12
+            conference_call_time_et = (
+                f"{call_hour:02d}:{int(call_clock[2] or 0):02d}"
+            )
         for release_day in dates:
             item = event(
                 "earnings",
@@ -1175,6 +1198,7 @@ def parse_issuer_earnings_ir(text, ticker, company_name, source_url):
                 fiscal_year=fiscal_year,
                 fiscal_quarter=fiscal_quarter,
                 schedule_basis="OFFICIAL_ISSUER_IR_EXPLICIT_DATE",
+                conference_call_time_et=conference_call_time_et,
             )
             item["event_id"] = (
                 f"earnings:NDX_EARNINGS:{release_day.isoformat()}:RELEASE:{ticker}:IR"
