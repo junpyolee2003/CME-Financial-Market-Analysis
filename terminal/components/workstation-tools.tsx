@@ -1401,7 +1401,7 @@ export function JournalTool() {
 }
 
 export function ReportsTool() {
-  const { asset, bundle } = useAssetBundle();
+  const { asset, setAsset, bundle } = useAssetBundle();
   const [p] = usePreferences();
   const [allAssets, setAllAssets] = useState<any>(null);
   useEffect(() => {
@@ -1560,6 +1560,12 @@ export function ReportsTool() {
           </option>
         ))}
       </select>
+      {(kind === "Event Note" || kind === "Trade Playbook Report") && (
+        <>
+          <p>단일상품 보고서 대상</p>
+          <AssetSelect asset={asset} setAsset={setAsset} />
+        </>
+      )}
       <p>
         생성시각 {new Date().toISOString()} · 동결 연구/보조/USER_INPUT/미제공
         상태를 그대로 표시합니다.
