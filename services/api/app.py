@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 import asyncio
 
-from fastapi import Body, FastAPI
+from fastapi import Body, FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
@@ -23,6 +23,7 @@ from fastapi import HTTPException
 from services.integration.dashboard import macro_detail, topbar, data_status
 from services.runtime.notifications import channel_statuses, send_windows
 from services.runtime.user_data import UserDataStore
+from services.runtime.market_data import MarketDataError, fetch_binance_proxy_bars, fetch_massive_bars, market_data_sources, stream_binance_proxy
 
 app=FastAPI(title=frozen.TITLE,version="1.0.0",docs_url="/api/docs",openapi_url="/api/openapi.json")
 
@@ -207,6 +208,56 @@ async def actual_bars(asset: str,contract: str,interval_seconds: int=60):
         bar["freshness_status"]="STALE" if bar["age_seconds"]>max(300,interval_seconds*2) else "DELAYED" if bar["declared_delay_seconds"] else "UNKNOWN"
         bar["realtime_claim"]=False
     return data
+
+
+@app.get("/api/v1/market-data/{asset}/sources")
+async def market_sources(asset: str):
+    try:
+        return market_data_sources(asset)
+    except MarketDataError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/api/v1/market-data/{asset}/bars")
+async def market_bars(asset: str, source: str="binance_proxy", interval: str="5m", limit: int=1000):
+    try:
+        if source == "binance_proxy":
+            return fetch_binance_proxy_bars(asset, interval, limit)
+        if source == "massive":
+            return fetch_massive_bars(asset, interval, limit)
+        raise MarketDataError(f"UNSUPPORTED_MARKET_SOURCE:{source}")
+    except MarketDataError as exc:
+        return {
+            "status": "UNAVAILABLE",
+            "asset": asset.upper(),
+            "source": source,
+            "interval": interval,
+            "bars": [],
+            "realtime_claim": False,
+            "cme_realtime_claim": False,
+            "message_ko": str(exc),
+        }
+
+
+@app.websocket("/api/v1/market-data/{asset}/live")
+async def market_live(websocket: WebSocket, asset: str, interval: str="1m"):
+    await websocket.accept()
+    try:
+        async for message in stream_binance_proxy(asset, interval):
+            await websocket.send_json(message)
+    except WebSocketDisconnect:
+        return
+    except Exception as exc:
+        try:
+            await websocket.send_json({
+                "type": "error",
+                "message_ko": f"실시간 Proxy 스트림 오류: {type(exc).__name__}",
+                "realtime_claim": False,
+                "cme_realtime_claim": False,
+            })
+            await websocket.close()
+        except Exception:
+            return
 
 
 @app.get("/api/v1/dashboard/data-status")
