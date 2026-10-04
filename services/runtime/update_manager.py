@@ -7,6 +7,7 @@ from services.api.registry import MACRO_SERIES
 from .providers import CFTCAdapter,EIAAdapter,EIA_SERIES,FREDAdapter,CFTC_CONTRACTS
 from .market import YahooMarketContextAdapter, MARKET_SYMBOLS
 from .sec import SECCompanyFactsAdapter
+from .universe import refresh_current_universe
 from .store import RuntimeStateStore
 
 
@@ -32,6 +33,8 @@ class UpdateManager:
         adapter=YahooMarketContextAdapter()
         wanted=keys or list(MARKET_SYMBOLS)
         return [self._persist("market",f"{key}_AUTO_AUX",lambda key=key:adapter.fetch(key)) for key in wanted]
+    def update_universe(self):
+        return self._persist("universe","CURRENT_NDX_UNIVERSE",refresh_current_universe)
     def update_calendar(self):
         from services.calendar.future import refresh_all
         return refresh_all(self.store)
