@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from services.calendar.taxonomy import TAXONOMY
 
 
 WEB_URL = os.getenv("PASS_B_WEB_URL", "http://127.0.0.1:3000")
@@ -147,10 +148,10 @@ def main():
         page.get_by_role("link", name="이벤트 캘린더", exact=True).click()
         page.get_by_text("일정 종류별 확인 범위 · 전체 합의 분류", exact=True).click()
         page.wait_for_function(
-            "document.querySelectorAll('.coverage-panel tbody tr').length === 106",
+            f"document.querySelectorAll('.coverage-panel tbody tr').length === {len(TAXONOMY)}",
             timeout=60_000,
         )
-        assert page.locator(".coverage-panel tbody tr").count() == 106
+        assert page.locator(".coverage-panel tbody tr").count() == len(TAXONOMY)
         page.get_by_role("button", name="다음 7일", exact=True).click()
         page.get_by_role("button", name="다음 30일", exact=True).click()
         page.screenshot(path=str(ARTIFACT_DIR / "passb-calendar.png"), full_page=True)
