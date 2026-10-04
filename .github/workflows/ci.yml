@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - NASDAQ100
       - "analysis/**"
       - "dashboard/**"
 
@@ -32,6 +33,21 @@ jobs:
       - name: Run unit tests
         run: |
           python -m pytest -q
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.12.0"
+          cache: npm
+          cache-dependency-path: terminal/package-lock.json
+
+      - name: Validate dashboard frontend
+        working-directory: terminal
+        run: |
+          npm ci
+          npm test
+          npm run typecheck
+          npm run build
 
       - name: Validate preregistration
         run: |
