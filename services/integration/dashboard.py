@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 from statistics import mean, pstdev
 from services.api.macro import series_envelope, regime_payload
 from services.api.registry import MACRO_SERIES
+from services.integration.live_analysis import operational_regime_overlay
+from services.runtime.market import market_record
 
 
 def scalar_metrics(dataset):
@@ -40,23 +42,40 @@ def macro_detail():
         "z_score":(last-mean(values))/sd if sd else None,"percentile":sum(v<=last for v in values)/len(values) if values else None,
         "history":history,"source_role":"DERIVED_MATCHED_DATE_YIELD_SPREAD","source_timestamp":history[-1]["event_time"] if history else None})
     return {"blocks":blocks,
-            "regime":regime_payload(),"statistics_policy":"DESCRIPTIVE_LAST_252_OBSERVATIONS_NOT_MODEL_INPUT_CHANGE"}
+            "regime":regime_payload(),"operational_regime":operational_regime_overlay(),
+            "statistics_policy":"DESCRIPTIVE_LAST_252_OBSERVATIONS_NOT_MODEL_INPUT_CHANGE"}
 
 
 def topbar():
     from services.calendar.service import calendar_payload
-    calendar=calendar_payload()
-    missing={"value":None,"source":None,"source_role":"ACTUAL_CURRENT_CONTRACT","source_timestamp":None,"received_at":None,"age_seconds":None,"freshness_status":"UNAVAILABLE","realtime_claim":False}
-    return {"quotes":{a:dict(missing) for a in ["NQ","GC","SI","CL","NG"]},
+    from services.runtime.store import RuntimeStateStore
+    calendar=calendar_payload();store=RuntimeStateStore()
+    quotes={}
+    for asset in ["NQ","GC","SI","CL","NG"]:
+        record=market_record(store,asset)
+        quotes[asset]={
+            "value":record.get("price") if record else None,
+            "change":record.get("change") if record else None,
+            "change_pct":record.get("change_pct") if record else None,
+            "source":record.get("provider") if record else None,
+            "source_role":record.get("source_role") if record else "ACTUAL_CURRENT_CONTRACT_PROVIDER_REQUIRED",
+            "source_timestamp":record.get("source_timestamp") if record else None,
+            "received_at":record.get("retrieved_at") if record else None,
+            "age_seconds":None,"freshness_status":"AUXILIARY" if record else "UNAVAILABLE",
+            "realtime_claim":False,"actual_contract":False,
+        }
+    return {"quotes":quotes,
             "context":{x:scalar_metrics(x) for x in ["DGS2","DGS10","DXY","VIX"]},
-            "regime":regime_payload(),"next_verified_event":calendar["next_verified_high_event"],"provider_summary":provider_summary(),"future_schedule_status":"FUTURE_EVENT_COVERAGE_INCOMPLETE"}
+            "regime":operational_regime_overlay(),"frozen_regime_reference":regime_payload(),
+            "next_verified_event":calendar["next_verified_high_event"],"provider_summary":provider_summary(),
+            "future_schedule_status":calendar.get("future_schedule_status")}
 
 
 def data_status():
     from services.runtime.store import RuntimeStateStore
     from services.runtime.scheduler import SCHEDULES
     store=RuntimeStateStore();rows=[]
-    for provider in ["fred","eia","cftc","sec","yahoo"]:
+    for provider in ["fred","eia","cftc","sec","sec_summary","market","universe","yahoo"]:
         for record in store.list_provider(provider):
             date=record.get("latest_observation_date") or record.get("latest_observation_period")
             if not date and record.get("records"): date=record["records"][-1].get("report_date")
@@ -80,7 +99,7 @@ def provider_summary():
         healthy=p.connection_status=="SUCCESS" and p.last_success is not None and (now-p.last_success).total_seconds()<172800
         output.append({"provider_id":p.provider_id,"provider":p.provider_name,"status":"SUCCESS" if healthy else p.connection_status,"operational":healthy})
     for source in sources:
-        output.append({"provider_id":source["source_id"],"calendar":True,"provider":source["provider"],"status":source["status"],"operational":source.get("record_origin")=="RUNTIME" and source.get("last_successful_update") is not None and source["freshness_status"]!="STALE" and source["status"]=="VERIFIED_FUTURE_SCHEDULE"})
+        output.append({"provider_id":source["source_id"],"calendar":True,"provider":source["provider"],"status":source["status"],"operational":source.get("record_origin")=="RUNTIME" and source.get("last_successful_update") is not None and source["freshness_status"]!="STALE" and source["status"] in {"VERIFIED_FUTURE_SCHEDULE","VERIFIED_NO_FUTURE_SCHEDULE"}})
     aux=store.read("yahoo","DXY")
     output.append({"provider":"Yahoo 보조 달러지수","operational":bool(aux and (now-datetime.fromisoformat(aux["last_successful_update"])).total_seconds()<172800),"status":"SUCCESS" if aux else "PROVIDER_UNAVAILABLE"})
     return output

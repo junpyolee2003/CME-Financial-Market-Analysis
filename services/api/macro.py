@@ -92,8 +92,10 @@ def explanation_payload() -> dict:
 
 
 def overview_payload() -> dict:
+    from services.integration.live_analysis import operational_regime_overlay
     r=regime_payload()
-    return {"regime":r,"explanation":explanation_payload(),"blocks":[
+    live=operational_regime_overlay()
+    return {"regime":r,"operational_regime":live,"explanation":explanation_payload(),"blocks":[
         {"id":"growth","label_ko":"성장","state":explanation_payload()["growth_state"]},
         {"id":"inflation","label_ko":"물가","state":explanation_payload()["inflation_state"]},
         {"id":"employment","label_ko":"고용","state":"계열별 확인"},{"id":"rates","label_ko":"금리","state":"곡선 병행 관찰"},

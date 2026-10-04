@@ -9,6 +9,8 @@ import yaml
 from services.calendar.service import calendar_payload
 from services.integration.technical import technical_state
 from services.integration.frozen import forecast, strategy as strategy_contract, evidence
+from services.integration.live_analysis import operational_regime_overlay, cross_asset_context, scenario_context, nq_fundamental_runtime_summary
+from services.runtime.market import market_record
 from services.runtime.providers import EIA_SERIES
 from services.runtime.store import RuntimeStateStore
 from .contracts import AssetState,ComponentState,ErrorCode,FreshnessStatus,SafeError
@@ -88,51 +90,136 @@ def _historical(asset: str) -> ComponentState:
 def asset_state(asset_id: str) -> AssetState | None:
     asset=next((item for item in ASSETS if item.asset_id==asset_id.upper()),None)
     if not asset: return None
-    aid=asset.asset_id; now=datetime.now(timezone.utc); regime=regime_payload()
-    current=_component(aid,"current_state","PROVIDER_REQUIRED","UNAVAILABLE","PROVIDER_NEUTRAL","ACTUAL_CURRENT_CONTRACT",None,
-        automatic="PROVIDER_REQUIRED_NOT_IMPLEMENTED",limitations=["실제 현재 계약 시세 공급자와 권한이 필요합니다."],error=SafeError(code=ErrorCode.ENTITLEMENT_REQUIRED,message_ko="실제 계약 시세 공급자 미연결"))
+    aid=asset.asset_id; now=datetime.now(timezone.utc); frozen_regime=regime_payload(); live_regime=operational_regime_overlay()
+    store=RuntimeStateStore()
+    market=market_record(store,aid)
+    if market:
+        current=_component(
+            aid,"current_state","READY_AUXILIARY_CURRENT","CURRENT_OPERATIONAL_STATE","Yahoo Finance",
+            "AUXILIARY_CONTINUOUS_MARKET_CONTEXT",
+            {"price":market.get("price"),"change":market.get("change"),"change_pct":market.get("change_pct"),
+             "source_timestamp":market.get("source_timestamp"),"received_at":market.get("retrieved_at"),
+             "actual_contract":False,"realtime_claim":False,"symbol":market.get("symbol")},
+            freshness=FreshnessStatus.AUXILIARY,auto=True,automatic="IMPLEMENTED_15_MINUTE_MARKET_REFRESH",
+            limitations=market.get("limitations") or ["실제 선택 CME 계약 시세가 아닌 자동 보조 연속선물 컨텍스트입니다."],
+            validation="AUTOMATIC_AUXILIARY_MARKET_CONTEXT",
+        )
+    else:
+        current=_component(aid,"current_state","PROVIDER_REQUIRED","UNAVAILABLE","PROVIDER_NEUTRAL","ACTUAL_CURRENT_CONTRACT",None,
+            automatic="AUXILIARY_AUTO_REFRESH_AWAITING_FIRST_SUCCESS",limitations=["실제 현재 계약 시세 공급자와 권한이 필요합니다."],
+            error=SafeError(code=ErrorCode.ENTITLEMENT_REQUIRED,message_ko="실제 계약 시세 공급자 미연결"))
+
     fred_ids=[item for item in DRIVERS[aid]["macro"] if item not in {"DXY","VIX","VXN","MOVE","CREDIT","HY_OAS","ISM_MFG"}]
-    macro=_runtime_component(aid,"macro","fred",fred_ids)
-    if not macro.payload: macro.payload={"frozen_regime_reference":{"final_regime":regime["final_regime"],"effective_date":regime["effective_date"]},"current_operational_data":None}
+    macro_component=_runtime_component(aid,"macro","fred",fred_ids)
+    live_macro_payload={
+        "frozen_regime_reference":{"final_regime":frozen_regime["final_regime"],"effective_date":frozen_regime["effective_date"]},
+        "operational_regime_overlay":live_regime,
+        "datasets":(macro_component.payload or {}).get("datasets",[]) if isinstance(macro_component.payload,dict) else [],
+    }
+    macro_component.payload=live_macro_payload
+    macro_component.auto_update_capable=True
+    macro_component.automatic_update_status="IMPLEMENTED_FRED_6H_PLUS_ON_REQUEST_OPERATIONAL_OVERLAY"
+
     eia_ids=[spec.dataset_id for spec in EIA_SERIES if spec.asset==aid]
-    fundamentals=_runtime_component(aid,"fundamentals","eia",eia_ids) if eia_ids else _component(aid,"fundamentals","MIGRATION_OR_PROVIDER_REQUIRED","UNAVAILABLE","SEC" if aid=="NQ" else "UNCONFIGURED","ASSET_SPECIFIC_FUNDAMENTALS",{"driver_requirements":DRIVERS[aid]["fundamentals"]},automatic="HOOK_READY_NOT_IMPLEMENTED",limitations=["자동화 가능한 공식 공급원만 향후 연결합니다."])
+    fundamentals=_runtime_component(aid,"fundamentals","eia",eia_ids) if eia_ids else _component(
+        aid,"fundamentals","PROVIDER_GAP","UNAVAILABLE","UNCONFIGURED","ASSET_SPECIFIC_FUNDAMENTALS",
+        {"driver_requirements":DRIVERS[aid]["fundamentals"]},automatic="NO_RELIABLE_FREE_AUTOMATIC_SOURCE",
+        limitations=["검증 가능한 자동 공식 공급원이 연결된 항목만 현재값을 제공합니다."])
+
     if aid=="NQ":
         sec_rows=[]
-        for record in RuntimeStateStore().list_provider("sec"):
-            facts=record.get("facts",{}).get("us-gaap",{})
-            for name in ["Revenues","RevenueFromContractWithCustomerExcludingAssessedTax","NetIncomeLoss","EarningsPerShareDiluted"]:
-                for unit,rows in facts.get(name,{}).get("units",{}).items():
-                    if rows:
-                        row=max(rows,key=lambda r:(r.get("filed",""),r.get("end","")))
-                        sec_rows.append({"ticker":record["ticker"],"metric":name,"value":row.get("val"),"unit":unit,"period_end":row.get("end"),"available_at":row.get("filed"),"received_at":record.get("retrieved_at"),"source_role":"CURRENT_PROXY_UNIVERSE_NOT_HISTORICAL_MEMBERSHIP","realtime_claim":False})
+        for record in store.list_provider("sec"):
+            if not str(record.get("dataset_id","")).startswith("SEC_COMPANY_FACTS_"):
+                continue
+            for metric in record.get("metrics") or []:
+                sec_rows.append({
+                    "ticker":record.get("ticker"),"company_name":record.get("company_name"),
+                    "metric":metric.get("metric"),"concept":metric.get("concept"),"value":metric.get("value"),
+                    "unit":metric.get("unit"),"period_end":metric.get("period_end"),
+                    "available_at":metric.get("filing_date"),"received_at":record.get("retrieved_at"),
+                    "source_role":"CURRENT_PROXY_UNIVERSE_NOT_HISTORICAL_MEMBERSHIP","realtime_claim":False,
+                })
+        sec_summary=nq_fundamental_runtime_summary()
         if sec_rows:
-            fundamentals=_component(aid,"fundamentals","READY_CURRENT_PROXY","CURRENT_OPERATIONAL_STATE","SEC","CURRENT_PROXY_UNIVERSE_NOT_HISTORICAL_MEMBERSHIP",{"records":sec_rows},freshness=FreshnessStatus.AUXILIARY,auto=True,automatic="IMPLEMENTED",limitations=["일부 현재 대형주 공시 맥락이며 역사 NDX 구성·전체 지수 이익 합계가 아닙니다."],validation="OFFICIAL_FILING_CONTEXT")
+            fundamentals=_component(
+                aid,"fundamentals","READY_CURRENT_PROXY","CURRENT_OPERATIONAL_STATE","SEC",
+                "CURRENT_PROXY_UNIVERSE_NOT_HISTORICAL_MEMBERSHIP",
+                {"records":sec_rows,"summary":sec_summary},freshness=FreshnessStatus.CURRENT_SCHEDULED,
+                auto=True,automatic="IMPLEMENTED_DAILY_FULL_CURRENT_UNIVERSE",
+                limitations=["현재 대시보드 유니버스용 공시 맥락이며 역사 NDX 구성·역사 지수 집계로 사용하지 않습니다."],
+                validation="OFFICIAL_FILING_CONTEXT_CURRENT_ONLY",
+            )
+
     technical_payload=technical_state(aid)
-    technical=_component(aid,"technical","READY_HISTORICAL","HISTORICAL_RESEARCH_EVIDENCE","Yahoo auxiliary","CONTINUOUS_RESEARCH_SERIES",technical_payload,
-        freshness=FreshnessStatus.AUXILIARY,automatic="VERSIONED_RESEARCH_ONLY",research="AUXILIARY_RESEARCH_CONTEXT",validation="COMMON_ENGINE_DETERMINISTIC")
-    curve=_component(aid,"curve","PROVIDER_REQUIRED","UNAVAILABLE","PROVIDER_NEUTRAL","ACTUAL_MULTI_CONTRACT_QUOTES",None,automatic="PROVIDER_REQUIRED_NOT_IMPLEMENTED",
-        limitations=["연속선물은 선물곡선으로 사용하지 않습니다."],error=SafeError(code=ErrorCode.NO_DATA,message_ko="실제 다계약 호가가 없습니다."))
+    technical_current=technical_payload.get("historical_or_current")=="CURRENT_OPERATIONAL_STATE"
+    technical=_component(
+        aid,"technical","READY_AUTOMATIC_AUXILIARY" if technical_current else "READY_HISTORICAL_FALLBACK",
+        "CURRENT_OPERATIONAL_STATE" if technical_current else "HISTORICAL_RESEARCH_EVIDENCE",
+        technical_payload.get("provider","Yahoo auxiliary"),technical_payload.get("source_role","CONTINUOUS_RESEARCH_SERIES"),
+        technical_payload,freshness=FreshnessStatus.AUXILIARY,auto=technical_current,
+        automatic=technical_payload.get("automatic_update_status","TRACKED_FALLBACK_ONLY"),
+        research="AUTOMATIC_DESCRIPTIVE_TECHNICAL_CONTEXT" if technical_current else "AUXILIARY_RESEARCH_CONTEXT",
+        validation="COMMON_ENGINE_DETERMINISTIC",
+    )
+
+    curve=_component(aid,"curve","PROVIDER_REQUIRED","UNAVAILABLE","PROVIDER_NEUTRAL","ACTUAL_MULTI_CONTRACT_QUOTES",None,
+        automatic="ENTITLED_MULTI_CONTRACT_PROVIDER_REQUIRED",limitations=["연속선물은 선물곡선으로 사용하지 않습니다."],
+        error=SafeError(code=ErrorCode.NO_DATA,message_ko="실제 다계약 호가가 없습니다."))
     positioning=_runtime_component(aid,"positioning","cftc",[f"{aid}_CFTC_POSITIONING"])
-    option=option_status(aid); options=_component(aid,"options","ENTITLEMENT_REQUIRED","UNAVAILABLE","CQG_OR_CME_LICENSED","FUTURES_OPTIONS_ONLY",option,
-        freshness=FreshnessStatus.ENTITLEMENT_REQUIRED,automatic="ENTITLEMENT_REQUIRED_NOT_IMPLEMENTED",limitations=["ETF 옵션 대체 금지","체인 부재 시 Wall/Max Pain/Gamma를 계산하지 않습니다."],error=SafeError(code=ErrorCode.ENTITLEMENT_REQUIRED,message_ko="선물 옵션 권한이 필요합니다."))
-    cross=_component(aid,"cross_asset","READY_HISTORICAL_CURRENT_PENDING","HISTORICAL_RESEARCH_EVIDENCE","REPOSITORY","COMMON_CROSS_ASSET_INTERFACE",{"candidates":DRIVERS[aid]["cross_asset"],"current_metrics":None,"historical_interface":PROVENANCE[aid]},freshness=FreshnessStatus.AUXILIARY,automatic="DEPENDENCY_CURRENTNESS_REQUIRED",limitations=["인과관계를 주장하지 않습니다."])
-    events_rows=calendar_payload(asset=aid)["events"][-25:]
-    events=_component(aid,"events","READY_VERIFIED_HISTORY_FUTURE_PROVIDER_PENDING","HISTORICAL_RESEARCH_EVIDENCE","FRED/ALFRED","VERIFIED_EVENT_CALENDAR",{"events":events_rows,"routing_types":DRIVERS[aid]["events"]},freshness=FreshnessStatus.AUXILIARY,automatic="HISTORICAL_READY_FUTURE_SCHEDULE_PROVIDER_PENDING")
+    option=option_status(aid); options=_component(
+        aid,"options","ENTITLEMENT_REQUIRED","UNAVAILABLE","CQG_OR_CME_LICENSED","FUTURES_OPTIONS_ONLY",option,
+        freshness=FreshnessStatus.ENTITLEMENT_REQUIRED,automatic="ENTITLEMENT_REQUIRED_NOT_IMPLEMENTED",
+        limitations=["ETF 옵션 대체 금지","체인 부재 시 Wall/Max Pain/Gamma를 계산하지 않습니다."],
+        error=SafeError(code=ErrorCode.ENTITLEMENT_REQUIRED,message_ko="선물 옵션 권한이 필요합니다."))
+
+    cross_payload=cross_asset_context(aid)
+    cross_ready=bool(cross_payload.get("metrics"))
+    cross=_component(
+        aid,"cross_asset","READY_AUTOMATIC_AUXILIARY" if cross_ready else "READY_HISTORICAL_CURRENT_PENDING",
+        "CURRENT_OPERATIONAL_STATE" if cross_ready else "HISTORICAL_RESEARCH_EVIDENCE",
+        "Yahoo automatic auxiliary" if cross_ready else "REPOSITORY","AUXILIARY_CONTINUOUS_MARKET_CONTEXT" if cross_ready else "COMMON_CROSS_ASSET_INTERFACE",
+        {**cross_payload,"historical_relationships":_relationship_summary(aid)},
+        freshness=FreshnessStatus.AUXILIARY,auto=cross_ready,
+        automatic="IMPLEMENTED_15_MINUTE_MARKET_DEPENDENCY" if cross_ready else "AWAITING_AUTOMATIC_MARKET_REFRESH",
+        limitations=["현재 상관관계는 보조 연속시계열의 서술 통계이며 인과관계를 주장하지 않습니다."])
+
+    events_rows=calendar_payload(asset=aid)["events"][-50:]
+    events=_component(
+        aid,"events","READY_AUTOMATIC_VERIFIED","CURRENT_OPERATIONAL_STATE","MULTI_OFFICIAL",
+        "VERIFIED_EVENT_CALENDAR",{"events":events_rows,"routing_types":DRIVERS[aid]["events"]},
+        freshness=FreshnessStatus.CURRENT_SCHEDULED,auto=True,automatic="IMPLEMENTED_HOURLY_MULTI_SOURCE_CALENDAR")
+
     historical=_historical(aid)
-    scenario=_component(aid,"scenario_inputs","HISTORICAL_TERCILE_STATES","UNAVAILABLE","INTERNAL","SCENARIO_INPUT_CONTRACT",{"groups":{name:[] for name in ["macro_conditions","fundamental_conditions","technical_conditions","curve_conditions","positioning_conditions","options_conditions","cross_asset_conditions","event_conditions"]},"numeric_probabilities":None},automatic="NOT_APPLICABLE",validation="FROZEN_PART6C")
     frozen_forecast=forecast(aid); frozen_strategy=strategy_contract(aid)
-    monthly=_component(aid,"monthly_outlook","FROZEN_CALIBRATED_FORECAST","HISTORICAL_RESEARCH_EVIDENCE","REPOSITORY","PART6C_FROZEN_CONTRACT",frozen_forecast,freshness=FreshnessStatus.STALE,validation="FROZEN_PART6C")
-    strategy=_component(aid,"strategy","FROZEN_STRATEGY_EXECUTION_BLOCKED","HISTORICAL_RESEARCH_EVIDENCE","REPOSITORY","PART7_FROZEN_CONTRACT",frozen_strategy,freshness=FreshnessStatus.STALE,validation="FROZEN_PART7")
-    scenario.status="HISTORICAL_TERCILE_STATES"
-    scenario.payload={"states":frozen_forecast["monthly_states"],"event_probabilities":None,"interpretation_ko":"2026년 이전 수익률 삼분위 상태 확률 · 이벤트 인과 확률 아님"}
+    live_scenario=scenario_context(aid,technical_payload)
+    scenario=_component(
+        aid,"scenario_inputs","READY_AUTOMATIC_ORDINAL_CONTEXT","CURRENT_OPERATIONAL_STATE","RUNTIME",
+        "AUTOMATIC_OPERATIONAL_CONTEXT",{"operational":live_scenario,"frozen_reference_states":frozen_forecast["monthly_states"]},
+        freshness=FreshnessStatus.AUXILIARY,auto=True,automatic="COMPUTED_ON_REQUEST_FROM_AUTO_REFRESHED_INPUTS",
+        validation="ORDINAL_ONLY_NO_UNVALIDATED_PROBABILITIES",
+        limitations=["운영 컨텍스트는 동결 Part 6C 확률이나 Part 7 전략을 덮어쓰지 않습니다."])
+
+    monthly=_component(aid,"monthly_outlook","FROZEN_CALIBRATED_FORECAST","HISTORICAL_RESEARCH_EVIDENCE","REPOSITORY",
+        "PART6C_FROZEN_CONTRACT",frozen_forecast,freshness=FreshnessStatus.STALE,automatic="INTENTIONALLY_FROZEN_NO_REFIT",validation="FROZEN_PART6C",
+        limitations=["자동 데이터 갱신과 별개로 검증된 Part 6C 연구 계약은 재학습하지 않습니다."])
+    strategy=_component(aid,"strategy","FROZEN_STRATEGY_EXECUTION_BLOCKED","HISTORICAL_RESEARCH_EVIDENCE","REPOSITORY",
+        "PART7_FROZEN_CONTRACT",frozen_strategy,freshness=FreshnessStatus.STALE,automatic="INTENTIONALLY_FROZEN_NO_REFIT",
+        validation="FROZEN_PART7",limitations=["실시간 운영 컨텍스트가 자동 갱신되어도 검증된 Part 7 전략은 자동 재적합하지 않습니다."])
+
     historical.payload=evidence(aid)
-    cross.payload={"current_metrics":None,"candidates":DRIVERS[aid]["cross_asset"],"relationships":historical.payload["cross_asset"],"causal_claim":False}
-    drivers=_component(aid,"market_drivers","READY_REGISTRY","HISTORICAL_RESEARCH_EVIDENCE","CONFIG","ASSET_DRIVER_REGISTRY",DRIVERS[aid],freshness=FreshnessStatus.AUXILIARY,automatic="VERSIONED_CONFIG")
-    blocks=[current,macro,fundamentals,drivers,technical,curve,positioning,options,cross,events,historical,scenario,monthly,strategy]
-    return AssetState(asset_id=aid,standard_symbol=asset.standard_symbol,micro_symbol=asset.micro_symbol,as_of=now,computed_at=now,
-        current_contract={"status":"PROVIDER_REQUIRED","symbol":None,"expiry":None,"roll_window":None,"actual_contract":True},current_state=current,macro=macro,
-        fundamentals=fundamentals,market_drivers=drivers,technical=technical,curve=curve,positioning=positioning,options=options,cross_asset=cross,events=events,
-        historical_evidence=historical,scenario_inputs=scenario,monthly_outlook=monthly,strategy=strategy,provider_health=provider_registry(),component_status={item.component_id:item.status for item in blocks},overall_data_status="PARTIAL_WITH_EXPLICIT_PROVIDER_GAPS")
+    drivers=_component(aid,"market_drivers","READY_REGISTRY","HISTORICAL_RESEARCH_EVIDENCE","CONFIG","ASSET_DRIVER_REGISTRY",DRIVERS[aid],
+        freshness=FreshnessStatus.AUXILIARY,automatic="VERSIONED_CONFIG")
+    blocks=[current,macro_component,fundamentals,drivers,technical,curve,positioning,options,cross,events,historical,scenario,monthly,strategy]
+    return AssetState(
+        asset_id=aid,standard_symbol=asset.standard_symbol,micro_symbol=asset.micro_symbol,as_of=now,computed_at=now,
+        current_contract={"status":"PROVIDER_REQUIRED","symbol":None,"expiry":None,"roll_window":None,"actual_contract":True,
+                          "auxiliary_current_context_available":bool(market)},
+        current_state=current,macro=macro_component,fundamentals=fundamentals,market_drivers=drivers,technical=technical,curve=curve,
+        positioning=positioning,options=options,cross_asset=cross,events=events,historical_evidence=historical,
+        scenario_inputs=scenario,monthly_outlook=monthly,strategy=strategy,provider_health=provider_registry(),
+        component_status={item.component_id:item.status for item in blocks},
+        overall_data_status="AUTOMATIC_OPERATIONAL_WITH_EXPLICIT_ENTITLEMENT_AND_RESEARCH_GAPS",
+    )
 
 
 def asset_payload(asset_id: str) -> dict | None:
@@ -140,7 +227,16 @@ def asset_payload(asset_id: str) -> dict | None:
     if not state: return None
     payload=state.model_dump(mode="json")
     payload["current_state_component"]=payload["current_state"]
-    payload["current_state"]={"status":"PROVIDER_REQUIRED","price":None,"change":None,"event_time":None,"message_ko":"현재 실제 계약 시세 공급자 미연결","historical_or_current":"UNAVAILABLE","freshness_status":"UNAVAILABLE"}
+    current_payload=(payload["current_state"].get("payload") or {})
+    payload["current_state"]={
+        "status":payload["current_state"]["status"],
+        "price":current_payload.get("price"),"change":current_payload.get("change"),"change_pct":current_payload.get("change_pct"),
+        "event_time":current_payload.get("source_timestamp"),
+        "message_ko":"자동 보조 연속선물 컨텍스트 · 실제 선택 CME 계약 시세 아님" if current_payload else "현재 실제 계약 시세 공급자 미연결",
+        "historical_or_current":payload["current_state"]["historical_or_current"],
+        "freshness_status":payload["current_state"]["freshness_status"],
+        "actual_contract":False,
+    }
     payload["options_component"]=payload["options"]
     payload["options"]=option_status(state.asset_id)
     payload["identity"]=next(item.model_dump() for item in ASSETS if item.asset_id==state.asset_id)

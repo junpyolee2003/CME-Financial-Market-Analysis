@@ -75,6 +75,12 @@ async def macro_overview(): return overview_payload()
 async def macro_regime(): return regime_payload()
 
 
+@app.get("/api/v1/macro/operational-regime")
+async def macro_operational_regime():
+    from services.integration.live_analysis import operational_regime_overlay
+    return operational_regime_overlay()
+
+
 @app.get("/api/v1/macro/series")
 async def macro_series(): return {"series":series_registry_payload()}
 
