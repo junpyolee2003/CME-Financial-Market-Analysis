@@ -92,6 +92,7 @@ def asset_state(asset_id: str) -> AssetState | None:
     if not asset: return None
     aid=asset.asset_id; now=datetime.now(timezone.utc); frozen_regime=regime_payload(); live_regime=operational_regime_overlay()
     store=RuntimeStateStore()
+    fast_overlay=store.read("fast_market",f"{aid}_FAST_MARKET_OVERLAY") or {}
     market=market_record(store,aid)
     if market:
         current=_component(
@@ -114,6 +115,7 @@ def asset_state(asset_id: str) -> AssetState | None:
     live_macro_payload={
         "frozen_regime_reference":{"final_regime":frozen_regime["final_regime"],"effective_date":frozen_regime["effective_date"]},
         "operational_regime_overlay":live_regime,
+        "fast_market_risk_context":fast_overlay or {"status":"AWAITING_FAST_MARKET_REFRESH","actual_contract":False,"cme_realtime_claim":False},
         "datasets":(macro_component.payload or {}).get("datasets",[]) if isinstance(macro_component.payload,dict) else [],
     }
     macro_component.payload=live_macro_payload
@@ -159,6 +161,11 @@ def asset_state(asset_id: str) -> AssetState | None:
         )
 
     technical_payload=technical_state(aid)
+    technical_payload["fast_market_overlay"]=fast_overlay or {
+        "status":"AWAITING_FAST_MARKET_REFRESH",
+        "actual_contract":False,
+        "cme_realtime_claim":False,
+    }
     technical_current=technical_payload.get("historical_or_current")=="CURRENT_OPERATIONAL_STATE"
     technical=_component(
         aid,"technical","READY_AUTOMATIC_AUXILIARY" if technical_current else "AUTOMATIC_MARKET_CONTEXT_UNAVAILABLE",
@@ -199,11 +206,11 @@ def asset_state(asset_id: str) -> AssetState | None:
 
     historical=_historical(aid)
     frozen_forecast=forecast(aid); frozen_strategy=strategy_contract(aid)
-    live_scenario=scenario_context(aid,technical_payload)
+    live_scenario=scenario_context(aid,technical_payload,frozen_strategy)
     scenario=_component(
         aid,"scenario_inputs","READY_AUTOMATIC_ORDINAL_CONTEXT","CURRENT_OPERATIONAL_STATE","RUNTIME",
         "AUTOMATIC_OPERATIONAL_CONTEXT",{"operational":live_scenario,"frozen_reference_states":frozen_forecast["monthly_states"]},
-        freshness=FreshnessStatus.AUXILIARY,auto=True,automatic="COMPUTED_ON_REQUEST_FROM_AUTO_REFRESHED_INPUTS",
+        freshness=FreshnessStatus.AUXILIARY,auto=True,automatic="COMPUTED_ON_REQUEST_WITH_60S_FAST_MARKET_OVERLAY",
         validation="ORDINAL_ONLY_NO_UNVALIDATED_PROBABILITIES",
         limitations=["운영 컨텍스트는 동결 Part 6C 확률이나 Part 7 전략을 덮어쓰지 않습니다."])
 
