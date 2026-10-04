@@ -33,6 +33,7 @@ from services.calendar.sources import (
     parse_treasury_debt_limit,
     parse_congress_floor,
     parse_explicit_policy_dates,
+    parse_official_policy_announcement,
     parse_budget_deadlines,
     parse_opec_future_dates,
 )
@@ -775,3 +776,34 @@ def test_opec_next_meeting_parser():
     assert rows[0]["scheduled_date"] == "2026-10-04"
     assert rows[0]["event_subtype"] == "OPEC_PLUS_MEETING"
 
+
+
+def test_policy_announcement_uses_publisher_time_metadata():
+    html = """
+    <html><head><meta property="article:published_time" content="2026-10-04T15:00:00-04:00"></head>
+    <body><h1>Executive Order on Semiconductor Supply Chains</h1></body></html>
+    """
+    rows = parse_official_policy_announcement(
+        html,
+        "executive",
+        "https://www.whitehouse.gov/presidential-actions/2026/10/example/",
+    )
+    assert len(rows) == 1
+    assert rows[0]["scheduled_date"] == "2026-10-04"
+    assert rows[0]["stage"] == "ANNOUNCEMENT"
+
+
+def test_policy_effective_date_preserves_exact_eastern_time_and_status():
+    html = "<p>Section 301 tariff action will take effect at 12:01 a.m. ET on November 15, 2026.</p>"
+    rows = parse_explicit_policy_dates(html, "tariffs", "https://ustr.gov/example")
+    assert rows[0]["scheduled_at"].startswith("2026-11-15T00:01")
+    assert rows[0]["status"] == "SCHEDULED"
+
+
+def test_senate_abbreviated_month_floor_date():
+    rows = parse_congress_floor(
+        "<p>Monday, Oct 05, 2026 Convene for a pro forma session at 4:00 p.m.</p>",
+        "senate",
+    )
+    assert len(rows) == 1
+    assert rows[0]["scheduled_at"].startswith("2026-10-05T16:00")

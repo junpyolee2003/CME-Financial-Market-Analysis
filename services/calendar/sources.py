@@ -1015,6 +1015,7 @@ _MONTH_TOKEN = (
 
 def _named_dates(value):
     rows = []
+    page_is_plus = bool(re.search(r"OPEC\+|non-OPEC|Declaration of Cooperation|\bDoC\b", plain, re.I))
     patterns = [
         (
             rf"\b({_MONTH_TOKEN})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(20\d{{2}})\b",
@@ -1070,7 +1071,11 @@ def official_ir_detail_urls(text, base_url, limit=12):
     for anchor in soup.find_all("a", href=True):
         href = urljoin(base_url, anchor.get("href") or "")
         parsed = urlparse(href)
-        if parsed.scheme not in {"http", "https"} or parsed.netloc.lower() != base.netloc.lower():
+        if parsed.scheme not in {"http", "https"}:
+            continue
+        parsed_host = parsed.netloc.lower().removeprefix("www.")
+        base_host = base.netloc.lower().removeprefix("www.")
+        if parsed_host != base_host:
             continue
         normalized = href.split("#", 1)[0]
         if normalized in seen or normalized.rstrip("/") == base_url.rstrip("/"):
@@ -1359,7 +1364,7 @@ def parse_earnings(raw, universe_path=CURRENT_NDX_UNIVERSE):
 
 
 def _parse_named_calendar_date(value):
-    for fmt in ("%A, %B %d, %Y", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y"):
+    for fmt in ("%A, %B %d, %Y", "%A, %b %d, %Y", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y"):
         try:
             return datetime.strptime(value.strip().replace("Sept ", "Sep "), fmt).date()
         except ValueError:
@@ -1421,7 +1426,11 @@ def parse_treasury_auctions(text):
                 precision="DATE_ONLY",
                 assets=ALL_ASSETS,
                 source_url=TREASURY_UPCOMING_AUCTIONS_URL,
-                source_identifier=f"TREASURY_AUCTION:{security}:{auction_day.isoformat()}",
+                source_identifier=(
+                    f"TREASURY_AUCTION:{security}:{announcement_day.isoformat()}"
+                    if announcement_day
+                    else f"TREASURY_AUCTION:{security}:{auction_day.isoformat()}"
+                ),
                 schedule_basis="TREASURY_OFFICIAL_PUBLISHED_AUCTION_TABLE",
                 security_type=security,
                 announcement_date=announcement_day.isoformat() if announcement_day else None,
@@ -1573,6 +1582,73 @@ def official_policy_detail_urls(text, base_url, keywords=(), limit=24):
     return [url for _, url in scored[:limit]]
 
 
+
+def _explicit_eastern_hour(value):
+    match = re.search(
+        r"\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\s*(?:ET|EST|EDT|Eastern(?:\s+Time)?)\b",
+        value or "",
+        re.I,
+    )
+    if not match:
+        return None
+    hour = int(match[1]) % 12 + (12 if match[3].lower().startswith("p") else 0)
+    return (hour, int(match[2] or 0))
+
+
+def parse_official_policy_announcement(text, source, source_url):
+    """Use publisher metadata for same-day policy announcements; never infer future dates."""
+    soup = BeautifulSoup(text or "", "html.parser")
+    title_node = soup.find("h1")
+    title = re.sub(r"\s+", " ", title_node.get_text(" ", strip=True)).strip() if title_node else ""
+    keyword_map = {
+        "executive": r"executive order|memorandum|proclamation|presidential",
+        "tariffs": r"tariff|section 301|section 232|trade",
+        "sanctions": r"sanction|ofac|general license",
+        "geopolitical": r"ceasefire|peace|agreement|summit|diplomatic",
+    }
+    if not title or not re.search(keyword_map.get(source, r"policy"), title, re.I):
+        return []
+    published = None
+    for node in soup.find_all("time"):
+        candidate = node.get("datetime") or node.get_text(" ", strip=True)
+        if not candidate:
+            continue
+        try:
+            published = datetime.fromisoformat(str(candidate).replace("Z", "+00:00")).date()
+            break
+        except ValueError:
+            parsed = _parse_named_calendar_date(str(candidate))
+            if parsed:
+                published = parsed
+                break
+    if published is None:
+        meta = soup.find("meta", attrs={"property": "article:published_time"})
+        if meta and meta.get("content"):
+            try:
+                published = datetime.fromisoformat(meta["content"].replace("Z", "+00:00")).date()
+            except ValueError:
+                published = None
+    if published is None:
+        return []
+    subtype = _explicit_policy_subtype(source, title)
+    category = "GEOPOLITICAL" if source == "geopolitical" else "POLITICAL_FISCAL_POLICY"
+    page_id = hashlib.sha256(source_url.encode()).hexdigest()[:12]
+    item = event(
+        source,
+        subtype,
+        title,
+        published.isoformat(),
+        category=category,
+        precision="DATE_ONLY",
+        stage="ANNOUNCEMENT",
+        assets=ALL_ASSETS,
+        source_url=source_url,
+        source_identifier=f"{source.upper()}:{subtype}:{page_id}:ANNOUNCEMENT",
+        schedule_basis="OFFICIAL_PUBLISHER_ANNOUNCEMENT_TIMESTAMP",
+    )
+    return [item]
+
+
 def _explicit_policy_subtype(source, sentence):
     value = sentence.lower()
     if source == "executive":
@@ -1621,6 +1697,15 @@ def parse_explicit_policy_dates(text, source, source_url):
         for day in _named_dates(sentence):
             subtype = _explicit_policy_subtype(source, sentence)
             category = "GEOPOLITICAL" if source == "geopolitical" else "POLITICAL_FISCAL_POLICY"
+            page_id = hashlib.sha256(source_url.encode()).hexdigest()[:12]
+            schedule_status = (
+                "CANCELLED"
+                if re.search(r"cancelled|canceled", sentence, re.I)
+                else "POSTPONED"
+                if re.search(r"postponed|delayed", sentence, re.I)
+                else "SCHEDULED"
+            )
+            exact_hour = _explicit_eastern_hour(sentence)
             rows.append(
                 event(
                     source,
@@ -1628,10 +1713,13 @@ def parse_explicit_policy_dates(text, source, source_url):
                     TAXONOMY.get(subtype, (category, "공식 정책 일정", []))[1],
                     day.isoformat(),
                     category=category,
-                    precision="DATE_ONLY",
+                    hour=exact_hour,
+                    zone="America/New_York" if exact_hour else None,
+                    precision="DATE_ONLY" if not exact_hour else "EXACT_TIME",
                     assets=ALL_ASSETS,
                     source_url=source_url,
-                    source_identifier=f"{source.upper()}:{subtype}:{day.isoformat()}:{hashlib.sha256(sentence.encode()).hexdigest()[:10]}",
+                    source_identifier=f"{source.upper()}:{subtype}:{page_id}",
+                    status=schedule_status,
                     schedule_basis="OFFICIAL_DETAIL_EXPLICIT_FUTURE_DATE",
                     schedule_note=sentence[:500],
                 )
@@ -1677,7 +1765,7 @@ def parse_opec_future_dates(text, source_url):
         if not any(re.search(pattern, sentence, re.I) for pattern in patterns):
             continue
         for day in _named_dates(sentence):
-            plus = bool(re.search(r"OPEC\+|non-OPEC|Declaration of Cooperation|DoC", sentence, re.I))
+            plus = page_is_plus or bool(re.search(r"OPEC\+|non-OPEC|Declaration of Cooperation|\bDoC\b", sentence, re.I))
             subtype = "OPEC_PLUS_MEETING" if plus else "OPEC_MEETING"
             rows.append(
                 event(

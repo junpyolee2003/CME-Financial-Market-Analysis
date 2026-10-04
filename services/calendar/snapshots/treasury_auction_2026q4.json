@@ -18,7 +18,7 @@
         "CL",
         "NG"
       ],
-      "source_identifier": "TREASURY_AUCTION:10Y:2026-10-07"
+      "source_identifier": "TREASURY_AUCTION:10-YEAR NOTE:2026-10-01"
     },
     {
       "event_subtype": "TREASURY_AUCTION",
@@ -34,7 +34,7 @@
         "CL",
         "NG"
       ],
-      "source_identifier": "TREASURY_AUCTION:30Y:2026-10-08"
+      "source_identifier": "TREASURY_AUCTION:30-YEAR BOND:2026-10-01"
     },
     {
       "event_subtype": "TREASURY_AUCTION",
@@ -50,7 +50,7 @@
         "CL",
         "NG"
       ],
-      "source_identifier": "TREASURY_AUCTION:20Y:2026-10-21"
+      "source_identifier": "TREASURY_AUCTION:20-YEAR BOND:2026-10-15"
     },
     {
       "event_subtype": "TREASURY_AUCTION",
@@ -66,7 +66,7 @@
         "CL",
         "NG"
       ],
-      "source_identifier": "TREASURY_AUCTION:2Y:2026-10-26"
+      "source_identifier": "TREASURY_AUCTION:2-YEAR NOTE:2026-10-22"
     },
     {
       "event_subtype": "TREASURY_AUCTION",
@@ -82,7 +82,7 @@
         "CL",
         "NG"
       ],
-      "source_identifier": "TREASURY_AUCTION:5Y:2026-10-27"
+      "source_identifier": "TREASURY_AUCTION:5-YEAR NOTE:2026-10-22"
     },
     {
       "event_subtype": "TREASURY_REFUNDING",

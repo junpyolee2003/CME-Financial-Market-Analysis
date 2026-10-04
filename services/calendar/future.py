@@ -14,6 +14,8 @@ from services.runtime.store import RuntimeStateStore
 from services.calendar.taxonomy import TAXONOMY
 from services.calendar.sources import (
     SOURCES,
+    ALL_ASSETS,
+    event,
     RELEASES,
     fetch,
     parse_cftc,
@@ -47,6 +49,7 @@ from services.calendar.sources import (
     parse_congress_floor,
     official_policy_detail_urls,
     parse_explicit_policy_dates,
+    parse_official_policy_announcement,
     parse_budget_deadlines,
     parse_opec_future_dates,
     TREASURY_UPCOMING_AUCTIONS_URL,
@@ -473,12 +476,12 @@ def collect(source, today, fetcher=fetch):
             events.extend(parse_treasury_debt_limit(debt_body))
         except Exception:
             pass
-        if not any(e.get("scheduled_date", "") >= today.isoformat() for e in events):
-            snapshot_events, snapshot_raw, snapshot_metadata = _load_simple_verified_snapshot(
-                TREASURY_VERIFIED_SNAPSHOT, "treasury", today
-            )
-            events.extend(snapshot_events)
-            treasury_texts.append(snapshot_raw)
+        snapshot_events, snapshot_raw, snapshot_metadata = _load_simple_verified_snapshot(
+            TREASURY_VERIFIED_SNAPSHOT, "treasury", today
+        )
+        events.extend(snapshot_events)
+        treasury_texts.append(snapshot_raw)
+        if not treasury_texts[:-1]:
             coverage_metadata.update(snapshot_metadata)
         texts.extend(treasury_texts)
         url = TREASURY_UPCOMING_AUCTIONS_URL
@@ -510,7 +513,7 @@ def collect(source, today, fetcher=fetch):
                 listing,
                 WHITE_HOUSE_BRIEFINGS_URL,
                 keywords=("appropriation", "budget", "funding", "continuing"),
-                limit=30,
+                limit=18,
             ):
                 try:
                     detail = fetcher(detail_url)
@@ -520,12 +523,12 @@ def collect(source, today, fetcher=fetch):
                 events.extend(parse_budget_deadlines(detail, detail_url))
         except Exception:
             pass
-        if not any(e.get("scheduled_date", "") >= today.isoformat() for e in events):
-            snapshot_events, snapshot_raw, snapshot_metadata = _load_simple_verified_snapshot(
-                US_BUDGET_VERIFIED_SNAPSHOT, "budget", today
-            )
-            events.extend(snapshot_events)
-            budget_texts.append(snapshot_raw)
+        snapshot_events, snapshot_raw, snapshot_metadata = _load_simple_verified_snapshot(
+            US_BUDGET_VERIFIED_SNAPSHOT, "budget", today
+        )
+        events.extend(snapshot_events)
+        budget_texts.append(snapshot_raw)
+        if not budget_texts[:-1]:
             coverage_metadata.update(snapshot_metadata)
         texts.extend(budget_texts)
         url = WHITE_HOUSE_BRIEFINGS_URL
@@ -534,19 +537,21 @@ def collect(source, today, fetcher=fetch):
         body = fetcher(url)
         texts.append(body)
         events = parse_explicit_policy_dates(body, source, url)
+        events.extend(parse_official_policy_announcement(body, source, url))
         keywords = {
             "executive": ("executive order", "memorandum", "proclamation", "presidential"),
             "tariffs": ("tariff", "section 301", "section 232", "trade"),
             "sanctions": ("sanction", "general license", "ofac"),
             "geopolitical": ("ceasefire", "peace", "summit", "agreement"),
         }[source]
-        for detail_url in official_policy_detail_urls(body, url, keywords=keywords, limit=30):
+        for detail_url in official_policy_detail_urls(body, url, keywords=keywords, limit=16):
             try:
                 detail = fetcher(detail_url)
             except Exception:
                 continue
             texts.append(detail)
             events.extend(parse_explicit_policy_dates(detail, source, detail_url))
+            events.extend(parse_official_policy_announcement(detail, source, detail_url))
 
     elif source == "opec":
         opec_texts = []
@@ -556,7 +561,7 @@ def collect(source, today, fetcher=fetch):
             opec_texts.append(listing)
             events.extend(parse_opec_future_dates(listing, url))
             for detail_url in official_policy_detail_urls(
-                listing, url, keywords=("meeting", "opec", "jmmc"), limit=40
+                listing, url, keywords=("meeting", "opec", "jmmc"), limit=20
             ):
                 try:
                     detail = fetcher(detail_url)
@@ -566,12 +571,12 @@ def collect(source, today, fetcher=fetch):
                 events.extend(parse_opec_future_dates(detail, detail_url))
         except Exception:
             pass
-        if not any(e.get("scheduled_date", "") >= today.isoformat() for e in events):
-            snapshot_events, snapshot_raw, snapshot_metadata = _load_simple_verified_snapshot(
-                OPEC_VERIFIED_SNAPSHOT, "opec", today
-            )
-            events.extend(snapshot_events)
-            opec_texts.append(snapshot_raw)
+        snapshot_events, snapshot_raw, snapshot_metadata = _load_simple_verified_snapshot(
+            OPEC_VERIFIED_SNAPSHOT, "opec", today
+        )
+        events.extend(snapshot_events)
+        opec_texts.append(snapshot_raw)
+        if not opec_texts[:-1]:
             coverage_metadata.update(snapshot_metadata)
         texts.extend(opec_texts)
 
@@ -715,6 +720,22 @@ def collect(source, today, fetcher=fetch):
         else:
             events = parse_html_schedule(body, source)
     events = [e for e in events if e["scheduled_date"] >= today.isoformat()]
+    deduped = {}
+    for item in events:
+        key = (
+            item.get("source_id"),
+            item.get("event_subtype"),
+            item.get("scheduled_date"),
+            item.get("stage"),
+            item.get("source_identifier"),
+        )
+        prior = deduped.get(key)
+        if prior is None or (
+            item.get("source_role") != "OFFICIAL_PUBLISHED_SCHEDULE_VERIFIED_SNAPSHOT"
+            and prior.get("source_role") == "OFFICIAL_PUBLISHED_SCHEDULE_VERIFIED_SNAPSHOT"
+        ):
+            deduped[key] = item
+    events = list(deduped.values())
     if source == "earnings" and coverage_metadata:
         coverage_metadata.update(
             matched_earnings_company_count=len(
