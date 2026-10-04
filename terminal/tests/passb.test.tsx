@@ -258,6 +258,20 @@ describe("Pass B workstation contracts", () => {
     expect(workstation).toContain("REPORT_MAX_DEPTH = 3");
     expect(workstation).toContain("REPORT_MAX_ROWS = 12");
     expect(workstation).toContain("전체 상세 데이터는 JSON 내보내기에서 확인하세요.");
+    for (const template of [
+      "tradePlaybookBody",
+      "scenarioBody",
+      "eventNoteBody",
+      "dailyBriefBody",
+      "weeklyStrategyBody",
+      "portfolioBody",
+      "renderKnownReportBody",
+    ])
+      expect(workstation).toContain(template);
+    expect(workstation).toContain("상품별 핵심 신호");
+    expect(workstation).toContain("현재 확인 항목");
+    expect(workstation).toContain("검증된 이벤트");
+    expect(workstation).toContain("renderKnownReportBody(name, payload) ?? renderReportValue(payload)");
     expect(workstation).not.toContain("<pre>");
     expect(tools).toContain("assetSummaries");
     expect(tools).toContain("currentPlaybook");

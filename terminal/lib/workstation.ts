@@ -658,6 +658,545 @@ function renderReportValue(value: unknown, key?: string, depth = 0): string {
     }</section>`;
 }
 
+
+type ReportObject = Record<string, any>;
+
+function asReportObject(value: unknown): ReportObject {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as ReportObject)
+    : {};
+}
+
+function reportPercent(value: unknown): string {
+  return typeof value === "number" && Number.isFinite(value)
+    ? \`\${(value * 100).toFixed(2)}%\`
+    : "자료 미제공";
+}
+
+function reportCards(
+  title: string,
+  items: Array<[string, unknown]>,
+): string {
+  const visible = items.filter(([, value]) => value !== undefined);
+  if (!visible.length)
+    return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><p class="empty">자료 미제공</p></section>\`;
+  return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><dl class="summary-grid">\${visible
+    .map(
+      ([label, value]) =>
+        \`<div><dt>\${escapeHtml(label)}</dt><dd>\${escapeHtml(printablePrimitive(value))}</dd></div>\`,
+    )
+    .join("")}</dl></section>\`;
+}
+
+function reportTable(
+  title: string,
+  columns: Array<[string, string]>,
+  rows: ReportObject[],
+  emptyText = "자료 미제공",
+): string {
+  if (!rows.length)
+    return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><p class="empty">\${escapeHtml(emptyText)}</p></section>\`;
+  const head = columns
+    .map(([, label]) => \`<th>\${escapeHtml(label)}</th>\`)
+    .join("");
+  const body = rows
+    .map(
+      (row) =>
+        \`<tr>\${columns
+          .map(([key]) => \`<td>\${escapeHtml(String(row[key] ?? "—"))}</td>\`)
+          .join("")}</tr>\`,
+    )
+    .join("");
+  return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><div class="table-wrap"><table><thead><tr>\${head}</tr></thead><tbody>\${body}</tbody></table></div></section>\`;
+}
+
+function reportList(title: string, values: unknown): string {
+  const rows = Array.isArray(values)
+    ? values.slice(0, 10).map((value) => printablePrimitive(value))
+    : values === null || values === undefined
+      ? []
+      : [printablePrimitive(values)];
+  if (!rows.length)
+    return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><p class="empty">해당 없음</p></section>\`;
+  return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><ul class="report-list">\${rows
+    .map((value) => \`<li>\${escapeHtml(value)}</li>\`)
+    .join("")}</ul></section>\`;
+}
+
+function strategyObject(value: unknown): ReportObject {
+  const source = asReportObject(value);
+  const nested = asReportObject(source.executionReadiness);
+  return Object.keys(nested).length ? nested : source;
+}
+
+function renderStrategySummary(value: unknown): string {
+  const strategy = strategyObject(value);
+  return (
+    reportCards("전략 요약", [
+      ["연구 편향", strategy.research_bias],
+      ["단기 5D 신호", strategy.tactical_signal_5D],
+      ["단기 10D 신호", strategy.tactical_signal_10D],
+      ["중기 확인", strategy.swing_confirmation],
+      ["실행 상태", strategy.execution_status],
+    ]) + reportList("실행 제한 사유", strategy.blocker_reasons)
+  );
+}
+
+function forecastRows(value: unknown): ReportObject[] {
+  const source = asReportObject(value);
+  return ["5D", "10D"]
+    .map((target) => {
+      const item = asReportObject(source[target]);
+      if (!Object.keys(item).length) return null;
+      const quantiles = asReportObject(item.return_quantiles);
+      return {
+        target,
+        component: ko(item.component_type),
+        model: ko(item.model_family),
+        expected: reportPercent(item.expected_return),
+        probability: reportPercent(
+          item.direction_probability ?? item.probability_return_gt_0,
+        ),
+        p10: reportPercent(quantiles.p10_return),
+        p90: reportPercent(quantiles.p90_return),
+      };
+    })
+    .filter(Boolean) as ReportObject[];
+}
+
+function renderForecastSummary(value: unknown): string {
+  return reportTable(
+    "단기 예측 근거",
+    [
+      ["target", "기간"],
+      ["component", "구성요소"],
+      ["model", "모델"],
+      ["expected", "기대수익률"],
+      ["probability", "상승확률"],
+      ["p10", "p10"],
+      ["p90", "p90"],
+    ],
+    forecastRows(value),
+    "검증된 단기 예측 자료 미제공",
+  );
+}
+
+function contextStatus(value: unknown): string {
+  if (value === null || value === undefined) return "자료 미제공";
+  if (typeof value !== "object") return printablePrimitive(value);
+  if (Array.isArray(value)) return value.length ? \`\${value.length}건 확인\` : "가용 기록 없음";
+  const row = value as ReportObject;
+  for (const key of [
+    "current_state",
+    "status",
+    "evidence_state",
+    "freshness_status",
+    "data_status",
+    "relationship_status",
+  ]) {
+    if (row[key] !== undefined && row[key] !== null) return printablePrimitive(row[key]);
+  }
+  return Object.keys(row).length ? "상세 데이터 확인됨" : "자료 미제공";
+}
+
+function contextRows(value: unknown): ReportObject[] {
+  const source = asReportObject(value);
+  const labels: Record<string, string> = {
+    technical: "기술적 분석",
+    fundamentals: "펀더멘털",
+    market_drivers: "시장 동인",
+    curve: "선물곡선",
+    positioning: "포지셔닝",
+    options: "선물 옵션",
+    cross_asset: "교차자산",
+    events: "예정 이벤트",
+    macro: "매크로",
+  };
+  return Object.entries(labels)
+    .filter(([key]) => source[key] !== undefined)
+    .map(([key, label]) => ({ section: label, status: contextStatus(source[key]) }));
+}
+
+function eventCandidates(value: unknown, depth = 0): ReportObject[] {
+  if (depth > 2 || value === null || value === undefined) return [];
+  if (Array.isArray(value))
+    return value.flatMap((item) => eventCandidates(item, depth + 1)).slice(0, 8);
+  if (typeof value !== "object") return [];
+  const row = value as ReportObject;
+  const looksLikeEvent = [
+    "title_ko",
+    "event_subtype",
+    "scheduled_at",
+    "scheduled_date",
+    "event_id",
+  ].some((key) => row[key] !== undefined);
+  if (looksLikeEvent) return [row];
+  return Object.values(row)
+    .flatMap((item) => eventCandidates(item, depth + 1))
+    .slice(0, 8);
+}
+
+function eventRows(value: unknown): ReportObject[] {
+  return eventCandidates(value).map((event) => ({
+    title:
+      event.title_ko ??
+      event.title ??
+      event.event_name ??
+      ko(event.event_subtype) ??
+      "이벤트",
+    schedule:
+      event.scheduled_time_kst ??
+      event.scheduled_at ??
+      event.scheduled_date ??
+      event.date ??
+      "시간 미정",
+    importance: ko(event.importance ?? event.priority ?? "—"),
+    assets: Array.isArray(event.affected_assets)
+      ? event.affected_assets.join(" / ")
+      : printablePrimitive(event.affected_asset ?? event.asset ?? "—"),
+    provider: printablePrimitive(event.provider ?? event.source ?? "—"),
+  }));
+}
+
+function renderEvents(value: unknown, title = "주요 예정 이벤트"): string {
+  return reportTable(
+    title,
+    [
+      ["title", "이벤트"],
+      ["schedule", "일정"],
+      ["importance", "중요도"],
+      ["assets", "영향 자산"],
+      ["provider", "공급자"],
+    ],
+    eventRows(value),
+    "검증된 예정 이벤트 자료 미제공",
+  );
+}
+
+function monthlyScenarioRows(value: unknown): ReportObject[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 8).map((row: ReportObject) => ({
+    target: row.target ?? row.period ?? "—",
+    bear: reportPercent(row.bear_probability),
+    base: reportPercent(row.base_probability),
+    bull: reportPercent(row.bull_probability),
+    low: reportPercent(row.historical_bear_threshold),
+    high: reportPercent(row.historical_bull_threshold),
+  }));
+}
+
+function assetSignalRows(value: unknown): ReportObject[] {
+  const source = asReportObject(value);
+  return Object.entries(source)
+    .slice(0, 5)
+    .map(([asset, raw]) => {
+      const row = asReportObject(raw);
+      return {
+        asset,
+        bias: printablePrimitive(row.research_bias),
+        d5: printablePrimitive(row.tactical_signal_5D),
+        d10: printablePrimitive(row.tactical_signal_10D),
+        swing: printablePrimitive(row.swing_confirmation),
+        execution: printablePrimitive(row.execution_status),
+      };
+    });
+}
+
+function portfolioBody(value: unknown): string {
+  const row = asReportObject(value);
+  const clusters = asReportObject(row.clusters);
+  const clusterRows = Object.entries(clusters).map(([name, raw]) => {
+    const item = asReportObject(raw);
+    return {
+      cluster: ko(name),
+      risk: printablePrimitive(item.risk),
+      fraction:
+        typeof item.fraction === "number"
+          ? reportPercent(item.fraction)
+          : printablePrimitive(item.fraction),
+      same: printablePrimitive(item.sameDirection),
+    };
+  });
+  const positions = Array.isArray(row.positions)
+    ? row.positions.slice(0, 10).map((position: ReportObject) => ({
+        asset: position.asset ?? "—",
+        direction: position.direction ?? "—",
+        quantity: printablePrimitive(position.quantity),
+        entry: printablePrimitive(position.entryPrice),
+        stop: printablePrimitive(position.stop),
+        target: printablePrimitive(position.target),
+      }))
+    : [];
+  const policy = asReportObject(row.policy);
+  return (
+    reportCards("포트폴리오 요약", [
+      ["기준 시각", row.asOf],
+      ["확인된 위험액", row.knownRisk],
+      [
+        "총 위험 비중",
+        typeof row.totalRiskFraction === "number"
+          ? reportPercent(row.totalRiskFraction)
+          : row.totalRiskFraction,
+      ],
+      ["데이터 구분", row.sourceRole],
+    ]) +
+    reportTable(
+      "현재 포지션",
+      [
+        ["asset", "상품"],
+        ["direction", "방향"],
+        ["quantity", "수량"],
+        ["entry", "진입가"],
+        ["stop", "손절가"],
+        ["target", "목표가"],
+      ],
+      positions,
+      "가용 포지션 없음",
+    ) +
+    reportTable(
+      "자산군별 위험",
+      [
+        ["cluster", "자산군"],
+        ["risk", "위험액"],
+        ["fraction", "위험 비중"],
+        ["same", "동일 방향"],
+      ],
+      clusterRows,
+    ) +
+    reportCards("위험관리 기준", [
+      ["거래당 위험 한도", policy.perTrade],
+      ["포트폴리오 위험 한도", policy.portfolio],
+      ["자산군 위험 한도", policy.cluster],
+    ])
+  );
+}
+
+function tradePlaybookBody(value: unknown): string {
+  const row = asReportObject(value);
+  const strategy = row.executionReadiness ?? row.strategy;
+  const forecast = row.researchView ?? row.forecast;
+  const checks =
+    row.currentChecks ??
+    ({
+      technical: row.technical,
+      fundamentals: row.fundamentals,
+      market_drivers: row.market_drivers,
+      curve: row.curve,
+      positioning: row.positioning,
+      options: row.options,
+      cross_asset: row.cross_asset,
+      events: row.events,
+    } as ReportObject);
+  return (
+    reportCards("문서 개요", [
+      ["상품", row.asset],
+      ["기준 시각", row.asOf ?? row.created_at],
+      ["사용자 메모", row.note],
+    ]) +
+    renderStrategySummary(strategy) +
+    renderForecastSummary(forecast) +
+    reportTable(
+      "현재 확인 항목",
+      [
+        ["section", "구분"],
+        ["status", "상태"],
+      ],
+      contextRows(checks),
+    ) +
+    renderEvents(asReportObject(checks).events) +
+    reportList("해석 한계", row.limitations)
+  );
+}
+
+function scenarioBody(value: unknown): string {
+  const row = asReportObject(value);
+  const context = row.currentContext ?? row;
+  return (
+    reportCards("시나리오 개요", [
+      ["상품", row.asset],
+      ["기준 시각", row.asOf ?? row.created_at],
+      ["해석 기준", row.semantics],
+      ["사용자 메모", row.note],
+    ]) +
+    reportTable(
+      "월별 상태 확률",
+      [
+        ["target", "기간"],
+        ["bear", "Bear"],
+        ["base", "Base"],
+        ["bull", "Bull"],
+        ["low", "하단 경계"],
+        ["high", "상단 경계"],
+      ],
+      monthlyScenarioRows(row.monthly_states),
+      "월별 상태 확률 자료 미제공",
+    ) +
+    renderStrategySummary(row.strategy) +
+    reportTable(
+      "현재 확인 항목",
+      [
+        ["section", "구분"],
+        ["status", "상태"],
+      ],
+      contextRows(context),
+    ) +
+    renderEvents(asReportObject(context).events) +
+    reportCards(
+      "사용자 조건",
+      Object.entries(asReportObject(row.userConditions)).map(([key, val]) => [
+        key.replace(/^scenario\.[^.]+\./, ""),
+        val,
+      ]),
+    )
+  );
+}
+
+function eventNoteBody(value: unknown): string {
+  const row = asReportObject(value);
+  return (
+    reportCards("이벤트 노트", [
+      ["상품", row.asset],
+      ["작성 시각", row.created_at ?? row.asOf],
+      ["사용자 메모", row.note],
+      ["출처·계보", row.provenance ?? row.source_role],
+      ["시장 컨센서스", row.consensus],
+      ["실제 발표값", row.actual],
+    ]) +
+    renderEvents(row.event ?? row.events, "검증된 이벤트") +
+    renderStrategySummary(row.strategy)
+  );
+}
+
+function dailyBriefBody(value: unknown): string {
+  const row = asReportObject(value);
+  const assets = asReportObject(row.assets);
+  const oneAssetStrategy = row.strategy;
+  return (
+    reportCards("브리프 개요", [
+      ["상품", row.asset],
+      ["작성 시각", row.created_at ?? row.asOf],
+      ["사용자 메모", row.note],
+      ["매크로 상태", contextStatus(row.macro)],
+      ["데이터 한계", row.limitations ?? row.dataLimitations],
+    ]) +
+    (Object.keys(assets).length
+      ? reportTable(
+          "상품별 핵심 신호",
+          [
+            ["asset", "상품"],
+            ["bias", "연구 편향"],
+            ["d5", "5D"],
+            ["d10", "10D"],
+            ["swing", "중기"],
+            ["execution", "실행 상태"],
+          ],
+          assetSignalRows(assets),
+        )
+      : renderStrategySummary(oneAssetStrategy)) +
+    renderEvents(row.events) +
+    (row.portfolio ? portfolioBody(row.portfolio) : "")
+  );
+}
+
+function weeklyStrategyBody(value: unknown): string {
+  const row = asReportObject(value);
+  return (
+    reportCards("주간 업데이트 개요", [
+      ["상품", row.asset],
+      ["작성 시각", row.created_at ?? row.asOf],
+      ["변화 비교 상태", row.changeStatus],
+      ["데이터 한계", row.dataLimitations],
+      ["사용자 메모", row.note],
+    ]) +
+    (Object.keys(asReportObject(row.assets)).length
+      ? reportTable(
+          "상품별 핵심 신호",
+          [
+            ["asset", "상품"],
+            ["bias", "연구 편향"],
+            ["d5", "5D"],
+            ["d10", "10D"],
+            ["swing", "중기"],
+            ["execution", "실행 상태"],
+          ],
+          assetSignalRows(row.assets),
+        )
+      : renderStrategySummary(row.strategy)) +
+    renderForecastSummary(row.forecast) +
+    renderEvents(row.events) +
+    (row.portfolio ? portfolioBody(row.portfolio) : "")
+  );
+}
+
+function postTradeBody(value: unknown): string {
+  const rows = Array.isArray(value)
+    ? value
+    : Array.isArray(asReportObject(value).entries)
+      ? asReportObject(value).entries
+      : [];
+  return reportTable(
+    "거래 기록",
+    [
+      ["asset", "상품"],
+      ["direction", "방향"],
+      ["entryPrice", "진입가"],
+      ["quantity", "수량"],
+      ["thesis", "투자 논지"],
+      ["invalidation", "무효 조건"],
+      ["createdAt", "작성 시각"],
+    ],
+    rows.slice(0, 12),
+    "가용 거래 기록 없음",
+  );
+}
+
+function renderKnownReportBody(name: string, payload: unknown): string | null {
+  const outer = asReportObject(payload);
+  const title = typeof outer.title === "string" ? outer.title : "";
+  const data =
+    outer.data !== undefined && outer.data !== null ? outer.data : payload;
+  const row = asReportObject(data);
+  const key = title || name;
+
+  if (
+    key === "Portfolio Risk Summary" ||
+    name === "portfolio-risk-summary" ||
+    name === "portfolio-risk-summary-report"
+  )
+    return portfolioBody(data);
+
+  if (
+    key === "Trade Playbook" ||
+    key === "Trade Playbook Report" ||
+    /trade-playbook/i.test(name)
+  )
+    return tradePlaybookBody(data);
+
+  if (key === "Scenario Book" || /scenario-center/i.test(name))
+    return scenarioBody(data);
+
+  if (key === "Event Note" || name === "event-note")
+    return eventNoteBody(data);
+
+  if (key === "Daily Brief" || name === "daily-brief")
+    return dailyBriefBody(data);
+
+  if (key === "Weekly Strategy Update" || name === "weekly-strategy-update")
+    return weeklyStrategyBody(data);
+
+  if (
+    key === "Post-Trade Review" ||
+    key === "Trade Journal" ||
+    /journal/i.test(name)
+  )
+    return postTradeBody(data);
+
+  if (row.positions && row.policy && row.clusters)
+    return portfolioBody(data);
+
+  return null;
+}
+
 function reportHtml(name: string, payload: unknown): string {
   const title = reportTitle(name, payload);
   const generated = new Intl.DateTimeFormat("ko-KR", {
@@ -688,11 +1227,13 @@ td{padding:6px;border-bottom:1px solid #ececf3;vertical-align:top;overflow-wrap:
 tr:last-child td{border-bottom:0}
 .empty{color:#777;font-style:italic}
 .detail-note{margin:6px 0;color:#777;font-size:9px;border-left:2px solid #bbb;padding-left:7px}
+.report-list{margin:4px 0 0;padding-left:18px}
+.report-list li{margin:2px 0}
 footer{margin-top:18px;padding-top:9px;border-top:1px solid #ddd;color:#777;font-size:9px}
 @media print{header{break-after:avoid}.report-block,.table-wrap{break-inside:avoid}}
 </style></head><body>
 <header><div class="brand">CME MOCK TRADING · GOVERNED RESEARCH</div><h1>${escapeHtml(title)}</h1><p class="meta">생성 시각 ${escapeHtml(generated)} · 한국 표준시(KST)</p></header>
-<main>${renderReportValue(payload)}</main>
+<main>${renderKnownReportBody(name, payload) ?? renderReportValue(payload)}</main>
 <footer>동결 연구·보조 자료·사용자 입력·미제공 상태를 구분해 표시합니다. 실제 계약 시세·계약 사양이 없는 항목은 임의 계산하지 않습니다.</footer>
 </body></html>`;
 }
