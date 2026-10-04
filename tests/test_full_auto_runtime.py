@@ -48,6 +48,7 @@ def test_market_adapter_normalizes_auxiliary_without_realtime_claim(monkeypatch)
     assert row["realtime_claim"] is False
     assert row["source_role"]=="AUXILIARY_CONTINUOUS_MARKET_CONTEXT"
     assert row["price"]==25010.0
+    assert row["latest_bar_completion_status"]=="PROVIDER_DAILY_BAR_MAY_BE_INCOMPLETE"
     assert len(row["bars"])==2
 
 
@@ -60,7 +61,7 @@ def test_runtime_technical_and_chart_use_automatic_market_store(tmp_path,monkeyp
         "source_role":"AUXILIARY_CONTINUOUS_MARKET_CONTEXT","source_timestamp":bars[-1]["event_time"],
         "latest_observation_date":bars[-1]["event_time"][:10],"retrieved_at":datetime.now(timezone.utc).isoformat(),
         "last_successful_update":datetime.now(timezone.utc).isoformat(),"actual_contract":False,
-        "realtime_claim":False,"bars":bars,
+        "realtime_claim":False,"latest_bar_completion_status":"PROVIDER_DAILY_BAR_MAY_BE_INCOMPLETE","bars":bars,
     })
     state=technical_state("NQ")
     assert state["historical_or_current"]=="CURRENT_OPERATIONAL_STATE"
@@ -70,6 +71,8 @@ def test_runtime_technical_and_chart_use_automatic_market_store(tmp_path,monkeyp
     chart=chart_payload("NQ_AUTO_AUX")
     assert chart["automatic_update"] is True
     assert chart["actual_contract"] is False
+    assert chart["realtime_claim"] is False
+    assert chart["bar_completion_status"]=="PROVIDER_DAILY_BAR_MAY_BE_INCOMPLETE"
     assert len(chart["bars"])>200
 
 

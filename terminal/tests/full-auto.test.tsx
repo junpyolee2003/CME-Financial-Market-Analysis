@@ -22,13 +22,14 @@ describe("full automatic runtime wiring", () => {
     expect(source).toContain('window.setInterval(loadEvents, 60_000)');
     expect(source).toContain("자동 운영 컨텍스트");
     expect(source).toContain("동결 검증 전략 · 연구 참조");
+    expect(source).toContain("당일 일봉 미완성 가능");
   });
 
   it("shows operational macro separately from frozen research", () => {
     const source = readFileSync("components/macro-workspace.tsx", "utf8");
     expect(source).toContain("현재 매크로 운영 레짐 · 자동 최신화");
     expect(source).toContain("동결 검증 레짐 참조");
-    expect(source).toContain("확률이나 재학습된 모델");
+    expect(source).toContain("새 2026 관측을 보정표본에 추가하지 않습니다");
   });
 
   it("shows machine-readable automation audit in status workspace", () => {
@@ -36,5 +37,14 @@ describe("full automatic runtime wiring", () => {
     expect(source).toContain("자동화 범위 감사");
     expect(source).toContain("automation_audit");
     expect(source).toContain("요청 시 최신 입력으로 재계산");
+  });
+});
+
+
+describe("automatic chart provenance", () => {
+  it("watermarks automatic auxiliary series as non-CME contract prices", () => {
+    const source = readFileSync("components/interactive-chart.tsx", "utf8");
+    expect(source).toContain("자동 보조 연속선물 · 실제 CME 계약가 아님");
+    expect(source).toContain('datasetId.includes("AUTO_AUX")');
   });
 });
