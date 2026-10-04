@@ -317,20 +317,19 @@ def scenario_context(asset: str, technical: dict | None = None, frozen_strategy:
         if fast_direction == "BEARISH_INTRADAY"
         else "MIXED"
     )
-    factors.append(
-        {
-            "factor": "fast_market_intraday_proxy",
-            "state": fast_factor_state,
-            "directional_state": fast_direction,
-            "directional_score": fast.get("directional_score"),
-            "volatility_state": fast.get("volatility_state"),
-            "volume_state": fast.get("volume_state"),
-            "source_timestamp": fast.get("source_timestamp"),
-            "source_role": fast.get("source_role"),
-            "actual_contract": False,
-            "cme_realtime_claim": False,
-        }
-    )
+    fast_factor = {
+        "factor": "fast_market_intraday_proxy",
+        "state": fast_factor_state,
+        "directional_state": fast_direction,
+        "directional_score": fast.get("directional_score"),
+        "volatility_state": fast.get("volatility_state"),
+        "volume_state": fast.get("volume_state"),
+        "source_timestamp": fast.get("source_timestamp"),
+        "source_role": fast.get("source_role"),
+        "actual_contract": False,
+        "cme_realtime_claim": False,
+        "core_scenario_score_input": False,
+    }
 
     if asset=="NG":
         weather=store.read("noaa","NOAA_WEEKLY_DEGREE_DAYS") or {}
@@ -379,6 +378,7 @@ def scenario_context(asset: str, technical: dict | None = None, frozen_strategy:
         "asset": asset,
         "ordinal_context": state,
         "factors": factors,
+        "supplemental_fast_factor": fast_factor,
         "fast_market_overlay": fast or {
             "status": "AWAITING_FAST_MARKET_REFRESH",
             "actual_contract": False,
@@ -398,7 +398,7 @@ def scenario_context(asset: str, technical: dict | None = None, frozen_strategy:
         "computed_at": datetime.now(timezone.utc).isoformat(),
         "limitations": [
             "운영용 서술 컨텍스트이며 Part 6C 예측확률 또는 Part 7 거래신호를 대체하지 않습니다.",
-            "Binance TradFi 실시간/근실시간 proxy는 CME 실제 계약가격이 아니며 주문 기준으로 사용하지 않습니다.",
+            "Binance TradFi 실시간/근실시간 proxy는 CME 실제 계약가격이 아니며 core scenario 점수나 주문 기준으로 사용하지 않습니다.",
             "검증되지 않은 확률이나 진입·손절·목표 가격을 생성하지 않습니다.",
         ],
     }
