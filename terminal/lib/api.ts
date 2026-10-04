@@ -106,6 +106,21 @@ export const api = {
       `/api/v1/assets/${asset}/state`,
       (v) => v as Record<string, unknown>,
     ),
+  marketSources: (asset: string) =>
+    request<Record<string, unknown>>(
+      `/api/v1/market-data/${encodeURIComponent(asset)}/sources`,
+      (v) => v as Record<string, unknown>,
+    ),
+  marketBars: (
+    asset: string,
+    source: string,
+    interval: string,
+    limit = 1000,
+  ) =>
+    request<Record<string, unknown>>(
+      `/api/v1/market-data/${encodeURIComponent(asset)}/bars?source=${encodeURIComponent(source)}&interval=${encodeURIComponent(interval)}&limit=${limit}`,
+      (v) => v as Record<string, unknown>,
+    ),
   chart: (dataset: string, interval = "1D") =>
     request<Record<string, unknown>>(
       `/api/v1/charts/${dataset}?interval=${interval}`,
