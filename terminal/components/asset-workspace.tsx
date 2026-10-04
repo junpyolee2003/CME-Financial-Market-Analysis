@@ -4,6 +4,7 @@ import { api, API_BASE_URL } from "@/lib/api";
 import { ASSET_FALLBACKS } from "@/config/navigation";
 import { ASSET_SECTIONS, ko, pct, num } from "@/lib/presentation";
 import { InteractiveChart, type ChartBar } from "./interactive-chart";
+import { LiveMarketChart } from "./live-market-chart";
 import { Badge, Evidence } from "./evidence";
 import { ResearchTools } from "./research-tools";
 import {
@@ -604,33 +605,38 @@ export function AssetWorkspace() {
           상대 비율 (일치 관측만)
         </label>
         <div className={`multi-chart-grid panes-${chartLayout}`}>
-          <InteractiveChart
-            bars={
-              ratio
-                ? bars.flatMap((b) => {
-                    const ref = comparison.find(
-                      (x) =>
-                        x.event_time.slice(0, 10) === b.event_time.slice(0, 10),
-                    );
-                    return ref && ref.close !== 0
-                      ? [{ ...b, close: b.close / ref.close }]
-                      : [];
-                  })
-                : bars
-            }
-            scalar={ratio}
-            events={events}
-            system={state?.technical?.payload?.system_overlays}
-            datasetId={`${selected}_AUTO_AUX`}
-            source={`Yahoo 자동 보조 연속선물 · ${state?.current_state?.payload?.source_timestamp ?? "수집 대기"} · 당일 일봉 미완성 가능`}
-            interval={interval}
-            onInterval={setInterval}
-            comparison={chartLayout > 1 ? undefined : comparison}
-            syncGroup={
-              syncCharts || syncCrosshair ? "asset-workspace" : undefined
-            }
-            syncCrosshair={syncCrosshair}
-          />
+          {ratio ? (
+            <InteractiveChart
+              bars={bars.flatMap((b) => {
+                const ref = comparison.find(
+                  (x) => x.event_time.slice(0, 10) === b.event_time.slice(0, 10),
+                );
+                return ref && ref.close !== 0
+                  ? [{ ...b, close: b.close / ref.close }]
+                  : [];
+              })}
+              scalar
+              events={events}
+              datasetId={`${selected}_AUTO_AUX_RATIO`}
+              source="상대 비율 · 일치 관측만 · 실제 계약 실행가격 아님"
+              interval={interval}
+              onInterval={setInterval}
+              syncGroup={
+                syncCharts || syncCrosshair ? "asset-workspace" : undefined
+              }
+              syncCrosshair={syncCrosshair}
+            />
+          ) : (
+            <LiveMarketChart
+              asset={selected}
+              events={events}
+              system={state?.technical?.payload?.system_overlays}
+              syncGroup={
+                syncCharts || syncCrosshair ? "asset-workspace" : undefined
+              }
+              syncCrosshair={syncCrosshair}
+            />
+          )}
           {Array.from({ length: chartLayout - 1 }, (_, index) => {
             const pane = index + 1,
               dataset =
