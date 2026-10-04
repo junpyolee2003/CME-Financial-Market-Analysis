@@ -52,7 +52,7 @@ def _is_ism_captcha_challenge(text):
     )
 
 
-def _load_ism_verified_snapshot(today):
+def _load_ism_verified_snapshot(today, live_access_status="CAPTCHA_CHALLENGE"):
     if not ISM_VERIFIED_SNAPSHOT.is_file():
         raise ValueError("ISM_VERIFIED_SNAPSHOT_MISSING")
     raw = ISM_VERIFIED_SNAPSHOT.read_text(encoding="utf-8")
@@ -115,8 +115,12 @@ def _load_ism_verified_snapshot(today):
         )
     metadata = {
         "schedule_delivery_mode": "VERIFIED_OFFICIAL_SNAPSHOT_FALLBACK",
-        "live_access_status": "CAPTCHA_CHALLENGE",
-        "access_status": "ACCESS_BLOCKED_CAPTCHA_SNAPSHOT_FALLBACK",
+        "live_access_status": live_access_status,
+        "access_status": (
+            "ACCESS_BLOCKED_CAPTCHA_SNAPSHOT_FALLBACK"
+            if live_access_status == "CAPTCHA_CHALLENGE"
+            else "ACCESS_FAILED_HTTP_SNAPSHOT_FALLBACK"
+        ),
         "parser_status": "VERIFIED_SNAPSHOT_PARSED",
         "snapshot_verified_at": data["verified_at"],
         "snapshot_valid_through": data["valid_through"],
@@ -188,18 +192,39 @@ def collect(source, today, fetcher=fetch):
         for item in events:
             item["source_url"] = url
     elif source == "ism":
-        body = fetcher(url)
-        texts.append(body)
-        captcha_seen = _is_ism_captcha_challenge(body)
-        events = parse_ism(body)
-        attempted_urls = {url}
+        attempted_urls = set()
+        live_access_status = None
+        body = ""
+        try:
+            attempted_urls.add(url)
+            body = fetcher(url)
+            texts.append(body)
+        except HTTPError as exc:
+            if exc.code not in {403, 404, 429}:
+                raise
+            live_access_status = f"HTTP_{exc.code}"
 
-        if not any(event["scheduled_date"] >= today.isoformat() for event in events):
+        captcha_seen = _is_ism_captcha_challenge(body)
+        if captcha_seen:
+            live_access_status = "CAPTCHA_CHALLENGE"
+        events = parse_ism(body) if body else []
+
+        if (
+            body
+            and not any(event["scheduled_date"] >= today.isoformat() for event in events)
+        ):
             for linked_url in official_ism_schedule_urls(body, url):
                 attempted_urls.add(linked_url)
-                linked_body = fetcher(linked_url)
-                texts.append(linked_body)
-                captcha_seen = captcha_seen or _is_ism_captcha_challenge(linked_body)
+                try:
+                    linked_body = fetcher(linked_url)
+                    texts.append(linked_body)
+                except HTTPError as exc:
+                    if exc.code not in {403, 404, 429}:
+                        raise
+                    live_access_status = f"HTTP_{exc.code}"
+                    continue
+                if _is_ism_captcha_challenge(linked_body):
+                    live_access_status = "CAPTCHA_CHALLENGE"
                 linked_events = parse_ism(linked_body)
                 if any(
                     event["scheduled_date"] >= today.isoformat()
@@ -207,28 +232,40 @@ def collect(source, today, fetcher=fetch):
                 ):
                     url = linked_url
                     events = linked_events
+                    live_access_status = None
                     break
 
         if (
             not any(event["scheduled_date"] >= today.isoformat() for event in events)
             and ISM_RELEASE_CALENDAR_URL not in attempted_urls
         ):
-            direct_body = fetcher(ISM_RELEASE_CALENDAR_URL)
-            texts.append(direct_body)
-            captcha_seen = captcha_seen or _is_ism_captcha_challenge(direct_body)
-            direct_events = parse_ism(direct_body)
-            if any(
-                event["scheduled_date"] >= today.isoformat()
-                for event in direct_events
-            ):
-                url = ISM_RELEASE_CALENDAR_URL
-                events = direct_events
+            attempted_urls.add(ISM_RELEASE_CALENDAR_URL)
+            try:
+                direct_body = fetcher(ISM_RELEASE_CALENDAR_URL)
+                texts.append(direct_body)
+            except HTTPError as exc:
+                if exc.code not in {403, 404, 429}:
+                    raise
+                live_access_status = f"HTTP_{exc.code}"
+            else:
+                if _is_ism_captcha_challenge(direct_body):
+                    live_access_status = "CAPTCHA_CHALLENGE"
+                direct_events = parse_ism(direct_body)
+                if any(
+                    event["scheduled_date"] >= today.isoformat()
+                    for event in direct_events
+                ):
+                    url = ISM_RELEASE_CALENDAR_URL
+                    events = direct_events
+                    live_access_status = None
 
         if (
             not any(event["scheduled_date"] >= today.isoformat() for event in events)
-            and captcha_seen
+            and live_access_status is not None
         ):
-            events, snapshot_raw, snapshot_metadata = _load_ism_verified_snapshot(today)
+            events, snapshot_raw, snapshot_metadata = _load_ism_verified_snapshot(
+                today, live_access_status
+            )
             texts = [snapshot_raw]
             url = ISM_RELEASE_CALENDAR_URL
             coverage_metadata.update(snapshot_metadata)

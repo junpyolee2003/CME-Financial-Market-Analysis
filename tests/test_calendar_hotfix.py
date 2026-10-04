@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+from urllib.error import HTTPError
 
 from services.calendar.future import refresh_source
 from services.calendar.sources import (
@@ -247,6 +248,26 @@ def test_ism_captcha_uses_verified_snapshot_and_expires(tmp_path):
     )
     assert expired["status"] == "SOURCE_ERROR"
     assert expired["safe_error_reason"] == "ISM_VERIFIED_SNAPSHOT_EXPIRED"
+
+
+def test_ism_http_404_uses_verified_snapshot(tmp_path):
+    def blocked(url):
+        raise HTTPError(url, 404, "Not Found", hdrs=None, fp=None)
+
+    status = refresh_source(
+        "ism",
+        RuntimeStateStore(tmp_path),
+        ENDPOINT_NOW,
+        blocked,
+    )
+    assert status["status"] == "VERIFIED_FUTURE_SCHEDULE"
+    assert status["schedule_delivery_mode"] == "VERIFIED_OFFICIAL_SNAPSHOT_FALLBACK"
+    assert status["live_access_status"] == "HTTP_404"
+    assert status["access_status"] == "ACCESS_FAILED_HTTP_SNAPSHOT_FALLBACK"
+    assert status["parser_status"] == "VERIFIED_SNAPSHOT_PARSED"
+    assert status["source_url"] == ISM_RELEASE_CALENDAR_URL
+    assert status["future_event_count"] == 5
+    assert status["nearest_verified_future_event"].startswith("2026-10-05T10:00")
 
 
 def test_earnings_uses_current_universe_sessions_and_share_class_ids(tmp_path):
