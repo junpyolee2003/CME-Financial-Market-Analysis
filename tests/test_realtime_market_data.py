@@ -12,6 +12,8 @@ from services.runtime.market_data import (
     _aggregate_bars,
     _binance_combined_url,
     market_data_sources,
+    fetch_binance_proxy_history,
+    _PROXY_HISTORY_CACHE,
 )
 
 
@@ -113,3 +115,33 @@ def test_fast_market_overlay_is_descriptive_proxy_not_execution_signal():
     assert overlay["trade_signal"] is None
     assert overlay["frozen_model_refit_performed"] is False
     assert set(overlay["intervals"]) == {"1m", "5m", "15m"}
+
+
+
+def test_proxy_history_walks_back_to_provider_listing(monkeypatch):
+    _PROXY_HISTORY_CACHE.clear()
+
+    def row(ms, price):
+        return [ms, str(price), str(price + 1), str(price - 1), str(price + 0.5), "10"]
+
+    pages = [
+        [row(3000, 30), row(4000, 40), row(5000, 50)],
+        [row(1000, 10), row(2000, 20)],
+    ]
+    calls = []
+
+    def fake_http(url, params):
+        calls.append(dict(params))
+        return pages[len(calls) - 1]
+
+    monkeypatch.setattr("services.runtime.market_data._http_json", fake_http)
+    payload = fetch_binance_proxy_history("NQ", "1m", page_limit=3)
+
+    assert payload["history_mode"] == "PROVIDER_MAX_AVAILABLE_FROM_LISTING"
+    assert payload["history_complete"] is True
+    assert payload["bar_count"] == 5
+    assert payload["history_page_count"] == 2
+    assert payload["bars"][0]["open"] == 10
+    assert payload["bars"][-1]["open"] == 50
+    assert "endTime" not in calls[0]
+    assert calls[1]["endTime"] == 2999
