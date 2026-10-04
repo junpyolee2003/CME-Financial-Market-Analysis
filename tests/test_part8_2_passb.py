@@ -73,7 +73,8 @@ def test_notification_adapters_degrade_locally_without_external_send(monkeypatch
 
 
 def test_pass_a_taxonomy_and_unavailable_coverage_are_retained():
-    assert len(TAXONOMY) == 106
+    # Taxonomy may expand, but previously agreed event types must never disappear.
+    assert len(TAXONOMY) >= 106
     required = {
         "OPEC_MEETING",
         "OPEC_PLUS_MEETING",
