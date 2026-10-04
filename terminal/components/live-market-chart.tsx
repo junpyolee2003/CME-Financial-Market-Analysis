@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, API_BASE_URL } from "@/lib/api";
 import { InteractiveChart, type ChartBar } from "./interactive-chart";
 
-type SourceId = "binance_proxy" | "massive" | "yahoo_aux";
+type SourceId = "binance_proxy" | "massive" | "yahoo_aux" | "research_history";
 const EMPTY_EVENTS: { time: string; title: string }[] = [];
 
 function upsertBar(rows: ChartBar[], next: ChartBar): ChartBar[] {
@@ -58,7 +58,9 @@ export function LiveMarketChart({
       const result =
         sourceId === "yahoo_aux"
           ? await api.chart(`${asset}_AUTO_AUX`, interval)
-          : await api.marketBars(asset, sourceId, interval, 1000);
+          : sourceId === "research_history"
+            ? await api.chart(`${asset}_CONTINUOUS_RESEARCH`, interval)
+            : await api.marketBars(asset, sourceId, interval, 1000);
       if (!active) return;
       if (!result.ok) {
         setError("시장 데이터 연결 실패 · 공급자 상태를 확인하세요.");
@@ -76,7 +78,14 @@ export function LiveMarketChart({
       setError("");
     };
     void load();
-    const timer = window.setInterval(load, sourceId === "massive" ? 300_000 : 60_000);
+    const timer = window.setInterval(
+      load,
+      sourceId === "massive"
+        ? 300_000
+        : sourceId === "research_history"
+          ? 3_600_000
+          : 60_000,
+    );
     return () => {
       active = false;
       window.clearInterval(timer);
@@ -135,7 +144,9 @@ export function LiveMarketChart({
       ? `Binance TradFi ${meta?.symbol ?? sourceInfo?.symbol ?? ""} · 실시간 Proxy · CME 계약가격 아님 · Proxy 거래량`
       : sourceId === "massive"
         ? `Massive Futures ${meta?.contract ?? ""} · 실제 CME 계열 계약 · 지연 ${meta?.declared_delay_seconds ?? sourceInfo?.declared_delay_seconds ?? "?"}초`
-        : "Yahoo 자동 보조 연속선물 · 실제 CME 계약/실시간 시세 아님";
+        : sourceId === "research_history"
+          ? "Yahoo 동결 장기 연구 연속선물 · 이전 차트 데이터 · 현재 자동자료 아님"
+          : "Yahoo 자동 보조 연속선물 · 최대 10년 일봉 · 실제 CME 계약/실시간 시세 아님";
 
   return (
     <div className="live-market-chart">
@@ -148,7 +159,10 @@ export function LiveMarketChart({
             onChange={(event) => {
               const next = event.target.value as SourceId;
               setSourceId(next);
-              if (next === "yahoo_aux" && !["1D", "1W"].includes(interval))
+              if (
+                ["yahoo_aux", "research_history"].includes(next) &&
+                !["1D", "1W"].includes(interval)
+              )
                 setInterval("1D");
             }}
           >
@@ -159,7 +173,8 @@ export function LiveMarketChart({
             >
               실제 CME 계약 · Massive 지연
             </option>
-            <option value="yahoo_aux">기존 보조 연속선물 · Yahoo</option>
+            <option value="yahoo_aux">현재 보조 연속선물 · Yahoo 10년</option>
+            <option value="research_history">이전 장기 연구 차트 · Yahoo 동결</option>
           </select>
         </label>
         <span>{meta?.freshness_status ?? sourceInfo?.label_ko ?? "공급자 확인 중"}</span>
@@ -174,7 +189,11 @@ export function LiveMarketChart({
         source={sourceText}
         interval={interval}
         onInterval={(next) => {
-          if (sourceId === "yahoo_aux" && !["1D", "1W"].includes(next)) return;
+          if (
+            ["yahoo_aux", "research_history"].includes(sourceId) &&
+            !["1D", "1W"].includes(next)
+          )
+            return;
           setInterval(next);
         }}
         syncGroup={syncGroup}
