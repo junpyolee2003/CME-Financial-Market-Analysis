@@ -40,9 +40,11 @@ def provider_registry() -> list[ProviderHealth]:
     sec_success=store.list_provider("sec")
     market_success=store.list_provider("market")
     universe_success=store.list_provider("universe")
+    regime_success=store.list_provider("regime")
     fred_last,fred_freshness=_observation(fred_success,2);eia_last,eia_freshness=_observation(eia_success,2)
     cftc_last,cftc_freshness=_observation(cftc_success,8);sec_last,sec_freshness=_observation(sec_success,2)
     market_last,market_freshness=_observation(market_success,1);universe_last,universe_freshness=_observation(universe_success,2)
+    regime_last,regime_freshness=_observation(regime_success,2)
     providers = [
         ProviderHealth(provider_id="fred", provider_name="FRED / ALFRED", category="MACRO", configured=fred, authenticated=None, entitled=True,
             connection_status=("SUCCESS" if fred_freshness==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE") if fred_success else ("CONFIGURED_NOT_PROBED" if fred else "NOT_CONFIGURED"), last_success=fred_last,freshness_status=fred_freshness,
@@ -65,6 +67,12 @@ def provider_registry() -> list[ProviderHealth]:
             connection_status=("SUCCESS" if universe_freshness==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE") if universe_success else "TRACKED_FALLBACK",
             last_success=universe_last,freshness_status=universe_freshness if universe_success else FreshnessStatus.AUXILIARY,
             error_code=None,degraded_mode=False,affected_components=["nq_current_universe","earnings_scope","sec_scope"]),
+        ProviderHealth(provider_id="regime",provider_name="Frozen v2 operational regime",category="MACRO_REGIME",configured=True,authenticated=None,entitled=None,
+            connection_status=("SUCCESS" if regime_freshness==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE") if regime_success else "FALLBACK_OVERLAY_ONLY",
+            last_success=regime_last,freshness_status=regime_freshness if regime_success else FreshnessStatus.AUXILIARY,
+            error_code=None if regime_success else ErrorCode.DEGRADED,
+            error_message_safe=None if regime_success else "검증 운영 레짐 성공 기록 없음 · 방향성 fallback 사용",
+            degraded_mode=not bool(regime_success),affected_components=["macro_operational_regime","scenario_context"]),
         ProviderHealth(provider_id="cqg", provider_name="CQG", category="MARKET_AND_OPTIONS", configured=False, authenticated=False, entitled=False,
             connection_status="ENTITLEMENT_REQUIRED", freshness_status=FreshnessStatus.ENTITLEMENT_REQUIRED, error_code=ErrorCode.ENTITLEMENT_REQUIRED,
             error_message_safe="실제 계약 시세와 옵션 체인 권한이 필요합니다.", degraded_mode=True, affected_components=["actual_contract_prices","futures_options"]),

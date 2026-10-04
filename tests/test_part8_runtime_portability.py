@@ -27,6 +27,8 @@ def test_windows_setup_and_shortcut_contract():
     assert 'wait_healthy(API,children);wait_healthy(WEB,children)' in launcher
     scheduler=(ROOT/'services/runtime/scheduler.py').read_text()
     assert '"calendar":Schedule("calendar",3600)' in scheduler
+    assert '"market":Schedule("market",900)' in scheduler
+    assert '"regime":Schedule("regime",86400)' in scheduler
     assert "due={provider:0.0 for provider in SCHEDULES}" in scheduler
     assert 'stop_owned(children)' in launcher and 'taskkill' not in launcher
     assert 'C:\\Users\\' not in setup+shortcut+launcher

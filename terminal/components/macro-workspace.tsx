@@ -46,13 +46,15 @@ export function MacroWorkspace() {
           <small>현재 매크로 운영 레짐 · 자동 최신화</small>
           <h1>{ko(regime?.final_regime)}</h1>
           <p>
-            최신 자동 FRED·보조 시장 입력의 성장·물가·금융긴축·위험 방향을
-            결정론적으로 종합한 운영 컨텍스트입니다. 확률이나 재학습된 모델
-            결과가 아닙니다.
+            {regime?.source_mode === "FROZEN_V2_OPERATIONAL_EXTENSION"
+              ? "동결된 2009-11~2025-12 보정표본과 모델 정의를 검증한 뒤 최신 시점만 연장 계산한 운영 레짐입니다."
+              : "검증 운영 레짐이 아직 없을 때 사용하는 최신 FRED·보조 시장 방향성 fallback입니다."}
+            {" "}새 2026 관측을 보정표본에 추가하지 않습니다.
           </p>
           <p>
             계산시각 {regime?.effective_date?.slice(0, 16) ?? "—"} · 신뢰도 {pct(regime?.confidence)}
-            · 최신 FRED/시장 입력 방향 투표 · 확률 아님 · 모델 재적합 없음
+            · {regime?.source_mode === "FROZEN_V2_OPERATIONAL_EXTENSION" ? "동결 보정표본 기반 운영 산출" : "방향성 fallback"}
+            · 신뢰도는 확률이 아님
           </p>
         </div>
         <Evidence

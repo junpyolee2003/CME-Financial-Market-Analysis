@@ -8,6 +8,7 @@ import pandas as pd
 from services.api.charts import chart_payload
 from services.integration.automation import automation_audit
 from services.integration.live_analysis import operational_regime_overlay, scenario_context
+from services.runtime.regime import normalize_operational_summary
 from services.integration.technical import technical_state
 from services.runtime.market import YahooMarketContextAdapter
 from services.runtime.sec import SECCompanyFactsAdapter
@@ -148,3 +149,23 @@ def test_automation_audit_has_explicit_auto_frozen_and_entitlement_boundaries():
     assert audit["frozen_parts_6b_6c_7_mutated"] is False
     assert audit["actual_cme_realtime_claim"] is False
     assert audit["external_source_gaps_explicit"] is True
+
+
+def test_validated_operational_regime_summary_preserves_frozen_calibration_contract(tmp_path,monkeypatch):
+    monkeypatch.setenv("DASHBOARD_PROVIDER_STATE_DIR",str(tmp_path))
+    summary={
+        "status":"ok","effective_date":"2026-10-02","requested_as_of":"2026-10-04",
+        "recorded_at":"2026-10-04T00:00:00+00:00","baseline_id":"macro_regime_v2_2026-09-23",
+        "baseline_verified":True,"calibration_rows":194,"training_unchanged":True,
+        "latest":{"Final_Regime":"High_Inflation_Slowdown","KMeans_Macro_Regime":"High_Inflation_Slowdown",
+                  "Economic_Engine_Regime":"High_Inflation_Slowdown","Risk_Overlay":"Mixed_Neutral",
+                  "Final_Confidence":0.2,"Data_Status":"Partial_Month_Snapshot"},
+    }
+    payload=normalize_operational_summary(summary,refresh_status="SUCCESS")
+    RuntimeStateStore().write("regime","CURRENT_OPERATIONAL_REGIME",payload)
+    selected=operational_regime_overlay()
+    assert selected["source_mode"]=="FROZEN_V2_OPERATIONAL_EXTENSION"
+    assert selected["calibration_rows"]==194
+    assert selected["calibration_sample_unchanged"] is True
+    assert selected["new_data_fit_performed"] is False
+    assert selected["final_regime"]=="High_Inflation_Slowdown"

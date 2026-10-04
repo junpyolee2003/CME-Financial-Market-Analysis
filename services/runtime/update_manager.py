@@ -37,7 +37,22 @@ class UpdateManager:
     def update_universe(self):
         return self._persist("universe","CURRENT_NDX_UNIVERSE",refresh_current_universe)
     def update_regime(self):
-        return self._persist("regime","CURRENT_OPERATIONAL_REGIME",lambda:refresh_operational_regime(self.store))
+        attempted=datetime.now(timezone.utc).isoformat()
+        dataset_id="CURRENT_OPERATIONAL_REGIME"
+        try:
+            payload=refresh_operational_regime(self.store)
+            path=self.store.write("regime",dataset_id,payload)
+            retained=str(payload.get("refresh_status","")).startswith("RETAINED_LAST_GOOD")
+            status="DEGRADED_RETAINED_LAST_GOOD" if retained else "SUCCESS"
+            result={"provider":"regime","dataset_id":dataset_id,"status":status,"last_attempt":attempted,
+                    "last_successful_update":payload.get("last_successful_update"),"path":str(path)}
+            self._health("regime",dataset_id,result,attempted)
+            return result
+        except Exception as exc:
+            result={"provider":"regime","dataset_id":dataset_id,"status":"FAILED","last_attempt":attempted,
+                    "last_successful_update":None,"error_type":type(exc).__name__}
+            self._health("regime",dataset_id,result,attempted)
+            return result
     def update_calendar(self):
         from services.calendar.future import refresh_all
         return refresh_all(self.store)
@@ -63,7 +78,7 @@ class UpdateManager:
             "last_attempt":attempted,"last_successful_update":prior.get("last_successful_update"),
             "source_timestamp":prior.get("latest_observation_date") or prior.get("latest_observation_period"),
             "received_at":prior.get("retrieved_at"),"next_retry_at":(datetime.fromisoformat(attempted)+timedelta(seconds=cadence)).isoformat(),
-            "update_cadence_seconds":cadence,"error_message_safe":None if result["status"]=="SUCCESS" else "수집 실패 · 기존 검증 자료 보존"})
+            "update_cadence_seconds":cadence,"error_message_safe":None if result["status"]=="SUCCESS" else ("새 운영 레짐 차단 · 마지막 정상 결과 보존" if result["status"]=="DEGRADED_RETAINED_LAST_GOOD" else "수집 실패 · 기존 검증 자료 보존")})
 
 
 def automated_dataset_ids() -> list[str]:
