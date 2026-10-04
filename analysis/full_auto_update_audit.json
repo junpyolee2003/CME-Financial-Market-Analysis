@@ -73,8 +73,8 @@
       "derived_automatically": false,
       "frontend_refresh_behavior": "60 s",
       "fallback_behavior": "Last-good runtime then tracked baseline in scalar envelope",
-      "known_blocker": "Two collection paths and inconsistent provider-status accounting",
-      "required_pass_2_action": "Unify DXY provenance/status and remove fred-only registry lookup",
+      "known_blocker": "No unresolved false-auto blocker; Yahoo DXY remains auxiliary and pre-refresh tracked fallback is explicitly frozen.",
+      "required_pass_2_action": "Completed in Pass 2/3: provider-aware DXY runtime/status plus frozen pre-refresh fallback labeling.",
       "evidence_files_functions": [
         "services/runtime/context.py",
         "services/runtime/market.py",
@@ -958,8 +958,8 @@
       "derived_automatically": false,
       "frontend_refresh_behavior": "Requested on selection/60 s compare, but points remain frozen",
       "fallback_behavior": "Tracked baseline points",
-      "known_blocker": "MOVE/SKEW/VIX3M and legacy ES_AUX/HG_AUX can appear alongside current series despite no RuntimeStateStore path",
-      "required_pass_2_action": "Split frozen IDs from current IDs and wire supported current providers explicitly",
+      "known_blocker": "Intentional boundary: MOVE/SKEW/VIX3M and legacy ES_AUX/HG_AUX remain frozen research IDs; current ES/HG market records are consumed only by separate cross-asset runtime analysis.",
+      "required_pass_2_action": "Completed in Pass 3: macro registry no longer promotes current ES/HG cross-asset records into frozen comparison IDs.",
       "evidence_files_functions": [
         "services/api/macro.py:series_envelope",
         "services/api/registry.py:macro_chart_registry"
@@ -1384,5 +1384,18 @@
     "SOURCE_GAP": 9,
     "STATIC": 7
   },
-  "static_end_to_end_trace_verified": true
+  "static_end_to_end_trace_verified": true,
+  "pass_3": {
+    "status": "COMPLETE_PENDING_LOCAL_USER_REGRESSION",
+    "starting_sha": "901dcafd8701ee20d2b0ccf88d976c4b13314d99",
+    "final_sha": "3868adfad82a5fd7787514f7d6165ddedafb151a",
+    "classification_totals_unchanged": true,
+    "frozen_research_touched": false,
+    "fixes": [
+      "Corrected DXY automatic-registry/frozen pre-refresh provenance.",
+      "Prevented ES_AUX/HG_AUX frozen comparison IDs from being classified current because separate cross-asset runtime records exist.",
+      "Made unavailable operational technical freshness UNAVAILABLE instead of AUXILIARY.",
+      "Corrected status-workspace provider/calendar table header alignment."
+    ]
+  }
 }
