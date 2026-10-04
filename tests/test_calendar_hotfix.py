@@ -121,6 +121,23 @@ def test_g17_feed_prose_shape_and_primary_fallback(tmp_path):
     assert all(row["source_url"] == FED_G17_FEED_URL for row in status["events"])
 
 
+def test_ism_live_semantic_text_shape_without_html_table():
+    rows = parse_ism(fixture("ism_release_calendar.html"))
+    future = {
+        (row["event_subtype"], row["scheduled_date"], row["scheduled_at"])
+        for row in rows
+        if row["scheduled_date"] >= "2026-10-04"
+    }
+    assert future == {
+        ("ISM_SERVICES", "2026-10-05", "2026-10-05T10:00:00-04:00"),
+        ("ISM_MANUFACTURING", "2026-11-02", "2026-11-02T10:00:00-05:00"),
+        ("ISM_SERVICES", "2026-11-04", "2026-11-04T10:00:00-05:00"),
+        ("ISM_MANUFACTURING", "2026-12-01", "2026-12-01T10:00:00-05:00"),
+        ("ISM_SERVICES", "2026-12-03", "2026-12-03T10:00:00-05:00"),
+    }
+    assert not any("FORECAST" in row["event_subtype"] for row in rows)
+
+
 def test_ism_semantic_columns_preserve_published_shifted_days(tmp_path):
     status = refresh_source(
         "ism",

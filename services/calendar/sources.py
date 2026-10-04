@@ -793,6 +793,48 @@ def parse_ism(text):
                         schedule_basis="ISM_EXPLICIT_SEMANTIC_RELEASE_TABLE",
                     )
                 )
+    # Some live ISM responses flatten the published release table into
+    # semantic text rather than literal <table>/<tr> markup. Admit only rows
+    # that are explicitly printed as "Month YYYY <manufacturing day> <services day>"
+    # under the publisher's release-date section; never calculate business days.
+    if re.search(r"ISM\s+PMI.*Reports\s+Release\s+Dates", page, re.I) and all(
+        re.search(pattern, page, re.I)
+        for pattern in (r"\bMonth\b", r"Manufacturing\s+PMI", r"Services\s+PMI")
+    ):
+        month_pattern = "|".join(calendar.month_name[1:])
+        for match in re.finditer(
+            rf"\b({month_pattern})\s+(20\d{{2}})\s+(\d{{1,2}})"
+            rf"(?:\s*(?:\*+|\^\{{[^}}]*\}}))?\s+(\d{{1,2}})"
+            rf"(?:\s*(?:\*+|\^\{{[^}}]*\}}))?",
+            page,
+            re.I,
+        ):
+            try:
+                month = next(
+                    index
+                    for index, name in enumerate(calendar.month_name[1:], start=1)
+                    if name.lower() == match[1].lower()
+                )
+                year = int(match[2])
+                manufacturing_day = date(year, month, int(match[3]))
+                services_day = date(year, month, int(match[4]))
+            except (StopIteration, ValueError):
+                continue
+            for release_day, subtype, title in (
+                (manufacturing_day, "ISM_MANUFACTURING", "ISM 제조업"),
+                (services_day, "ISM_SERVICES", "ISM 서비스업"),
+            ):
+                rows.append(
+                    event(
+                        "ism",
+                        subtype,
+                        title,
+                        release_day.isoformat(),
+                        hour=(10, 0) if explicit_ten_et else None,
+                        zone="America/New_York" if explicit_ten_et else None,
+                        schedule_basis="ISM_EXPLICIT_PUBLISHED_RELEASE_TEXT",
+                    )
+                )
     return _deduplicate_events(rows)
 
 
