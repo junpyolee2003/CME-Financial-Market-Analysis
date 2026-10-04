@@ -35,6 +35,21 @@ TAXONOMY = {
         ["budget"],
     ),
     "DEBT_CEILING_DEADLINE": ("POLITICAL_FISCAL_POLICY", "부채한도 기한", ["treasury"]),
+    "TREASURY_AUCTION": (
+        "POLITICAL_FISCAL_POLICY",
+        "미 재무부 국채 입찰",
+        ["treasury"],
+    ),
+    "TREASURY_REFUNDING": (
+        "POLITICAL_FISCAL_POLICY",
+        "미 재무부 Quarterly Refunding",
+        ["treasury"],
+    ),
+    "CONGRESSIONAL_SESSION": (
+        "POLITICAL_FISCAL_POLICY",
+        "미 의회 공식 본회의 일정",
+        ["legislation"],
+    ),
     "TARIFF_EFFECTIVE": (
         "POLITICAL_FISCAL_POLICY",
         "관세 발효",
@@ -69,11 +84,11 @@ OFFICIAL_SOURCES = {
         "FEC 미국 선거 일정",
         "https://www.fec.gov/introduction-campaign-finance/election-results-and-voting-information/",
     ),
-    "legislation": ("미 의회 입법·표결 일정", "https://www.congress.gov/event"),
-    "budget": ("미 의회 예산·재정 일정", "https://www.congress.gov/appropriations"),
+    "legislation": ("미 의회 입법·표결·본회의 일정", "https://www.senate.gov/legislative/legislative_home.htm"),
+    "budget": ("미 연방 예산·재정 기한", "https://www.whitehouse.gov/briefings-statements/"),
     "treasury": (
-        "미 재무부 부채한도 공지",
-        "https://home.treasury.gov/policy-issues/financial-markets-financial-institutions-and-fiscal-service/debt-limit",
+        "미 재무부 국채 입찰·환급·부채한도 일정",
+        "https://www.treasurydirect.gov/auctions/upcoming/",
     ),
     "tariffs": (
         "USTR 관세 공식 공지",

@@ -1,0 +1,102 @@
+{
+  "source_id": "treasury",
+  "source_url": "https://home.treasury.gov/system/files/221/Tentative-Auction-Schedule.pdf",
+  "verified_at": "2026-10-04",
+  "schedule_basis": "TREASURY_TENTATIVE_AUCTION_SCHEDULE_OFFICIAL_PDF",
+  "rows": [
+    {
+      "event_subtype": "TREASURY_AUCTION",
+      "title_ko": "미 재무부 10-Year NOTE 입찰",
+      "scheduled_date": "2026-10-07",
+      "security_type": "10-YEAR NOTE",
+      "announcement_date": "2026-10-01",
+      "settlement_date": "2026-10-15",
+      "affected_assets": [
+        "NQ",
+        "GC",
+        "SI",
+        "CL",
+        "NG"
+      ],
+      "source_identifier": "TREASURY_AUCTION:10Y:2026-10-07"
+    },
+    {
+      "event_subtype": "TREASURY_AUCTION",
+      "title_ko": "미 재무부 30-Year BOND 입찰",
+      "scheduled_date": "2026-10-08",
+      "security_type": "30-YEAR BOND",
+      "announcement_date": "2026-10-01",
+      "settlement_date": "2026-10-15",
+      "affected_assets": [
+        "NQ",
+        "GC",
+        "SI",
+        "CL",
+        "NG"
+      ],
+      "source_identifier": "TREASURY_AUCTION:30Y:2026-10-08"
+    },
+    {
+      "event_subtype": "TREASURY_AUCTION",
+      "title_ko": "미 재무부 20-Year BOND 입찰",
+      "scheduled_date": "2026-10-21",
+      "security_type": "20-YEAR BOND",
+      "announcement_date": "2026-10-15",
+      "settlement_date": "2026-10-23",
+      "affected_assets": [
+        "NQ",
+        "GC",
+        "SI",
+        "CL",
+        "NG"
+      ],
+      "source_identifier": "TREASURY_AUCTION:20Y:2026-10-21"
+    },
+    {
+      "event_subtype": "TREASURY_AUCTION",
+      "title_ko": "미 재무부 2-Year NOTE 입찰",
+      "scheduled_date": "2026-10-26",
+      "security_type": "2-YEAR NOTE",
+      "announcement_date": "2026-10-22",
+      "settlement_date": "2026-11-02",
+      "affected_assets": [
+        "NQ",
+        "GC",
+        "SI",
+        "CL",
+        "NG"
+      ],
+      "source_identifier": "TREASURY_AUCTION:2Y:2026-10-26"
+    },
+    {
+      "event_subtype": "TREASURY_AUCTION",
+      "title_ko": "미 재무부 5-Year NOTE 입찰",
+      "scheduled_date": "2026-10-27",
+      "security_type": "5-YEAR NOTE",
+      "announcement_date": "2026-10-22",
+      "settlement_date": "2026-11-02",
+      "affected_assets": [
+        "NQ",
+        "GC",
+        "SI",
+        "CL",
+        "NG"
+      ],
+      "source_identifier": "TREASURY_AUCTION:5Y:2026-10-27"
+    },
+    {
+      "event_subtype": "TREASURY_REFUNDING",
+      "title_ko": "미 재무부 Quarterly Refunding 발표",
+      "scheduled_date": "2026-11-04",
+      "affected_assets": [
+        "NQ",
+        "GC",
+        "SI",
+        "CL",
+        "NG"
+      ],
+      "source_identifier": "TREASURY_REFUNDING:2026-11-04",
+      "source_url": "https://home.treasury.gov/news/press-releases/sb0590"
+    }
+  ]
+}

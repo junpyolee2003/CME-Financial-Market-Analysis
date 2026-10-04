@@ -1,0 +1,23 @@
+{
+  "source_id": "budget",
+  "source_url": "https://www.whitehouse.gov/briefings-statements/2026/09/congressional-bill-h-r-6500-signed-into-law/",
+  "verified_at": "2026-10-04",
+  "schedule_basis": "WHITE_HOUSE_SIGNED_CR_EXPLICIT_THROUGH_DATE",
+  "rows": [
+    {
+      "event_subtype": "BUDGET_DEADLINE",
+      "title_ko": "미 연방정부 임시예산(CR) 재정 기한",
+      "scheduled_date": "2026-12-11",
+      "time_precision": "DATE_ONLY",
+      "affected_assets": [
+        "NQ",
+        "GC",
+        "SI",
+        "CL",
+        "NG"
+      ],
+      "source_identifier": "US_CR_FY2027:2026-12-11",
+      "schedule_note": "Continuing appropriations are provided through December 11, 2026."
+    }
+  ]
+}

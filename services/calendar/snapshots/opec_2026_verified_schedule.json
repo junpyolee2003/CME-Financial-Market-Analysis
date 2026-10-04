@@ -1,0 +1,30 @@
+{
+  "source_id": "opec",
+  "source_url": "https://www.opec.org/press-releases.html",
+  "verified_at": "2026-10-04",
+  "schedule_basis": "OPEC_OFFICIAL_PRESS_RELEASE_EXPLICIT_NEXT_MEETING_DATE",
+  "rows": [
+    {
+      "event_subtype": "OPEC_PLUS_MEETING",
+      "title_ko": "OPEC+ 공식 회의",
+      "scheduled_date": "2026-10-04",
+      "time_precision": "DATE_ONLY",
+      "affected_assets": [
+        "CL"
+      ],
+      "source_identifier": "OPEC_PLUS:2026-10-04",
+      "source_url": "https://www.opec.org/pr-detail/613-6-september-2026.html"
+    },
+    {
+      "event_subtype": "OPEC_PLUS_MEETING",
+      "title_ko": "42차 OPEC·비OPEC 장관급 회의",
+      "scheduled_date": "2026-11-29",
+      "time_precision": "DATE_ONLY",
+      "affected_assets": [
+        "CL"
+      ],
+      "source_identifier": "OPEC_PLUS:42ND_ONOMM:2026-11-29",
+      "source_url": "https://www.opec.org/pr-detail/605-7-june-2026.html"
+    }
+  ]
+}

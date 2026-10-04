@@ -28,6 +28,13 @@ from services.calendar.sources import (
     parse_issuer_earnings_ir,
     official_ir_detail_urls,
     merge_earnings_sources,
+    parse_treasury_auctions,
+    parse_treasury_refunding,
+    parse_treasury_debt_limit,
+    parse_congress_floor,
+    parse_explicit_policy_dates,
+    parse_budget_deadlines,
+    parse_opec_future_dates,
 )
 from services.runtime.store import RuntimeStateStore
 
@@ -672,3 +679,99 @@ def test_alphabet_share_classes_count_as_two_covered_securities():
         "GOOG",
         "GOOGL",
     }
+
+def test_treasury_auction_parser_uses_explicit_table_dates():
+    html = """
+    <table>
+      <tr><th>Security Type</th><th>Reopening</th><th>Announcement Date</th><th>Auction Date</th><th>Settlement Date</th></tr>
+      <tr><td>10-Year NOTE</td><td>R</td><td>Thursday, October 01, 2026</td><td>Wednesday, October 07, 2026</td><td>Thursday, October 15, 2026</td></tr>
+      <tr><td>20-Year BOND</td><td>R</td><td>Thursday, October 15, 2026</td><td>Wednesday, October 21, 2026</td><td>Friday, October 23, 2026</td></tr>
+    </table>
+    """
+    rows = parse_treasury_auctions(html)
+    assert [(row["security_type"], row["scheduled_date"]) for row in rows] == [
+        ("10-YEAR NOTE", "2026-10-07"),
+        ("20-YEAR BOND", "2026-10-21"),
+    ]
+    assert all(row["scheduled_at"] is None for row in rows)
+
+
+def test_treasury_refunding_and_debt_limit_require_explicit_dates():
+    refunding = parse_treasury_refunding(
+        "<p>The next quarterly refunding announcement will take place on Wednesday, November 4, 2026.</p>"
+    )
+    assert refunding[0]["scheduled_date"] == "2026-11-04"
+    debt = parse_treasury_debt_limit(
+        "<p>Regarding the debt limit, Treasury expects cash and extraordinary measures to be exhausted by October 18, 2026.</p>"
+    )
+    assert debt[0]["scheduled_date"] == "2026-10-18"
+    assert parse_treasury_debt_limit("<p>Debt limit uncertainty remains elevated.</p>") == []
+
+
+def test_congress_floor_parser_preserves_explicit_time():
+    html = "<p>Monday, October 5, 2026 Convene for a pro forma session at 4:00 p.m.</p>"
+    rows = parse_congress_floor(html, "senate")
+    assert len(rows) == 1
+    assert rows[0]["event_subtype"] == "CONGRESSIONAL_SESSION"
+    assert rows[0]["scheduled_at"].startswith("2026-10-05T16:00")
+
+
+def test_budget_deadline_parser_only_uses_explicit_through_date():
+    html = """
+    <p>The Continuing Appropriations and Extensions Act, 2027 provides continuing
+    appropriations to Federal agencies through December 11, 2026.</p>
+    """
+    rows = parse_budget_deadlines(html, "https://www.whitehouse.gov/example")
+    assert len(rows) == 1
+    assert rows[0]["event_subtype"] == "BUDGET_DEADLINE"
+    assert rows[0]["scheduled_date"] == "2026-12-11"
+
+
+def test_policy_detail_parsers_never_use_publication_date_alone():
+    executive = """
+    <article><p>September 29, 2026</p>
+    <p>This Executive Order shall take effect on November 1, 2026.</p></article>
+    """
+    rows = parse_explicit_policy_dates(
+        executive, "executive", "https://www.whitehouse.gov/presidential-actions/example"
+    )
+    assert len(rows) == 1
+    assert rows[0]["scheduled_date"] == "2026-11-01"
+    assert rows[0]["event_subtype"] == "EXECUTIVE_ORDER"
+    assert parse_explicit_policy_dates(
+        "<p>Executive Order published September 29, 2026.</p>",
+        "executive",
+        "https://www.whitehouse.gov/example",
+    ) == []
+
+
+def test_tariff_sanctions_and_geopolitical_future_dates_are_explicit():
+    tariff = parse_explicit_policy_dates(
+        "<p>Section 301 tariff action takes effect on November 15, 2026.</p>",
+        "tariffs",
+        "https://ustr.gov/example",
+    )
+    sanction = parse_explicit_policy_dates(
+        "<p>OFAC sanctions General License expires on December 1, 2026.</p>",
+        "sanctions",
+        "https://ofac.treasury.gov/example",
+    )
+    geo = parse_explicit_policy_dates(
+        "<p>The ceasefire will begin on October 20, 2026.</p>",
+        "geopolitical",
+        "https://press.un.org/example",
+    )
+    assert tariff[0]["event_subtype"] == "SECTION_301"
+    assert sanction[0]["event_subtype"] == "SANCTIONS_EASING"
+    assert geo[0]["event_subtype"] == "CEASEFIRE"
+
+
+def test_opec_next_meeting_parser():
+    rows = parse_opec_future_dates(
+        "<p>The seven OPEC+ countries will continue to hold monthly meetings. The next meeting will be held on 4 October 2026.</p>",
+        "https://www.opec.org/example",
+    )
+    assert len(rows) == 1
+    assert rows[0]["scheduled_date"] == "2026-10-04"
+    assert rows[0]["event_subtype"] == "OPEC_PLUS_MEETING"
+

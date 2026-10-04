@@ -29,6 +29,20 @@ ISM_RELEASE_CALENDAR_URL = (
 )
 BLS_YEARLY_SCHEDULE_URL = "https://www.bls.gov/schedule/{year}/home.htm"
 ALPHA_VANTAGE_EARNINGS_URL = "https://www.alphavantage.co/query"
+TREASURY_UPCOMING_AUCTIONS_URL = "https://www.treasurydirect.gov/auctions/upcoming/"
+TREASURY_MARKETABLE_URL = (
+    "https://home.treasury.gov/policy-issues/financing-the-government/"
+    "treasury-marketable-and-non-marketable-securities"
+)
+TREASURY_DEBT_LIMIT_URL = (
+    "https://home.treasury.gov/policy-issues/financial-markets-financial-institutions/"
+    "and-fiscal-service/debt-limit"
+)
+WHITE_HOUSE_ACTIONS_URL = "https://www.whitehouse.gov/presidential-actions/"
+WHITE_HOUSE_BRIEFINGS_URL = "https://www.whitehouse.gov/briefings-statements/"
+SENATE_FLOOR_URL = "https://www.senate.gov/legislative/legislative_home.htm"
+HOUSE_LEGISLATIVE_URL = "https://www.house.gov/legislative-activity"
+FEDERAL_REGISTER_URL = "https://www.federalregister.gov/api/v1/documents.json"
 CURRENT_NDX_UNIVERSE = (
     Path(__file__).resolve().parents[2]
     / "analysis/nq/results/part2/current_ndx_universe.csv"
@@ -1343,6 +1357,360 @@ def parse_earnings(raw, universe_path=CURRENT_NDX_UNIVERSE):
     return rows
 
 
+
+def _parse_named_calendar_date(value):
+    for fmt in ("%A, %B %d, %Y", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y"):
+        try:
+            return datetime.strptime(value.strip().replace("Sept ", "Sep "), fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def parse_treasury_auctions(text):
+    """Parse announced/tentative Treasury auction tables without inventing auction times."""
+    soup = BeautifulSoup(text or "", "html.parser")
+    rows = []
+    for table in soup.find_all("table"):
+        headers = [
+            re.sub(r"\s+", " ", cell.get_text(" ", strip=True)).strip()
+            for cell in table.find_all("th")
+        ]
+        if not headers:
+            first = table.find("tr")
+            if first:
+                headers = [
+                    re.sub(r"\s+", " ", cell.get_text(" ", strip=True)).strip()
+                    for cell in first.find_all(["th", "td"])
+                ]
+        header_text = " | ".join(headers)
+        if "Auction Date" not in header_text:
+            continue
+        for tr in table.find_all("tr"):
+            cells = [
+                re.sub(r"\s+", " ", cell.get_text(" ", strip=True)).strip()
+                for cell in tr.find_all(["td", "th"])
+            ]
+            if len(cells) < 4 or "Auction Date" in cells:
+                continue
+            security = cells[0].upper()
+            if not re.search(r"\b(?:NOTE|BOND|TIPS|FRN|BILL)\b", security):
+                continue
+            auction_day = None
+            announcement_day = None
+            settlement_day = None
+            for cell in cells:
+                parsed = _parse_named_calendar_date(cell)
+                if not parsed:
+                    continue
+                if announcement_day is None:
+                    announcement_day = parsed
+                elif auction_day is None:
+                    auction_day = parsed
+                elif settlement_day is None:
+                    settlement_day = parsed
+                    break
+            if not auction_day:
+                continue
+            item = event(
+                "treasury",
+                "TREASURY_AUCTION",
+                f"미 재무부 {security} 입찰",
+                auction_day.isoformat(),
+                category="POLITICAL_FISCAL_POLICY",
+                precision="DATE_ONLY",
+                assets=ALL_ASSETS,
+                source_url=TREASURY_UPCOMING_AUCTIONS_URL,
+                source_identifier=f"TREASURY_AUCTION:{security}:{auction_day.isoformat()}",
+                schedule_basis="TREASURY_OFFICIAL_PUBLISHED_AUCTION_TABLE",
+                security_type=security,
+                announcement_date=announcement_day.isoformat() if announcement_day else None,
+                settlement_date=settlement_day.isoformat() if settlement_day else None,
+            )
+            rows.append(item)
+    return _deduplicate_events(rows)
+
+
+def parse_treasury_refunding(text):
+    """Extract explicitly announced future Quarterly Refunding dates."""
+    plain = BeautifulSoup(text or "", "html.parser").get_text(" ", strip=True)
+    rows = []
+    pattern = re.compile(
+        r"next\s+quarterly\s+refunding\s+announcement\s+will\s+take\s+place\s+on\s+"
+        r"((?:Monday|Tuesday|Wednesday|Thursday|Friday),?\s+"
+        r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+        r"Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|"
+        r"Dec(?:ember)?)\s+\d{1,2},\s+20\d{2})",
+        re.I,
+    )
+    for match in pattern.finditer(plain):
+        day = _parse_named_calendar_date(match[1])
+        if not day:
+            continue
+        rows.append(
+            event(
+                "treasury",
+                "TREASURY_REFUNDING",
+                "미 재무부 Quarterly Refunding 발표",
+                day.isoformat(),
+                category="POLITICAL_FISCAL_POLICY",
+                precision="DATE_ONLY",
+                assets=ALL_ASSETS,
+                source_identifier=f"TREASURY_REFUNDING:{day.isoformat()}",
+                schedule_basis="TREASURY_EXPLICIT_NEXT_QUARTERLY_REFUNDING_DATE",
+            )
+        )
+    return rows
+
+
+def parse_treasury_debt_limit(text):
+    """Extract only explicit Treasury debt-limit dates; never infer an X-date."""
+    plain = BeautifulSoup(text or "", "html.parser").get_text(" ", strip=True)
+    rows = []
+    for sentence in re.split(r"(?<=[.!?])\s+", plain):
+        if not re.search(r"debt limit|extraordinary measures|cash and extraordinary measures", sentence, re.I):
+            continue
+        if not re.search(r"\b(?:by|through|until|on|begin|start|exhaust|reach)\b", sentence, re.I):
+            continue
+        for day in _named_dates(sentence):
+            rows.append(
+                event(
+                    "treasury",
+                    "DEBT_CEILING_DEADLINE",
+                    "미 재무부 부채한도 공식 기한",
+                    day.isoformat(),
+                    category="POLITICAL_FISCAL_POLICY",
+                    precision="DATE_ONLY",
+                    assets=ALL_ASSETS,
+                    source_url=TREASURY_DEBT_LIMIT_URL,
+                    source_identifier=f"TREASURY_DEBT_LIMIT:{day.isoformat()}",
+                    schedule_basis="TREASURY_EXPLICIT_DEBT_LIMIT_DATE",
+                )
+            )
+    return _deduplicate_events(rows)
+
+
+def parse_congress_floor(text, chamber):
+    """Parse explicit House/Senate future floor session or vote dates/times."""
+    plain = BeautifulSoup(text or "", "html.parser").get_text(" ", strip=True)
+    rows = []
+    date_pattern = re.compile(
+        r"((?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+"
+        r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+        r"Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|"
+        r"Dec(?:ember)?)\.?\s+\d{1,2},\s+20\d{2})",
+        re.I,
+    )
+    for match in date_pattern.finditer(plain):
+        day = _parse_named_calendar_date(match[1].replace(".", ""))
+        if not day:
+            continue
+        window = plain[match.end(): match.end() + 500]
+        if not re.search(r"\b(?:convene|session|vote|votes|voting|floor)\b", window, re.I):
+            continue
+        tm = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\b", window, re.I)
+        hour = None
+        if tm:
+            h = int(tm[1]) % 12 + (12 if tm[3].lower() == "p" else 0)
+            hour = (h, int(tm[2] or 0))
+        vote = bool(re.search(r"\b(?:vote|votes|voting)\b", window, re.I))
+        subtype = (
+            "SENATE_VOTE_SCHEDULED"
+            if vote and chamber == "senate"
+            else "HOUSE_VOTE_SCHEDULED"
+            if vote
+            else "CONGRESSIONAL_SESSION"
+        )
+        title = (
+            f"미 {'상원' if chamber == 'senate' else '하원'} 표결 일정"
+            if vote
+            else f"미 {'상원' if chamber == 'senate' else '하원'} 본회의 일정"
+        )
+        rows.append(
+            event(
+                "legislation",
+                subtype,
+                title,
+                day.isoformat(),
+                category="POLITICAL_FISCAL_POLICY",
+                hour=hour,
+                zone="America/New_York" if hour else None,
+                precision="DATE_ONLY" if not hour else "EXACT_TIME",
+                assets=ALL_ASSETS,
+                source_url=SENATE_FLOOR_URL if chamber == "senate" else HOUSE_LEGISLATIVE_URL,
+                source_identifier=f"{chamber.upper()}:{subtype}:{day.isoformat()}",
+                schedule_basis="OFFICIAL_CONGRESSIONAL_FLOOR_SCHEDULE",
+            )
+        )
+    return _deduplicate_events(rows)
+
+
+def official_policy_detail_urls(text, base_url, keywords=(), limit=24):
+    """Follow only same-host official detail links likely to contain policy dates."""
+    soup = BeautifulSoup(text or "", "html.parser")
+    base = urlparse(base_url)
+    scored = []
+    seen = set()
+    for anchor in soup.find_all("a", href=True):
+        href = urljoin(base_url, anchor.get("href") or "")
+        parsed = urlparse(href)
+        if parsed.scheme not in {"http", "https"} or parsed.netloc.lower() != base.netloc.lower():
+            continue
+        normalized = href.split("#", 1)[0]
+        if normalized in seen or normalized.rstrip("/") == base_url.rstrip("/"):
+            continue
+        seen.add(normalized)
+        label = re.sub(r"\s+", " ", anchor.get_text(" ", strip=True)).strip()
+        haystack = f"{label} {parsed.path}".lower()
+        score = sum(4 for keyword in keywords if keyword.lower() in haystack)
+        if re.search(r"press|release|action|order|memorandum|proclamation|sanction|tariff|meeting|statement", haystack):
+            score += 2
+        if re.search(r"2026|2027", haystack):
+            score += 1
+        if score:
+            scored.append((score, normalized))
+    scored.sort(key=lambda row: (-row[0], row[1]))
+    return [url for _, url in scored[:limit]]
+
+
+def _explicit_policy_subtype(source, sentence):
+    value = sentence.lower()
+    if source == "executive":
+        if "executive order" in value:
+            return "EXECUTIVE_ORDER"
+        if "memorandum" in value:
+            return "PRESIDENTIAL_MEMORANDUM"
+        if "proclamation" in value:
+            return "PROCLAMATION"
+        return "EXECUTIVE_EFFECTIVE"
+    if source == "tariffs":
+        if "section 301" in value:
+            return "SECTION_301"
+        if "section 232" in value:
+            return "SECTION_232"
+        return "TARIFF_EFFECTIVE"
+    if source == "sanctions":
+        return "SANCTIONS_EASING" if re.search(r"expire|expiration|terminate|easing", value) else "SANCTION_EFFECTIVE"
+    if source == "geopolitical":
+        return "CEASEFIRE" if "ceasefire" in value else "OFFICIAL_GEOPOLITICAL"
+    return "REGULATORY_EFFECTIVE"
+
+
+def parse_explicit_policy_dates(text, source, source_url):
+    """Extract explicit future-policy dates from official detail pages only."""
+    plain = BeautifulSoup(text or "", "html.parser").get_text(" ", strip=True)
+    rows = []
+    source_keywords = {
+        "executive": r"executive order|presidential memorandum|proclamation|presidential action",
+        "tariffs": r"tariff|duty|section 301|section 232|trade action",
+        "sanctions": r"sanction|general license|ofac|blocked property",
+        "geopolitical": r"ceasefire|peace agreement|diplomatic agreement|summit|meeting",
+    }
+    required = source_keywords.get(source, r"policy|rule|action")
+    for sentence in re.split(r"(?<=[.!?])\s+", plain):
+        if not re.search(required, sentence, re.I):
+            continue
+        if not re.search(
+            r"\b(?:effective|takes effect|take effect|shall take effect|beginning|"
+            r"starting|will begin|will meet|scheduled for|expires|valid through|"
+            r"enters into force|enter into force)\b",
+            sentence,
+            re.I,
+        ):
+            continue
+        for day in _named_dates(sentence):
+            subtype = _explicit_policy_subtype(source, sentence)
+            category = "GEOPOLITICAL" if source == "geopolitical" else "POLITICAL_FISCAL_POLICY"
+            rows.append(
+                event(
+                    source,
+                    subtype,
+                    TAXONOMY.get(subtype, (category, "공식 정책 일정", []))[1],
+                    day.isoformat(),
+                    category=category,
+                    precision="DATE_ONLY",
+                    assets=ALL_ASSETS,
+                    source_url=source_url,
+                    source_identifier=f"{source.upper()}:{subtype}:{day.isoformat()}:{hashlib.sha256(sentence.encode()).hexdigest()[:10]}",
+                    schedule_basis="OFFICIAL_DETAIL_EXPLICIT_FUTURE_DATE",
+                    schedule_note=sentence[:500],
+                )
+            )
+    return _deduplicate_events(rows)
+
+
+def parse_budget_deadlines(text, source_url):
+    plain = BeautifulSoup(text or "", "html.parser").get_text(" ", strip=True)
+    rows = []
+    for sentence in re.split(r"(?<=[.!?])\s+", plain):
+        if not re.search(r"appropriation|continuing resolution|continuing appropriations|funding", sentence, re.I):
+            continue
+        if not re.search(r"\b(?:through|until|expires|expiration|funded through)\b", sentence, re.I):
+            continue
+        for day in _named_dates(sentence):
+            rows.append(
+                event(
+                    "budget",
+                    "BUDGET_DEADLINE",
+                    "미 연방정부 예산·재정 기한",
+                    day.isoformat(),
+                    category="POLITICAL_FISCAL_POLICY",
+                    precision="DATE_ONLY",
+                    assets=ALL_ASSETS,
+                    source_url=source_url,
+                    source_identifier=f"US_BUDGET_DEADLINE:{day.isoformat()}",
+                    schedule_basis="OFFICIAL_APPROPRIATIONS_EXPLICIT_THROUGH_DATE",
+                    schedule_note=sentence[:500],
+                )
+            )
+    return _deduplicate_events(rows)
+
+
+def parse_opec_future_dates(text, source_url):
+    plain = BeautifulSoup(text or "", "html.parser").get_text(" ", strip=True)
+    rows = []
+    patterns = [
+        r"(?:next meeting|meeting is to be held|will meet|will be held).{0,120}",
+        r"(?:Ministerial Meeting|JMMC).{0,160}(?:scheduled|held|meet).{0,80}",
+    ]
+    for sentence in re.split(r"(?<=[.!?])\s+", plain):
+        if not any(re.search(pattern, sentence, re.I) for pattern in patterns):
+            continue
+        for day in _named_dates(sentence):
+            plus = bool(re.search(r"OPEC\+|non-OPEC|Declaration of Cooperation|DoC", sentence, re.I))
+            subtype = "OPEC_PLUS_MEETING" if plus else "OPEC_MEETING"
+            rows.append(
+                event(
+                    "opec",
+                    subtype,
+                    "OPEC+ 공식 회의" if plus else "OPEC 공식 회의",
+                    day.isoformat(),
+                    category="ENERGY",
+                    precision="DATE_ONLY",
+                    assets=["CL"],
+                    source_url=source_url,
+                    source_identifier=f"OPEC:{subtype}:{day.isoformat()}",
+                    schedule_basis="OPEC_EXPLICIT_NEXT_MEETING_DATE",
+                    schedule_note=sentence[:500],
+                )
+            )
+    return _deduplicate_events(rows)
+
+
+def _market_relevant_regulatory_result(row):
+    if row.get("significant") is True:
+        return True
+    title = str(row.get("title") or "").lower()
+    return bool(
+        re.search(
+            r"tariff|trade|export|import|sanction|bank|capital|securit|derivative|"
+            r"commodity|crypto|digital asset|artificial intelligence|semiconductor|"
+            r"energy|oil|gas|treasury|financial market|investment",
+            title,
+        )
+    )
+
+
 def parse_cme(text):
     """Admit only explicitly dated structured official product calendar rows."""
     soup = BeautifulSoup(text, "html.parser")
@@ -1478,7 +1846,7 @@ def parse_official_structured(text, source):
                 "stage": "EFFECTIVE",
             }
             for r in raw.get("results", [])
-            if r.get("effective_on")
+            if r.get("effective_on") and _market_relevant_regulatory_result(r)
         ]
     for r in candidates:
         subtype = r.get("event_subtype")

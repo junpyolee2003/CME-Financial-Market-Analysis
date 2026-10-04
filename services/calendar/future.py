@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlparse
 from services.runtime.store import RuntimeStateStore
+from services.calendar.taxonomy import TAXONOMY
 from services.calendar.sources import (
     SOURCES,
     RELEASES,
@@ -40,6 +41,22 @@ from services.calendar.sources import (
     load_current_earnings_universe,
     parse_cme,
     parse_fec_elections,
+    parse_treasury_auctions,
+    parse_treasury_refunding,
+    parse_treasury_debt_limit,
+    parse_congress_floor,
+    official_policy_detail_urls,
+    parse_explicit_policy_dates,
+    parse_budget_deadlines,
+    parse_opec_future_dates,
+    TREASURY_UPCOMING_AUCTIONS_URL,
+    TREASURY_MARKETABLE_URL,
+    TREASURY_DEBT_LIMIT_URL,
+    WHITE_HOUSE_ACTIONS_URL,
+    WHITE_HOUSE_BRIEFINGS_URL,
+    SENATE_FLOOR_URL,
+    HOUSE_LEGISLATIVE_URL,
+    FEDERAL_REGISTER_URL,
     parse_official_structured,
     OFFICIAL_SOURCES,
 )
@@ -50,6 +67,9 @@ ISM_VERIFIED_SNAPSHOT = (
     ROOT / "services/calendar/snapshots/ism_2026_verified_schedule.json"
 )
 US_ELECTION_VERIFIED_SNAPSHOT = ROOT / "services/calendar/snapshots/us_federal_election_2026.json"
+US_BUDGET_VERIFIED_SNAPSHOT = ROOT / "services/calendar/snapshots/us_budget_deadline_2026.json"
+OPEC_VERIFIED_SNAPSHOT = ROOT / "services/calendar/snapshots/opec_2026_verified_schedule.json"
+TREASURY_VERIFIED_SNAPSHOT = ROOT / "services/calendar/snapshots/treasury_auction_2026q4.json"
 CADENCE = 3600
 ISM_SNAPSHOT_FALLBACK_HTTP_CODES = {403, 404, 429}
 
@@ -178,6 +198,44 @@ def _load_us_election_verified_snapshot(today):
         "schedule_basis": "FEC_VERIFIED_FEDERAL_GENERAL_ELECTION_DATE",
     }
     return [row], raw, {
+        "schedule_delivery_mode": "VERIFIED_OFFICIAL_SNAPSHOT_FALLBACK",
+        "snapshot_verified_at": data["verified_at"],
+        "snapshot_source_url": data["source_url"],
+    }
+
+
+
+def _load_simple_verified_snapshot(path, source, today):
+    if not path.is_file():
+        raise ValueError(f"{source.upper()}_VERIFIED_SNAPSHOT_MISSING")
+    raw = path.read_text(encoding="utf-8")
+    data = json.loads(raw)
+    rows = []
+    for source_row in data.get("rows", []):
+        day = date.fromisoformat(source_row["scheduled_date"])
+        if day < today:
+            continue
+        subtype = source_row["event_subtype"]
+        category, label, _ = TAXONOMY[subtype]
+        item = event(
+            source,
+            subtype,
+            source_row.get("title_ko") or label,
+            day.isoformat(),
+            category=category,
+            precision=source_row.get("time_precision", "DATE_ONLY"),
+            assets=source_row.get("affected_assets") or ALL_ASSETS,
+            source_url=source_row.get("source_url") or data["source_url"],
+            source_identifier=source_row.get("source_identifier") or f"{source}:{subtype}:{day.isoformat()}",
+            source_role="OFFICIAL_PUBLISHED_SCHEDULE_VERIFIED_SNAPSHOT",
+            schedule_basis=source_row.get("schedule_basis") or data.get("schedule_basis"),
+            schedule_note=source_row.get("schedule_note"),
+            security_type=source_row.get("security_type"),
+            announcement_date=source_row.get("announcement_date"),
+            settlement_date=source_row.get("settlement_date"),
+        )
+        rows.append(item)
+    return rows, raw, {
         "schedule_delivery_mode": "VERIFIED_OFFICIAL_SNAPSHOT_FALLBACK",
         "snapshot_verified_at": data["verified_at"],
         "snapshot_source_url": data["source_url"],
@@ -381,6 +439,156 @@ def collect(source, today, fetcher=fetch):
         }
         if not events:
             raise ValueError("NO_EARNINGS_ROWS_FROM_ANY_PROVIDER")
+
+    elif source == "treasury":
+        treasury_texts = []
+        events = []
+        try:
+            auction_body = fetcher(TREASURY_UPCOMING_AUCTIONS_URL)
+            treasury_texts.append(auction_body)
+            events.extend(parse_treasury_auctions(auction_body))
+        except Exception:
+            pass
+        try:
+            marketable_body = fetcher(TREASURY_MARKETABLE_URL)
+            treasury_texts.append(marketable_body)
+            refunding_links = official_policy_detail_urls(
+                marketable_body,
+                TREASURY_MARKETABLE_URL,
+                keywords=("quarterly refunding", "refunding", "treasury"),
+                limit=12,
+            )
+            for detail_url in refunding_links:
+                try:
+                    detail = fetcher(detail_url)
+                except Exception:
+                    continue
+                treasury_texts.append(detail)
+                events.extend(parse_treasury_refunding(detail))
+        except Exception:
+            pass
+        try:
+            debt_body = fetcher(TREASURY_DEBT_LIMIT_URL)
+            treasury_texts.append(debt_body)
+            events.extend(parse_treasury_debt_limit(debt_body))
+        except Exception:
+            pass
+        if not any(e.get("scheduled_date", "") >= today.isoformat() for e in events):
+            snapshot_events, snapshot_raw, snapshot_metadata = _load_simple_verified_snapshot(
+                TREASURY_VERIFIED_SNAPSHOT, "treasury", today
+            )
+            events.extend(snapshot_events)
+            treasury_texts.append(snapshot_raw)
+            coverage_metadata.update(snapshot_metadata)
+        texts.extend(treasury_texts)
+        url = TREASURY_UPCOMING_AUCTIONS_URL
+
+    elif source == "legislation":
+        legislation_texts = []
+        events = []
+        for chamber, chamber_url in (
+            ("senate", SENATE_FLOOR_URL),
+            ("house", HOUSE_LEGISLATIVE_URL),
+        ):
+            try:
+                body = fetcher(chamber_url)
+            except Exception:
+                continue
+            legislation_texts.append(body)
+            events.extend(parse_congress_floor(body, chamber))
+        texts.extend(legislation_texts)
+        url = SENATE_FLOOR_URL
+
+    elif source == "budget":
+        budget_texts = []
+        events = []
+        try:
+            listing = fetcher(WHITE_HOUSE_BRIEFINGS_URL)
+            budget_texts.append(listing)
+            events.extend(parse_budget_deadlines(listing, WHITE_HOUSE_BRIEFINGS_URL))
+            for detail_url in official_policy_detail_urls(
+                listing,
+                WHITE_HOUSE_BRIEFINGS_URL,
+                keywords=("appropriation", "budget", "funding", "continuing"),
+                limit=30,
+            ):
+                try:
+                    detail = fetcher(detail_url)
+                except Exception:
+                    continue
+                budget_texts.append(detail)
+                events.extend(parse_budget_deadlines(detail, detail_url))
+        except Exception:
+            pass
+        if not any(e.get("scheduled_date", "") >= today.isoformat() for e in events):
+            snapshot_events, snapshot_raw, snapshot_metadata = _load_simple_verified_snapshot(
+                US_BUDGET_VERIFIED_SNAPSHOT, "budget", today
+            )
+            events.extend(snapshot_events)
+            budget_texts.append(snapshot_raw)
+            coverage_metadata.update(snapshot_metadata)
+        texts.extend(budget_texts)
+        url = WHITE_HOUSE_BRIEFINGS_URL
+
+    elif source in {"executive", "tariffs", "sanctions", "geopolitical"}:
+        body = fetcher(url)
+        texts.append(body)
+        events = parse_explicit_policy_dates(body, source, url)
+        keywords = {
+            "executive": ("executive order", "memorandum", "proclamation", "presidential"),
+            "tariffs": ("tariff", "section 301", "section 232", "trade"),
+            "sanctions": ("sanction", "general license", "ofac"),
+            "geopolitical": ("ceasefire", "peace", "summit", "agreement"),
+        }[source]
+        for detail_url in official_policy_detail_urls(body, url, keywords=keywords, limit=30):
+            try:
+                detail = fetcher(detail_url)
+            except Exception:
+                continue
+            texts.append(detail)
+            events.extend(parse_explicit_policy_dates(detail, source, detail_url))
+
+    elif source == "opec":
+        opec_texts = []
+        events = []
+        try:
+            listing = fetcher(url)
+            opec_texts.append(listing)
+            events.extend(parse_opec_future_dates(listing, url))
+            for detail_url in official_policy_detail_urls(
+                listing, url, keywords=("meeting", "opec", "jmmc"), limit=40
+            ):
+                try:
+                    detail = fetcher(detail_url)
+                except Exception:
+                    continue
+                opec_texts.append(detail)
+                events.extend(parse_opec_future_dates(detail, detail_url))
+        except Exception:
+            pass
+        if not any(e.get("scheduled_date", "") >= today.isoformat() for e in events):
+            snapshot_events, snapshot_raw, snapshot_metadata = _load_simple_verified_snapshot(
+                OPEC_VERIFIED_SNAPSHOT, "opec", today
+            )
+            events.extend(snapshot_events)
+            opec_texts.append(snapshot_raw)
+            coverage_metadata.update(snapshot_metadata)
+        texts.extend(opec_texts)
+
+    elif source == "regulatory":
+        body = fetcher(
+            FEDERAL_REGISTER_URL,
+            {
+                "per_page": 1000,
+                "order": "oldest",
+                "conditions[effective_date][gte]": today.isoformat(),
+                "conditions[effective_date][lte]": (today + timedelta(days=180)).isoformat(),
+            },
+        )
+        texts.append(body)
+        events = parse_official_structured(body, source)
+        url = FEDERAL_REGISTER_URL
+
     elif source == "fed_g17":
         try:
             body = fetcher(url)
