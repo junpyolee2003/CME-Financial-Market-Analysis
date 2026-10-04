@@ -295,14 +295,19 @@ class ProxyBarBuilder:
     interval: str
     current: dict | None = None
     bucket: int | None = None
+    volume_bucket: int | None = None
+    trade_volume: float = 0.0
 
-    def accept(self, event_time: datetime, price: float, size: float, received_at: datetime) -> dict:
-        seconds = _seconds(self.interval)
+    def _bucket(self, event_time: datetime, received_at: datetime) -> int:
         if event_time.tzinfo is None or received_at.tzinfo is None:
             raise MarketDataError("PROXY_TIMESTAMP_MUST_BE_TIMEZONE_AWARE")
+        return int(event_time.timestamp()) // _seconds(self.interval) * _seconds(self.interval)
+
+    def accept(self, event_time: datetime, price: float, size: float, received_at: datetime) -> dict:
+        """Backward-compatible trade-tick builder used by existing tests/tools."""
         if not all(isfinite(value) for value in (price, size)) or size < 0:
             raise MarketDataError("INVALID_PROXY_TICK")
-        bucket = int(event_time.timestamp()) // seconds * seconds
+        bucket = self._bucket(event_time, received_at)
         if self.current is None or bucket != self.bucket:
             self.current = {
                 "event_time": datetime.fromtimestamp(bucket, timezone.utc).isoformat(),
@@ -317,6 +322,63 @@ class ProxyBarBuilder:
             self.current["volume"] = float(self.current["volume"]) + size
         return dict(self.current)
 
+    def add_trade_volume(self, event_time: datetime, size: float, received_at: datetime) -> dict | None:
+        """Accumulate Binance proxy trade volume without contaminating mark-price OHLC."""
+        if not isfinite(size) or size < 0:
+            raise MarketDataError("INVALID_PROXY_TRADE_SIZE")
+        bucket = self._bucket(event_time, received_at)
+        if self.volume_bucket != bucket:
+            self.volume_bucket = bucket
+            self.trade_volume = 0.0
+        self.trade_volume += size
+        if self.current is not None and self.bucket == bucket:
+            self.current["volume"] = self.trade_volume
+            return dict(self.current)
+        return None
+
+    def accept_mark(self, event_time: datetime, price: float, received_at: datetime) -> dict:
+        """Use 1s mark price for realtime proxy OHLC; trade stream supplies volume only."""
+        if not isfinite(price):
+            raise MarketDataError("INVALID_PROXY_MARK_PRICE")
+        bucket = self._bucket(event_time, received_at)
+        volume = self.trade_volume if self.volume_bucket == bucket else 0.0
+        if self.current is None or bucket != self.bucket:
+            self.current = {
+                "event_time": datetime.fromtimestamp(bucket, timezone.utc).isoformat(),
+                "open": price, "high": price, "low": price, "close": price,
+                "volume": volume,
+            }
+            self.bucket = bucket
+        else:
+            self.current["high"] = max(float(self.current["high"]), price)
+            self.current["low"] = min(float(self.current["low"]), price)
+            self.current["close"] = price
+            self.current["volume"] = volume
+        return dict(self.current)
+
+
+def _binance_combined_url(symbol: str) -> str:
+    name = symbol.lower()
+    return (
+        f"{BINANCE_WS_BASE}/stream?streams="
+        f"{name}@markPrice@1s/{name}@aggTrade"
+    )
+
+
+def _proxy_message(asset: str, interval: str, symbol: str, event_time: datetime, received_at: datetime, bar: dict) -> dict:
+    return {
+        "type": "bar", "asset": asset, "interval": interval,
+        "provider": "Binance Futures TradFi", "symbol": symbol,
+        "source_role": "REALTIME_TRADFI_PROXY_NOT_CME",
+        "actual_contract": False, "proxy": True, "realtime_claim": True,
+        "cme_realtime_claim": False,
+        "price_role": "BINANCE_MARK_PRICE_REALTIME_PROXY_NOT_CME",
+        "volume_role": "PROXY_CONTRACT_VOLUME_NOT_CME_VOLUME",
+        "source_timestamp": event_time.isoformat(),
+        "received_at": received_at.isoformat(),
+        "bar": bar,
+    }
+
 
 async def stream_binance_proxy(asset: str, interval: str) -> AsyncIterator[dict]:
     asset = _asset(asset)
@@ -324,29 +386,33 @@ async def stream_binance_proxy(asset: str, interval: str) -> AsyncIterator[dict]
     symbol = BINANCE_PROXY_SYMBOLS.get(asset)
     if not symbol:
         raise MarketDataError(f"BINANCE_PROXY_NOT_CONFIGURED:{asset}")
-    url = f"{BINANCE_WS_BASE}/ws/{symbol.lower()}@aggTrade"
     builder = ProxyBarBuilder(asset=asset, symbol=symbol, interval=interval)
+    url = _binance_combined_url(symbol)
     async with websockets.connect(url, ping_interval=20, ping_timeout=20, close_timeout=5) as upstream:
         async for raw in upstream:
-            message = json.loads(raw)
-            if message.get("e") != "aggTrade":
-                continue
-            try:
-                price = float(message["p"])
-                size = float(message["q"])
-                stamp = int(message.get("T") or message["E"])
-            except (KeyError, TypeError, ValueError):
-                continue
-            event_time = datetime.fromtimestamp(stamp / 1000, timezone.utc)
+            envelope = json.loads(raw)
+            message = envelope.get("data", envelope) if isinstance(envelope, dict) else {}
+            event = message.get("e")
             received_at = datetime.now(timezone.utc)
-            yield {
-                "type": "bar", "asset": asset, "interval": interval,
-                "provider": "Binance Futures TradFi", "symbol": symbol,
-                "source_role": "REALTIME_TRADFI_PROXY_NOT_CME",
-                "actual_contract": False, "proxy": True, "realtime_claim": True,
-                "cme_realtime_claim": False,
-                "volume_role": "PROXY_CONTRACT_VOLUME_NOT_CME_VOLUME",
-                "source_timestamp": event_time.isoformat(),
-                "received_at": received_at.isoformat(),
-                "bar": builder.accept(event_time, price, size, received_at),
-            }
+
+            if event == "markPriceUpdate":
+                try:
+                    price = float(message["p"])
+                    stamp = int(message["E"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                event_time = datetime.fromtimestamp(stamp / 1000, timezone.utc)
+                bar = builder.accept_mark(event_time, price, received_at)
+                yield _proxy_message(asset, interval, symbol, event_time, received_at, bar)
+                continue
+
+            if event == "aggTrade":
+                try:
+                    size = float(message["q"])
+                    stamp = int(message.get("T") or message["E"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                event_time = datetime.fromtimestamp(stamp / 1000, timezone.utc)
+                bar = builder.add_trade_volume(event_time, size, received_at)
+                if bar is not None:
+                    yield _proxy_message(asset, interval, symbol, event_time, received_at, bar)
