@@ -1388,7 +1388,6 @@
   "pass_3": {
     "status": "COMPLETE_PENDING_LOCAL_USER_REGRESSION",
     "starting_sha": "901dcafd8701ee20d2b0ccf88d976c4b13314d99",
-    "final_sha": "3868adfad82a5fd7787514f7d6165ddedafb151a",
     "classification_totals_unchanged": true,
     "frozen_research_touched": false,
     "fixes": [
@@ -1396,6 +1395,8 @@
       "Prevented ES_AUX/HG_AUX frozen comparison IDs from being classified current because separate cross-asset runtime records exist.",
       "Made unavailable operational technical freshness UNAVAILABLE instead of AUXILIARY.",
       "Corrected status-workspace provider/calendar table header alignment."
-    ]
+    ],
+    "implementation_sha": "3868adfad82a5fd7787514f7d6165ddedafb151a",
+    "audit_sync_parent_sha": "3868adfad82a5fd7787514f7d6165ddedafb151a"
   }
 }

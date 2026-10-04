@@ -168,7 +168,7 @@ Pass 2 does not modify analysis/modeling/part6b, analysis/modeling/part6c, or an
 
 Pass 3 starting SHA: `901dcafd8701ee20d2b0ccf88d976c4b13314d99`
 
-Pass 3 final SHA: `3868adfad82a5fd7787514f7d6165ddedafb151a`
+Pass 3 implementation SHA: `3868adfad82a5fd7787514f7d6165ddedafb151a`\n\nThe following commit(s) only synchronize the audit artifacts with that implementation state.
 
 Classification totals are unchanged. Pass 3 fixed four residual consistency issues without touching frozen research:
 
