@@ -30,6 +30,7 @@ def test_windows_setup_and_shortcut_contract():
     from services.runtime.scheduler import SCHEDULES
     assert JOB_CONTRACTS["calendar"]["cadence_seconds"]==3600
     assert JOB_CONTRACTS["market"]["cadence_seconds"]==900
+    assert JOB_CONTRACTS["fast_market"]["cadence_seconds"]==60
     assert JOB_CONTRACTS["regime"]["cadence_seconds"]==86400
     assert JOB_CONTRACTS["weather"]["cadence_seconds"]==86400
     assert {name:item.interval_seconds for name,item in SCHEDULES.items()}=={name:item["cadence_seconds"] for name,item in JOB_CONTRACTS.items()}
