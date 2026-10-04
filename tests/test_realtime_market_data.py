@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
+from services.runtime.fast_market import compute_fast_market_overlay
 from services.runtime.market_data import (
     BINANCE_PROXY_SYMBOLS,
     BINANCE_WS_BASE,
@@ -87,3 +88,28 @@ def test_combined_stream_contains_mark_price_and_aggregate_trade():
     assert "/market/stream?streams=" in url
     assert "qqqusdt@markPrice@1s" in url
     assert "qqqusdt@aggTrade" in url
+
+
+
+def test_fast_market_overlay_is_descriptive_proxy_not_execution_signal():
+    start = datetime(2026, 10, 5, 0, 0, tzinfo=timezone.utc)
+    rows = []
+    for i in range(600):
+        price = 100.0 + i * 0.1
+        rows.append({
+            "event_time": start.replace(second=0).timestamp() + i * 60,
+            "open": price - 0.05,
+            "high": price + 0.05,
+            "low": price - 0.1,
+            "close": price,
+            "volume": 100.0 + i,
+        })
+    for row in rows:
+        row["event_time"] = datetime.fromtimestamp(row["event_time"], timezone.utc).isoformat()
+    overlay = compute_fast_market_overlay("NQ", rows)
+    assert overlay["directional_state"] == "BULLISH_INTRADAY"
+    assert overlay["actual_contract"] is False
+    assert overlay["cme_realtime_claim"] is False
+    assert overlay["trade_signal"] is None
+    assert overlay["frozen_model_refit_performed"] is False
+    assert set(overlay["intervals"]) == {"1m", "5m", "15m"}
