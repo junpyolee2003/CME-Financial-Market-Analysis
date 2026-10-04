@@ -246,7 +246,7 @@ def compute_fast_market_overlay(
 def refresh_fast_market_overlay(asset: str) -> dict:
     """Fetch one public 1m proxy series and compute all fast-layer intervals locally."""
     asset = asset.upper()
-    payload = fetch_binance_proxy_bars(asset, "1m", 600)
+    payload = fetch_binance_proxy_bars(asset, "1m", 1500)
     if payload.get("status") != "OK" or not payload.get("bars"):
         raise RuntimeError(f"FAST_MARKET_PROVIDER_UNAVAILABLE:{asset}")
     return compute_fast_market_overlay(
