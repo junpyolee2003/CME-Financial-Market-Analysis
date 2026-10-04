@@ -1015,7 +1015,6 @@ _MONTH_TOKEN = (
 
 def _named_dates(value):
     rows = []
-    page_is_plus = bool(re.search(r"OPEC\+|non-OPEC|Declaration of Cooperation|\bDoC\b", plain, re.I))
     patterns = [
         (
             rf"\b({_MONTH_TOKEN})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(20\d{{2}})\b",
@@ -1476,7 +1475,7 @@ def parse_treasury_debt_limit(text):
     """Extract only explicit Treasury debt-limit dates; never infer an X-date."""
     plain = BeautifulSoup(text or "", "html.parser").get_text(" ", strip=True)
     rows = []
-    for sentence in re.split(r"(?<=[.!?])\s+", plain):
+    for sentence in _policy_sentences(plain):
         if not re.search(r"debt limit|extraordinary measures|cash and extraordinary measures", sentence, re.I):
             continue
         if not re.search(r"\b(?:by|through|until|on|begin|start|exhaust|reach)\b", sentence, re.I):
@@ -1587,6 +1586,12 @@ def official_policy_detail_urls(text, base_url, keywords=(), limit=24):
 
 
 
+def _policy_sentences(value):
+    normalized = re.sub(r"\ba\.m\.", "am", value or "", flags=re.I)
+    normalized = re.sub(r"\bp\.m\.", "pm", normalized, flags=re.I)
+    return re.split(r"(?<=[.!?])\s+", normalized)
+
+
 def _explicit_eastern_hour(value):
     match = re.search(
         r"\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\s*(?:ET|EST|EDT|Eastern(?:\s+Time)?)\b",
@@ -1687,7 +1692,7 @@ def parse_explicit_policy_dates(text, source, source_url):
         "geopolitical": r"ceasefire|peace agreement|diplomatic agreement|summit|meeting",
     }
     required = source_keywords.get(source, r"policy|rule|action")
-    for sentence in re.split(r"(?<=[.!?])\s+", plain):
+    for sentence in _policy_sentences(plain):
         if not re.search(required, sentence, re.I):
             continue
         if not re.search(
@@ -1734,7 +1739,7 @@ def parse_explicit_policy_dates(text, source, source_url):
 def parse_budget_deadlines(text, source_url):
     plain = BeautifulSoup(text or "", "html.parser").get_text(" ", strip=True)
     rows = []
-    for sentence in re.split(r"(?<=[.!?])\s+", plain):
+    for sentence in _policy_sentences(plain):
         if not re.search(r"appropriation|continuing resolution|continuing appropriations|funding", sentence, re.I):
             continue
         if not re.search(r"\b(?:through|until|expires|expiration|funded through)\b", sentence, re.I):
@@ -1761,11 +1766,18 @@ def parse_budget_deadlines(text, source_url):
 def parse_opec_future_dates(text, source_url):
     plain = BeautifulSoup(text or "", "html.parser").get_text(" ", strip=True)
     rows = []
+    page_is_plus = bool(
+        re.search(
+            r"OPEC\+|non-OPEC|Declaration of Cooperation|\bDoC\b",
+            plain,
+            re.I,
+        )
+    )
     patterns = [
         r"(?:next meeting|meeting is to be held|will meet|will be held).{0,120}",
         r"(?:Ministerial Meeting|JMMC).{0,160}(?:scheduled|held|meet).{0,80}",
     ]
-    for sentence in re.split(r"(?<=[.!?])\s+", plain):
+    for sentence in _policy_sentences(plain):
         if not any(re.search(pattern, sentence, re.I) for pattern in patterns):
             continue
         for day in _named_dates(sentence):
