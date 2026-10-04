@@ -116,9 +116,10 @@ export const api = {
     source: string,
     interval: string,
     limit = 1000,
+    maxHistory = false,
   ) =>
     request<Record<string, unknown>>(
-      `/api/v1/market-data/${encodeURIComponent(asset)}/bars?source=${encodeURIComponent(source)}&interval=${encodeURIComponent(interval)}&limit=${limit}`,
+      `/api/v1/market-data/${encodeURIComponent(asset)}/bars?source=${encodeURIComponent(source)}&interval=${encodeURIComponent(interval)}&limit=${limit}&max_history=${maxHistory ? "true" : "false"}`,
       (v) => v as Record<string, unknown>,
     ),
   chart: (dataset: string, interval = "1D") =>
