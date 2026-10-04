@@ -1,0 +1,248 @@
+"""Deterministic operational analysis over automatically refreshed runtime data.
+
+This layer never refits or mutates frozen Parts 6B/6C/7 research artifacts.  It is
+descriptive decision support only and is recomputed from the latest runtime store.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from math import isfinite
+
+import pandas as pd
+
+from services.runtime.market import MARKET_SYMBOLS, market_record
+from services.runtime.store import RuntimeStateStore
+
+
+def _observations(dataset_id: str) -> list[dict]:
+    record = RuntimeStateStore().read("fred", dataset_id) or {}
+    return record.get("observations") or []
+
+
+def _direction(dataset_id: str, *, inverse: bool = False, lookback: int = 1) -> int | None:
+    rows = _observations(dataset_id)
+    if len(rows) <= lookback:
+        return None
+    latest = rows[-1].get("value")
+    prior = rows[-1 - lookback].get("value")
+    if latest is None or prior is None or latest == prior:
+        return 0 if latest is not None and prior is not None else None
+    value = 1 if float(latest) > float(prior) else -1
+    return -value if inverse else value
+
+
+def _mean_vote(values: list[int | None]) -> tuple[float | None, int]:
+    valid = [float(value) for value in values if value is not None]
+    return (sum(valid) / len(valid), len(valid)) if valid else (None, 0)
+
+
+def operational_regime_overlay() -> dict:
+    growth, growth_n = _mean_vote(
+        [
+            _direction("GDPC1"),
+            _direction("UNRATE", inverse=True),
+            _direction("ICSA", inverse=True, lookback=4),
+        ]
+    )
+    inflation, inflation_n = _mean_vote(
+        [
+            _direction("CPILFENS"),
+            _direction("PCEPILFE"),
+            _direction("T10YIE"),
+        ]
+    )
+    tightness, tightness_n = _mean_vote(
+        [
+            _direction("DGS10"),
+            _direction("DFII10"),
+            _direction("BAMLH0A0HYM2"),
+        ]
+    )
+    if growth is None or inflation is None:
+        regime = "INSUFFICIENT_CURRENT_INPUTS"
+    elif growth >= 0 and inflation >= 0:
+        regime = "Overheating_Late_Expansion" if (tightness or 0) > 0 else "Reflation_Recovery"
+    elif growth < 0 and inflation >= 0:
+        regime = "High_Inflation_Slowdown"
+    elif growth < 0 and inflation < 0:
+        regime = "Disinflationary_Slowdown"
+    else:
+        regime = "Disinflationary_Expansion"
+
+    store = RuntimeStateStore()
+    vix = market_record(store, "VIX") or {}
+    nq = market_record(store, "NQ") or {}
+    risk_votes = []
+    if vix.get("change") is not None:
+        risk_votes.append(1 if float(vix["change"]) > 0 else -1)
+    if nq.get("change") is not None:
+        risk_votes.append(1 if float(nq["change"]) < 0 else -1)
+    hy = _direction("BAMLH0A0HYM2")
+    if hy is not None:
+        risk_votes.append(hy)
+    risk_score = sum(risk_votes) / len(risk_votes) if risk_votes else None
+    risk_overlay = (
+        "Risk_Off"
+        if risk_score is not None and risk_score >= 0.34
+        else "Risk_On"
+        if risk_score is not None and risk_score <= -0.34
+        else "Mixed_Neutral"
+    )
+    valid_scores = [abs(x) for x in (growth, inflation, tightness) if x is not None]
+    return {
+        "final_regime": regime,
+        "economic_regime": regime,
+        "statistical_regime": "NOT_RERUN_FROZEN_ENGINE",
+        "risk_overlay": risk_overlay,
+        "confidence": sum(valid_scores) / len(valid_scores) if valid_scores else None,
+        "evidence_state": "OPERATIONAL_DIRECTION_VOTE",
+        "effective_date": datetime.now(timezone.utc).isoformat(),
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+        "freshness_status": "CURRENT_SCHEDULED" if growth_n + inflation_n + tightness_n >= 5 else "AUXILIARY",
+        "freshness_label_ko": "자동 운영 오버레이",
+        "source_mode": "OPERATIONAL_HEURISTIC_OVERLAY_NOT_FROZEN_MODEL",
+        "refit_performed": False,
+        "scores": {
+            "growth_direction": growth,
+            "inflation_direction": inflation,
+            "financial_tightness_direction": tightness,
+            "risk_direction": risk_score,
+        },
+        "input_counts": {
+            "growth": growth_n,
+            "inflation": inflation_n,
+            "financial_tightness": tightness_n,
+        },
+        "limitations": [
+            "동결된 거시 레짐 모델을 재학습·재적합하지 않는 운영용 방향성 오버레이입니다.",
+            "점수는 확률이 아니라 최신 관측 변화의 동일가중 방향 투표입니다.",
+        ],
+    }
+
+
+CROSS = {
+    "NQ": ["ES", "DXY", "VIX", "VXN", "HG"],
+    "GC": ["SI", "HG", "DXY", "NQ"],
+    "SI": ["GC", "HG", "DXY", "NQ"],
+    "CL": ["NG", "DXY", "ES", "NQ"],
+    "NG": ["CL", "DXY", "HG"],
+}
+
+
+def _returns(record: dict) -> pd.Series:
+    bars = record.get("bars") or []
+    if not bars:
+        return pd.Series(dtype=float)
+    frame = pd.DataFrame(bars)
+    if frame.empty:
+        return pd.Series(dtype=float)
+    frame["date"] = pd.to_datetime(frame["event_time"], utc=True).dt.date
+    frame["close"] = pd.to_numeric(frame["close"], errors="coerce")
+    return frame.dropna(subset=["close"]).drop_duplicates("date", keep="last").set_index("date")["close"].pct_change().dropna()
+
+
+def cross_asset_context(asset: str) -> dict:
+    asset = asset.upper()
+    store = RuntimeStateStore()
+    base_record = market_record(store, asset)
+    if not base_record:
+        return {"status": "NO_AUTOMATIC_MARKET_CONTEXT", "metrics": [], "source_role": "AUXILIARY_CONTINUOUS_MARKET_CONTEXT"}
+    base = _returns(base_record)
+    metrics = []
+    for other in CROSS.get(asset, []):
+        record = market_record(store, other)
+        if not record:
+            continue
+        series = _returns(record)
+        joined = pd.concat([base.rename("base"), series.rename("other")], axis=1).dropna().tail(60)
+        corr = float(joined["base"].corr(joined["other"])) if len(joined) >= 20 else None
+        if corr is not None and not isfinite(corr):
+            corr = None
+        bars = record.get("bars") or []
+        latest = float(bars[-1]["close"]) if bars else None
+        metrics.append(
+            {
+                "series": other,
+                "correlation_60d": corr,
+                "latest": latest,
+                "source_timestamp": record.get("source_timestamp"),
+                "source_role": record.get("source_role"),
+            }
+        )
+    return {
+        "status": "READY_AUTOMATIC_AUXILIARY",
+        "asset": asset,
+        "metrics": metrics,
+        "source_role": "AUXILIARY_CONTINUOUS_MARKET_CONTEXT",
+        "realtime_claim": False,
+        "computed_at": datetime.now(timezone.utc).isoformat(),
+        "causal_claim": False,
+    }
+
+
+def nq_fundamental_runtime_summary() -> dict:
+    store = RuntimeStateStore()
+    records = [
+        row
+        for row in store.list_provider("sec")
+        if str(row.get("dataset_id", "")).startswith("SEC_COMPANY_FACTS_")
+    ]
+    summary = store.read("sec_summary", "CURRENT_NDX_PROXY") or {}
+    return {
+        "coverage": summary,
+        "company_record_count": len(records),
+        "latest_retrieved_at": max(
+            (row.get("retrieved_at") or "" for row in records),
+            default=None,
+        ),
+        "source_role": "CURRENT_PROXY_UNIVERSE_NOT_HISTORICAL_MEMBERSHIP",
+    }
+
+
+def scenario_context(asset: str, technical: dict | None = None) -> dict:
+    asset = asset.upper()
+    regime = operational_regime_overlay()
+    technical = technical or {}
+    indicators = technical.get("indicators") or {}
+    factors = []
+    trend = indicators.get("trend_state")
+    if trend == "TREND_UP":
+        factors.append({"factor": "technical_trend", "state": "SUPPORTIVE"})
+    elif trend == "TREND_DOWN":
+        factors.append({"factor": "technical_trend", "state": "ADVERSE"})
+    else:
+        factors.append({"factor": "technical_trend", "state": "MIXED"})
+    risk = regime.get("risk_overlay")
+    factors.append(
+        {
+            "factor": "macro_risk_overlay",
+            "state": "ADVERSE" if risk == "Risk_Off" else "SUPPORTIVE" if risk == "Risk_On" else "MIXED",
+        }
+    )
+    cftc = RuntimeStateStore().read("cftc", f"{asset}_CFTC_POSITIONING") or {}
+    latest = (cftc.get("records") or [None])[-1]
+    net = latest.get("net_pct_oi") if latest else None
+    factors.append(
+        {
+            "factor": "cftc_positioning",
+            "state": "SUPPORTIVE" if net is not None and net > 0 else "ADVERSE" if net is not None and net < 0 else "MIXED",
+            "value": net,
+        }
+    )
+    score_map = {"SUPPORTIVE": 1, "ADVERSE": -1, "MIXED": 0}
+    score = sum(score_map[row["state"]] for row in factors)
+    state = "SUPPORTIVE_CONTEXT" if score >= 2 else "ADVERSE_CONTEXT" if score <= -2 else "MIXED_CONTEXT"
+    return {
+        "status": "AUTOMATIC_OPERATIONAL_CONTEXT",
+        "asset": asset,
+        "ordinal_context": state,
+        "factors": factors,
+        "numeric_probability": None,
+        "trade_signal": None,
+        "frozen_strategy_overridden": False,
+        "computed_at": datetime.now(timezone.utc).isoformat(),
+        "limitations": [
+            "운영용 서술 컨텍스트이며 Part 6C 예측확률 또는 Part 7 거래신호를 대체하지 않습니다.",
+            "검증되지 않은 확률이나 진입·손절·목표 가격을 생성하지 않습니다.",
+        ],
+    }

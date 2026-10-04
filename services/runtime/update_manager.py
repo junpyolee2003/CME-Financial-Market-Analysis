@@ -5,6 +5,7 @@ from datetime import datetime, timezone, timedelta
 
 from services.api.registry import MACRO_SERIES
 from .providers import CFTCAdapter,EIAAdapter,EIA_SERIES,FREDAdapter,CFTC_CONTRACTS
+from .market import YahooMarketContextAdapter, MARKET_SYMBOLS
 from .sec import SECCompanyFactsAdapter
 from .store import RuntimeStateStore
 
@@ -27,6 +28,10 @@ class UpdateManager:
         adapter=CFTCAdapter(); return [self._persist("cftc",f"{asset}_CFTC_POSITIONING",lambda asset=asset:adapter.fetch(asset)) for asset in (assets or list(CFTC_CONTRACTS))]
     def update_sec(self,tickers: list[str] | None=None) -> list[dict]:
         return SECCompanyFactsAdapter(store=self.store).refresh_proxy(tickers)
+    def update_market(self,keys: list[str] | None=None) -> list[dict]:
+        adapter=YahooMarketContextAdapter()
+        wanted=keys or list(MARKET_SYMBOLS)
+        return [self._persist("market",f"{key}_AUTO_AUX",lambda key=key:adapter.fetch(key)) for key in wanted]
     def update_calendar(self):
         from services.calendar.future import refresh_all
         return refresh_all(self.store)
@@ -47,7 +52,7 @@ class UpdateManager:
 
     def _health(self,provider,dataset,result,attempted):
         prior=self.store.read(provider,dataset) or {}
-        cadence=21600 if provider in {"fred","yahoo"} else 86400
+        cadence=900 if provider=="market" else 21600 if provider in {"fred","yahoo"} else 86400
         self.store.write("health",f"{provider}_{dataset}",{k:v for k,v in result.items() if k!="path"}|{
             "last_attempt":attempted,"last_successful_update":prior.get("last_successful_update"),
             "source_timestamp":prior.get("latest_observation_date") or prior.get("latest_observation_period"),
