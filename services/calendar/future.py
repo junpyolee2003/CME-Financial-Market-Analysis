@@ -31,6 +31,9 @@ from services.calendar.sources import (
     parse_g17,
     parse_ism,
     parse_earnings,
+    parse_issuer_earnings_ir,
+    merge_earnings_sources,
+    MAJOR_ISSUER_IR,
     load_current_earnings_universe,
     parse_cme,
     parse_fec_elections,
@@ -133,6 +136,11 @@ def _load_ism_verified_snapshot(today, live_access_status="CAPTCHA_CHALLENGE"):
     return events, raw, metadata
 
 
+def _schedule_ticker(item):
+    ticker = str(item.get("ticker") or "").upper()
+    return "ALPHABET" if ticker in {"GOOG", "GOOGL"} else ticker
+
+
 def collect(source, today, fetcher=fetch):
     url = SOURCES[source][1]
     texts = []
@@ -200,14 +208,44 @@ def collect(source, today, fetcher=fetch):
             },
         )
         texts.append(body)
-        events = parse_earnings(json.loads(body))
-        _, universe_metadata = load_current_earnings_universe()
+        provider_events = parse_earnings(json.loads(body))
+        universe, universe_metadata = load_current_earnings_universe()
+        official_events = []
+        official_pages_checked = 0
+        official_pages_failed = 0
+        for ticker, (company_name, issuer_url) in MAJOR_ISSUER_IR.items():
+            admitted = ticker in universe or (
+                ticker == "GOOGL" and ("GOOG" in universe or "GOOGL" in universe)
+            )
+            if not admitted:
+                continue
+            try:
+                issuer_body = fetcher(issuer_url)
+            except Exception:
+                official_pages_failed += 1
+                continue
+            official_pages_checked += 1
+            texts.append(issuer_body)
+            official_events.extend(
+                parse_issuer_earnings_ir(
+                    issuer_body, ticker, company_name, issuer_url
+                )
+            )
+        official_events = [
+            item
+            for item in official_events
+            if item.get("scheduled_date", "") >= today.isoformat()
+        ]
+        events = merge_earnings_sources(provider_events, official_events)
         coverage_metadata = {
             **universe_metadata,
             "matched_earnings_security_count": len(
-                {event.get("ticker") for event in events if event.get("ticker")}
+                {_schedule_ticker(event) for event in events if _schedule_ticker(event)}
             ),
             "future_earnings_event_count": len(events),
+            "official_ir_pages_checked": official_pages_checked,
+            "official_ir_pages_failed": official_pages_failed,
+            "official_ir_future_event_count": len(official_events),
             "universe_coverage_status": "CURRENT_DASHBOARD_UNIVERSE_AVAILABLE",
         }
     elif source == "fed_g17":
@@ -339,7 +377,7 @@ def collect(source, today, fetcher=fetch):
     if source == "earnings" and coverage_metadata:
         coverage_metadata.update(
             matched_earnings_security_count=len(
-                {event.get("ticker") for event in events if event.get("ticker")}
+                {_schedule_ticker(event) for event in events if _schedule_ticker(event)}
             ),
             future_earnings_event_count=len(events),
         )
@@ -724,6 +762,7 @@ def merge_events(history, scheduled):
         key=lambda e: (
             e.get("source_role") == "OFFICIAL_RELEASE_HISTORY",
             e.get("scheduled_at") is not None,
+            e.get("source_role") == "OFFICIAL_ISSUER_PUBLISHED_SCHEDULE",
             e.get("source_id", ""),
         ),
     ):
@@ -733,10 +772,12 @@ def merge_events(history, scheduled):
             (item.get("scheduled_date") or item.get("display_date", ""))[:10],
             item.get("stage", "RELEASE"),
         )
-        if item["event_type"] in {
+        if item.get("event_type") == "EARNINGS":
+            key += (_schedule_ticker(item) or item.get("company_name") or item.get("title_ko"),)
+        elif item["event_type"] in {
             "POLITICAL_FISCAL_POLICY",
             "GEOPOLITICAL",
-        } or item.get("event_type") == "EARNINGS" or item.get("event_subtype") in {
+        } or item.get("event_subtype") in {
             "OPEC_MEETING",
             "OPEC_PLUS_MEETING",
             "FED_SPEECH",

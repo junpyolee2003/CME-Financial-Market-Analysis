@@ -24,6 +24,8 @@ from services.calendar.sources import (
     parse_bls_schedule,
     parse_fec_elections,
     parse_ics,
+    parse_issuer_earnings_ir,
+    merge_earnings_sources,
 )
 from services.runtime.store import RuntimeStateStore
 
@@ -483,4 +485,56 @@ def test_schedule_change_tracking_promotes_time_and_reschedule(tmp_path, monkeyp
     event = next(row for row in two["events"] if row["ticker"] == "ADBE")
     assert event["schedule_change"] == "RESCHEDULED"
     assert event["previous_scheduled_date"] == "2026-10-20"
+
+def test_official_issuer_ir_date_overrides_provider_conflict():
+    html = """
+    <html><body><article>
+      <h2>Meta to Announce Third Quarter 2026 Results</h2>
+      <p>October 10, 2026</p>
+      <p>The company's third quarter 2026 financial results will be released
+      after market close on Wednesday, October 28th, 2026.</p>
+    </article></body></html>
+    """
+    official = [
+        row
+        for row in parse_issuer_earnings_ir(
+            html,
+            "META",
+            "META PLATFORMS INC",
+            "https://investor.atmeta.com/",
+        )
+        if row["scheduled_date"] >= "2026-10-04"
+    ]
+    assert len(official) == 1
+    assert official[0]["scheduled_date"] == "2026-10-28"
+    assert official[0]["time_precision"] == "AMC"
+    assert official[0]["source_role"] == "OFFICIAL_ISSUER_PUBLISHED_SCHEDULE"
+
+    provider = [
+        {
+            **official[0],
+            "scheduled_date": "2026-10-29",
+            "source_role": "THIRD_PARTY_PROVIDER_PUBLISHED_SCHEDULE",
+            "source_url": "https://finnhub.io/",
+        }
+    ]
+    merged = merge_earnings_sources(provider, official)
+    assert len(merged) == 1
+    assert merged[0]["scheduled_date"] == "2026-10-28"
+    assert merged[0]["source_role"] == "OFFICIAL_ISSUER_PUBLISHED_SCHEDULE"
+
+
+def test_issuer_ir_announced_soon_never_synthesizes_date():
+    html = """
+    <html><body><section>
+      <h3>When is the next earnings release?</h3>
+      <p>First quarter earnings for fiscal year 2027 will be announced soon.</p>
+    </section></body></html>
+    """
+    assert parse_issuer_earnings_ir(
+        html,
+        "MSFT",
+        "MICROSOFT CORP",
+        "https://www.microsoft.com/en-us/investor/",
+    ) == []
 

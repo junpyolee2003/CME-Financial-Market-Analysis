@@ -32,6 +32,15 @@ CURRENT_NDX_UNIVERSE = (
     Path(__file__).resolve().parents[2]
     / "analysis/nq/results/part2/current_ndx_universe.csv"
 )
+MAJOR_ISSUER_IR = {
+    "AAPL": ("APPLE INC", "https://www.apple.com/newsroom/topics/company-news/"),
+    "MSFT": ("MICROSOFT CORP", "https://www.microsoft.com/en-us/investor/"),
+    "GOOGL": ("ALPHABET INC", "https://abc.xyz/investor/"),
+    "AMZN": ("AMAZON.COM INC", "https://ir.aboutamazon.com/events/default.aspx"),
+    "META": ("META PLATFORMS INC", "https://investor.atmeta.com/investor-events/default.aspx?ShowEvents=FUTURE"),
+    "NVDA": ("NVIDIA CORP", "https://investor.nvidia.com/events-and-presentations/default.aspx"),
+    "TSLA": ("TESLA INC", "https://ir.tesla.com/"),
+}
 SOURCES = {
     "bls": ("BLS 공식 발표 일정", "https://www.bls.gov/schedule/news_release/bls.ics"),
     "bea": ("BEA 공식 발표 일정", "https://www.bea.gov/news/schedule"),
@@ -65,7 +74,7 @@ SOURCES = {
         "https://api.stlouisfed.org/fred/release/dates",
     ),
     "earnings": (
-        "Finnhub 기업 실적 일정",
+        "기업 실적 일정 · Finnhub + 공식 IR 보강",
         "https://finnhub.io/api/v1/calendar/earnings",
     ),
     "cme_calendar": (
@@ -978,6 +987,180 @@ def load_current_earnings_universe(path=CURRENT_NDX_UNIVERSE):
     }
 
 
+_MONTH_TOKEN = (
+    r"Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+    r"Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|"
+    r"Nov(?:ember)?|Dec(?:ember)?"
+)
+
+
+def _named_dates(value):
+    rows = []
+    for match in re.finditer(
+        rf"\b({_MONTH_TOKEN})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(20\d{{2}})\b",
+        value or "",
+        re.I,
+    ):
+        token = match[1].rstrip(".")
+        month = None
+        for index, full in enumerate(calendar.month_name[1:], start=1):
+            if full.lower().startswith(token[:3].lower()):
+                month = index
+                break
+        if month is None:
+            continue
+        try:
+            rows.append(date(int(match[3]), month, int(match[2])))
+        except ValueError:
+            pass
+    return rows
+
+
+def _earnings_quarter_identity(value):
+    text = value or ""
+    match = re.search(r"\bQ([1-4])\s*(20\d{2})\b", text, re.I)
+    if match:
+        return int(match[2]), int(match[1])
+    words = {"first": 1, "second": 2, "third": 3, "fourth": 4}
+    match = re.search(
+        r"\b(first|second|third|fourth)\s+quarter\s+(20\d{2})\b",
+        text,
+        re.I,
+    )
+    if match:
+        return int(match[2]), words[match[1].lower()]
+    return None, None
+
+
+def parse_issuer_earnings_ir(text, ticker, company_name, source_url):
+    """Extract only explicit issuer-published earnings/result dates; never forecast."""
+    soup = BeautifulSoup(text, "html.parser")
+    rows = []
+    seen_blocks = set()
+    candidates = soup.select(
+        "article, tr, li, [class*='event'], [class*='press-release'], [class*='news']"
+    )
+    candidates.append(soup)
+    for node in candidates:
+        value = re.sub(r"\s+", " ", node.get_text(" ", strip=True)).strip()
+        if not value or value in seen_blocks or len(value) > 2200:
+            continue
+        seen_blocks.add(value)
+        if not re.search(
+            r"earnings|financial results|quarterly results|results conference call|earnings call",
+            value,
+            re.I,
+        ):
+            continue
+        dates = []
+        # Prefer the date in an explicit future-results sentence, not the article's
+        # own publication date printed at the top of a press release.
+        explicit = re.search(
+            rf"(?:earnings|financial results|quarterly results).{{0,220}}?"
+            rf"(?:will\s+(?:be\s+)?(?:released|announced|reported)|"
+            rf"to\s+announce|conference\s+call).{{0,180}}?"
+            rf"({_MONTH_TOKEN})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(20\d{{2}})",
+            value,
+            re.I,
+        )
+        if explicit:
+            dates = _named_dates(" ".join(explicit.groups()))
+        if not dates:
+            dates = _named_dates(value)
+        if not dates:
+            continue
+        fiscal_year, fiscal_quarter = _earnings_quarter_identity(value)
+        precision = (
+            "AMC"
+            if re.search(r"after\s+(?:the\s+)?market\s+close|after\s+market\s+close", value, re.I)
+            else "BMO"
+            if re.search(r"before\s+(?:the\s+)?market\s+(?:open|opens)|before\s+market\s+open", value, re.I)
+            else "TIME_UNKNOWN"
+        )
+        for release_day in dates:
+            item = event(
+                "earnings",
+                "NDX_EARNINGS",
+                company_name + " 실적 발표",
+                release_day.isoformat(),
+                category="EARNINGS",
+                assets=["NQ"],
+                zone="America/New_York",
+                precision=precision,
+                importance="HIGH",
+                source=f"{company_name} 공식 IR",
+                source_url=source_url,
+                source_role="OFFICIAL_ISSUER_PUBLISHED_SCHEDULE",
+                source_identifier=(
+                    f"IR:{ticker}:{fiscal_year}:Q{fiscal_quarter}"
+                    if fiscal_year and fiscal_quarter
+                    else f"IR:{ticker}:{release_day.isoformat()}"
+                ),
+                ticker=ticker,
+                company_name=company_name,
+                fiscal_year=fiscal_year,
+                fiscal_quarter=fiscal_quarter,
+                schedule_basis="OFFICIAL_ISSUER_IR_EXPLICIT_DATE",
+            )
+            item["event_id"] = (
+                f"earnings:NDX_EARNINGS:{release_day.isoformat()}:RELEASE:{ticker}:IR"
+            )
+            rows.append(item)
+    return _deduplicate_events(rows)
+
+
+def _earnings_company_key(item):
+    ticker = str(item.get("ticker") or "").upper()
+    return "ALPHABET" if ticker in {"GOOG", "GOOGL"} else ticker
+
+
+def merge_earnings_sources(provider_rows, official_rows):
+    """Issuer IR overrides conflicting third-party dates for the same company."""
+    official_by_company = {}
+    for row in official_rows:
+        official_by_company.setdefault(_earnings_company_key(row), []).append(row)
+    retained_provider = []
+    for row in provider_rows:
+        company = _earnings_company_key(row)
+        official = official_by_company.get(company, [])
+        if official and all(
+            candidate.get("scheduled_date") != row.get("scheduled_date")
+            for candidate in official
+        ):
+            continue
+        retained_provider.append(row)
+    merged = {}
+    for row in retained_provider + official_rows:
+        company = _earnings_company_key(row)
+        key = (company, row.get("scheduled_date"))
+        prior = merged.get(key)
+        if prior is None:
+            merged[key] = dict(row)
+            continue
+        # Keep provider session precision if issuer gives only a date, but all
+        # issuer provenance/date fields win.
+        precision = row.get("time_precision")
+        if (
+            row.get("source_role") == "OFFICIAL_ISSUER_PUBLISHED_SCHEDULE"
+            and precision == "TIME_UNKNOWN"
+            and prior.get("time_precision") in {"BMO", "AMC", "DURING_SESSION"}
+        ):
+            precision = prior.get("time_precision")
+        merged[key] = {
+            **prior,
+            **{k: v for k, v in row.items() if v is not None},
+            "time_precision": precision,
+            "source_references": sorted(
+                {
+                    prior.get("source_url") or "",
+                    row.get("source_url") or "",
+                }
+                - {""}
+            ),
+        }
+    return list(merged.values())
+
+
 def parse_earnings(raw, universe_path=CURRENT_NDX_UNIVERSE):
     universe, universe_metadata = load_current_earnings_universe(universe_path)
     candidates = []
@@ -1017,6 +1200,7 @@ def parse_earnings(raw, universe_path=CURRENT_NDX_UNIVERSE):
             zone="America/New_York",
             precision=precision,
             importance="HIGH",
+            source_role="THIRD_PARTY_PROVIDER_PUBLISHED_SCHEDULE",
             source_identifier=(
                 f"FINNHUB:{symbol}:{fiscal_year}:Q{fiscal_quarter}"
                 if fiscal_year and fiscal_quarter
