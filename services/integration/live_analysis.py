@@ -148,7 +148,9 @@ CROSS = {
 
 
 def _returns(record: dict) -> pd.Series:
-    bars = record.get("bars") or []
+    bars = list(record.get("bars") or [])
+    if record.get("latest_bar_completion_status") == "PROVIDER_DAILY_BAR_MAY_BE_INCOMPLETE" and len(bars) > 1:
+        bars = bars[:-1]
     if not bars:
         return pd.Series(dtype=float)
     frame = pd.DataFrame(bars)
@@ -195,6 +197,7 @@ def cross_asset_context(asset: str) -> dict:
         "realtime_claim": False,
         "computed_at": datetime.now(timezone.utc).isoformat(),
         "causal_claim": False,
+        "latest_incomplete_daily_bar_excluded": True,
     }
 
 

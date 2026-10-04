@@ -108,10 +108,13 @@ class YahooMarketContextAdapter:
             "last_successful_update": retrieved.isoformat(),
             "freshness_status": "AUXILIARY",
             "data_quality_status": "CURRENT_AUXILIARY_PROXY_NOT_EXCHANGE_ENTITLED",
+            "bar_interval": "1d",
+            "latest_bar_completion_status": "PROVIDER_DAILY_BAR_MAY_BE_INCOMPLETE",
             "bars": bars[-400:],
             "limitations": [
                 "Yahoo 연속선물/지수 보조 컨텍스트이며 실제 선택 CME 계약 시세가 아닙니다.",
                 "실시간 권한을 주장하지 않으며 주문·손절·계약수 산출 기준가격으로 사용하지 않습니다.",
+                "당일 일봉은 공급자 시각 기준 장중 미완성 봉일 수 있습니다.",
             ],
         }
 

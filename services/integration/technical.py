@@ -44,7 +44,7 @@ def technical_state(asset: str) -> dict[str,Any]:
         role="AUXILIARY_CONTINUOUS_MARKET_CONTEXT"
         state_class="CURRENT_OPERATIONAL_STATE"
         automatic="IMPLEMENTED_15_MINUTE_MARKET_REFRESH"
-        limitations=["자동 갱신 연속선물 보조 컨텍스트이며 실제 선택 CME 계약 시세가 아닙니다.","장중 체결 신호나 주문 기준가격으로 사용하지 않습니다."]
+        limitations=["자동 갱신 연속선물 보조 컨텍스트이며 실제 선택 CME 계약 시세가 아닙니다.","당일 일봉은 장중 미완성일 수 있으며 체결 신호나 주문 기준가격으로 사용하지 않습니다."]
     except ValueError:
         bars=auxiliary_bars(asset)
         provider="Yahoo auxiliary"
@@ -58,6 +58,7 @@ def technical_state(asset: str) -> dict[str,Any]:
     values={key:_value(latest.get(key)) for key in keys}
     return {"asset":asset,"as_of":latest["timestamp"].isoformat(),"interval":"1D","provider":provider,"source_role":role,
         "historical_or_current":state_class,"freshness_status":"AUXILIARY","automatic_update_status":automatic,
+        "bar_completion_status":"PROVIDER_DAILY_BAR_MAY_BE_INCOMPLETE" if state_class=="CURRENT_OPERATIONAL_STATE" else "TRACKED_HISTORICAL_DAILY_BAR",
         "valid_for_actual_contract_execution":False,"indicators":values,
         "system_overlays":{"source":"SYSTEM_GENERATED","as_of":latest["timestamp"].isoformat(),
             "structures":json.loads(result["structures"].to_json(orient="records",date_format="iso")),
