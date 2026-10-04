@@ -125,3 +125,10 @@ class MarketInputTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_yahoo_market_context_keeps_long_daily_history_source_code():
+    from pathlib import Path
+    source=(Path(__file__).resolve().parents[1]/"services/runtime/market.py").read_text(encoding="utf-8")
+    assert '"range": "10y"' in source
+    assert '"bars": bars[-3000:]' in source
