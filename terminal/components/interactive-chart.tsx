@@ -588,7 +588,7 @@ export function InteractiveChart({
           <button
             key={t}
             disabled={!onInterval || (scalar && t !== "1D")}
-            title={onInterval ? t : "이 데이터셋은 시간봉 변경을 지원하지 않습니다."}
+            title={onInterval ? t : "실제 장중 봉 공급자 필요"}
             className={interval === t ? "active" : ""}
             onClick={() => onInterval?.(t)}
           >
