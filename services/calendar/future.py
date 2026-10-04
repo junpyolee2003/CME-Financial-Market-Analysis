@@ -26,6 +26,7 @@ from services.calendar.sources import (
     parse_g17,
     parse_ism,
     parse_earnings,
+    load_current_earnings_universe,
     parse_cme,
     parse_official_structured,
     OFFICIAL_SOURCES,
@@ -40,6 +41,7 @@ def collect(source, today, fetcher=fetch):
     url = SOURCES[source][1]
     texts = []
     events = []
+    coverage_metadata = {}
     if source == "fred_calendar":
         key = os.getenv("FRED_API_KEY")
         if not key:
@@ -74,6 +76,15 @@ def collect(source, today, fetcher=fetch):
         )
         texts.append(body)
         events = parse_earnings(json.loads(body))
+        _, universe_metadata = load_current_earnings_universe()
+        coverage_metadata = {
+            **universe_metadata,
+            "matched_earnings_security_count": len(
+                {event.get("ticker") for event in events if event.get("ticker")}
+            ),
+            "future_earnings_event_count": len(events),
+            "universe_coverage_status": "CURRENT_DASHBOARD_UNIVERSE_AVAILABLE",
+        }
     else:
         if source == "policy_calendar":
             url = os.getenv("OFFICIAL_POLICY_CALENDAR_URL")
@@ -109,6 +120,22 @@ def collect(source, today, fetcher=fetch):
         else:
             events = parse_html_schedule(body, source)
     events = [e for e in events if e["scheduled_date"] >= today.isoformat()]
+    if source == "earnings" and coverage_metadata:
+        coverage_metadata.update(
+            matched_earnings_security_count=len(
+                {event.get("ticker") for event in events if event.get("ticker")}
+            ),
+            future_earnings_event_count=len(events),
+        )
+        for item in events:
+            item.update(
+                matched_earnings_security_count=coverage_metadata[
+                    "matched_earnings_security_count"
+                ],
+                future_earnings_event_count=coverage_metadata[
+                    "future_earnings_event_count"
+                ],
+            )
     if not events:
         reason = {
             "cme_calendar": "NO_VERIFIED_PUBLIC_CME_STRUCTURED_ROWS",
@@ -118,7 +145,12 @@ def collect(source, today, fetcher=fetch):
     for e in events:
         if source == "policy_calendar":
             e["source_url"] = url
-    return events, hashlib.sha256("\n".join(texts).encode()).hexdigest(), url
+    return (
+        events,
+        hashlib.sha256("\n".join(texts).encode()).hexdigest(),
+        url,
+        coverage_metadata,
+    )
 
 
 def refresh_source(source, store=None, now=None, fetcher=fetch):
@@ -157,8 +189,34 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
         "events": prior.get("events", []),
         "source_document_sha256": prior.get("source_document_sha256"),
     }
+    if source == "earnings":
+        status.update(
+            universe_security_count=prior.get("universe_security_count"),
+            universe_source_role=prior.get("universe_source_role"),
+            matched_earnings_security_count=prior.get(
+                "matched_earnings_security_count", 0
+            ),
+            future_earnings_event_count=prior.get("future_earnings_event_count", 0),
+            universe_coverage_status=prior.get(
+                "universe_coverage_status", "CURRENT_DASHBOARD_UNIVERSE_UNAVAILABLE"
+            ),
+        )
+        try:
+            _, universe_metadata = load_current_earnings_universe()
+            status.update(
+                **universe_metadata,
+                universe_coverage_status="CURRENT_DASHBOARD_UNIVERSE_AVAILABLE",
+            )
+        except ValueError:
+            status.update(
+                universe_security_count=None,
+                universe_source_role=None,
+                matched_earnings_security_count=0,
+                future_earnings_event_count=0,
+                universe_coverage_status="CURRENT_DASHBOARD_UNIVERSE_UNAVAILABLE",
+            )
     try:
-        events, digest, url = collect(source, now.date(), fetcher)
+        events, digest, url, coverage_metadata = collect(source, now.date(), fetcher)
         for e in events:
             e.update(
                 fetched_at=stamp, available_at=stamp, source_document_sha256=digest
@@ -175,6 +233,7 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
             error_state=None,
             error_message_safe=None,
             safe_error_reason=None,
+            **coverage_metadata,
         )
     except Exception as exc:
         access_ok = isinstance(exc, ValueError)
@@ -344,7 +403,7 @@ def merge_events(history, scheduled):
         if item["event_type"] in {
             "POLITICAL_FISCAL_POLICY",
             "GEOPOLITICAL",
-        } or item.get("event_subtype") in {
+        } or item.get("event_type") == "EARNINGS" or item.get("event_subtype") in {
             "OPEC_MEETING",
             "OPEC_PLUS_MEETING",
             "FED_SPEECH",

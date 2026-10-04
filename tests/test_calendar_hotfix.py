@@ -1,0 +1,199 @@
+"""Narrow native-calendar hotfix contracts; never invokes research runners."""
+
+from __future__ import annotations
+
+import csv
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from services.calendar.future import refresh_source
+from services.calendar.sources import (
+    load_current_earnings_universe,
+    parse_earnings,
+    parse_g17,
+    parse_ism,
+)
+from services.runtime.store import RuntimeStateStore
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "tests/fixtures/calendar"
+NOW = datetime(2026, 10, 3, tzinfo=timezone.utc)
+
+
+def fixture(name: str) -> str:
+    return (FIXTURES / name).read_text(encoding="utf-8")
+
+
+def write_universe(path: Path) -> None:
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=[
+                "ticker",
+                "company_name",
+                "source_role",
+                "historical_research_allowed",
+                "current_dashboard_allowed",
+            ],
+        )
+        writer.writeheader()
+        writer.writerows(
+            [
+                {
+                    "ticker": "ADBE",
+                    "company_name": "ADOBE INC",
+                    "source_role": "PROXY_QQQ_HOLDINGS",
+                    "historical_research_allowed": "False",
+                    "current_dashboard_allowed": "True",
+                },
+                {
+                    "ticker": "OUT",
+                    "company_name": "OUTSIDE",
+                    "source_role": "TEST_EXCLUDED",
+                    "historical_research_allowed": "False",
+                    "current_dashboard_allowed": "False",
+                },
+                {
+                    "ticker": "GOOG",
+                    "company_name": "ALPHABET CLASS C",
+                    "source_role": "PROXY_QQQ_HOLDINGS",
+                    "historical_research_allowed": "False",
+                    "current_dashboard_allowed": "True",
+                },
+                {
+                    "ticker": "GOOGL",
+                    "company_name": "ALPHABET CLASS A",
+                    "source_role": "PROXY_QQQ_HOLDINGS",
+                    "historical_research_allowed": "False",
+                    "current_dashboard_allowed": "True",
+                },
+            ]
+        )
+
+
+def test_g17_live_prose_shape_and_future_filter(tmp_path):
+    rows = parse_g17(fixture("g17_release_dates.html"))
+    future = [row for row in rows if row["scheduled_date"] >= "2026-10-03"]
+    assert [row["scheduled_date"] for row in future] == [
+        "2026-10-16",
+        "2026-11-17",
+        "2026-12-16",
+    ]
+    assert all(row["source_timezone"] == "America/New_York" for row in future)
+    assert len({row["event_id"] for row in rows}) == len(rows)
+    status = refresh_source(
+        "fed_g17",
+        RuntimeStateStore(tmp_path),
+        NOW,
+        lambda _: fixture("g17_release_dates.html"),
+    )
+    assert status["status"] == "VERIFIED_FUTURE_SCHEDULE"
+    assert status["nearest_verified_future_event"].startswith("2026-10-16T09:15")
+
+
+def test_ism_semantic_columns_preserve_published_shifted_days(tmp_path):
+    status = refresh_source(
+        "ism",
+        RuntimeStateStore(tmp_path),
+        NOW,
+        lambda _: fixture("ism_release_calendar.html"),
+    )
+    assert status["status"] == "VERIFIED_FUTURE_SCHEDULE"
+    observed = {(row["event_subtype"], row["scheduled_date"]) for row in status["events"]}
+    assert observed == {
+        ("ISM_SERVICES", "2026-10-05"),
+        ("ISM_MANUFACTURING", "2026-11-02"),
+        ("ISM_SERVICES", "2026-11-04"),
+        ("ISM_MANUFACTURING", "2026-12-01"),
+        ("ISM_SERVICES", "2026-12-03"),
+    }
+    assert all(row["source_timezone"] == "America/New_York" for row in status["events"])
+    assert not any("FORECAST" in row["event_subtype"] for row in status["events"])
+
+
+def test_earnings_uses_current_universe_sessions_and_share_class_ids(tmp_path):
+    universe = tmp_path / "universe.csv"
+    write_universe(universe)
+    rows = parse_earnings(
+        {
+            "earningsCalendar": [
+                {"symbol": "ADBE", "date": "2026-10-20", "hour": "bmo"},
+                {"symbol": "OUT", "date": "2026-10-20", "hour": "amc"},
+                {"symbol": "GOOG", "date": "2026-10-21", "hour": "amc"},
+                {"symbol": "GOOGL", "date": "2026-10-21", "hour": "dmh"},
+                {"symbol": "ADBE", "date": "2026-10-20"},
+            ]
+        },
+        universe,
+    )
+    assert {row["ticker"] for row in rows} == {"ADBE", "GOOG", "GOOGL"}
+    assert {row["ticker"]: row["time_precision"] for row in rows} == {
+        "ADBE": "BMO",
+        "GOOG": "AMC",
+        "GOOGL": "DURING_SESSION",
+    }
+    assert len(rows) == len({row["event_id"] for row in rows}) == 3
+    assert all(row["event_subtype"] == "NDX_EARNINGS" for row in rows)
+    assert all(row["universe_historical_research_allowed"] is False for row in rows)
+    assert all(row["universe_source_role"] == "PROXY_QQQ_HOLDINGS" for row in rows)
+
+    reversed_rows = parse_earnings(
+        {
+            "earningsCalendar": [
+                {"symbol": "ADBE", "date": "2026-10-20"},
+                {"symbol": "ADBE", "date": "2026-10-20", "hour": "bmo"},
+            ]
+        },
+        universe,
+    )
+    assert len(reversed_rows) == 1
+    assert reversed_rows[0]["time_precision"] == "BMO"
+
+
+def test_earnings_time_unknown_and_missing_or_invalid_universe_fail_closed(tmp_path):
+    universe = tmp_path / "universe.csv"
+    write_universe(universe)
+    row = parse_earnings(
+        {"earningsCalendar": [{"symbol": "ADBE", "date": "2026-10-20"}]},
+        universe,
+    )[0]
+    assert row["time_precision"] == "TIME_UNKNOWN" and row["scheduled_at"] is None
+    with pytest.raises(ValueError, match="MISSING"):
+        parse_earnings({"earningsCalendar": []}, tmp_path / "missing.csv")
+    malformed = tmp_path / "malformed.csv"
+    malformed.write_text("ticker,current_dashboard_allowed\nADBE,True\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="SCHEMA_INVALID"):
+        load_current_earnings_universe(malformed)
+
+
+def test_real_current_universe_is_current_only_proxy_metadata():
+    universe, metadata = load_current_earnings_universe()
+    assert len(universe) == metadata["universe_security_count"] == 100
+    assert metadata["universe_source_role"] == "PROXY_QQQ_HOLDINGS"
+    assert metadata["universe_historical_research_allowed"] is False
+    assert metadata["universe_current_dashboard_allowed"] is True
+    assert "ADBE" in universe
+
+
+def test_earnings_refresh_exposes_coverage_metadata(tmp_path, monkeypatch):
+    monkeypatch.setenv("FINNHUB_API_KEY", "fixture-key")
+    payload = json.dumps(
+        {
+            "earningsCalendar": [
+                {"symbol": "ADBE", "date": "2026-10-20", "hour": "amc"},
+                {"symbol": "OUT", "date": "2026-10-20", "hour": "bmo"},
+            ]
+        }
+    )
+    status = refresh_source(
+        "earnings", RuntimeStateStore(tmp_path), NOW, lambda *_: payload
+    )
+    assert status["status"] == "VERIFIED_FUTURE_SCHEDULE"
+    assert status["universe_security_count"] == 100
+    assert status["universe_source_role"] == "PROXY_QQQ_HOLDINGS"
+    assert status["matched_earnings_security_count"] == 1
+    assert status["future_earnings_event_count"] == 1

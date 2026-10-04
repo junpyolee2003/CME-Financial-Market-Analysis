@@ -43,7 +43,10 @@ def main() -> int:
 
         with tempfile.TemporaryDirectory(prefix="cme-calendar-acceptance-") as temp:
             rows = refresh_all(RuntimeStateStore(Path(temp)))
-        print("source_id\tstatus\tevents\tnearest\terror_type\tsafe_message")
+        print(
+            "source_id\tstatus\tevents\tnearest\terror_type\tsafe_message"
+            "\tuniverse_count\tuniverse_role\tmatched_earnings\tfuture_earnings"
+        )
         for row in sorted(rows, key=lambda item: item["source_id"]):
             print(
                 "\t".join(
@@ -57,6 +60,10 @@ def main() -> int:
                         row.get("nearest_verified_future_event"),
                         row.get("error_state"),
                         row.get("safe_error_reason") or row.get("error_message_safe"),
+                        row.get("universe_security_count"),
+                        row.get("universe_source_role"),
+                        row.get("matched_earnings_security_count"),
+                        row.get("future_earnings_event_count"),
                     )
                 )
             )

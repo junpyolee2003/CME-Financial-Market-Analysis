@@ -151,7 +151,8 @@ def test_earnings_session_precision_does_not_invent_time():
             ]
         }
     )
-    assert len(merge_events([], rows)) == 4
+    assert len(merge_events([], rows)) == 5
+    assert len({e["event_id"] for e in rows}) == 5
     assert all(
         e["time_precision"] == "AMC"
         and e["scheduled_at"] is None

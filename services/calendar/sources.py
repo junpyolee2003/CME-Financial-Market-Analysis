@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 import calendar
+import csv
 from datetime import date, datetime, time, timedelta, timezone
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
@@ -16,6 +18,10 @@ from services.calendar.service import normalize_event
 from services.calendar.taxonomy import TAXONOMY, OFFICIAL_SOURCES
 
 ALL_ASSETS = ["NQ", "GC", "SI", "CL", "NG"]
+CURRENT_NDX_UNIVERSE = (
+    Path(__file__).resolve().parents[2]
+    / "analysis/nq/results/part2/current_ndx_universe.csv"
+)
 SOURCES = {
     "bls": ("BLS 공식 발표 일정", "https://www.bls.gov/schedule/news_release/bls.ics"),
     "bea": ("BEA 공식 발표 일정", "https://www.bea.gov/news/schedule"),
@@ -601,8 +607,53 @@ def parse_g17(text):
     soup = BeautifulSoup(text, "html.parser")
     page = soup.get_text(" ", strip=True)
     rows = []
+    # The live Board page publishes each year's schedule as a prose date list.
+    # Treat the month/day tokens in that statement as explicit dates; never
+    # generate a monthly cadence.
+    for node in soup.find_all(["p", "li"]):
+        value = node.get_text(" ", strip=True)
+        year_match = re.search(r"\b(20\d{2})\b", value)
+        clock = re.search(
+            r"published\s+at\s+(\d{1,2}):(\d{2})\s*([ap])\.?m\.?(?:\s+(?:ET|Eastern(?:\s+Time)?))?\s+on\b",
+            value,
+            re.I,
+        )
+        if not year_match or not clock:
+            continue
+        year = int(year_match[1])
+        hour = int(clock[1]) % 12 + (12 if clock[3].lower() == "p" else 0)
+        minute = int(clock[2])
+        schedule = value[clock.end() :]
+        for match in re.finditer(
+            r"\b(" + "|".join(calendar.month_name[1:]) + r")\s+(\d{1,2})(?:,?\s+(20\d{2}))?\b",
+            schedule,
+            re.I,
+        ):
+            try:
+                month = next(
+                    index
+                    for index, name in enumerate(calendar.month_name[1:], start=1)
+                    if name.lower() == match[1].lower()
+                )
+                day = date(int(match[3] or year), month, int(match[2]))
+            except (StopIteration, ValueError):
+                continue
+            rows.append(
+                event(
+                    "fed_g17",
+                    "INDPRO",
+                    "미국 산업생산",
+                    day.isoformat(),
+                    hour=(hour, minute),
+                    zone="America/New_York",
+                    schedule_basis="FEDERAL_RESERVE_EXPLICIT_YEARLY_PROSE_SCHEDULE",
+                )
+            )
+    # Retain support for Board-owned table/monthly-calendar representations.
     for node in _schedule_blocks(soup):
         value = node.get_text(" ", strip=True)
+        if re.search(r"published\s+at\s+\d{1,2}:\d{2}.*?\s+on\b", value, re.I):
+            continue
         if not re.search(r"industrial production|G\.17", value, re.I) and not re.search(
             r"G\.17.*release dates|industrial production.*release dates", page, re.I
         ):
@@ -619,17 +670,76 @@ def parse_ism(text):
     soup = BeautifulSoup(text, "html.parser")
     page = soup.get_text(" ", strip=True)
     rows = []
-    for node in _schedule_blocks(soup):
-        value = node.get_text(" ", strip=True)
-        if re.search(r"manufacturing", value, re.I):
-            subtype, title = "ISM_MANUFACTURING", "ISM 제조업"
-        elif re.search(r"services", value, re.I):
-            subtype, title = "ISM_SERVICES", "ISM 서비스업"
-        else:
+    explicit_ten_et = bool(
+        re.search(r"10:00\s*a\.?m\.?\s*(?:ET|Eastern(?:\s+Time)?)", page, re.I)
+        and re.search(r"Manufacturing\s+PMI", page, re.I)
+        and re.search(r"Services\s+PMI", page, re.I)
+    )
+    for table in soup.find_all("table"):
+        table_rows = table.find_all("tr")
+        header_at = None
+        indexes = None
+        for row_index, row in enumerate(table_rows):
+            cells = [cell.get_text(" ", strip=True) for cell in row.find_all(["th", "td"])]
+            lowered = [re.sub(r"\s+", " ", cell).lower() for cell in cells]
+            try:
+                month_index = next(i for i, cell in enumerate(lowered) if "month" in cell)
+                manufacturing_index = next(
+                    i
+                    for i, cell in enumerate(lowered)
+                    if "manufacturing" in cell and "pmi" in cell
+                )
+                services_index = next(
+                    i for i, cell in enumerate(lowered) if "services" in cell and "pmi" in cell
+                )
+            except StopIteration:
+                continue
+            header_at = row_index
+            indexes = (month_index, manufacturing_index, services_index)
+            break
+        if header_at is None or indexes is None:
             continue
-        day, hour, zone = _explicit_datetime(node, page, _explicit_year_context(node, page))
-        if day:
-            rows.append(event("ism", subtype, title, day.isoformat(), hour=hour, zone=zone))
+        month_index, manufacturing_index, services_index = indexes
+        table_year = _explicit_year_context(table, page)
+        for row in table_rows[header_at + 1 :]:
+            cells = [cell.get_text(" ", strip=True) for cell in row.find_all(["th", "td"])]
+            if len(cells) <= max(indexes):
+                continue
+            month_cell = cells[month_index]
+            try:
+                month = next(
+                    index
+                    for index, name in enumerate(calendar.month_name[1:], start=1)
+                    if re.search(rf"\b{re.escape(name)}\b", month_cell, re.I)
+                )
+            except StopIteration:
+                continue
+            row_year = re.search(r"\b(20\d{2})\b", month_cell)
+            year = int(row_year[1]) if row_year else table_year
+            if year is None:
+                continue
+            for cell_index, subtype, title in (
+                (manufacturing_index, "ISM_MANUFACTURING", "ISM 제조업"),
+                (services_index, "ISM_SERVICES", "ISM 서비스업"),
+            ):
+                day_match = re.search(r"\b(\d{1,2})\b", cells[cell_index])
+                if not day_match:
+                    continue
+                try:
+                    release_day = date(year, month, int(day_match[1]))
+                except ValueError:
+                    continue
+                rows.append(
+                    event(
+                        "ism",
+                        subtype,
+                        title,
+                        release_day.isoformat(),
+                        hour=(10, 0) if explicit_ten_et else None,
+                        zone="America/New_York" if explicit_ten_et else None,
+                        schedule_basis="ISM_EXPLICIT_SEMANTIC_RELEASE_TABLE",
+                    )
+                )
     return _deduplicate_events(rows)
 
 
@@ -640,40 +750,101 @@ def _deduplicate_events(rows):
     return list(unique.values())
 
 
-def parse_earnings(raw):
-    names = {
-        "GOOGL": "Alphabet",
-        "GOOG": "Alphabet",
-        "MSFT": "Microsoft",
-        "NVDA": "NVIDIA",
-        "AAPL": "Apple",
-        "AMZN": "Amazon",
-        "META": "Meta",
-        "AVGO": "Broadcom",
-        "TSLA": "Tesla",
+def load_current_earnings_universe(path=CURRENT_NDX_UNIVERSE):
+    """Load the current-only dashboard universe; never a historical membership set."""
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError("CURRENT_DASHBOARD_UNIVERSE_MISSING")
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        required = {
+            "ticker",
+            "company_name",
+            "source_role",
+            "historical_research_allowed",
+            "current_dashboard_allowed",
+        }
+        if not reader.fieldnames or not required.issubset(reader.fieldnames):
+            raise ValueError("CURRENT_DASHBOARD_UNIVERSE_SCHEMA_INVALID")
+        admitted = {}
+        source_roles = set()
+        for row in reader:
+            if str(row.get("current_dashboard_allowed", "")).strip().lower() != "true":
+                continue
+            if str(row.get("historical_research_allowed", "")).strip().lower() != "false":
+                raise ValueError("CURRENT_UNIVERSE_HISTORICAL_RESEARCH_FORBIDDEN")
+            ticker = str(row.get("ticker", "")).strip().upper()
+            if not ticker:
+                raise ValueError("CURRENT_DASHBOARD_UNIVERSE_TICKER_MISSING")
+            admitted[ticker] = {
+                "company_name": str(row.get("company_name") or ticker).strip(),
+                "source_role": str(row.get("source_role") or "UNKNOWN").strip(),
+            }
+            source_roles.add(admitted[ticker]["source_role"])
+    if not admitted:
+        raise ValueError("CURRENT_DASHBOARD_UNIVERSE_EMPTY")
+    root = Path(__file__).resolve().parents[2]
+    try:
+        universe_path = str(path.resolve().relative_to(root.resolve()))
+    except ValueError:
+        universe_path = "EXTERNAL_TEST_OR_RUNTIME_PATH"
+    return admitted, {
+        "universe_security_count": len(admitted),
+        "universe_source_role": (
+            next(iter(source_roles)) if len(source_roles) == 1 else sorted(source_roles)
+        ),
+        "universe_historical_research_allowed": False,
+        "universe_current_dashboard_allowed": True,
+        "universe_path": universe_path,
     }
-    rows = []
+
+
+def parse_earnings(raw, universe_path=CURRENT_NDX_UNIVERSE):
+    universe, universe_metadata = load_current_earnings_universe(universe_path)
+    candidates = []
     for r in raw.get("earningsCalendar", []):
-        symbol = r.get("symbol")
-        if symbol not in names or not r.get("date"):
+        symbol = str(r.get("symbol") or "").strip().upper()
+        if symbol not in universe or not r.get("date"):
+            continue
+        try:
+            release_day = date.fromisoformat(str(r["date"])[:10]).isoformat()
+        except ValueError:
             continue
         precision = {"bmo": "BMO", "amc": "AMC", "dmh": "DURING_SESSION"}.get(
-            r.get("hour"), "TIME_UNKNOWN"
+            str(r.get("hour") or "").lower(), "TIME_UNKNOWN"
         )
-        rows.append(
-            event(
-                "earnings",
-                "EARNINGS_" + ("GOOGL" if symbol == "GOOG" else symbol),
-                names[symbol] + " 실적 발표",
-                r["date"],
-                category="EARNINGS",
-                assets=["NQ"],
-                zone="America/New_York",
-                precision=precision,
-                importance="HIGH",
-                source_identifier=f'FINNHUB:{symbol}:{r["date"]}',
-            )
+        candidates.append((symbol, release_day, precision))
+    precision_rank = {"BMO": 0, "DURING_SESSION": 1, "AMC": 2, "TIME_UNKNOWN": 3}
+    unique = {}
+    for symbol, release_day, precision in candidates:
+        key = (symbol, release_day)
+        candidate = (symbol, release_day, precision)
+        prior = unique.get(key)
+        if prior is None or precision_rank[precision] < precision_rank[prior[2]]:
+            unique[key] = candidate
+    matched_count = len({symbol for symbol, _, _ in unique.values()})
+    event_count = len(unique)
+    rows = []
+    for symbol, release_day, precision in unique.values():
+        item = event(
+            "earnings",
+            "NDX_EARNINGS",
+            universe[symbol]["company_name"] + " 실적 발표",
+            release_day,
+            category="EARNINGS",
+            assets=["NQ"],
+            zone="America/New_York",
+            precision=precision,
+            importance="HIGH",
+            source_identifier=f"FINNHUB:{symbol}:{release_day}",
+            ticker=symbol,
+            company_name=universe[symbol]["company_name"],
+            matched_earnings_security_count=matched_count,
+            future_earnings_event_count=event_count,
+            **universe_metadata,
         )
+        item["event_id"] = f"earnings:NDX_EARNINGS:{release_day}:RELEASE:{symbol}"
+        rows.append(item)
     return rows
 
 

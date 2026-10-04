@@ -55,21 +55,32 @@ def test_bea_current_schedule_maps_only_existing_gdp_and_pce_subtypes():
 
 def test_g17_official_release_dates_and_explicit_time():
     rows = parse_g17(fixture("g17_release_dates.html"))
-    assert [r["scheduled_date"] for r in rows] == [
+    future = [r for r in rows if r["scheduled_date"] >= "2026-10-03"]
+    assert [r["scheduled_date"] for r in future] == [
         "2026-10-16",
         "2026-11-17",
         "2026-12-16",
     ]
-    assert all(r["event_subtype"] == "INDPRO" and r["scheduled_at"] for r in rows)
+    assert all(
+        r["event_subtype"] == "INDPRO"
+        and r["source_timezone"] == "America/New_York"
+        and r["scheduled_at"][11:16] == "09:15"
+        for r in future
+    )
 
 
 def test_ism_dedicated_calendar_maps_manufacturing_and_services():
     rows = parse_ism(fixture("ism_release_calendar.html"))
     assert {(r["event_subtype"], r["scheduled_date"]) for r in rows} == {
+        ("ISM_MANUFACTURING", "2026-10-01"),
+        ("ISM_SERVICES", "2026-10-05"),
         ("ISM_MANUFACTURING", "2026-11-02"),
         ("ISM_SERVICES", "2026-11-04"),
+        ("ISM_MANUFACTURING", "2026-12-01"),
+        ("ISM_SERVICES", "2026-12-03"),
     }
-    assert all(r["scheduled_at"] for r in rows)
+    assert all(r["scheduled_at"] and r["scheduled_at"][11:16] == "10:00" for r in rows)
+    assert not any("Forecast" in r["title_ko"] for r in rows)
 
 
 def test_windows_notification_requires_explicit_opt_in_and_degrades_safely():
