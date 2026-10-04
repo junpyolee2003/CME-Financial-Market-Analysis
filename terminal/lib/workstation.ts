@@ -669,7 +669,7 @@ function asReportObject(value: unknown): ReportObject {
 
 function reportPercent(value: unknown): string {
   return typeof value === "number" && Number.isFinite(value)
-    ? \`\${(value * 100).toFixed(2)}%\`
+    ? `${(value * 100).toFixed(2)}%`
     : "자료 미제공";
 }
 
@@ -679,13 +679,13 @@ function reportCards(
 ): string {
   const visible = items.filter(([, value]) => value !== undefined);
   if (!visible.length)
-    return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><p class="empty">자료 미제공</p></section>\`;
-  return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><dl class="summary-grid">\${visible
+    return `<section class="report-block"><h2>${escapeHtml(title)}</h2><p class="empty">자료 미제공</p></section>`;
+  return `<section class="report-block"><h2>${escapeHtml(title)}</h2><dl class="summary-grid">${visible
     .map(
       ([label, value]) =>
-        \`<div><dt>\${escapeHtml(label)}</dt><dd>\${escapeHtml(printablePrimitive(value))}</dd></div>\`,
+        `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(printablePrimitive(value))}</dd></div>`,
     )
-    .join("")}</dl></section>\`;
+    .join("")}</dl></section>`;
 }
 
 function reportTable(
@@ -695,19 +695,19 @@ function reportTable(
   emptyText = "자료 미제공",
 ): string {
   if (!rows.length)
-    return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><p class="empty">\${escapeHtml(emptyText)}</p></section>\`;
+    return `<section class="report-block"><h2>${escapeHtml(title)}</h2><p class="empty">${escapeHtml(emptyText)}</p></section>`;
   const head = columns
-    .map(([, label]) => \`<th>\${escapeHtml(label)}</th>\`)
+    .map(([, label]) => `<th>${escapeHtml(label)}</th>`)
     .join("");
   const body = rows
     .map(
       (row) =>
-        \`<tr>\${columns
-          .map(([key]) => \`<td>\${escapeHtml(String(row[key] ?? "—"))}</td>\`)
-          .join("")}</tr>\`,
+        `<tr>${columns
+          .map(([key]) => `<td>${escapeHtml(String(row[key] ?? "—"))}</td>`)
+          .join("")}</tr>`,
     )
     .join("");
-  return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><div class="table-wrap"><table><thead><tr>\${head}</tr></thead><tbody>\${body}</tbody></table></div></section>\`;
+  return `<section class="report-block"><h2>${escapeHtml(title)}</h2><div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></section>`;
 }
 
 function reportList(title: string, values: unknown): string {
@@ -717,10 +717,10 @@ function reportList(title: string, values: unknown): string {
       ? []
       : [printablePrimitive(values)];
   if (!rows.length)
-    return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><p class="empty">해당 없음</p></section>\`;
-  return \`<section class="report-block"><h2>\${escapeHtml(title)}</h2><ul class="report-list">\${rows
-    .map((value) => \`<li>\${escapeHtml(value)}</li>\`)
-    .join("")}</ul></section>\`;
+    return `<section class="report-block"><h2>${escapeHtml(title)}</h2><p class="empty">해당 없음</p></section>`;
+  return `<section class="report-block"><h2>${escapeHtml(title)}</h2><ul class="report-list">${rows
+    .map((value) => `<li>${escapeHtml(value)}</li>`)
+    .join("")}</ul></section>`;
 }
 
 function strategyObject(value: unknown): ReportObject {
@@ -784,7 +784,7 @@ function renderForecastSummary(value: unknown): string {
 function contextStatus(value: unknown): string {
   if (value === null || value === undefined) return "자료 미제공";
   if (typeof value !== "object") return printablePrimitive(value);
-  if (Array.isArray(value)) return value.length ? \`\${value.length}건 확인\` : "가용 기록 없음";
+  if (Array.isArray(value)) return value.length ? `${value.length}건 확인` : "가용 기록 없음";
   const row = value as ReportObject;
   for (const key of [
     "current_state",
