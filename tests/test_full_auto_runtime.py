@@ -118,6 +118,7 @@ def test_sec_compact_latest_metric_selection():
     row=SECCompanyFactsAdapter._latest_metric(raw,[("us-gaap","Revenues")])
     assert row["value"]==120
     assert row["period_end"]=="2026-06-30"
+    assert row["prior_year_value"] is None
 
 
 def test_runtime_universe_payload_is_json_safe(monkeypatch):
@@ -169,3 +170,14 @@ def test_validated_operational_regime_summary_preserves_frozen_calibration_contr
     assert selected["calibration_sample_unchanged"] is True
     assert selected["new_data_fit_performed"] is False
     assert selected["final_regime"]=="High_Inflation_Slowdown"
+
+
+def test_sec_same_fiscal_period_yoy_is_calculated_only_with_positive_prior():
+    raw={"facts":{"us-gaap":{"Revenues":{"units":{"USD":[
+        {"val":100,"end":"2025-06-30","filed":"2025-07-20","form":"10-Q","fy":2025,"fp":"Q2"},
+        {"val":120,"end":"2026-06-30","filed":"2026-07-20","form":"10-Q","fy":2026,"fp":"Q2"},
+    ]}}}}}
+    row=SECCompanyFactsAdapter._latest_metric(raw,[("us-gaap","Revenues")])
+    assert row["prior_year_value"]==100
+    assert row["prior_period_end"]=="2025-06-30"
+    assert row["yoy_change"]==0.2

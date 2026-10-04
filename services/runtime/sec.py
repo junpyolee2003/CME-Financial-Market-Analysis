@@ -126,7 +126,33 @@ class SECCompanyFactsAdapter:
                     )
         if not candidates:
             return None
-        return max(candidates, key=lambda row: (row["filing_date"], row["period_end"]))
+        latest = max(candidates, key=lambda row: (row["filing_date"], row["period_end"]))
+        prior = None
+        try:
+            latest_fy = int(latest.get("fiscal_year"))
+        except (TypeError, ValueError):
+            latest_fy = None
+        if latest_fy is not None and latest.get("fiscal_period"):
+            eligible = [
+                row for row in candidates
+                if row.get("concept") == latest.get("concept")
+                and row.get("unit") == latest.get("unit")
+                and row.get("fiscal_period") == latest.get("fiscal_period")
+                and str(row.get("fiscal_year")) == str(latest_fy - 1)
+            ]
+            if eligible:
+                prior = max(eligible, key=lambda row: (row["filing_date"], row["period_end"]))
+        result = dict(latest)
+        result["prior_year_value"] = prior.get("value") if prior else None
+        result["prior_period_end"] = prior.get("period_end") if prior else None
+        current = latest.get("value")
+        previous = prior.get("value") if prior else None
+        result["yoy_change"] = (
+            float(current) / float(previous) - 1.0
+            if current is not None and previous is not None and float(previous) > 0
+            else None
+        )
+        return result
 
     def fetch_company(self, ticker: str, cik: str, company_name: str = "") -> dict:
         raw = self._request_json(

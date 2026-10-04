@@ -12,6 +12,7 @@ import pandas as pd
 
 from services.runtime.market import MARKET_SYMBOLS, market_record
 from services.runtime.store import RuntimeStateStore
+from services.runtime.universe import current_universe_records
 
 
 def _observations(dataset_id: str) -> list[dict]:
@@ -205,6 +206,36 @@ def nq_fundamental_runtime_summary() -> dict:
         if str(row.get("dataset_id", "")).startswith("SEC_COMPANY_FACTS_")
     ]
     summary = store.read("sec_summary", "CURRENT_NDX_PROXY") or {}
+    universe = current_universe_records(store)
+    weights = {
+        str(row.get("ticker") or "").upper(): float(row.get("index_weight") or 0.0)
+        for row in universe
+        if str(row.get("ticker") or "").strip()
+    }
+    metric_rows = {}
+    for company in records:
+        ticker = str(company.get("ticker") or "").upper()
+        for metric in company.get("metrics") or []:
+            yoy = metric.get("yoy_change")
+            if yoy is None:
+                continue
+            metric_rows.setdefault(metric.get("metric"), []).append(
+                {"ticker": ticker, "yoy": float(yoy), "weight": weights.get(ticker, 0.0)}
+            )
+
+    breadth = {}
+    for metric_name in ("revenue", "diluted_eps"):
+        rows = metric_rows.get(metric_name) or []
+        values = [row["yoy"] for row in rows]
+        total_weight = sum(max(0.0, row["weight"]) for row in rows)
+        positive_weight = sum(max(0.0, row["weight"]) for row in rows if row["yoy"] > 0)
+        breadth[f"{metric_name}_yoy"] = {
+            "company_count": len(rows),
+            "median_yoy": float(pd.Series(values).median()) if values else None,
+            "positive_company_pct": 100.0 * sum(value > 0 for value in values) / len(values) if values else None,
+            "positive_proxy_weight_pct": 100.0 * positive_weight / total_weight if total_weight > 0 else None,
+            "covered_proxy_weight": total_weight if total_weight > 0 else None,
+        }
     return {
         "coverage": summary,
         "company_record_count": len(records),
@@ -212,7 +243,12 @@ def nq_fundamental_runtime_summary() -> dict:
             (row.get("retrieved_at") or "" for row in records),
             default=None,
         ),
+        "directional_breadth": breadth,
         "source_role": "CURRENT_PROXY_UNIVERSE_NOT_HISTORICAL_MEMBERSHIP",
+        "limitations": [
+            "동일 fiscal period의 전년 SEC 값이 있고 전년값이 양수인 경우에만 YoY를 계산합니다.",
+            "proxy weight breadth는 현재 대시보드 유니버스 맥락이며 역사 Nasdaq-100 지수 집계가 아닙니다.",
+        ],
     }
 
 
