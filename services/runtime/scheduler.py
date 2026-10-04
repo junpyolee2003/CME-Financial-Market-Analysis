@@ -15,7 +15,7 @@ class Schedule:
     provider: str
     interval_seconds: int
 
-SCHEDULES={"calendar":Schedule("calendar",3600),"market":Schedule("market",900),"context":Schedule("context",21600),"fred":Schedule("fred",21600),"eia":Schedule("eia",86400),"cftc":Schedule("cftc",86400),"universe":Schedule("universe",86400),"sec":Schedule("sec",86400)}
+SCHEDULES={"calendar":Schedule("calendar",3600),"market":Schedule("market",900),"context":Schedule("context",21600),"fred":Schedule("fred",21600),"eia":Schedule("eia",86400),"cftc":Schedule("cftc",86400),"universe":Schedule("universe",86400),"sec":Schedule("sec",86400),"regime":Schedule("regime",86400)}
 
 
 def run_once(manager: UpdateManager | None=None) -> dict:

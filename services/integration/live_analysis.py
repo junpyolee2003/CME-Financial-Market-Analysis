@@ -36,7 +36,7 @@ def _mean_vote(values: list[int | None]) -> tuple[float | None, int]:
     return (sum(valid) / len(valid), len(valid)) if valid else (None, 0)
 
 
-def operational_regime_overlay() -> dict:
+def _heuristic_regime_overlay() -> dict:
     growth, growth_n = _mean_vote(
         [
             _direction("GDPC1"),
@@ -118,6 +118,23 @@ def operational_regime_overlay() -> dict:
             "점수는 확률이 아니라 최신 관측 변화의 동일가중 방향 투표입니다.",
         ],
     }
+
+
+def operational_regime_overlay() -> dict:
+    """Prefer the validated frozen-v2 operational extension; fail over safely."""
+    try:
+        from services.runtime.regime import latest_operational_regime
+        operational = latest_operational_regime()
+    except Exception:
+        operational = None
+    if operational and operational.get("final_regime"):
+        payload = dict(operational)
+        payload.setdefault("refit_performed", False)
+        payload.setdefault("freshness_label_ko", "동결 보정표본 기반 자동 운영 레짐")
+        return payload
+    fallback = _heuristic_regime_overlay()
+    fallback["fallback_reason"] = "VALIDATED_OPERATIONAL_REGIME_UNAVAILABLE"
+    return fallback
 
 
 CROSS = {
