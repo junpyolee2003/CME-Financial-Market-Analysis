@@ -48,3 +48,21 @@ describe("automatic chart provenance", () => {
     expect(source).toContain('datasetId.includes("AUTO_AUX")');
   });
 });
+
+
+describe("status table classifications stay aligned", () => {
+  it("keeps provider and calendar classification columns explicit", () => {
+    const source = readFileSync("components/status-workspace.tsx", "utf8");
+    const providerSection = source.slice(
+      source.indexOf("<h2>공급자 상태</h2>"),
+      source.indexOf("<h2>미래 일정 · 실적 · 정책 공식 소스</h2>"),
+    );
+    expect(providerSection).not.toContain('"분류"');
+    const calendarSection = source.slice(
+      source.indexOf("<h2>미래 일정 · 실적 · 정책 공식 소스</h2>"),
+      source.indexOf("<h2>계열별 갱신 · 보조 달러지수 포함</h2>"),
+    );
+    expect(calendarSection).toContain('"분류"');
+    expect(calendarSection).toContain('s.classification ?? "AUTO"');
+  });
+});

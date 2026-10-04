@@ -164,7 +164,7 @@ def asset_state(asset_id: str) -> AssetState | None:
         aid,"technical","READY_AUTOMATIC_AUXILIARY" if technical_current else "AUTOMATIC_MARKET_CONTEXT_UNAVAILABLE",
         "CURRENT_OPERATIONAL_STATE" if technical_current else "UNAVAILABLE",
         technical_payload.get("provider","Yahoo auxiliary"),technical_payload.get("source_role","CONTINUOUS_RESEARCH_SERIES"),
-        technical_payload,freshness=FreshnessStatus.AUXILIARY,auto=technical_current,
+        technical_payload,freshness=FreshnessStatus.AUXILIARY if technical_current else FreshnessStatus.UNAVAILABLE,auto=technical_current,
         automatic=technical_payload.get("automatic_update_status","TRACKED_FALLBACK_ONLY"),
         research="AUTOMATIC_DESCRIPTIVE_TECHNICAL_CONTEXT" if technical_current else "FROZEN_RESEARCH_VIEW_SEPARATE",
         validation="COMMON_ENGINE_DETERMINISTIC",

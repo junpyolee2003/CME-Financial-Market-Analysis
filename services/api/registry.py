@@ -77,23 +77,67 @@ def macro_path(spec: MacroSeriesSpec) -> Path | None:
 
 
 def macro_chart_registry() -> list[ChartDataset]:
+    from services.runtime.store import RuntimeStateStore
+    store = RuntimeStateStore()
     out = []
     for spec in MACRO_SERIES:
-        available = macro_path(spec) is not None
-        frozen_tracked=available and spec.dataset_id in {"MOVE","SKEW","VIX3M","ES_AUX","HG_AUX"}
+        runtime = (
+            store.read("fred", spec.dataset_id)
+            if spec.provider_id == "fred"
+            else store.read("yahoo", "DXY")
+            if spec.dataset_id == "DXY"
+            else None
+        )
+        tracked = macro_path(spec) is not None
+        available = bool(runtime) or tracked
+        frozen_tracked = (
+            tracked
+            and runtime is None
+            and spec.dataset_id in {"MOVE","SKEW","VIX3M","ES_AUX","HG_AUX"}
+        )
         intervals = {"DAILY":["1D"],"EOD":["1D"],"WEEKLY":["1W"],"MONTHLY":["1M"],"QUARTERLY":["3M"]}.get(spec.cadence,[])
-        freshness = FreshnessStatus.AUXILIARY if available else FreshnessStatus.UNAVAILABLE
+        freshness = (
+            FreshnessStatus.CURRENT_SCHEDULED
+            if runtime and spec.provider_id == "fred"
+            else FreshnessStatus.AUXILIARY
+            if runtime or tracked
+            else FreshnessStatus.UNAVAILABLE
+        )
         hook_ready = spec.provider_id in {"fred", "cboe", "eodhd", "yahoo"}
-        auto_implemented = spec.provider_id == "fred"
-        out.append(ChartDataset(dataset_id=spec.dataset_id, display_name_ko=spec.display_name_ko+(" · 동결 연구" if frozen_tracked else ""), display_name_en=spec.display_name_en+(" · frozen research" if frozen_tracked else ""),
-            asset_or_macro_group=spec.group, chart_available=available, chart_types_supported=["LINE"], available_intervals=intervals if available else [],
-            ohlc_available=False, volume_available=False, indicator_compatible=False, compare_supported=True, event_overlay_supported=True,
-            options_overlay_supported=False, provider_id=spec.provider_id, source_role="FROZEN_TRACKED_RESEARCH" if frozen_tracked else spec.source_role, update_mode="VERSIONED_RESEARCH" if frozen_tracked else "SCHEDULED",
-            update_cadence=spec.cadence, freshness_status=freshness, AUTO_UPDATE_CAPABLE=auto_implemented,
-            automatic_update_status="FROZEN_RESEARCH_ONLY" if frozen_tracked else "IMPLEMENTED" if auto_implemented else ("HOOK_READY_NOT_IMPLEMENTED" if hook_ready else "NOT_IMPLEMENTED"),
-            provider_hook_status="PROVIDER_HOOK_READY" if hook_ready else "NO_PRODUCTION_HOOK",
-            data_presence_status="DATA_PRESENT_IN_TRACKED_BASELINE" if available else "NO_TRACKED_DATA",
-            TEAM_PORTABLE=True, production_readiness=spec.production_readiness))
+        auto_implemented = spec.provider_id == "fred" or spec.dataset_id == "DXY"
+        source_role = (
+            runtime.get("source_role", spec.source_role)
+            if runtime
+            else "FROZEN_TRACKED_RESEARCH"
+            if frozen_tracked
+            else spec.source_role
+        )
+        out.append(ChartDataset(
+            dataset_id=spec.dataset_id,
+            display_name_ko=spec.display_name_ko+(" · 동결 연구" if frozen_tracked else ""),
+            display_name_en=spec.display_name_en+(" · frozen research" if frozen_tracked else ""),
+            asset_or_macro_group=spec.group,
+            chart_available=available,
+            chart_types_supported=["LINE"],
+            available_intervals=intervals if available else [],
+            ohlc_available=False,
+            volume_available=False,
+            indicator_compatible=False,
+            compare_supported=True,
+            event_overlay_supported=True,
+            options_overlay_supported=False,
+            provider_id=spec.provider_id,
+            source_role=source_role,
+            update_mode="SCHEDULED" if auto_implemented else "VERSIONED_RESEARCH" if frozen_tracked else "UNIMPLEMENTED",
+            update_cadence=spec.cadence,
+            freshness_status=freshness,
+            AUTO_UPDATE_CAPABLE=auto_implemented,
+            automatic_update_status="IMPLEMENTED" if auto_implemented else "FROZEN_RESEARCH_ONLY" if frozen_tracked else ("HOOK_READY_NOT_IMPLEMENTED" if hook_ready else "NOT_IMPLEMENTED"),
+            provider_hook_status="YAHOO_DXY_AUTOMATIC" if spec.dataset_id=="DXY" else "PROVIDER_HOOK_READY" if hook_ready else "NO_PRODUCTION_HOOK",
+            data_presence_status="RUNTIME_DATA_PRESENT" if runtime else "DATA_PRESENT_IN_TRACKED_BASELINE" if tracked else "NO_TRACKED_DATA",
+            TEAM_PORTABLE=True,
+            production_readiness="AUXILIARY_CURRENT_CONTEXT" if runtime and spec.dataset_id=="DXY" else spec.production_readiness,
+        ))
     return out
 
 

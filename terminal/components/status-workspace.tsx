@@ -106,7 +106,6 @@ export function StatusWorkspace() {
               <tr>
                 {[
                   "공급자",
-                  "분류",
                   "설정",
                   "연결",
                   "최근 성공 수집",
@@ -154,6 +153,7 @@ export function StatusWorkspace() {
               <tr>
                 {[
                   "공급자",
+                  "분류",
                   "설정",
                   "연결 / 신선도",
                   "최근 성공",

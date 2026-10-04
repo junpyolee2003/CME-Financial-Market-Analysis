@@ -221,3 +221,31 @@ def test_noaa_degree_day_parser_uses_explicit_national_rows():
     assert parsed_hdd["cumulative_deviation_from_normal_pct"] is None
     assert parsed_cdd["weekly_total"]==35
     assert parsed_cdd["observation_period_end"]=="2026-09-26"
+
+
+def test_macro_registry_does_not_promote_cross_asset_runtime_into_frozen_compare_ids(tmp_path,monkeypatch):
+    monkeypatch.setenv("DASHBOARD_PROVIDER_STATE_DIR",str(tmp_path))
+    store=RuntimeStateStore()
+    now=datetime.now(timezone.utc).isoformat()
+    bars=_bars(30)
+    for key in ("ES","HG"):
+        store.write("market",f"{key}_AUTO_AUX",{
+            "dataset_id":f"{key}_AUTO_AUX","asset":key,"provider":"Yahoo Finance",
+            "source_role":"AUXILIARY_CONTINUOUS_MARKET_CONTEXT",
+            "source_timestamp":bars[-1]["event_time"],"retrieved_at":now,
+            "last_successful_update":now,"bars":bars,
+        })
+    from services.api.macro import series_registry_payload
+    rows={row["dataset_id"]:row for row in series_registry_payload()}
+    assert rows["ES_AUX"]["current_runtime_available"] is False
+    assert rows["HG_AUX"]["current_runtime_available"] is False
+    assert rows["ES_AUX"]["current_classification"]=="FROZEN"
+    assert rows["HG_AUX"]["current_classification"]=="FROZEN"
+
+
+def test_unavailable_operational_technical_component_reports_unavailable_freshness(tmp_path,monkeypatch):
+    monkeypatch.setenv("DASHBOARD_PROVIDER_STATE_DIR",str(tmp_path))
+    from services.api.assets import asset_state
+    state=asset_state("NQ")
+    assert state.technical.status=="AUTOMATIC_MARKET_CONTEXT_UNAVAILABLE"
+    assert state.technical.freshness_status.value=="UNAVAILABLE"

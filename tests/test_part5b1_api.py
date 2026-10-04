@@ -73,7 +73,13 @@ def test_macro_registry_and_chart_truthfulness():
     assert all(s["intraday_available"] is False for s in series)
     charts=macro_chart_registry()
     assert all("CANDLE" not in c.chart_types_supported for c in charts)
-    assert all(c.AUTO_UPDATE_CAPABLE is (c.provider_id=="fred") for c in charts)
+    assert all(c.AUTO_UPDATE_CAPABLE is (c.provider_id=="fred" or c.dataset_id=="DXY") for c in charts)
+    dxy=next(c for c in charts if c.dataset_id=="DXY")
+    es=next(c for c in charts if c.dataset_id=="ES_AUX")
+    hg=next(c for c in charts if c.dataset_id=="HG_AUX")
+    assert dxy.automatic_update_status=="IMPLEMENTED"
+    assert es.automatic_update_status=="FROZEN_RESEARCH_ONLY"
+    assert hg.automatic_update_status=="FROZEN_RESEARCH_ONLY"
     assert all(c.AUTO_UPDATE_CAPABLE is c.dataset_id.endswith("_AUTO_AUX") for c in asset_chart_registry())
     assert all(c.automatic_update_status in {"IMPLEMENTED","HOOK_READY_NOT_IMPLEMENTED","NOT_IMPLEMENTED","FROZEN_RESEARCH_ONLY","FROZEN_RESEARCH_FALLBACK"} for c in charts+asset_chart_registry())
     asset_charts=get("/api/v1/charts/registry").json()["datasets"]

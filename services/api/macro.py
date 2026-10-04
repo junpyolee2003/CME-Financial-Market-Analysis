@@ -109,8 +109,9 @@ def series_registry_payload() -> list[dict]:
     def runtime_record(spec: MacroSeriesSpec):
         if spec.provider_id=="fred": return store.read("fred",spec.dataset_id)
         if spec.dataset_id=="DXY": return store.read("yahoo","DXY")
-        if spec.provider_id=="yahoo" and spec.dataset_id in {"ES_AUX","HG_AUX"}:
-            return store.read("market",f"{spec.dataset_id.split('_')[0]}_AUTO_AUX")
+        # ES_AUX/HG_AUX remain explicit frozen comparison datasets. Their
+        # separately stored market/ES_AUTO_AUX and market/HG_AUTO_AUX records
+        # are consumed only by current cross-asset analysis.
         return None
     return [{"dataset_id":s.dataset_id,"display_name_ko":s.display_name_ko,"display_name_en":s.display_name_en,"group":s.group,
              "provider_id":s.provider_id,"source_role":s.source_role,"update_cadence":s.cadence,"production_readiness":s.production_readiness,
