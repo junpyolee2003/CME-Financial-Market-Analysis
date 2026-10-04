@@ -807,3 +807,39 @@ def test_senate_abbreviated_month_floor_date():
     )
     assert len(rows) == 1
     assert rows[0]["scheduled_at"].startswith("2026-10-05T16:00")
+
+
+def test_policy_watcher_empty_page_is_not_source_error(tmp_path):
+    status = refresh_source(
+        "executive",
+        RuntimeStateStore(tmp_path),
+        ENDPOINT_NOW,
+        lambda _url: "<html><body><h1>Presidential Actions</h1><p>No future effective date listed.</p></body></html>",
+    )
+    assert status["status"] == "VERIFIED_NO_FUTURE_SCHEDULE"
+    assert status["access_status"] == "ACCESS_OK"
+    assert status["parser_status"] == "PARSED"
+    assert status["future_event_count"] == 0
+    assert status["verified_empty_schedule"] is True
+
+
+def test_verified_empty_watcher_retains_prior_future_event(tmp_path):
+    store = RuntimeStateStore(tmp_path)
+    first = """
+    <html><body><h1>Executive Order on Technology</h1>
+    <p>This Executive Order shall take effect on November 1, 2026.</p></body></html>
+    """
+    one = refresh_source("executive", store, ENDPOINT_NOW, lambda _url: first)
+    assert one["future_event_count"] == 1
+
+    empty = """
+    <html><body><h1>Presidential Actions</h1>
+    <p>The listing page currently contains no explicit future effective date.</p></body></html>
+    """
+    two = refresh_source("executive", store, ENDPOINT_NOW, lambda _url: empty)
+    assert two["status"] == "VERIFIED_FUTURE_SCHEDULE"
+    assert two["future_event_count"] == 1
+    assert two["retained_prior_future_event_count"] == 1
+    assert two["events"][0]["schedule_retention_status"] == (
+        "RETAINED_LAST_VERIFIED_NOT_IN_LATEST_SOURCE"
+    )

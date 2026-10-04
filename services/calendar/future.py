@@ -722,13 +722,29 @@ def collect(source, today, fetcher=fetch):
     events = [e for e in events if e["scheduled_date"] >= today.isoformat()]
     deduped = {}
     for item in events:
-        key = (
-            item.get("source_id"),
-            item.get("event_subtype"),
-            item.get("scheduled_date"),
-            item.get("stage"),
-            item.get("source_identifier"),
-        )
+        semantic_sources = {"budget", "opec", "treasury"}
+        if item.get("source_id") in semantic_sources:
+            discriminator = (
+                item.get("security_type")
+                if item.get("source_id") == "treasury"
+                and item.get("event_subtype") == "TREASURY_AUCTION"
+                else None
+            )
+            key = (
+                item.get("source_id"),
+                item.get("event_subtype"),
+                item.get("scheduled_date"),
+                item.get("stage"),
+                discriminator,
+            )
+        else:
+            key = (
+                item.get("source_id"),
+                item.get("event_subtype"),
+                item.get("scheduled_date"),
+                item.get("stage"),
+                item.get("source_identifier"),
+            )
         prior = deduped.get(key)
         if prior is None or (
             item.get("source_role") != "OFFICIAL_PUBLISHED_SCHEDULE_VERIFIED_SNAPSHOT"
@@ -753,11 +769,25 @@ def collect(source, today, fetcher=fetch):
                 ],
             )
     if not events:
-        reason = {
-            "cme_calendar": "NO_VERIFIED_PUBLIC_CME_STRUCTURED_ROWS",
-            "dol": "NO_EXPLICIT_DOL_FUTURE_SCHEDULE",
-        }.get(source, "NO_VERIFIABLE_FUTURE_SCHEDULE_ROWS")
-        raise ValueError(reason)
+        verified_empty_sources = {
+            "executive",
+            "tariffs",
+            "sanctions",
+            "geopolitical",
+            "legislation",
+            "regulatory",
+        }
+        if source in verified_empty_sources and texts:
+            coverage_metadata["verified_empty_schedule"] = True
+            coverage_metadata["verified_empty_reason"] = (
+                "OFFICIAL_SOURCE_REACHED_NO_EXPLICIT_FUTURE_DATE"
+            )
+        else:
+            reason = {
+                "cme_calendar": "NO_VERIFIED_PUBLIC_CME_STRUCTURED_ROWS",
+                "dol": "NO_EXPLICIT_DOL_FUTURE_SCHEDULE",
+            }.get(source, "NO_VERIFIABLE_FUTURE_SCHEDULE_ROWS")
+            raise ValueError(reason)
     for e in events:
         if source == "policy_calendar":
             e["source_url"] = url
@@ -958,6 +988,20 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
             )
     try:
         events, digest, url, coverage_metadata = collect(source, now.date(), fetcher)
+        if coverage_metadata.get("verified_empty_schedule"):
+            retained = [
+                dict(item)
+                for item in prior.get("events", [])
+                if item.get("scheduled_date", "") >= now.date().isoformat()
+                and _active_schedule_event(item)
+            ]
+            for item in retained:
+                item["schedule_retention_status"] = (
+                    "RETAINED_LAST_VERIFIED_NOT_IN_LATEST_SOURCE"
+                )
+            if retained:
+                events = retained
+                coverage_metadata["retained_prior_future_event_count"] = len(retained)
         change_metadata = _annotate_schedule_changes(
             prior.get("events", []), events, stamp
         )
@@ -967,7 +1011,11 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
                 fetched_at=stamp, available_at=stamp, source_document_sha256=digest
             )
         success_payload = {
-            "status": "VERIFIED_FUTURE_SCHEDULE",
+            "status": (
+                "VERIFIED_NO_FUTURE_SCHEDULE"
+                if coverage_metadata.get("verified_empty_schedule") and not events
+                else "VERIFIED_FUTURE_SCHEDULE"
+            ),
             "access_status": "ACCESS_OK",
             "parser_status": "PARSED",
             "events": events,
