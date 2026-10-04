@@ -205,7 +205,7 @@ def test_canonical_scheduler_contract_includes_every_job_and_last_good(tmp_path,
     record_job_result(store,"market",attempt,[{"status":"FAILED"}])
     contract=canonical_automation_status(store)
     jobs={row["provider_job_id"]:row for row in contract["jobs"]}
-    assert {"calendar","market","context","fred","eia","cftc","universe","sec","regime","weather"} <= set(jobs)
+    assert {"calendar","market","fast_market","context","fred","eia","cftc","universe","sec","regime","weather"} <= set(jobs)
     assert jobs["regime"]["classification"]=="AUTO_DERIVED"
     assert jobs["market"]["latest_status"]=="FAILED"
 
@@ -249,3 +249,37 @@ def test_unavailable_operational_technical_component_reports_unavailable_freshne
     state=asset_state("NQ")
     assert state.technical.status=="AUTOMATIC_MARKET_CONTEXT_UNAVAILABLE"
     assert state.technical.freshness_status.value=="UNAVAILABLE"
+
+
+
+def test_fast_market_overlay_modifies_operational_context_without_overwriting_frozen_strategy(tmp_path,monkeypatch):
+    monkeypatch.setenv("DASHBOARD_PROVIDER_STATE_DIR",str(tmp_path))
+    store=RuntimeStateStore()
+    now=datetime.now(timezone.utc).isoformat()
+    store.write("fast_market","NQ_FAST_MARKET_OVERLAY",{
+        "dataset_id":"NQ_FAST_MARKET_OVERLAY",
+        "asset":"NQ",
+        "provider":"Binance Futures TradFi",
+        "source_role":"REALTIME_TRADFI_PROXY_NOT_CME",
+        "source_timestamp":now,
+        "retrieved_at":now,
+        "last_successful_update":now,
+        "actual_contract":False,
+        "cme_realtime_claim":False,
+        "directional_state":"BEARISH_INTRADAY",
+        "directional_score":-0.8,
+        "volatility_state":"VOLATILITY_EXPANSION",
+        "volume_state":"HIGH_PROXY_VOLUME",
+    })
+    scenario=scenario_context(
+        "NQ",
+        {"indicators":{"trend_state":"TREND_UP"}},
+        {"research_bias":"LONG"},
+    )
+    fast=[row for row in scenario["factors"] if row["factor"]=="fast_market_intraday_proxy"][0]
+    assert fast["state"]=="ADVERSE"
+    modifier=scenario["operational_strategy_modifier"]
+    assert modifier["alignment"]=="CONFLICTS_WITH_FROZEN_RESEARCH_BIAS"
+    assert modifier["action_modifier"]=="WAIT_OR_REDUCE_CONVICTION"
+    assert modifier["trade_signal"] is None
+    assert modifier["frozen_strategy_overridden"] is False
