@@ -27,7 +27,7 @@ with sync_playwright() as p:
   page.locator('.asset-selector button').filter(has_text=asset+' ·').click()
   page.get_by_role('tab',name='월별 전망',exact=True).click()
   page.get_by_role('tabpanel').get_by_text('경험적 표본외 잔차 분포',exact=False).wait_for(timeout=60000)
-  assert page.get_by_role('tabpanel').locator('tbody tr').count()==7
+  assert page.get_by_role('tabpanel').locator('.forecast-table tbody tr.predictive-row, .forecast-table tbody tr.benchmark-row').count()==7
   page.get_by_role('tab',name='전략 / 거래 위험',exact=True).click()
   page.get_by_role('tabpanel').get_by_text('복수 실행 제한',exact=True).wait_for(timeout=30000)
   page.get_by_role('tab',name='선물 옵션',exact=True).click()
