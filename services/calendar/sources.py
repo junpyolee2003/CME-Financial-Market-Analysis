@@ -718,15 +718,18 @@ def official_ism_schedule_urls(text, base_url=ISM_REPORTS_URL):
 def parse_ism(text):
     soup = BeautifulSoup(text, "html.parser")
     page = soup.get_text(" ", strip=True)
+    # ISM decorates PMI with registered/trademark symbols in live HTML.
+    # Strip presentation marks only; schedule dates/times remain publisher text.
+    semantic_page = re.sub(r"[®™©]", "", page).replace("\xa0", " ")
     rows = []
     explicit_ten_et = bool(
         re.search(
             r"10:00\s*a\.?m\.?\s*\(?\s*(?:ET|EST|EDT|Eastern(?:\s+Time)?)\s*\)?",
-            page,
+            semantic_page,
             re.I,
         )
-        and re.search(r"Manufacturing\s+PMI", page, re.I)
-        and re.search(r"Services\s+PMI", page, re.I)
+        and re.search(r"Manufacturing\s+PMI", semantic_page, re.I)
+        and re.search(r"Services\s+PMI", semantic_page, re.I)
     )
     for table in soup.find_all("table"):
         table_rows = table.find_all("tr")
@@ -797,8 +800,10 @@ def parse_ism(text):
     # semantic text rather than literal <table>/<tr> markup. Admit only rows
     # that are explicitly printed as "Month YYYY <manufacturing day> <services day>"
     # under the publisher's release-date section; never calculate business days.
-    if re.search(r"ISM\s+PMI.*Reports\s+Release\s+Dates", page, re.I) and all(
-        re.search(pattern, page, re.I)
+    if re.search(
+        r"ISM\s+PMI.*Reports\s+Release\s+Dates", semantic_page, re.I
+    ) and all(
+        re.search(pattern, semantic_page, re.I)
         for pattern in (r"\bMonth\b", r"Manufacturing\s+PMI", r"Services\s+PMI")
     ):
         month_pattern = "|".join(calendar.month_name[1:])
@@ -806,7 +811,7 @@ def parse_ism(text):
             rf"\b({month_pattern})\s+(20\d{{2}})\s+(\d{{1,2}})"
             rf"(?:\s*(?:\*+|\^\{{[^}}]*\}}))?\s+(\d{{1,2}})"
             rf"(?:\s*(?:\*+|\^\{{[^}}]*\}}))?",
-            page,
+            semantic_page,
             re.I,
         ):
             try:
