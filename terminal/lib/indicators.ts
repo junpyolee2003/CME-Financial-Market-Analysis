@@ -63,9 +63,11 @@ export function indicators(
     ];
   if (name === "MACD") {
     const m = fast.map((v, i) => v - slow[i]);
+    const signal = ema(m, Math.max(2, Math.floor(parameters.signal ?? 9)));
     return [
       series("MACD", m),
-      series("Signal", ema(m, Math.max(2, Math.floor(parameters.signal ?? 9)))),
+      series("Signal", signal),
+      series("Histogram", m.map((value, i) => value - signal[i])),
     ];
   }
   if (name === "RelativeVolume")
