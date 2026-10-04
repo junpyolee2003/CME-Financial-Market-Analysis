@@ -718,6 +718,8 @@ export function AssetWorkspace() {
                 current_state: state?.current_state,
                 operational_regime: state?.macro?.payload?.operational_regime_overlay,
                 technical: state?.technical?.payload?.indicators,
+                fast_market_overlay: state?.scenario_inputs?.payload?.operational?.fast_market_overlay,
+                operational_strategy_modifier: state?.scenario_inputs?.payload?.operational?.operational_strategy_modifier,
                 cross_asset: state?.cross_asset?.payload,
                 scenario: state?.scenario_inputs?.payload?.operational,
                 fundamentals_summary: state?.fundamentals?.payload?.summary,
@@ -753,7 +755,25 @@ export function AssetWorkspace() {
           </>
         )}
         {tab === "전략 / 거래 위험" && strategy && (
-          <StrategyView strategy={strategy} />
+          <>
+            <h3>실시간 운용 오버레이</h3>
+            <p>
+              Binance TradFi proxy 기반 단기 모멘텀·변동성 맥락입니다. CME 실제 계약
+              가격이나 자동 주문 신호가 아니며 동결 Part 7 전략을 덮어쓰지 않습니다.
+            </p>
+            <Evidence
+              value={{
+                fast_market_overlay:
+                  state?.scenario_inputs?.payload?.operational?.fast_market_overlay,
+                operational_strategy_modifier:
+                  state?.scenario_inputs?.payload?.operational?.operational_strategy_modifier,
+                ordinal_context:
+                  state?.scenario_inputs?.payload?.operational?.ordinal_context,
+              }}
+            />
+            <h3>동결 검증 전략 · 연구 참조</h3>
+            <StrategyView strategy={strategy} />
+          </>
         )}
         {tab === "Bull / Base / Bear" && forecast && (
           <>
