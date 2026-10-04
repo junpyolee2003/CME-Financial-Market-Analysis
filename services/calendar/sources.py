@@ -1692,18 +1692,22 @@ def parse_explicit_policy_dates(text, source, source_url):
         "geopolitical": r"ceasefire|peace agreement|diplomatic agreement|summit|meeting",
     }
     required = source_keywords.get(source, r"policy|rule|action")
+    trigger_pattern = (
+        r"\b(?:effective|takes effect|take effect|shall take effect|beginning|"
+        r"starting|will begin|will meet|scheduled for|expires|valid through|"
+        r"enters into force|enter into force)\b"
+    )
     for sentence in _policy_sentences(plain):
         if not re.search(required, sentence, re.I):
             continue
-        if not re.search(
-            r"\b(?:effective|takes effect|take effect|shall take effect|beginning|"
-            r"starting|will begin|will meet|scheduled for|expires|valid through|"
-            r"enters into force|enter into force)\b",
-            sentence,
-            re.I,
-        ):
+        trigger = re.search(trigger_pattern, sentence, re.I)
+        if not trigger:
             continue
-        for day in _named_dates(sentence):
+        # Only dates on/after the operative phrase are schedule dates. A press
+        # release publication date printed earlier in the same HTML block must
+        # never be admitted as an effective date.
+        operative_text = sentence[trigger.start():]
+        for day in _named_dates(operative_text):
             subtype = _explicit_policy_subtype(source, sentence)
             category = "GEOPOLITICAL" if source == "geopolitical" else "POLITICAL_FISCAL_POLICY"
             page_id = hashlib.sha256(source_url.encode()).hexdigest()[:12]
