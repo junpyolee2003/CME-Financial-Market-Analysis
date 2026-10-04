@@ -53,7 +53,7 @@ describe("Pass B workstation contracts", () => {
     });
     expect(malformed.version).toBe(2);
     expect(malformed.watchlists.length).toBeGreaterThan(0);
-    expect(malformed.chart.panes).toEqual(["NQ_CONTINUOUS_RESEARCH"]);
+    expect(malformed.chart.panes).toEqual(["NQ_AUTO_AUX"]);
     expect(malformed.alerts.rules).toEqual([]);
     expect(migrate({ watchlist: ["NG"] }).watchlists[3].assets).toEqual(["NG"]);
     expect(() =>

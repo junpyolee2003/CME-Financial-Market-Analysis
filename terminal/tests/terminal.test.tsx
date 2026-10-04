@@ -46,7 +46,7 @@ describe("Part 8 integrated terminal", () => {
     ]);
     const html = renderToStaticMarkup(<AssetWorkspace />);
     for (const name of ASSET_SECTIONS) expect(html).toContain(name);
-    expect(html).toContain("현재 실제 계약 시세 공급자 미연결");
+    expect(html).toContain("보조 연속선물·기술분석 자동 갱신");
     expect(html).not.toContain("PART7_PENDING");
   });
   for (const asset of ["NQ", "GC", "SI", "CL", "NG"])

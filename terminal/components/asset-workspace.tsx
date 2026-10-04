@@ -320,18 +320,26 @@ export function AssetWorkspace() {
       setSyncCrosshair(next.chart.syncCrosshair);
       setPaneDatasets(next.chart.panes);
     });
-    void api.calendar().then((r) => {
-      if (r.ok)
-        setEvents(
-          (r.data.events as any[])
-            .filter((e) => e.display_date)
-            .map((e) => ({ time: e.display_date, title: e.title_ko })),
-        );
-    });
+    const loadEvents = () =>
+      void api.calendar().then((r) => {
+        if (r.ok)
+          setEvents(
+            (r.data.events as any[])
+              .filter((e) => e.display_date)
+              .map((e) => ({ time: e.display_date, title: e.title_ko })),
+          );
+      });
+    loadEvents();
+    const eventTimer = window.setInterval(loadEvents, 60_000);
+    window.addEventListener("cme-runtime-refresh", loadEvents);
     void api.resource("/api/v1/charts/registry").then((r) => {
       if (r.ok) setCatalog(r.data.datasets);
     });
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      window.clearInterval(eventTimer);
+      window.removeEventListener("cme-runtime-refresh", loadEvents);
+    };
   }, []);
   useEffect(() => {
     let alive = true;
@@ -403,36 +411,43 @@ export function AssetWorkspace() {
       { length: chartLayout - 1 },
       (_, index) => paneDatasets[index + 1] ?? defaults[index],
     );
-    void Promise.all(
-      extras.map(async (dataset) => {
-        const result = await api.chart(dataset, interval);
-        return [
-          dataset,
-          result.ok
-            ? ((result.data as any).bars ??
-              (result.data as any).points?.map((x: any) => ({
-                event_time: x.event_time,
-                open: x.value,
-                high: x.value,
-                low: x.value,
-                close: x.value,
-                volume: null,
-              })) ??
-              [])
-            : [],
-        ] as const;
-      }),
-    ).then((rows) => {
-      if (alive) setPaneBars(Object.fromEntries(rows));
-    });
+    const load = () =>
+      void Promise.all(
+        extras.map(async (dataset) => {
+          const result = await api.chart(dataset, interval);
+          return [
+            dataset,
+            result.ok
+              ? ((result.data as any).bars ??
+                (result.data as any).points?.map((x: any) => ({
+                  event_time: x.event_time,
+                  open: x.value,
+                  high: x.value,
+                  low: x.value,
+                  close: x.value,
+                  volume: null,
+                })) ??
+                [])
+              : [],
+          ] as const;
+        }),
+      ).then((rows) => {
+        if (alive) setPaneBars(Object.fromEntries(rows));
+      });
+    load();
+    const timer = window.setInterval(load, 60_000);
+    window.addEventListener("cme-runtime-refresh", load);
     return () => {
       alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener("cme-runtime-refresh", load);
     };
   }, [paneDatasets, chartLayout, interval]);
   useEffect(() => {
     let alive = true;
     setComparison([]);
-    if (compare)
+    const load = () => {
+      if (!compare) return;
       void api.chart(compare).then((r) => {
         if (alive && r.ok) {
           const d = r.data as any;
@@ -449,8 +464,14 @@ export function AssetWorkspace() {
           );
         }
       });
+    };
+    load();
+    const timer = window.setInterval(load, 60_000);
+    window.addEventListener("cme-runtime-refresh", load);
     return () => {
       alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener("cme-runtime-refresh", load);
     };
   }, [compare]);
   const asset = ASSET_FALLBACKS.find((a) => a[0] === selected)!;
@@ -678,6 +699,22 @@ export function AssetWorkspace() {
         <h2>{tab}</h2>
         {tab === "종합" && (
           <>
+            <h3>자동 운영 컨텍스트</h3>
+            <p>
+              최신 자동 수집 데이터로 재계산되는 서술형 컨텍스트입니다. 실제
+              CME 계약 주문 신호나 Part 6C 확률을 의미하지 않습니다.
+            </p>
+            <Evidence
+              value={{
+                current_state: state?.current_state,
+                operational_regime: state?.macro?.payload?.operational_regime_overlay,
+                technical: state?.technical?.payload?.indicators,
+                cross_asset: state?.cross_asset?.payload,
+                scenario: state?.scenario_inputs?.payload?.operational,
+                fundamentals_summary: state?.fundamentals?.payload?.summary,
+              }}
+            />
+            <h3>동결 검증 전략 · 연구 참조</h3>
             {strategy ? (
               <StrategyView strategy={strategy} />
             ) : (
@@ -685,7 +722,7 @@ export function AssetWorkspace() {
             )}
             {forecast && (
               <>
-                <h3>기간별 예측 근거</h3>
+                <h3>동결 기간별 예측 근거</h3>
                 <ForecastTable forecast={forecast} />
               </>
             )}
