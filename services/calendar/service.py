@@ -21,6 +21,8 @@ def normalize_event(row):
     value.update({"scheduled_at":scheduled,"source_timezone":value.get("source_timezone") or value.get("timezone"),
         "announced_at":value.get("announced_at"),"available_at":value.get("available_at"),
         "effective_at":value.get("effective_at"),"result_available_at":value.get("result_available_at"),
+        "prior":value.get("prior"),"consensus":value.get("consensus"),"actual":value.get("actual"),
+        "revised":value.get("revised"),"surprise":value.get("surprise"),
         "stage":value.get("stage","RELEASE"),"event_subtype":value.get("event_subtype",value.get("event_type")),
         "part6_model_eligibility":value.get("part6_model_eligibility","CONTEXT_ONLY"),"political_direction_mapping":None,
         "historical_evidence":value.get("historical_evidence","analysis/modeling/part6b/event_study_summary.csv"),
