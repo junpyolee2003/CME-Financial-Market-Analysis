@@ -284,7 +284,10 @@ function normalize(value: unknown): UserPreferences {
       overlays: plainObject(chart.overlays)
         ? { ...d.chart.overlays, ...chart.overlays }
         : d.chart.overlays,
-      panes: Array.isArray(chart.panes) ? (chart.panes as string[]) : d.chart.panes,
+      panes: (Array.isArray(chart.panes) ? (chart.panes as string[]) : d.chart.panes).map(
+        (dataset: string) =>
+          dataset.replace("_CONTINUOUS_RESEARCH", "_AUTO_AUX"),
+      ),
       indicators: plainObject(chart.indicators)
         ? (chart.indicators as UserPreferences["chart"]["indicators"])
         : d.chart.indicators,

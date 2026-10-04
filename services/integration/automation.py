@@ -37,7 +37,8 @@ def automation_audit() -> dict:
         "frozen_research_preserved":True,
         "frozen_parts_6b_6c_7_mutated":False,
         "actual_cme_realtime_claim":False,
-        "all_automatable_without_new_paid_entitlement":True,
+        "core_runtime_automation_completed":True,
+        "external_source_gaps_explicit":True,
         "rows":rows,
         "runtime_presence":{
             "market_records":len(store.list_provider("market")),

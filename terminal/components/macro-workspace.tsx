@@ -45,7 +45,11 @@ export function MacroWorkspace() {
         <div>
           <small>현재 매크로 운영 레짐 · 자동 최신화</small>
           <h1>{ko(regime?.final_regime)}</h1>
-          <p>{overview?.explanation?.summary_ko}</p>
+          <p>
+            최신 자동 FRED·보조 시장 입력의 성장·물가·금융긴축·위험 방향을
+            결정론적으로 종합한 운영 컨텍스트입니다. 확률이나 재학습된 모델
+            결과가 아닙니다.
+          </p>
           <p>
             계산시각 {regime?.effective_date?.slice(0, 16) ?? "—"} · 신뢰도 {pct(regime?.confidence)}
             · 최신 FRED/시장 입력 방향 투표 · 확률 아님 · 모델 재적합 없음
@@ -70,7 +74,11 @@ export function MacroWorkspace() {
       </section>
       <section className="panel">
         <h2>동결 검증 레짐 참조</h2>
-        <p>{ko(frozenRegime?.final_regime)} · 기준일 {frozenRegime?.effective_date?.slice(0,10) ?? "—"} · Part 6 계열 재적합 없음</p>
+        <p>
+          {ko(frozenRegime?.final_regime)} · 기준일{" "}
+          {frozenRegime?.effective_date?.slice(0,10) ?? "—"} · Part 6 계열 재적합 없음
+        </p>
+        <p>{overview?.explanation?.summary_ko}</p>
       </section>
       <section className="block-grid" data-testid="macro-blocks">
         {Object.entries(detail?.blocks ?? {}).map(

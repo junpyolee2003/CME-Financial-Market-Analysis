@@ -37,6 +37,41 @@ export function StatusWorkspace() {
       </header>
       {error && <p role="alert">{error}</p>}
       <section className="panel">
+        <h2>자동화 범위 감사</h2>
+        <p>
+          자동화 가능한 운영 데이터·파생 분석은 자동 갱신합니다. 동결 검증
+          연구와 실제 CME 권한 데이터는 별도 상태로 유지합니다.
+        </p>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                {["구성요소", "상태", "자동 주기", "데이터 역할", "설명"].map(
+                  (x) => <th key={x}>{x}</th>,
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {(runtime?.automation_audit?.rows ?? []).map((row: any) => (
+                <tr key={row.component}>
+                  <th>{ko(row.component)}</th>
+                  <td><Badge value={row.status} /></td>
+                  <td>
+                    {row.cadence_seconds
+                      ? `${row.cadence_seconds / 60}분`
+                      : row.status === "AUTO_DERIVED"
+                        ? "요청 시 최신 입력으로 재계산"
+                        : "—"}
+                  </td>
+                  <td>{ko(row.data_role)}</td>
+                  <td>{row.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="panel">
         <h2>공급자 상태</h2>
         <div className="table-scroll">
           <table>

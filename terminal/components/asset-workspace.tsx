@@ -368,12 +368,18 @@ export function AssetWorkspace() {
   }, [selected]);
   useEffect(() => {
     let alive = true;
+    const load = () =>
+      void api.chart(`${selected}_AUTO_AUX`, interval).then((r) => {
+        if (alive && r.ok) setBars((r.data as any).bars ?? []);
+      });
     setBars([]);
-    void api.chart(`${selected}_CONTINUOUS_RESEARCH`, interval).then((r) => {
-      if (alive && r.ok) setBars((r.data as any).bars ?? []);
-    });
+    load();
+    const timer = window.setInterval(load, 60_000);
+    window.addEventListener("cme-runtime-refresh", load);
     return () => {
       alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener("cme-runtime-refresh", load);
     };
   }, [selected, interval]);
   useEffect(() => {
@@ -383,7 +389,7 @@ export function AssetWorkspace() {
         ...p.recentAssets.filter((x) => x !== selected),
       ].slice(0, 10);
       if (!p.chart.panes.length)
-        p.chart.panes = [`${selected}_CONTINUOUS_RESEARCH`];
+        p.chart.panes = [`${selected}_AUTO_AUX`];
     });
   }, [selected]);
   useEffect(() => {
@@ -592,7 +598,7 @@ export function AssetWorkspace() {
             scalar={ratio}
             events={events}
             system={state?.technical?.payload?.system_overlays}
-            datasetId={`${selected}_CONTINUOUS_RESEARCH`}
+            datasetId={`${selected}_AUTO_AUX`}
             interval={interval}
             onInterval={setInterval}
             comparison={chartLayout > 1 ? undefined : comparison}

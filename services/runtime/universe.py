@@ -7,6 +7,7 @@ when official membership cannot be acquired.
 from __future__ import annotations
 
 import csv
+import json
 import os
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -28,7 +29,8 @@ def refresh_current_universe() -> dict:
         proxy_url=config["alpha_vantage"]["base_url"],
         alpha_vantage_api_key=os.getenv("ALPHAVANTAGE_API_KEY", ""),
     )
-    frame = provider.fetch(date.today())
+    as_of = datetime.now(timezone.utc).date()
+    frame = provider.fetch(as_of)
     if frame.empty:
         raise ValueError("CURRENT_NDX_UNIVERSE_EMPTY")
     retrieved = datetime.now(timezone.utc).isoformat()
@@ -41,11 +43,11 @@ def refresh_current_universe() -> dict:
         "official_membership_claim": role != "PROXY_QQQ_HOLDINGS",
         "historical_research_allowed": False,
         "current_dashboard_allowed": True,
-        "as_of_date": str(frame.iloc[0].get("as_of_date") or date.today().isoformat()),
+        "as_of_date": str(frame.iloc[0].get("as_of_date") or as_of.isoformat()),
         "retrieved_at": retrieved,
         "last_successful_update": retrieved,
         "constituent_count": int(len(frame)),
-        "records": frame.to_dict("records"),
+        "records": json.loads(frame.to_json(orient="records", date_format="iso")),
         "notes": (
             "Current dashboard universe only. Historical membership research remains blocked."
         ),
