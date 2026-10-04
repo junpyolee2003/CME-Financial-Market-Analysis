@@ -273,12 +273,26 @@ def nq_fundamental_runtime_summary() -> dict:
     }
 
 
-def scenario_context(asset: str, technical: dict | None = None) -> dict:
+def _strategy_direction(value: object) -> int | None:
+    text = str(value or "").upper()
+    if any(token in text for token in ("LONG", "BULL")):
+        return 1
+    if any(token in text for token in ("SHORT", "BEAR")):
+        return -1
+    if text:
+        return 0
+    return None
+
+
+def scenario_context(asset: str, technical: dict | None = None, frozen_strategy: dict | None = None) -> dict:
     asset = asset.upper()
     regime = operational_regime_overlay()
     technical = technical or {}
     indicators = technical.get("indicators") or {}
+    store = RuntimeStateStore()
+    fast = store.read("fast_market", f"{asset}_FAST_MARKET_OVERLAY") or {}
     factors = []
+
     trend = indicators.get("trend_state")
     if trend == "TREND_UP":
         factors.append({"factor": "technical_trend", "state": "SUPPORTIVE"})
@@ -286,6 +300,7 @@ def scenario_context(asset: str, technical: dict | None = None) -> dict:
         factors.append({"factor": "technical_trend", "state": "ADVERSE"})
     else:
         factors.append({"factor": "technical_trend", "state": "MIXED"})
+
     risk = regime.get("risk_overlay")
     factors.append(
         {
@@ -293,13 +308,38 @@ def scenario_context(asset: str, technical: dict | None = None) -> dict:
             "state": "ADVERSE" if risk == "Risk_Off" else "SUPPORTIVE" if risk == "Risk_On" else "MIXED",
         }
     )
+
+    fast_direction = fast.get("directional_state")
+    fast_factor_state = (
+        "SUPPORTIVE"
+        if fast_direction == "BULLISH_INTRADAY"
+        else "ADVERSE"
+        if fast_direction == "BEARISH_INTRADAY"
+        else "MIXED"
+    )
+    factors.append(
+        {
+            "factor": "fast_market_intraday_proxy",
+            "state": fast_factor_state,
+            "directional_state": fast_direction,
+            "directional_score": fast.get("directional_score"),
+            "volatility_state": fast.get("volatility_state"),
+            "volume_state": fast.get("volume_state"),
+            "source_timestamp": fast.get("source_timestamp"),
+            "source_role": fast.get("source_role"),
+            "actual_contract": False,
+            "cme_realtime_claim": False,
+        }
+    )
+
     if asset=="NG":
-        weather=RuntimeStateStore().read("noaa","NOAA_WEEKLY_DEGREE_DAYS") or {}
+        weather=store.read("noaa","NOAA_WEEKLY_DEGREE_DAYS") or {}
         records={row.get("degree_day_type"):row for row in weather.get("records") or []}
         factors.append({"factor":"noaa_degree_days","state":"MIXED","hdd_weekly":(records.get("HDD") or {}).get("weekly_total"),
             "cdd_weekly":(records.get("CDD") or {}).get("weekly_total"),"source_role":weather.get("source_role"),
             "observation_period_end":weather.get("latest_observation_date"),"feedgas_claim":False})
-    cftc = RuntimeStateStore().read("cftc", f"{asset}_CFTC_POSITIONING") or {}
+
+    cftc = store.read("cftc", f"{asset}_CFTC_POSITIONING") or {}
     latest = (cftc.get("records") or [None])[-1]
     net = latest.get("net_pct_oi") if latest else None
     factors.append(
@@ -309,20 +349,57 @@ def scenario_context(asset: str, technical: dict | None = None) -> dict:
             "value": net,
         }
     )
+
     score_map = {"SUPPORTIVE": 1, "ADVERSE": -1, "MIXED": 0}
     score = sum(score_map[row["state"]] for row in factors)
     state = "SUPPORTIVE_CONTEXT" if score >= 2 else "ADVERSE_CONTEXT" if score <= -2 else "MIXED_CONTEXT"
+
+    research_bias = (frozen_strategy or {}).get("research_bias")
+    research_direction = _strategy_direction(research_bias)
+    fast_sign = 1 if fast_direction == "BULLISH_INTRADAY" else -1 if fast_direction == "BEARISH_INTRADAY" else 0
+    alignment = (
+        "UNAVAILABLE"
+        if research_direction is None or not fast
+        else "ALIGNS_WITH_FROZEN_RESEARCH_BIAS"
+        if research_direction != 0 and fast_sign == research_direction
+        else "CONFLICTS_WITH_FROZEN_RESEARCH_BIAS"
+        if research_direction != 0 and fast_sign == -research_direction
+        else "NEUTRAL_OR_MIXED"
+    )
+    action_modifier = (
+        "INTRADAY_CONFIRMATION"
+        if alignment == "ALIGNS_WITH_FROZEN_RESEARCH_BIAS"
+        else "WAIT_OR_REDUCE_CONVICTION"
+        if alignment == "CONFLICTS_WITH_FROZEN_RESEARCH_BIAS"
+        else "NO_FAST_CONFIRMATION"
+    )
+
     return {
         "status": "AUTOMATIC_OPERATIONAL_CONTEXT",
         "asset": asset,
         "ordinal_context": state,
         "factors": factors,
+        "fast_market_overlay": fast or {
+            "status": "AWAITING_FAST_MARKET_REFRESH",
+            "actual_contract": False,
+            "cme_realtime_claim": False,
+        },
+        "operational_strategy_modifier": {
+            "frozen_research_bias": research_bias,
+            "fast_directional_state": fast_direction,
+            "alignment": alignment,
+            "action_modifier": action_modifier,
+            "trade_signal": None,
+            "frozen_strategy_overridden": False,
+        },
         "numeric_probability": None,
         "trade_signal": None,
         "frozen_strategy_overridden": False,
         "computed_at": datetime.now(timezone.utc).isoformat(),
         "limitations": [
             "운영용 서술 컨텍스트이며 Part 6C 예측확률 또는 Part 7 거래신호를 대체하지 않습니다.",
+            "Binance TradFi 실시간/근실시간 proxy는 CME 실제 계약가격이 아니며 주문 기준으로 사용하지 않습니다.",
             "검증되지 않은 확률이나 진입·손절·목표 가격을 생성하지 않습니다.",
         ],
     }
+
