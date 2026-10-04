@@ -4,6 +4,7 @@ import pytest
 
 from services.runtime.market_data import (
     BINANCE_PROXY_SYMBOLS,
+    BINANCE_WS_BASE,
     INTERVAL_SECONDS,
     MarketDataError,
     ProxyBarBuilder,
@@ -61,3 +62,7 @@ def test_aggregate_bars_builds_ten_minute_bars_without_synthetic_intervals():
 def test_unknown_asset_is_rejected():
     with pytest.raises(MarketDataError):
         market_data_sources("QQQ")
+
+
+def test_binance_market_stream_uses_routed_market_endpoint():
+    assert BINANCE_WS_BASE.endswith("/market")
