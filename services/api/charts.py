@@ -25,7 +25,6 @@ def _bars_payload(dataset_id: str, asset: str, bars: pd.DataFrame, interval: str
         bars=indexed.resample("W-FRI").agg({"Open":"first","High":"max","Low":"min","Close":"last","Volume":"sum"}).dropna().reset_index()
     elif interval!="1D":
         raise HTTPException(422,"AUXILIARY_INTERVAL_NOT_AVAILABLE")
-    bars=bars.tail(1500)
     provenance=provenance or {}
     return {"dataset_id":dataset_id,"asset":asset,"data_type":"OHLC","interval":interval,
         "source_role":source_role,"provider":provenance.get("provider"),
