@@ -77,13 +77,14 @@ def data_status():
     from services.runtime.scheduler import SCHEDULES
     from services.runtime.automation_status import canonical_automation_status
     store=RuntimeStateStore();rows=[]
-    for provider in ["fred","eia","cftc","sec","sec_summary","market","universe","yahoo"]:
+    for provider in ["fred","eia","cftc","sec","sec_summary","market","fast_market","universe","yahoo","noaa","regime"]:
         for record in store.list_provider(provider):
-            date=record.get("latest_observation_date") or record.get("latest_observation_period")
+            date=record.get("source_timestamp") or record.get("latest_observation_date") or record.get("latest_observation_period") or record.get("effective_date")
             if not date and record.get("records"): date=record["records"][-1].get("report_date")
             rows.append({"dataset_id":record["dataset_id"],"source":provider,"source_role":record.get("source_role"),
-                         "source_timestamp":date,"received_at":record.get("retrieved_at"),"last_successful_update":record.get("last_successful_update"),
-                         "realtime_claim":False,"source_time_precision":"OBSERVATION_DATE_OR_PERIOD_NOT_RELEASE_TIME"})
+                         "source_timestamp":date,"received_at":record.get("retrieved_at") or record.get("recorded_at"),"last_successful_update":record.get("last_successful_update"),
+                         "realtime_claim":bool(record.get("realtime_claim",False)),"cme_realtime_claim":bool(record.get("cme_realtime_claim",False)),
+                         "source_time_precision":"PROVIDER_TIMESTAMP" if record.get("source_timestamp") else "OBSERVATION_DATE_OR_PERIOD_NOT_RELEASE_TIME"})
     from services.calendar.future import schedule_state
     _,sources=schedule_state()
     attempts=[{**p,"source_timestamp":p.get("source_timestamp") or next((r["source_timestamp"] for r in rows if r["source"]==p.get("provider") and r["dataset_id"]==p.get("dataset_id")),None)} for p in store.list_provider("health")]
