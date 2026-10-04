@@ -19,9 +19,10 @@ export type ApiResult<T> =
 async function request<T>(
   path: string,
   parse: (value: unknown) => T,
+  timeoutMs = API_TIMEOUT_MS,
 ): Promise<ApiResult<T>> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       signal: controller.signal,
@@ -121,6 +122,7 @@ export const api = {
     request<Record<string, unknown>>(
       `/api/v1/market-data/${encodeURIComponent(asset)}/bars?source=${encodeURIComponent(source)}&interval=${encodeURIComponent(interval)}&limit=${limit}&max_history=${maxHistory ? "true" : "false"}`,
       (v) => v as Record<string, unknown>,
+      maxHistory ? 120_000 : API_TIMEOUT_MS,
     ),
   chart: (dataset: string, interval = "1D") =>
     request<Record<string, unknown>>(
