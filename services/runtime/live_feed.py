@@ -26,7 +26,7 @@ class FuturesProvider(Protocol):
 
 class BarBuilder:
     def __init__(self,seconds=60):
-        if seconds not in (60,300,900,3600,14400): raise ValueError('Unsupported actual tick interval')
+        if seconds not in (60,300,600,900,3600,14400): raise ValueError('Unsupported actual tick interval')
         self.seconds=seconds;self.current={};self.last={}
     def accept(self,tick:FuturesTick):
         validate_identity(tick.asset,tick.contract)
