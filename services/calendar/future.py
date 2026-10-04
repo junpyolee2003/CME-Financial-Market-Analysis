@@ -20,6 +20,8 @@ from services.calendar.sources import (
     parse_eia_storage,
     parse_fred,
     parse_ics,
+    parse_bls_schedule,
+    BLS_YEARLY_SCHEDULE_URL,
     parse_html_schedule,
     parse_fomc,
     parse_bea,
@@ -31,6 +33,7 @@ from services.calendar.sources import (
     parse_earnings,
     load_current_earnings_universe,
     parse_cme,
+    parse_fec_elections,
     parse_official_structured,
     OFFICIAL_SOURCES,
 )
@@ -40,7 +43,7 @@ SNAPSHOT = ROOT / "analysis/integration/part8_1/verified_schedule_snapshot.json"
 ISM_VERIFIED_SNAPSHOT = (
     ROOT / "services/calendar/snapshots/ism_2026_verified_schedule.json"
 )
-CADENCE = 21600
+CADENCE = 3600
 ISM_SNAPSHOT_FALLBACK_HTTP_CODES = {403, 404, 429}
 
 
@@ -155,6 +158,35 @@ def collect(source, today, fetcher=fetch):
             texts.append(body)
             events.extend(parse_fred(json.loads(body), rid))
         # FRED release 101 can enumerate daily dates; it is NOT a meeting calendar.
+    elif source == "bls":
+        body = fetcher(url)
+        texts.append(body)
+        events = parse_ics(body, source)
+        yearly_url = BLS_YEARLY_SCHEDULE_URL.format(year=today.year)
+        try:
+            yearly_body = fetcher(yearly_url)
+            texts.append(yearly_body)
+            exact_rows = parse_bls_schedule(yearly_body)
+        except Exception:
+            exact_rows = []
+        if exact_rows:
+            merged = {}
+            for item in events + exact_rows:
+                key = (item.get("event_subtype"), item.get("scheduled_date"))
+                prior = merged.get(key)
+                if prior is None or (
+                    item.get("scheduled_at") is not None
+                    and prior.get("scheduled_at") is None
+                ):
+                    merged[key] = item
+            events = list(merged.values())
+            coverage_metadata["official_time_enrichment_status"] = (
+                "BLS_EXPLICIT_YEARLY_SCHEDULE_APPLIED"
+            )
+    elif source == "us_elections":
+        body = fetcher(url)
+        texts.append(body)
+        events = parse_fec_elections(body)
     elif source == "earnings":
         key = os.getenv("FINNHUB_API_KEY")
         if not key:
@@ -285,7 +317,7 @@ def collect(source, today, fetcher=fetch):
                 raise ValueError("OFFICIAL_HTTPS_SOURCE_REQUIRED")
         body = fetcher(url)
         texts.append(body)
-        if source == "bls" or source == "policy_calendar":
+        if source == "policy_calendar":
             events = parse_ics(body, source)
         elif source == "fed":
             events = parse_fomc(body)
@@ -335,6 +367,109 @@ def collect(source, today, fetcher=fetch):
         url,
         coverage_metadata,
     )
+
+
+def _active_schedule_event(item):
+    return str(item.get("status") or "SCHEDULED").upper() not in {
+        "CANCELLED",
+        "POSTPONED",
+    }
+
+
+def _schedule_identity(item):
+    source = item.get("source_id") or ""
+    subtype = item.get("event_subtype") or item.get("event_type") or ""
+    if item.get("event_type") == "EARNINGS" and item.get("ticker"):
+        fiscal = (
+            f"{item.get('fiscal_year')}:Q{item.get('fiscal_quarter')}"
+            if item.get("fiscal_year") and item.get("fiscal_quarter")
+            else "NEXT"
+        )
+        return (source, subtype, item.get("ticker"), fiscal)
+    identifier = item.get("source_identifier")
+    if identifier and not re.search(r":20\d{2}-\d{2}-\d{2}$", str(identifier)):
+        return (source, subtype, str(identifier))
+    monthly = {
+        "CPIAUCSL",
+        "CPILFESL",
+        "PPIFIS",
+        "PCEPI",
+        "PCEPILFE",
+        "PAYEMS",
+        "UNRATE",
+        "AVERAGE_HOURLY_EARNINGS",
+        "GDPC1",
+        "RETAIL_SALES",
+        "INDPRO",
+    }
+    day = item.get("scheduled_date") or item.get("display_date") or ""
+    if subtype in monthly and len(day) >= 7:
+        return (source, subtype, day[:7])
+    return (source, subtype, identifier or item.get("event_id") or day)
+
+
+def _annotate_schedule_changes(prior_events, events, stamp):
+    prior = {}
+    for item in prior_events or []:
+        prior[_schedule_identity(item)] = item
+    current_keys = set()
+    counts = {
+        "new_schedule_event_count": 0,
+        "rescheduled_event_count": 0,
+        "time_confirmed_event_count": 0,
+        "time_changed_event_count": 0,
+        "status_changed_event_count": 0,
+        "cancelled_event_count": 0,
+    }
+    for item in events:
+        key = _schedule_identity(item)
+        current_keys.add(key)
+        previous = prior.get(key)
+        change = "UNCHANGED"
+        if previous is None:
+            change = "NEW"
+            counts["new_schedule_event_count"] += 1
+        elif previous.get("scheduled_date") != item.get("scheduled_date"):
+            change = "RESCHEDULED"
+            counts["rescheduled_event_count"] += 1
+        elif previous.get("scheduled_at") is None and item.get("scheduled_at") is not None:
+            change = "TIME_CONFIRMED"
+            counts["time_confirmed_event_count"] += 1
+        elif (
+            previous.get("scheduled_at") is not None
+            and item.get("scheduled_at") is not None
+            and previous.get("scheduled_at") != item.get("scheduled_at")
+        ):
+            change = "TIME_CHANGED"
+            counts["time_changed_event_count"] += 1
+        elif str(previous.get("status") or "SCHEDULED").upper() != str(
+            item.get("status") or "SCHEDULED"
+        ).upper():
+            change = "STATUS_CHANGED"
+            counts["status_changed_event_count"] += 1
+        if str(item.get("status") or "").upper() == "CANCELLED":
+            counts["cancelled_event_count"] += 1
+        item["schedule_change"] = change
+        if change != "UNCHANGED":
+            item["schedule_change_detected_at"] = stamp
+            if previous:
+                item["previous_scheduled_date"] = previous.get("scheduled_date")
+                item["previous_scheduled_at"] = previous.get("scheduled_at")
+                item["previous_status"] = previous.get("status")
+    counts["removed_from_latest_source_count"] = len(
+        {key for key in prior if key not in current_keys}
+    )
+    counts["schedule_revision_count"] = sum(
+        counts[key]
+        for key in (
+            "rescheduled_event_count",
+            "time_confirmed_event_count",
+            "time_changed_event_count",
+            "status_changed_event_count",
+            "cancelled_event_count",
+        )
+    )
+    return counts
 
 
 def refresh_source(source, store=None, now=None, fetcher=fetch):
@@ -401,6 +536,10 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
             )
     try:
         events, digest, url, coverage_metadata = collect(source, now.date(), fetcher)
+        change_metadata = _annotate_schedule_changes(
+            prior.get("events", []), events, stamp
+        )
+        coverage_metadata.update(change_metadata)
         for e in events:
             e.update(
                 fetched_at=stamp, available_at=stamp, source_document_sha256=digest
@@ -455,7 +594,12 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
             ),
         )
     status["event_count"] = len(status["events"])
-    future = [e for e in status["events"] if e.get("scheduled_date", "") >= now.date().isoformat()]
+    future = [
+        e
+        for e in status["events"]
+        if e.get("scheduled_date", "") >= now.date().isoformat()
+        and _active_schedule_event(e)
+    ]
     status["future_event_count"] = len(future)
     status["nearest_verified_future_event"] = min(
         (e.get("scheduled_at") or e.get("scheduled_date") for e in future),
@@ -507,6 +651,7 @@ def schedule_state(store=None, now=None):
             event
             for event in record.get("events", [])
             if event.get("scheduled_date", "") >= now.date().isoformat()
+            and _active_schedule_event(event)
         ]
         record.setdefault("future_event_count", len(retained_future))
         record.setdefault(
@@ -638,7 +783,7 @@ def upcoming(events, days=30, now=None):
         d = e.get("display_date", "")
         if not (today.isoformat() <= d <= end.isoformat()):
             continue
-        if e.get("status") == "RELEASED":
+        if str(e.get("status") or "").upper() in {"RELEASED", "CANCELLED", "POSTPONED"}:
             continue
         if e.get("scheduled_at") and datetime.fromisoformat(e["scheduled_at"]) <= now:
             continue

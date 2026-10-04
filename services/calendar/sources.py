@@ -27,6 +27,7 @@ ISM_RELEASE_CALENDAR_URL = (
     "https://www.ismworld.org/supply-management-news-and-reports/reports/"
     "rob-report-calendar/"
 )
+BLS_YEARLY_SCHEDULE_URL = "https://www.bls.gov/schedule/{year}/"
 CURRENT_NDX_UNIVERSE = (
     Path(__file__).resolve().parents[2]
     / "analysis/nq/results/part2/current_ndx_universe.csv"
@@ -307,6 +308,77 @@ def parse_fred(raw, rid):
     return rows
 
 
+def parse_bls_schedule(text):
+    """Parse explicit BLS release rows and preserve publisher Eastern clock times."""
+    soup = BeautifulSoup(text, "html.parser")
+    page = soup.get_text(" ", strip=True)
+    if not re.search(r"All times on calendar are Eastern Time", page, re.I):
+        raise ValueError("BLS_EXPLICIT_TIMEZONE_NOT_VERIFIED")
+    rows = []
+    month_pattern = "|".join(calendar.month_name[1:])
+    for node in soup.select("tr, li"):
+        value = re.sub(r"\s+", " ", node.get_text(" ", strip=True)).strip()
+        if not value:
+            continue
+        day_match = re.search(
+            rf"\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+"
+            rf"({month_pattern})\s+(\d{{1,2}}),?\s+(20\d{{2}})\b",
+            value,
+            re.I,
+        )
+        if not day_match:
+            day_match = re.search(
+                rf"\b({month_pattern})\s+(\d{{1,2}}),?\s+(20\d{{2}})\b",
+                value,
+                re.I,
+            )
+        tm = re.search(r"\b(\d{1,2}):(\d{2})\s*([AP])M\b", value, re.I)
+        if not day_match or not tm:
+            continue
+        try:
+            month = next(
+                index
+                for index, name in enumerate(calendar.month_name[1:], start=1)
+                if name.lower() == day_match[1].lower()
+            )
+            release_day = date(int(day_match[3]), month, int(day_match[2]))
+        except (StopIteration, ValueError):
+            continue
+        hour = int(tm[1]) % 12 + (12 if tm[3].upper() == "P" else 0)
+        minute = int(tm[2])
+        releases = []
+        if re.search(r"Consumer Price Index", value, re.I):
+            releases = [
+                ("CPIAUCSL", "미국 CPI"),
+                ("CPILFESL", "미국 근원 CPI"),
+            ]
+        elif re.search(r"Producer Price Index", value, re.I):
+            releases = [("PPIFIS", "미국 생산자물가")]
+        elif re.search(r"Employment Situation", value, re.I):
+            releases = [
+                ("PAYEMS", "미국 비농업 고용"),
+                ("UNRATE", "미국 실업률"),
+                ("AVERAGE_HOURLY_EARNINGS", "미국 시간당 평균임금"),
+            ]
+        else:
+            continue
+        for subtype, title in releases:
+            rows.append(
+                event(
+                    "bls",
+                    subtype,
+                    title,
+                    release_day.isoformat(),
+                    hour=(hour, minute),
+                    zone="America/New_York",
+                    source_url=BLS_YEARLY_SCHEDULE_URL.format(year=release_day.year),
+                    source_identifier=f"BLS:{subtype}:{release_day.isoformat()}",
+                    schedule_basis="BLS_EXPLICIT_PUBLISHED_RELEASE_ROW",
+                )
+            )
+    return _deduplicate_events(rows)
+
+
 def parse_ics(text, source):
     """Unfold ICS; exact time requires UTC or a valid explicit TZID."""
     unfolded = re.sub(r"\r?\n[ \t]", "", text)
@@ -314,9 +386,14 @@ def parse_ics(text, source):
     for block in re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", unfolded, re.S):
         start = re.search(r"^DTSTART([^:]*):([^\r\n]+)", block, re.M)
         summary = re.search(r"^SUMMARY:(.*)", block, re.M)
+        uid = re.search(r"^UID:(.*)", block, re.M)
+        status_match = re.search(r"^STATUS:(.*)", block, re.M)
         if not start or not summary:
             continue
         title = summary[1].strip()
+        schedule_status = (status_match[1].strip().upper() if status_match else "SCHEDULED")
+        if schedule_status == "CANCELED":
+            schedule_status = "CANCELLED"
         match = classify_title(title)
         if not match and source != "policy_calendar":
             continue
@@ -347,6 +424,8 @@ def parse_ics(text, source):
                     if source == "policy_calendar"
                     else "ECONOMIC"
                 ),
+                status=schedule_status,
+                source_identifier=(uid[1].strip() if uid else f"{subtype}:{day}"),
             )
         )
     return rows
@@ -913,19 +992,21 @@ def parse_earnings(raw, universe_path=CURRENT_NDX_UNIVERSE):
         precision = {"bmo": "BMO", "amc": "AMC", "dmh": "DURING_SESSION"}.get(
             str(r.get("hour") or "").lower(), "TIME_UNKNOWN"
         )
-        candidates.append((symbol, release_day, precision))
+        fiscal_year = r.get("year")
+        fiscal_quarter = r.get("quarter")
+        candidates.append((symbol, release_day, precision, fiscal_year, fiscal_quarter))
     precision_rank = {"BMO": 0, "DURING_SESSION": 1, "AMC": 2, "TIME_UNKNOWN": 3}
     unique = {}
-    for symbol, release_day, precision in candidates:
+    for symbol, release_day, precision, fiscal_year, fiscal_quarter in candidates:
         key = (symbol, release_day)
-        candidate = (symbol, release_day, precision)
+        candidate = (symbol, release_day, precision, fiscal_year, fiscal_quarter)
         prior = unique.get(key)
         if prior is None or precision_rank[precision] < precision_rank[prior[2]]:
             unique[key] = candidate
-    matched_count = len({symbol for symbol, _, _ in unique.values()})
+    matched_count = len({symbol for symbol, _, _, _, _ in unique.values()})
     event_count = len(unique)
     rows = []
-    for symbol, release_day, precision in unique.values():
+    for symbol, release_day, precision, fiscal_year, fiscal_quarter in unique.values():
         item = event(
             "earnings",
             "NDX_EARNINGS",
@@ -936,9 +1017,15 @@ def parse_earnings(raw, universe_path=CURRENT_NDX_UNIVERSE):
             zone="America/New_York",
             precision=precision,
             importance="HIGH",
-            source_identifier=f"FINNHUB:{symbol}:{release_day}",
+            source_identifier=(
+                f"FINNHUB:{symbol}:{fiscal_year}:Q{fiscal_quarter}"
+                if fiscal_year and fiscal_quarter
+                else f"FINNHUB:{symbol}:{release_day}"
+            ),
             ticker=symbol,
             company_name=universe[symbol]["company_name"],
+            fiscal_year=fiscal_year,
+            fiscal_quarter=fiscal_quarter,
             matched_earnings_security_count=matched_count,
             future_earnings_event_count=event_count,
             **universe_metadata,
@@ -1002,6 +1089,54 @@ def parse_cme(text):
             )
         )
     return rows
+
+
+def parse_fec_elections(text):
+    """Admit only explicitly printed FEC future federal general-election dates."""
+    plain = BeautifulSoup(text, "html.parser").get_text(" ", strip=True)
+    rows = []
+    pattern = re.compile(
+        r"\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+"
+        r"(" + "|".join(calendar.month_name[1:]) + r")\s+(\d{1,2}),\s+(20\d{2})"
+        r",?\s+is\s+the\s+next\s+regularly\s+scheduled\s+federal\s+General\s+Election\s+date",
+        re.I,
+    )
+    for match in pattern.finditer(plain):
+        try:
+            month = next(
+                index
+                for index, name in enumerate(calendar.month_name[1:], start=1)
+                if name.lower() == match[1].lower()
+            )
+            election_day = date(int(match[3]), month, int(match[2]))
+        except (StopIteration, ValueError):
+            continue
+        rows.append(
+            event(
+                "us_elections",
+                "US_ELECTION",
+                "미국 연방 총선·중간선거",
+                election_day.isoformat(),
+                category="POLITICAL_FISCAL_POLICY",
+                precision="DATE_ONLY",
+                source_identifier=f"FEC:FEDERAL_GENERAL:{election_day.year}",
+                schedule_basis="FEC_EXPLICIT_REGULARLY_SCHEDULED_FEDERAL_GENERAL_ELECTION",
+                schedule_note="연방 총선일 · 주별 예비선거·결선 일정은 별도이며 변경 가능",
+            )
+        )
+    return rows
+
+
+def _official_schedule_status(value):
+    raw = str(value or "SCHEDULED").strip().upper().replace("-", "_").replace(" ", "_")
+    return {
+        "CANCELED": "CANCELLED",
+        "CANCELLED": "CANCELLED",
+        "POSTPONED": "POSTPONED",
+        "RESCHEDULED": "RESCHEDULED",
+        "SCHEDULED": "SCHEDULED",
+        "CONFIRMED": "SCHEDULED",
+    }.get(raw, "SCHEDULED")
 
 
 def parse_official_structured(text, source):
@@ -1073,6 +1208,7 @@ def parse_official_structured(text, source):
             announced_at=r.get("announced_at"),
             effective_at=r.get("effective_at"),
             result_available_at=r.get("result_available_at"),
+            status=_official_schedule_status(r.get("status")),
             scheduled_at=timestamp,
             scheduled_time=timestamp,
             source_identifier=r.get(

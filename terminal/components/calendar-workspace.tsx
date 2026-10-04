@@ -29,6 +29,19 @@ export function monthCells(month: string) {
       : null,
   );
 }
+export function eventClock(e: any) {
+  if (e.scheduled_time_kst)
+    return new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(new Date(e.scheduled_time_kst));
+  if (e.time_precision === "BMO") return "장전";
+  if (e.time_precision === "AMC") return "장후";
+  if (e.time_precision === "DURING_SESSION") return "장중";
+  return "";
+}
 export function eventTime(e: any) {
   return e.scheduled_time_kst
     ? new Intl.DateTimeFormat("ko-KR", {
@@ -100,8 +113,10 @@ export function CalendarWorkspace() {
           <h1>이벤트 캘린더</h1>
           <p>공식 미래 일정 + 역사 발표 · KST · 컨센서스 공급자 없음</p>
           <p className="warning">
-            미래 일정 소스 범위 불완전 · 빈 날짜는 이벤트 부재를 뜻하지
-            않습니다.
+            자동 재검증 1시간 · 화면 60초 자동 갱신 · 일정 변경/시간 확정/공식 취소를 최신 소스에서 반영
+          </p>
+          <p className="warning">
+            소스 범위 밖 일정은 추정하지 않으며, 빈 날짜는 이벤트 부재를 뜻하지 않습니다.
           </p>
         </div>
       </header>
@@ -249,6 +264,8 @@ export function CalendarWorkspace() {
                           className={`category-${e.event_type}`}
                           title={`${ko(e.event_type)} · ${eventTime(e)}`}
                         >
+                          {e.status === "CANCELLED" ? "취소 · " : ""}
+                          {eventClock(e) ? `${eventClock(e)} · ` : ""}
                           {e.title_ko}
                         </span>
                       ))}
@@ -351,7 +368,14 @@ export function CalendarWorkspace() {
                   <td>{s.last_successful_update ?? "성공 기록 없음"}</td>
                   <td>{s.next_retry_at ?? "예정 확인 필요"}</td>
                   <td>{s.affected_event_subtypes?.join(" / ") || "확인된 세부 유형 없음"}</td>
-                  <td>{s.safe_error_reason ?? s.error_message_safe ?? "확인된 일정만 제공"}<small>{ko(s.freshness_status)}</small></td>
+                  <td>
+                    {s.safe_error_reason ?? s.error_message_safe ?? "확인된 일정만 제공"}
+                    <small>{ko(s.freshness_status)}</small>
+                    <small>
+                      새 일정 {s.new_schedule_event_count ?? 0} · 변경 {s.schedule_revision_count ?? 0} ·
+                      최신 소스 누락 {s.removed_from_latest_source_count ?? 0}
+                    </small>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -391,6 +415,9 @@ export function CalendarWorkspace() {
                       수정 {e.revised ?? "—"} · 예상 대비 {e.surprise ?? "—"}
                     </p>
                     <Badge value={e.verification_status} />
+                    <p>
+                      일정 상태 {ko(e.status)} · 변경 감지 {ko(e.schedule_change ?? "UNCHANGED")}
+                    </p>
                     <p>{e.transmission}</p>
                     {e.source_url && (
                       <a href={e.source_url} target="_blank" rel="noreferrer">

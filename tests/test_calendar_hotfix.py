@@ -21,6 +21,9 @@ from services.calendar.sources import (
     parse_earnings,
     parse_g17,
     parse_ism,
+    parse_bls_schedule,
+    parse_fec_elections,
+    parse_ics,
 )
 from services.runtime.store import RuntimeStateStore
 
@@ -390,3 +393,94 @@ def test_earnings_refresh_exposes_coverage_metadata(tmp_path, monkeypatch):
     assert status["universe_source_role"] == "PROXY_QQQ_HOLDINGS"
     assert status["matched_earnings_security_count"] == 1
     assert status["future_earnings_event_count"] == 1
+
+def test_bls_html_preserves_exact_eastern_times():
+    html = """
+    <html><body>
+    <p>NOTE: All times on calendar are Eastern Time.</p>
+    <table>
+      <tr><td>Wednesday, October 14, 2026</td><td>08:30 AM</td><td>Consumer Price Index for September 2026</td></tr>
+      <tr><td>Thursday, October 15, 2026</td><td>08:30 AM</td><td>Producer Price Index for September 2026</td></tr>
+      <tr><td>Friday, October 2, 2026</td><td>08:30 AM</td><td>Employment Situation for September 2026</td></tr>
+    </table></body></html>
+    """
+    rows = parse_bls_schedule(html)
+    by_subtype = {row["event_subtype"]: row for row in rows}
+    assert by_subtype["CPIAUCSL"]["scheduled_at"].startswith("2026-10-14T08:30")
+    assert by_subtype["CPILFESL"]["scheduled_at"].startswith("2026-10-14T08:30")
+    assert by_subtype["PPIFIS"]["scheduled_at"].startswith("2026-10-15T08:30")
+    assert by_subtype["PAYEMS"]["scheduled_at"].startswith("2026-10-02T08:30")
+    assert by_subtype["UNRATE"]["scheduled_at"].startswith("2026-10-02T08:30")
+    assert by_subtype["AVERAGE_HOURLY_EARNINGS"]["scheduled_at"].startswith(
+        "2026-10-02T08:30"
+    )
+    assert all(row["source_timezone"] == "America/New_York" for row in rows)
+
+
+def test_fec_general_election_is_explicit_date_only():
+    html = """
+    <html><body><h2>Election dates</h2>
+    <p>Tuesday, November 3, 2026, is the next regularly scheduled federal General Election date.</p>
+    <p>Dates listed for scheduled future elections are tentative and subject to change.</p>
+    </body></html>
+    """
+    rows = parse_fec_elections(html)
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["event_subtype"] == "US_ELECTION"
+    assert row["scheduled_date"] == "2026-11-03"
+    assert row["scheduled_at"] is None
+    assert row["time_precision"] == "DATE_ONLY"
+
+
+def test_ics_explicit_cancellation_is_preserved():
+    text = """BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:bls-event-1
+DTSTART;TZID=America/New_York:20261014T083000
+SUMMARY:Consumer Price Index
+STATUS:CANCELLED
+END:VEVENT
+END:VCALENDAR"""
+    row = parse_ics(text, "bls")[0]
+    assert row["status"] == "CANCELLED"
+    assert row["source_identifier"] == "bls-event-1"
+    assert row["scheduled_at"].startswith("2026-10-14T08:30")
+
+
+def test_schedule_change_tracking_promotes_time_and_reschedule(tmp_path, monkeypatch):
+    monkeypatch.setenv("FINNHUB_API_KEY", "fixture-key")
+    store = RuntimeStateStore(tmp_path)
+    first = json.dumps(
+        {
+            "earningsCalendar": [
+                {
+                    "symbol": "ADBE",
+                    "date": "2026-10-20",
+                    "year": 2026,
+                    "quarter": 3,
+                }
+            ]
+        }
+    )
+    second = json.dumps(
+        {
+            "earningsCalendar": [
+                {
+                    "symbol": "ADBE",
+                    "date": "2026-10-21",
+                    "hour": "amc",
+                    "year": 2026,
+                    "quarter": 3,
+                }
+            ]
+        }
+    )
+    one = refresh_source("earnings", store, NOW, lambda *_: first)
+    assert one["new_schedule_event_count"] == 1
+    two = refresh_source("earnings", store, NOW, lambda *_: second)
+    assert two["rescheduled_event_count"] == 1
+    event = next(row for row in two["events"] if row["ticker"] == "ADBE")
+    assert event["schedule_change"] == "RESCHEDULED"
+    assert event["previous_scheduled_date"] == "2026-10-20"
+

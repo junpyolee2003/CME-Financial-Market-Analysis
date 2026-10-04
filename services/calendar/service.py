@@ -66,7 +66,7 @@ def calendar_payload(start: str | None=None,end: str | None=None,event_type: str
     if end: rows=[row for row in rows if row["display_date"]<=end]
     if event_type: rows=[row for row in rows if row["event_type"]==event_type]
     if asset: rows=[row for row in rows if asset.upper() in row["affected_assets"]]
-    return {"events":rows,"categories":CATEGORIES,"source_count":int(SOURCE.is_file())+sum(s.get("last_successful_update") is not None for s in sources),"source_statuses":sources,"taxonomy_coverage":taxonomy_coverage(sources,all_rows),"upcoming_7_days":upcoming(all_rows,7),"upcoming_30_days":upcoming(all_rows,30),"next_verified_high_event":nearest_high(all_rows),"consensus_provider_status":"NOT_CONFIGURED_CONSENSUS_NULL","future_schedule_status":"FUTURE_EVENT_COVERAGE_INCOMPLETE","event_gate_hours":24,"event_gate_policy":"GOVERNANCE_EVENT_WINDOW_NOT_MODEL_OPTIMIZED"}
+    return {"events":rows,"categories":CATEGORIES,"source_count":int(SOURCE.is_file())+sum(s.get("last_successful_update") is not None for s in sources),"source_statuses":sources,"taxonomy_coverage":taxonomy_coverage(sources,all_rows),"upcoming_7_days":upcoming(all_rows,7),"upcoming_30_days":upcoming(all_rows,30),"next_verified_high_event":nearest_high(all_rows),"consensus_provider_status":"NOT_CONFIGURED_CONSENSUS_NULL","future_schedule_status":"AUTO_REFRESH_WITH_EXPLICIT_COVERAGE_STATUS","calendar_auto_refresh_seconds":3600,"ui_poll_seconds":60,"event_gate_hours":24,"event_gate_policy":"GOVERNANCE_EVENT_WINDOW_NOT_MODEL_OPTIMIZED"}
 
 
 def event_payload(event_id: str) -> dict | None:
