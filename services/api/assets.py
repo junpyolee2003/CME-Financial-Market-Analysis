@@ -166,6 +166,23 @@ def asset_state(asset_id: str) -> AssetState | None:
         "actual_contract":False,
         "cme_realtime_claim":False,
     }
+    technical_payload["analysis_data_stack"]={
+        "long_horizon":{
+            "provider":"Yahoo Finance",
+            "dataset_id":f"{aid}_AUTO_AUX",
+            "history_mode":"PROVIDER_MAX_AVAILABLE",
+            "source_role":"AUXILIARY_CONTINUOUS_MARKET_CONTEXT",
+            "actual_contract":False,
+        },
+        "intraday":{
+            "provider":"Binance Futures TradFi",
+            "dataset_id":f"{aid}_FAST_MARKET_OVERLAY",
+            "history_mode":"PROVIDER_MAX_AVAILABLE_FOR_CHART_RECENT_WINDOW_FOR_60S_ANALYSIS",
+            "source_role":"REALTIME_TRADFI_PROXY_NOT_CME",
+            "actual_contract":False,
+        },
+        "integration_rule":"SAME_ASSET_DECISION_CONTEXT_SEPARATE_PRICE_AXES_NO_SYNTHETIC_STITCH",
+    }
     technical_current=technical_payload.get("historical_or_current")=="CURRENT_OPERATIONAL_STATE"
     technical=_component(
         aid,"technical","READY_AUTOMATIC_AUXILIARY" if technical_current else "AUTOMATIC_MARKET_CONTEXT_UNAVAILABLE",
