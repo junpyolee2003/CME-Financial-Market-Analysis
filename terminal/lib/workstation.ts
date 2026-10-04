@@ -898,6 +898,10 @@ function assetSignalRows(value: unknown): ReportObject[] {
         d10: printablePrimitive(row.tactical_signal_10D),
         swing: printablePrimitive(row.swing_confirmation),
         execution: printablePrimitive(row.execution_status),
+        operational: printablePrimitive(row.operational_context),
+        fast: printablePrimitive(row.fast_direction),
+        volatility: printablePrimitive(row.fast_volatility),
+        modifier: printablePrimitive(row.strategy_modifier),
       };
     });
 }
@@ -1092,6 +1096,10 @@ function dailyBriefBody(value: unknown): string {
             ["d10", "10D"],
             ["swing", "중기"],
             ["execution", "실행 상태"],
+            ["operational", "운영 맥락"],
+            ["fast", "장중 방향"],
+            ["volatility", "장중 변동성"],
+            ["modifier", "운용 보정"],
           ],
           assetSignalRows(assets),
         )
@@ -1121,6 +1129,10 @@ function weeklyStrategyBody(value: unknown): string {
             ["d10", "10D"],
             ["swing", "중기"],
             ["execution", "실행 상태"],
+            ["operational", "운영 맥락"],
+            ["fast", "장중 방향"],
+            ["volatility", "장중 변동성"],
+            ["modifier", "운용 보정"],
           ],
           assetSignalRows(row.assets),
         )
@@ -1241,6 +1253,21 @@ footer{margin-top:18px;padding-top:9px;border-top:1px solid #ddd;color:#777;font
 </body></html>`;
 }
 
+function schedulePrint(targetWindow: Window, cleanup?: () => void) {
+  const run = () => {
+    try {
+      targetWindow.focus();
+      targetWindow.print();
+    } finally {
+      if (cleanup) window.setTimeout(cleanup, 1000);
+    }
+  };
+  const fonts = targetWindow.document?.fonts?.ready;
+  if (fonts && typeof fonts.then === "function")
+    void fonts.then(() => window.setTimeout(run, 80)).catch(() => window.setTimeout(run, 150));
+  else window.setTimeout(run, 150);
+}
+
 function printViaIframe(html: string): boolean {
   if (typeof document === "undefined") return false;
   const host = document.body ?? document.documentElement;
@@ -1265,14 +1292,7 @@ function printViaIframe(html: string): boolean {
     targetDocument.open();
     targetDocument.write(html);
     targetDocument.close();
-    window.setTimeout(() => {
-      try {
-        targetWindow.focus();
-        targetWindow.print();
-      } finally {
-        window.setTimeout(() => frame.remove(), 1000);
-      }
-    }, 50);
+    schedulePrint(targetWindow, () => frame.remove());
     return true;
   } catch {
     return false;
@@ -1288,8 +1308,7 @@ export function printReport(title: string, payload: unknown): boolean {
       popup.document.open();
       popup.document.write(html);
       popup.document.close();
-      popup.focus();
-      popup.print();
+      schedulePrint(popup);
       return true;
     }
   } catch {
