@@ -58,6 +58,7 @@ export function InteractiveChart({
   syncGroup,
   syncCrosshair = false,
   liveBar,
+  availableIntervals,
 }: {
   bars?: Bar[];
   scalar?: boolean;
@@ -71,6 +72,7 @@ export function InteractiveChart({
   syncGroup?: string;
   syncCrosshair?: boolean;
   liveBar?: Bar | null;
+  availableIntervals?: string[];
 }) {
   const host = useRef<HTMLDivElement>(null),
     box = useRef<HTMLDivElement>(null),
@@ -587,8 +589,18 @@ export function InteractiveChart({
         {["1m", "5m", "10m", "15m", "1h", "4h", "1D", "1W"].map((t) => (
           <button
             key={t}
-            disabled={!onInterval || (scalar && t !== "1D")}
-            title={onInterval ? t : "실제 장중 봉 공급자 필요"}
+            disabled={
+              !onInterval ||
+              (scalar && t !== "1D") ||
+              (availableIntervals ? !availableIntervals.includes(t) : false)
+            }
+            title={
+              !onInterval
+                ? "실제 장중 봉 공급자 필요"
+                : availableIntervals && !availableIntervals.includes(t)
+                  ? "선택한 데이터 소스에서 지원하지 않는 시간봉"
+                  : t
+            }
             className={interval === t ? "active" : ""}
             onClick={() => onInterval?.(t)}
           >
