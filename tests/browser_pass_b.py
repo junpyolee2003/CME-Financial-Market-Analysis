@@ -73,7 +73,14 @@ def main():
         page.get_by_role("link", name="상품 분석", exact=True).click()
         page.locator(".asset-selector button").filter(has_text="NQ ·").click()
         page.get_by_test_id("interactive-chart").first.wait_for(timeout=60_000)
-        page.get_by_text("연속 연구계열 · 실제 CME 계약가 아님", exact=True).first.wait_for()
+        source_select = page.get_by_label("차트 데이터 출처")
+        source_select.wait_for()
+        assert source_select.input_value() == "yahoo"
+        assert source_select.locator("option").all_text_contents() == [
+            "Yahoo 연속선물 · 최대 이력",
+            "Binance TradFi Proxy · 최대 이력 + 실시간",
+        ]
+        page.get_by_text("Yahoo 차트는 Yahoo가 제공하는 최대 과거 이력 전체", exact=True).wait_for()
         page.get_by_text("단기 예측 구성요소 · 5D / 10D", exact=True).first.wait_for()
         page.get_by_text("중기·월말 벤치마크 · 20D / ME0–ME3", exact=True).first.wait_for()
         page.get_by_label("차트 분할").select_option("2")
@@ -109,7 +116,7 @@ def main():
         close_tool()
 
         open_tool("거래 검토서", "거래 검토서")
-        for label in ["Research View", "Execution Readiness", "What Must Change Before Execution"]:
+        for label in ["연구 관점", "실행 준비 상태", "실행 전 반드시 확인할 사항"]:
             page.get_by_role("heading", name=label, exact=True).wait_for()
         close_tool()
 
@@ -126,7 +133,7 @@ def main():
         close_tool()
 
         open_tool("보고서", "보고서 / 내보내기")
-        for label in ["JSON", "Clipboard", "PDF / 인쇄", "PNG 안내"]:
+        for label in ["JSON", "Clipboard", "PDF / 인쇄", "PNG 위치 안내"]:
             page.get_by_role("button", name=label, exact=True).wait_for()
         close_tool()
 
