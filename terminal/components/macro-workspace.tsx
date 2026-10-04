@@ -48,12 +48,12 @@ export function MacroWorkspace() {
           <p>
             {regime?.source_mode === "FROZEN_V2_OPERATIONAL_EXTENSION"
               ? "동결된 2009-11~2025-12 보정표본과 모델 정의를 검증한 뒤 최신 시점만 연장 계산한 운영 레짐입니다."
-              : "검증 운영 레짐이 아직 없을 때 사용하는 최신 FRED·보조 시장 방향성 fallback입니다."}
+              : "검증 운영 레짐이 아직 없을 때 사용하는 최신 FRED·보조 시장 방향성 대체 판단입니다."}
             {" "}새 2026 관측을 보정표본에 추가하지 않습니다.
           </p>
           <p>
             계산시각 {regime?.effective_date?.slice(0, 16) ?? "—"} · 신뢰도 {pct(regime?.confidence)}
-            · {regime?.source_mode === "FROZEN_V2_OPERATIONAL_EXTENSION" ? "동결 보정표본 기반 운영 산출" : "방향성 fallback"}
+            · {regime?.source_mode === "FROZEN_V2_OPERATIONAL_EXTENSION" ? "동결 보정표본 기반 운영 산출" : "방향성 대체 판단"}
             · 신뢰도는 확률이 아님
           </p>
         </div>
@@ -78,7 +78,7 @@ export function MacroWorkspace() {
         <h2>동결 검증 레짐 참조</h2>
         <p>
           {ko(frozenRegime?.final_regime)} · 기준일{" "}
-          {frozenRegime?.effective_date?.slice(0,10) ?? "—"} · Part 6 계열 재적합 없음
+          {frozenRegime?.effective_date?.slice(0,10) ?? "—"} · 6단계 분석계열 재적합 없음
         </p>
         <p>{overview?.explanation?.summary_ko}</p>
       </section>
