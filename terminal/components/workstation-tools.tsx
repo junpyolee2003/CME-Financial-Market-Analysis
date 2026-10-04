@@ -1564,20 +1564,26 @@ export function ReportsTool() {
         생성시각 {new Date().toISOString()} · 동결 연구/보조/USER_INPUT/미제공
         상태를 그대로 표시합니다.
       </p>
-      <Evidence value={reports[kind]} />
-      <ExportBar
-        name={kind.replaceAll(" ", "-").toLowerCase()}
-        payload={{
-          title: kind,
-          asOf: new Date().toISOString(),
-          data: reports[kind],
-          labels: {
-            frozenResearch: true,
-            auxiliaryNotActual: true,
-            userInput: true,
-          },
-        }}
-      />
+      {!allAssets || !bundle ? (
+        <p role="status">최신 매크로·상품·캘린더 데이터를 불러오는 중입니다.</p>
+      ) : (
+        <>
+          <Evidence value={reports[kind]} />
+          <ExportBar
+            name={kind.replaceAll(" ", "-").toLowerCase()}
+            payload={{
+              title: kind,
+              asOf: new Date().toISOString(),
+              data: reports[kind],
+              labels: {
+                frozenResearch: true,
+                auxiliaryNotActual: true,
+                userInput: true,
+              },
+            }}
+          />
+        </>
+      )}
     </div>
   );
 }
