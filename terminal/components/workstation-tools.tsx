@@ -787,6 +787,7 @@ export function PlaybookTool() {
       options: state?.options,
       cross_asset: state?.cross_asset,
       events: state?.events,
+      operational_scenario: state?.scenario_inputs?.payload?.operational,
     },
     limitations: ["실제 계약 가격·수량 미제공", "연구 편향은 거래 지시가 아님"],
   };
@@ -834,6 +835,7 @@ export function PlaybookTool() {
           options: state?.options,
           cross_asset: state?.cross_asset,
           events: state?.events,
+          operational_scenario: state?.scenario_inputs?.payload?.operational,
         }}
       />
       <ExportBar name={`${asset}-trade-playbook`} payload={payload} />
@@ -941,6 +943,8 @@ export function ScenarioTool() {
             positioning: bundle?.state?.positioning,
             cross_asset: bundle?.state?.cross_asset,
             events: bundle?.state?.events,
+            operational_scenario:
+              bundle?.state?.scenario_inputs?.payload?.operational,
           },
           userConditions: Object.fromEntries(
             Object.entries(p.notes).filter(([noteKey]) =>
