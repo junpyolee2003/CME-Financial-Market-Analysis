@@ -11,7 +11,11 @@ import pytest
 
 from services.calendar.future import refresh_source
 from services.calendar.sources import (
+    FED_G17_FEED_URL,
+    ISM_REPORTS_URL,
+    SOURCES,
     load_current_earnings_universe,
+    official_ism_schedule_urls,
     parse_earnings,
     parse_g17,
     parse_ism,
@@ -22,6 +26,7 @@ from services.runtime.store import RuntimeStateStore
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests/fixtures/calendar"
 NOW = datetime(2026, 10, 3, tzinfo=timezone.utc)
+ENDPOINT_NOW = datetime(2026, 10, 4, tzinfo=timezone.utc)
 
 
 def fixture(name: str) -> str:
@@ -75,9 +80,9 @@ def write_universe(path: Path) -> None:
         )
 
 
-def test_g17_live_prose_shape_and_future_filter(tmp_path):
-    rows = parse_g17(fixture("g17_release_dates.html"))
-    future = [row for row in rows if row["scheduled_date"] >= "2026-10-03"]
+def test_g17_feed_prose_shape_and_primary_fallback(tmp_path):
+    rows = parse_g17(fixture("g17_feed.html"))
+    future = [row for row in rows if row["scheduled_date"] >= "2026-10-04"]
     assert [row["scheduled_date"] for row in future] == [
         "2026-10-16",
         "2026-11-17",
@@ -85,14 +90,34 @@ def test_g17_live_prose_shape_and_future_filter(tmp_path):
     ]
     assert all(row["source_timezone"] == "America/New_York" for row in future)
     assert len({row["event_id"] for row in rows}) == len(rows)
+    assert "2026-09-18" in {row["scheduled_date"] for row in rows}
+    assert "2026-10-02" not in {row["scheduled_date"] for row in rows}
+    assert parse_g17(fixture("g17_release_dates.html")) == []
+
+    calls = []
+
+    def fetcher(url):
+        calls.append(url)
+        return fixture(
+            "g17_feed.html"
+            if url == FED_G17_FEED_URL
+            else "g17_release_dates.html"
+        )
+
     status = refresh_source(
         "fed_g17",
         RuntimeStateStore(tmp_path),
-        NOW,
-        lambda _: fixture("g17_release_dates.html"),
+        ENDPOINT_NOW,
+        fetcher,
     )
     assert status["status"] == "VERIFIED_FUTURE_SCHEDULE"
     assert status["nearest_verified_future_event"].startswith("2026-10-16T09:15")
+    assert status["source_url"] == FED_G17_FEED_URL
+    assert calls == [
+        "https://www.federalreserve.gov/releases/g17/release_dates.htm",
+        FED_G17_FEED_URL,
+    ]
+    assert all(row["source_url"] == FED_G17_FEED_URL for row in status["events"])
 
 
 def test_ism_semantic_columns_preserve_published_shifted_days(tmp_path):
@@ -113,6 +138,46 @@ def test_ism_semantic_columns_preserve_published_shifted_days(tmp_path):
     }
     assert all(row["source_timezone"] == "America/New_York" for row in status["events"])
     assert not any("FORECAST" in row["event_subtype"] for row in status["events"])
+    assert SOURCES["ism"][1] == ISM_REPORTS_URL
+
+
+def test_ism_follows_only_official_calendar_link_and_never_synthesizes(tmp_path):
+    landing = fixture("ism_reports_landing.html")
+    linked = official_ism_schedule_urls(landing)
+    assert linked == [
+        "https://www.ismworld.org/supply-management-news-and-reports/reports/"
+        "ism-pmi-reports/release-calendar/"
+    ]
+    calls = []
+
+    def fetcher(url):
+        calls.append(url)
+        return fixture(
+            "ism_release_calendar.html"
+            if url == linked[0]
+            else "ism_reports_landing.html"
+        )
+
+    status = refresh_source(
+        "ism", RuntimeStateStore(tmp_path), ENDPOINT_NOW, fetcher
+    )
+    assert status["status"] == "VERIFIED_FUTURE_SCHEDULE"
+    assert status["source_url"] == linked[0]
+    assert calls == [ISM_REPORTS_URL, linked[0]]
+
+    unavailable = refresh_source(
+        "ism",
+        RuntimeStateStore(tmp_path / "unavailable"),
+        ENDPOINT_NOW,
+        lambda _: landing.replace(
+            "/supply-management-news-and-reports/reports/ism-pmi-reports/"
+            "release-calendar/",
+            "https://calendar.example.com/pmi-calendar",
+        ),
+    )
+    assert unavailable["status"] == "SOURCE_ERROR"
+    assert unavailable["safe_error_reason"] == "NO_VERIFIABLE_FUTURE_SCHEDULE_ROWS"
+    assert unavailable["events"] == []
 
 
 def test_earnings_uses_current_universe_sessions_and_share_class_ids(tmp_path):

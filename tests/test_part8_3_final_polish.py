@@ -54,7 +54,7 @@ def test_bea_current_schedule_maps_only_existing_gdp_and_pce_subtypes():
 
 
 def test_g17_official_release_dates_and_explicit_time():
-    rows = parse_g17(fixture("g17_release_dates.html"))
+    rows = parse_g17(fixture("g17_feed.html"))
     future = [r for r in rows if r["scheduled_date"] >= "2026-10-03"]
     assert [r["scheduled_date"] for r in future] == [
         "2026-10-16",

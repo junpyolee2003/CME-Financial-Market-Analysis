@@ -9,7 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
-from urllib.parse import urlencode, urlparse
+from urllib.parse import urlencode, urljoin, urlparse
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
@@ -18,6 +18,11 @@ from services.calendar.service import normalize_event
 from services.calendar.taxonomy import TAXONOMY, OFFICIAL_SOURCES
 
 ALL_ASSETS = ["NQ", "GC", "SI", "CL", "NG"]
+FED_G17_FEED_URL = "https://www.federalreserve.gov/feeds/g17.html"
+ISM_REPORTS_URL = (
+    "https://www.ismworld.org/supply-management-news-and-reports/reports/"
+    "ism-pmi-reports/"
+)
 CURRENT_NDX_UNIVERSE = (
     Path(__file__).resolve().parents[2]
     / "analysis/nq/results/part2/current_ndx_universe.csv"
@@ -65,6 +70,8 @@ SOURCES = {
     "policy_calendar": ("공식 정치·재정·정책 일정", None),
 }
 SOURCES.update(OFFICIAL_SOURCES)
+# Runtime endpoint correction only. Taxonomy/source governance remains unchanged.
+SOURCES["ism"] = (SOURCES["ism"][0], ISM_REPORTS_URL)
 RELEASES = {
     9: [("RETAIL_SALES", "미국 소매판매")],
     10: [("CPIAUCSL", "미국 CPI"), ("CPILFESL", "미국 근원 CPI")],
@@ -605,65 +612,89 @@ def parse_bea(text):
 
 def parse_g17(text):
     soup = BeautifulSoup(text, "html.parser")
-    page = soup.get_text(" ", strip=True)
     rows = []
-    # The live Board page publishes each year's schedule as a prose date list.
-    # Treat the month/day tokens in that statement as explicit dates; never
-    # generate a monthly cadence.
-    for node in soup.find_all(["p", "li"]):
-        value = node.get_text(" ", strip=True)
-        year_match = re.search(r"\b(20\d{2})\b", value)
-        clock = re.search(
-            r"published\s+at\s+(\d{1,2}):(\d{2})\s*([ap])\.?m\.?(?:\s+(?:ET|Eastern(?:\s+Time)?))?\s+on\b",
-            value,
-            re.I,
-        )
-        if not year_match or not clock:
-            continue
-        year = int(year_match[1])
-        hour = int(clock[1]) % 12 + (12 if clock[3].lower() == "p" else 0)
-        minute = int(clock[2])
-        schedule = value[clock.end() :]
-        for match in re.finditer(
-            r"\b(" + "|".join(calendar.month_name[1:]) + r")\s+(\d{1,2})(?:,?\s+(20\d{2}))?\b",
-            schedule,
+    # The Board feed prints a yearly prose sentence. Dates are accepted only
+    # from the clause after "published at ... on"; feed/article timestamps are
+    # therefore never interpreted as G.17 release dates.
+    schedule_pattern = re.compile(
+        r"\bIn\s+(?P<year>20\d{2})\b"
+        r"(?=.{0,600}?\bG\.?17\b)"
+        r".{0,1000}?\bpublished\s+at\s+"
+        r"(?P<hour>\d{1,2}):(?P<minute>\d{2})\s*(?P<ampm>[ap])\.?m\.?"
+        r"(?:\s+(?:ET|Eastern(?:\s+Time)?))?\s+on\s+"
+        r"(?P<dates>.*?)(?:\.(?=\s|$)|$)",
+        re.I | re.S,
+    )
+    candidates = [
+        node.get_text(" ", strip=True)
+        for node in soup.find_all(["p", "li", "article", "description"])
+    ]
+    candidates.append(soup.get_text(" ", strip=True))
+    for value in candidates:
+        for schedule_match in schedule_pattern.finditer(value):
+            year = int(schedule_match["year"])
+            hour = int(schedule_match["hour"]) % 12 + (
+                12 if schedule_match["ampm"].lower() == "p" else 0
+            )
+            minute = int(schedule_match["minute"])
+            for match in re.finditer(
+                r"\b("
+                + "|".join(calendar.month_name[1:])
+                + r")\s+(\d{1,2})(?:,?\s+(20\d{2}))?\b",
+                schedule_match["dates"],
+                re.I,
+            ):
+                try:
+                    month = next(
+                        index
+                        for index, name in enumerate(calendar.month_name[1:], start=1)
+                        if name.lower() == match[1].lower()
+                    )
+                    release_day = date(
+                        int(match[3] or year), month, int(match[2])
+                    )
+                except (StopIteration, ValueError):
+                    continue
+                rows.append(
+                    event(
+                        "fed_g17",
+                        "INDPRO",
+                        "미국 산업생산",
+                        release_day.isoformat(),
+                        hour=(hour, minute),
+                        zone="America/New_York",
+                        schedule_basis=(
+                            "FEDERAL_RESERVE_EXPLICIT_YEARLY_PROSE_SCHEDULE"
+                        ),
+                    )
+                )
+    return sorted(_deduplicate_events(rows), key=lambda row: row["scheduled_date"])
+
+
+def official_ism_schedule_urls(text, base_url=ISM_REPORTS_URL):
+    """Return only explicit calendar links/embeds hosted by official ISM domains."""
+    soup = BeautifulSoup(text, "html.parser")
+    urls = []
+    for node in soup.select("a[href], iframe[src]"):
+        raw = node.get("href") or node.get("src")
+        label = " ".join((node.get_text(" ", strip=True), raw or ""))
+        if not raw or not re.search(
+            r"(?:PMI.{0,40}(?:release\s+date\s+)?calendar|"
+            r"(?:release\s+date\s+)?calendar.{0,40}PMI)",
+            label,
             re.I,
         ):
-            try:
-                month = next(
-                    index
-                    for index, name in enumerate(calendar.month_name[1:], start=1)
-                    if name.lower() == match[1].lower()
-                )
-                day = date(int(match[3] or year), month, int(match[2]))
-            except (StopIteration, ValueError):
-                continue
-            rows.append(
-                event(
-                    "fed_g17",
-                    "INDPRO",
-                    "미국 산업생산",
-                    day.isoformat(),
-                    hour=(hour, minute),
-                    zone="America/New_York",
-                    schedule_basis="FEDERAL_RESERVE_EXPLICIT_YEARLY_PROSE_SCHEDULE",
-                )
-            )
-    # Retain support for Board-owned table/monthly-calendar representations.
-    for node in _schedule_blocks(soup):
-        value = node.get_text(" ", strip=True)
-        if re.search(r"published\s+at\s+\d{1,2}:\d{2}.*?\s+on\b", value, re.I):
             continue
-        if not re.search(r"industrial production|G\.17", value, re.I) and not re.search(
-            r"G\.17.*release dates|industrial production.*release dates", page, re.I
+        target = urljoin(base_url, raw)
+        parsed = urlparse(target)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme != "https" or not (
+            host == "ismworld.org" or host.endswith(".ismworld.org")
         ):
             continue
-        day, hour, zone = _explicit_datetime(node, page, _explicit_year_context(node, page))
-        if day:
-            rows.append(
-                event("fed_g17", "INDPRO", "미국 산업생산", day.isoformat(), hour=hour, zone=zone)
-            )
-    return _deduplicate_events(rows)
+        if target != base_url and target not in urls:
+            urls.append(target)
+    return urls
 
 
 def parse_ism(text):

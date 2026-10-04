@@ -23,6 +23,8 @@ from services.calendar.sources import (
     parse_html_schedule,
     parse_fomc,
     parse_bea,
+    FED_G17_FEED_URL,
+    official_ism_schedule_urls,
     parse_g17,
     parse_ism,
     parse_earnings,
@@ -85,6 +87,38 @@ def collect(source, today, fetcher=fetch):
             "future_earnings_event_count": len(events),
             "universe_coverage_status": "CURRENT_DASHBOARD_UNIVERSE_AVAILABLE",
         }
+    elif source == "fed_g17":
+        try:
+            body = fetcher(url)
+            texts.append(body)
+            events = parse_g17(body)
+        except Exception:
+            events = []
+        if not any(event["scheduled_date"] >= today.isoformat() for event in events):
+            url = FED_G17_FEED_URL
+            body = fetcher(url)
+            texts.append(body)
+            events = parse_g17(body)
+        for item in events:
+            item["source_url"] = url
+    elif source == "ism":
+        body = fetcher(url)
+        texts.append(body)
+        events = parse_ism(body)
+        if not any(event["scheduled_date"] >= today.isoformat() for event in events):
+            for linked_url in official_ism_schedule_urls(body, url):
+                linked_body = fetcher(linked_url)
+                texts.append(linked_body)
+                linked_events = parse_ism(linked_body)
+                if any(
+                    event["scheduled_date"] >= today.isoformat()
+                    for event in linked_events
+                ):
+                    url = linked_url
+                    events = linked_events
+                    break
+        for item in events:
+            item["source_url"] = url
     else:
         if source == "policy_calendar":
             url = os.getenv("OFFICIAL_POLICY_CALENDAR_URL")
@@ -103,10 +137,6 @@ def collect(source, today, fetcher=fetch):
             events = parse_fomc(body)
         elif source == "bea":
             events = parse_bea(body)
-        elif source == "fed_g17":
-            events = parse_g17(body)
-        elif source == "ism":
-            events = parse_ism(body)
         elif source == "cftc_schedule":
             events = parse_cftc(body)
         elif source == "eia_petroleum":
