@@ -11,6 +11,7 @@ def automation_audit() -> dict:
     rows=[
         {"component":"official_event_calendar","status":"AUTO","cadence_seconds":SCHEDULES["calendar"].interval_seconds,"data_role":"CURRENT_OPERATIONAL","note":"경제·실적·정치·정책 일정 다중 공식/검증 소스"},
         {"component":"auxiliary_market_context","status":"AUTO","cadence_seconds":SCHEDULES["market"].interval_seconds,"data_role":"CURRENT_AUXILIARY","note":"NQ/GC/SI/CL/NG 및 cross-asset Yahoo 연속선물/지수; 실제 CME 계약 아님"},
+        {"component":"fast_market_overlay","status":"AUTO_DERIVED","cadence_seconds":SCHEDULES["fast_market"].interval_seconds,"data_role":"CURRENT_PROXY","note":"Binance TradFi 1분 proxy에서 1m/5m/15m 모멘텀·변동성·거래량 상태 계산; CME 계약가격/거래신호 아님"},
         {"component":"macro_series","status":"AUTO","cadence_seconds":SCHEDULES["fred"].interval_seconds,"data_role":"CURRENT_OPERATIONAL","note":"FRED 공식 계열"},
         {"component":"energy_fundamentals","status":"AUTO","cadence_seconds":SCHEDULES["eia"].interval_seconds,"data_role":"CURRENT_OPERATIONAL","note":"EIA 공식 계열"},
         {"component":"positioning","status":"AUTO","cadence_seconds":SCHEDULES["cftc"].interval_seconds,"data_role":"CURRENT_OPERATIONAL","note":"CFTC"},
@@ -47,6 +48,7 @@ def automation_audit() -> dict:
         "automation_contract":canonical_automation_status(store),
         "runtime_presence":{
             "market_records":len(store.list_provider("market")),
+            "fast_market_records":len(store.list_provider("fast_market")),
             "sec_company_records":len([x for x in store.list_provider("sec") if str(x.get("dataset_id","")).startswith("SEC_COMPANY_FACTS_")]),
             "universe_records":len(store.list_provider("universe")),
         },
