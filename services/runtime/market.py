@@ -35,7 +35,7 @@ class YahooMarketContextAdapter:
         text = fetch(
             self.endpoint.format(symbol=quote(symbol, safe="")),
             {
-                "range": "10y",
+                "range": "max",
                 "interval": "1d",
                 "includePrePost": "false",
                 "events": "div,splits",
@@ -110,7 +110,7 @@ class YahooMarketContextAdapter:
             "data_quality_status": "CURRENT_AUXILIARY_PROXY_NOT_EXCHANGE_ENTITLED",
             "bar_interval": "1d",
             "latest_bar_completion_status": "PROVIDER_DAILY_BAR_MAY_BE_INCOMPLETE",
-            "bars": bars[-3000:],
+            "bars": bars,
             "limitations": [
                 "Yahoo 연속선물/지수 보조 컨텍스트이며 실제 선택 CME 계약 시세가 아닙니다.",
                 "실시간 권한을 주장하지 않으며 주문·손절·계약수 산출 기준가격으로 사용하지 않습니다.",
