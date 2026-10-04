@@ -241,7 +241,63 @@ def _aggregate_bars(bars: list[dict], seconds: int) -> list[dict]:
     return out
 
 
+def _parse_binance_klines(payload: object) -> list[dict]:
+    if not isinstance(payload, list):
+        raise MarketDataError("BINANCE_PROXY_INVALID_RESPONSE")
+    bars = []
+    for row in payload:
+        try:
+            bar = {
+                "event_time": _iso_from_ms(row[0]),
+                "open": float(row[1]),
+                "high": float(row[2]),
+                "low": float(row[3]),
+                "close": float(row[4]),
+                "volume": float(row[5]),
+            }
+        except (IndexError, TypeError, ValueError, OverflowError):
+            continue
+        if all(isfinite(bar[key]) for key in ("open", "high", "low", "close")):
+            bars.append(bar)
+    return bars
+
+
+def _binance_proxy_payload(asset: str, interval: str, bars: list[dict], *, history_mode: str, history_complete: bool, page_count: int) -> dict:
+    symbol = BINANCE_PROXY_SYMBOLS[asset]
+    now = datetime.now(timezone.utc)
+    return {
+        "status": "OK" if bars else "NO_DATA",
+        "asset": asset,
+        "interval": interval,
+        "provider": "Binance Futures TradFi",
+        "symbol": symbol,
+        "source_role": "REALTIME_TRADFI_PROXY_NOT_CME",
+        "actual_contract": False,
+        "proxy": True,
+        "realtime_claim": True,
+        "cme_realtime_claim": False,
+        "declared_delay_seconds": 0,
+        "freshness_status": "LIVE_PROXY",
+        "source_timestamp": bars[-1]["event_time"] if bars else None,
+        "earliest_event_time": bars[0]["event_time"] if bars else None,
+        "retrieved_at": now.isoformat(),
+        "bar_completion_status": "LATEST_PROXY_BAR_MAY_BE_OPEN",
+        "volume_role": "PROXY_CONTRACT_VOLUME_NOT_CME_VOLUME",
+        "history_mode": history_mode,
+        "history_complete": history_complete,
+        "history_page_count": page_count,
+        "bar_count": len(bars),
+        "bars": bars,
+        "limitations": [
+            f"{symbol}은(는) Binance TradFi perpetual 실시간 proxy이며 {asset} CME 선물 계약가격이 아닙니다.",
+            "Proxy 거래량은 CME 거래량이 아니며 CME 손익·진입가·손절가·계약수 산정에 사용하지 않습니다.",
+            "Proxy 과거 이력은 해당 Binance 상품 상장 시점까지만 존재하며 Yahoo 장기 연속선물 가격축과 합성하지 않습니다.",
+        ],
+    }
+
+
 def fetch_binance_proxy_bars(asset: str, interval: str, limit: int = 1000) -> dict:
+    """Fetch the most recent proxy bars for lightweight/runtime calculations."""
     asset = _asset(asset)
     seconds = _seconds(interval)
     symbol = BINANCE_PROXY_SYMBOLS.get(asset)
@@ -254,38 +310,86 @@ def fetch_binance_proxy_bars(asset: str, interval: str, limit: int = 1000) -> di
         f"{BINANCE_REST_BASE}/fapi/v1/klines",
         {"symbol": symbol, "interval": base_interval, "limit": upstream_limit},
     )
-    if not isinstance(payload, list):
-        raise MarketDataError("BINANCE_PROXY_INVALID_RESPONSE")
-    bars = []
-    for row in payload:
-        try:
-            bar = {
-                "event_time": _iso_from_ms(row[0]), "open": float(row[1]),
-                "high": float(row[2]), "low": float(row[3]),
-                "close": float(row[4]), "volume": float(row[5]),
-            }
-        except (IndexError, TypeError, ValueError, OverflowError):
-            continue
-        if all(isfinite(bar[key]) for key in ("open", "high", "low", "close")):
-            bars.append(bar)
+    bars = _parse_binance_klines(payload)
     bars = _aggregate_bars(bars, seconds)[-requested:] if interval == "10m" else bars[-requested:]
-    now = datetime.now(timezone.utc)
-    return {
-        "status": "OK" if bars else "NO_DATA", "asset": asset, "interval": interval,
-        "provider": "Binance Futures TradFi", "symbol": symbol,
-        "source_role": "REALTIME_TRADFI_PROXY_NOT_CME",
-        "actual_contract": False, "proxy": True, "realtime_claim": True,
-        "cme_realtime_claim": False, "declared_delay_seconds": 0,
-        "freshness_status": "LIVE_PROXY",
-        "source_timestamp": bars[-1]["event_time"] if bars else None,
-        "retrieved_at": now.isoformat(),
-        "bar_completion_status": "LATEST_PROXY_BAR_MAY_BE_OPEN",
-        "volume_role": "PROXY_CONTRACT_VOLUME_NOT_CME_VOLUME", "bars": bars,
-        "limitations": [
-            f"{symbol}은(는) Binance TradFi perpetual 실시간 proxy이며 {asset} CME 선물 계약가격이 아닙니다.",
-            "Proxy 거래량은 CME 거래량이 아니며 CME 손익·진입가·손절가·계약수 산정에 사용하지 않습니다.",
-        ],
-    }
+    return _binance_proxy_payload(
+        asset,
+        interval,
+        bars,
+        history_mode="RECENT_WINDOW",
+        history_complete=False,
+        page_count=1,
+    )
+
+
+def fetch_binance_proxy_history(asset: str, interval: str, *, page_limit: int = 1500) -> dict:
+    """Fetch all currently available Binance proxy kline history back to listing.
+
+    Binance's REST endpoint is paginated. We walk backwards with endTime until
+    the provider returns fewer than one full page. This is used for chart
+    history only; the realtime WebSocket remains the current-bar source.
+    """
+    asset = _asset(asset)
+    seconds = _seconds(interval)
+    symbol = BINANCE_PROXY_SYMBOLS.get(asset)
+    if not symbol:
+        raise MarketDataError(f"BINANCE_PROXY_NOT_CONFIGURED:{asset}")
+    base_interval = BINANCE_INTERVALS[interval]
+    limit = max(1, min(int(page_limit), 1500))
+    request_limit = 1500 if interval == "10m" else limit
+
+    collected: dict[str, dict] = {}
+    end_time_ms: int | None = None
+    page_count = 0
+    previous_first_ms: int | None = None
+    complete = False
+
+    while True:
+        params: dict[str, object] = {
+            "symbol": symbol,
+            "interval": base_interval,
+            "limit": request_limit,
+        }
+        if end_time_ms is not None:
+            params["endTime"] = end_time_ms
+        payload = _http_json(f"{BINANCE_REST_BASE}/fapi/v1/klines", params)
+        if not isinstance(payload, list):
+            raise MarketDataError("BINANCE_PROXY_INVALID_RESPONSE")
+        page_count += 1
+        if not payload:
+            complete = True
+            break
+
+        parsed = _parse_binance_klines(payload)
+        for bar in parsed:
+            collected[bar["event_time"]] = bar
+
+        try:
+            first_ms = int(payload[0][0])
+        except (IndexError, TypeError, ValueError):
+            break
+
+        if previous_first_ms is not None and first_ms >= previous_first_ms:
+            break
+        previous_first_ms = first_ms
+
+        if len(payload) < request_limit:
+            complete = True
+            break
+        end_time_ms = first_ms - 1
+
+    bars = [collected[key] for key in sorted(collected)]
+    if interval == "10m":
+        bars = _aggregate_bars(bars, seconds)
+
+    return _binance_proxy_payload(
+        asset,
+        interval,
+        bars,
+        history_mode="PROVIDER_MAX_AVAILABLE_FROM_LISTING",
+        history_complete=complete,
+        page_count=page_count,
+    )
 
 
 @dataclass
