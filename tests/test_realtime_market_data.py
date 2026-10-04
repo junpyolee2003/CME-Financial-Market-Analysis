@@ -9,6 +9,7 @@ from services.runtime.market_data import (
     MarketDataError,
     ProxyBarBuilder,
     _aggregate_bars,
+    _binance_combined_url,
     market_data_sources,
 )
 
@@ -66,3 +67,23 @@ def test_unknown_asset_is_rejected():
 
 def test_binance_market_stream_uses_routed_market_endpoint():
     assert BINANCE_WS_BASE.endswith("/market")
+
+
+def test_mark_price_drives_ohlc_and_trade_stream_only_updates_volume():
+    builder = ProxyBarBuilder("NQ", BINANCE_PROXY_SYMBOLS["NQ"], "1m")
+    t0 = datetime(2026, 10, 5, 0, 1, tzinfo=timezone.utc)
+    first = builder.accept_mark(t0, 100.0, t0)
+    volume = builder.add_trade_volume(t0.replace(second=1), 3.5, t0.replace(second=1))
+    second = builder.accept_mark(t0.replace(second=2), 101.0, t0.replace(second=2))
+    assert first["open"] == first["close"] == 100
+    assert volume is not None and volume["volume"] == 3.5
+    assert volume["close"] == 100
+    assert second["high"] == 101 and second["close"] == 101
+    assert second["volume"] == 3.5
+
+
+def test_combined_stream_contains_mark_price_and_aggregate_trade():
+    url = _binance_combined_url("QQQUSDT")
+    assert "/market/stream?streams=" in url
+    assert "qqqusdt@markPrice@1s" in url
+    assert "qqqusdt@aggTrade" in url
