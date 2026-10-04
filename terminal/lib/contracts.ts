@@ -25,6 +25,18 @@ export const overviewSchema = z.object({
   operational_regime: regimeSchema.optional(),
   explanation: z.object({headline_ko:z.string(),summary_ko:z.string(),limitations:z.array(z.string())}).passthrough(),
   blocks: z.array(z.object({id:z.string(),label_ko:z.string(),state:z.string()})),
+  fast_market_context: z.array(z.object({
+    asset:z.string(),
+    status:z.string(),
+    directional_state:z.string().nullable().optional(),
+    directional_score:z.number().nullable().optional(),
+    volatility_state:z.string().nullable().optional(),
+    volume_state:z.string().nullable().optional(),
+    source_timestamp:z.string().nullable().optional(),
+    source_role:z.string(),
+    actual_contract:z.literal(false),
+    cme_realtime_claim:z.literal(false),
+  })).optional(),
   transmission: z.array(z.object({driver:z.string(),current_state:z.string(),affected_asset:z.string(),historical_evidence_status:z.string(),mechanism_description_ko:z.string(),confidence_status:z.string(),causal_claim_allowed:z.literal(false)})),
 });
 
