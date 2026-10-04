@@ -189,6 +189,13 @@ def _schedule_ticker(item):
     return "ALPHABET" if ticker in {"GOOG", "GOOGL"} else ticker
 
 
+def _covered_earnings_symbols(item, universe):
+    ticker = str(item.get("ticker") or "").upper()
+    if ticker in {"GOOG", "GOOGL"}:
+        return {symbol for symbol in {"GOOG", "GOOGL"} if symbol in universe}
+    return {ticker} if ticker in universe else set()
+
+
 def collect(source, today, fetcher=fetch):
     url = SOURCES[source][1]
     texts = []
@@ -334,11 +341,17 @@ def collect(source, today, fetcher=fetch):
             if item.get("scheduled_date", "") >= today.isoformat()
         ]
         events = merge_earnings_sources(provider_events, official_events)
-        matched_symbols = {
-            str(event.get("ticker") or "").upper()
-            for event in events
-            if event.get("ticker")
-        }
+        matched_symbols = set().union(
+            *[
+                _covered_earnings_symbols(event, universe)
+                for event in events
+                if event.get("ticker")
+            ]
+        ) if events else set()
+        for event in events:
+            covered = sorted(_covered_earnings_symbols(event, universe))
+            if covered:
+                event["covered_tickers"] = covered
         matched_companies = {
             _schedule_ticker(event) for event in events if _schedule_ticker(event)
         }

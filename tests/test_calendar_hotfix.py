@@ -643,3 +643,32 @@ def test_calendar_ui_marks_provider_estimates():
     assert 'PROVIDER_ESTIMATED_SCHEDULE: "공급자 예상 일정"' in presentation
     assert 'MULTI_PROVIDER_ESTIMATED_SCHEDULE: "복수 공급자 예상 일정"' in presentation
 
+
+
+def test_ccep_trading_update_official_ir_exact_time():
+    html = """
+    <html><body><section>
+      <div>03 Nov 2026</div>
+      <h2>Q3 2026 Trading Update</h2>
+      <p>Financial release: 7:00 GMT / 8:00 CET / 2 a.m. EST</p>
+    </section></body></html>
+    """
+    rows = parse_issuer_earnings_ir(
+        html,
+        "CCEP",
+        "COCA-COLA EUROPACIFIC PARTNERS",
+        "https://ir.cocacolaep.com/financial-calendar",
+    )
+    assert len(rows) == 1
+    assert rows[0]["scheduled_date"] == "2026-11-03"
+    assert rows[0]["scheduled_at"].startswith("2026-11-03T02:00")
+    assert rows[0]["source_role"] == "OFFICIAL_ISSUER_PUBLISHED_SCHEDULE"
+
+
+def test_alphabet_share_classes_count_as_two_covered_securities():
+    from services.calendar.future import _covered_earnings_symbols
+    universe = {"GOOG": {}, "GOOGL": {}, "AAPL": {}}
+    assert _covered_earnings_symbols({"ticker": "GOOG"}, universe) == {
+        "GOOG",
+        "GOOGL",
+    }

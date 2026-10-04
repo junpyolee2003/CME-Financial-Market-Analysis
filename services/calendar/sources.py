@@ -41,6 +41,10 @@ MAJOR_ISSUER_IR = {
     "META": ("META PLATFORMS INC", "https://investor.atmeta.com/investor-events/default.aspx?ShowEvents=FUTURE"),
     "NVDA": ("NVIDIA CORP", "https://investor.nvidia.com/events-and-presentations/default.aspx"),
     "TSLA": ("TESLA INC", "https://ir.tesla.com/press"),
+    "CCEP": (
+        "COCA-COLA EUROPACIFIC PARTNERS",
+        "https://ir.cocacolaep.com/financial-calendar",
+    ),
 }
 SOURCES = {
     "bls": ("BLS 공식 발표 일정", "https://www.bls.gov/schedule/news_release/bls.ics"),
@@ -997,23 +1001,33 @@ _MONTH_TOKEN = (
 
 def _named_dates(value):
     rows = []
-    for match in re.finditer(
-        rf"\b({_MONTH_TOKEN})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(20\d{{2}})\b",
-        value or "",
-        re.I,
-    ):
-        token = match[1].rstrip(".")
-        month = None
-        for index, full in enumerate(calendar.month_name[1:], start=1):
-            if full.lower().startswith(token[:3].lower()):
-                month = index
-                break
-        if month is None:
-            continue
-        try:
-            rows.append(date(int(match[3]), month, int(match[2])))
-        except ValueError:
-            pass
+    patterns = [
+        (
+            rf"\b({_MONTH_TOKEN})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(20\d{{2}})\b",
+            lambda match: (match[1], match[2], match[3]),
+        ),
+        (
+            rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTH_TOKEN})\.?\s+(20\d{{2}})\b",
+            lambda match: (match[2], match[1], match[3]),
+        ),
+    ]
+    for pattern, parts in patterns:
+        for match in re.finditer(pattern, value or "", re.I):
+            token, day_value, year_value = parts(match)
+            token = token.rstrip(".")
+            month = None
+            for index, full in enumerate(calendar.month_name[1:], start=1):
+                if full.lower().startswith(token[:3].lower()):
+                    month = index
+                    break
+            if month is None:
+                continue
+            try:
+                parsed = date(int(year_value), month, int(day_value))
+            except ValueError:
+                continue
+            if parsed not in rows:
+                rows.append(parsed)
     return rows
 
 
@@ -1078,7 +1092,7 @@ def parse_issuer_earnings_ir(text, ticker, company_name, source_url):
             continue
         seen_blocks.add(value)
         if not re.search(
-            r"earnings|financial results|quarterly results|results conference call|earnings call",
+            r"earnings|financial results|quarterly results|results conference call|earnings call|trading update",
             value,
             re.I,
         ):
@@ -1108,6 +1122,17 @@ def parse_issuer_earnings_ir(text, ticker, company_name, source_url):
             if re.search(r"before\s+(?:the\s+)?market\s+(?:open|opens)|before\s+market\s+open", value, re.I)
             else "TIME_UNKNOWN"
         )
+        exact_et = re.search(
+            r"\b(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)\s*(?:ET|EST|EDT|Eastern)\b",
+            value,
+            re.I,
+        )
+        exact_hour = None
+        if exact_et:
+            hour = int(exact_et[1]) % 12
+            if exact_et[3].lower().startswith("p"):
+                hour += 12
+            exact_hour = (hour, int(exact_et[2] or 0))
         for release_day in dates:
             item = event(
                 "earnings",
@@ -1116,6 +1141,7 @@ def parse_issuer_earnings_ir(text, ticker, company_name, source_url):
                 release_day.isoformat(),
                 category="EARNINGS",
                 assets=["NQ"],
+                hour=exact_hour,
                 zone="America/New_York",
                 precision=precision,
                 importance="HIGH",
