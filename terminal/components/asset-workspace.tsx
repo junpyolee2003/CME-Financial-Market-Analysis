@@ -620,6 +620,7 @@ export function AssetWorkspace() {
             events={events}
             system={state?.technical?.payload?.system_overlays}
             datasetId={`${selected}_AUTO_AUX`}
+            source={`Yahoo 자동 보조 연속선물 · ${state?.current_state?.payload?.source_timestamp ?? "수집 대기"} · 당일 일봉 미완성 가능`}
             interval={interval}
             onInterval={setInterval}
             comparison={chartLayout > 1 ? undefined : comparison}
