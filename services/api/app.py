@@ -199,7 +199,7 @@ async def event_stream():
 async def actual_bars(asset: str,contract: str,interval_seconds: int=60):
     try: validate_identity(asset,contract)
     except ValueError: raise HTTPException(422,"ACTUAL_MATCHING_FUTURES_REQUIRED")
-    if interval_seconds not in (60,300,900,3600,14400): raise HTTPException(422,"UNSUPPORTED_INTERVAL")
+    if interval_seconds not in (60,300,600,900,3600,14400): raise HTTPException(422,"UNSUPPORTED_INTERVAL")
     data=RuntimeStateStore().read("futures",f"{asset}_{contract}_{interval_seconds}")
     if not data: return {"status":"PROVIDER_REQUIRED","bars":[],"realtime_claim":False}
     now=datetime.now(timezone.utc)
