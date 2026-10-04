@@ -881,3 +881,66 @@ def test_verified_empty_source_is_operational_but_has_no_event_coverage():
     assert executive["source_operational"] is True
     assert executive["verified_subtype_events_present"] is False
     assert executive["coverage_status"] == "COVERAGE_UNAVAILABLE"
+
+
+def test_tesla_style_official_ir_keeps_webcast_clock_separate_from_release():
+    html = """
+    <html><body><article>
+    <p>Tesla will release its financial results for the third quarter of 2026
+    after market close on Wednesday, October 21, 2026.</p>
+    <p>Management will hold a Q&A webcast at 5:30 p.m. ET.</p>
+    </article></body></html>
+    """
+    rows = parse_issuer_earnings_ir(
+        html, "TSLA", "TESLA INC", "https://ir.tesla.com/press"
+    )
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["scheduled_date"] == "2026-10-21"
+    assert row["scheduled_at"] is None
+    assert row["time_precision"] == "AMC"
+    assert row["conference_call_time_et"] == "17:30"
+    assert row["source_role"] == "OFFICIAL_ISSUER_PUBLISHED_SCHEDULE"
+
+
+def test_earnings_official_ir_runs_without_optional_provider_keys(tmp_path, monkeypatch):
+    monkeypatch.delenv("FINNHUB_API_KEY", raising=False)
+    monkeypatch.delenv("ALPHAVANTAGE_API_KEY", raising=False)
+    monkeypatch.setattr(
+        "services.calendar.future.MAJOR_ISSUER_IR",
+        {"TSLA": ("TESLA INC", "https://ir.tesla.com/press")},
+    )
+    html = """
+    <html><body><article>
+    Tesla will release its financial results for the third quarter of 2026
+    after market close on Wednesday, October 21, 2026.
+    Management will hold a Q&A webcast at 5:30 p.m. ET.
+    </article></body></html>
+    """
+    status = refresh_source(
+        "earnings",
+        RuntimeStateStore(tmp_path),
+        ENDPOINT_NOW,
+        lambda *_args, **_kwargs: html,
+    )
+    assert status["configured"] is True
+    assert status["official_ir_collection_enabled"] is True
+    assert status["finnhub_configured"] is False
+    assert status["alpha_vantage_configured"] is False
+    assert status["status"] == "VERIFIED_FUTURE_SCHEDULE"
+    tesla = next(row for row in status["events"] if row.get("ticker") == "TSLA")
+    assert tesla["scheduled_date"] == "2026-10-21"
+    assert tesla["time_precision"] == "AMC"
+    assert tesla["scheduled_at"] is None
+    assert tesla["conference_call_time_et"] == "17:30"
+
+
+def test_earnings_announced_soon_never_synthesizes_date():
+    html = """
+    <html><body><section>
+    The date for Microsoft fiscal year 2027 first quarter earnings will be announced soon.
+    </section></body></html>
+    """
+    assert parse_issuer_earnings_ir(
+        html, "MSFT", "MICROSOFT CORP", "https://www.microsoft.com/en-us/investor/"
+    ) == []
