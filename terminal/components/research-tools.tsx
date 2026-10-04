@@ -5,7 +5,7 @@ import {
   subscribePreferences,
   updatePreferences,
 } from "@/lib/preferences";
-import { exportJson } from "@/lib/workstation";
+import { exportJson, printReport } from "@/lib/workstation";
 const outputs: Record<string, string> = {
   "Scenario Book": "시나리오 북",
   "Trade Playbook": "거래 검토서",
@@ -92,6 +92,27 @@ export function ResearchTools({
         로컬 저장
       </button>
       <button onClick={exportNote}>계약과 함께 JSON 내보내기</button>
+      <button
+        onClick={() => {
+          const payload = {
+            title: kind,
+            asset,
+            source_role: "USER_GENERATED_NOTE_WITH_FROZEN_CONTEXT",
+            note,
+            forecast,
+            strategy,
+            state,
+            created_at: new Date().toISOString(),
+          };
+          setExportStatus(
+            printReport(`${asset}-${kind.replaceAll(" ", "-")}`, payload)
+              ? "인쇄 창을 열었습니다. PDF 저장은 인쇄 창에서 선택하세요."
+              : "인쇄 창을 열지 못했습니다.",
+          );
+        }}
+      >
+        PDF / 인쇄
+      </button>
       <span role="status" aria-live="polite">
         {[saved ? "이 브라우저에 저장됨" : "", exportStatus]
           .filter(Boolean)

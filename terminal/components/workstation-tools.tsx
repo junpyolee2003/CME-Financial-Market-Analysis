@@ -766,14 +766,14 @@ export function PlaybookTool() {
   return (
     <div className="tool-stack">
       <AssetSelect asset={asset} setAsset={setAsset} />
-      <h3>Research View</h3>
+      <h3>연구 관점</h3>
       {forecast && (
         <>
           <p>Part 6C · 예측/벤치마크 구성요소와 경험적 분포</p>
           <Evidence value={forecast.selected_component_by_target} />
         </>
       )}
-      <h3>Execution Readiness</h3>
+      <h3>실행 준비 상태</h3>
       {strategy && (
         <>
           <div className="metric-cards">
@@ -793,7 +793,7 @@ export function PlaybookTool() {
           <Evidence value={strategy.return_risk_levels} />
         </>
       )}
-      <h3>What Must Change Before Execution</h3>
+      <h3>실행 전 반드시 확인할 사항</h3>
       <p className="warning">
         {strategy?.blocker_reasons?.map(ko).join(" · ") || "불러오는 중"}
       </p>
@@ -1437,7 +1437,16 @@ export function ReportsTool() {
         onChange={(e) => setKind(e.target.value as keyof typeof reports)}
       >
         {Object.keys(reports).map((x) => (
-          <option key={x}>{x}</option>
+          <option key={x} value={x}>
+            {{
+              "Daily Brief": "일일 브리프",
+              "Weekly Strategy Update": "주간 전략 업데이트",
+              "Event Note": "이벤트 노트",
+              "Trade Playbook Report": "거래 검토서",
+              "Portfolio Risk Summary": "포트폴리오 리스크 요약",
+              "Post-Trade Review": "거래 회고",
+            }[x] ?? x}
+          </option>
         ))}
       </select>
       <p>

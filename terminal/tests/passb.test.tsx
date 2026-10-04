@@ -210,9 +210,9 @@ describe("Pass B workstation contracts", () => {
     );
     for (const text of [
       "전체 알림 ON/OFF",
-      "Research View",
-      "Execution Readiness",
-      "What Must Change Before Execution",
+      "연구 관점",
+      "실행 준비 상태",
+      "실행 전 반드시 확인할 사항",
       "인과 확률이 아닙니다",
       "검증 계약 승수",
       "불변 스냅샷",
@@ -252,6 +252,21 @@ describe("Pass B workstation contracts", () => {
     expect(workstation).toContain("window.setTimeout(() => URL.revokeObjectURL(url)");
     expect(workstation).toContain('document.execCommand?.("copy")');
     expect(workstation).toContain("printViaIframe");
+    expect(workstation).toContain("CME 모의투자 포트폴리오 리스크 요약");
+    expect(workstation).toContain("summary-grid");
+    expect(workstation).toContain("renderReportTable");
+    expect(workstation).not.toContain("<pre>");
+    const presentation = readFileSync("lib/presentation.ts", "utf8");
+    for (const label of [
+      "확인된 위험액",
+      "총 위험 비중",
+      "자산군별 위험",
+      "동일 방향 포지션",
+      "데이터 구분",
+      "기술적 분석",
+      "펀더멘털",
+    ])
+      expect(presentation).toContain(label);
     expect(tools).toContain("JSON 다운로드를 시작했습니다.");
     expect(tools).toContain("PDF 저장은 인쇄 창에서 선택하세요.");
     expect(tools).toContain("PNG 위치 안내");

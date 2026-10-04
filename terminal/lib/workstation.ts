@@ -6,6 +6,7 @@ import type {
   UserPreferences,
 } from "./preferences";
 import { indicators, type Bar } from "./indicators";
+import { fieldLabel, ko } from "./presentation";
 
 export const RISK_POLICY = {
   perTrade: 0.005,
@@ -535,17 +536,143 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
-function reportHtml(title: string, payload: unknown): string {
-  const body = escapeHtml(JSON.stringify(payload, null, 2));
+const REPORT_TITLES: Record<string, string> = {
+  "portfolio-risk-summary": "CME 모의투자 포트폴리오 리스크 요약",
+  "daily-brief": "CME 모의투자 일일 브리프",
+  "weekly-strategy-update": "CME 모의투자 주간 전략 업데이트",
+  "event-note": "CME 모의투자 이벤트 노트",
+  "trade-playbook-report": "CME 모의투자 거래 검토서",
+  "portfolio-risk-summary-report": "CME 모의투자 포트폴리오 리스크 요약",
+  "post-trade-review": "CME 모의투자 거래 회고",
+};
+
+function reportTitle(name: string, payload: any): string {
+  if (REPORT_TITLES[name]) return REPORT_TITLES[name];
+  if (/^[A-Z]{2,3}-trade-playbook$/i.test(name))
+    return `${name.split("-")[0].toUpperCase()} 거래 검토서`;
+  if (/^[A-Z]{2,3}-scenario-center$/i.test(name))
+    return `${name.split("-")[0].toUpperCase()} 시나리오 분석`;
+  const payloadTitle = typeof payload?.title === "string" ? payload.title : "";
+  const titleMap: Record<string, string> = {
+    "Daily Brief": "CME 모의투자 일일 브리프",
+    "Weekly Strategy Update": "CME 모의투자 주간 전략 업데이트",
+    "Event Note": "CME 모의투자 이벤트 노트",
+    "Trade Playbook": "CME 모의투자 거래 검토서",
+    "Trade Playbook Report": "CME 모의투자 거래 검토서",
+    "Portfolio Risk Summary": "CME 모의투자 포트폴리오 리스크 요약",
+    "Post-Trade Review": "CME 모의투자 거래 회고",
+    "Scenario Book": "CME 모의투자 시나리오 북",
+    "Trade Journal": "CME 모의투자 거래 일지",
+  };
+  return titleMap[payloadTitle] ?? payloadTitle ?? name;
+}
+
+function printablePrimitive(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "자료 미제공";
+  if (typeof value === "boolean") return value ? "예" : "아니요";
+  if (typeof value === "number")
+    return new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 4 }).format(value);
+  return ko(value);
+}
+
+function renderReportTable(rows: Record<string, unknown>[]): string {
+  if (!rows.length) return '<p class="empty">가용 기록 없음</p>';
+  const keys = Array.from(
+    new Set(
+      rows.flatMap((row) =>
+        Object.entries(row)
+          .filter(([, value]) => value === null || typeof value !== "object")
+          .map(([key]) => key),
+      ),
+    ),
+  );
+  if (!keys.length)
+    return rows.map((row) => renderReportValue(row)).join("");
+  const head = keys
+    .map((key) => `<th>${escapeHtml(fieldLabel(key))}</th>`)
+    .join("");
+  const body = rows
+    .map(
+      (row) =>
+        `<tr>${keys
+          .map(
+            (key) =>
+              `<td>${escapeHtml(printablePrimitive(row[key]))}</td>`,
+          )
+          .join("")}</tr>`,
+    )
+    .join("");
+  return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function renderReportValue(value: unknown, key?: string, depth = 0): string {
+  const heading = key
+    ? `<h${Math.min(depth + 2, 4)}>${escapeHtml(fieldLabel(key))}</h${Math.min(depth + 2, 4)}>`
+    : "";
+  if (value === null || value === undefined)
+    return `<section class="report-block">${heading}<p class="empty">자료 미제공</p></section>`;
+  if (Array.isArray(value)) {
+    if (!value.length)
+      return `<section class="report-block">${heading}<p class="empty">가용 기록 없음</p></section>`;
+    if (value.every((item) => item === null || typeof item !== "object"))
+      return `<section class="report-block">${heading}<p>${escapeHtml(value.map(printablePrimitive).join(" · "))}</p></section>`;
+    return `<section class="report-block">${heading}${renderReportTable(value as Record<string, unknown>[])}</section>`;
+  }
+  if (typeof value !== "object")
+    return `<section class="report-block">${heading}<p>${escapeHtml(printablePrimitive(value))}</p></section>`;
+
+  const entries = Object.entries(value as Record<string, unknown>);
+  const primitives = entries.filter(([, item]) => item === null || typeof item !== "object");
+  const nested = entries.filter(([, item]) => item !== null && typeof item === "object");
+  const summary = primitives.length
+    ? `<dl class="summary-grid">${primitives
+        .map(
+          ([itemKey, item]) =>
+            `<div><dt>${escapeHtml(fieldLabel(itemKey))}</dt><dd>${escapeHtml(printablePrimitive(item))}</dd></div>`,
+        )
+        .join("")}</dl>`
+    : "";
+  return `<section class="report-block">${heading}${summary}${nested
+    .map(([itemKey, item]) => renderReportValue(item, itemKey, depth + 1))
+    .join("")}</section>`;
+}
+
+function reportHtml(name: string, payload: unknown): string {
+  const title = reportTitle(name, payload);
+  const generated = new Intl.DateTimeFormat("ko-KR", {
+    dateStyle: "medium",
+    timeStyle: "medium",
+    timeZone: "Asia/Seoul",
+  }).format(new Date());
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
 <style>
-@page{margin:14mm}
-body{font:12px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#111;padding:18px}
-h1{font-size:22px;margin:0 0 8px}
-.meta{color:#555;margin-bottom:18px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #ddd;border-radius:8px;padding:14px;background:#fafafa}
-@media print{body{padding:0}pre{border-color:#ccc}}
-</style></head><body><h1>${escapeHtml(title)}</h1><p class="meta">생성 시각 ${new Date().toISOString()}</p><pre>${body}</pre></body></html>`;
+@page{size:A4;margin:13mm}
+*{box-sizing:border-box}
+body{font:11px/1.5 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;color:#171724;background:#fff;margin:0}
+header{border-bottom:3px solid #655be8;padding:0 0 12px;margin-bottom:18px}
+.brand{font-size:10px;letter-spacing:.08em;color:#655be8;font-weight:800}
+h1{font-size:22px;margin:4px 0 2px}
+.meta{color:#666;margin:0}
+.report-block{margin:0 0 14px;break-inside:avoid}
+h2{font-size:15px;margin:18px 0 8px;border-left:4px solid #655be8;padding-left:8px}
+h3,h4{font-size:12px;margin:13px 0 6px;color:#30304a}
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:0}
+.summary-grid>div{border:1px solid #e4e4ee;border-radius:7px;padding:7px 9px;min-width:0}
+dt{font-size:9px;color:#69697d;margin-bottom:2px}
+dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+.table-wrap{overflow:hidden;border:1px solid #dedee9;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:9px}
+th{background:#f1f0fb;text-align:left;padding:6px;border-bottom:1px solid #d7d5ec}
+td{padding:6px;border-bottom:1px solid #ececf3;vertical-align:top;overflow-wrap:anywhere}
+tr:last-child td{border-bottom:0}
+.empty{color:#777;font-style:italic}
+footer{margin-top:18px;padding-top:9px;border-top:1px solid #ddd;color:#777;font-size:9px}
+@media print{header{break-after:avoid}.report-block,.table-wrap{break-inside:avoid}}
+</style></head><body>
+<header><div class="brand">CME MOCK TRADING · GOVERNED RESEARCH</div><h1>${escapeHtml(title)}</h1><p class="meta">생성 시각 ${escapeHtml(generated)} · 한국 표준시(KST)</p></header>
+<main>${renderReportValue(payload)}</main>
+<footer>동결 연구·보조 자료·사용자 입력·미제공 상태를 구분해 표시합니다. 실제 계약 시세·계약 사양이 없는 항목은 임의 계산하지 않습니다.</footer>
+</body></html>`;
 }
 
 function printViaIframe(html: string): boolean {
