@@ -151,7 +151,8 @@ def test_earnings_session_precision_does_not_invent_time():
             ]
         }
     )
-    assert len(merge_events([], rows)) == 5
+    # GOOG/GOOGL are two securities for the same issuer earnings event.
+    assert len(merge_events([], rows)) == 4
     assert len({e["event_id"] for e in rows}) == 5
     assert all(
         e["time_precision"] == "AMC"
@@ -237,10 +238,12 @@ def test_cme_only_explicit_standard_and_micro_product_rows():
     assert len(rows) == 10 and all(e["scheduled_at"] is None for e in rows)
 
 
-def test_scheduler_failure_is_module_local():
+def test_scheduler_failure_is_module_local(tmp_path):
     from services.runtime.scheduler import SCHEDULES, run_once
 
     class Manager:
+        store = RuntimeStateStore(tmp_path)
+
         def __getattr__(self, key):
             def run():
                 if key == "update_calendar":
