@@ -906,6 +906,22 @@ function assetSignalRows(value: unknown): ReportObject[] {
     });
 }
 
+function assetOperationalRows(value: unknown): ReportObject[] {
+  const source = asReportObject(value);
+  return Object.entries(source)
+    .slice(0, 5)
+    .map(([asset, raw]) => {
+      const row = asReportObject(raw);
+      return {
+        asset,
+        operational: printablePrimitive(row.operational_context),
+        fast: printablePrimitive(row.fast_direction),
+        volatility: printablePrimitive(row.fast_volatility),
+        modifier: printablePrimitive(row.strategy_modifier),
+      };
+    });
+}
+
 function portfolioBody(value: unknown): string {
   const row = asReportObject(value);
   const clusters = asReportObject(row.clusters);
@@ -1096,12 +1112,19 @@ function dailyBriefBody(value: unknown): string {
             ["d10", "10D"],
             ["swing", "중기"],
             ["execution", "실행 상태"],
+          ],
+          assetSignalRows(assets),
+        ) +
+        reportTable(
+          "실시간 운영 오버레이",
+          [
+            ["asset", "상품"],
             ["operational", "운영 맥락"],
             ["fast", "장중 방향"],
             ["volatility", "장중 변동성"],
             ["modifier", "운용 보정"],
           ],
-          assetSignalRows(assets),
+          assetOperationalRows(assets),
         )
       : renderStrategySummary(oneAssetStrategy)) +
     renderEvents(row.events) +
@@ -1129,12 +1152,19 @@ function weeklyStrategyBody(value: unknown): string {
             ["d10", "10D"],
             ["swing", "중기"],
             ["execution", "실행 상태"],
+          ],
+          assetSignalRows(row.assets),
+        ) +
+        reportTable(
+          "실시간 운영 오버레이",
+          [
+            ["asset", "상품"],
             ["operational", "운영 맥락"],
             ["fast", "장중 방향"],
             ["volatility", "장중 변동성"],
             ["modifier", "운용 보정"],
           ],
-          assetSignalRows(row.assets),
+          assetOperationalRows(row.assets),
         )
       : renderStrategySummary(row.strategy)) +
     renderForecastSummary(row.forecast) +
