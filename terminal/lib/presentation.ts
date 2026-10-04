@@ -315,6 +315,10 @@ Object.assign(fields, {
 });
 
 Object.assign(labels, {
+  PROVIDER_ESTIMATED_SCHEDULE: "공급자 예상 일정",
+  MULTI_PROVIDER_ESTIMATED_SCHEDULE: "복수 공급자 예상 일정",
+  VERIFIED_FUTURE_SCHEDULE: "확인된 미래 일정",
+  DATE_ONLY_VERIFIED: "날짜 확인 · 시간 미정",
   SUCCESS: "수집 성공",
   FAILED: "수집 실패",
   SOURCE_ERROR: "공식 소스 확인 실패",

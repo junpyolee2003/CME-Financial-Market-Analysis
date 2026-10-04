@@ -40,7 +40,7 @@ MAJOR_ISSUER_IR = {
     "AMZN": ("AMAZON.COM INC", "https://ir.aboutamazon.com/events/default.aspx"),
     "META": ("META PLATFORMS INC", "https://investor.atmeta.com/investor-events/default.aspx?ShowEvents=FUTURE"),
     "NVDA": ("NVIDIA CORP", "https://investor.nvidia.com/events-and-presentations/default.aspx"),
-    "TSLA": ("TESLA INC", "https://ir.tesla.com/"),
+    "TSLA": ("TESLA INC", "https://ir.tesla.com/press"),
 }
 SOURCES = {
     "bls": ("BLS 공식 발표 일정", "https://www.bls.gov/schedule/news_release/bls.ics"),

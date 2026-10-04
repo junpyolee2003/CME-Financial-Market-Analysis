@@ -111,12 +111,12 @@ export function CalendarWorkspace() {
       <header className="page-heading">
         <div>
           <h1>이벤트 캘린더</h1>
-          <p>공식 미래 일정 + 역사 발표 · KST · 컨센서스 공급자 없음</p>
+          <p>공식 확정 일정 + 공급자 예상 실적 일정 + 역사 발표 · KST</p>
           <p className="warning">
             자동 재검증 1시간 · 화면 60초 자동 갱신 · 일정 변경/시간 확정/공식 취소를 최신 소스에서 반영
           </p>
           <p className="warning">
-            소스 범위 밖 일정은 추정하지 않으며, 빈 날짜는 이벤트 부재를 뜻하지 않습니다.
+            실적 예상일은 '예상'으로 구분하며 공식 IR 확정 시 자동 승격됩니다. 빈 날짜는 이벤트 부재를 뜻하지 않습니다.
           </p>
         </div>
       </header>
@@ -269,6 +269,10 @@ export function CalendarWorkspace() {
                             : e.status === "POSTPONED"
                               ? "연기 · "
                               : ""}
+                          {e.verification_status === "PROVIDER_ESTIMATED_SCHEDULE" ||
+                          e.verification_status === "MULTI_PROVIDER_ESTIMATED_SCHEDULE"
+                            ? "예상 · "
+                            : ""}
                           {eventClock(e) ? `${eventClock(e)} · ` : ""}
                           {e.title_ko}
                         </span>
@@ -321,7 +325,13 @@ export function CalendarWorkspace() {
               key={e.event_id}
               onClick={() => setSelected(e.display_date)}
             >
-              <b>{e.title_ko}</b>
+              <b>
+                {e.verification_status === "PROVIDER_ESTIMATED_SCHEDULE" ||
+                e.verification_status === "MULTI_PROVIDER_ESTIMATED_SCHEDULE"
+                  ? "예상 · "
+                  : ""}
+                {e.title_ko}
+              </b>
               <small>{eventTime(e)}</small>
               <small>
                 {ko(e.event_type)} · {e.affected_assets.join(" / ")}

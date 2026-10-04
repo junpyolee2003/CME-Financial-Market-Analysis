@@ -629,3 +629,17 @@ def test_election_snapshot_fallback_contract_exists():
     assert data["scheduled_date"] == "2026-11-03"
     assert "fec.gov" in data["source_url"]
 
+def test_major_issuer_tesla_uses_press_landing_page():
+    from services.calendar.sources import MAJOR_ISSUER_IR
+    assert MAJOR_ISSUER_IR["TSLA"][1] == "https://ir.tesla.com/press"
+
+
+def test_calendar_ui_marks_provider_estimates():
+    root = Path(__file__).resolve().parents[1]
+    ui = (root / "terminal/components/calendar-workspace.tsx").read_text(encoding="utf-8")
+    presentation = (root / "terminal/lib/presentation.ts").read_text(encoding="utf-8")
+    assert '"예상 · "' in ui
+    assert "공식 IR 확정 시 자동 승격" in ui
+    assert 'PROVIDER_ESTIMATED_SCHEDULE: "공급자 예상 일정"' in presentation
+    assert 'MULTI_PROVIDER_ESTIMATED_SCHEDULE: "복수 공급자 예상 일정"' in presentation
+
