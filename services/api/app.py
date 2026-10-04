@@ -23,7 +23,7 @@ from fastapi import HTTPException
 from services.integration.dashboard import macro_detail, topbar, data_status
 from services.runtime.notifications import channel_statuses, send_windows
 from services.runtime.user_data import UserDataStore
-from services.runtime.market_data import MarketDataError, fetch_binance_proxy_bars, fetch_massive_bars, market_data_sources, stream_binance_proxy
+from services.runtime.market_data import MarketDataError, fetch_binance_proxy_bars, fetch_binance_proxy_history, fetch_massive_bars, market_data_sources, stream_binance_proxy
 
 app=FastAPI(title=frozen.TITLE,version="1.0.0",docs_url="/api/docs",openapi_url="/api/openapi.json")
 
@@ -219,10 +219,10 @@ async def market_sources(asset: str):
 
 
 @app.get("/api/v1/market-data/{asset}/bars")
-async def market_bars(asset: str, source: str="binance_proxy", interval: str="5m", limit: int=1000):
+async def market_bars(asset: str, source: str="binance_proxy", interval: str="5m", limit: int=1000, max_history: bool=False):
     try:
         if source == "binance_proxy":
-            return fetch_binance_proxy_bars(asset, interval, limit)
+            return fetch_binance_proxy_history(asset, interval) if max_history else fetch_binance_proxy_bars(asset, interval, limit)
         if source == "massive":
             return fetch_massive_bars(asset, interval, limit)
         raise MarketDataError(f"UNSUPPORTED_MARKET_SOURCE:{source}")
