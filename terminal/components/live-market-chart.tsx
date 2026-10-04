@@ -158,7 +158,7 @@ export function LiveMarketChart({
         bars={bars}
         liveBar={longHistory ? null : liveBar}
         events={events}
-        system={system}
+        system={longHistory ? system : undefined}
         datasetId={
           longHistory
             ? `${asset}_YAHOO_MAX_HISTORY`
