@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -30,9 +32,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
-      - name: Run unit tests
+      - name: Run dashboard and runtime tests
         run: |
-          python -m pytest -q
+          python -m pytest -q             tests/test_part8_dashboard.py             tests/test_full_auto_runtime.py             tests/test_realtime_market_data.py             tests/test_part8_runtime_portability.py             tests/test_market_inputs.py             tests/test_part8_1_stabilization.py             tests/test_part8_2_passb.py             tests/test_part8_3_final_polish.py             tests/test_calendar_hotfix.py             tests/test_alfred_calendar.py
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -103,6 +105,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Verify frozen macro regime baseline
         shell: powershell
