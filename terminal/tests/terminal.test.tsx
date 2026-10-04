@@ -12,6 +12,7 @@ import {
 } from "@/components/asset-workspace";
 import { CalendarWorkspace, monthCells } from "@/components/calendar-workspace";
 import { InteractiveChart } from "@/components/interactive-chart";
+import { LiveMarketChart } from "@/components/live-market-chart";
 import { indicators } from "@/lib/indicators";
 const forecast = JSON.parse(
   readFileSync(
@@ -90,6 +91,14 @@ describe("Part 8 integrated terminal", () => {
     expect(monthCells("2026-10")[4]).toBe("2026-10-01");
     expect(monthCells("2026-10")).toHaveLength(35);
   });
+  it("keeps Yahoo and proxy charts separately selectable with maximum-history labels", () => {
+    const html = renderToStaticMarkup(<LiveMarketChart asset="NQ" />);
+    expect(html).toContain("차트 데이터 출처");
+    expect(html).toContain("Yahoo 연속선물 · 최대 이력");
+    expect(html).toContain("Binance TradFi Proxy · 최대 이력 + 실시간");
+    expect(html).toContain("Yahoo가 제공하는 최대 과거 이력 전체");
+  });
+
   it("disables fake intraday and scalar candles", () => {
     const html = renderToStaticMarkup(<InteractiveChart scalar />);
     expect(html).toContain('<button disabled="">캔들');
