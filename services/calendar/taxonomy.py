@@ -67,7 +67,7 @@ OFFICIAL_SOURCES = {
     "opec": ("OPEC/OPEC+ 공식 일정", "https://www.opec.org/press-releases.html"),
     "us_elections": (
         "FEC 미국 선거 일정",
-        "https://www.fec.gov/introduction-campaign-finance/election-and-voting-information/",
+        "https://www.fec.gov/introduction-campaign-finance/election-results-and-voting-information/",
     ),
     "legislation": ("미 의회 입법·표결 일정", "https://www.congress.gov/event"),
     "budget": ("미 의회 예산·재정 일정", "https://www.congress.gov/appropriations"),

@@ -421,6 +421,14 @@ def test_bls_html_preserves_exact_eastern_times():
     assert all(row["source_timezone"] == "America/New_York" for row in rows)
 
 
+def test_fec_general_election_source_url_is_current():
+    from services.calendar.sources import SOURCES
+    assert SOURCES["us_elections"][1] == (
+        "https://www.fec.gov/introduction-campaign-finance/"
+        "election-results-and-voting-information/"
+    )
+
+
 def test_fec_general_election_is_explicit_date_only():
     html = """
     <html><body><h2>Election dates</h2>
