@@ -4,7 +4,9 @@ import { api, API_BASE_URL } from "@/lib/api";
 import { InteractiveChart, type ChartBar } from "./interactive-chart";
 
 const EMPTY_EVENTS: { time: string; title: string }[] = [];
-const LONG_INTERVALS = new Set(["1D", "1W"]);
+const YAHOO_INTERVALS = ["1D", "1W"];
+const PROXY_INTERVALS = ["1m", "5m", "10m", "15m", "1h", "4h", "1D", "1W"];
+type ChartSource = "yahoo" | "binance_proxy";
 
 function upsertBar(rows: ChartBar[], next: ChartBar): ChartBar[] {
   if (!rows.length) return [next];
@@ -32,16 +34,19 @@ export function LiveMarketChart({
   syncGroup?: string;
   syncCrosshair?: boolean;
 }) {
-  // Canonical asset chart opens on the full Yahoo continuous-futures history.
-  // Intraday timeframes are a separate realtime proxy view because their price
-  // scale cannot be safely stitched onto Yahoo/CME continuous futures.
+  const [source, setSource] = useState<ChartSource>("yahoo");
   const [interval, setInterval] = useState("1D");
   const [bars, setBars] = useState<ChartBar[]>([]);
   const [liveBar, setLiveBar] = useState<ChartBar | null>(null);
   const [meta, setMeta] = useState<any>(null);
   const [error, setError] = useState("");
 
-  const longHistory = LONG_INTERVALS.has(interval);
+  const isYahoo = source === "yahoo";
+  const availableIntervals = isYahoo ? YAHOO_INTERVALS : PROXY_INTERVALS;
+
+  useEffect(() => {
+    if (isYahoo && !YAHOO_INTERVALS.includes(interval)) setInterval("1D");
+  }, [isYahoo, interval]);
 
   useEffect(() => {
     let active = true;
@@ -51,7 +56,7 @@ export function LiveMarketChart({
     setError("");
 
     const load = async () => {
-      const result = longHistory
+      const result = isYahoo
         ? await api.chart(`${asset}_AUTO_AUX`, interval)
         : await api.marketBars(asset, "binance_proxy", interval, 1500, true);
 
@@ -63,7 +68,7 @@ export function LiveMarketChart({
 
       const data = result.data as any;
       if (data.status === "UNAVAILABLE") {
-        setError(data.message_ko ?? "선택한 시간봉 데이터를 사용할 수 없습니다.");
+        setError(data.message_ko ?? "선택한 차트 데이터를 사용할 수 없습니다.");
         setBars([]);
         setMeta(data);
         return;
@@ -75,15 +80,15 @@ export function LiveMarketChart({
     };
 
     void load();
-    const timer = longHistory ? window.setInterval(load, 900_000) : undefined;
+    const timer = isYahoo ? window.setInterval(load, 900_000) : undefined;
     return () => {
       active = false;
       if (timer !== undefined) window.clearInterval(timer);
     };
-  }, [asset, interval, longHistory]);
+  }, [asset, interval, isYahoo]);
 
   useEffect(() => {
-    if (longHistory) return;
+    if (isYahoo) return;
 
     let active = true;
     let socket: WebSocket | null = null;
@@ -131,24 +136,37 @@ export function LiveMarketChart({
       if (retry !== undefined) window.clearTimeout(retry);
       socket?.close();
     };
-  }, [asset, interval, longHistory]);
+  }, [asset, interval, isYahoo]);
 
-  const sourceText = longHistory
-    ? `Yahoo Finance ${asset}=F · 연속선물 공급자 최대 이력 · 장기 분석 기준 · 실제 선택 CME 계약 아님`
-    : `Binance TradFi ${meta?.symbol ?? ""} · 상장 이후 공급자 최대 과거 이력 + 실시간 Proxy · Yahoo/CME 장기 가격축과 합성하지 않음 · CME 계약가격 아님`;
+  const sourceText = isYahoo
+    ? `Yahoo Finance ${asset}=F · 연속선물 공급자 최대 이력 · 실제 선택 CME 계약 아님`
+    : `Binance TradFi ${meta?.symbol ?? ""} · Proxy 상장 이후 공급자 최대 이력 + WebSocket 실시간 · CME 계약가격 아님`;
 
   return (
     <div className="live-market-chart">
       <div className="chart-toolbar">
+        <label>
+          차트 데이터{" "}
+          <select
+            aria-label="차트 데이터 출처"
+            value={source}
+            onChange={(event) => {
+              const next = event.target.value as ChartSource;
+              setSource(next);
+              if (next === "yahoo" && !YAHOO_INTERVALS.includes(interval))
+                setInterval("1D");
+            }}
+          >
+            <option value="yahoo">Yahoo 연속선물 · 최대 이력</option>
+            <option value="binance_proxy">
+              Binance TradFi Proxy · 최대 이력 + 실시간
+            </option>
+          </select>
+        </label>
         <span>
-          {longHistory
-            ? "장기 차트 기준 · Yahoo 연속선물 최대 이력"
-            : "장중 차트 · Binance TradFi 상장 이후 최대 이력 + 실시간 Proxy"}
-        </span>
-        <span>
-          {longHistory
-            ? "1D/1W 분석·지표는 동일한 Yahoo 최대 이력 데이터 사용"
-            : "1m~4h는 Proxy 상장 이후 최대 이력을 사용하며, 장기 Yahoo 시계열과는 동일 자산 분석 안에서 결합하되 가격축 자체는 합성하지 않음"}
+          {isYahoo
+            ? "Yahoo 차트는 Yahoo가 제공하는 최대 과거 이력 전체"
+            : `Proxy 차트는 해당 상품 상장 이후 최대 과거 이력 전체 · ${meta?.history_page_count ?? "…"}개 페이지`}
         </span>
       </div>
 
@@ -156,16 +174,17 @@ export function LiveMarketChart({
 
       <InteractiveChart
         bars={bars}
-        liveBar={longHistory ? null : liveBar}
+        liveBar={isYahoo ? null : liveBar}
         events={events}
-        system={longHistory ? system : undefined}
+        system={isYahoo ? system : undefined}
         datasetId={
-          longHistory
+          isYahoo
             ? `${asset}_YAHOO_MAX_HISTORY`
-            : `${asset}_BINANCE_INTRADAY_PROXY`
+            : `${asset}_BINANCE_MAX_HISTORY_PROXY`
         }
         source={sourceText}
         interval={interval}
+        availableIntervals={availableIntervals}
         onInterval={setInterval}
         syncGroup={syncGroup}
         syncCrosshair={syncCrosshair}
