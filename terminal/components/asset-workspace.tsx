@@ -369,8 +369,10 @@ export function AssetWorkspace() {
     stream.onopen = () => {
       if (alive) setError("");
     };
+    const fallbackTimer = window.setInterval(load, 60_000);
     return () => {
       alive = false;
+      window.clearInterval(fallbackTimer);
       stream.close();
     };
   }, [selected]);
@@ -665,7 +667,7 @@ export function AssetWorkspace() {
                   scalar={!dataset.includes("CONTINUOUS_RESEARCH") && !dataset.includes("AUTO_AUX")}
                   datasetId={dataset}
                   interval={interval}
-                  source={`${dataset} · 레지스트리 출처/기준일 확인`}
+                  source={`${dataset} · ${catalog.find((item) => item.dataset_id === dataset)?.source_role ?? "레지스트리 출처 확인"}${dataset.includes("CONTINUOUS_RESEARCH") ? " · 동결 역사 연구 · 현재 자동자료 아님" : dataset.includes("AUTO_AUX") ? " · 자동 보조 연속선물 · 실제 CME 계약 아님" : ""}`}
                   syncGroup={
                     syncCharts || syncCrosshair
                       ? "asset-workspace"

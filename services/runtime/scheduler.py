@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime,timezone
 
 from .update_manager import UpdateManager
+from .automation_status import JOB_CONTRACTS, record_job_attempt, record_job_result
 
 
 @dataclass(frozen=True)
@@ -15,32 +16,37 @@ class Schedule:
     provider: str
     interval_seconds: int
 
-SCHEDULES={"calendar":Schedule("calendar",3600),"market":Schedule("market",900),"context":Schedule("context",21600),"fred":Schedule("fred",21600),"eia":Schedule("eia",86400),"cftc":Schedule("cftc",86400),"universe":Schedule("universe",86400),"sec":Schedule("sec",86400),"regime":Schedule("regime",86400)}
+SCHEDULES={name:Schedule(name,int(contract["cadence_seconds"])) for name,contract in JOB_CONTRACTS.items()}
 
 
 def run_once(manager: UpdateManager | None=None) -> dict:
     manager=manager or UpdateManager()
+    attempts={name:datetime.now(timezone.utc).isoformat() for name in SCHEDULES}
+    for name,attempted in attempts.items(): record_job_attempt(manager.store,name,attempted)
     with ThreadPoolExecutor(max_workers=len(SCHEDULES)) as pool:
         jobs={name:pool.submit(getattr(manager,f"update_{name}")) for name in SCHEDULES}
         result={"checked_at":datetime.now(timezone.utc).isoformat()}
         for name,job in jobs.items():
-            try: result[name]=job.result()
-            except Exception as exc: result[name]={"status":"FAILED","error_type":type(exc).__name__}
+            try:
+                result[name]=job.result();record_job_result(manager.store,name,attempts[name],result[name])
+            except Exception as exc:
+                result[name]={"status":"FAILED","error_type":type(exc).__name__};record_job_result(manager.store,name,attempts[name],error=exc)
         return result
 
 
 def serve(manager: UpdateManager | None=None):
-    manager=manager or UpdateManager();due={provider:0.0 for provider in SCHEDULES};pending={}
+    manager=manager or UpdateManager();due={provider:0.0 for provider in SCHEDULES};pending={};attempts={}
     with ThreadPoolExecutor(max_workers=len(SCHEDULES)) as pool:
         while True:
             now=time.monotonic()
             for provider,schedule in SCHEDULES.items():
                 job=pending.get(provider)
                 if job and job.done():
-                    try: job.result()
-                    except Exception: pass  # Module-safe provider health is recorded by each adapter.
+                    try: record_job_result(manager.store,provider,attempts[provider],job.result())
+                    except Exception as exc: record_job_result(manager.store,provider,attempts[provider],error=exc)
                     pending.pop(provider);due[provider]=now+schedule.interval_seconds
                 if provider not in pending and now>=due[provider]:
+                    attempts[provider]=datetime.now(timezone.utc).isoformat();record_job_attempt(manager.store,provider,attempts[provider])
                     pending[provider]=pool.submit(getattr(manager,f"update_{provider}"))
             time.sleep(5)
 

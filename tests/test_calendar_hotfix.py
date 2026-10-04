@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from urllib.error import HTTPError
 
-from services.calendar.future import refresh_source
+from services.calendar.future import refresh_source, _annotate_schedule_changes
 from services.calendar.sources import (
     FED_G17_FEED_URL,
     ISM_RELEASE_CALENDAR_URL,
@@ -543,6 +543,26 @@ def test_schedule_change_tracking_promotes_time_and_reschedule(tmp_path, monkeyp
     )
     assert promoted_event["schedule_change"] == "TIME_CONFIRMED"
     assert promoted_status["time_confirmed_event_count"] == 1
+
+
+def test_schedule_change_contract_time_status_postponed_and_disappearance():
+    prior=[{"event_id":"x","source_id":"fed","event_subtype":"FOMC_MEETING","scheduled_date":"2026-11-01",
+        "scheduled_at":"2026-11-01T14:00:00-05:00","status":"SCHEDULED"}]
+    changed=[{"event_id":"x","source_id":"fed","event_subtype":"FOMC_MEETING","scheduled_date":"2026-11-01",
+        "scheduled_at":"2026-11-01T15:00:00-05:00","status":"SCHEDULED"}]
+    counts=_annotate_schedule_changes(prior,changed,"2026-10-04T00:00:00+00:00")
+    assert changed[0]["schedule_change"]=="TIME_CHANGED"
+    assert counts["time_changed_event_count"]==1
+
+    postponed=[{**changed[0],"scheduled_at":"2026-11-01T14:00:00-05:00","status":"POSTPONED"}]
+    counts=_annotate_schedule_changes(prior,postponed,"2026-10-04T00:00:00+00:00")
+    assert postponed[0]["schedule_change"]=="STATUS_CHANGED"
+    assert postponed[0]["status"]=="POSTPONED"
+    assert counts["status_changed_event_count"]==1
+
+    counts=_annotate_schedule_changes(prior,[],"2026-10-04T00:00:00+00:00")
+    assert counts["removed_from_latest_source_count"]==1
+    assert counts["cancelled_event_count"]==0
 
 def test_official_issuer_ir_date_overrides_provider_conflict():
     html = """

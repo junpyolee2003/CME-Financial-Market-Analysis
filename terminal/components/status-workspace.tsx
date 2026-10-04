@@ -72,6 +72,33 @@ export function StatusWorkspace() {
         </div>
       </section>
       <section className="panel">
+        <h2>스케줄러 작업 · 정식 자동화 상태</h2>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                {["작업", "분류", "주기", "최근 시도", "최근 성공", "다음 실행", "상태 / 신선도", "마지막 정상값", "범위"].map((x) => <th key={x}>{x}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {(runtime?.automation_contract?.jobs ?? []).map((job: any) => (
+                <tr key={job.provider_job_id}>
+                  <th>{job.provider_job_id}</th>
+                  <td><Badge value={job.classification} /></td>
+                  <td>{job.cadence_seconds / 60}분</td>
+                  <td>{job.last_attempt ?? "시도 기록 없음"}</td>
+                  <td>{job.last_successful_update ?? "성공 기록 없음"}</td>
+                  <td>{job.next_run ?? "대기"}</td>
+                  <td><Badge value={job.latest_status} /><small>{ko(job.freshness_status)}{job.latest_error_type ? ` · ${job.latest_error_type}` : ""}</small></td>
+                  <td>{job.retained_last_good ? "보존됨" : "—"}</td>
+                  <td>{job.dataset_component_scope}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="panel">
         <h2>공급자 상태</h2>
         <div className="table-scroll">
           <table>
@@ -79,6 +106,7 @@ export function StatusWorkspace() {
               <tr>
                 {[
                   "공급자",
+                  "분류",
                   "설정",
                   "연결",
                   "최근 성공 수집",
@@ -130,6 +158,7 @@ export function StatusWorkspace() {
                   "연결 / 신선도",
                   "최근 성공",
                   "확인된 일정 수",
+                  "수집 방식 / 스냅샷",
                   "다음 확인",
                   "안내",
                 ].map((x) => (
@@ -141,6 +170,7 @@ export function StatusWorkspace() {
               {(runtime?.calendar_sources ?? []).map((s: any) => (
                 <tr key={s.source_id}>
                   <th>{s.provider}</th>
+                  <td><Badge value={s.classification ?? "AUTO"} /></td>
                   <td>{s.configured ? "설정됨" : "미설정"}</td>
                   <td>
                     <Badge value={s.status} />
@@ -148,6 +178,10 @@ export function StatusWorkspace() {
                   </td>
                   <td>{s.last_successful_update ?? "성공 기록 없음"}</td>
                   <td>{s.event_count ?? 0}</td>
+                  <td>
+                    {ko(s.fallback_mode ?? s.schedule_delivery_mode ?? "LIVE_OFFICIAL_SOURCE")}
+                    <small>{s.snapshot_verified_at ? `검증 ${s.snapshot_verified_at} · ${s.snapshot_age_days ?? "?"}일` : s.live_access_status ?? "ACCESS_OK"}</small>
+                  </td>
                   <td>
                     {s.next_retry_at ?? "미확인"}
                     <small>

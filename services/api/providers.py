@@ -22,7 +22,7 @@ def _observation(records: list[dict],max_age_days: int) -> tuple[datetime | None
     timestamps=[]
     for record in records:
         try: timestamps.append(datetime.fromisoformat(record["last_successful_update"].replace("Z","+00:00")))
-        except (KeyError,TypeError,ValueError): pass
+        except (AttributeError,KeyError,TypeError,ValueError): pass
     if not timestamps: return None,FreshnessStatus.UNAVAILABLE
     latest=max(timestamps); latest=latest if latest.tzinfo else latest.replace(tzinfo=timezone.utc)
     return latest,FreshnessStatus.CURRENT_SCHEDULED if datetime.now(timezone.utc)-latest<=timedelta(days=max_age_days) else FreshnessStatus.STALE
@@ -41,10 +41,13 @@ def provider_registry() -> list[ProviderHealth]:
     market_success=store.list_provider("market")
     universe_success=store.list_provider("universe")
     regime_success=store.list_provider("regime")
+    calendar_success=store.list_provider("calendar")
+    noaa_success=store.list_provider("noaa")
     fred_last,fred_freshness=_observation(fred_success,2);eia_last,eia_freshness=_observation(eia_success,2)
     cftc_last,cftc_freshness=_observation(cftc_success,8);sec_last,sec_freshness=_observation(sec_success,2)
     market_last,market_freshness=_observation(market_success,1);universe_last,universe_freshness=_observation(universe_success,2)
     regime_last,regime_freshness=_observation(regime_success,2)
+    calendar_last,calendar_freshness=_observation(calendar_success,2);noaa_last,noaa_freshness=_observation(noaa_success,9)
     providers = [
         ProviderHealth(provider_id="fred", provider_name="FRED / ALFRED", category="MACRO", configured=fred, authenticated=None, entitled=True,
             connection_status=("SUCCESS" if fred_freshness==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE") if fred_success else ("CONFIGURED_NOT_PROBED" if fred else "NOT_CONFIGURED"), last_success=fred_last,freshness_status=fred_freshness,
@@ -73,6 +76,17 @@ def provider_registry() -> list[ProviderHealth]:
             error_code=None if regime_success else ErrorCode.DEGRADED,
             error_message_safe=None if regime_success else "검증 운영 레짐 성공 기록 없음 · 방향성 fallback 사용",
             degraded_mode=not bool(regime_success),affected_components=["macro_operational_regime","scenario_context"]),
+        ProviderHealth(provider_id="calendar",provider_name="Official multi-source calendar",category="CALENDAR",configured=True,authenticated=None,entitled=True,
+            connection_status=("SUCCESS" if calendar_freshness==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE") if calendar_success else "IMPLEMENTED_NOT_PROBED",
+            last_success=calendar_last,freshness_status=calendar_freshness,error_code=None if calendar_success else ErrorCode.DEGRADED,
+            error_message_safe=None if calendar_success else "공식 캘린더 소스별 첫 수집 대기",degraded_mode=not bool(calendar_success),affected_components=["calendar","next_event","event_overlays"]),
+        ProviderHealth(provider_id="context",provider_name="Yahoo auxiliary DXY context",category="MARKET_CONTEXT",configured=True,authenticated=None,entitled=None,
+            connection_status="IMPLEMENTED_NOT_PROBED",freshness_status=FreshnessStatus.UNAVAILABLE,error_code=ErrorCode.DEGRADED,
+            error_message_safe="보조 DXY 첫 수집 대기",degraded_mode=True,affected_components=["macro_dxy","topbar_context"]),
+        ProviderHealth(provider_id="weather",provider_name="NOAA CPC degree days",category="ENERGY_WEATHER",configured=True,authenticated=None,entitled=True,
+            connection_status=("SUCCESS" if noaa_freshness==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE") if noaa_success else "IMPLEMENTED_NOT_PROBED",
+            last_success=noaa_last,freshness_status=noaa_freshness,error_code=None if noaa_success else ErrorCode.DEGRADED,
+            error_message_safe=None if noaa_success else "NOAA 주간 HDD/CDD 첫 수집 대기",degraded_mode=not bool(noaa_success),affected_components=["ng_fundamentals","ng_scenario"]),
         ProviderHealth(provider_id="cqg", provider_name="CQG", category="MARKET_AND_OPTIONS", configured=False, authenticated=False, entitled=False,
             connection_status="ENTITLEMENT_REQUIRED", freshness_status=FreshnessStatus.ENTITLEMENT_REQUIRED, error_code=ErrorCode.ENTITLEMENT_REQUIRED,
             error_message_safe="실제 계약 시세와 옵션 체인 권한이 필요합니다.", degraded_mode=True, affected_components=["actual_contract_prices","futures_options"]),
@@ -97,6 +111,10 @@ def provider_registry() -> list[ProviderHealth]:
             provider.error_message_safe="최근 일부 계열 수집 실패 · 마지막 성공 관측 보존"
     aux=store.read("yahoo","DXY")
     if aux:
+        context=next(p for p in providers if p.provider_id=="context")
+        context.last_success,context.freshness_status=_observation([aux],2)
+        context.connection_status="SUCCESS" if context.freshness_status==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE"
+        context.error_code=None;context.error_message_safe=None;context.degraded_mode=False
         provider=next(p for p in providers if p.provider_id=="yahoo_auxiliary")
         provider.last_success,provider.freshness_status=_observation([aux],2)
         provider.connection_status="SUCCESS" if provider.freshness_status==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE"

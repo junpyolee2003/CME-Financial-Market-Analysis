@@ -74,8 +74,8 @@ def test_macro_registry_and_chart_truthfulness():
     charts=macro_chart_registry()
     assert all("CANDLE" not in c.chart_types_supported for c in charts)
     assert all(c.AUTO_UPDATE_CAPABLE is (c.provider_id=="fred") for c in charts)
-    assert all(c.AUTO_UPDATE_CAPABLE is False for c in asset_chart_registry())
-    assert all(c.automatic_update_status in {"IMPLEMENTED","HOOK_READY_NOT_IMPLEMENTED","NOT_IMPLEMENTED"} for c in charts+asset_chart_registry())
+    assert all(c.AUTO_UPDATE_CAPABLE is c.dataset_id.endswith("_AUTO_AUX") for c in asset_chart_registry())
+    assert all(c.automatic_update_status in {"IMPLEMENTED","HOOK_READY_NOT_IMPLEMENTED","NOT_IMPLEMENTED","FROZEN_RESEARCH_ONLY","FROZEN_RESEARCH_FALLBACK"} for c in charts+asset_chart_registry())
     asset_charts=get("/api/v1/charts/registry").json()["datasets"]
     nq=next(x for x in asset_charts if x["dataset_id"]=="NQ_CONTINUOUS_RESEARCH")
     assert nq["chart_types_supported"]==["CANDLE","LINE"]

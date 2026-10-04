@@ -433,11 +433,14 @@ def collect(source, today, fetcher=fetch):
             "missing_earnings_tickers": ",".join(
                 sorted(set(universe) - matched_symbols)
             ),
+            "missing_future_date_tickers": sorted(set(universe) - matched_symbols),
             "future_earnings_event_count": len(events),
             "estimated_earnings_event_count": estimated_count,
+            "provider_estimated_coverage_pct": round(100.0*len(set().union(*[_covered_earnings_symbols(event,universe) for event in provider_events]) if provider_events else set())/max(1,len(universe)),1),
             "official_ir_pages_checked": official_pages_checked,
             "official_ir_pages_failed": official_pages_failed,
             "official_ir_future_event_count": len(official_events),
+            "official_confirmed_coverage_pct": round(100.0*len(set().union(*[_covered_earnings_symbols(event,universe) for event in official_events]) if official_events else set())/max(1,len(universe)),1),
             "universe_coverage_status": "CURRENT_DASHBOARD_UNIVERSE_AVAILABLE",
         }
         if not events:
@@ -752,6 +755,20 @@ def collect(source, today, fetcher=fetch):
         ):
             deduped[key] = item
     events = list(deduped.values())
+    if source == "treasury":
+        coverage_metadata["treasury_coverage"]={
+            "auction":sum(item.get("event_subtype")=="TREASURY_AUCTION" for item in events),
+            "quarterly_refunding":sum(item.get("event_subtype")=="TREASURY_REFUNDING" for item in events),
+            "debt_limit":sum(item.get("event_subtype")=="DEBT_CEILING_DEADLINE" for item in events),
+        }
+    elif source == "legislation":
+        coverage_metadata["congress_chamber_status"]={
+            "senate_event_count":sum(str(item.get("source_identifier","")).startswith("SENATE:") for item in events),
+            "house_event_count":sum(str(item.get("source_identifier","")).startswith("HOUSE:") for item in events),
+        }
+    elif source == "regulatory":
+        coverage_metadata["federal_register_query_window"]={"start":today.isoformat(),"end":(today+timedelta(days=180)).isoformat()}
+        coverage_metadata["relevant_document_count"]=len(events)
     if source == "earnings" and coverage_metadata:
         coverage_metadata.update(
             matched_earnings_company_count=len(
@@ -957,6 +974,8 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
         "fetched_at": prior.get("fetched_at"),
         "events": prior.get("events", []),
         "source_document_sha256": prior.get("source_document_sha256"),
+        "classification": "SOURCE_GAP" if source in {"dol","cme_calendar","policy_calendar","supply_disruptions"} else "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
     }
     if source == "earnings":
         status.update(
@@ -1032,7 +1051,16 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
         # status (for example, a verified snapshot used after CAPTCHA/HTTP blocking).
         # Merge dictionaries instead of passing duplicate keyword arguments.
         success_payload.update(coverage_metadata)
+        success_payload["fallback_mode"] = "VERIFIED_SNAPSHOT" if str(success_payload.get("schedule_delivery_mode","")).startswith("VERIFIED_OFFICIAL_SNAPSHOT") else "LIVE_OFFICIAL_SOURCE"
+        verified=success_payload.get("snapshot_verified_at")
+        if verified:
+            try:
+                verified_day=date.fromisoformat(str(verified)[:10])
+                success_payload["snapshot_age_days"]=(now.date()-verified_day).days
+            except ValueError:
+                success_payload["snapshot_age_days"]=None
         status.update(success_payload)
+        if status["events"] and source=="supply_disruptions": status["classification"]="AUTO"
     except Exception as exc:
         access_ok = isinstance(exc, ValueError)
         safe_reason = (
@@ -1063,6 +1091,7 @@ def refresh_source(source, store=None, now=None, fetcher=fetch):
                 if isinstance(exc, LookupError)
                 else "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존"
             ),
+            coverage_unavailable=True,
         )
     status["event_count"] = len(status["events"])
     future = [
@@ -1116,6 +1145,8 @@ def schedule_state(store=None, now=None):
             }
         )
         record.setdefault("access_status", "NOT_ATTEMPTED")
+        record.setdefault("classification", "SOURCE_GAP" if source in {"dol","cme_calendar","policy_calendar","supply_disruptions"} else "AUTO")
+        record.setdefault("coverage_completeness", "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE")
         record.setdefault("parser_status", "NOT_RUN")
         record.setdefault("event_count", len(record.get("events", [])))
         retained_future = [

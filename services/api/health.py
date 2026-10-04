@@ -6,8 +6,8 @@ from pathlib import Path
 
 from .providers import provider_registry
 from .registry import ROOT
-from services.runtime.update_manager import automated_dataset_ids
 from services.runtime.store import RuntimeStateStore
+from services.runtime.automation_status import canonical_automation_status
 
 RUNTIME_DIRS=[ROOT/"data/runtime/terminal",ROOT/"data/cache/terminal",ROOT/"data/runtime/provider"]
 
@@ -33,9 +33,9 @@ def system_status_payload() -> dict:
 
 
 def runtime_status_payload() -> dict:
-    store=RuntimeStateStore(); providers={name:store.list_provider(name) for name in ["fred","eia","cftc","sec"]}
-    successes=sum(len(items) for items in providers.values())
-    return {"status":"OPERATIONAL" if successes else "READY_NO_SUCCESSFUL_COLLECTION_YET","scheduler":"IMPLEMENTED_SOURCE_AWARE",
-        "auto_update_capable_count":len(automated_dataset_ids()),"successful_runtime_dataset_count":successes,
-        "providers":{name:{"successful_datasets":len(items),"last_successful_update":max((item.get("last_successful_update","") for item in items),default=None)} for name,items in providers.items()},
-        "frozen_baseline_overwrite_allowed":False,"runtime_store":"data/runtime/providers","atomic_writes":True}
+    contract=canonical_automation_status()
+    completed=sum(job["latest_status"] in {"SUCCESS","PARTIAL_SUCCESS","DEGRADED_RETAINED_LAST_GOOD"} for job in contract["jobs"])
+    return {"status":"OPERATIONAL" if completed else "READY_NO_SUCCESSFUL_COLLECTION_YET","scheduler":"IMPLEMENTED_SOURCE_AWARE",
+        "scheduled_job_count":len(contract["jobs"]),"jobs_with_completed_attempt":completed,
+        "automation_contract":contract,"frozen_baseline_overwrite_allowed":False,
+        "runtime_store":"data/runtime/providers","atomic_writes":True}

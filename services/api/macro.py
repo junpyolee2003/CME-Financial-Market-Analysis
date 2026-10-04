@@ -105,11 +105,21 @@ def overview_payload() -> dict:
 
 def series_registry_payload() -> list[dict]:
     interval=lambda s:{"DAILY":["1D"],"EOD":["1D"],"WEEKLY":["1W"],"MONTHLY":["1M"],"QUARTERLY":["3M"]}.get(s.cadence,[])
+    store=RuntimeStateStore()
+    def runtime_record(spec: MacroSeriesSpec):
+        if spec.provider_id=="fred": return store.read("fred",spec.dataset_id)
+        if spec.dataset_id=="DXY": return store.read("yahoo","DXY")
+        if spec.provider_id=="yahoo" and spec.dataset_id in {"ES_AUX","HG_AUX"}:
+            return store.read("market",f"{spec.dataset_id.split('_')[0]}_AUTO_AUX")
+        return None
     return [{"dataset_id":s.dataset_id,"display_name_ko":s.display_name_ko,"display_name_en":s.display_name_en,"group":s.group,
              "provider_id":s.provider_id,"source_role":s.source_role,"update_cadence":s.cadence,"production_readiness":s.production_readiness,
-             "chart_type":"LINE","available_intervals":interval(s) if (macro_path(s) or RuntimeStateStore().read("fred",s.dataset_id)) else [],"intraday_available":False,
+             "chart_type":"LINE","available_intervals":interval(s) if (macro_path(s) or runtime_record(s)) else [],"intraday_available":False,
              "capabilities":{"period_selection":True,"comparison":True,"normalized_comparison":True,"regime_overlay":True},
-             "data_available":macro_path(s) is not None or RuntimeStateStore().read("fred",s.dataset_id) is not None} for s in MACRO_SERIES]
+             "data_available":macro_path(s) is not None or runtime_record(s) is not None,
+             "current_runtime_available":runtime_record(s) is not None,
+             "current_classification":"PROVIDER_REQUIRED" if s.provider_id=="eodhd" else "SOURCE_GAP" if s.provider_id=="manual" else "AUTO" if runtime_record(s) else "FROZEN" if macro_path(s) else "SOURCE_GAP",
+             "tracked_fallback_only":runtime_record(s) is None and macro_path(s) is not None} for s in MACRO_SERIES]
 
 
 @lru_cache(maxsize=128)
@@ -134,7 +144,8 @@ def series_envelope(dataset_id: str) -> DataEnvelope:
             freshness_status=FreshnessStatus.UNAVAILABLE,freshness_label_ko=label_ko(FreshnessStatus.UNAVAILABLE),entitlement_status="NOT_APPLICABLE",data_quality_status="NO_DATA",
             validation_status="UNAVAILABLE",historical_or_current="UNAVAILABLE",pit_status="NOT_ASSESSED",lookahead_status="NOT_ASSESSED",production_readiness="REJECTED",
             error_state=SafeError(code=ErrorCode.NO_DATA,message_ko="등록되지 않은 데이터셋입니다."))
-    operational=RuntimeStateStore().read(match.provider_id,match.dataset_id) if match.provider_id in {"fred","yahoo"} else None
+    store=RuntimeStateStore()
+    operational=store.read("fred",match.dataset_id) if match.provider_id=="fred" else store.read("yahoo","DXY") if match.dataset_id=="DXY" else None
     points=[ScalarPoint(event_time=datetime.combine(datetime.fromisoformat(row["observation_date"]).date(),time(),tzinfo=timezone.utc),value=row["value"]) for row in operational.get("observations",[])] if operational else _points(match)
     latest=points[-1].event_time if points else None
     received=_dt(operational["last_successful_update"]) if operational else None
@@ -143,7 +154,7 @@ def series_envelope(dataset_id: str) -> DataEnvelope:
     status=(FreshnessStatus.CURRENT_SCHEDULED if latest and now-latest<=timedelta(days=cadence_days) and now-received<=timedelta(days=2) else FreshnessStatus.STALE) if received else (FreshnessStatus.AUXILIARY if points else FreshnessStatus.UNAVAILABLE)
     if operational and match.provider_id=="yahoo" and status==FreshnessStatus.CURRENT_SCHEDULED: status=FreshnessStatus.AUXILIARY
     return DataEnvelope(dataset_id=match.dataset_id,component_id="macro_series",category=match.group,payload={"points":[p.model_dump(mode="json") for p in points],"chart_type":"LINE","regime_overlay_metadata":{"available":True,"source":"frozen regime history"}},
-        provider=match.provider_id,source_role=operational.get("source_role","CURRENT_OPERATIONAL_OFFICIAL") if operational else match.source_role,source_tier="RUNTIME_ATOMIC_STORE" if operational else "GOVERNED_REPOSITORY",event_time=latest,received_at=received,computed_at=now,last_successful_update=received or latest,last_update_attempt=received,
+        provider=match.provider_id,source_role=operational.get("source_role","CURRENT_OPERATIONAL_OFFICIAL") if operational else "FROZEN_TRACKED_RESEARCH" if points and match.provider_id!="fred" else match.source_role,source_tier="RUNTIME_ATOMIC_STORE" if operational else "GOVERNED_REPOSITORY",event_time=latest,received_at=received,computed_at=now,last_successful_update=received or latest,last_update_attempt=received,
         declared_delay_seconds=None,observed_delay_seconds=observed_delay_seconds(latest,now=now),freshness_status=status,freshness_label_ko=label_ko(status),entitlement_status="NOT_REQUIRED",
         data_quality_status="AVAILABLE" if points else "NO_DATA",validation_status="NORMALIZED_OPERATIONAL" if operational else "READ_ONLY_GOVERNED",historical_or_current="CURRENT" if operational else ("HISTORICAL_RESEARCH" if points else "UNAVAILABLE"),
         pit_status="CURRENT_VINTAGE_UNLESS_ALFRED",lookahead_status="NO_FUTURE_DATA_IN_PAYLOAD",production_readiness="AUTOMATED_OPERATIONAL" if operational else ("TRACKED_BASELINE_ONLY" if points else match.production_readiness),

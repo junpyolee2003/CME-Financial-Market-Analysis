@@ -13,6 +13,7 @@ import pandas as pd
 from services.runtime.market import MARKET_SYMBOLS, market_record
 from services.runtime.store import RuntimeStateStore
 from services.runtime.universe import current_universe_records
+from services.runtime.universe import current_universe_payload
 
 
 def _observations(dataset_id: str) -> list[dict]:
@@ -124,7 +125,7 @@ def _heuristic_regime_overlay() -> dict:
 def operational_regime_overlay() -> dict:
     """Prefer the validated frozen-v2 operational extension; fail over safely."""
     try:
-        from services.runtime.regime import latest_operational_regime
+        from services.runtime.regime import latest_operational_regime,operational_input_blockers
         operational = latest_operational_regime()
     except Exception:
         operational = None
@@ -132,9 +133,22 @@ def operational_regime_overlay() -> dict:
         payload = dict(operational)
         payload.setdefault("refit_performed", False)
         payload.setdefault("freshness_label_ko", "동결 보정표본 기반 자동 운영 레짐")
+        retained=str(payload.get("refresh_status","")).startswith(("RETAINED","DISCOVERED"))
+        payload.setdefault("operational_mode","RETAINED_LAST_VALIDATED" if retained else "VALIDATED_OPERATIONAL_EXTENSION")
+        payload.setdefault("current_input_blockers",operational_input_blockers())
         return payload
     fallback = _heuristic_regime_overlay()
     fallback["fallback_reason"] = "VALIDATED_OPERATIONAL_REGIME_UNAVAILABLE"
+    fallback["operational_mode"] = "HEURISTIC_FALLBACK"
+    try:
+        from services.runtime.regime import operational_input_blockers
+
+        fallback["current_input_blockers"] = operational_input_blockers()
+    except Exception:
+        fallback["current_input_blockers"] = {
+            "status": "UNAVAILABLE",
+            "reason": "OPERATIONAL_INPUT_STATUS_UNAVAILABLE",
+        }
     return fallback
 
 
@@ -187,6 +201,9 @@ def cross_asset_context(asset: str) -> dict:
                 "latest": latest,
                 "source_timestamp": record.get("source_timestamp"),
                 "source_role": record.get("source_role"),
+                "common_sample_end": joined.index.max().isoformat() if len(joined) else None,
+                "observation_count": len(joined),
+                "correlation_window": 60,
             }
         )
     return {
@@ -241,6 +258,7 @@ def nq_fundamental_runtime_summary() -> dict:
         }
     return {
         "coverage": summary,
+        "universe": {k:v for k,v in current_universe_payload(store).items() if k!="records"},
         "company_record_count": len(records),
         "latest_retrieved_at": max(
             (row.get("retrieved_at") or "" for row in records),
@@ -275,6 +293,12 @@ def scenario_context(asset: str, technical: dict | None = None) -> dict:
             "state": "ADVERSE" if risk == "Risk_Off" else "SUPPORTIVE" if risk == "Risk_On" else "MIXED",
         }
     )
+    if asset=="NG":
+        weather=RuntimeStateStore().read("noaa","NOAA_WEEKLY_DEGREE_DAYS") or {}
+        records={row.get("degree_day_type"):row for row in weather.get("records") or []}
+        factors.append({"factor":"noaa_degree_days","state":"MIXED","hdd_weekly":(records.get("HDD") or {}).get("weekly_total"),
+            "cdd_weekly":(records.get("CDD") or {}).get("weekly_total"),"source_role":weather.get("source_role"),
+            "observation_period_end":weather.get("latest_observation_date"),"feedgas_claim":False})
     cftc = RuntimeStateStore().read("cftc", f"{asset}_CFTC_POSITIONING") or {}
     latest = (cftc.get("records") or [None])[-1]
     net = latest.get("net_pct_oi") if latest else None

@@ -64,7 +64,9 @@ async def health(): return health_payload()
 
 
 @app.get("/api/v1/providers")
-async def providers(): return {"providers":[p.model_dump(mode="json") for p in provider_registry()]}
+async def providers():
+    from services.runtime.automation_status import canonical_automation_status
+    return {"providers":[p.model_dump(mode="json") for p in provider_registry()],"automation_contract":canonical_automation_status()}
 
 
 @app.get("/api/v1/macro/overview")
@@ -91,6 +93,12 @@ async def macro_series_detail(dataset_id: str): return series_envelope(dataset_i
 
 @app.get("/api/v1/assets")
 async def assets(): return {"assets":[a.model_dump() for a in ASSETS]}
+
+
+@app.get("/api/v1/nq/universe")
+async def nq_current_universe():
+    from services.runtime.universe import current_universe_payload
+    return current_universe_payload()
 
 
 @app.get("/api/v1/assets/{asset_id}")

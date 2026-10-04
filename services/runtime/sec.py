@@ -148,7 +148,7 @@ class SECCompanyFactsAdapter:
         current = latest.get("value")
         previous = prior.get("value") if prior else None
         result["yoy_change"] = (
-            float(current) / float(previous) - 1.0
+            round(float(current) / float(previous) - 1.0, 12)
             if current is not None and previous is not None and float(previous) > 0
             else None
         )
@@ -220,6 +220,8 @@ class SECCompanyFactsAdapter:
                     }
                 )
         stamp = datetime.now(timezone.utc).isoformat()
+        failed_tickers=[row["ticker"] for row in output if row["status"] in {"FAILED","UNMAPPED"}]
+        retained_tickers=[row["ticker"] for row in output if row["status"]=="RETAINED_LAST_GOOD"]
         summary = {
             "schema_version": "1.0",
             "dataset_id": "CURRENT_NDX_PROXY",
@@ -228,6 +230,9 @@ class SECCompanyFactsAdapter:
             "universe_count": len(wanted),
             "mapped_count": mapped,
             "successful_refresh_count": covered,
+            "failed_tickers": failed_tickers,
+            "retained_stale_tickers": retained_tickers,
+            "stale_retained_company_count": len(retained_tickers),
             "available_company_count": sum(
                 self.store.read("sec", f"SEC_COMPANY_FACTS_{ticker}") is not None
                 for ticker in wanted
@@ -243,6 +248,7 @@ class SECCompanyFactsAdapter:
                 1,
             ),
             "retrieved_at": stamp,
+            "last_attempt": stamp,
             "last_successful_update": stamp,
             "historical_index_aggregation_allowed": False,
             "current_dashboard_allowed": True,

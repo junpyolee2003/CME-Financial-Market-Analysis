@@ -14,6 +14,8 @@ from services.runtime.market import YahooMarketContextAdapter
 from services.runtime.sec import SECCompanyFactsAdapter
 from services.runtime.store import RuntimeStateStore
 from services.runtime.universe import refresh_current_universe
+from services.runtime.noaa import parse_degree_day_summary
+from services.runtime.automation_status import canonical_automation_status,record_job_attempt,record_job_result
 
 
 def _bars(count=240):
@@ -146,10 +148,11 @@ def test_automation_audit_has_explicit_auto_frozen_and_entitlement_boundaries():
     assert rows["official_event_calendar"]["status"]=="AUTO"
     assert rows["auxiliary_market_context"]["status"]=="AUTO"
     assert rows["automatic_technical_analysis"]["status"]=="AUTO_DERIVED"
-    assert rows["part6c_validated_forecast"]["status"]=="INTENTIONALLY_FROZEN"
-    assert rows["part7_validated_strategy"]["status"]=="INTENTIONALLY_FROZEN"
-    assert rows["actual_cme_contract_quotes"]["status"]=="ENTITLEMENT_REQUIRED"
-    assert rows["futures_options_chain"]["status"]=="ENTITLEMENT_REQUIRED"
+    assert rows["part6c_validated_forecast"]["status"]=="FROZEN"
+    assert rows["part7_validated_strategy"]["status"]=="FROZEN"
+    assert rows["actual_cme_contract_quotes"]["status"]=="PROVIDER_REQUIRED"
+    assert rows["futures_options_chain"]["status"]=="PROVIDER_REQUIRED"
+    assert set(audit["automation_contract"]["allowed_classifications"])=={"AUTO","AUTO_DERIVED","FROZEN","PROVIDER_REQUIRED","SOURCE_GAP","STATIC"}
     assert audit["frozen_parts_6b_6c_7_mutated"] is False
     assert audit["actual_cme_realtime_claim"] is False
     assert audit["external_source_gaps_explicit"] is True
@@ -184,3 +187,37 @@ def test_sec_same_fiscal_period_yoy_is_calculated_only_with_positive_prior():
     assert row["prior_year_value"]==100
     assert row["prior_period_end"]=="2025-06-30"
     assert row["yoy_change"]==0.2
+
+
+def test_operational_technical_does_not_silently_use_frozen_bars(tmp_path,monkeypatch):
+    monkeypatch.setenv("DASHBOARD_PROVIDER_STATE_DIR",str(tmp_path))
+    state=technical_state("NQ")
+    assert state["historical_or_current"]=="UNAVAILABLE"
+    assert state["indicators"]=={}
+    assert state["frozen_research_view_available"] is True
+    assert state["frozen_research_dataset_id"]=="NQ_CONTINUOUS_RESEARCH"
+
+
+def test_canonical_scheduler_contract_includes_every_job_and_last_good(tmp_path,monkeypatch):
+    monkeypatch.setenv("DASHBOARD_PROVIDER_STATE_DIR",str(tmp_path))
+    store=RuntimeStateStore();attempt="2026-10-04T00:00:00+00:00"
+    record_job_attempt(store,"market",attempt)
+    record_job_result(store,"market",attempt,[{"status":"FAILED"}])
+    contract=canonical_automation_status(store)
+    jobs={row["provider_job_id"]:row for row in contract["jobs"]}
+    assert {"calendar","market","context","fred","eia","cftc","universe","sec","regime","weather"} <= set(jobs)
+    assert jobs["regime"]["classification"]=="AUTO_DERIVED"
+    assert jobs["market"]["latest_status"]=="FAILED"
+
+
+def test_noaa_degree_day_parser_uses_explicit_national_rows():
+    header="LAST DATE OF DATA COLLECTION PERIOD IS SEP 26, 2026\n"
+    hdd=header+"GAS HOME HEATING CUSTOMER WEIGHTED\n UNITED STATES 25 -3 17 47 -46 -10 -999 -999\nOIL HOME HEATING CUSTOMER WEIGHTED\n"
+    cdd=header+" UNITED STATES 35 7 -10 1412 284 144 25 11\n"
+    parsed_hdd=parse_degree_day_summary(hdd,"HDD")
+    parsed_cdd=parse_degree_day_summary(cdd,"CDD")
+    assert parsed_hdd["weighting"]=="GAS_HOME_HEATING_CUSTOMER_WEIGHTED"
+    assert parsed_hdd["weekly_total"]==25
+    assert parsed_hdd["cumulative_deviation_from_normal_pct"] is None
+    assert parsed_cdd["weekly_total"]==35
+    assert parsed_cdd["observation_period_end"]=="2026-09-26"

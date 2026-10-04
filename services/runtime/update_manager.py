@@ -59,6 +59,9 @@ class UpdateManager:
     def update_context(self):
         from .context import yahoo_context
         return [self._persist("yahoo","DXY",yahoo_context)]
+    def update_weather(self):
+        from .noaa import noaa_degree_day_context
+        return self._persist("noaa","NOAA_WEEKLY_DEGREE_DAYS",noaa_degree_day_context)
     def _persist(self,provider,dataset_id,fetcher):
         attempted=datetime.now(timezone.utc).isoformat()
         try:

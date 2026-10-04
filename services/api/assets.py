@@ -126,6 +126,15 @@ def asset_state(asset_id: str) -> AssetState | None:
         {"driver_requirements":DRIVERS[aid]["fundamentals"]},automatic="NO_RELIABLE_FREE_AUTOMATIC_SOURCE",
         limitations=["검증 가능한 자동 공식 공급원이 연결된 항목만 현재값을 제공합니다."])
 
+    if aid=="NG":
+        weather=store.read("noaa","NOAA_WEEKLY_DEGREE_DAYS")
+        payload=fundamentals.payload if isinstance(fundamentals.payload,dict) else {"datasets":[]}
+        payload.setdefault("datasets",[])
+        if weather: payload["datasets"].append(weather)
+        payload["weather_status"]="OFFICIAL_NOAA_WEEKLY_CONTEXT" if weather else "AWAITING_NOAA_AUTOMATIC_REFRESH"
+        payload["feedgas_status"]="SOURCE_GAP"
+        fundamentals.payload=payload
+
     if aid=="NQ":
         sec_rows=[]
         for record in store.list_provider("sec"):
@@ -140,25 +149,24 @@ def asset_state(asset_id: str) -> AssetState | None:
                     "source_role":"CURRENT_PROXY_UNIVERSE_NOT_HISTORICAL_MEMBERSHIP","realtime_claim":False,
                 })
         sec_summary=nq_fundamental_runtime_summary()
-        if sec_rows:
-            fundamentals=_component(
-                aid,"fundamentals","READY_CURRENT_PROXY","CURRENT_OPERATIONAL_STATE","SEC",
-                "CURRENT_PROXY_UNIVERSE_NOT_HISTORICAL_MEMBERSHIP",
-                {"records":sec_rows,"summary":sec_summary},freshness=FreshnessStatus.CURRENT_SCHEDULED,
-                auto=True,automatic="IMPLEMENTED_DAILY_FULL_CURRENT_UNIVERSE",
-                limitations=["현재 대시보드 유니버스용 공시 맥락이며 역사 NDX 구성·역사 지수 집계로 사용하지 않습니다."],
-                validation="OFFICIAL_FILING_CONTEXT_CURRENT_ONLY",
-            )
+        fundamentals=_component(
+            aid,"fundamentals","READY_CURRENT_PROXY" if sec_rows else "AWAITING_SEC_CURRENT_UNIVERSE_REFRESH","CURRENT_OPERATIONAL_STATE","SEC",
+            "CURRENT_PROXY_UNIVERSE_NOT_HISTORICAL_MEMBERSHIP",
+            {"records":sec_rows,"summary":sec_summary},freshness=FreshnessStatus.CURRENT_SCHEDULED if sec_rows else FreshnessStatus.UNAVAILABLE,
+            auto=True,automatic="IMPLEMENTED_DAILY_FULL_CURRENT_UNIVERSE",
+            limitations=["현재 대시보드 유니버스용 공시 맥락이며 역사 NDX 구성·역사 지수 집계로 사용하지 않습니다."],
+            validation="OFFICIAL_FILING_CONTEXT_CURRENT_ONLY",
+        )
 
     technical_payload=technical_state(aid)
     technical_current=technical_payload.get("historical_or_current")=="CURRENT_OPERATIONAL_STATE"
     technical=_component(
-        aid,"technical","READY_AUTOMATIC_AUXILIARY" if technical_current else "READY_HISTORICAL_FALLBACK",
-        "CURRENT_OPERATIONAL_STATE" if technical_current else "HISTORICAL_RESEARCH_EVIDENCE",
+        aid,"technical","READY_AUTOMATIC_AUXILIARY" if technical_current else "AUTOMATIC_MARKET_CONTEXT_UNAVAILABLE",
+        "CURRENT_OPERATIONAL_STATE" if technical_current else "UNAVAILABLE",
         technical_payload.get("provider","Yahoo auxiliary"),technical_payload.get("source_role","CONTINUOUS_RESEARCH_SERIES"),
         technical_payload,freshness=FreshnessStatus.AUXILIARY,auto=technical_current,
         automatic=technical_payload.get("automatic_update_status","TRACKED_FALLBACK_ONLY"),
-        research="AUTOMATIC_DESCRIPTIVE_TECHNICAL_CONTEXT" if technical_current else "AUXILIARY_RESEARCH_CONTEXT",
+        research="AUTOMATIC_DESCRIPTIVE_TECHNICAL_CONTEXT" if technical_current else "FROZEN_RESEARCH_VIEW_SEPARATE",
         validation="COMMON_ENGINE_DETERMINISTIC",
     )
 

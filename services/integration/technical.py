@@ -1,4 +1,8 @@
-"""Automatic technical context over current auxiliary market data with frozen fallback."""
+"""Automatic technical context over current auxiliary market data.
+
+Tracked continuous research bars remain available through the research chart API,
+but never silently populate this operational component.
+"""
 from __future__ import annotations
 
 import json
@@ -46,12 +50,14 @@ def technical_state(asset: str) -> dict[str,Any]:
         automatic="IMPLEMENTED_15_MINUTE_MARKET_REFRESH"
         limitations=["자동 갱신 연속선물 보조 컨텍스트이며 실제 선택 CME 계약 시세가 아닙니다.","당일 일봉은 장중 미완성일 수 있으며 체결 신호나 주문 기준가격으로 사용하지 않습니다."]
     except ValueError:
-        bars=auxiliary_bars(asset)
-        provider="Yahoo auxiliary"
-        role="CONTINUOUS_RESEARCH_SERIES"
-        state_class="HISTORICAL_RESEARCH_EVIDENCE"
-        automatic="TRACKED_FALLBACK_ONLY"
-        limitations=["자동 시장 수집 전에는 추적된 연속선물 연구계열을 사용합니다.","실제 현재 계약 체결 상태가 아닙니다."]
+        return {"asset":asset,"as_of":None,"interval":"1D","provider":"Yahoo Finance automatic auxiliary",
+            "source_role":"AUXILIARY_CONTINUOUS_MARKET_CONTEXT","historical_or_current":"UNAVAILABLE",
+            "freshness_status":"UNAVAILABLE","automatic_update_status":"AWAITING_AUTOMATIC_MARKET_REFRESH",
+            "bar_completion_status":"UNAVAILABLE","valid_for_actual_contract_execution":False,"indicators":{},
+            "system_overlays":{},"frozen_research_view_available":True,
+            "frozen_research_dataset_id":f"{asset}_CONTINUOUS_RESEARCH",
+            "limitations":["자동 AUTO_AUX 시장 수집이 없어 운영 기술분석을 계산하지 않았습니다.",
+                "동결 연속선물 연구계열은 별도 HISTORICAL_RESEARCH 보기에서만 사용할 수 있습니다."]}
     result=calculate_technical_features(bars,interval="1D")
     latest=result["indicators"].iloc[-1]
     keys=["Close","MA5","MA20","MA50","MA100","MA200","RSI14","MACD","MACD_signal","MACD_histogram","ATR14","ATR_pct","BB_middle","BB_upper","BB_lower","BB_width","realized_vol_20d","relative_volume","trend_state","breakout_state","range_state","volatility_state","compression_expansion_state","MA_ordering"]

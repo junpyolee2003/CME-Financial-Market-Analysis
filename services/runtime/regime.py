@@ -9,12 +9,48 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
+import os
+
+import pandas as pd
 
 from src.dashboard.common import load_config, read_json
 from src.dashboard.jobs import refresh
 from services.runtime.store import RuntimeStateStore
 
 DATASET_ID = "CURRENT_OPERATIONAL_REGIME"
+
+
+def _manual_input_status() -> dict:
+    """Report governed manual PMI age without claiming official automation."""
+    root=Path(__file__).resolve().parents[2]
+    update_path=root/"data/manual/pmi_manual_updates.csv"
+    sources={
+        "ISM_MFG": (root/"data/raw/manual/PMI_Manufacturing_VSCode_Clean.xlsx","ISM_Manufacturing_PMI"),
+        "ISM_SVC": (root/"data/raw/manual/PMI_Services_VSCode_Clean.xlsx","ISM_Services_PMI"),
+    }
+    updates=pd.read_csv(update_path,encoding="utf-8-sig") if update_path.is_file() else pd.DataFrame()
+    output={}
+    now=datetime.now(timezone.utc)
+    for dataset_id,(path,column) in sources.items():
+        dates=[]
+        if path.is_file():
+            frame=pd.read_excel(path,sheet_name="VSCode_Clean",usecols=["Date",column])
+            dates.extend(pd.to_datetime(frame.loc[frame[column].notna(),"Date"],errors="coerce").dropna().tolist())
+        if not updates.empty and column in updates and "Date" in updates:
+            dates.extend(pd.to_datetime(updates.loc[pd.to_numeric(updates[column],errors="coerce").notna(),"Date"],errors="coerce").dropna().tolist())
+        latest=max(dates).date() if dates else None
+        age=(now.date()-latest).days if latest else None
+        output[dataset_id]={"classification":"SOURCE_GAP","manual_input_as_of":latest.isoformat() if latest else None,
+            "input_age_days":age,"blocking_validated_regime":latest is None or age>75,
+            "official_automatic_source":"NOT_ROBUSTLY_AVAILABLE"}
+    return output
+
+
+def operational_input_blockers() -> dict:
+    return {
+        "move": {"classification":"PROVIDER_REQUIRED","configured":bool(os.getenv("EODHD_API_KEY")),"required_entitlement":"EODHD MOVE.INDX subscription"},
+        "ism": _manual_input_status(),
+    }
 
 
 def _latest_successful_summary(config: dict) -> dict | None:
@@ -31,6 +67,7 @@ def _latest_successful_summary(config: dict) -> dict | None:
 def normalize_operational_summary(summary: dict, *, refresh_status: str) -> dict:
     latest = summary.get("latest") or {}
     recorded = summary.get("recorded_at") or datetime.now(timezone.utc).isoformat()
+    retained=refresh_status.startswith("RETAINED") or refresh_status.startswith("DISCOVERED")
     return {
         "schema_version": "1.0",
         "dataset_id": DATASET_ID,
@@ -50,6 +87,7 @@ def normalize_operational_summary(summary: dict, *, refresh_status: str) -> dict
         "retrieved_at": recorded,
         "last_successful_update": recorded,
         "refresh_status": refresh_status,
+        "operational_mode": "RETAINED_LAST_VALIDATED" if retained else "VALIDATED_OPERATIONAL_EXTENSION",
         "final_regime": latest.get("Final_Regime"),
         "statistical_regime": latest.get("KMeans_Macro_Regime"),
         "economic_regime": latest.get("Economic_Engine_Regime"),
@@ -57,6 +95,7 @@ def normalize_operational_summary(summary: dict, *, refresh_status: str) -> dict
         "confidence": latest.get("Final_Confidence"),
         "evidence_state": latest.get("Data_Status"),
         "freshness_status": "CURRENT_SCHEDULED",
+        "current_input_blockers": operational_input_blockers(),
         "realtime_claim": False,
         "limitations": [
             "2009-11~2025-12 보정표본과 동결 모델 정의를 매 실행 검증한 뒤 최신 시점만 산출합니다.",

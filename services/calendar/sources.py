@@ -976,6 +976,9 @@ def load_current_earnings_universe(path=CURRENT_NDX_UNIVERSE):
             raise ValueError("CURRENT_DASHBOARD_UNIVERSE_MISSING")
         with path.open(encoding="utf-8-sig", newline="") as handle:
             reader = csv.DictReader(handle)
+            required={"ticker","company_name","source_role","historical_research_allowed","current_dashboard_allowed"}
+            if not reader.fieldnames or not required.issubset(set(reader.fieldnames)):
+                raise ValueError("CURRENT_DASHBOARD_UNIVERSE_SCHEMA_INVALID")
             records = list(reader)
         origin = "EXPLICIT_FILE"
     admitted = {}
@@ -1147,9 +1150,10 @@ def parse_issuer_earnings_ir(text, ticker, company_name, source_url):
         # Webcast/Q&A clocks are not earnings-release clocks. Exact time is
         # admitted only when the issuer explicitly binds it to the result release.
         release_clock = re.search(
-            rf"(?:earnings|financial results|quarterly results).{{0,140}}?"
-            rf"(?:released|announced|reported|posted|available).{{0,60}}?"
-            rf"(?:at\s+)?{clock_pattern}",
+            rf"(?:"
+            rf"(?:earnings|financial results|quarterly results).{{0,140}}?(?:released|announced|reported|posted|available)"
+            rf"|financial release\s*:"
+            rf").{{0,100}}?(?:at\s+)?{clock_pattern}",
             value,
             re.I,
         )

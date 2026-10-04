@@ -36,7 +36,8 @@ def test_all_five_asset_states_and_driver_profiles():
         assert state.current_state.historical_or_current=="UNAVAILABLE"
         assert state.current_state.payload is None
         assert state.historical_evidence.historical_or_current=="HISTORICAL_RESEARCH_EVIDENCE"
-        assert state.scenario_inputs.status=="HISTORICAL_TERCILE_STATES"
+        assert state.scenario_inputs.status=="READY_AUTOMATIC_ORDINAL_CONTEXT"
+        assert state.scenario_inputs.payload["operational"]["numeric_probability"] is None
         assert len(state.monthly_outlook.payload["selected_component_by_target"]) == 7
         assert state.strategy.payload["trade_action"] is None
 
@@ -94,8 +95,10 @@ def test_common_technical_engine_all_assets_is_auxiliary_not_executable():
     for asset in ["NQ","GC","SI","CL","NG"]:
         payload=technical_state(asset)
         assert payload["asset"]==asset and payload["valid_for_actual_contract_execution"] is False
-        assert payload["historical_or_current"]=="HISTORICAL_RESEARCH_EVIDENCE"
-        assert payload["indicators"]["RSI14"] is not None
+        assert payload["historical_or_current"]=="UNAVAILABLE"
+        assert payload["frozen_research_view_available"] is True
+        assert payload["indicators"]=={}
+        assert payload["frozen_research_dataset_id"]==f"{asset}_CONTINUOUS_RESEARCH"
 
 
 def test_curve_and_options_governance():
@@ -109,14 +112,15 @@ def test_curve_and_options_governance():
 
 def test_cross_asset_current_and_history_are_separate():
     state=asset_state("GC")
-    assert state.cross_asset.payload["current_metrics"] is None
+    assert state.cross_asset.payload["status"]=="NO_AUTOMATIC_MARKET_CONTEXT"
+    assert state.cross_asset.payload["metrics"]==[]
     assert state.cross_asset.historical_or_current=="HISTORICAL_RESEARCH_EVIDENCE"
     assert "인과관계" in state.cross_asset.limitations[0]
 
 
 def test_calendar_null_consensus_kst_and_routing():
     payload=calendar_payload()
-    assert payload["source_count"]>=1 and payload["future_schedule_status"]=="FUTURE_EVENT_COVERAGE_INCOMPLETE"
+    assert payload["source_count"]>=1 and payload["future_schedule_status"]=="AUTO_REFRESH_WITH_EXPLICIT_COVERAGE_STATUS"
     event=next(e for e in payload["events"] if e["scheduled_time_kst"])
     assert event["consensus"] is None and event["scheduled_time_kst"].endswith("+09:00")
     assert event_payload(event["event_id"])["event_id"]==event["event_id"]
@@ -126,7 +130,9 @@ def test_calendar_null_consensus_kst_and_routing():
 def test_api_semantic_endpoints_and_chart_truthfulness():
     for asset in ["NQ","GC","SI","CL","NG"]:
         assert get(f"/api/v1/assets/{asset}/state").status_code==200
-        assert get(f"/api/v1/assets/{asset}/technical").json()["source_role"]=="CONTINUOUS_RESEARCH_SERIES"
+        technical=get(f"/api/v1/assets/{asset}/technical").json()
+        assert technical["source_role"]=="AUXILIARY_CONTINUOUS_MARKET_CONTEXT"
+        assert technical["status"]=="AUTOMATIC_MARKET_CONTEXT_UNAVAILABLE"
     chart=get("/api/v1/charts/NQ_CONTINUOUS_RESEARCH?interval=1D").json()
     assert chart["data_type"]=="OHLC" and chart["actual_contract"] is False and chart["live_label_allowed"] is False
     assert get("/api/v1/calendar").json()["consensus_provider_status"]=="NOT_CONFIGURED_CONSENSUS_NULL"
