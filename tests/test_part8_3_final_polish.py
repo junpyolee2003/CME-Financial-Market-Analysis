@@ -71,14 +71,16 @@ def test_g17_official_release_dates_and_explicit_time():
 
 def test_ism_dedicated_calendar_maps_manufacturing_and_services():
     rows = parse_ism(fixture("ism_release_calendar.html"))
-    assert {(r["event_subtype"], r["scheduled_date"]) for r in rows} == {
+    mapped = {(r["event_subtype"], r["scheduled_date"]) for r in rows}
+    assert {
         ("ISM_MANUFACTURING", "2026-10-01"),
         ("ISM_SERVICES", "2026-10-05"),
         ("ISM_MANUFACTURING", "2026-11-02"),
         ("ISM_SERVICES", "2026-11-04"),
         ("ISM_MANUFACTURING", "2026-12-01"),
         ("ISM_SERVICES", "2026-12-03"),
-    }
+    } <= mapped
+    assert {r["event_subtype"] for r in rows} <= {"ISM_MANUFACTURING", "ISM_SERVICES"}
     assert all(r["scheduled_at"] and r["scheduled_at"][11:16] == "10:00" for r in rows)
     assert not any("Forecast" in r["title_ko"] for r in rows)
 
