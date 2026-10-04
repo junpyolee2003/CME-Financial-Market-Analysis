@@ -760,8 +760,9 @@ export function AssetWorkspace() {
             <h3>실시간 운용 오버레이</h3>
             <p>
               장기 전략 판단의 기준 데이터는 Yahoo 연속선물 최대 이력입니다. Binance TradFi
-              proxy는 장중 확인용 보조 오버레이일 뿐 core 분석 점수·CME 가격·자동 주문 신호로
-              사용하지 않으며 동결 Part 7 전략을 덮어쓰지 않습니다.
+              proxy는 운영용 장중 scenario 방향성 점수와 전략 확인 오버레이에는 반영되지만,
+              CME 실제 계약 가격·손익·자동 주문 신호로 사용하지 않으며 동결 Part 7 전략을
+              재학습하거나 덮어쓰지 않습니다.
             </p>
             <Evidence
               value={{
