@@ -27,7 +27,7 @@ ISM_RELEASE_CALENDAR_URL = (
     "https://www.ismworld.org/supply-management-news-and-reports/reports/"
     "rob-report-calendar/"
 )
-BLS_YEARLY_SCHEDULE_URL = "https://www.bls.gov/schedule/{year}/"
+BLS_YEARLY_SCHEDULE_URL = "https://www.bls.gov/schedule/{year}/home.htm"
 CURRENT_NDX_UNIVERSE = (
     Path(__file__).resolve().parents[2]
     / "analysis/nq/results/part2/current_ndx_universe.csv"
@@ -1038,7 +1038,7 @@ def parse_issuer_earnings_ir(text, ticker, company_name, source_url):
     rows = []
     seen_blocks = set()
     candidates = soup.select(
-        "article, tr, li, [class*='event'], [class*='press-release'], [class*='news']"
+        "article, section, tr, li, [class*='event'], [class*='press-release'], [class*='news']"
     )
     candidates.append(soup)
     for node in candidates:

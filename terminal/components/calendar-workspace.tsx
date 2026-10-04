@@ -264,7 +264,11 @@ export function CalendarWorkspace() {
                           className={`category-${e.event_type}`}
                           title={`${ko(e.event_type)} · ${eventTime(e)}`}
                         >
-                          {e.status === "CANCELLED" ? "취소 · " : ""}
+                          {e.status === "CANCELLED"
+                            ? "취소 · "
+                            : e.status === "POSTPONED"
+                              ? "연기 · "
+                              : ""}
                           {eventClock(e) ? `${eventClock(e)} · ` : ""}
                           {e.title_ko}
                         </span>

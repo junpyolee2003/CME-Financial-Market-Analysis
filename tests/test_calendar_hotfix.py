@@ -397,6 +397,8 @@ def test_earnings_refresh_exposes_coverage_metadata(tmp_path, monkeypatch):
     assert status["future_earnings_event_count"] == 1
 
 def test_bls_html_preserves_exact_eastern_times():
+    from services.calendar.sources import BLS_YEARLY_SCHEDULE_URL
+    assert BLS_YEARLY_SCHEDULE_URL == "https://www.bls.gov/schedule/{year}/home.htm"
     html = """
     <html><body>
     <p>NOTE: All times on calendar are Eastern Time.</p>
@@ -485,6 +487,44 @@ def test_schedule_change_tracking_promotes_time_and_reschedule(tmp_path, monkeyp
     event = next(row for row in two["events"] if row["ticker"] == "ADBE")
     assert event["schedule_change"] == "RESCHEDULED"
     assert event["previous_scheduled_date"] == "2026-10-20"
+
+    third = json.dumps(
+        {
+            "earningsCalendar": [
+                {
+                    "symbol": "ADBE",
+                    "date": "2026-10-21",
+                    "hour": "amc",
+                    "year": 2026,
+                    "quarter": 3,
+                }
+            ]
+        }
+    )
+    # Re-seed a date-only record to verify session precision promotion separately.
+    date_only_store = RuntimeStateStore(tmp_path / "date-only")
+    refresh_source("earnings", date_only_store, NOW, lambda *_: first)
+    promoted = json.dumps(
+        {
+            "earningsCalendar": [
+                {
+                    "symbol": "ADBE",
+                    "date": "2026-10-20",
+                    "hour": "amc",
+                    "year": 2026,
+                    "quarter": 3,
+                }
+            ]
+        }
+    )
+    promoted_status = refresh_source(
+        "earnings", date_only_store, NOW, lambda *_: promoted
+    )
+    promoted_event = next(
+        row for row in promoted_status["events"] if row["ticker"] == "ADBE"
+    )
+    assert promoted_event["schedule_change"] == "TIME_CONFIRMED"
+    assert promoted_status["time_confirmed_event_count"] == 1
 
 def test_official_issuer_ir_date_overrides_provider_conflict():
     html = """

@@ -240,6 +240,13 @@ def collect(source, today, fetcher=fetch):
         coverage_metadata = {
             **universe_metadata,
             "matched_earnings_security_count": len(
+                {
+                    str(event.get("ticker") or "").upper()
+                    for event in provider_events + official_events
+                    if event.get("ticker")
+                }
+            ),
+            "matched_earnings_company_count": len(
                 {_schedule_ticker(event) for event in events if _schedule_ticker(event)}
             ),
             "future_earnings_event_count": len(events),
@@ -376,7 +383,7 @@ def collect(source, today, fetcher=fetch):
     events = [e for e in events if e["scheduled_date"] >= today.isoformat()]
     if source == "earnings" and coverage_metadata:
         coverage_metadata.update(
-            matched_earnings_security_count=len(
+            matched_earnings_company_count=len(
                 {_schedule_ticker(event) for event in events if _schedule_ticker(event)}
             ),
             future_earnings_event_count=len(events),
@@ -463,6 +470,16 @@ def _annotate_schedule_changes(prior_events, events, stamp):
         key = _schedule_identity(item)
         current_keys.add(key)
         previous = prior.get(key)
+        if previous is None and item.get("event_type") == "EARNINGS" and item.get("ticker"):
+            ticker = _schedule_ticker(item)
+            candidates = [
+                prior_item
+                for prior_item in (prior_events or [])
+                if prior_item.get("event_type") == "EARNINGS"
+                and _schedule_ticker(prior_item) == ticker
+            ]
+            if len(candidates) == 1:
+                previous = candidates[0]
         change = "UNCHANGED"
         if previous is None:
             change = "NEW"
@@ -471,6 +488,12 @@ def _annotate_schedule_changes(prior_events, events, stamp):
             change = "RESCHEDULED"
             counts["rescheduled_event_count"] += 1
         elif previous.get("scheduled_at") is None and item.get("scheduled_at") is not None:
+            change = "TIME_CONFIRMED"
+            counts["time_confirmed_event_count"] += 1
+        elif (
+            previous.get("time_precision") in {None, "DATE_ONLY", "TIME_UNKNOWN"}
+            and item.get("time_precision") in {"BMO", "AMC", "DURING_SESSION"}
+        ):
             change = "TIME_CONFIRMED"
             counts["time_confirmed_event_count"] += 1
         elif (
@@ -494,8 +517,14 @@ def _annotate_schedule_changes(prior_events, events, stamp):
                 item["previous_scheduled_date"] = previous.get("scheduled_date")
                 item["previous_scheduled_at"] = previous.get("scheduled_at")
                 item["previous_status"] = previous.get("status")
+    refresh_day = stamp[:10]
+    relevant_prior_keys = {
+        _schedule_identity(item)
+        for item in (prior_events or [])
+        if item.get("scheduled_date", "") >= refresh_day
+    }
     counts["removed_from_latest_source_count"] = len(
-        {key for key in prior if key not in current_keys}
+        relevant_prior_keys - current_keys
     )
     counts["schedule_revision_count"] = sum(
         counts[key]
