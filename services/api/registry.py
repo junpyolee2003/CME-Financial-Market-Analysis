@@ -93,7 +93,7 @@ def macro_chart_registry() -> list[ChartDataset]:
         frozen_tracked = (
             tracked
             and runtime is None
-            and spec.dataset_id in {"MOVE","SKEW","VIX3M","ES_AUX","HG_AUX"}
+            and spec.dataset_id in {"MOVE","SKEW","VIX3M","ES_AUX","HG_AUX","DXY"}
         )
         intervals = {"DAILY":["1D"],"EOD":["1D"],"WEEKLY":["1W"],"MONTHLY":["1M"],"QUARTERLY":["3M"]}.get(spec.cadence,[])
         freshness = (
