@@ -1563,7 +1563,11 @@ def official_policy_detail_urls(text, base_url, keywords=(), limit=24):
     for anchor in soup.find_all("a", href=True):
         href = urljoin(base_url, anchor.get("href") or "")
         parsed = urlparse(href)
-        if parsed.scheme not in {"http", "https"} or parsed.netloc.lower() != base.netloc.lower():
+        if parsed.scheme not in {"http", "https"}:
+            continue
+        parsed_host = parsed.netloc.lower().removeprefix("www.")
+        base_host = base.netloc.lower().removeprefix("www.")
+        if parsed_host != base_host:
             continue
         normalized = href.split("#", 1)[0]
         if normalized in seen or normalized.rstrip("/") == base_url.rstrip("/"):

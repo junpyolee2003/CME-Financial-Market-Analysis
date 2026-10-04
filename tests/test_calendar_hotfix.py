@@ -843,3 +843,23 @@ def test_verified_empty_watcher_retains_prior_future_event(tmp_path):
     assert two["events"][0]["schedule_retention_status"] == (
         "RETAINED_LAST_VERIFIED_NOT_IN_LATEST_SOURCE"
     )
+
+
+def test_policy_detail_discovery_tolerates_www_alias():
+    from services.calendar.sources import official_policy_detail_urls
+    html = """
+    <html><body>
+      <a href="https://whitehouse.gov/presidential-actions/2026/10/example-executive-order/">
+        Executive Order on Technology
+      </a>
+      <a href="https://example.com/presidential-actions/bad/">External</a>
+    </body></html>
+    """
+    urls = official_policy_detail_urls(
+        html,
+        "https://www.whitehouse.gov/presidential-actions/",
+        keywords=("executive order",),
+    )
+    assert urls == [
+        "https://whitehouse.gov/presidential-actions/2026/10/example-executive-order/"
+    ]
