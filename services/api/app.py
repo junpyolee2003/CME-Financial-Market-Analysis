@@ -205,6 +205,12 @@ async def actual_bars(asset: str,contract: str,interval_seconds: int=60):
 async def dashboard_data_status(): return data_status()
 
 
+@app.get("/api/v1/automation/audit")
+async def dashboard_automation_audit():
+    from services.integration.automation import automation_audit
+    return automation_audit()
+
+
 @app.get("/api/v1/notifications/status")
 async def notification_status():
     return {"channels": [item.__dict__ for item in channel_statuses()]}

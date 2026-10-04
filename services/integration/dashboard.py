@@ -72,6 +72,7 @@ def topbar():
 
 
 def data_status():
+    from services.integration.automation import automation_audit
     from services.runtime.store import RuntimeStateStore
     from services.runtime.scheduler import SCHEDULES
     store=RuntimeStateStore();rows=[]
@@ -85,8 +86,10 @@ def data_status():
     from services.calendar.future import schedule_state
     _,sources=schedule_state()
     attempts=[{**p,"source_timestamp":p.get("source_timestamp") or next((r["source_timestamp"] for r in rows if r["source"]==p.get("provider") and r["dataset_id"]==p.get("dataset_id")),None)} for p in store.list_provider("health")]
-    return {"datasets":rows,"provider_summary":provider_summary(),"provider_attempts":attempts,"calendar_sources":sources,"automatic_update_intervals_seconds":{k:v.interval_seconds for k,v in SCHEDULES.items()},
-            "actual_futures_provider":"NOT_CONNECTED","futures_options":"ENTITLEMENT_REQUIRED","future_events":"FUTURE_EVENT_COVERAGE_INCOMPLETE"}
+    return {"datasets":rows,"provider_summary":provider_summary(),"provider_attempts":attempts,"calendar_sources":sources,
+            "automatic_update_intervals_seconds":{k:v.interval_seconds for k,v in SCHEDULES.items()},
+            "automation_audit":automation_audit(),"actual_futures_provider":"NOT_CONNECTED",
+            "futures_options":"ENTITLEMENT_REQUIRED","future_events":"AUTOMATIC_VERIFIED_COVERAGE_WITH_EXPLICIT_SOURCE_STATUS"}
 
 
 def provider_summary():

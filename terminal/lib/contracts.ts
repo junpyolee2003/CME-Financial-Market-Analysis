@@ -22,6 +22,7 @@ export const regimeSchema = z.object({
 
 export const overviewSchema = z.object({
   regime: regimeSchema,
+  operational_regime: regimeSchema.optional(),
   explanation: z.object({headline_ko:z.string(),summary_ko:z.string(),limitations:z.array(z.string())}).passthrough(),
   blocks: z.array(z.object({id:z.string(),label_ko:z.string(),state:z.string()})),
   transmission: z.array(z.object({driver:z.string(),current_state:z.string(),affected_asset:z.string(),historical_evidence_status:z.string(),mechanism_description_ko:z.string(),confidence_status:z.string(),causal_claim_allowed:z.literal(false)})),

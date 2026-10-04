@@ -37,17 +37,18 @@ export function MacroWorkspace() {
       setFavorites(preferences.favoriteMacro),
     );
   }, []);
-  const regime = overview?.regime;
+  const regime = overview?.operational_regime ?? overview?.regime;
+  const frozenRegime = overview?.regime;
   return (
     <div className="workspace">
       <section className="panel hero accent-panel" data-testid="macro-hero">
         <div>
-          <small>현재 매크로 레짐 · 동결 기준</small>
+          <small>현재 매크로 운영 레짐 · 자동 최신화</small>
           <h1>{ko(regime?.final_regime)}</h1>
           <p>{overview?.explanation?.summary_ko}</p>
           <p>
-            기준일 {regime?.effective_date?.slice(0, 10) ?? "—"} · 부분 월 관측
-            · 신뢰도 {pct(regime?.confidence)} · 동결 연구이며 현재 레짐 재추정 아님
+            계산시각 {regime?.effective_date?.slice(0, 16) ?? "—"} · 신뢰도 {pct(regime?.confidence)}
+            · 최신 FRED/시장 입력 방향 투표 · 확률 아님 · 모델 재적합 없음
           </p>
         </div>
         <Evidence
@@ -66,6 +67,10 @@ export function MacroWorkspace() {
               : null
           }
         />
+      </section>
+      <section className="panel">
+        <h2>동결 검증 레짐 참조</h2>
+        <p>{ko(frozenRegime?.final_regime)} · 기준일 {frozenRegime?.effective_date?.slice(0,10) ?? "—"} · Part 6 계열 재적합 없음</p>
       </section>
       <section className="block-grid" data-testid="macro-blocks">
         {Object.entries(detail?.blocks ?? {}).map(
@@ -174,8 +179,7 @@ export function MacroWorkspace() {
             meta="공식 근거만 사용"
           />
           <p>
-            실시간 뉴스 공급자 미연결 · MOVE 라이선스 필요 · 미래 공식 일정 확인
-            불완전
+            실시간 뉴스는 선택 공급자 미연결 · MOVE 라이선스 필요 · 공식 미래 일정은 자동 재검증
           </p>
           <p>
             성장 둔화·인플레이션·금리·달러의 영향은 자산별 역사 근거와 함께

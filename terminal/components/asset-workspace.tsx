@@ -292,10 +292,10 @@ export function AssetWorkspace() {
     [syncCharts, setSyncCharts] = useState(false),
     [syncCrosshair, setSyncCrosshair] = useState(false),
     [paneDatasets, setPaneDatasets] = useState<string[]>([
-      "NQ_CONTINUOUS_RESEARCH",
-      "GC_CONTINUOUS_RESEARCH",
-      "SI_CONTINUOUS_RESEARCH",
-      "CL_CONTINUOUS_RESEARCH",
+      "NQ_AUTO_AUX",
+      "GC_AUTO_AUX",
+      "SI_AUTO_AUX",
+      "CL_AUTO_AUX",
     ]),
     [paneBars, setPaneBars] = useState<Record<string, ChartBar[]>>({}),
     [preferences, setPreferences] = useState<UserPreferences | null>(null),
@@ -308,7 +308,7 @@ export function AssetWorkspace() {
     setSyncCharts(pref.chart.syncRange);
     setSyncCrosshair(pref.chart.syncCrosshair);
     setPaneDatasets(
-      pref.chart.panes.length ? pref.chart.panes : ["NQ_CONTINUOUS_RESEARCH"],
+      pref.chart.panes.length ? pref.chart.panes : ["NQ_AUTO_AUX"],
     );
     const wanted = new URLSearchParams(location.search).get("asset");
     if (wanted && ["NQ", "GC", "SI", "CL", "NG"].includes(wanted))
@@ -389,9 +389,9 @@ export function AssetWorkspace() {
   useEffect(() => {
     let alive = true;
     const defaults = [
-      "GC_CONTINUOUS_RESEARCH",
-      "SI_CONTINUOUS_RESEARCH",
-      "CL_CONTINUOUS_RESEARCH",
+      "GC_AUTO_AUX",
+      "SI_AUTO_AUX",
+      "CL_AUTO_AUX",
     ];
     const extras = Array.from(
       { length: chartLayout - 1 },
@@ -474,14 +474,14 @@ export function AssetWorkspace() {
     <div className="workspace">
       <header className="page-heading">
         <div>
-          <small>상품 분석 · 동결 연구 / 현재 상태 분리</small>
+          <small>상품 분석 · 자동 운영 컨텍스트 / 동결 검증 연구 분리</small>
           <h1>
             {asset[1]}{" "}
             <small>
               {selected} / {asset[2]}
             </small>
           </h1>
-          <p>현재 실제 계약 시세 공급자 미연결 · 실제 가격·수량 미제공</p>
+          <p>보조 연속선물·기술분석 자동 갱신 · 실제 CME 계약 가격·옵션·주문 기준은 권한 공급자 필요</p>
         </div>
         <Badge
           value={forecast?.provenance?.freshness_status ?? "UNAVAILABLE"}
@@ -606,9 +606,9 @@ export function AssetWorkspace() {
               dataset =
                 paneDatasets[pane] ??
                 [
-                  "GC_CONTINUOUS_RESEARCH",
-                  "SI_CONTINUOUS_RESEARCH",
-                  "CL_CONTINUOUS_RESEARCH",
+                  "GC_AUTO_AUX",
+                  "SI_AUTO_AUX",
+                  "CL_AUTO_AUX",
                 ][index];
             return (
               <div className="chart-pane" key={pane}>
@@ -634,7 +634,7 @@ export function AssetWorkspace() {
                 </select>
                 <InteractiveChart
                   bars={paneBars[dataset] ?? []}
-                  scalar={!dataset.includes("CONTINUOUS_RESEARCH")}
+                  scalar={!dataset.includes("CONTINUOUS_RESEARCH") && !dataset.includes("AUTO_AUX")}
                   datasetId={dataset}
                   interval={interval}
                   source={`${dataset} · 레지스트리 출처/기준일 확인`}

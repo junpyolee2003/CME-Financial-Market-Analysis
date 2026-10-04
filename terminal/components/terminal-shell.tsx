@@ -187,7 +187,7 @@ export function TerminalShell({
               <b title={name}>{ko(name)}</b>
               <span>
                 {["NQ", "GC", "SI", "CL", "NG"].includes(name)
-                  ? `실제 계약: ${num(d.value)}`
+                  ? `${d.actual_contract ? "실제 계약" : "보조 연속선물"}: ${num(d.value)}`
                   : num(d.value)}
               </span>
               <small>{ko(d.freshness_status)}</small>
@@ -196,7 +196,7 @@ export function TerminalShell({
         </div>
         <div className="system-pills">
           <span>
-            현재 레짐 <b>{ko(data?.regime?.final_regime)}</b>
+            운영 레짐 <b>{ko(data?.regime?.final_regime)}</b>
           </span>
           <span>
             위험 오버레이 <b>{ko(data?.regime?.risk_overlay)}</b>
@@ -212,13 +212,13 @@ export function TerminalShell({
           <Link href="/status">
             데이터 상태: 부분 연결
             <small>
-              {["fred", "eia", "cftc", "sec"]
+              {["market", "fred", "eia", "cftc", "sec", "universe"]
                 .map(
                   (id) =>
                     `${id.toUpperCase()} ${data?.provider_summary?.find((p: any) => p.provider_id === id)?.operational ? "✓" : "△"}`,
                 )
                 .join(" · ")}{" "}
-              · 미래 일정 △ · 실제 CME 시세 — · CME 옵션 —
+              · 캘린더 자동 ✓ · 실제 CME 계약/옵션은 권한 필요
             </small>
           </Link>
         </div>
@@ -256,7 +256,7 @@ export function TerminalShell({
       </nav>
       <main>{children}</main>
       <footer>
-        실제 계약·옵션 공급자가 없으면 값은 표시하지 않습니다. · 한국 표준시
+        자동 보조 시장·공식 데이터는 최신화 · 실제 CME 계약·옵션은 권한 공급자 연결 전 보조값과 엄격히 분리 · 한국 표준시
       </footer>
       {drawer && (
         <aside

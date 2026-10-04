@@ -171,7 +171,7 @@ export function defaultPreferences(): UserPreferences {
     chart: {
       overlays: { ...DEFAULT_OVERLAYS },
       layout: 1,
-      panes: ["NQ_CONTINUOUS_RESEARCH"],
+      panes: ["NQ_AUTO_AUX"],
       syncRange: false,
       syncCrosshair: false,
       indicators: {},
