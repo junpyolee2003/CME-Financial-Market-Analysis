@@ -4,6 +4,7 @@ No provider keys or external market requests are made by this script.
 """
 
 from playwright.sync_api import sync_playwright
+from services.calendar.taxonomy import TAXONOMY
 import json
 import os
 import shutil
@@ -114,7 +115,7 @@ def main():
         assert page.locator(".weekdays").bounding_box()["height"] < 70
         page.screenshot(path=str(ARTIFACT_DIR / "part8_1-calendar.png"), full_page=True)
         page.get_by_text("일정 종류별 확인 범위 · 전체 합의 분류", exact=True).click()
-        assert page.locator(".coverage-panel tbody tr").count() == 106
+        assert page.locator(".coverage-panel tbody tr").count() == len(TAXONOMY)
         for label in [
             "OPEC 공식 회의",
             "OPEC+ 공식 회의",
@@ -147,7 +148,7 @@ def main():
             "all_overlay_toggles": True,
             "overlay_and_drawing_persistence": True,
             "future_calendar_month": "2026-10",
-            "taxonomy_rows": 106,
+            "taxonomy_rows": len(TAXONOMY),
             "upcoming_30": True,
             "provider_status": True,
             "console_errors": errors,
