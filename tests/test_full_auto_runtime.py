@@ -1,0 +1,150 @@
+from __future__ import annotations
+
+import json
+from datetime import datetime, timedelta, timezone
+
+import pandas as pd
+
+from services.api.charts import chart_payload
+from services.integration.automation import automation_audit
+from services.integration.live_analysis import operational_regime_overlay, scenario_context
+from services.integration.technical import technical_state
+from services.runtime.market import YahooMarketContextAdapter
+from services.runtime.sec import SECCompanyFactsAdapter
+from services.runtime.store import RuntimeStateStore
+from services.runtime.universe import refresh_current_universe
+
+
+def _bars(count=240):
+    start=datetime(2026,1,1,tzinfo=timezone.utc)
+    rows=[]
+    for index in range(count):
+        price=20000+index*5
+        rows.append({
+            "event_time":(start+timedelta(days=index)).isoformat(),
+            "open":price-5.0,"high":price+10.0,"low":price-10.0,"close":price,
+            "volume":1000.0+index,
+        })
+    return rows
+
+
+def test_market_adapter_normalizes_auxiliary_without_realtime_claim(monkeypatch):
+    stamps=[int(datetime(2026,10,1,tzinfo=timezone.utc).timestamp()),int(datetime(2026,10,2,tzinfo=timezone.utc).timestamp())]
+    payload={"chart":{"result":[{
+        "timestamp":stamps,
+        "meta":{"regularMarketPrice":25010.0,"chartPreviousClose":24900.0,"regularMarketTime":stamps[-1]},
+        "indicators":{"quote":[{"open":[24800,24950],"high":[24950,25100],"low":[24750,24900],"close":[24900,25000],"volume":[100,120]}]},
+    }]}}
+    seen={}
+    def fake(url,params=None):
+        seen["url"]=url;seen["params"]=params
+        return json.dumps(payload)
+    monkeypatch.setattr("services.runtime.market.fetch",fake)
+    row=YahooMarketContextAdapter().fetch("NQ")
+    assert "NQ%3DF" in seen["url"]
+    assert row["asset"]=="NQ"
+    assert row["actual_contract"] is False
+    assert row["realtime_claim"] is False
+    assert row["source_role"]=="AUXILIARY_CONTINUOUS_MARKET_CONTEXT"
+    assert row["price"]==25010.0
+    assert len(row["bars"])==2
+
+
+def test_runtime_technical_and_chart_use_automatic_market_store(tmp_path,monkeypatch):
+    monkeypatch.setenv("DASHBOARD_PROVIDER_STATE_DIR",str(tmp_path))
+    store=RuntimeStateStore()
+    bars=_bars()
+    store.write("market","NQ_AUTO_AUX",{
+        "dataset_id":"NQ_AUTO_AUX","asset":"NQ","symbol":"NQ=F","provider":"Yahoo Finance",
+        "source_role":"AUXILIARY_CONTINUOUS_MARKET_CONTEXT","source_timestamp":bars[-1]["event_time"],
+        "latest_observation_date":bars[-1]["event_time"][:10],"retrieved_at":datetime.now(timezone.utc).isoformat(),
+        "last_successful_update":datetime.now(timezone.utc).isoformat(),"actual_contract":False,
+        "realtime_claim":False,"bars":bars,
+    })
+    state=technical_state("NQ")
+    assert state["historical_or_current"]=="CURRENT_OPERATIONAL_STATE"
+    assert state["automatic_update_status"]=="IMPLEMENTED_15_MINUTE_MARKET_REFRESH"
+    assert state["valid_for_actual_contract_execution"] is False
+    assert state["indicators"]["MA200"] is not None
+    chart=chart_payload("NQ_AUTO_AUX")
+    assert chart["automatic_update"] is True
+    assert chart["actual_contract"] is False
+    assert len(chart["bars"])>200
+
+
+def test_operational_regime_and_scenario_are_current_but_never_refit(tmp_path,monkeypatch):
+    monkeypatch.setenv("DASHBOARD_PROVIDER_STATE_DIR",str(tmp_path))
+    store=RuntimeStateStore()
+    for dataset,values in {
+        "GDPC1":[100,101],"UNRATE":[4.2,4.1],"ICSA":[230,228,226,224,220],
+        "CPILFENS":[300,301],"PCEPILFE":[120,121],"T10YIE":[2.2,2.3],
+        "DGS10":[4.0,4.1],"DFII10":[1.8,1.9],"BAMLH0A0HYM2":[3.2,3.1],
+    }.items():
+        store.write("fred",dataset,{
+            "dataset_id":dataset,"provider":"FRED","source_role":"CURRENT_OPERATIONAL_OFFICIAL",
+            "retrieved_at":datetime.now(timezone.utc).isoformat(),"last_successful_update":datetime.now(timezone.utc).isoformat(),
+            "latest_observation_date":"2026-10-02",
+            "observations":[{"observation_date":f"2026-09-{20+i:02d}","value":value} for i,value in enumerate(values)],
+        })
+    bars=_bars(30)
+    for key,delta in [("NQ",100),("VIX",-1)]:
+        local=[dict(row) for row in bars]
+        price=local[-1]["close"]
+        store.write("market",f"{key}_AUTO_AUX",{
+            "dataset_id":f"{key}_AUTO_AUX","asset":key,"provider":"Yahoo Finance","source_role":"AUXILIARY_CONTINUOUS_MARKET_CONTEXT",
+            "price":price,"previous_close":price-delta,"change":delta,"change_pct":delta/(price-delta),
+            "source_timestamp":local[-1]["event_time"],"retrieved_at":datetime.now(timezone.utc).isoformat(),
+            "last_successful_update":datetime.now(timezone.utc).isoformat(),"bars":local,
+        })
+    store.write("cftc","NQ_CFTC_POSITIONING",{
+        "dataset_id":"NQ_CFTC_POSITIONING","last_successful_update":datetime.now(timezone.utc).isoformat(),
+        "records":[{"report_date":"2026-10-02","net_pct_oi":0.1}],
+    })
+    regime=operational_regime_overlay()
+    assert regime["refit_performed"] is False
+    assert regime["source_mode"]=="OPERATIONAL_HEURISTIC_OVERLAY_NOT_FROZEN_MODEL"
+    scenario=scenario_context("NQ",{"indicators":{"trend_state":"TREND_UP"}})
+    assert scenario["numeric_probability"] is None
+    assert scenario["trade_signal"] is None
+    assert scenario["frozen_strategy_overridden"] is False
+
+
+def test_sec_compact_latest_metric_selection():
+    raw={"facts":{"us-gaap":{"Revenues":{"units":{"USD":[
+        {"val":100,"end":"2026-03-31","filed":"2026-04-20","form":"10-Q"},
+        {"val":120,"end":"2026-06-30","filed":"2026-07-20","form":"10-Q"},
+    ]}}}}}
+    row=SECCompanyFactsAdapter._latest_metric(raw,[("us-gaap","Revenues")])
+    assert row["value"]==120
+    assert row["period_end"]=="2026-06-30"
+
+
+def test_runtime_universe_payload_is_json_safe(monkeypatch):
+    frame=pd.DataFrame([{
+        "ticker":"AAPL","company_name":"APPLE INC","index_weight":0.07,
+        "as_of_date":"2026-10-04","source":"fixture","source_role":"PROXY_QQQ_HOLDINGS",
+        "historical_research_allowed":False,"current_dashboard_allowed":True,
+    }])
+    monkeypatch.setattr(
+        "services.runtime.universe.NasdaqUniverseProvider.fetch",
+        lambda self,as_of:frame,
+    )
+    payload=refresh_current_universe()
+    assert payload["constituent_count"]==1
+    assert payload["official_membership_claim"] is False
+    json.dumps(payload)
+
+
+def test_automation_audit_has_explicit_auto_frozen_and_entitlement_boundaries():
+    audit=automation_audit()
+    rows={row["component"]:row for row in audit["rows"]}
+    assert rows["official_event_calendar"]["status"]=="AUTO"
+    assert rows["auxiliary_market_context"]["status"]=="AUTO"
+    assert rows["automatic_technical_analysis"]["status"]=="AUTO_DERIVED"
+    assert rows["part6c_validated_forecast"]["status"]=="INTENTIONALLY_FROZEN"
+    assert rows["part7_validated_strategy"]["status"]=="INTENTIONALLY_FROZEN"
+    assert rows["actual_cme_contract_quotes"]["status"]=="ENTITLEMENT_REQUIRED"
+    assert rows["futures_options_chain"]["status"]=="ENTITLEMENT_REQUIRED"
+    assert audit["frozen_parts_6b_6c_7_mutated"] is False
+    assert audit["actual_cme_realtime_claim"] is False
+    assert audit["external_source_gaps_explicit"] is True

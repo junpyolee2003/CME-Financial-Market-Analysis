@@ -72,7 +72,7 @@ def test_event_dates_unknown_times_dst_and_political_neutrality():
     naive=normalize_event({'scheduled_at':'2026-11-03T08:30:00'})
     assert naive['scheduled_at'] is None
     c=calendar_payload()
-    assert c['future_schedule_status']=='FUTURE_EVENT_COVERAGE_INCOMPLETE'
+    assert c['future_schedule_status']=='AUTO_REFRESH_WITH_EXPLICIT_COVERAGE_STATUS'
     assert all(e['consensus'] is None and e['surprise'] is None for e in c['events'])
 
 
@@ -95,8 +95,14 @@ def test_black76_parity_iv_roundtrip_and_no_observed_claim():
 def test_topbar_does_not_promote_auxiliary_quotes_to_live():
     p=get('dashboard/topbar')
     assert len(p['quotes'])==5
-    assert all(q['value'] is None and not q['realtime_claim'] for q in p['quotes'].values())
-    assert p['regime']['effective_date'].startswith('2026-09-23')
+    assert all(not q['realtime_claim'] and not q['actual_contract'] for q in p['quotes'].values())
+    assert all(
+        q['value'] is None or q['source_role']=='AUXILIARY_CONTINUOUS_MARKET_CONTEXT'
+        for q in p['quotes'].values()
+    )
+    assert p['regime']['refit_performed'] is False
+    assert p['regime']['source_mode']=='OPERATIONAL_HEURISTIC_OVERLAY_NOT_FROZEN_MODEL'
+    assert p['frozen_regime_reference']['effective_date'].startswith('2026-09-23')
 
 
 def test_all_frozen_artifacts_and_runners_unchanged():
