@@ -57,6 +57,7 @@ export function InteractiveChart({
   system,
   syncGroup,
   syncCrosshair = false,
+  liveBar,
 }: {
   bars?: Bar[];
   scalar?: boolean;
@@ -69,11 +70,13 @@ export function InteractiveChart({
   system?: any;
   syncGroup?: string;
   syncCrosshair?: boolean;
+  liveBar?: Bar | null;
 }) {
   const host = useRef<HTMLDivElement>(null),
     box = useRef<HTMLDivElement>(null),
     chartRef = useRef<IChartApi | null>(null),
-    seriesRef = useRef<ISeriesApi<any> | null>(null);
+    seriesRef = useRef<ISeriesApi<any> | null>(null),
+    volumeRef = useRef<ISeriesApi<any> | null>(null);
   const [mode, setMode] = useState("CANDLE"),
     [indicatorSettings, setIndicatorSettings] = useState<IndicatorSetting[]>(
       [],
@@ -199,12 +202,16 @@ export function InteractiveChart({
       !scalar &&
       bars.some((b) => b.volume !== null)
     ) {
-      const v = chart.addSeries(HistogramSeries, {
-        priceFormat: { type: "volume" },
-        priceScaleId: "volume",
-        color: "#7478ff55",
-      });
-      v.priceScale().applyOptions({ scaleMargins: { top: 0.85, bottom: 0 } });
+      const v = chart.addSeries(
+        HistogramSeries,
+        {
+          priceFormat: { type: "volume" },
+          priceScaleId: "right",
+          color: "#7478ff55",
+        },
+        1,
+      );
+      volumeRef.current = v;
       v.setData(
         bars
           .filter((b) => b.volume !== null)
@@ -214,27 +221,38 @@ export function InteractiveChart({
           })),
       );
     }
-    if (!scalar)
+    if (!scalar) {
+      let pane =
+        overlays.master &&
+        overlays.volume &&
+        bars.some((b) => b.volume !== null)
+          ? 2
+          : 1;
       for (const [indicatorIndex, setting] of indicatorSettings
         .filter((x) => x.enabled)
-        .entries())
+        .entries()) {
+        const overlay = ["SMA", "EMA", "Bollinger"].includes(setting.name);
+        const indicatorPane = overlay ? 0 : pane++;
         for (const [i, s] of indicators(
           bars,
           setting.name,
           setting.parameters,
         ).entries()) {
-          const overlay = ["SMA", "EMA", "Bollinger"].includes(setting.name);
-          const line = chart.addSeries(
-            LineSeries,
+          const histogram = setting.name === "Volume" || s.name === "Histogram";
+          const series = chart.addSeries(
+            histogram ? HistogramSeries : LineSeries,
             {
               color: ["#f6c85f", "#3ee58a", "#ff6b7a", "#5dbaed", "#925cff"][
                 (i + indicatorIndex) % 5
               ],
-              priceScaleId: overlay ? "right" : `indicator-${indicatorIndex}`,
+              priceScaleId: overlay ? "right" : "right",
+              ...(histogram
+                ? { priceFormat: { type: "volume" as const } }
+                : {}),
             },
-            overlay ? 0 : 1,
+            indicatorPane,
           );
-          line.setData(
+          series.setData(
             s.values.flatMap((v, j) =>
               v === null || !Number.isFinite(v)
                 ? []
@@ -243,11 +261,25 @@ export function InteractiveChart({
                       time: (Date.parse(bars[j].event_time) /
                         1000) as UTCTimestamp,
                       value: v,
+                      ...(histogram
+                        ? {
+                            color:
+                              s.name === "Histogram"
+                                ? v >= 0
+                                  ? "#3ee58a88"
+                                  : "#ff6b7a88"
+                                : bars[j].close >= bars[j].open
+                                  ? "#3ee58a66"
+                                  : "#ff6b7a66",
+                          }
+                        : {}),
                     },
                   ],
             ),
           );
         }
+      }
+    }
     if (comparison.length) {
       const ref = chart.addSeries(LineSeries, {
         color: "#f6c85f",
@@ -417,6 +449,7 @@ export function InteractiveChart({
       chart.remove();
       chartRef.current = null;
       seriesRef.current = null;
+      volumeRef.current = null;
     };
   }, [
     bars,
@@ -432,6 +465,27 @@ export function InteractiveChart({
     syncGroup,
     syncCrosshair,
   ]);
+  useEffect(() => {
+    if (!liveBar || scalar) return;
+    const time = (Date.parse(liveBar.event_time) / 1000) as UTCTimestamp;
+    if (mode === "CANDLE")
+      seriesRef.current?.update({
+        time,
+        open: liveBar.open,
+        high: liveBar.high,
+        low: liveBar.low,
+        close: liveBar.close,
+      });
+    else seriesRef.current?.update({ time, value: liveBar.close });
+    if (liveBar.volume !== null)
+      volumeRef.current?.update({
+        time,
+        value: liveBar.volume,
+        color:
+          liveBar.close >= liveBar.open ? "#3ee58a66" : "#ff6b7a66",
+      });
+  }, [liveBar, mode, scalar]);
+
   const persistIndicators = (next: IndicatorSetting[]) => {
     setIndicatorSettings(next);
     updatePreferences((p) => {
@@ -530,13 +584,11 @@ export function InteractiveChart({
           캔들
         </button>
         <button onClick={() => setMode("LINE")}>라인</button>
-        {["1m", "5m", "15m", "1h", "4h", "1D", "1W"].map((t) => (
+        {["1m", "5m", "10m", "15m", "1h", "4h", "1D", "1W"].map((t) => (
           <button
             key={t}
-            disabled={
-              !onInterval || !["1D", "1W"].includes(t) || (scalar && t !== "1D")
-            }
-            title={["1D", "1W"].includes(t) ? t : "실제 장중 봉 공급자 필요"}
+            disabled={!onInterval || (scalar && t !== "1D")}
+            title={onInterval ? t : "이 데이터셋은 시간봉 변경을 지원하지 않습니다."}
             className={interval === t ? "active" : ""}
             onClick={() => onInterval?.(t)}
           >
