@@ -1,15 +1,14 @@
-"""Asset-agnostic adapter around the frozen common Python technical engine."""
+"""Automatic technical context over current auxiliary market data with frozen fallback."""
 from __future__ import annotations
 
-from pathlib import Path
-from functools import lru_cache
 import json
 from typing import Any
 
 import pandas as pd
 
-from src.market.technical import calculate_technical_features,normalize_bars
+from src.market.technical import calculate_technical_features, normalize_bars
 from services.api.registry import ROOT
+from services.runtime.store import RuntimeStateStore
 
 SYMBOLS={"NQ":"NQ_F","GC":"GC_F","SI":"SI_F","CL":"CL_F","NG":"NG_F"}
 
@@ -23,16 +22,49 @@ def auxiliary_bars(asset: str) -> pd.DataFrame:
         freshness_status="AUXILIARY",invalid_ohlc_policy="EXCLUDE_WITH_AUDIT")
 
 
-@lru_cache(maxsize=5)
+def operational_bars(asset: str) -> pd.DataFrame:
+    asset=asset.upper()
+    record=RuntimeStateStore().read("market",f"{asset}_AUTO_AUX")
+    if not record or not record.get("bars"):
+        raise ValueError("AUTOMATIC_MARKET_CONTEXT_UNAVAILABLE")
+    frame=pd.DataFrame(record["bars"]).rename(columns={
+        "event_time":"timestamp","open":"Open","high":"High","low":"Low","close":"Close","volume":"Volume"
+    })
+    return normalize_bars(frame,asset=asset,symbol=record.get("symbol") or f"{asset}=F",contract="CONTINUOUS",
+        provider="Yahoo Finance automatic auxiliary",source_role="AUXILIARY_CONTINUOUS_MARKET_CONTEXT",
+        adjustment_method="PROVIDER_CONTINUOUS",continuous_or_actual_contract="CONTINUOUS_AUXILIARY",
+        freshness_status="AUXILIARY",invalid_ohlc_policy="EXCLUDE_WITH_AUDIT")
+
+
 def technical_state(asset: str) -> dict[str,Any]:
-    bars=auxiliary_bars(asset); result=calculate_technical_features(bars,interval="1D")
+    asset=asset.upper()
+    try:
+        bars=operational_bars(asset)
+        provider="Yahoo Finance automatic auxiliary"
+        role="AUXILIARY_CONTINUOUS_MARKET_CONTEXT"
+        state_class="CURRENT_OPERATIONAL_STATE"
+        automatic="IMPLEMENTED_15_MINUTE_MARKET_REFRESH"
+        limitations=["자동 갱신 연속선물 보조 컨텍스트이며 실제 선택 CME 계약 시세가 아닙니다.","장중 체결 신호나 주문 기준가격으로 사용하지 않습니다."]
+    except ValueError:
+        bars=auxiliary_bars(asset)
+        provider="Yahoo auxiliary"
+        role="CONTINUOUS_RESEARCH_SERIES"
+        state_class="HISTORICAL_RESEARCH_EVIDENCE"
+        automatic="TRACKED_FALLBACK_ONLY"
+        limitations=["자동 시장 수집 전에는 추적된 연속선물 연구계열을 사용합니다.","실제 현재 계약 체결 상태가 아닙니다."]
+    result=calculate_technical_features(bars,interval="1D")
     latest=result["indicators"].iloc[-1]
-    keys=["Close","MA5","MA20","MA50","MA100","MA200","RSI14","MACD","MACD_signal","MACD_histogram","ATR14","ATR_pct","BB_middle","BB_upper","BB_lower","BB_width","realized_vol_20d","relative_volume","trend_state","breakout_state"]
+    keys=["Close","MA5","MA20","MA50","MA100","MA200","RSI14","MACD","MACD_signal","MACD_histogram","ATR14","ATR_pct","BB_middle","BB_upper","BB_lower","BB_width","realized_vol_20d","relative_volume","trend_state","breakout_state","range_state","volatility_state","compression_expansion_state","MA_ordering"]
     values={key:_value(latest.get(key)) for key in keys}
-    return {"asset":asset.upper(),"as_of":latest["timestamp"].isoformat(),"interval":"1D","provider":"Yahoo auxiliary","source_role":"CONTINUOUS_RESEARCH_SERIES",
-        "historical_or_current":"HISTORICAL_RESEARCH_EVIDENCE","freshness_status":"AUXILIARY","valid_for_actual_contract_execution":False,"indicators":values,
-        "system_overlays":{"source":"SYSTEM_GENERATED","as_of":latest["timestamp"].isoformat(),"structures":json.loads(result["structures"].to_json(orient="records",date_format="iso")),"trendlines":json.loads(result["trendlines"].to_json(orient="records",date_format="iso")),"fibonacci":result["fibonacci"],"patterns":json.loads(result["chart_patterns"].to_json(orient="records",date_format="iso"))},
-        "limitations":["연속선물 보조 연구계열이며 실제 현재 계약 체결 상태가 아닙니다.","장중 계산이 아니며 방향 예측을 주장하지 않습니다."]}
+    return {"asset":asset,"as_of":latest["timestamp"].isoformat(),"interval":"1D","provider":provider,"source_role":role,
+        "historical_or_current":state_class,"freshness_status":"AUXILIARY","automatic_update_status":automatic,
+        "valid_for_actual_contract_execution":False,"indicators":values,
+        "system_overlays":{"source":"SYSTEM_GENERATED","as_of":latest["timestamp"].isoformat(),
+            "structures":json.loads(result["structures"].to_json(orient="records",date_format="iso")),
+            "trendlines":json.loads(result["trendlines"].to_json(orient="records",date_format="iso")),
+            "fibonacci":result["fibonacci"],
+            "patterns":json.loads(result["chart_patterns"].to_json(orient="records",date_format="iso"))},
+        "limitations":limitations}
 
 
 def _value(value):

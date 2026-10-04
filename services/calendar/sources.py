@@ -958,51 +958,51 @@ def _deduplicate_events(rows):
 
 
 def load_current_earnings_universe(path=CURRENT_NDX_UNIVERSE):
-    """Load the current-only dashboard universe; never a historical membership set."""
+    """Load runtime current-only universe first; custom test paths remain isolated."""
     path = Path(path)
-    if not path.is_file():
-        raise ValueError("CURRENT_DASHBOARD_UNIVERSE_MISSING")
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        required = {
-            "ticker",
-            "company_name",
-            "source_role",
-            "historical_research_allowed",
-            "current_dashboard_allowed",
+    records = None
+    origin = None
+    if path.resolve() == CURRENT_NDX_UNIVERSE.resolve():
+        try:
+            from services.runtime.universe import current_universe_payload
+            payload = current_universe_payload()
+            if payload.get("records"):
+                records = payload["records"]
+                origin = "RUNTIME_CURRENT_UNIVERSE" if payload.get("last_successful_update") else "TRACKED_CURRENT_DASHBOARD_FALLBACK"
+        except Exception:
+            records = None
+    if records is None:
+        if not path.is_file():
+            raise ValueError("CURRENT_DASHBOARD_UNIVERSE_MISSING")
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            records = list(reader)
+        origin = "EXPLICIT_FILE"
+    admitted = {}
+    source_roles = set()
+    for row in records:
+        current_allowed = str(row.get("current_dashboard_allowed", True)).strip().lower()
+        historical_allowed = str(row.get("historical_research_allowed", False)).strip().lower()
+        if current_allowed not in {"true","1"}:
+            continue
+        if historical_allowed not in {"false","0","none",""}:
+            raise ValueError("CURRENT_UNIVERSE_HISTORICAL_RESEARCH_FORBIDDEN")
+        ticker = str(row.get("ticker", "")).strip().upper()
+        if not ticker:
+            continue
+        admitted[ticker] = {
+            "company_name": str(row.get("company_name") or ticker).strip(),
+            "source_role": str(row.get("source_role") or "UNKNOWN").strip(),
         }
-        if not reader.fieldnames or not required.issubset(reader.fieldnames):
-            raise ValueError("CURRENT_DASHBOARD_UNIVERSE_SCHEMA_INVALID")
-        admitted = {}
-        source_roles = set()
-        for row in reader:
-            if str(row.get("current_dashboard_allowed", "")).strip().lower() != "true":
-                continue
-            if str(row.get("historical_research_allowed", "")).strip().lower() != "false":
-                raise ValueError("CURRENT_UNIVERSE_HISTORICAL_RESEARCH_FORBIDDEN")
-            ticker = str(row.get("ticker", "")).strip().upper()
-            if not ticker:
-                raise ValueError("CURRENT_DASHBOARD_UNIVERSE_TICKER_MISSING")
-            admitted[ticker] = {
-                "company_name": str(row.get("company_name") or ticker).strip(),
-                "source_role": str(row.get("source_role") or "UNKNOWN").strip(),
-            }
-            source_roles.add(admitted[ticker]["source_role"])
+        source_roles.add(admitted[ticker]["source_role"])
     if not admitted:
         raise ValueError("CURRENT_DASHBOARD_UNIVERSE_EMPTY")
-    root = Path(__file__).resolve().parents[2]
-    try:
-        universe_path = str(path.resolve().relative_to(root.resolve()))
-    except ValueError:
-        universe_path = "EXTERNAL_TEST_OR_RUNTIME_PATH"
     return admitted, {
         "universe_security_count": len(admitted),
-        "universe_source_role": (
-            next(iter(source_roles)) if len(source_roles) == 1 else sorted(source_roles)
-        ),
+        "universe_source_role": next(iter(source_roles)) if len(source_roles)==1 else sorted(source_roles),
         "universe_historical_research_allowed": False,
         "universe_current_dashboard_allowed": True,
-        "universe_path": universe_path,
+        "universe_path": origin,
     }
 
 

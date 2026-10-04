@@ -38,8 +38,11 @@ def provider_registry() -> list[ProviderHealth]:
     cftc_success=store.list_provider("cftc")
     sec_configured=_configured("SEC_USER_AGENT")
     sec_success=store.list_provider("sec")
+    market_success=store.list_provider("market")
+    universe_success=store.list_provider("universe")
     fred_last,fred_freshness=_observation(fred_success,2);eia_last,eia_freshness=_observation(eia_success,2)
     cftc_last,cftc_freshness=_observation(cftc_success,8);sec_last,sec_freshness=_observation(sec_success,2)
+    market_last,market_freshness=_observation(market_success,1);universe_last,universe_freshness=_observation(universe_success,2)
     providers = [
         ProviderHealth(provider_id="fred", provider_name="FRED / ALFRED", category="MACRO", configured=fred, authenticated=None, entitled=True,
             connection_status=("SUCCESS" if fred_freshness==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE") if fred_success else ("CONFIGURED_NOT_PROBED" if fred else "NOT_CONFIGURED"), last_success=fred_last,freshness_status=fred_freshness,
@@ -53,6 +56,15 @@ def provider_registry() -> list[ProviderHealth]:
         ProviderHealth(provider_id="sec",provider_name="SEC Company Facts",category="FUNDAMENTALS",configured=sec_configured,authenticated=None,entitled=True,
             connection_status=("SUCCESS" if sec_freshness==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE") if sec_success else ("CONFIGURED_NOT_PROBED" if sec_configured else "NOT_CONFIGURED"),last_success=sec_last,freshness_status=sec_freshness,
             error_code=None if sec_success else (ErrorCode.DEGRADED if sec_configured else ErrorCode.PROVIDER_NOT_CONFIGURED),error_message_safe=None if sec_success else "SEC_USER_AGENT 설정 및 성공 수집이 필요합니다.",degraded_mode=not bool(sec_success),affected_components=["nq_current_fundamentals"]),
+        ProviderHealth(provider_id="market",provider_name="Yahoo automatic auxiliary market",category="MARKET_CONTEXT",configured=True,authenticated=None,entitled=None,
+            connection_status=("SUCCESS" if market_freshness==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE") if market_success else "IMPLEMENTED_NOT_PROBED",
+            last_success=market_last,freshness_status=FreshnessStatus.AUXILIARY if market_success else FreshnessStatus.UNAVAILABLE,
+            error_code=None if market_success else ErrorCode.DEGRADED,error_message_safe=None if market_success else "자동 보조 시장 컨텍스트 첫 수집 대기",
+            degraded_mode=not bool(market_success),affected_components=["auxiliary_current_prices","automatic_technical","cross_asset_context"]),
+        ProviderHealth(provider_id="universe",provider_name="Nasdaq/QQQ current universe",category="UNIVERSE",configured=True,authenticated=None,entitled=None,
+            connection_status=("SUCCESS" if universe_freshness==FreshnessStatus.CURRENT_SCHEDULED else "SUCCESS_STALE") if universe_success else "TRACKED_FALLBACK",
+            last_success=universe_last,freshness_status=universe_freshness if universe_success else FreshnessStatus.AUXILIARY,
+            error_code=None,degraded_mode=False,affected_components=["nq_current_universe","earnings_scope","sec_scope"]),
         ProviderHealth(provider_id="cqg", provider_name="CQG", category="MARKET_AND_OPTIONS", configured=False, authenticated=False, entitled=False,
             connection_status="ENTITLEMENT_REQUIRED", freshness_status=FreshnessStatus.ENTITLEMENT_REQUIRED, error_code=ErrorCode.ENTITLEMENT_REQUIRED,
             error_message_safe="실제 계약 시세와 옵션 체인 권한이 필요합니다.", degraded_mode=True, affected_components=["actual_contract_prices","futures_options"]),

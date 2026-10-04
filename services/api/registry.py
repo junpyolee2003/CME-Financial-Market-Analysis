@@ -97,13 +97,32 @@ def macro_chart_registry() -> list[ChartDataset]:
 
 
 def asset_chart_registry() -> list[ChartDataset]:
-    return [ChartDataset(dataset_id=f"{a.asset_id}_CONTINUOUS_RESEARCH", display_name_ko=f"{a.display_name_ko} 보조 연속선물", display_name_en=f"{a.display_name_en} auxiliary continuous futures",
-        asset_or_macro_group=a.asset_id, chart_available=True, chart_types_supported=["CANDLE", "LINE"], available_intervals=["1D", "1W"], ohlc_available=True,
-        volume_available=True, indicator_compatible=True, compare_supported=True, event_overlay_supported=True, options_overlay_supported=False,
-        provider_id="yahoo_auxiliary", source_role="CONTINUOUS_RESEARCH_SERIES", update_mode="VERSIONED_RESEARCH", update_cadence="EOD_SNAPSHOT",
-        freshness_status=FreshnessStatus.AUXILIARY, AUTO_UPDATE_CAPABLE=False, automatic_update_status="HOOK_READY_NOT_IMPLEMENTED",
-        provider_hook_status="PROVIDER_HOOK_READY", data_presence_status="DATA_PRESENT_IN_TRACKED_BASELINE",
-        TEAM_PORTABLE=True, production_readiness="RESEARCH_ONLY") for a in ASSETS]
+    from services.runtime.store import RuntimeStateStore
+    store=RuntimeStateStore()
+    rows=[]
+    for a in ASSETS:
+        runtime=store.read("market",f"{a.asset_id}_AUTO_AUX")
+        rows.append(ChartDataset(
+            dataset_id=f"{a.asset_id}_AUTO_AUX", display_name_ko=f"{a.display_name_ko} 자동 보조 연속선물",
+            display_name_en=f"{a.display_name_en} automatic auxiliary continuous futures",
+            asset_or_macro_group=a.asset_id, chart_available=bool(runtime), chart_types_supported=["CANDLE","LINE"],
+            available_intervals=["1D","1W"], ohlc_available=True, volume_available=True, indicator_compatible=True,
+            compare_supported=True,event_overlay_supported=True,options_overlay_supported=False,provider_id="market",
+            source_role="AUXILIARY_CONTINUOUS_MARKET_CONTEXT",update_mode="SCHEDULED",update_cadence="15_MINUTES",
+            freshness_status=FreshnessStatus.AUXILIARY if runtime else FreshnessStatus.UNAVAILABLE,AUTO_UPDATE_CAPABLE=True,
+            automatic_update_status="IMPLEMENTED",provider_hook_status="YAHOO_AUXILIARY_AUTOMATIC",
+            data_presence_status="RUNTIME_DATA_PRESENT" if runtime else "AWAITING_FIRST_AUTOMATIC_REFRESH",
+            TEAM_PORTABLE=True,production_readiness="AUXILIARY_CURRENT_CONTEXT"))
+        rows.append(ChartDataset(
+            dataset_id=f"{a.asset_id}_CONTINUOUS_RESEARCH", display_name_ko=f"{a.display_name_ko} 보조 연속선물 · 동결",
+            display_name_en=f"{a.display_name_en} frozen auxiliary continuous futures",
+            asset_or_macro_group=a.asset_id, chart_available=True, chart_types_supported=["CANDLE","LINE"], available_intervals=["1D","1W"],
+            ohlc_available=True,volume_available=True,indicator_compatible=True,compare_supported=True,event_overlay_supported=True,
+            options_overlay_supported=False,provider_id="yahoo_auxiliary",source_role="CONTINUOUS_RESEARCH_SERIES",
+            update_mode="VERSIONED_RESEARCH",update_cadence="EOD_SNAPSHOT",freshness_status=FreshnessStatus.AUXILIARY,
+            AUTO_UPDATE_CAPABLE=False,automatic_update_status="FROZEN_RESEARCH_FALLBACK",provider_hook_status="TRACKED_BASELINE",
+            data_presence_status="DATA_PRESENT_IN_TRACKED_BASELINE",TEAM_PORTABLE=True,production_readiness="RESEARCH_ONLY"))
+    return rows
 
 
 INDICATORS = [
