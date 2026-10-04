@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { defaultPreferences, normalizePreferences } from "@/lib/preferences";
+import { ko } from "@/lib/presentation";
 
 describe("full automatic runtime wiring", () => {
   it("defaults and migrates asset chart panes to automatic auxiliary datasets", () => {
@@ -30,6 +31,20 @@ describe("full automatic runtime wiring", () => {
     expect(source).toContain("현재 매크로 운영 레짐 · 자동 최신화");
     expect(source).toContain("동결 검증 레짐 참조");
     expect(source).toContain("새 2026 관측을 보정표본에 추가하지 않습니다");
+  });
+
+  it("renders operational regime codes in Korean without changing internal values", () => {
+    expect(ko("Reflation_Recovery")).toBe("성장 · 물가 동반 회복");
+    expect(ko("Overheating_Late_Expansion")).toBe("과열 · 경기 확장 후반");
+    expect(ko("Disinflationary_Slowdown")).toBe("물가상승률 둔화 · 경기 둔화");
+    expect(ko("Disinflationary_Expansion")).toBe("물가상승률 둔화 · 경기 확장");
+    expect(ko("Risk_On")).toBe("위험선호");
+    expect(ko("Risk_Off")).toBe("위험회피");
+    expect(ko("NOT_RERUN_FROZEN_ENGINE")).toBe("동결 통계 엔진 미재실행");
+    expect(ko("OPERATIONAL_DIRECTION_VOTE")).toBe("운영 방향성 종합판단");
+    expect(ko("OPERATIONAL_HEURISTIC_OVERLAY_NOT_FROZEN_MODEL")).toBe(
+      "운영용 방향성 대체 판단 · 동결 모델 아님",
+    );
   });
 
   it("shows machine-readable automation audit in status workspace", () => {
