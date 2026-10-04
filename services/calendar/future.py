@@ -1310,7 +1310,8 @@ def taxonomy_coverage(statuses, events):
         live = [
             s
             for s in sources
-            if available.get(s, {}).get("status") == "VERIFIED_FUTURE_SCHEDULE"
+            if available.get(s, {}).get("status")
+            in {"VERIFIED_FUTURE_SCHEDULE", "VERIFIED_NO_FUTURE_SCHEDULE"}
             and available[s].get("freshness_status") != "STALE"
         ]
         # A working source does not prove that a specific subtype is covered.

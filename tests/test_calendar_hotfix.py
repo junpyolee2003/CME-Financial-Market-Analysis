@@ -863,3 +863,21 @@ def test_policy_detail_discovery_tolerates_www_alias():
     assert urls == [
         "https://whitehouse.gov/presidential-actions/2026/10/example-executive-order/"
     ]
+
+
+def test_verified_empty_source_is_operational_but_has_no_event_coverage():
+    from services.calendar.future import taxonomy_coverage
+    statuses = [
+        {
+            "source_id": "executive",
+            "status": "VERIFIED_NO_FUTURE_SCHEDULE",
+            "freshness_status": "CURRENT_SCHEDULED",
+        }
+    ]
+    rows = taxonomy_coverage(statuses, [])
+    executive = next(
+        row for row in rows if row["event_subtype"] == "EXECUTIVE_EFFECTIVE"
+    )
+    assert executive["source_operational"] is True
+    assert executive["verified_subtype_events_present"] is False
+    assert executive["coverage_status"] == "COVERAGE_UNAVAILABLE"
