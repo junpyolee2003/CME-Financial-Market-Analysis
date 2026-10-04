@@ -255,7 +255,13 @@ describe("Pass B workstation contracts", () => {
     expect(workstation).toContain("CME 모의투자 포트폴리오 리스크 요약");
     expect(workstation).toContain("summary-grid");
     expect(workstation).toContain("renderReportTable");
+    expect(workstation).toContain("REPORT_MAX_DEPTH = 3");
+    expect(workstation).toContain("REPORT_MAX_ROWS = 12");
+    expect(workstation).toContain("전체 상세 데이터는 JSON 내보내기에서 확인하세요.");
     expect(workstation).not.toContain("<pre>");
+    expect(tools).toContain("assetSummaries");
+    expect(tools).toContain("currentPlaybook");
+    expect(tools).not.toContain('"Trade Playbook Report": bundle');
     const presentation = readFileSync("lib/presentation.ts", "utf8");
     for (const label of [
       "확인된 위험액",

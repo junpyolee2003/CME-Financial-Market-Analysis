@@ -760,7 +760,28 @@ export function PlaybookTool() {
     state = bundle?.state;
   const payload = {
     title: "Trade Playbook",
-    ...bundle,
+    asset,
+    asOf: bundle?.asOf,
+    researchView: forecast?.selected_component_by_target,
+    executionReadiness: {
+      research_bias: strategy?.research_bias,
+      tactical_signal_5D: strategy?.tactical_signal_5D,
+      tactical_signal_10D: strategy?.tactical_signal_10D,
+      swing_confirmation: strategy?.swing_confirmation,
+      execution_status: strategy?.execution_status,
+      return_risk_levels: strategy?.return_risk_levels,
+      blocker_reasons: strategy?.blocker_reasons,
+    },
+    currentChecks: {
+      technical: state?.technical,
+      fundamentals: state?.fundamentals,
+      market_drivers: state?.market_drivers,
+      curve: state?.curve,
+      positioning: state?.positioning,
+      options: state?.options,
+      cross_asset: state?.cross_asset,
+      events: state?.events,
+    },
     limitations: ["실제 계약 가격·수량 미제공", "연구 편향은 거래 지시가 아님"],
   };
   return (
@@ -892,11 +913,29 @@ export function ScenarioTool() {
       <ExportBar
         name={`${asset}-scenario-center`}
         payload={{
+          title: "Scenario Book",
           asOf: new Date().toISOString(),
           asset,
           semantics:
             "HISTORICAL_PRE_2026_TARGET_TERCILE_NOT_CAUSAL_EVENT_PROBABILITY",
-          bundle,
+          monthly_states: bundle?.forecast?.monthly_states,
+          strategy: {
+            research_bias: bundle?.strategy?.research_bias,
+            tactical_signal_5D: bundle?.strategy?.tactical_signal_5D,
+            tactical_signal_10D: bundle?.strategy?.tactical_signal_10D,
+            swing_confirmation: bundle?.strategy?.swing_confirmation,
+            execution_status: bundle?.strategy?.execution_status,
+            blocker_reasons: bundle?.strategy?.blocker_reasons,
+          },
+          currentContext: {
+            macro: bundle?.state?.macro,
+            fundamentals: bundle?.state?.fundamentals,
+            technical: bundle?.state?.technical,
+            curve: bundle?.state?.curve,
+            positioning: bundle?.state?.positioning,
+            cross_asset: bundle?.state?.cross_asset,
+            events: bundle?.state?.events,
+          },
           userConditions: Object.fromEntries(
             Object.entries(p.notes).filter(([noteKey]) =>
               noteKey.startsWith(`scenario.${asset}.`),
@@ -1352,7 +1391,7 @@ export function JournalTool() {
 }
 
 export function ReportsTool() {
-  const { bundle } = useAssetBundle();
+  const { asset, bundle } = useAssetBundle();
   const [p] = usePreferences();
   const [allAssets, setAllAssets] = useState<any>(null);
   useEffect(() => {
@@ -1394,12 +1433,47 @@ export function ReportsTool() {
       active = false;
     };
   }, []);
+  const assetSummaries = Object.fromEntries(
+    ASSETS.map((code) => {
+      const row = allAssets?.assets?.[code];
+      return [
+        code,
+        {
+          research_bias: row?.strategy?.research_bias,
+          tactical_signal_5D: row?.strategy?.tactical_signal_5D,
+          tactical_signal_10D: row?.strategy?.tactical_signal_10D,
+          swing_confirmation: row?.strategy?.swing_confirmation,
+          execution_status: row?.strategy?.execution_status,
+          blocker_reasons: row?.strategy?.blocker_reasons,
+        },
+      ];
+    }),
+  );
+  const currentPlaybook = {
+    asset,
+    researchView: bundle?.forecast?.selected_component_by_target,
+    strategy: {
+      research_bias: bundle?.strategy?.research_bias,
+      tactical_signal_5D: bundle?.strategy?.tactical_signal_5D,
+      tactical_signal_10D: bundle?.strategy?.tactical_signal_10D,
+      swing_confirmation: bundle?.strategy?.swing_confirmation,
+      execution_status: bundle?.strategy?.execution_status,
+      blocker_reasons: bundle?.strategy?.blocker_reasons,
+      return_risk_levels: bundle?.strategy?.return_risk_levels,
+    },
+    currentChecks: {
+      technical: bundle?.state?.technical,
+      fundamentals: bundle?.state?.fundamentals,
+      curve: bundle?.state?.curve,
+      positioning: bundle?.state?.positioning,
+      events: bundle?.state?.events,
+    },
+  };
   const reports = {
     "Daily Brief": {
       macro: allAssets?.macro,
-      assets: allAssets?.assets,
-      events: allAssets?.calendar?.upcoming_7_days,
-      providerHealth: allAssets?.providerHealth,
+      assets: assetSummaries,
+      events: (allAssets?.calendar?.upcoming_7_days ?? []).slice(0, 12),
       portfolio: portfolioSummary(
         p.portfolio.accountEquity,
         p.portfolio.positions,
@@ -1407,9 +1481,9 @@ export function ReportsTool() {
       limitations: "현재 실제 계약 가격 없음",
     },
     "Weekly Strategy Update": {
-      assets: allAssets?.assets,
+      assets: assetSummaries,
       changeStatus: "기록된 이전 스냅샷 없이는 변화 생성 안 함",
-      events: allAssets?.calendar?.upcoming_30_days,
+      events: (allAssets?.calendar?.upcoming_30_days ?? []).slice(0, 20),
       portfolio: portfolioSummary(
         p.portfolio.accountEquity,
         p.portfolio.positions,
@@ -1422,7 +1496,7 @@ export function ReportsTool() {
       actual: null,
       provenance: "VERIFIED_CALENDAR",
     },
-    "Trade Playbook Report": bundle,
+    "Trade Playbook Report": currentPlaybook,
     "Portfolio Risk Summary": portfolioSummary(
       p.portfolio.accountEquity,
       p.portfolio.positions,

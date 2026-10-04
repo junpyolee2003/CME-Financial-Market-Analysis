@@ -575,34 +575,45 @@ function printablePrimitive(value: unknown): string {
   return ko(value);
 }
 
+const REPORT_MAX_DEPTH = 3;
+const REPORT_MAX_ROWS = 12;
+const REPORT_MAX_KEYS = 14;
+const REPORT_MAX_INLINE_ITEMS = 20;
+
+function omittedDetail(count?: number): string {
+  const suffix = count && count > 0 ? ` · ${count}개 항목 생략` : "";
+  return `<p class="detail-note">PDF는 핵심 요약만 표시합니다${suffix}. 전체 상세 데이터는 JSON 내보내기에서 확인하세요.</p>`;
+}
+
 function renderReportTable(rows: Record<string, unknown>[]): string {
   if (!rows.length) return '<p class="empty">가용 기록 없음</p>';
+  const visibleRows = rows.slice(0, REPORT_MAX_ROWS);
   const keys = Array.from(
     new Set(
-      rows.flatMap((row) =>
+      visibleRows.flatMap((row) =>
         Object.entries(row)
           .filter(([, value]) => value === null || typeof value !== "object")
           .map(([key]) => key),
       ),
     ),
-  );
+  ).slice(0, REPORT_MAX_KEYS);
   if (!keys.length)
-    return rows.map((row) => renderReportValue(row)).join("");
+    return visibleRows.map((row) => renderReportValue(row, undefined, 2)).join("") +
+      (rows.length > visibleRows.length ? omittedDetail(rows.length - visibleRows.length) : "");
   const head = keys
     .map((key) => `<th>${escapeHtml(fieldLabel(key))}</th>`)
     .join("");
-  const body = rows
+  const body = visibleRows
     .map(
       (row) =>
         `<tr>${keys
-          .map(
-            (key) =>
-              `<td>${escapeHtml(printablePrimitive(row[key]))}</td>`,
-          )
+          .map((key) => `<td>${escapeHtml(printablePrimitive(row[key]))}</td>`)
           .join("")}</tr>`,
     )
     .join("");
-  return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${
+    rows.length > visibleRows.length ? omittedDetail(rows.length - visibleRows.length) : ""
+  }`;
 }
 
 function renderReportValue(value: unknown, key?: string, depth = 0): string {
@@ -611,17 +622,25 @@ function renderReportValue(value: unknown, key?: string, depth = 0): string {
     : "";
   if (value === null || value === undefined)
     return `<section class="report-block">${heading}<p class="empty">자료 미제공</p></section>`;
+  if (typeof value !== "object")
+    return `<section class="report-block">${heading}<p>${escapeHtml(printablePrimitive(value))}</p></section>`;
+  if (depth >= REPORT_MAX_DEPTH)
+    return `<section class="report-block">${heading}${omittedDetail()}</section>`;
+
   if (Array.isArray(value)) {
     if (!value.length)
       return `<section class="report-block">${heading}<p class="empty">가용 기록 없음</p></section>`;
-    if (value.every((item) => item === null || typeof item !== "object"))
-      return `<section class="report-block">${heading}<p>${escapeHtml(value.map(printablePrimitive).join(" · "))}</p></section>`;
+    if (value.every((item) => item === null || typeof item !== "object")) {
+      const visible = value.slice(0, REPORT_MAX_INLINE_ITEMS);
+      return `<section class="report-block">${heading}<p>${escapeHtml(visible.map(printablePrimitive).join(" · "))}</p>${
+        value.length > visible.length ? omittedDetail(value.length - visible.length) : ""
+      }</section>`;
+    }
     return `<section class="report-block">${heading}${renderReportTable(value as Record<string, unknown>[])}</section>`;
   }
-  if (typeof value !== "object")
-    return `<section class="report-block">${heading}<p>${escapeHtml(printablePrimitive(value))}</p></section>`;
 
-  const entries = Object.entries(value as Record<string, unknown>);
+  const allEntries = Object.entries(value as Record<string, unknown>);
+  const entries = allEntries.slice(0, REPORT_MAX_KEYS);
   const primitives = entries.filter(([, item]) => item === null || typeof item !== "object");
   const nested = entries.filter(([, item]) => item !== null && typeof item === "object");
   const summary = primitives.length
@@ -634,7 +653,9 @@ function renderReportValue(value: unknown, key?: string, depth = 0): string {
     : "";
   return `<section class="report-block">${heading}${summary}${nested
     .map(([itemKey, item]) => renderReportValue(item, itemKey, depth + 1))
-    .join("")}</section>`;
+    .join("")}${
+      allEntries.length > entries.length ? omittedDetail(allEntries.length - entries.length) : ""
+    }</section>`;
 }
 
 function reportHtml(name: string, payload: unknown): string {
@@ -666,6 +687,7 @@ th{background:#f1f0fb;text-align:left;padding:6px;border-bottom:1px solid #d7d5e
 td{padding:6px;border-bottom:1px solid #ececf3;vertical-align:top;overflow-wrap:anywhere}
 tr:last-child td{border-bottom:0}
 .empty{color:#777;font-style:italic}
+.detail-note{margin:6px 0;color:#777;font-size:9px;border-left:2px solid #bbb;padding-left:7px}
 footer{margin-top:18px;padding-top:9px;border-top:1px solid #ddd;color:#777;font-size:9px}
 @media print{header{break-after:avoid}.report-block,.table-wrap{break-inside:avoid}}
 </style></head><body>

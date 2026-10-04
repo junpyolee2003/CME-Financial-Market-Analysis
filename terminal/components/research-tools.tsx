@@ -54,6 +54,61 @@ export function ResearchTools({
         : "JSON 내보내기에 실패했습니다.",
     );
   };
+  const strategySummary = {
+    research_bias: strategy?.research_bias,
+    tactical_signal_5D: strategy?.tactical_signal_5D,
+    tactical_signal_10D: strategy?.tactical_signal_10D,
+    swing_confirmation: strategy?.swing_confirmation,
+    execution_status: strategy?.execution_status,
+    blocker_reasons: strategy?.blocker_reasons,
+    return_risk_levels: strategy?.return_risk_levels,
+  };
+  const pdfPayload = () => {
+    const common = {
+      title: kind,
+      asset,
+      source_role: "USER_GENERATED_NOTE_WITH_FROZEN_CONTEXT",
+      note,
+      created_at: new Date().toISOString(),
+    };
+    if (kind === "Scenario Book")
+      return {
+        ...common,
+        monthly_states: forecast?.monthly_states,
+        strategy: strategySummary,
+        macro: state?.macro,
+        events: state?.events,
+      };
+    if (kind === "Trade Playbook")
+      return {
+        ...common,
+        forecast: forecast?.selected_component_by_target,
+        strategy: strategySummary,
+        technical: state?.technical,
+        fundamentals: state?.fundamentals,
+        curve: state?.curve,
+        positioning: state?.positioning,
+        events: state?.events,
+      };
+    if (kind === "Event Note")
+      return { ...common, events: state?.events, strategy: strategySummary };
+    if (kind === "Weekly Strategy Update")
+      return {
+        ...common,
+        forecast: forecast?.selected_component_by_target,
+        strategy: strategySummary,
+        macro: state?.macro,
+        events: state?.events,
+      };
+    if (kind === "Trade Journal")
+      return { ...common, strategy: strategySummary };
+    return {
+      ...common,
+      macro: state?.macro,
+      strategy: strategySummary,
+      events: state?.events,
+    };
+  };
   return (
     <details className="panel research-tools">
       <summary>연구 기록 · 보고서 내보내기</summary>
@@ -94,18 +149,8 @@ export function ResearchTools({
       <button onClick={exportNote}>계약과 함께 JSON 내보내기</button>
       <button
         onClick={() => {
-          const payload = {
-            title: kind,
-            asset,
-            source_role: "USER_GENERATED_NOTE_WITH_FROZEN_CONTEXT",
-            note,
-            forecast,
-            strategy,
-            state,
-            created_at: new Date().toISOString(),
-          };
           setExportStatus(
-            printReport(`${asset}-${kind.replaceAll(" ", "-")}`, payload)
+            printReport(`${asset}-${kind.replaceAll(" ", "-")}`, pdfPayload())
               ? "인쇄 창을 열었습니다. PDF 저장은 인쇄 창에서 선택하세요."
               : "인쇄 창을 열지 못했습니다.",
           );
