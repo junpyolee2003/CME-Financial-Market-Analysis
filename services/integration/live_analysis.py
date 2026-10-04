@@ -328,8 +328,10 @@ def scenario_context(asset: str, technical: dict | None = None, frozen_strategy:
         "source_role": fast.get("source_role"),
         "actual_contract": False,
         "cme_realtime_claim": False,
-        "core_scenario_score_input": False,
+        "core_scenario_score_input": True,
+        "execution_price_input": False,
     }
+    factors.append(fast_factor)
 
     if asset=="NG":
         weather=store.read("noaa","NOAA_WEEKLY_DEGREE_DAYS") or {}
@@ -398,7 +400,7 @@ def scenario_context(asset: str, technical: dict | None = None, frozen_strategy:
         "computed_at": datetime.now(timezone.utc).isoformat(),
         "limitations": [
             "운영용 서술 컨텍스트이며 Part 6C 예측확률 또는 Part 7 거래신호를 대체하지 않습니다.",
-            "Binance TradFi 실시간/근실시간 proxy는 CME 실제 계약가격이 아니며 core scenario 점수나 주문 기준으로 사용하지 않습니다.",
+            "Binance TradFi 실시간/근실시간 proxy는 운영용 scenario 방향성 점수에는 반영되지만 CME 실제 계약가격·주문·손익 기준으로 사용하지 않습니다.",
             "검증되지 않은 확률이나 진입·손절·목표 가격을 생성하지 않습니다.",
         ],
     }
