@@ -145,3 +145,11 @@ def test_proxy_history_walks_back_to_provider_listing(monkeypatch):
     assert payload["bars"][-1]["open"] == 50
     assert "endTime" not in calls[0]
     assert calls[1]["endTime"] == 2999
+
+
+
+def test_proxy_weekly_live_bucket_starts_monday_utc():
+    builder = ProxyBarBuilder("NQ", BINANCE_PROXY_SYMBOLS["NQ"], "1W")
+    event_time = datetime(2026, 10, 9, 12, 34, tzinfo=timezone.utc)  # Friday
+    bar = builder.accept_mark(event_time, 100.0, event_time)
+    assert bar["event_time"] == "2026-10-05T00:00:00+00:00"
