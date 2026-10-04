@@ -1445,6 +1445,17 @@ export function ReportsTool() {
           swing_confirmation: row?.strategy?.swing_confirmation,
           execution_status: row?.strategy?.execution_status,
           blocker_reasons: row?.strategy?.blocker_reasons,
+          operational_context:
+            row?.state?.scenario_inputs?.payload?.operational?.ordinal_context,
+          fast_direction:
+            row?.state?.scenario_inputs?.payload?.operational?.fast_market_overlay
+              ?.directional_state,
+          fast_volatility:
+            row?.state?.scenario_inputs?.payload?.operational?.fast_market_overlay
+              ?.volatility_state,
+          strategy_modifier:
+            row?.state?.scenario_inputs?.payload?.operational
+              ?.operational_strategy_modifier?.action_modifier,
         },
       ];
     }),
@@ -1462,11 +1473,17 @@ export function ReportsTool() {
       return_risk_levels: bundle?.strategy?.return_risk_levels,
     },
     currentChecks: {
+      macro: bundle?.state?.macro,
       technical: bundle?.state?.technical,
       fundamentals: bundle?.state?.fundamentals,
+      market_drivers: bundle?.state?.market_drivers,
       curve: bundle?.state?.curve,
       positioning: bundle?.state?.positioning,
+      options: bundle?.state?.options,
+      cross_asset: bundle?.state?.cross_asset,
       events: bundle?.state?.events,
+      operational_scenario:
+        bundle?.state?.scenario_inputs?.payload?.operational,
     },
   };
   const reports = {
@@ -1478,7 +1495,8 @@ export function ReportsTool() {
         p.portfolio.accountEquity,
         p.portfolio.positions,
       ),
-      limitations: "현재 실제 계약 가격 없음",
+      limitations:
+        "실제 CME 계약 가격·옵션 권한 미연결. Yahoo 장기 보조자료와 Binance 장중 proxy를 구분해 사용.",
     },
     "Weekly Strategy Update": {
       assets: assetSummaries,
@@ -1488,7 +1506,8 @@ export function ReportsTool() {
         p.portfolio.accountEquity,
         p.portfolio.positions,
       ),
-      dataLimitations: "실제 계약가격·CME 옵션·일부 미래 공식 일정 미제공",
+      dataLimitations:
+        "실제 CME 계약가격·CME 옵션 미연결. 일부 미래 일정은 공식 소스 확인 범위까지만 제공.",
     },
     "Event Note": {
       event: bundle?.calendar?.next_verified_high_event,
