@@ -82,7 +82,7 @@ describe("Part 8 integrated terminal", () => {
       "선물/옵션 시장 구조",
       "정치·재정·정책",
       "지정학/기타",
-      "컨센서스 공급자 없음",
+      "공식 확정 일정 + 공급자 예상 실적 일정 + 역사 발표 · KST",
       "미래 일정 소스 범위 불완전",
     ])
       expect(html).toContain(label);

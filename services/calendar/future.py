@@ -356,6 +356,9 @@ def collect(source, today, fetcher=fetch):
                 100.0 * len(matched_symbols) / max(1, int(universe_metadata["universe_security_count"])),
                 1,
             ),
+            "missing_earnings_tickers": ",".join(
+                sorted(set(universe) - matched_symbols)
+            ),
             "future_earnings_event_count": len(events),
             "estimated_earnings_event_count": estimated_count,
             "official_ir_pages_checked": official_pages_checked,
