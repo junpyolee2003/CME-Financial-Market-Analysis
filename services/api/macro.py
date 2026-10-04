@@ -95,11 +95,29 @@ def overview_payload() -> dict:
     from services.integration.live_analysis import operational_regime_overlay
     r=regime_payload()
     live=operational_regime_overlay()
-    return {"regime":r,"operational_regime":live,"explanation":explanation_payload(),"blocks":[
-        {"id":"growth","label_ko":"성장","state":explanation_payload()["growth_state"]},
-        {"id":"inflation","label_ko":"물가","state":explanation_payload()["inflation_state"]},
+    store=RuntimeStateStore()
+    fast=[]
+    for asset in ("NQ","GC","SI","CL","NG"):
+        row=store.read("fast_market",f"{asset}_FAST_MARKET_OVERLAY") or {}
+        fast.append({
+            "asset":asset,
+            "status":"READY" if row else "AWAITING_FAST_MARKET_REFRESH",
+            "directional_state":row.get("directional_state"),
+            "directional_score":row.get("directional_score"),
+            "volatility_state":row.get("volatility_state"),
+            "volume_state":row.get("volume_state"),
+            "source_timestamp":row.get("source_timestamp"),
+            "source_role":row.get("source_role","REALTIME_TRADFI_PROXY_NOT_CME"),
+            "actual_contract":False,
+            "cme_realtime_claim":False,
+        })
+    explanation=explanation_payload()
+    return {"regime":r,"operational_regime":live,"explanation":explanation,"blocks":[
+        {"id":"growth","label_ko":"성장","state":explanation["growth_state"]},
+        {"id":"inflation","label_ko":"물가","state":explanation["inflation_state"]},
         {"id":"employment","label_ko":"고용","state":"계열별 확인"},{"id":"rates","label_ko":"금리","state":"곡선 병행 관찰"},
-        {"id":"financial_conditions","label_ko":"금융여건","state":"혼재"},{"id":"market_risk","label_ko":"시장위험","state":r["risk_overlay"]}],
+        {"id":"financial_conditions","label_ko":"금융여건","state":"혼재"},{"id":"market_risk","label_ko":"시장위험","state":live.get("risk_overlay",r["risk_overlay"])}],
+        "fast_market_context":fast,
         "transmission":transmission_contracts()}
 
 
