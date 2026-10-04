@@ -19,12 +19,14 @@ from services.calendar.sources import (
     load_current_earnings_universe,
     official_ism_schedule_urls,
     parse_earnings,
+    parse_alpha_vantage_earnings_csv,
     parse_g17,
     parse_ism,
     parse_bls_schedule,
     parse_fec_elections,
     parse_ics,
     parse_issuer_earnings_ir,
+    official_ir_detail_urls,
     merge_earnings_sources,
 )
 from services.runtime.store import RuntimeStateStore
@@ -586,4 +588,44 @@ def test_issuer_ir_announced_soon_never_synthesizes_date():
         "MICROSOFT CORP",
         "https://www.microsoft.com/en-us/investor/",
     ) == []
+
+def test_alpha_vantage_full_calendar_filters_to_current_universe(tmp_path):
+    universe = tmp_path / "universe.csv"
+    write_universe(universe)
+    csv_payload = (
+        "symbol,name,reportDate,fiscalDateEnding,estimate,currency\n"
+        "ADBE,Adobe Inc,2026-10-20,2026-08-31,5.10,USD\n"
+        "OUT,Outside Inc,2026-10-21,2026-09-30,1.00,USD\n"
+    )
+    rows = parse_alpha_vantage_earnings_csv(csv_payload, universe)
+    assert len(rows) == 1
+    assert rows[0]["ticker"] == "ADBE"
+    assert rows[0]["scheduled_date"] == "2026-10-20"
+    assert rows[0]["verification_status"] == "PROVIDER_ESTIMATED_SCHEDULE"
+    assert rows[0]["schedule_confidence"] == "ESTIMATED"
+
+
+def test_multi_provider_same_date_upgrades_estimated_confidence(tmp_path):
+    universe = tmp_path / "universe.csv"
+    write_universe(universe)
+    alpha = parse_alpha_vantage_earnings_csv(
+        "symbol,name,reportDate,fiscalDateEnding,estimate,currency\n"
+        "ADBE,Adobe Inc,2026-10-20,2026-08-31,5.10,USD\n",
+        universe,
+    )
+    finnhub = parse_earnings(
+        {"earningsCalendar": [{"symbol": "ADBE", "date": "2026-10-20", "hour": "amc"}]},
+        universe,
+    )
+    merged = merge_earnings_sources(finnhub + alpha, [])
+    assert len(merged) == 1
+    assert merged[0]["provider_agreement_count"] >= 2
+    assert merged[0]["schedule_confidence"] == "MULTI_PROVIDER_ESTIMATE"
+
+
+def test_election_snapshot_fallback_contract_exists():
+    from services.calendar.future import US_ELECTION_VERIFIED_SNAPSHOT
+    data = json.loads(US_ELECTION_VERIFIED_SNAPSHOT.read_text(encoding="utf-8"))
+    assert data["scheduled_date"] == "2026-11-03"
+    assert "fec.gov" in data["source_url"]
 

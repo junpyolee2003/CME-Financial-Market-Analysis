@@ -1,0 +1,8 @@
+{
+  "source_id": "us_elections",
+  "scheduled_date": "2026-11-03",
+  "title_ko": "미국 연방 총선·중간선거",
+  "source_url": "https://www.fec.gov/introduction-campaign-finance/election-results-and-voting-information/",
+  "verified_at": "2026-10-04",
+  "verification_method": "FEC official page independently verified; immutable fallback used only when live parsing yields no future row."
+}

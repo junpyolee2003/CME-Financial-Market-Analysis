@@ -31,7 +31,10 @@ from services.calendar.sources import (
     parse_g17,
     parse_ism,
     parse_earnings,
+    parse_alpha_vantage_earnings_csv,
+    ALPHA_VANTAGE_EARNINGS_URL,
     parse_issuer_earnings_ir,
+    official_ir_detail_urls,
     merge_earnings_sources,
     MAJOR_ISSUER_IR,
     load_current_earnings_universe,
@@ -46,6 +49,7 @@ SNAPSHOT = ROOT / "analysis/integration/part8_1/verified_schedule_snapshot.json"
 ISM_VERIFIED_SNAPSHOT = (
     ROOT / "services/calendar/snapshots/ism_2026_verified_schedule.json"
 )
+US_ELECTION_VERIFIED_SNAPSHOT = ROOT / "services/calendar/snapshots/us_federal_election_2026.json"
 CADENCE = 3600
 ISM_SNAPSHOT_FALLBACK_HTTP_CODES = {403, 404, 429}
 
@@ -136,6 +140,50 @@ def _load_ism_verified_snapshot(today, live_access_status="CAPTCHA_CHALLENGE"):
     return events, raw, metadata
 
 
+def _load_us_election_verified_snapshot(today):
+    if not US_ELECTION_VERIFIED_SNAPSHOT.is_file():
+        raise ValueError("US_ELECTION_VERIFIED_SNAPSHOT_MISSING")
+    raw = US_ELECTION_VERIFIED_SNAPSHOT.read_text(encoding="utf-8")
+    data = json.loads(raw)
+    election_day = date.fromisoformat(data["scheduled_date"])
+    if today > election_day:
+        raise ValueError("US_ELECTION_VERIFIED_SNAPSHOT_EXPIRED")
+    row = {
+        "event_id": f"us_elections:US_ELECTION:{election_day.isoformat()}:RELEASE",
+        "event_type": "POLITICAL_FISCAL_POLICY",
+        "event_subtype": "US_ELECTION",
+        "title_ko": "미국 연방 총선·중간선거",
+        "scheduled_date": election_day.isoformat(),
+        "scheduled_at": None,
+        "scheduled_time": None,
+        "source_timezone": None,
+        "timezone": None,
+        "source": "FEC 미국 선거 일정",
+        "source_id": "us_elections",
+        "source_url": data["source_url"],
+        "source_identifier": f"FEC:FEDERAL_GENERAL:{election_day.year}",
+        "source_role": "OFFICIAL_PUBLISHED_SCHEDULE_VERIFIED_SNAPSHOT",
+        "status": "SCHEDULED",
+        "stage": "RELEASE",
+        "verification_status": "DATE_ONLY_VERIFIED",
+        "time_precision": "DATE_ONLY",
+        "affected_assets": ["NQ", "GC", "SI", "CL", "NG"],
+        "importance": "HIGH",
+        "transmission": "공식 연방 총선 일정에 따른 관찰 맥락입니다. 방향을 확정하지 않습니다.",
+        "chart_marker_status": "AVAILABLE_SCHEDULE_DATE",
+        "scenario_link_status": "CONTEXT_ONLY",
+        "part6_model_eligibility": "CONTEXT_ONLY",
+        "snapshot_verified_at": data["verified_at"],
+        "snapshot_verification_method": data["verification_method"],
+        "schedule_basis": "FEC_VERIFIED_FEDERAL_GENERAL_ELECTION_DATE",
+    }
+    return [row], raw, {
+        "schedule_delivery_mode": "VERIFIED_OFFICIAL_SNAPSHOT_FALLBACK",
+        "snapshot_verified_at": data["verified_at"],
+        "snapshot_source_url": data["source_url"],
+    }
+
+
 def _schedule_ticker(item):
     ticker = str(item.get("ticker") or "").upper()
     return "ALPHABET" if ticker in {"GOOG", "GOOGL"} else ticker
@@ -192,24 +240,60 @@ def collect(source, today, fetcher=fetch):
                 "BLS_EXPLICIT_YEARLY_SCHEDULE_APPLIED"
             )
     elif source == "us_elections":
-        body = fetcher(url)
-        texts.append(body)
-        events = parse_fec_elections(body)
+        try:
+            body = fetcher(url)
+            texts.append(body)
+            events = parse_fec_elections(body)
+        except Exception:
+            events = []
+        if not any(event.get("scheduled_date", "") >= today.isoformat() for event in events):
+            events, snapshot_raw, snapshot_metadata = _load_us_election_verified_snapshot(today)
+            texts = [snapshot_raw]
+            coverage_metadata.update(snapshot_metadata)
     elif source == "earnings":
-        key = os.getenv("FINNHUB_API_KEY")
-        if not key:
-            raise LookupError("FINNHUB_KEY_REQUIRED")
-        body = fetcher(
-            url,
-            {
-                "token": key,
-                "from": today.isoformat(),
-                "to": (today + timedelta(days=90)).isoformat(),
-            },
-        )
-        texts.append(body)
-        provider_events = parse_earnings(json.loads(body))
         universe, universe_metadata = load_current_earnings_universe()
+        provider_events = []
+        provider_status = {}
+        finnhub_key = os.getenv("FINNHUB_API_KEY")
+        if finnhub_key:
+            try:
+                body = fetcher(
+                    url,
+                    {
+                        "token": finnhub_key,
+                        "from": today.isoformat(),
+                        "to": (today + timedelta(days=90)).isoformat(),
+                    },
+                )
+                texts.append(body)
+                finnhub_events = parse_earnings(json.loads(body))
+                provider_events.extend(finnhub_events)
+                provider_status["finnhub_event_count"] = len(finnhub_events)
+            except Exception as exc:
+                provider_status["finnhub_error"] = type(exc).__name__
+        else:
+            provider_status["finnhub_error"] = "KEY_MISSING"
+
+        alpha_key = os.getenv("ALPHAVANTAGE_API_KEY")
+        if alpha_key:
+            try:
+                alpha_body = fetcher(
+                    ALPHA_VANTAGE_EARNINGS_URL,
+                    {
+                        "function": "EARNINGS_CALENDAR",
+                        "horizon": "3month",
+                        "apikey": alpha_key,
+                    },
+                )
+                texts.append(alpha_body)
+                alpha_events = parse_alpha_vantage_earnings_csv(alpha_body)
+                provider_events.extend(alpha_events)
+                provider_status["alpha_vantage_event_count"] = len(alpha_events)
+            except Exception as exc:
+                provider_status["alpha_vantage_error"] = type(exc).__name__
+        else:
+            provider_status["alpha_vantage_error"] = "KEY_MISSING"
+
         official_events = []
         official_pages_checked = 0
         official_pages_failed = 0
@@ -226,35 +310,61 @@ def collect(source, today, fetcher=fetch):
                 continue
             official_pages_checked += 1
             texts.append(issuer_body)
-            official_events.extend(
-                parse_issuer_earnings_ir(
-                    issuer_body, ticker, company_name, issuer_url
-                )
+            issuer_events = parse_issuer_earnings_ir(
+                issuer_body, ticker, company_name, issuer_url
             )
+            for detail_url in official_ir_detail_urls(issuer_body, issuer_url):
+                try:
+                    detail_body = fetcher(detail_url)
+                except Exception:
+                    official_pages_failed += 1
+                    continue
+                official_pages_checked += 1
+                texts.append(detail_body)
+                issuer_events.extend(
+                    parse_issuer_earnings_ir(
+                        detail_body, ticker, company_name, detail_url
+                    )
+                )
+            official_events.extend(issuer_events)
+
         official_events = [
             item
             for item in official_events
             if item.get("scheduled_date", "") >= today.isoformat()
         ]
         events = merge_earnings_sources(provider_events, official_events)
+        matched_symbols = {
+            str(event.get("ticker") or "").upper()
+            for event in events
+            if event.get("ticker")
+        }
+        matched_companies = {
+            _schedule_ticker(event) for event in events if _schedule_ticker(event)
+        }
+        estimated_count = sum(
+            1
+            for event in events
+            if event.get("source_role") == "THIRD_PARTY_PROVIDER_ESTIMATED_SCHEDULE"
+        )
         coverage_metadata = {
             **universe_metadata,
-            "matched_earnings_security_count": len(
-                {
-                    str(event.get("ticker") or "").upper()
-                    for event in provider_events + official_events
-                    if event.get("ticker")
-                }
-            ),
-            "matched_earnings_company_count": len(
-                {_schedule_ticker(event) for event in events if _schedule_ticker(event)}
+            **provider_status,
+            "matched_earnings_security_count": len(matched_symbols),
+            "matched_earnings_company_count": len(matched_companies),
+            "earnings_universe_coverage_pct": round(
+                100.0 * len(matched_symbols) / max(1, int(universe_metadata["universe_security_count"])),
+                1,
             ),
             "future_earnings_event_count": len(events),
+            "estimated_earnings_event_count": estimated_count,
             "official_ir_pages_checked": official_pages_checked,
             "official_ir_pages_failed": official_pages_failed,
             "official_ir_future_event_count": len(official_events),
             "universe_coverage_status": "CURRENT_DASHBOARD_UNIVERSE_AVAILABLE",
         }
+        if not events:
+            raise ValueError("NO_EARNINGS_ROWS_FROM_ANY_PROVIDER")
     elif source == "fed_g17":
         try:
             body = fetcher(url)

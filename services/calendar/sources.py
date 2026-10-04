@@ -28,6 +28,7 @@ ISM_RELEASE_CALENDAR_URL = (
     "rob-report-calendar/"
 )
 BLS_YEARLY_SCHEDULE_URL = "https://www.bls.gov/schedule/{year}/home.htm"
+ALPHA_VANTAGE_EARNINGS_URL = "https://www.alphavantage.co/query"
 CURRENT_NDX_UNIVERSE = (
     Path(__file__).resolve().parents[2]
     / "analysis/nq/results/part2/current_ndx_universe.csv"
@@ -74,7 +75,7 @@ SOURCES = {
         "https://api.stlouisfed.org/fred/release/dates",
     ),
     "earnings": (
-        "기업 실적 일정 · Finnhub + 공식 IR 보강",
+        "기업 실적 일정 · Finnhub + Alpha Vantage + 공식 IR",
         "https://finnhub.io/api/v1/calendar/earnings",
     ),
     "cme_calendar": (
@@ -1032,6 +1033,36 @@ def _earnings_quarter_identity(value):
     return None, None
 
 
+def official_ir_detail_urls(text, base_url, limit=12):
+    """Return a small same-host set of likely earnings/result detail pages."""
+    soup = BeautifulSoup(text, "html.parser")
+    base = urlparse(base_url)
+    scored = []
+    seen = set()
+    for anchor in soup.find_all("a", href=True):
+        href = urljoin(base_url, anchor.get("href") or "")
+        parsed = urlparse(href)
+        if parsed.scheme not in {"http", "https"} or parsed.netloc.lower() != base.netloc.lower():
+            continue
+        normalized = href.split("#", 1)[0]
+        if normalized in seen or normalized.rstrip("/") == base_url.rstrip("/"):
+            continue
+        seen.add(normalized)
+        label = re.sub(r"\s+", " ", anchor.get_text(" ", strip=True)).strip()
+        haystack = f"{label} {parsed.path}".lower()
+        score = 0
+        if re.search(r"earnings|financial.?results|quarterly.?results|results", haystack):
+            score += 6
+        if re.search(r"press.?release|investor.?news|event.?details|events.?and.?presentations", haystack):
+            score += 3
+        if re.search(r"quarter|q[1-4]|2026|2027", haystack):
+            score += 1
+        if score:
+            scored.append((score, normalized))
+    scored.sort(key=lambda item: (-item[0], item[1]))
+    return [url for _, url in scored[:limit]]
+
+
 def parse_issuer_earnings_ir(text, ticker, company_name, source_url):
     """Extract only explicit issuer-published earnings/result dates; never forecast."""
     soup = BeautifulSoup(text, "html.parser")
@@ -1115,11 +1146,16 @@ def _earnings_company_key(item):
 
 
 def merge_earnings_sources(provider_rows, official_rows):
-    """Issuer IR overrides conflicting third-party dates for the same company."""
+    """Merge multiple provider calendars; issuer IR wins conflicting dates.
+
+    Provider-only dates stay visible as estimates so the calendar is complete,
+    then automatically upgrade when an official issuer date appears.
+    """
     official_by_company = {}
     for row in official_rows:
         official_by_company.setdefault(_earnings_company_key(row), []).append(row)
-    retained_provider = []
+
+    filtered_provider = []
     for row in provider_rows:
         company = _earnings_company_key(row)
         official = official_by_company.get(company, [])
@@ -1128,37 +1164,99 @@ def merge_earnings_sources(provider_rows, official_rows):
             for candidate in official
         ):
             continue
-        retained_provider.append(row)
+        filtered_provider.append(row)
+
+    role_rank = {
+        "OFFICIAL_ISSUER_PUBLISHED_SCHEDULE": 0,
+        "THIRD_PARTY_PROVIDER_PUBLISHED_SCHEDULE": 1,
+        "THIRD_PARTY_PROVIDER_ESTIMATED_SCHEDULE": 2,
+    }
     merged = {}
-    for row in retained_provider + official_rows:
+    for row in filtered_provider + official_rows:
         company = _earnings_company_key(row)
         key = (company, row.get("scheduled_date"))
         prior = merged.get(key)
         if prior is None:
             merged[key] = dict(row)
             continue
-        # Keep provider session precision if issuer gives only a date, but all
-        # issuer provenance/date fields win.
-        precision = row.get("time_precision")
-        if (
-            row.get("source_role") == "OFFICIAL_ISSUER_PUBLISHED_SCHEDULE"
-            and precision == "TIME_UNKNOWN"
-            and prior.get("time_precision") in {"BMO", "AMC", "DURING_SESSION"}
-        ):
-            precision = prior.get("time_precision")
-        merged[key] = {
-            **prior,
-            **{k: v for k, v in row.items() if v is not None},
-            "time_precision": precision,
-            "source_references": sorted(
-                {
-                    prior.get("source_url") or "",
-                    row.get("source_url") or "",
-                }
-                - {""}
-            ),
-        }
+        winner, loser = (row, prior) if role_rank.get(row.get("source_role"), 9) < role_rank.get(prior.get("source_role"), 9) else (prior, row)
+        combined = dict(loser)
+        combined.update({k: v for k, v in winner.items() if v is not None})
+        refs = set(prior.get("source_references") or []) | set(row.get("source_references") or [])
+        refs |= {prior.get("source_url") or "", row.get("source_url") or ""}
+        combined["source_references"] = sorted(refs - {""})
+        combined["provider_agreement_count"] = max(
+            int(prior.get("provider_agreement_count") or 1),
+            int(row.get("provider_agreement_count") or 1),
+        ) + (0 if prior.get("source_url") == row.get("source_url") else 1)
+        if winner.get("source_role") == "OFFICIAL_ISSUER_PUBLISHED_SCHEDULE":
+            combined["schedule_confidence"] = "CONFIRMED"
+            combined["verification_status"] = "VERIFIED_FUTURE_SCHEDULE"
+        elif combined["provider_agreement_count"] >= 2:
+            combined["schedule_confidence"] = "MULTI_PROVIDER_ESTIMATE"
+            combined["verification_status"] = "MULTI_PROVIDER_ESTIMATED_SCHEDULE"
+        merged[key] = combined
     return list(merged.values())
+
+def parse_alpha_vantage_earnings_csv(text, universe_path=CURRENT_NDX_UNIVERSE):
+    """Parse Alpha Vantage's full upcoming earnings CSV for the current dashboard universe.
+
+    Alpha Vantage describes these as expected earnings dates. They are surfaced as
+    provider estimates until an issuer IR or another confirmed publisher schedule
+    supersedes them.
+    """
+    universe, universe_metadata = load_current_earnings_universe(universe_path)
+    reader = csv.DictReader((text or "").splitlines())
+    if not reader.fieldnames or "symbol" not in {name.strip() for name in reader.fieldnames}:
+        raise ValueError("ALPHA_VANTAGE_EARNINGS_CSV_SCHEMA_INVALID")
+    rows = []
+    seen = set()
+    for raw in reader:
+        symbol = str(raw.get("symbol") or "").strip().upper()
+        if symbol not in universe:
+            continue
+        day_value = (
+            raw.get("reportDate")
+            or raw.get("report_date")
+            or raw.get("date")
+            or raw.get("report_date_estimate")
+        )
+        if not day_value:
+            continue
+        try:
+            release_day = date.fromisoformat(str(day_value)[:10]).isoformat()
+        except ValueError:
+            continue
+        key = (symbol, release_day)
+        if key in seen:
+            continue
+        seen.add(key)
+        item = event(
+            "earnings",
+            "NDX_EARNINGS",
+            universe[symbol]["company_name"] + " 실적 발표",
+            release_day,
+            category="EARNINGS",
+            assets=["NQ"],
+            zone="America/New_York",
+            precision="TIME_UNKNOWN",
+            importance="HIGH",
+            source_role="THIRD_PARTY_PROVIDER_ESTIMATED_SCHEDULE",
+            source_identifier=f"ALPHAVANTAGE:{symbol}:{release_day}",
+            source_url=ALPHA_VANTAGE_EARNINGS_URL,
+            ticker=symbol,
+            company_name=universe[symbol]["company_name"],
+            fiscal_period_end=raw.get("fiscalDateEnding") or raw.get("fiscal_date_ending"),
+            provider_estimate_eps=raw.get("estimate"),
+            schedule_confidence="ESTIMATED",
+            schedule_basis="ALPHA_VANTAGE_EXPECTED_EARNINGS_CALENDAR",
+            **universe_metadata,
+        )
+        item["source"] = "Alpha Vantage Earnings Calendar"
+        item["verification_status"] = "PROVIDER_ESTIMATED_SCHEDULE"
+        item["event_id"] = f"earnings:NDX_EARNINGS:{release_day}:RELEASE:{symbol}:AV"
+        rows.append(item)
+    return rows
 
 
 def parse_earnings(raw, universe_path=CURRENT_NDX_UNIVERSE):
