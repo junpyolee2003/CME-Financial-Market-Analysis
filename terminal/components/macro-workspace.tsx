@@ -175,6 +175,42 @@ export function MacroWorkspace() {
           <p>{metric.interpretation_ko}</p>
         </section>
       )}
+      <section className="panel">
+        <SectionTitle
+          title="장중 시장 오버레이"
+          meta="Binance TradFi Proxy · 운영용 방향성 확인 · CME 계약가격 아님"
+        />
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>상품</th>
+                <th>장중 방향</th>
+                <th>점수</th>
+                <th>변동성</th>
+                <th>Proxy 거래량</th>
+                <th>기준시각</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(overview?.fast_market_context ?? []).map((row: any) => (
+                <tr key={row.asset}>
+                  <th>{row.asset}</th>
+                  <td>{ko(row.directional_state ?? row.status)}</td>
+                  <td>{num(row.directional_score)}</td>
+                  <td>{ko(row.volatility_state)}</td>
+                  <td>{ko(row.volume_state)}</td>
+                  <td>{row.source_timestamp?.slice(0, 16) ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          이 표는 매크로 레짐을 매분 재학습하지 않습니다. 느린 매크로 레짐과 별도로
+          장중 위험·모멘텀을 확인해 상품별 운영 시나리오에 반영합니다.
+        </p>
+      </section>
       <section className="two-column">
         <article className="panel">
           <SectionTitle
