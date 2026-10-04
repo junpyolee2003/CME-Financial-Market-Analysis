@@ -44,7 +44,7 @@ def main():
         page.locator(".asset-selector button").filter(has_text="NQ ·").click()
         page.get_by_role("tab", name="월별 전망", exact=True).click()
         page.locator(".forecast-table tbody tr").first.wait_for(timeout=60000)
-        assert page.locator(".forecast-table tbody tr").count() == 7
+        assert page.locator(".forecast-table tbody tr.predictive-row, .forecast-table tbody tr.benchmark-row").count() == 7
         page.wait_for_function(
             "!document.querySelector('.interactive-chart > p').textContent.includes('가용 차트 자료 없음')",
             timeout=30000,
@@ -74,11 +74,17 @@ def main():
         assert page.locator(".overlay-legend").count() == 0
         page.get_by_label("그리기 도구").select_option("horizontal_line")
         page.locator(".drawing-layer").first.click(position={"x": 350, "y": 120})
-        drawing = page.evaluate("localStorage.getItem('cme.drawings.v1.NQ')")
-        assert len(json.loads(drawing)) == 1
+        drawing = page.evaluate("""() => {
+            const p=JSON.parse(localStorage.getItem('cme.workstation.preferences.v2')||'{}');
+            return p.chart?.drawings?.['NQ_YAHOO_MAX_HISTORY:1D'] || [];
+        }""")
+        assert len(drawing) == 1
         page.get_by_label("자동 분석 전체 ON/OFF", exact=True).uncheck()
         assert chart.get_attribute("data-support-count") == "0"
-        assert page.evaluate("localStorage.getItem('cme.drawings.v1.NQ')") == drawing
+        assert page.evaluate("""() => {
+            const p=JSON.parse(localStorage.getItem('cme.workstation.preferences.v2')||'{}');
+            return p.chart?.drawings?.['NQ_YAHOO_MAX_HISTORY:1D'] || [];
+        }""") == drawing
         page.reload()
         page.locator(".drawing-layer").first.wait_for()
         page.wait_for_function(
@@ -87,7 +93,10 @@ def main():
         )
         page.get_by_text("자동 분석 · 표시 설정", exact=True).click()
         assert not page.get_by_label("자동 분석 전체 ON/OFF", exact=True).is_checked()
-        assert page.evaluate("localStorage.getItem('cme.drawings.v1.NQ')") == drawing
+        assert page.evaluate("""() => {
+            const p=JSON.parse(localStorage.getItem('cme.workstation.preferences.v2')||'{}');
+            return p.chart?.drawings?.['NQ_YAHOO_MAX_HISTORY:1D'] || [];
+        }""") == drawing
         page.get_by_label("자동 분석 전체 ON/OFF", exact=True).check()
         page.get_by_role("tab", name="월별 전망", exact=True).click()
         page.locator(".forecast-table tbody tr").first.wait_for(timeout=60000)
@@ -100,7 +109,7 @@ def main():
             page.locator(".asset-selector button").filter(has_text=asset + " ·").click()
             page.get_by_role("tab", name="월별 전망", exact=True).click()
             page.locator(".forecast-table tbody tr").first.wait_for(timeout=60000)
-            assert page.locator(".forecast-table tbody tr").count() == 7
+            assert page.locator(".forecast-table tbody tr.predictive-row, .forecast-table tbody tr.benchmark-row").count() == 7
             page.get_by_role("tab", name="전략 / 거래 위험", exact=True).click()
             page.get_by_role("tabpanel").get_by_text(
                 "복수 실행 제한", exact=True
