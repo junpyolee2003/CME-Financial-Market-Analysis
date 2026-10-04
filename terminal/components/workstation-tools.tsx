@@ -707,29 +707,35 @@ function useAssetBundle(initial = "NQ") {
     [bundle, setBundle] = useState<any>(null);
   useEffect(() => {
     let alive = true;
-    Promise.all([
-      api.assetState(asset),
-      api.resource(`/api/v1/assets/${asset}/forecast`),
-      api.resource(`/api/v1/assets/${asset}/strategy`),
-      api.calendar(),
-    ]).then(([state, forecast, strategy, calendar]) => {
-      if (alive)
-        setBundle({
-          asset,
-          state: state.ok ? state.data : null,
-          forecast: forecast.ok ? forecast.data : null,
-          strategy: strategy.ok ? strategy.data : null,
-          calendar: calendar.ok ? calendar.data : null,
-          asOf: new Date().toISOString(),
-          source_roles: [
-            "FROZEN_PART6C",
-            "FROZEN_PART7",
-            "CURRENT_RUNTIME_CONTEXT",
-          ],
-        });
-    });
+    const load = () =>
+      void Promise.all([
+        api.assetState(asset),
+        api.resource(`/api/v1/assets/${asset}/forecast`),
+        api.resource(`/api/v1/assets/${asset}/strategy`),
+        api.calendar(),
+      ]).then(([state, forecast, strategy, calendar]) => {
+        if (alive)
+          setBundle({
+            asset,
+            state: state.ok ? state.data : null,
+            forecast: forecast.ok ? forecast.data : null,
+            strategy: strategy.ok ? strategy.data : null,
+            calendar: calendar.ok ? calendar.data : null,
+            asOf: new Date().toISOString(),
+            source_roles: [
+              "FROZEN_PART6C",
+              "FROZEN_PART7",
+              "CURRENT_RUNTIME_CONTEXT",
+            ],
+          });
+      });
+    load();
+    const timer = window.setInterval(load, 60_000);
+    window.addEventListener("cme-runtime-refresh", load);
     return () => {
       alive = false;
+      window.clearInterval(timer);
+      window.removeEventListener("cme-runtime-refresh", load);
     };
   }, [asset]);
   return { asset, setAsset, bundle };
@@ -1396,41 +1402,47 @@ export function ReportsTool() {
   const [allAssets, setAllAssets] = useState<any>(null);
   useEffect(() => {
     let active = true;
-    void Promise.all([
-      api.macroOverview(),
-      api.calendar(),
-      api.resource("/api/v1/dashboard/data-status"),
-      ...ASSETS.flatMap((asset) => [
-        api.resource(`/api/v1/assets/${asset}/forecast`),
-        api.resource(`/api/v1/assets/${asset}/strategy`),
-        api.assetState(asset),
-      ]),
-    ]).then(([macro, calendar, status, ...assetRows]) => {
-      if (!active) return;
-      setAllAssets({
-        macro: macro.ok ? macro.data : null,
-        calendar: calendar.ok ? calendar.data : null,
-        providerHealth: status.ok ? status.data : null,
-        assets: Object.fromEntries(
-          ASSETS.map((asset, index) => {
-            const [forecast, strategy, state] = assetRows.slice(
-              index * 3,
-              index * 3 + 3,
-            );
-            return [
-              asset,
-              {
-                forecast: forecast.ok ? forecast.data : null,
-                strategy: strategy.ok ? strategy.data : null,
-                state: state.ok ? state.data : null,
-              },
-            ];
-          }),
-        ),
+    const load = () =>
+      void Promise.all([
+        api.macroOverview(),
+        api.calendar(),
+        api.resource("/api/v1/dashboard/data-status"),
+        ...ASSETS.flatMap((asset) => [
+          api.resource(`/api/v1/assets/${asset}/forecast`),
+          api.resource(`/api/v1/assets/${asset}/strategy`),
+          api.assetState(asset),
+        ]),
+      ]).then(([macro, calendar, status, ...assetRows]) => {
+        if (!active) return;
+        setAllAssets({
+          macro: macro.ok ? macro.data : null,
+          calendar: calendar.ok ? calendar.data : null,
+          providerHealth: status.ok ? status.data : null,
+          assets: Object.fromEntries(
+            ASSETS.map((asset, index) => {
+              const [forecast, strategy, state] = assetRows.slice(
+                index * 3,
+                index * 3 + 3,
+              );
+              return [
+                asset,
+                {
+                  forecast: forecast.ok ? forecast.data : null,
+                  strategy: strategy.ok ? strategy.data : null,
+                  state: state.ok ? state.data : null,
+                },
+              ];
+            }),
+          ),
+        });
       });
-    });
+    load();
+    const timer = window.setInterval(load, 60_000);
+    window.addEventListener("cme-runtime-refresh", load);
     return () => {
       active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("cme-runtime-refresh", load);
     };
   }, []);
   const assetSummaries = Object.fromEntries(
