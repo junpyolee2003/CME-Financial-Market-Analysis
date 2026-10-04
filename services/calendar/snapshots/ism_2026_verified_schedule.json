@@ -1,0 +1,86 @@
+{
+  "source_id": "ism",
+  "provider": "Institute for Supply Management",
+  "source_url": "https://www.ismworld.org/supply-management-news-and-reports/reports/rob-report-calendar/",
+  "verified_at": "2026-10-04",
+  "valid_through": "2026-12-03",
+  "publisher_time_text": "10:00 a.m. (EST)",
+  "canonical_timezone": "America/New_York",
+  "verification_method": "OFFICIAL_ISM_RELEASE_DATE_CALENDAR",
+  "schedule_basis": "OFFICIAL_PUBLISHED_SCHEDULE_VERIFIED_SNAPSHOT",
+  "note": "2026 explicit published Manufacturing/Services PMI release dates only; Supply Chain Planning Forecast rows excluded; no business-day date synthesis.",
+  "rows": [
+    {
+      "month": "January",
+      "year": 2026,
+      "manufacturing_day": 5,
+      "services_day": 7
+    },
+    {
+      "month": "February",
+      "year": 2026,
+      "manufacturing_day": 2,
+      "services_day": 4
+    },
+    {
+      "month": "March",
+      "year": 2026,
+      "manufacturing_day": 2,
+      "services_day": 4
+    },
+    {
+      "month": "April",
+      "year": 2026,
+      "manufacturing_day": 1,
+      "services_day": 6
+    },
+    {
+      "month": "May",
+      "year": 2026,
+      "manufacturing_day": 1,
+      "services_day": 5
+    },
+    {
+      "month": "June",
+      "year": 2026,
+      "manufacturing_day": 1,
+      "services_day": 3
+    },
+    {
+      "month": "July",
+      "year": 2026,
+      "manufacturing_day": 1,
+      "services_day": 6
+    },
+    {
+      "month": "August",
+      "year": 2026,
+      "manufacturing_day": 3,
+      "services_day": 5
+    },
+    {
+      "month": "September",
+      "year": 2026,
+      "manufacturing_day": 1,
+      "services_day": 3
+    },
+    {
+      "month": "October",
+      "year": 2026,
+      "manufacturing_day": 1,
+      "services_day": 5
+    },
+    {
+      "month": "November",
+      "year": 2026,
+      "manufacturing_day": 2,
+      "services_day": 4
+    },
+    {
+      "month": "December",
+      "year": 2026,
+      "manufacturing_day": 1,
+      "services_day": 3
+    }
+  ]
+}

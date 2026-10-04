@@ -46,6 +46,7 @@ def main() -> int:
         print(
             "source_id\tstatus\tevents\tnearest\terror_type\tsafe_message"
             "\tuniverse_count\tuniverse_role\tmatched_earnings\tfuture_earnings"
+            "\tdelivery_mode\tlive_access"
         )
         for row in sorted(rows, key=lambda item: item["source_id"]):
             print(
@@ -64,6 +65,8 @@ def main() -> int:
                         row.get("universe_source_role"),
                         row.get("matched_earnings_security_count"),
                         row.get("future_earnings_event_count"),
+                        row.get("schedule_delivery_mode"),
+                        row.get("live_access_status"),
                     )
                 )
             )

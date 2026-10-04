@@ -37,7 +37,92 @@ from services.calendar.sources import (
 
 ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT = ROOT / "analysis/integration/part8_1/verified_schedule_snapshot.json"
+ISM_VERIFIED_SNAPSHOT = (
+    ROOT / "services/calendar/snapshots/ism_2026_verified_schedule.json"
+)
 CADENCE = 21600
+
+
+def _is_ism_captcha_challenge(text):
+    value = (text or "").lower()
+    return (
+        "captcha_form" in value
+        and ("grecaptcha" in value or "recaptcha" in value)
+        and "/captcha_resp" in value
+    )
+
+
+def _load_ism_verified_snapshot(today):
+    if not ISM_VERIFIED_SNAPSHOT.is_file():
+        raise ValueError("ISM_VERIFIED_SNAPSHOT_MISSING")
+    raw = ISM_VERIFIED_SNAPSHOT.read_text(encoding="utf-8")
+    try:
+        data = json.loads(raw)
+        verified_at = date.fromisoformat(data["verified_at"])
+        valid_through = date.fromisoformat(data["valid_through"])
+    except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+        raise ValueError("ISM_VERIFIED_SNAPSHOT_SCHEMA_INVALID")
+
+    if data.get("source_id") != "ism" or data.get("source_url") != ISM_RELEASE_CALENDAR_URL:
+        raise ValueError("ISM_VERIFIED_SNAPSHOT_SOURCE_INVALID")
+    if today < verified_at:
+        raise ValueError("ISM_VERIFIED_SNAPSHOT_NOT_YET_VALID")
+    if today > valid_through:
+        raise ValueError("ISM_VERIFIED_SNAPSHOT_EXPIRED")
+    if data.get("publisher_time_text") != "10:00 a.m. (EST)":
+        raise ValueError("ISM_VERIFIED_SNAPSHOT_TIME_INVALID")
+
+    rows = data.get("rows")
+    if not isinstance(rows, list) or len(rows) != 12:
+        raise ValueError("ISM_VERIFIED_SNAPSHOT_ROWS_INVALID")
+    semantic_rows = []
+    for row in rows:
+        try:
+            month = str(row["month"])
+            year = int(row["year"])
+            manufacturing_day = int(row["manufacturing_day"])
+            services_day = int(row["services_day"])
+        except (KeyError, TypeError, ValueError):
+            raise ValueError("ISM_VERIFIED_SNAPSHOT_ROWS_INVALID")
+        if year != 2026 or not re.fullmatch(r"[A-Z][a-z]+", month):
+            raise ValueError("ISM_VERIFIED_SNAPSHOT_ROWS_INVALID")
+        semantic_rows.append(
+            f"{month} {year} {manufacturing_day} {services_day}"
+        )
+
+    semantic_text = " ".join(
+        [
+            "Release Dates for the ISM Manufacturing and Services PMI Reports",
+            "The ISM Manufacturing PMI Report and ISM Services PMI Report are released at",
+            data["publisher_time_text"],
+            "2026 ISM PMI Reports Release Dates",
+            "Month Manufacturing PMI Services PMI",
+            *semantic_rows,
+        ]
+    )
+    events = parse_ism(semantic_text)
+    if len(events) != 24:
+        raise ValueError("ISM_VERIFIED_SNAPSHOT_PARSE_INVALID")
+
+    for item in events:
+        item.update(
+            source_url=ISM_RELEASE_CALENDAR_URL,
+            source_role="OFFICIAL_PUBLISHED_SCHEDULE_VERIFIED_SNAPSHOT",
+            schedule_basis=data["schedule_basis"],
+            snapshot_verified_at=data["verified_at"],
+            snapshot_valid_through=data["valid_through"],
+            snapshot_verification_method=data["verification_method"],
+        )
+    metadata = {
+        "schedule_delivery_mode": "VERIFIED_OFFICIAL_SNAPSHOT_FALLBACK",
+        "live_access_status": "CAPTCHA_CHALLENGE",
+        "access_status": "ACCESS_BLOCKED_CAPTCHA_SNAPSHOT_FALLBACK",
+        "parser_status": "VERIFIED_SNAPSHOT_PARSED",
+        "snapshot_verified_at": data["verified_at"],
+        "snapshot_valid_through": data["valid_through"],
+        "snapshot_source_url": data["source_url"],
+    }
+    return events, raw, metadata
 
 
 def collect(source, today, fetcher=fetch):
@@ -105,13 +190,16 @@ def collect(source, today, fetcher=fetch):
     elif source == "ism":
         body = fetcher(url)
         texts.append(body)
+        captcha_seen = _is_ism_captcha_challenge(body)
         events = parse_ism(body)
         attempted_urls = {url}
+
         if not any(event["scheduled_date"] >= today.isoformat() for event in events):
             for linked_url in official_ism_schedule_urls(body, url):
                 attempted_urls.add(linked_url)
                 linked_body = fetcher(linked_url)
                 texts.append(linked_body)
+                captcha_seen = captcha_seen or _is_ism_captcha_challenge(linked_body)
                 linked_events = parse_ism(linked_body)
                 if any(
                     event["scheduled_date"] >= today.isoformat()
@@ -120,17 +208,14 @@ def collect(source, today, fetcher=fetch):
                     url = linked_url
                     events = linked_events
                     break
-        # Native Windows may receive a landing-page variant that omits the
-        # View Calendar anchor. The official release-calendar URL is stable and
-        # publisher-owned, so try it directly when discovery yielded no
-        # verified future schedule. Dates are still parsed only from explicit
-        # published rows; no business-day calculation is performed.
+
         if (
             not any(event["scheduled_date"] >= today.isoformat() for event in events)
             and ISM_RELEASE_CALENDAR_URL not in attempted_urls
         ):
             direct_body = fetcher(ISM_RELEASE_CALENDAR_URL)
             texts.append(direct_body)
+            captcha_seen = captcha_seen or _is_ism_captcha_challenge(direct_body)
             direct_events = parse_ism(direct_body)
             if any(
                 event["scheduled_date"] >= today.isoformat()
@@ -138,6 +223,16 @@ def collect(source, today, fetcher=fetch):
             ):
                 url = ISM_RELEASE_CALENDAR_URL
                 events = direct_events
+
+        if (
+            not any(event["scheduled_date"] >= today.isoformat() for event in events)
+            and captcha_seen
+        ):
+            events, snapshot_raw, snapshot_metadata = _load_ism_verified_snapshot(today)
+            texts = [snapshot_raw]
+            url = ISM_RELEASE_CALENDAR_URL
+            coverage_metadata.update(snapshot_metadata)
+
         for item in events:
             item["source_url"] = url
     else:

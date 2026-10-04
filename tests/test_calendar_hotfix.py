@@ -203,6 +203,52 @@ def test_ism_follows_only_official_calendar_link_and_never_synthesizes(tmp_path)
     assert calls == [ISM_REPORTS_URL, ISM_RELEASE_CALENDAR_URL]
 
 
+def test_ism_captcha_uses_verified_snapshot_and_expires(tmp_path):
+    captcha = """<html><body><form name="captcha_form" action="/captcha_resp">
+    <input type="hidden" name="rtoken"></form>
+    <script>grecaptcha.execute('site-key', {action: 'captcha_resp'})</script>
+    </body></html>"""
+
+    status = refresh_source(
+        "ism",
+        RuntimeStateStore(tmp_path),
+        ENDPOINT_NOW,
+        lambda _: captcha,
+    )
+    assert status["status"] == "VERIFIED_FUTURE_SCHEDULE"
+    assert status["schedule_delivery_mode"] == "VERIFIED_OFFICIAL_SNAPSHOT_FALLBACK"
+    assert status["live_access_status"] == "CAPTCHA_CHALLENGE"
+    assert status["access_status"] == "ACCESS_BLOCKED_CAPTCHA_SNAPSHOT_FALLBACK"
+    assert status["parser_status"] == "VERIFIED_SNAPSHOT_PARSED"
+    assert status["source_url"] == ISM_RELEASE_CALENDAR_URL
+    assert status["snapshot_verified_at"] == "2026-10-04"
+    assert status["snapshot_valid_through"] == "2026-12-03"
+    assert status["nearest_verified_future_event"].startswith("2026-10-05T10:00")
+    assert {
+        (row["event_subtype"], row["scheduled_date"])
+        for row in status["events"]
+    } == {
+        ("ISM_SERVICES", "2026-10-05"),
+        ("ISM_MANUFACTURING", "2026-11-02"),
+        ("ISM_SERVICES", "2026-11-04"),
+        ("ISM_MANUFACTURING", "2026-12-01"),
+        ("ISM_SERVICES", "2026-12-03"),
+    }
+    assert all(
+        row["source_role"] == "OFFICIAL_PUBLISHED_SCHEDULE_VERIFIED_SNAPSHOT"
+        for row in status["events"]
+    )
+
+    expired = refresh_source(
+        "ism",
+        RuntimeStateStore(tmp_path / "expired"),
+        datetime(2026, 12, 4, tzinfo=timezone.utc),
+        lambda _: captcha,
+    )
+    assert expired["status"] == "SOURCE_ERROR"
+    assert expired["safe_error_reason"] == "ISM_VERIFIED_SNAPSHOT_EXPIRED"
+
+
 def test_earnings_uses_current_universe_sessions_and_share_class_ids(tmp_path):
     universe = tmp_path / "universe.csv"
     write_universe(universe)
