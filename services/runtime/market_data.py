@@ -46,7 +46,7 @@ BINANCE_INTERVALS = {
 
 MASSIVE_BASE = os.getenv("MASSIVE_FUTURES_BASE_URL", "https://api.massive.com").rstrip("/")
 BINANCE_REST_BASE = os.getenv("BINANCE_FUTURES_REST_BASE", "https://fapi.binance.com").rstrip("/")
-BINANCE_WS_BASE = os.getenv("BINANCE_FUTURES_WS_BASE", "wss://fstream.binance.com").rstrip("/")
+BINANCE_WS_BASE = os.getenv("BINANCE_FUTURES_WS_BASE", "wss://fstream.binance.com/market").rstrip("/")
 
 
 class MarketDataError(RuntimeError):
