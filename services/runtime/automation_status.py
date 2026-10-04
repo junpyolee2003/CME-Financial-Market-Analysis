@@ -10,6 +10,7 @@ from .store import RuntimeStateStore
 JOB_CONTRACTS: dict[str, dict[str, Any]] = {
     "calendar": {"classification": "AUTO", "cadence_seconds": 3600, "scope": "Official economic, earnings, policy and geopolitical schedules"},
     "market": {"classification": "AUTO", "cadence_seconds": 900, "scope": "Yahoo auxiliary NQ/GC/SI/CL/NG and cross-asset daily bars"},
+    "fast_market": {"classification": "AUTO_DERIVED", "cadence_seconds": 60, "scope": "Binance TradFi proxy intraday momentum/volatility overlay; never CME execution price"},
     "context": {"classification": "AUTO", "cadence_seconds": 21600, "scope": "Yahoo auxiliary completed-EOD DXY context"},
     "fred": {"classification": "AUTO", "cadence_seconds": 21600, "scope": "FRED current macro series"},
     "eia": {"classification": "AUTO", "cadence_seconds": 86400, "scope": "EIA energy fundamentals"},
