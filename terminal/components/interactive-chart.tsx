@@ -339,15 +339,19 @@ export function InteractiveChart({
     const eventDates = new Map(
       events.map((e) => [e.time.slice(0, 10), e.title]),
     );
-    const markers = bars
-      .filter((b) => eventDates.has(b.event_time.slice(0, 10)))
-      .map((b) => ({
+    const markedDates = new Set<string>();
+    const markers = bars.flatMap((b) => {
+      const date = b.event_time.slice(0, 10);
+      if (!eventDates.has(date) || markedDates.has(date)) return [];
+      markedDates.add(date);
+      return [{
         time: (Date.parse(b.event_time) / 1000) as UTCTimestamp,
         position: "aboveBar" as const,
         shape: "circle" as const,
         color: "#f6c85f",
         text: undefined,
-      }));
+      }];
+    });
     createSeriesMarkers(
       main,
       overlays.master && overlays.events ? markers : [],
