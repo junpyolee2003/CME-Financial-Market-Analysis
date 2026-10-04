@@ -511,7 +511,7 @@ export function AssetWorkspace() {
               {selected} / {asset[2]}
             </small>
           </h1>
-          <p>보조 연속선물·기술분석 자동 갱신 · 실제 CME 계약 가격·옵션·주문 기준은 권한 공급자 필요</p>
+          <p>보조 연속선물·기술분석 자동 갱신 · 실제 CME 계약 가격·옵션·주문 기준은 권한 공급자 필요 · Yahoo 선택 시 당일 일봉 미완성 가능</p>
         </div>
         <Badge
           value={forecast?.provenance?.freshness_status ?? "UNAVAILABLE"}
