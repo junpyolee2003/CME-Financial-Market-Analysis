@@ -549,6 +549,7 @@ def test_official_issuer_ir_date_overrides_provider_conflict():
     assert official[0]["scheduled_date"] == "2026-10-28"
     assert official[0]["time_precision"] == "AMC"
     assert official[0]["source_role"] == "OFFICIAL_ISSUER_PUBLISHED_SCHEDULE"
+    assert official[0]["source"] == "META PLATFORMS INC 공식 IR"
 
     provider = [
         {

@@ -1088,7 +1088,6 @@ def parse_issuer_earnings_ir(text, ticker, company_name, source_url):
                 zone="America/New_York",
                 precision=precision,
                 importance="HIGH",
-                source=f"{company_name} 공식 IR",
                 source_url=source_url,
                 source_role="OFFICIAL_ISSUER_PUBLISHED_SCHEDULE",
                 source_identifier=(
@@ -1105,6 +1104,7 @@ def parse_issuer_earnings_ir(text, ticker, company_name, source_url):
             item["event_id"] = (
                 f"earnings:NDX_EARNINGS:{release_day.isoformat()}:RELEASE:{ticker}:IR"
             )
+            item["source"] = f"{company_name} 공식 IR"
             rows.append(item)
     return _deduplicate_events(rows)
 
