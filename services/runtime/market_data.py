@@ -48,6 +48,8 @@ MASSIVE_BASE = os.getenv("MASSIVE_FUTURES_BASE_URL", "https://api.massive.com").
 BINANCE_REST_BASE = os.getenv("BINANCE_FUTURES_REST_BASE", "https://fapi.binance.com").rstrip("/")
 BINANCE_WS_BASE = os.getenv("BINANCE_FUTURES_WS_BASE", "wss://fstream.binance.com/market").rstrip("/")
 
+_PROXY_HISTORY_CACHE: dict[tuple[str, str], dict] = {}
+
 
 class MarketDataError(RuntimeError):
     pass
@@ -331,6 +333,25 @@ def fetch_binance_proxy_history(asset: str, interval: str, *, page_limit: int = 
     """
     asset = _asset(asset)
     seconds = _seconds(interval)
+    cache_key = (asset, interval)
+    cached = _PROXY_HISTORY_CACHE.get(cache_key)
+    if cached:
+        recent = fetch_binance_proxy_bars(asset, interval, 1500)
+        merged = {bar["event_time"]: bar for bar in cached.get("bars", [])}
+        for bar in recent.get("bars", []):
+            merged[bar["event_time"]] = bar
+        bars = [merged[key] for key in sorted(merged)]
+        refreshed = _binance_proxy_payload(
+            asset,
+            interval,
+            bars,
+            history_mode="PROVIDER_MAX_AVAILABLE_FROM_LISTING",
+            history_complete=bool(cached.get("history_complete")),
+            page_count=int(cached.get("history_page_count") or 0),
+        )
+        _PROXY_HISTORY_CACHE[cache_key] = refreshed
+        return refreshed
+
     symbol = BINANCE_PROXY_SYMBOLS.get(asset)
     if not symbol:
         raise MarketDataError(f"BINANCE_PROXY_NOT_CONFIGURED:{asset}")
@@ -382,7 +403,7 @@ def fetch_binance_proxy_history(asset: str, interval: str, *, page_limit: int = 
     if interval == "10m":
         bars = _aggregate_bars(bars, seconds)
 
-    return _binance_proxy_payload(
+    result = _binance_proxy_payload(
         asset,
         interval,
         bars,
@@ -390,6 +411,8 @@ def fetch_binance_proxy_history(asset: str, interval: str, *, page_limit: int = 
         history_complete=complete,
         page_count=page_count,
     )
+    _PROXY_HISTORY_CACHE[cache_key] = result
+    return result
 
 
 @dataclass
