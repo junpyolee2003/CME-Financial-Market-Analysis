@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import os
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from math import isfinite
 from typing import AsyncIterator
 
@@ -428,7 +428,12 @@ class ProxyBarBuilder:
     def _bucket(self, event_time: datetime, received_at: datetime) -> int:
         if event_time.tzinfo is None or received_at.tzinfo is None:
             raise MarketDataError("PROXY_TIMESTAMP_MUST_BE_TIMEZONE_AWARE")
-        return int(event_time.timestamp()) // _seconds(self.interval) * _seconds(self.interval)
+        if self.interval == "1W":
+            utc = event_time.astimezone(timezone.utc)
+            monday = utc.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=utc.weekday())
+            return int(monday.timestamp())
+        seconds = _seconds(self.interval)
+        return int(event_time.timestamp()) // seconds * seconds
 
     def accept(self, event_time: datetime, price: float, size: float, received_at: datetime) -> dict:
         """Backward-compatible trade-tick builder used by existing tests/tools."""
