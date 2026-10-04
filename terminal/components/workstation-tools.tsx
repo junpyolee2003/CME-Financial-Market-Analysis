@@ -1502,6 +1502,19 @@ export function ReportsTool() {
         bundle?.state?.scenario_inputs?.payload?.operational,
     },
   };
+  const selectedAssetEvent =
+    (bundle?.calendar?.upcoming_30_days ?? []).find(
+      (event: any) =>
+        event?.importance === "HIGH" &&
+        Array.isArray(event?.affected_assets) &&
+        event.affected_assets.includes(asset),
+    ) ??
+    (bundle?.calendar?.upcoming_30_days ?? []).find(
+      (event: any) =>
+        Array.isArray(event?.affected_assets) &&
+        event.affected_assets.includes(asset),
+    ) ??
+    null;
   const reports = {
     "Daily Brief": {
       macro: allAssets?.macro,
@@ -1526,10 +1539,11 @@ export function ReportsTool() {
         "실제 CME 계약가격·CME 옵션 미연결. 일부 미래 일정은 공식 소스 확인 범위까지만 제공.",
     },
     "Event Note": {
-      event: bundle?.calendar?.next_verified_high_event,
-      consensus: null,
-      actual: null,
-      provenance: "VERIFIED_CALENDAR",
+      asset,
+      event: selectedAssetEvent,
+      consensus: selectedAssetEvent?.consensus ?? null,
+      actual: selectedAssetEvent?.actual ?? null,
+      provenance: selectedAssetEvent?.source_role ?? "VERIFIED_CALENDAR",
     },
     "Trade Playbook Report": currentPlaybook,
     "Portfolio Risk Summary": portfolioSummary(
