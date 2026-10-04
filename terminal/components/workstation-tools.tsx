@@ -1438,14 +1438,16 @@ export function ReportsTool() {
       >
         {Object.keys(reports).map((x) => (
           <option key={x} value={x}>
-            {{
-              "Daily Brief": "일일 브리프",
-              "Weekly Strategy Update": "주간 전략 업데이트",
-              "Event Note": "이벤트 노트",
-              "Trade Playbook Report": "거래 검토서",
-              "Portfolio Risk Summary": "포트폴리오 리스크 요약",
-              "Post-Trade Review": "거래 회고",
-            }[x] ?? x}
+            {(
+              {
+                "Daily Brief": "일일 브리프",
+                "Weekly Strategy Update": "주간 전략 업데이트",
+                "Event Note": "이벤트 노트",
+                "Trade Playbook Report": "거래 검토서",
+                "Portfolio Risk Summary": "포트폴리오 리스크 요약",
+                "Post-Trade Review": "거래 회고",
+              } as Record<string, string>
+            )[x] ?? x}
           </option>
         ))}
       </select>
