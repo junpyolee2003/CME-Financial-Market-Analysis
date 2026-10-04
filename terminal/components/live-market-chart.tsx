@@ -11,7 +11,7 @@ function upsertBar(rows: ChartBar[], next: ChartBar): ChartBar[] {
   const last = rows[rows.length - 1];
   if (last.event_time === next.event_time) return [...rows.slice(0, -1), next];
   if (Date.parse(next.event_time) > Date.parse(last.event_time))
-    return [...rows, next].slice(-1500);
+    return [...rows, next];
   const index = rows.findIndex((row) => row.event_time === next.event_time);
   if (index < 0) return rows;
   const copy = [...rows];
@@ -53,7 +53,7 @@ export function LiveMarketChart({
     const load = async () => {
       const result = longHistory
         ? await api.chart(`${asset}_AUTO_AUX`, interval)
-        : await api.marketBars(asset, "binance_proxy", interval, 1500);
+        : await api.marketBars(asset, "binance_proxy", interval, 1500, true);
 
       if (!active) return;
       if (!result.ok) {
@@ -75,10 +75,10 @@ export function LiveMarketChart({
     };
 
     void load();
-    const timer = window.setInterval(load, longHistory ? 60_000 : 60_000);
+    const timer = longHistory ? window.setInterval(load, 900_000) : undefined;
     return () => {
       active = false;
-      window.clearInterval(timer);
+      if (timer !== undefined) window.clearInterval(timer);
     };
   }, [asset, interval, longHistory]);
 
@@ -135,7 +135,7 @@ export function LiveMarketChart({
 
   const sourceText = longHistory
     ? `Yahoo Finance ${asset}=F · 연속선물 공급자 최대 이력 · 장기 분석 기준 · 실제 선택 CME 계약 아님`
-    : `Binance TradFi ${meta?.symbol ?? ""} · 장중 실시간 Proxy · Yahoo/CME 장기 가격축과 합성하지 않음 · CME 계약가격 아님`;
+    : `Binance TradFi ${meta?.symbol ?? ""} · 상장 이후 공급자 최대 과거 이력 + 실시간 Proxy · Yahoo/CME 장기 가격축과 합성하지 않음 · CME 계약가격 아님`;
 
   return (
     <div className="live-market-chart">
@@ -143,12 +143,12 @@ export function LiveMarketChart({
         <span>
           {longHistory
             ? "장기 차트 기준 · Yahoo 연속선물 최대 이력"
-            : "장중 차트 · Binance TradFi 실시간 Proxy"}
+            : "장중 차트 · Binance TradFi 상장 이후 최대 이력 + 실시간 Proxy"}
         </span>
         <span>
           {longHistory
             ? "1D/1W 분석·지표는 동일한 Yahoo 최대 이력 데이터 사용"
-            : "장중 Proxy는 단기 운용 오버레이 전용 · 장기 Yahoo 시계열과 가격을 이어붙이지 않음"}
+            : "1m~4h는 Proxy 상장 이후 최대 이력을 사용하며, 장기 Yahoo 시계열과는 동일 자산 분석 안에서 결합하되 가격축 자체는 합성하지 않음"}
         </span>
       </div>
 
