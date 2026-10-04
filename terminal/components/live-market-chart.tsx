@@ -146,7 +146,7 @@ export function LiveMarketChart({
         ? `Massive Futures ${meta?.contract ?? ""} · 실제 CME 계열 계약 · 지연 ${meta?.declared_delay_seconds ?? sourceInfo?.declared_delay_seconds ?? "?"}초`
         : sourceId === "research_history"
           ? "Yahoo 동결 장기 연구 연속선물 · 이전 차트 데이터 · 현재 자동자료 아님"
-          : "Yahoo 자동 보조 연속선물 · 최대 10년 일봉 · 실제 CME 계약/실시간 시세 아님";
+          : "Yahoo 자동 보조 연속선물 · 공급자 최대 일봉 이력 · 실제 CME 계약/실시간 시세 아님";
 
   return (
     <div className="live-market-chart">
@@ -173,7 +173,7 @@ export function LiveMarketChart({
             >
               실제 CME 계약 · Massive 지연
             </option>
-            <option value="yahoo_aux">현재 보조 연속선물 · Yahoo 10년</option>
+            <option value="yahoo_aux">현재 보조 연속선물 · Yahoo 최대 이력</option>
             <option value="research_history">이전 장기 연구 차트 · Yahoo 동결</option>
           </select>
         </label>
