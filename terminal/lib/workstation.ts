@@ -1043,10 +1043,13 @@ function scenarioBody(value: unknown): string {
     renderEvents(asReportObject(context).events) +
     reportCards(
       "사용자 조건",
-      Object.entries(asReportObject(row.userConditions)).map(([key, val]) => [
-        key.replace(/^scenario\.[^.]+\./, ""),
-        val,
-      ]),
+      Object.entries(asReportObject(row.userConditions)).map(
+        ([key, val]) =>
+          [
+            key.replace(/^scenario\.[^.]+\./, ""),
+            val,
+          ] as [string, unknown],
+      ),
     )
   );
 }
