@@ -35,6 +35,7 @@ export function LiveMarketChart({
   const [sourceId, setSourceId] = useState<SourceId>("binance_proxy");
   const [interval, setInterval] = useState("5m");
   const [bars, setBars] = useState<ChartBar[]>([]);
+  const [liveBar, setLiveBar] = useState<ChartBar | null>(null);
   const [meta, setMeta] = useState<any>(null);
   const [catalog, setCatalog] = useState<any[]>([]);
   const [error, setError] = useState("");
@@ -50,6 +51,7 @@ export function LiveMarketChart({
   useEffect(() => {
     let active = true;
     setBars([]);
+    setLiveBar(null);
     setMeta(null);
     setError("");
     const load = async () => {
@@ -96,7 +98,12 @@ export function LiveMarketChart({
         try {
           const message = JSON.parse(event.data);
           if (message.type === "bar" && message.bar) {
-            setBars((prior) => upsertBar(prior, message.bar as ChartBar));
+            const next = message.bar as ChartBar;
+            setLiveBar((prior) => {
+              if (prior && prior.event_time !== next.event_time)
+                setBars((rows) => upsertBar(rows, prior));
+              return next;
+            });
             setMeta((prior: any) => ({
               ...(prior ?? {}), ...message, status: "OK", freshness_status: "LIVE_PROXY",
             }));
@@ -160,6 +167,7 @@ export function LiveMarketChart({
       {error && <p className="warning">{error}</p>}
       <InteractiveChart
         bars={bars}
+        liveBar={liveBar}
         events={events}
         system={system}
         datasetId={`${asset}_${sourceId.toUpperCase()}`}
