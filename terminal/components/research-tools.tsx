@@ -27,7 +27,8 @@ export function ResearchTools({
 }) {
   const [kind, setKind] = useState("Daily Brief"),
     [note, setNote] = useState(""),
-    [saved, setSaved] = useState(false);
+    [saved, setSaved] = useState(false),
+    [exportStatus, setExportStatus] = useState("");
   useEffect(() => {
     const key = `${asset}:${kind}`;
     setNote(readPreferences().notes[key] ?? "");
@@ -47,7 +48,11 @@ export function ResearchTools({
       state,
       created_at: new Date().toISOString(),
     };
-    exportJson(`${asset}-${kind.replaceAll(" ", "-")}`, data);
+    setExportStatus(
+      exportJson(`${asset}-${kind.replaceAll(" ", "-")}`, data)
+        ? "JSON 다운로드를 시작했습니다."
+        : "JSON 내보내기에 실패했습니다.",
+    );
   };
   return (
     <details className="panel research-tools">
@@ -87,7 +92,11 @@ export function ResearchTools({
         로컬 저장
       </button>
       <button onClick={exportNote}>계약과 함께 JSON 내보내기</button>
-      <span role="status">{saved ? "이 브라우저에 저장됨" : ""}</span>
+      <span role="status" aria-live="polite">
+        {[saved ? "이 브라우저에 저장됨" : "", exportStatus]
+          .filter(Boolean)
+          .join(" · ")}
+      </span>
       <p>
         사용자 기록은 동결 모델에 반영되지 않습니다. API 키나 민감한 계좌정보를
         기록하지 마세요.

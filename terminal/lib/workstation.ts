@@ -437,43 +437,169 @@ export function journalAnalytics(entries: JournalEntry[]) {
   };
 }
 
-export function downloadBlob(name: string, data: BlobPart, type: string) {
-  const url = URL.createObjectURL(new Blob([data], { type })),
-    a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
+export function downloadBlob(
+  name: string,
+  data: BlobPart,
+  type: string,
+): boolean {
+  if (typeof document === "undefined" || typeof URL === "undefined") return false;
+  const host = document.body ?? document.documentElement;
+  if (!host) return false;
+  try {
+    const url = URL.createObjectURL(new Blob([data], { type })),
+      a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.style.display = "none";
+    a.rel = "noopener";
+    host.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    return true;
+  } catch {
+    return false;
+  }
 }
-export function exportJson(name: string, payload: unknown) {
-  downloadBlob(
+
+export function exportJson(name: string, payload: unknown): boolean {
+  return downloadBlob(
     `${name}.json`,
     JSON.stringify(payload, null, 2),
-    "application/json",
+    "application/json;charset=utf-8",
   );
 }
-export function exportCsv(name: string, rows: Record<string, unknown>[]) {
+
+export function exportCsv(
+  name: string,
+  rows: Record<string, unknown>[],
+): boolean {
   const keys = [...new Set(rows.flatMap(Object.keys))],
-    quote = (v: unknown) => `"${String(v ?? "").replaceAll('"', '""')}"`;
-  downloadBlob(
+    encode = (value: unknown) =>
+      value !== null && typeof value === "object"
+        ? JSON.stringify(value)
+        : String(value ?? ""),
+    quote = (value: unknown) => `"${encode(value).replaceAll('"', '""')}"`;
+  return downloadBlob(
     `${name}.csv`,
     [
       keys.map(quote).join(","),
-      ...rows.map((r) => keys.map((k) => quote(r[k])).join(",")),
+      ...rows.map((row) => keys.map((key) => quote(row[key])).join(",")),
     ].join("\n"),
-    "text/csv",
+    "text/csv;charset=utf-8",
   );
 }
-export async function copyJson(payload: unknown) {
-  await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+
+export async function copyJson(
+  payload: unknown,
+): Promise<"CLIPBOARD_API" | "TEXTAREA_FALLBACK"> {
+  const text = JSON.stringify(payload, null, 2);
+  if (
+    typeof navigator !== "undefined" &&
+    navigator.clipboard?.writeText &&
+    (typeof window === "undefined" || window.isSecureContext)
+  ) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return "CLIPBOARD_API";
+    } catch {
+    }
+  }
+  if (typeof document === "undefined") throw new Error("CLIPBOARD_UNAVAILABLE");
+  const host = document.body ?? document.documentElement;
+  if (!host) throw new Error("CLIPBOARD_UNAVAILABLE");
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.left = "-9999px";
+  textarea.style.top = "0";
+  host.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  let copied = false;
+  try {
+    copied = Boolean(document.execCommand?.("copy"));
+  } finally {
+    textarea.remove();
+  }
+  if (!copied) throw new Error("CLIPBOARD_PERMISSION_DENIED");
+  return "TEXTAREA_FALLBACK";
 }
-export function printReport(title: string, payload: unknown) {
-  const popup = window.open("", "_blank", "noopener,noreferrer");
-  if (!popup) return false;
-  popup.document.write(
-    `<title>${title}</title><style>body{font:12px system-ui;padding:30px}pre{white-space:pre-wrap}</style><h1>${title}</h1><p>생성 시각 ${new Date().toISOString()}</p><pre>${JSON.stringify(payload, null, 2).replaceAll("<", "&lt;")}</pre>`,
-  );
-  popup.document.close();
-  popup.print();
-  return true;
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function reportHtml(title: string, payload: unknown): string {
+  const body = escapeHtml(JSON.stringify(payload, null, 2));
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
+<style>
+@page{margin:14mm}
+body{font:12px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#111;padding:18px}
+h1{font-size:22px;margin:0 0 8px}
+.meta{color:#555;margin-bottom:18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #ddd;border-radius:8px;padding:14px;background:#fafafa}
+@media print{body{padding:0}pre{border-color:#ccc}}
+</style></head><body><h1>${escapeHtml(title)}</h1><p class="meta">생성 시각 ${new Date().toISOString()}</p><pre>${body}</pre></body></html>`;
+}
+
+function printViaIframe(html: string): boolean {
+  if (typeof document === "undefined") return false;
+  const host = document.body ?? document.documentElement;
+  if (!host) return false;
+  try {
+    const frame = document.createElement("iframe");
+    frame.setAttribute("aria-hidden", "true");
+    frame.style.position = "fixed";
+    frame.style.right = "0";
+    frame.style.bottom = "0";
+    frame.style.width = "1px";
+    frame.style.height = "1px";
+    frame.style.opacity = "0";
+    frame.style.pointerEvents = "none";
+    host.appendChild(frame);
+    const targetWindow = frame.contentWindow,
+      targetDocument = frame.contentDocument;
+    if (!targetWindow || !targetDocument) {
+      frame.remove();
+      return false;
+    }
+    targetDocument.open();
+    targetDocument.write(html);
+    targetDocument.close();
+    window.setTimeout(() => {
+      try {
+        targetWindow.focus();
+        targetWindow.print();
+      } finally {
+        window.setTimeout(() => frame.remove(), 1000);
+      }
+    }, 50);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function printReport(title: string, payload: unknown): boolean {
+  const html = reportHtml(title, payload);
+  try {
+    const popup = window.open("", "_blank", "width=960,height=720");
+    if (popup) {
+      popup.opener = null;
+      popup.document.open();
+      popup.document.write(html);
+      popup.document.close();
+      popup.focus();
+      popup.print();
+      return true;
+    }
+  } catch {
+  }
+  return printViaIframe(html);
 }

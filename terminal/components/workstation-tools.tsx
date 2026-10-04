@@ -1551,7 +1551,15 @@ export function SettingsTool() {
           ))}
       </div>
       <p>입력창/선택/편집 중에는 단축키가 실행되지 않습니다.</p>
-      <button onClick={() => exportJson("cme-user-preferences", p)}>
+      <button
+        onClick={() =>
+          setStatus(
+            exportJson("cme-user-preferences", p)
+              ? "설정 JSON 다운로드를 시작했습니다."
+              : "설정 JSON 내보내기에 실패했습니다.",
+          )
+        }
+      >
         설정 JSON 내보내기
       </button>
       <button onClick={() => void backup()}>프로젝트 로컬 백업</button>
@@ -1750,24 +1758,60 @@ export function ExportBar({
   rows?: Record<string, unknown>[];
 }) {
   const [status, setStatus] = useState("");
+  const fileStatus = (label: string, ok: boolean) =>
+    setStatus(
+      ok
+        ? `${label} 다운로드를 시작했습니다.`
+        : `${label} 내보내기에 실패했습니다.`,
+    );
   return (
     <div className="export-bar">
-      <button onClick={() => exportJson(name, payload)}>JSON</button>
-      {rows && <button onClick={() => exportCsv(name, rows)}>CSV</button>}
+      <button onClick={() => fileStatus("JSON", exportJson(name, payload))}>
+        JSON
+      </button>
+      {rows && (
+        <button onClick={() => fileStatus("CSV", exportCsv(name, rows))}>
+          CSV
+        </button>
+      )}
       <button
         onClick={() => {
-          void copyJson(payload).then(() => setStatus("클립보드 복사 완료"));
+          void copyJson(payload)
+            .then((mode) =>
+              setStatus(
+                mode === "CLIPBOARD_API"
+                  ? "클립보드 복사 완료"
+                  : "클립보드 복사 완료 · 브라우저 호환 모드",
+              ),
+            )
+            .catch(() =>
+              setStatus("클립보드 권한이 차단되어 복사하지 못했습니다."),
+            );
         }}
       >
         Clipboard
       </button>
-      <button onClick={() => printReport(name, payload)}>PDF / 인쇄</button>
       <button
-        onClick={() => setStatus("PNG는 차트 화면의 PNG 버튼에서 생성합니다.")}
+        onClick={() =>
+          setStatus(
+            printReport(name, payload)
+              ? "인쇄 창을 열었습니다. PDF 저장은 인쇄 창에서 선택하세요."
+              : "인쇄 창을 열지 못했습니다. 브라우저 인쇄 권한을 확인하세요.",
+          )
+        }
       >
-        PNG 안내
+        PDF / 인쇄
       </button>
-      <span role="status">{status}</span>
+      <button
+        onClick={() =>
+          setStatus("PNG 파일은 상품 분석 차트 상단의 PNG 버튼에서 저장합니다.")
+        }
+      >
+        PNG 위치 안내
+      </button>
+      <span role="status" aria-live="polite">
+        {status}
+      </span>
     </div>
   );
 }

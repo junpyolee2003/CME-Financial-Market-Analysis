@@ -247,5 +247,13 @@ describe("Pass B workstation contracts", () => {
     expect(shell).toContain('event.key.toLowerCase() === "k"');
     for (const handler of ["exportJson", "exportCsv", "copyJson", "printReport"])
       expect(tools).toContain(handler);
+    const workstation = readFileSync("lib/workstation.ts", "utf8");
+    expect(workstation).toContain("host.appendChild(a)");
+    expect(workstation).toContain("window.setTimeout(() => URL.revokeObjectURL(url)");
+    expect(workstation).toContain('document.execCommand?.("copy")');
+    expect(workstation).toContain("printViaIframe");
+    expect(tools).toContain("JSON 다운로드를 시작했습니다.");
+    expect(tools).toContain("PDF 저장은 인쇄 창에서 선택하세요.");
+    expect(tools).toContain("PNG 위치 안내");
   });
 });
