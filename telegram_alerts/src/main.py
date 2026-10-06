@@ -113,6 +113,8 @@ async def run_live(dry_run: bool, for_seconds: float | None = None) -> int:
         deduper = Deduper(settings.dedupe.window_minutes, settings.dedupe.threshold, await storage.next_story_id())
         team = DRY_RUN_CHAT if dry_run else secrets.team_chat_id
         await storage.upsert_subscriber(team, "group", settings.team_default_mode)
+        if not dry_run:  # chat 0 is the console placeholder of dry-run; Telegram rejects it
+            await storage.deactivate_subscriber(DRY_RUN_CHAT)
         registry = Registry(storage)
         await registry.load()
         if dry_run:  # console only: ignore DM subscribers stored by a live run
@@ -136,7 +138,8 @@ async def run_live(dry_run: bool, for_seconds: float | None = None) -> int:
                                 session=secrets.session_string.get_secret_value(), channels=settings.channels,
                                 storage=storage, on_post=pipeline.handle, on_catch_up=pipeline.handle_catch_up,
                                 alert_admin=alert_admin, max_catch_up=settings.catch_up.max_messages)
-        fallback = FallbackScraper(storage=storage, on_post=pipeline.handle,
+        fallback = FallbackScraper(storage=storage, on_post=pipeline.handle, on_catch_up=pipeline.handle_catch_up,
+                                   catch_up_minutes=settings.catch_up.individual_minutes,
                                    poll_seconds=settings.fallback.poll_seconds)
         supervisor = Supervisor(listener=listener, fallback=fallback, channels=settings.channels,
                                 alert_admin=alert_admin, grace_seconds=settings.fallback.grace_seconds)

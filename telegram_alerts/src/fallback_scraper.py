@@ -8,7 +8,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import httpx
 from selectolax.parser import HTMLParser
@@ -46,9 +46,14 @@ def parse_preview(channel: str, html: str) -> list[dict]:
 
 
 class FallbackScraper:
-    def __init__(self, *, storage, on_post, poll_seconds: float = 15.0, client: httpx.AsyncClient | None = None):
+    def __init__(self, *, storage, on_post, on_catch_up=None, catch_up_minutes: float = 30.0,
+                 poll_seconds: float = 15.0, client: httpx.AsyncClient | None = None):
         self.storage = storage
         self.on_post = on_post
+        # A batch that contains posts older than catch_up_minutes (e.g. after downtime) goes to
+        # on_catch_up, which sends recent posts individually and summarises the older ones.
+        self.on_catch_up = on_catch_up
+        self.catch_up_minutes = catch_up_minutes
         self.poll_seconds = poll_seconds
         self.client = client or httpx.AsyncClient(timeout=10.0, headers={"User-Agent": "Mozilla/5.0"},
                                                   follow_redirects=True)
@@ -77,13 +82,18 @@ class FallbackScraper:
         if last is None:  # first sight: start from now, do not replay history
             await self.storage.set_baseline(channel, messages[-1]["id"])
             return 0
-        new = [m for m in messages if m["id"] > last]
-        for m in new:
-            await self.on_post(RawPost(channel=channel, msg_id=m["id"], posted_at=m["posted_at"].astimezone(timezone.utc),
-                                       received_at=datetime.now(timezone.utc), text=m["text"],
-                                       photo_fetch=self._photo_fetch(m["photo_url"]) if m["photo_url"] else None,
-                                       via="fallback"))
-        return len(new)
+        now = datetime.now(timezone.utc)
+        posts = [RawPost(channel=channel, msg_id=m["id"], posted_at=m["posted_at"].astimezone(timezone.utc),
+                         received_at=now, text=m["text"],
+                         photo_fetch=self._photo_fetch(m["photo_url"]) if m["photo_url"] else None, via="fallback")
+                 for m in messages if m["id"] > last]
+        cutoff = now - timedelta(minutes=self.catch_up_minutes)
+        if self.on_catch_up and any(p.posted_at < cutoff for p in posts):
+            await self.on_catch_up(posts)
+        else:
+            for post in posts:
+                await self.on_post(post)
+        return len(posts)
 
     async def run(self) -> None:
         while True:

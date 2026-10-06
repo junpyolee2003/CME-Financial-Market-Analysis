@@ -328,3 +328,40 @@ def test_find_chat_lists_groups_newest_first():
     chats = chats_from_updates(updates)
     assert [c["id"] for c in chats] == [-42, -1001, 555]
     assert chats[1]["title"] == "팀 알림"
+
+
+async def test_fallback_sends_stale_backlog_through_catch_up(storage):
+    # After downtime the preview holds posts hours old: they must go through the catch-up rule
+    # (recent ones individually, older ones as one summary), not as one alert each.
+    page = FIXTURE.read_text(encoding="utf-8")
+    individual, batches = [], []
+
+    async def on_post(post):
+        individual.append(post)
+
+    async def on_catch_up(posts):
+        batches.append(posts)
+
+    def handler(request):
+        return httpx.Response(200, text=page)
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    scraper = FallbackScraper(storage=storage, on_post=on_post, on_catch_up=on_catch_up, client=client)
+    await storage.set_baseline("TheKobeissiLetter", 8075)
+    assert await scraper.poll_channel("TheKobeissiLetter") == 3        # fixture posts are from 2026-09-30
+    assert individual == [] and [p.msg_id for p in batches[0]] == [8076, 8077, 8078]
+
+    fresh = FallbackScraper(storage=storage, on_post=on_post, on_catch_up=on_catch_up,
+                            catch_up_minutes=10**8, client=client)     # every post counts as recent
+    await storage.db.execute("UPDATE channels SET last_message_id=8077")
+    assert await fresh.poll_channel("TheKobeissiLetter") == 1
+    assert [p.msg_id for p in individual] == [8078] and len(batches) == 1
+    await client.aclose()
+
+
+async def test_deactivated_dry_run_chat_gets_no_alerts(storage):
+    await storage.upsert_subscriber(0, "group", "relevant")             # left behind by a dry-run
+    await storage.upsert_subscriber(-5083140582, "group", "relevant")
+    await storage.deactivate_subscriber(0)
+    registry = Registry(storage)
+    await registry.load()
+    assert set(registry.by_chat) == {-5083140582}
