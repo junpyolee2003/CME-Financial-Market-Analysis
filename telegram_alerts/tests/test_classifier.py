@@ -61,7 +61,7 @@ def test_priority_rules(clf):
 
 
 def test_channel_can_disable_breaking(clf):
-    text = "BREAKING: Only 25% of S&P 500 stocks trade above their 50-day moving average"
+    text = "BREAKING: Bitcoin falls nearly $2,000 in 20 minutes as levered longs are liquidated"
     assert clf.classify(text).priority == URGENT
     assert clf.classify(text, breaking_is_urgent=False).priority == OTHER
 
@@ -83,3 +83,14 @@ def test_overrides_add_and_remove(clf):
     assert "CL" in local.tags("Tanker traffic resumes in Strait of Hormuz")
     assert "CL" not in local.tags("Iran says talks continue")
     assert "CL" in clf.tags("Iran says talks continue")  # the shared instance is untouched
+
+
+def test_headlines_missed_on_2026_10_07_are_tagged():
+    c = Classifier.from_file()
+    assert c.classify("AMD CEO: Samsung and SK Hynix are important for long-term supply chain|FJ").tags == ["NQ"]
+    assert "MACRO" in c.classify("New 24-year high for the 10Y Note Yield and the S&P 500 is up").tags
+    assert "MACRO" in c.classify("BNP WARNS AXING 20-YEAR TREASURY COULD BACKFIRE").tags
+    # link-only post: the headline is in the URL slug
+    link = "https://investinglive.com/news/economic-data-spotlight-us-jobless-claims-to-test-whether-weak-payrolls"
+    assert "MACRO" in c.classify(link).tags
+    assert c.classify("PORSCHE TO RAISE TOP MODEL PRICES BY UP TO 20% - FT").priority == "other"

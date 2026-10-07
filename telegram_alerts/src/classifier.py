@@ -13,6 +13,7 @@ PRODUCTS = ("CL", "NG", "NQ", "GC", "SI")
 MACRO = "MACRO"
 URGENT, RELEVANT, OTHER = "urgent", "relevant", "other"
 NUMBER = re.compile(r"\d")
+URL = re.compile(r"https?://\S+")
 
 
 def _word_pattern(words: list[str], flags: int) -> re.Pattern | None:
@@ -94,6 +95,9 @@ class Classifier:
             rule.compile()
 
     def tags(self, text: str) -> list[str]:
+        # Link-only posts carry the headline in the URL slug ("us-jobless-claims-to-test-..."):
+        # match keywords against the slug with hyphens read as spaces too.
+        text = text + " " + " ".join(url.replace("-", " ") for url in URL.findall(text))
         return [name for name in (*PRODUCTS, MACRO) if self.rules[name].matches(text)]
 
     def classify(self, text: str, *, event_tags=frozenset(), breaking_is_urgent: bool = True) -> Classification:

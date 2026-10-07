@@ -39,7 +39,10 @@ macro:
   keywords: [Fed, Federal Reserve, FOMC, Powell, rate cut, rate cuts, rate hike, rate hikes, dot plot, CPI, PCE, NFP,
              nonfarm payrolls, non-farm payrolls, jobless claims, GDP, ISM, PMI, retail sales,
              Treasury yields, Treasury yield, 10-year, 10-yr, DXY, dollar index, tariff, tariffs, Trump,
-             ECB, BoJ, PBoC, sanctions, ceasefire, missile, missiles]
+             ECB, BoJ, PBoC, sanctions, ceasefire, missile, missiles,
+             # 실측(10/7): 미국 금리·주가지수·고용 헤드라인이 기타로 빠짐 → 보강
+             "S&P 500", SPX, Wall Street, US stocks, Treasury, Treasuries, yields, 10Y, 2Y, 30Y, rates selloff,
+             payrolls, US unemployment, US economy, credit spreads]
   case_sensitive: []
   exclude: [Federer, Federal Express]
 
