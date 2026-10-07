@@ -1,0 +1,13 @@
+# Railway: one always-on service built from this folder (branch silver, root directory /telegram_alerts).
+# In the service settings set Config File to /telegram_alerts/railway.toml. See README "24시간 운영 (Railway)".
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+watchPatterns = ["/telegram_alerts/**"]   # research commits elsewhere on silver do not redeploy the service
+
+[deploy]
+restartPolicyType = "ALWAYS"
+numReplicas = 1                 # one bot token allows one getUpdates consumer
+sleepApplication = false
+requiredMountPath = "/app/data" # SQLite: subscribers, last_message_id, delivery log
+drainingSeconds = 20            # time to flush the send queue after SIGTERM

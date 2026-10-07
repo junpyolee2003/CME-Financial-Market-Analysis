@@ -133,3 +133,30 @@ docker compose restart          # config/*.yaml 수정 후 반영
 
 - `data/`에 구독자·키워드 수정·last_message_id·발송 기록이 남아 재시작해도 이어진다.
 - `docker compose stop`은 SIGTERM을 보내며, 서비스는 발송 큐를 비우고 종료 알림을 보낸 뒤 멈춘다.
+
+## 24시간 운영 (Railway)
+
+PC를 꺼도 알림이 가도록 Railway에 올리는 절차다. 이 폴더의 `Dockerfile`과 `railway.toml`을 그대로 쓴다.
+웹 미리보기 수집만 쓰면 텔레그램 계정 로그인이 필요 없다. 유료 요금제가 필요하다(무료·체험 요금제는 `ALWAYS` 재시작이 제한된다).
+
+1. https://railway.com 가입 후 **New Project → Empty Project**, GitHub 연동에서 이 저장소 접근을 허용한다.
+2. 빈 서비스를 만들고 **Settings → Source**에서 저장소를 연결한다. Branch는 **silver**, Root Directory는 `/telegram_alerts`.
+3. **Settings → Config File**에 `/telegram_alerts/railway.toml`을 넣는다(저장소 기준 절대 경로).
+4. 서비스에 **Volume**을 만들고 Mount Path를 `/app/data`로 지정한다. 지우면 구독자와 발송 기록이 사라진다.
+5. **Variables**에 아래 값을 넣는다. `.env` 파일은 올리지 않는다.
+
+   | 변수 | 값 |
+   |---|---|
+   | `BOT_TOKEN` | @BotFather에서 받은 토큰 |
+   | `TEAM_CHAT_ID` | 알림을 받을 그룹 chat_id |
+   | `ADMIN_CHAT_ID` | 상태 알림을 받을 개인 chat_id |
+   | `RAILWAY_RUN_UID` | `0` (Volume이 root 소유라 uid 10001로는 SQLite를 쓸 수 없다) |
+   | `API_ID`, `API_HASH`, `SESSION_STRING` | 선택. 넣으면 실시간 수집, 비우면 웹 미리보기(15초) |
+   | `ANTHROPIC_API_KEY` | 선택. 한국어 요약을 켰을 때만 |
+
+6. **로컬 PC의 서비스를 먼저 끈다**(`Ctrl+C`). 같은 봇 토큰으로 두 곳에서 돌리면 명령 수신이 충돌하고 알림이 두 번 간다.
+7. Deploy 후 로그에서 `fallback channels: [...]`를 확인하고, 관리자 DM으로 "✅ 알림 서비스 시작"이 오는지 본다.
+
+- `silver`에 push해도 `telegram_alerts/` 밖의 변경은 재배포하지 않는다(`watchPatterns`).
+- 구독자·기록은 Volume에 새로 쌓인다. 로컬 `data/alerts.sqlite3`는 옮기지 않아도 된다(팀 그룹은 시작할 때 자동 등록, DM 구독자는 `/start`를 다시 보낸다).
+- 재배포 중에는 몇 초간 끊기고, 다시 뜨면 30분 안의 글은 개별로, 그 이전 글은 요약 1건으로 보낸다.
