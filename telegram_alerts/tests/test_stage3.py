@@ -69,6 +69,8 @@ async def test_fallback_sets_baseline_then_emits_only_new_posts(storage):
 
 # supervisor ----------------------------------------------------------------
 class FakeListener(OfflineListener):
+    configured = True   # stands in for a real Telethon listener
+
     def __init__(self):
         super().__init__()
         self.session_expired = False
@@ -116,6 +118,15 @@ async def test_supervisor_uses_fallback_immediately_when_session_expired():
     listener.session_expired = True
     await Supervisor(listener=listener, fallback=fallback, channels=["a", "b"], alert_admin=alert).step()
     assert fallback.channels == {"a", "b"} and "세션 만료" in notes[0]
+
+
+async def test_supervisor_says_not_configured_without_a_session():
+    fallback, notes = FakeFallback(), []
+
+    async def alert(text):
+        notes.append(text)
+    await Supervisor(listener=OfflineListener(), fallback=fallback, channels=["a"], alert_admin=alert).step()
+    assert fallback.channels == {"a"} and "미설정" in notes[0] and "만료" not in notes[0]
 
 
 # health --------------------------------------------------------------------
