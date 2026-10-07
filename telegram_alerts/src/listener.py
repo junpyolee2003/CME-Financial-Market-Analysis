@@ -131,8 +131,9 @@ class Listener:
 
 
 class OfflineListener:
-    """Stand-in when no Telethon session is configured (dry-run only): the supervisor
-    then serves every channel from the web-preview fallback."""
+    """Stand-in when no Telethon session is configured: the supervisor then serves
+    every channel from the web-preview fallback."""
+    configured = False
 
     def __init__(self):
         self.connected = asyncio.Event()

@@ -20,8 +20,11 @@ products:
   NQ:
     keywords: [Nasdaq, Nasdaq 100, Nasdaq-100, tech stocks, Magnificent 7, Magnificent Seven, Nvidia, NVDA,
                Apple, AAPL, Microsoft, MSFT, Amazon, AMZN, Alphabet, GOOGL, GOOG, Tesla, TSLA, Broadcom, AVGO,
-               semiconductor, semiconductors, chip export, chip exports, AI capex]
-    case_sensitive: [NQ, NDX, Meta, META]
+               semiconductor, semiconductors, chip export, chip exports, AI capex,
+               # 실측(10/7): "AMD CEO: Samsung and SK Hynix ..." 누락 → 반도체·대형 기술주 보강
+               Advanced Micro Devices, Micron, Qualcomm, QCOM, Netflix, NFLX, Palantir, PLTR, ASML, TSMC,
+               Samsung, SK Hynix, chip, chips, chipmaker, chipmakers, data center, data centers]
+    case_sensitive: [NQ, NDX, Meta, META, AMD, Intel, INTC]
     exclude: [Apple Daily]
   GC:
     keywords: [gold, XAU, bullion, safe haven, safe-haven, central bank gold, PBoC gold, GLD]

@@ -29,7 +29,8 @@ class Supervisor:
     def desired(self) -> tuple[set[str], str]:
         """Channels for the fallback and the reason."""
         if self.listener.session_expired:
-            return set(self.channels), "Telethon 세션 만료"
+            configured = getattr(self.listener, "configured", True)
+            return set(self.channels), "Telethon 세션 만료" if configured else "Telethon 미설정"
         if self.listener.connected.is_set():
             self.down_since = None
             return set(self.listener.not_joined), ""
