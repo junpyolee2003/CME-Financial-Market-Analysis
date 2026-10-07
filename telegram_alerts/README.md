@@ -139,9 +139,16 @@ docker compose restart          # config/*.yaml 수정 후 반영
 PC를 꺼도 알림이 가도록 Railway에 올리는 절차다. 이 폴더의 `Dockerfile`과 `railway.toml`을 그대로 쓴다.
 웹 미리보기 수집만 쓰면 텔레그램 계정 로그인이 필요 없다. 유료 요금제가 필요하다(무료·체험 요금제는 `ALWAYS` 재시작이 제한된다).
 
-1. https://railway.com 가입 후 **New Project → Empty Project**, GitHub 연동에서 이 저장소 접근을 허용한다.
-2. 빈 서비스를 만들고 **Settings → Source**에서 저장소를 연결한다. Branch는 **silver**, Root Directory는 `/telegram_alerts`.
-3. **Settings → Config File**에 `/telegram_alerts/railway.toml`을 넣는다(저장소 기준 절대 경로).
+팀 저장소는 소유자만 Railway에 연결할 수 있어서, 이 폴더만 담은 개인 비공개 저장소(배포용)를 따로 둔다.
+코드를 고치면 팀 저장소 `silver`에 push한 뒤 배포용 저장소에도 올린다(저장소 루트에서 실행).
+
+```bash
+git push deploy "$(git subtree split --prefix=telegram_alerts silver)":refs/heads/main
+```
+
+1. https://railway.com 가입 후 **New Project → Empty Project**, GitHub 연동에서 배포용 저장소 접근을 허용한다.
+2. 빈 서비스를 만들고 **Settings → Source**에서 배포용 저장소를 연결한다. Branch는 **main**, Root Directory는 비운다.
+3. **Settings → Config File**에 `/railway.toml`을 넣는다.
 4. 서비스에 **Volume**을 만들고 Mount Path를 `/app/data`로 지정한다. 지우면 구독자와 발송 기록이 사라진다.
 5. **Variables**에 아래 값을 넣는다. `.env` 파일은 올리지 않는다.
 
@@ -157,6 +164,6 @@ PC를 꺼도 알림이 가도록 Railway에 올리는 절차다. 이 폴더의 `
 6. **로컬 PC의 서비스를 먼저 끈다**(`Ctrl+C`). 같은 봇 토큰으로 두 곳에서 돌리면 명령 수신이 충돌하고 알림이 두 번 간다.
 7. Deploy 후 로그에서 `fallback channels: [...]`를 확인하고, 관리자 DM으로 "✅ 알림 서비스 시작"이 오는지 본다.
 
-- `silver`에 push해도 `telegram_alerts/` 밖의 변경은 재배포하지 않는다(`watchPatterns`).
+- 배포용 저장소 `main`에 push할 때만 재배포된다. 팀 저장소 `silver`에 올리는 것만으로는 서버가 바뀌지 않는다.
 - 구독자·기록은 Volume에 새로 쌓인다. 로컬 `data/alerts.sqlite3`는 옮기지 않아도 된다(팀 그룹은 시작할 때 자동 등록, DM 구독자는 `/start`를 다시 보낸다).
 - 재배포 중에는 몇 초간 끊기고, 다시 뜨면 30분 안의 글은 개별로, 그 이전 글은 요약 1건으로 보낸다.

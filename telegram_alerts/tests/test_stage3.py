@@ -360,8 +360,8 @@ async def test_fallback_sends_stale_backlog_through_catch_up(storage):
 
 async def test_deactivated_dry_run_chat_gets_no_alerts(storage):
     await storage.upsert_subscriber(0, "group", "relevant")             # left behind by a dry-run
-    await storage.upsert_subscriber(-5083140582, "group", "relevant")
+    await storage.upsert_subscriber(-1001, "group", "relevant")
     await storage.deactivate_subscriber(0)
     registry = Registry(storage)
     await registry.load()
-    assert set(registry.by_chat) == {-5083140582}
+    assert set(registry.by_chat) == {-1001}
