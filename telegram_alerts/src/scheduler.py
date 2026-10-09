@@ -7,7 +7,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from src.classifier import RELEVANT, Classification
+from src.classifier import LABELS, RELEVANT, Classification
 from src.events import ET, Calendar
 from src.models import Outgoing, RawPost, Story
 
@@ -17,7 +17,7 @@ log = logging.getLogger(__name__)
 def pre_alert_text(event, minutes: int, tz: str = "Asia/Seoul") -> str:
     local = event.at.astimezone(ZoneInfo(tz)).strftime("%H:%M KST")
     et = event.at.astimezone(ET).strftime("%H:%M ET")
-    tags = "".join(f"[{t}]" for t in event.tags)
+    tags = "".join(f"[{LABELS.get(t, t)}]" for t in event.tags)
     return f"⏰ {tags} {minutes}분 후 <b>{html.escape(event.name)}</b> · {local} ({et})"
 
 

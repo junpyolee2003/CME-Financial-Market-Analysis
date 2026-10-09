@@ -61,7 +61,7 @@ async def test_relevant_mode_skips_other(setup):
     await pipeline.handle(post("UK mortgage approvals 55K", msg_id=1))
     await pipeline.handle(post("Brent crude settles at $102", msg_id=2))
     await notifier.drain()
-    assert len(sender.sent) == 1 and sender.sent[0][2].startswith("🟡 [CL]")
+    assert len(sender.sent) == 1 and sender.sent[0][2].startswith("[WTI]\n")
     async with storage.db.execute("SELECT priority, tags FROM posts ORDER BY msg_id") as cur:
         assert await cur.fetchall() == [("other", "[]"), ("relevant", '["CL"]')]
 
@@ -70,7 +70,7 @@ async def test_urgent_flag_reaches_notifier(setup):
     pipeline, notifier, _, _ = setup
     await pipeline.handle(post("US CPI YOY ACTUAL 3.2% (FORECAST 3.1%)", msg_id=3))
     job = notifier.queue.get_nowait()
-    assert job.outgoing.urgent and job.outgoing.text.startswith("🔴 [MACRO]")
+    assert job.outgoing.urgent and job.outgoing.text.startswith("[매크로]\n")
 
 
 async def test_same_message_twice_is_ignored(setup):

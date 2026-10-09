@@ -74,8 +74,10 @@ def test_event_window_promotes_posts_sharing_the_event_tag(clf):
 
 
 def test_header(clf):
-    assert clf.classify("Spot silver and gold rally").header() == "🟡 [GC][SI]"
-    assert clf.classify("UK mortgage approvals").header() == "⚪"
+    assert clf.classify("Spot silver and gold rally").header() == "[금][은]"
+    assert clf.classify("WTI crude and Nasdaq slide after Fed minutes").header() == "[WTI][나스닥][매크로]"
+    assert clf.classify("Henry Hub natural gas futures jump").header() == "[천연가스]"
+    assert clf.classify("UK mortgage approvals").header() == ""      # no tags, no priority icon
 
 
 def test_overrides_add_and_remove(clf):

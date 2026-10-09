@@ -51,7 +51,7 @@ async def run_replay(path: Path) -> int:
         notifier = Notifier(sender, limiter, storage, bundle_seconds=settings.ratelimit.bundle_seconds)
         deduper = Deduper(settings.dedupe.window_minutes, settings.dedupe.threshold, await storage.next_story_id())
         await storage.upsert_subscriber(DRY_RUN_CHAT, "group", settings.team_default_mode)
-        registry = Registry(storage)
+        registry = Registry(storage, settings.muted_products)
         await registry.load()
         pipeline = Pipeline(settings, storage, deduper, notifier, registry, Classifier.from_file())
         notifier.render_story = pipeline.render_story
@@ -115,7 +115,7 @@ async def run_live(dry_run: bool, for_seconds: float | None = None) -> int:
         await storage.upsert_subscriber(team, "group", settings.team_default_mode)
         if not dry_run:  # chat 0 is the console placeholder of dry-run; Telegram rejects it
             await storage.deactivate_subscriber(DRY_RUN_CHAT)
-        registry = Registry(storage)
+        registry = Registry(storage, settings.muted_products)
         await registry.load()
         if dry_run:  # console only: ignore DM subscribers stored by a live run
             registry.by_chat = {k: v for k, v in registry.by_chat.items() if k == DRY_RUN_CHAT}

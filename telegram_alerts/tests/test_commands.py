@@ -115,7 +115,7 @@ async def test_test_command_queues_urgent_alert(env):
     commands, *_ = env
     assert await commands.test(dm()) is None
     chat_id, outgoing = commands.notifier.submitted[0]
-    assert chat_id == 222 and outgoing.urgent and outgoing.text.startswith("🔴 [CL] (테스트)")
+    assert chat_id == 222 and outgoing.urgent and outgoing.text.startswith("[WTI] (테스트)")
 
 
 async def test_status_lists_channels(env):

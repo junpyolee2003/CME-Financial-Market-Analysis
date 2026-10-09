@@ -376,3 +376,24 @@ async def test_deactivated_dry_run_chat_gets_no_alerts(storage):
     registry = Registry(storage)
     await registry.load()
     assert set(registry.by_chat) == {-1001}
+
+
+async def test_alerts_tagged_only_with_muted_products_reach_nobody(storage):
+    from src.classifier import Classification, RELEVANT, URGENT
+    await storage.upsert_subscriber(-1001, "group", "all")
+    registry = Registry(storage, muted_products=["NG", "GC", "SI"])
+    await registry.load()
+    for tags in (["GC"], ["SI"], ["NG"], ["GC", "SI"], ["NG", "GC", "SI"]):
+        assert registry.recipients(Classification(tags, URGENT)) == []        # urgent or not
+    for tags in (["CL"], ["NQ"], ["MACRO"], ["GC", "MACRO"], ["CL", "NG"], ["NQ", "SI"], []):
+        assert registry.recipients(Classification(tags, RELEVANT)) == [-1001]
+
+
+async def test_pre_alert_for_muted_product_is_not_sent(storage):
+    await storage.upsert_subscriber(-1001, "group", "relevant")
+    registry = Registry(storage, muted_products=load_settings().muted_products)
+    await registry.load()
+    from src.classifier import Classification, RELEVANT
+    assert load_settings().muted_products == ["NG", "GC", "SI"]
+    assert registry.recipients(Classification(["NG"], RELEVANT)) == []       # EIA 천연가스 재고
+    assert registry.recipients(Classification(["CL"], RELEVANT)) == [-1001]  # EIA 원유재고

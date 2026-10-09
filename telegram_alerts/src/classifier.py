@@ -11,6 +11,8 @@ from src.config import ROOT
 
 PRODUCTS = ("CL", "NG", "NQ", "GC", "SI")
 MACRO = "MACRO"
+# Shown in alerts. Commands and config keep the short codes.
+LABELS = {"CL": "WTI", "NG": "천연가스", "NQ": "나스닥", "GC": "금", "SI": "은", "MACRO": "매크로"}
 URGENT, RELEVANT, OTHER = "urgent", "relevant", "other"
 NUMBER = re.compile(r"\d")
 URL = re.compile(r"https?://\S+")
@@ -52,8 +54,7 @@ class Classification:
         return [t for t in self.tags if t in PRODUCTS]
 
     def header(self) -> str:
-        icon = {URGENT: "🔴", RELEVANT: "🟡", OTHER: "⚪"}[self.priority]
-        return (icon + " " + "".join(f"[{t}]" for t in self.tags)).strip()
+        return "".join(f"[{LABELS[t]}]" for t in self.tags)
 
 
 class Classifier:

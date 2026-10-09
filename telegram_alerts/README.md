@@ -71,10 +71,12 @@ Copy-Item .env.example .env   # 값 채우기
 
 ## 태깅과 우선순위 (`config/keywords.yaml`)
 
-- **상품 태그** `[CL] [NG] [NQ] [GC] [SI]`와 전 상품에 영향을 주는 `[MACRO]`. 단어 경계로 매칭하고, 매칭 전에 제외어를 지운다(Goldman, Silver Lake, Silvergate, palm oil 등). `gas` 단독은 천연가스로 보지 않는다(Gaza·휘발유). `NQ`, `Meta`는 대소문자를 구분한다.
-- **🔴 긴급**: 고영향 지표(CPI, NFP, EIA 재고 등)와 숫자가 함께 있거나, `BREAKING` 표시가 있거나, 상품 태그와 급변 단어(surge, plunge, halt, limit down 등)가 함께 있을 때. 긴급 알림은 속도 제한을 넘어도 바로 보낸다.
-- **🟡 관련**: 상품 태그 또는 MACRO가 하나 이상.
-- **⚪ 기타**: 나머지. `all` 모드가 아니면 보내지 않고 DB에만 남긴다.
+- **상품 태그** CL·NG·NQ·GC·SI와 전 상품에 영향을 주는 MACRO. 알림에는 `[WTI] [천연가스] [나스닥] [금] [은] [매크로]`로 표시하고, 명령어와 설정 파일에서는 코드(CL 등)를 쓴다. 단어 경계로 매칭하고, 매칭 전에 제외어를 지운다(Goldman, Silver Lake, Silvergate, palm oil 등). `gas` 단독은 천연가스로 보지 않는다(Gaza·휘발유). `NQ`, `Meta`는 대소문자를 구분한다.
+- **긴급**: 고영향 지표(CPI, NFP, EIA 재고 등)와 숫자가 함께 있거나, `BREAKING` 표시가 있거나, 상품 태그와 급변 단어(surge, plunge, halt, limit down 등)가 함께 있을 때. 긴급 알림은 속도 제한을 넘어도 바로 보낸다.
+- **관련**: 상품 태그 또는 MACRO가 하나 이상.
+- **기타**: 나머지. `all` 모드가 아니면 보내지 않고 DB에만 남긴다.
+- 등급은 알림에 표시하지 않는다. 무엇을 보낼지(수신 모드)와 긴급 글을 묶지 않고 바로 보내는 데만 쓴다.
+- **거래하지 않는 상품** (`config/settings.yaml`의 `muted_products`, 현재 NG·GC·SI): 이 태그로만 이루어진 글과 사전 알림은 수신 모드와 등급에 관계없이 보내지 않는다. `[금][매크로]`처럼 다른 태그가 하나라도 붙으면 보낸다.
 - **채널 예외** (`config/settings.yaml`의 `channel_options`): TheKobeissiLetter는 해설 글 대부분에 BREAKING을 붙여서(실측 297건 중 170건) BREAKING 표시만으로는 긴급으로 보지 않는다.
 - 명세 초안과 다른 점: CL 키워드에 `oil`, `bpd`를 추가했다. 초안 목록으로는 실제 석유 헤드라인 30건이 태깅되지 않았다.
 
@@ -111,7 +113,7 @@ Copy-Item .env.example .env   # 값 채우기
 
 - 매주: API 원유재고(화 16:30), EIA 원유재고(수 10:30), EIA 천연가스 재고(목 10:30). 휴일로 옮겨지면 `weekly_exceptions`에 적는다.
 - CPI·NFP·PCE·FOMC는 `dated`에 직접 입력한다(태그를 생략하면 MACRO).
-- 이벤트 ±5분 안에 올라온 글 중 이벤트와 같은 태그가 있는 글은 🔴 긴급. 예: EIA 원유재고 시간의 [CL] 글.
+- 이벤트 ±5분 안에 올라온 글 중 이벤트와 같은 태그가 있는 글은 긴급. 예: EIA 원유재고 시간의 CL 글.
 - 10분 전 사전 알림: `⏰ [CL] 10분 후 EIA 원유재고 · 23:30 KST (10:30 ET)`. 수신자의 상품 설정을 따른다.
 
 ## 한국어 요약 (기본 꺼짐)

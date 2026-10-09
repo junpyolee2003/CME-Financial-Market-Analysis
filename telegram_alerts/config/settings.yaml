@@ -6,7 +6,7 @@ channels:
   - TheKobeissiLetter
   - investinglivenews
 
-# 채널별 예외. breaking_is_urgent: false 이면 "BREAKING" 표시만으로는 🔴 긴급이 되지 않는다.
+# 채널별 예외. breaking_is_urgent: false 이면 "BREAKING" 표시만으로는 긴급이 되지 않는다.
 # (TheKobeissiLetter는 해설 글 대부분에 BREAKING을 붙인다: 실측 297건 중 170건)
 channel_options:
   TheKobeissiLetter:
@@ -14,6 +14,10 @@ channel_options:
 
 # 팀 그룹의 기본 수신 모드: all | relevant | urgent_only
 team_default_mode: relevant
+
+# 지금 거래하지 않는 상품. 이 상품 태그로만 이루어진 글과 사전 알림은 누구에게도 보내지 않는다.
+# 다른 태그가 하나라도 같이 붙으면(예: [금][매크로]) 보낸다. 다시 받으려면 목록에서 빼고 재배포한다.
+muted_products: [NG, GC, SI]
 
 dedupe:
   window_minutes: 10

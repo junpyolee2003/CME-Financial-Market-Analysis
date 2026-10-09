@@ -76,6 +76,7 @@ class Settings(BaseModel):
     channels: list[str]
     channel_options: dict[str, ChannelOptions] = {}
     team_default_mode: str = "relevant"
+    muted_products: list[str] = []
     dedupe: DedupeConfig = DedupeConfig()
     format: FormatConfig = FormatConfig()
     catch_up: CatchUpConfig = CatchUpConfig()
