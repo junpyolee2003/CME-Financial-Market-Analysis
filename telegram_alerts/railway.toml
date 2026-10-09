@@ -1,0 +1,13 @@
+# Railway: one always-on service. Deployed from a personal repo that holds only this folder
+# (the team repo is private to its owner), so paths here are relative to this folder.
+# See README "24시간 운영 (Railway)".
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+restartPolicyType = "ALWAYS"
+numReplicas = 1                 # one bot token allows one getUpdates consumer
+sleepApplication = false
+requiredMountPath = "/app/data" # SQLite: subscribers, last_message_id, delivery log
+drainingSeconds = 20            # time to flush the send queue after SIGTERM

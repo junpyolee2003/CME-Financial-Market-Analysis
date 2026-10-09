@@ -1,0 +1,152 @@
+{
+  "analysis_id": "silver_integrated_research_v1",
+  "as_of": "2026-10-01",
+  "captured_utc": "2026-10-01T09:48:14.279518+00:00",
+  "network_collection_performed": true,
+  "files": [
+    {
+      "series": "SI_continuous",
+      "origin": "yfinance SI=F daily, sessions before 2026-10-01",
+      "path": "analysis/snapshots/silver_research_2026-10-01/SI_continuous_daily.csv",
+      "sha256": "7f20836d530a89b038fc5b85613e801567ff0569c5f18f471161c4ef25204837"
+    },
+    {
+      "series": "SIZ26",
+      "origin": "yfinance SIZ26.CMX daily, sessions before 2026-10-01",
+      "path": "analysis/snapshots/silver_research_2026-10-01/SIZ26_daily.csv",
+      "sha256": "dfc72a4dcc225936cdbb88dc799fb7004ed9ea662b528d90e7ee191ce2a6a76e"
+    },
+    {
+      "series": "curve_quotes",
+      "origin": "yfinance fast_info, delayed intraday",
+      "path": "analysis/snapshots/silver_research_2026-10-01/curve_quotes.csv",
+      "sha256": "eabe404e82432901537f2ed7c4ee6c60487c885c928123d0977fbd10d6b82296"
+    },
+    {
+      "series": "DXY",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/DXY.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_DXY.csv",
+      "sha256": "2d92d8eb170a69fd6360da5fe0ce7757af2231739b4d3bc1cd1c565d7e193a14"
+    },
+    {
+      "series": "DGS2",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/DGS2.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_DGS2.csv",
+      "sha256": "b8a815ff59b6ff5808fccd469f490fd42b994b366f3a4f0f5cb962dbf7de94d6"
+    },
+    {
+      "series": "DGS10",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/DGS10.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_DGS10.csv",
+      "sha256": "eeaf74fb02267e4dff8be8e78f8557f26e43888fef2a7269f7f55d98f1a1d798"
+    },
+    {
+      "series": "REAL10",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/REAL10.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_REAL10.csv",
+      "sha256": "7aa682bf6babe5fbbebff37df5dd977736354aa70c78843e5b520dbf494c807b"
+    },
+    {
+      "series": "CURVE_10_2",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/CURVE_10_2.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_CURVE_10_2.csv",
+      "sha256": "9a03adbd342cc0d3e75f433a210b4c267212dd830a320cff77bf2f4c7e851907"
+    },
+    {
+      "series": "VIX",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/VIX.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_VIX.csv",
+      "sha256": "30feb7b17b731b5d2fa7851994e03925b3dd01568f015a3ec88513788b6a6a6e"
+    },
+    {
+      "series": "SKEW",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/SKEW.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_SKEW.csv",
+      "sha256": "6af67287cb8269e0d9893c9063d4af8e330da2181e13c415da8c23d0144cb4e4"
+    },
+    {
+      "series": "NQ",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/NQ.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_NQ.csv",
+      "sha256": "045d4e674d392f2a8aac7f5ca1e497eeab5d6f4fe9b11a6f19866c4bc000ac2a"
+    },
+    {
+      "series": "HG",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/HG.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_HG.csv",
+      "sha256": "a41a74d9c9d969bf8f463d9886564b53f94d3239d882a367b8497c1d29c778d1"
+    },
+    {
+      "series": "GC",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/GC.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_GC.csv",
+      "sha256": "cec26ea281b48aa039521f72d6018f9c12adfb4b37ff688d2705ed427c9920cc"
+    },
+    {
+      "series": "ZW",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/ZW.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_ZW.csv",
+      "sha256": "b9afd9b1da97482b91037e3de311815182dbd7d3253bb757b26b9c449c328193"
+    },
+    {
+      "series": "ISM_MFG",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/ISM_MFG.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_ISM_MFG.csv",
+      "sha256": "73aafb123320c2218ef31c97f003e9b9412a8554181c4187e8c7b925205852de"
+    },
+    {
+      "series": "ISM_SVC",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/ISM_SVC.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_ISM_SVC.csv",
+      "sha256": "f9e15ac887ff1295916261a57f2ba0ab8af392d66deb333f06761e64ac10fa41"
+    },
+    {
+      "series": "ICSA",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/ICSA.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_ICSA.csv",
+      "sha256": "46feeae6ca6ffb78130a70a184088ca2e27b8aa680d2295f49b54b582e8d98dc"
+    },
+    {
+      "series": "UNRATE",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/UNRATE.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_UNRATE.csv",
+      "sha256": "0587e7fe4b48f83e5032f01e9ce074e521c23cbd4d607c028e34e8bc6e7140d6"
+    },
+    {
+      "series": "REAL_GDP",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/REAL_GDP.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_REAL_GDP.csv",
+      "sha256": "3ccf742989d18ad178ae1881a3d448c6d13b64d22a1100cb55cf9deb7219eb65"
+    },
+    {
+      "series": "DFF",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/DFF.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_DFF.csv",
+      "sha256": "325fbfaeae6dfe5a34733e32dd1f44b30a2b363296e8f517ba17540c6589a4a4"
+    },
+    {
+      "series": "FWD5Y5Y",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/FWD5Y5Y.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_FWD5Y5Y.csv",
+      "sha256": "d56ab6e4f90af9aaa0b6b0c103c70effcba82e72d24c64af3d2abe7be320a6df"
+    },
+    {
+      "series": "SOFR",
+      "origin": "team snapshot 20260928T074143_14a14d58 series/SOFR.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_SOFR.csv",
+      "sha256": "59c2c92e4ec917f2c98cada932ea6b6d595ed1baf735f45c061c1ac16eb6fcf1"
+    },
+    {
+      "series": "regime_macro.csv",
+      "origin": "team snapshot 20260928T074143_14a14d58 regime/macro.csv",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_regime_macro.csv",
+      "sha256": "5b8a5931c212d7c4b4e3413e6a1e5969b4868f3ffbfcffd3be04373d5aeef1cf"
+    },
+    {
+      "series": "regime_summary.json",
+      "origin": "team snapshot 20260928T074143_14a14d58 regime/summary.json",
+      "path": "analysis/snapshots/silver_research_2026-10-01/team_regime_summary.json",
+      "sha256": "57e0a784a39096fd26d51c943c35a82f377e2cab7b9a25034f2933fb1122e74e"
+    }
+  ]
+}

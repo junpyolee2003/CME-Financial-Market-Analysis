@@ -1,0 +1,151 @@
+﻿variable,transform,column,frequency,block,horizon,bucket,n,median,positive_rate
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,5,1,164,-0.0012616077609486354,0.4878048780487805
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,5,2,163,0.0033990018387182186,0.5460122699386503
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,5,3,172,0.010228172672799407,0.5697674418604651
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,5,4,163,0.005682305443935665,0.558282208588957
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,5,5,167,-0.0035136641238207034,0.46706586826347307
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,10,1,164,0.0018252730201115952,0.5182926829268293
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,10,2,163,0.007000287561115037,0.5521472392638037
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,10,3,170,0.004643877571820942,0.5411764705882353
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,10,4,163,0.006325964173576226,0.5705521472392638
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,10,5,167,-0.00957245617301583,0.4311377245508982
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,20,1,164,0.0030001702388436913,0.5182926829268293
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,20,2,162,0.009881247180178576,0.5370370370370371
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,20,3,165,0.0036517565561822174,0.509090909090909
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,20,4,163,-0.0036825959066272285,0.49079754601226994
+Managed Money net,% of OI,MM_net_oi,weekly,positioning,20,5,167,-0.011125597342958149,0.4491017964071856
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,5,1,169,0.007955888380956289,0.5621301775147929
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,5,2,167,0.0054059749023842585,0.5688622754491018
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,5,3,166,-0.0012209673580305114,0.4939759036144578
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,5,4,168,0.0002603315938800588,0.5
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,5,5,159,0.0015053124541466456,0.5031446540880503
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,10,1,169,0.00754948381396825,0.5680473372781065
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,10,2,167,0.0033534509593775574,0.5329341317365269
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,10,3,165,0.00573255947857243,0.5272727272727272
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,10,4,167,0.002114404188684471,0.5149700598802395
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,10,5,159,-0.0017562255676386584,0.46540880503144655
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,20,1,167,0.0026071642354656976,0.5149700598802395
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,20,2,166,-0.00044394709031758683,0.4939759036144578
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,20,3,163,0.013684822912478412,0.5276073619631901
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,20,4,166,0.004680194118301673,0.5421686746987951
+Managed Money net,4W change %OI,MM_chg4,weekly,positioning,20,5,159,-0.011125597342958149,0.42138364779874216
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,5,1,169,0.00039247295261302106,0.5029585798816568
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,5,2,170,0.00987730459411218,0.6
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,5,3,162,0.004461118564281885,0.5679012345679012
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,5,4,160,0.005916863558762864,0.5375
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,5,5,168,-0.006340432986022326,0.4226190476190476
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,10,1,168,0.002373321934241779,0.5357142857142857
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,10,2,169,0.014185416813250251,0.591715976331361
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,10,3,162,0.004649886664697012,0.5679012345679012
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,10,4,160,0.0014936539162867524,0.5125
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,10,5,168,-0.013279210253078433,0.40476190476190477
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,20,1,162,0.004477263608940629,0.5370370370370371
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,20,2,169,0.016088431506831258,0.5502958579881657
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,20,3,162,0.009635800395987215,0.5246913580246914
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,20,4,160,-0.0012319102519321445,0.49375
+Managed Money net,52-report percentile,MM_pct52,weekly,positioning,20,5,168,-0.01741111381901339,0.39880952380952384
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,5,1,168,0.0062757422946742025,0.5595238095238095
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,5,2,164,0.00014588335043441703,0.5
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,5,3,165,-0.0011514261048110042,0.48484848484848486
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,5,4,167,0.005682305443935665,0.5508982035928144
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,5,5,165,0.0018929068692847828,0.5333333333333333
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,10,1,168,0.005646387651972673,0.5654761904761905
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,10,2,164,-0.009012866800098385,0.4634146341463415
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,10,3,165,-0.0009371243575143628,0.49696969696969695
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,10,4,166,0.007733593468175259,0.5602409638554217
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,10,5,164,0.002237753126912323,0.524390243902439
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,20,1,168,0.01368874937236575,0.5416666666666666
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,20,2,164,-0.01644906693568504,0.4268292682926829
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,20,3,165,-0.0003887033480804991,0.49696969696969695
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,20,4,166,0.001679078668417322,0.5120481927710844
+Producer/Merchant net,% of OI,PM_net_oi,weekly,positioning,20,5,158,0.004477263608940629,0.5253164556962026
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,5,1,170,0.0060094606664262695,0.5588235294117647
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,5,2,168,-0.001771986682086224,0.47023809523809523
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,5,3,157,0.0057833158551297,0.5668789808917197
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,5,4,169,0.004171512549838274,0.5502958579881657
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,5,5,165,-0.0007710389795497763,0.48484848484848486
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,10,1,168,0.007762483771979856,0.5476190476190477
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,10,2,168,-0.007348973382694635,0.43452380952380953
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,10,3,157,0.004789202994053943,0.5605095541401274
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,10,4,169,0.004780332029479695,0.5443786982248521
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,10,5,165,0.002370505609705864,0.5272727272727272
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,20,1,162,0.01117283131740554,0.5308641975308642
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,20,2,168,-0.016349228281073824,0.40476190476190477
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,20,3,157,0.0036517565561822174,0.5159235668789809
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,20,4,169,0.004202250700325871,0.5207100591715976
+Swap Dealer net,% of OI,SD_net_oi,weekly,positioning,20,5,165,0.005419269077850508,0.5333333333333333
+Silver trend,20D return,ret_20d,daily,price state,5,1,809,0.006073550531443983,0.5908529048207664
+Silver trend,20D return,ret_20d,daily,price state,5,2,809,0.0017299937711316993,0.519159456118665
+Silver trend,20D return,ret_20d,daily,price state,5,3,809,-0.0008429926700197488,0.4932014833127318
+Silver trend,20D return,ret_20d,daily,price state,5,4,809,0.0002533707094398707,0.5030902348578492
+Silver trend,20D return,ret_20d,daily,price state,5,5,824,0.0006802473031702894,0.5072815533980582
+Silver trend,20D return,ret_20d,daily,price state,10,1,809,0.0126522521037995,0.6093943139678616
+Silver trend,20D return,ret_20d,daily,price state,10,2,809,0.0010248960761838344,0.5080346106304079
+Silver trend,20D return,ret_20d,daily,price state,10,3,809,-0.00048826702881021866,0.4956736711990111
+Silver trend,20D return,ret_20d,daily,price state,10,4,809,-0.003632200008730657,0.4746600741656366
+Silver trend,20D return,ret_20d,daily,price state,10,5,819,0.001836534337862128,0.5238095238095238
+Silver trend,20D return,ret_20d,daily,price state,20,1,809,0.013487499046529905,0.5747836835599506
+Silver trend,20D return,ret_20d,daily,price state,20,2,809,-0.000982322533538138,0.48825710754017304
+Silver trend,20D return,ret_20d,daily,price state,20,3,809,0.00020641619751704532,0.5006180469715699
+Silver trend,20D return,ret_20d,daily,price state,20,4,809,-0.0055776958461972725,0.4746600741656366
+Silver trend,20D return,ret_20d,daily,price state,20,5,809,0.0014055013720530862,0.5092707045735476
+Silver trend,60D return,ret_60d,daily,price state,5,1,809,0.004747029258644897,0.5661310259579728
+Silver trend,60D return,ret_60d,daily,price state,5,2,809,0.003892035283210804,0.5364647713226205
+Silver trend,60D return,ret_60d,daily,price state,5,3,809,-0.0006730056698479592,0.4894932014833127
+Silver trend,60D return,ret_60d,daily,price state,5,4,809,-0.004662037192556645,0.453646477132262
+Silver trend,60D return,ret_60d,daily,price state,5,5,824,0.005551727853842614,0.566747572815534
+Silver trend,60D return,ret_60d,daily,price state,10,1,809,0.011911786284732884,0.584672435105068
+Silver trend,60D return,ret_60d,daily,price state,10,2,809,0.00730620648230218,0.5648949320148331
+Silver trend,60D return,ret_60d,daily,price state,10,3,809,-0.00041941138824574953,0.49443757725587145
+Silver trend,60D return,ret_60d,daily,price state,10,4,809,-0.010105771564478339,0.41656365883807167
+Silver trend,60D return,ret_60d,daily,price state,10,5,819,0.006550161165388202,0.5506715506715507
+Silver trend,60D return,ret_60d,daily,price state,20,1,809,0.018130280759937722,0.580964153275649
+Silver trend,60D return,ret_60d,daily,price state,20,2,809,0.016952078442204144,0.5945611866501854
+Silver trend,60D return,ret_60d,daily,price state,20,3,809,-0.0014573548233903777,0.4894932014833127
+Silver trend,60D return,ret_60d,daily,price state,20,4,809,-0.025438482188185785,0.3658838071693449
+Silver trend,60D return,ret_60d,daily,price state,20,5,809,0.00427804455662506,0.5166872682323856
+Silver volatility,HV20 level,HV20,daily,price state,5,1,809,-0.0007217280813214266,0.484548825710754
+Silver volatility,HV20 level,HV20,daily,price state,5,2,809,0.002659644979317033,0.5352286773794809
+Silver volatility,HV20 level,HV20,daily,price state,5,3,809,-0.0004111824138514075,0.49443757725587145
+Silver volatility,HV20 level,HV20,daily,price state,5,4,809,0.005879537400133694,0.5686032138442522
+Silver volatility,HV20 level,HV20,daily,price state,5,5,824,0.0023548065932900153,0.5303398058252428
+Silver volatility,HV20 level,HV20,daily,price state,10,1,809,-0.004034740796957981,0.45488257107540175
+Silver volatility,HV20 level,HV20,daily,price state,10,2,809,0.005178477058616737,0.5438813349814586
+Silver volatility,HV20 level,HV20,daily,price state,10,3,809,0.00016841197358807847,0.5006180469715699
+Silver volatility,HV20 level,HV20,daily,price state,10,4,809,0.008088193314926162,0.5784919653893696
+Silver volatility,HV20 level,HV20,daily,price state,10,5,819,0.005249744018005709,0.5335775335775336
+Silver volatility,HV20 level,HV20,daily,price state,20,1,809,-0.008969000407558103,0.43510506798516685
+Silver volatility,HV20 level,HV20,daily,price state,20,2,809,0.011921692816066365,0.5611866501854141
+Silver volatility,HV20 level,HV20,daily,price state,20,3,809,-0.0064141445967239585,0.45488257107540175
+Silver volatility,HV20 level,HV20,daily,price state,20,4,809,0.013579904614679172,0.5574783683559951
+Silver volatility,HV20 level,HV20,daily,price state,20,5,809,0.009675046975992307,0.5389369592088998
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,5,1,809,0.0013026618686757807,0.519159456118665
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,5,2,810,0.0009227753399247973,0.5135802469135803
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,5,3,812,0.002901225744488034,0.5443349753694581
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,5,4,814,0.003857397713810551,0.538083538083538
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,5,5,815,-0.00013758892758863883,0.498159509202454
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,10,1,809,0.0018470016226612707,0.5166872682323856
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,10,2,810,0.002571184260871995,0.5234567901234568
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,10,3,812,0.003960654743883296,0.5406403940886699
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,10,4,811,0.0034816696112083267,0.5215782983970407
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,10,5,813,0.0008284967671130516,0.5092250922509225
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,20,1,809,-0.0018554990039434394,0.48331273176761436
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,20,2,809,0.0014911142455396043,0.5080346106304079
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,20,3,809,0.0036459558678136883,0.515451174289246
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,20,4,809,0.009770073625204878,0.5525339925834364
+Silver volatility,HV5/HV20,HV5_HV20,daily,price state,20,5,809,-0.0010385931344344401,0.48825710754017304
+Silver drawdown,from 252D high,drawdown_252,daily,price state,5,1,809,0.0016176300793757648,0.5203955500618047
+Silver drawdown,from 252D high,drawdown_252,daily,price state,5,2,809,0.0009726482934468983,0.5067985166872683
+Silver drawdown,from 252D high,drawdown_252,daily,price state,5,3,809,0.00574347135272979,0.5747836835599506
+Silver drawdown,from 252D high,drawdown_252,daily,price state,5,4,809,-0.001446554511974396,0.47713226205191595
+Silver drawdown,from 252D high,drawdown_252,daily,price state,5,5,824,0.0039613837485216186,0.5339805825242718
+Silver drawdown,from 252D high,drawdown_252,daily,price state,10,1,809,0.0027983781138112285,0.519159456118665
+Silver drawdown,from 252D high,drawdown_252,daily,price state,10,2,809,0.0018470016226612707,0.5166872682323856
+Silver drawdown,from 252D high,drawdown_252,daily,price state,10,3,809,0.00754948381396825,0.5574783683559951
+Silver drawdown,from 252D high,drawdown_252,daily,price state,10,4,809,-0.0026936653266464994,0.47342398022249693
+Silver drawdown,from 252D high,drawdown_252,daily,price state,10,5,819,0.006178712861451441,0.5445665445665445
+Silver drawdown,from 252D high,drawdown_252,daily,price state,20,1,809,0.00456120392232795,0.5216316440049443
+Silver drawdown,from 252D high,drawdown_252,daily,price state,20,2,809,0.004758550387938154,0.5290482076637825
+Silver drawdown,from 252D high,drawdown_252,daily,price state,20,3,809,0.0050141451821938965,0.5302843016069221
+Silver drawdown,from 252D high,drawdown_252,daily,price state,20,4,809,-0.008928562875609058,0.43510506798516685
+Silver drawdown,from 252D high,drawdown_252,daily,price state,20,5,809,0.010139425939569513,0.5315203955500618

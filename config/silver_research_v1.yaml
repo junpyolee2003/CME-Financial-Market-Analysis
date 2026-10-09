@@ -1,0 +1,38 @@
+schema_version: 1
+analysis_id: silver_integrated_research_v1
+as_of: 2026-10-01
+quote_captured_kst: "2026-10-01 18:45"
+snapshot_dir: analysis/snapshots/silver_research_2026-10-01
+output_dir: analysis/results/silver_research
+report_pdf: docs/silver_integrated_report_2026-10-01.pdf
+
+historical_start: 2009-11-01
+historical_end: 2025-12-31
+horizons: [5, 10, 20]
+
+# Team dashboard snapshot (GitHub Release cme-dashboard-data-2026-09-28.zip, MOVE excluded)
+team_snapshot_run: 20260928T074143_14a14d58
+team_snapshot_dir: C:/Users/User/cme-dashboard/data/update_cache/dashboard_viewer/runs/20260928T074143_14a14d58
+team_series: [DXY, DGS2, DGS10, REAL10, CURVE_10_2, VIX, SKEW, NQ, HG, GC, ZW, ISM_MFG, ISM_SVC, ICSA,
+              UNRATE, REAL_GDP, DFF, FWD5Y5Y, SOFR]
+
+regimes: analysis/snapshots/frozen_monthly_regimes_2009_2025.csv
+return_flags: data/raw/yfinance/_meta/roll_suspects_return.csv
+volume_flags: data/raw/yfinance/_meta/roll_suspects_volume.csv
+cot: analysis/snapshots/silver_first_pass_2026-09-30/SI_cot_disaggregated.csv
+
+execution_contract: SIZ26
+curve_contracts: [SIV26, SIX26, SIZ26, SIF27, SIH27, SIK27, SIN27, SIU27, SIZ27, SIH28]
+
+# Monthly macro is attached only after a conservative one-month publication lag;
+# daily macro uses the previous session's value. Neither is a vintage reconstruction.
+monthly_publication_lag_months: 1
+daily_macro_lag_sessions: 1
+
+bootstrap: {replications: 1000, seed: 20261001}
+permutation: {replications: 500, seed: 20261001}
+min_interaction_n: 20
+
+contracts:
+  SI: {name: "표준 은 SI", multiplier: 5000, tick: 0.005, tick_value: 25.0}
+  SIL: {name: "Micro 은 SIL", multiplier: 1000, tick: 0.005, tick_value: 5.0}

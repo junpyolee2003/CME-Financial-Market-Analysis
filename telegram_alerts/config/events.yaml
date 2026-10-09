@@ -1,0 +1,36 @@
+# 이벤트 캘린더. 시간은 모두 미국 동부시간(ET, 서머타임 자동 반영).
+# 이벤트 시각 ±window_minutes 안에 올라온 글 중, 이벤트 태그와 겹치는 태그가 있는 글은 🔴 긴급이 된다.
+# pre_alert_minutes 전에 사전 알림을 보낸다(pre_alert: false 이면 끔).
+
+window_minutes: 5
+pre_alert_minutes: 10
+pre_alert: true
+
+# 매주 반복 (weekday: mon tue wed thu fri)
+weekly:
+  - {name: API 원유재고, weekday: tue, time: "16:30", tags: [CL]}
+  - {name: EIA 원유재고, weekday: wed, time: "10:30", tags: [CL]}
+  - {name: EIA 천연가스 재고, weekday: thu, time: "10:30", tags: [NG]}
+
+# 주간 이벤트의 휴일 예외. date는 원래 발표일, moved_to는 바뀐 시각(ET). skip: true면 그 주는 없음.
+# 출처(2026-09-30 확인): EIA WPSR 일정표, EIA 천연가스 저장량 일정표,
+#   API "월요일이 연방 공휴일이면 수요일 오후 발표" 규칙.
+weekly_exceptions:
+  - {name: API 원유재고, date: 2026-10-13, moved_to: "2026-10-14 16:30"}      # Columbus Day(월)
+  - {name: EIA 원유재고, date: 2026-10-14, moved_to: "2026-10-15 12:00"}      # Columbus Day
+  - {name: EIA 원유재고, date: 2026-11-11, moved_to: "2026-11-12 12:00"}      # Veterans Day
+  - {name: EIA 천연가스 재고, date: 2026-11-12, moved_to: "2026-11-13 10:30"}  # Veterans Day
+  - {name: EIA 천연가스 재고, date: 2026-11-26, moved_to: "2026-11-25 12:00"}  # Thanksgiving
+
+# 날짜가 바뀌는 지표. tags를 생략하면 [MACRO]. 새 일정은 아래 형식으로 추가한다.
+# 출처(2026-09-30 확인): BLS 10·11월 발표 일정, BEA 발표 일정, 연준 FOMC 일정.
+# FOMC 성명 시각 14:00 ET는 관례이며 연준 일정표에는 시각이 적혀 있지 않다.
+dated:
+  - {name: 미국 고용보고서(9월 NFP), at: "2026-10-02 08:30"}
+  - {name: 미국 CPI(9월), at: "2026-10-14 08:30"}
+  - {name: 미국 PPI(9월), at: "2026-10-15 08:30"}
+  - {name: FOMC 금리 결정, at: "2026-10-28 14:00"}
+  - {name: 미국 PCE(9월)·GDP 속보치(3분기), at: "2026-10-29 08:30"}
+  - {name: 미국 고용보고서(10월 NFP), at: "2026-11-06 08:30"}
+  - {name: 미국 CPI(10월), at: "2026-11-10 08:30"}
+  - {name: 미국 PCE(10월)·GDP 잠정치(3분기), at: "2026-11-25 08:30"}

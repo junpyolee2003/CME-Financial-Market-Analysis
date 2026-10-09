@@ -1,0 +1,59 @@
+# 소스 채널: 순서는 의미 없음. 추가·삭제 후 재시작하면 반영된다.
+channels:
+  - financialjuice
+  - marketfeed
+  - WalterBloomberg
+  - TheKobeissiLetter
+  - investinglivenews
+
+# 채널별 예외. breaking_is_urgent: false 이면 "BREAKING" 표시만으로는 긴급이 되지 않는다.
+# (TheKobeissiLetter는 해설 글 대부분에 BREAKING을 붙인다: 실측 297건 중 170건)
+channel_options:
+  TheKobeissiLetter:
+    breaking_is_urgent: false
+
+# 팀 그룹의 기본 수신 모드: all | relevant | urgent_only
+team_default_mode: relevant
+
+# 지금 거래하지 않는 상품. 이 상품 태그로만 이루어진 글과 사전 알림은 누구에게도 보내지 않는다.
+# 다른 태그가 하나라도 같이 붙으면(예: [금][매크로]) 보낸다. 다시 받으려면 목록에서 빼고 재배포한다.
+muted_products: [NG, GC, SI]
+
+dedupe:
+  window_minutes: 10
+  threshold: 88          # rapidfuzz token_set_ratio
+
+format:
+  body_max_chars: 700
+  timezone: Asia/Seoul
+
+catch_up:
+  individual_minutes: 30  # 이보다 오래된 놓친 글은 요약 1건으로 묶는다
+  max_messages: 500
+
+ratelimit:
+  per_chat_per_minute: 20
+  global_per_second: 30
+  bundle_seconds: 5
+
+fallback:
+  poll_seconds: 15        # t.me/s 웹 미리보기 폴링 간격
+  grace_seconds: 20       # Telethon이 이 시간 넘게 끊겨 있으면 보조 수집으로 전환
+
+health:
+  # CME 거래시간 중 채널별 무소식 경고 기준(분). null이면 개별 경고 없음.
+  # 실측(9/23~9/30): marketfeed 최장 공백 25분, financialjuice 30분 초과 11회/29시간,
+  # WalterBloomberg 2시간 초과 7회/146시간 → 30분 일괄 기준은 오경보가 잦다.
+  quiet_minutes:
+    marketfeed: 30
+    financialjuice: 90
+    WalterBloomberg: null
+  all_quiet_minutes: 30   # 위 채널이 모두 이 시간 넘게 조용하면 경고(수집 중단 의심)
+  dead_letter_threshold: 3
+
+translation:
+  enabled: false          # true + .env의 ANTHROPIC_API_KEY 가 있어야 동작
+  model: claude-haiku-4-5-20251001
+  timeout_seconds: 8
+
+database: data/alerts.sqlite3
