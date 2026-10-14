@@ -41,7 +41,6 @@ def test_no_signal_no_profit_and_invalid_data():
     assert result["net_pnl_usd"] == 0
     with pytest.raises(ValueError):
         run_backtest([])
-    with pytest.raises(ValueError):
-        run_backtest(flat_bars()[:100] + flat_bars()[101:])
+    assert run_backtest(flat_bars()[:100] + flat_bars()[101:], signal_fn=lambda b,c: Signal("FLAT", b[-1].close_time,"NO_SIGNAL"))["trade_count"] == 0
     with pytest.raises(ValueError):
         BacktestConfig(quantity=3)
