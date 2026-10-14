@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timezone
 import json
+import re
 import socket
 import ssl
 from math import isfinite
@@ -142,6 +143,7 @@ async def observe_ovc(token: str, contract: str = "MNQZ26", duration_seconds: in
     seen: list[dict] = []
     frames_received = 0
     other_frames = 0
+    ack_codes: list[str] = []
     reason = "OBSERVATION_WINDOW_ENDED"
     diagnostics: dict = {}
     connection_stage = "websocket_connect"
@@ -174,15 +176,24 @@ async def observe_ovc(token: str, contract: str = "MNQZ26", duration_seconds: in
                         seen[-1] = parsed
                 else:
                     other_frames += 1
-                    # Broker error/ack is intentionally not printed verbatim.
-                    if isinstance(doc, dict) and isinstance(doc.get("body"), dict):
-                        code = doc["body"].get("rsp_cd")
-                        if code is not None and str(code).strip() not in {"", "0", "0000", "00000"}:
-                            reason = "SERVER_REJECTION_OR_SUBSCRIPTION_ERROR"
-                            break
+                    # In LS WebSocket, subscription response codes can be in
+                    # header rather than body. Record only sanitized codes.
+                    if isinstance(doc, dict):
+                        h = doc.get("header") if isinstance(doc.get("header"), dict) else {}
+                        b = doc.get("body") if isinstance(doc.get("body"), dict) else {}
+                        code = h.get("rsp_cd", b.get("rsp_cd"))
+                        if code is not None:
+                            safe = re.sub(r"[^0-9A-Za-z_-]", "", str(code))[:16]
+                            if safe and safe not in ack_codes:
+                                ack_codes.append(safe)
+                            if safe not in {"", "0", "0000", "00000"}:
+                                reason = "SERVER_REJECTION_OR_SUBSCRIPTION_ERROR"
+                                break
     except (OSError, TimeoutError, websockets.exceptions.WebSocketException) as exc:
         reason = "DEMO_WEBSOCKET_CONNECTION_ERROR"
         diagnostics = classify_connection_error(exc, connection_stage)
+        if isinstance(exc, websockets.exceptions.ConnectionClosed):
+            diagnostics["close_code"] = exc.rcvd.code if exc.rcvd else None
     # Avoid any unbounded raw broker payload, bearer token or account details.
     return {
         "ok": len(seen) > 0,
@@ -192,6 +203,7 @@ async def observe_ovc(token: str, contract: str = "MNQZ26", duration_seconds: in
         "frames_received": frames_received,
         "parsed_trade_samples": seen,
         "other_frames": other_frames,
+        "subscription_response_codes": ack_codes,
         "reason": reason,
         "quote_stream_observed": len(seen) > 0,
         "real_time_production_verified": False,
