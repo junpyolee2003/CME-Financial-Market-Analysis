@@ -95,7 +95,7 @@ Run after local demo OAuth and MNQZ26 snapshot both succeed:
 `python -m services.trading.ls_mnq_ws_probe`
 
 - Sends only `OVC` subscription to **demo** URL
-  `wss://openapi.ls-sec.co.kr:29443/websocket/overseas-futureoption`.
+  `wss://openapi.ls-sec.co.kr:29443/websocket`.
   Never accesses the production 9443 WebSocket, and never requests account/order endpoints.
 - Captures a bounded maximum of 500 frames for 25 seconds; emits only
   sanitized, matching MNQZ26 trade samples including broker Korea time and
@@ -156,3 +156,22 @@ Use one copy-paste line from PowerShell:
 The tool categorizes server-side limits separately from local TLS and network
 problems. Do not change the hard-coded demo host/port or call any live-order
 endpoints as a workaround.
+
+## Official 2026-10-12 TR schema correction
+
+LS Securities distributes official machine-readable TR metadata at:
+https://openapi.ls-sec.co.kr/api/apis/public/tr-guides.json?download=true
+(version 20261012053652748 at time of inspection).
+The current overseas-futures WebSocket path is `/websocket` on *demo* 29443;
+the older category-specific path is obsolete in the current guide.
+
+The first account queries were sent with empty input blocks. Their response
+codes therefore cannot be considered proof of an entitlement failure.
+The current diagnostic supplies required fields:
+
+- CIDBQ03000InBlock1: RecCnt=1, AcntTpCode='1', TrdDt=current Korea date.
+- CIDBQ01500InBlock1: RecCnt=1, AcntTpCode='1', QryDt=current Korea date, BalTpCode='1'.
+
+The bulk diagnostic also attempts one bounded authenticated OVC subscription
+if demo TLS succeeds. It sends NO ORDERS, prints no raw account data, and
+keeps automated execution disabled. Even success is only a preliminary check.
