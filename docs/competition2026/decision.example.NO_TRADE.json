@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "decision_id": "fixture-mnqz26-no-trade-0001",
+  "decision_at_utc": "2026-10-15T00:00:00Z",
+  "mode": "RESEARCH",
+  "contract": "MNQZ26",
+  "market_data": {
+    "source_role": "ACTUAL_CME_CONTRACT_DELAYED_HISTORY",
+    "provider": "SYNTHETIC_EXAMPLE_ONLY",
+    "quote_at_utc": null,
+    "last_completed_bar_at_utc": null,
+    "completed_bar": false,
+    "actual_contract": true,
+    "freshness_verified": false,
+    "price": null,
+    "lag_seconds": null
+  },
+  "macro_context": {
+    "status": "RESEARCH_ONLY",
+    "regime_label": null,
+    "observed_as_of_utc": null,
+    "event_gate_status": "UNKNOWN",
+    "pit_verified": false,
+    "notes": [
+      "보조/지연 데이터는 MNQ 주문을 활성화하지 않습니다."
+    ]
+  },
+  "strategy": {
+    "strategy_id": "baseline-5m-breakout",
+    "revision": "unvalidated",
+    "selector_version": "v0",
+    "approved_revision": false,
+    "candidate_research_only": true
+  },
+  "signal": {
+    "side": "FLAT",
+    "reason_code": "ENTITLEMENT_AND_ACCOUNT_NOT_VERIFIED",
+    "quantity": 0,
+    "stop_price": null,
+    "target_price": null,
+    "entry_reference_price": null,
+    "calibrated_edge_after_costs": null,
+    "decision_features": {}
+  },
+  "risk": {
+    "broker_demo_verified": false,
+    "broker_positions_reconciled": false,
+    "working_orders_reconciled": false,
+    "protective_exit_capability_verified": false,
+    "single_execution_owner": false,
+    "one_time_user_armed": false,
+    "hard_stop_active": true,
+    "blockers": [
+      "CME_REALTIME_UNVERIFIED",
+      "LS_DEMO_ACCOUNT_UNVERIFIED"
+    ]
+  },
+  "provenance": {
+    "repo_commit": "0000000000000000000000000000000000000000",
+    "data_revision": "synthetic-documentation",
+    "backtest_status": "NOT_VALIDATED",
+    "workflow_runtime": "SHADOW_PARITY",
+    "recorded_at_utc": null
+  },
+  "execution_permitted": false
+}
