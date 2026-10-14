@@ -127,3 +127,22 @@ def test_ws_failure_keeps_order_and_account_disabled(monkeypatch):
     assert result["execution_enabled"] is False
     assert result["order_permission_verified"] is False
     assert "secret" not in str(result)
+
+
+def test_ovc_rejection_code_from_header_is_sanitized(monkeypatch):
+    from services.trading import ls_mnq_ws_probe as mod
+
+    class FakeSocket:
+        async def __aenter__(self): return self
+        async def __aexit__(self, *_): return False
+        async def send(self, message): pass
+        async def recv(self):
+            return json.dumps({"header": {"tr_cd": "OVC", "rsp_cd": "00136"},
+                               "body": {"rsp_msg": "do-not-log-sensitive-details"}})
+
+    monkeypatch.setattr(mod.websockets, "connect", lambda *a, **k: FakeSocket())
+    result = asyncio.run(observe_ovc("mock-token", duration_seconds=1))
+    assert result["subscription_response_codes"] == ["00136"]
+    assert result["reason"] == "SERVER_REJECTION_OR_SUBSCRIPTION_ERROR"
+    assert not result["quote_stream_observed"]
+    assert "do-not-log-sensitive-details" not in str(result)
