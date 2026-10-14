@@ -60,7 +60,7 @@ def _base() -> dict:
             "broker_demo_verified": False,
             "broker_positions_reconciled": False,
             "working_orders_reconciled": False,
-            "protective_order_verified": False,
+            "protective_exit_capability_verified": False,
             "single_execution_owner": False,
             "one_time_user_armed": False,
             "hard_stop_active": True,
@@ -85,7 +85,7 @@ def _ready() -> dict:
     example["signal"].update(side="LONG", quantity=1, reason_code="VALIDATED_CANDIDATE",
                              stop_price=29990.0, target_price=30020.0)
     example["risk"].update(broker_demo_verified=True, broker_positions_reconciled=True,
-                           working_orders_reconciled=True, protective_order_verified=True,
+                           working_orders_reconciled=True, protective_exit_capability_verified=True,
                            single_execution_owner=True, one_time_user_armed=True,
                            hard_stop_active=False, blockers=[])
     example["provenance"]["backtest_status"] = "PASSED_OOS"
@@ -108,16 +108,23 @@ def test_unready_flat_record_is_valid_non_execution():
     assert record["execution_permitted"] is False
 
 
-@pytest.mark.parametrize("mutation", [
-    lambda d: d.update(execution_permitted=True),
-    lambda d: d["signal"].update(side="LONG", quantity=1),
-    lambda d: d.update(contract="QQQUSDT"),
-    lambda d: d["market_data"].update(source_role="REALTIME_TRADFI_PROXY_NOT_CME"),
-])
-def test_fail_closed_rejects_invalid_proposals(mutation):
+def test_research_candidate_can_be_a_non_executing_long_or_proxy_record():
     record = _base()
-    mutation(record)
-    assert not _valid(record) if record["execution_permitted"] or record["signal"]["side"] != "FLAT" or record["contract"] == "QQQUSDT" else _valid(record)
+    record["signal"].update(side="LONG", quantity=1)
+    assert _valid(record)
+    record["market_data"]["source_role"] = "REALTIME_TRADFI_PROXY_NOT_CME"
+    record["market_data"]["actual_contract"] = False
+    assert _valid(record)
+    assert record["execution_permitted"] is False
+
+
+def test_invalid_contract_or_premature_execution_rejected():
+    record = _base()
+    record["contract"] = "QQQUSDT"
+    assert not _valid(record)
+    record = _base()
+    record["execution_permitted"] = True
+    assert not _valid(record)
 
 
 def test_proposed_enabled_record_requires_every_gate():
@@ -129,7 +136,7 @@ def test_proposed_enabled_record_requires_every_gate():
         ("macro_context", "event_gate_status", "UNKNOWN"),
         ("strategy", "approved_revision", False),
         ("risk", "broker_positions_reconciled", False),
-        ("risk", "protective_order_verified", False),
+        ("risk", "protective_exit_capability_verified", False),
         ("risk", "single_execution_owner", False),
         ("risk", "one_time_user_armed", False),
         ("risk", "hard_stop_active", True),
