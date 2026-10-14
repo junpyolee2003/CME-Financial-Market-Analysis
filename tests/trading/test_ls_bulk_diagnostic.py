@@ -103,8 +103,8 @@ def test_tcp_unavailable_still_reported(monkeypatch):
     monkeypatch.setattr(diag, "check_demo_websocket_transport", lambda: {
         "tcp": False, "tls": False, "handshake_http_status": None,
     })
-    with httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(500))) as client:
-        monkeypatch.setattr(diag.httpx, "Client", lambda **kwargs: client)
-        report = diag.run_diagnostic()
+    client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(500)))
+    monkeypatch.setattr(diag.httpx, "Client", lambda **kwargs: client)
+    report = diag.run_diagnostic()
     assert report["next_action"] == "DEMO_PORT_UNREACHABLE"
     assert report["oauth"]["reason"] == "MISSING_DEMO_CREDENTIALS"
