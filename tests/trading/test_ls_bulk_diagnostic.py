@@ -66,7 +66,7 @@ def test_rejected_chart_never_prints_raw_response():
     assert not out["ok"]
     assert out["broker_code"] == "99999"
     assert "secret" not in str(out)
-    assert "9999" not in str(out)
+    assert "account" not in str(out)
 
 
 def test_order_endpoint_disallowed():
