@@ -1,0 +1,37 @@
+# MNQ Competition Trading — Phase 1 (2026-10-15)
+
+**Safety status: NOT CONNECTED, NO LIVE/SIM BROKER ORDERS, NOT READY FOR UNATTENDED TRADING.**
+
+This is an isolated, broker-independent foundation for the four-day competition build. It **does not** send orders or change the existing Part 6/7 frozen research, `NASDAQ100` branch, or Next.js dashboard.
+
+## Confirmed boundaries
+
+- The existing Binance `QQQUSDT` quote is a **proxy**, never MNQ; it cannot pass `evaluate_entry`.
+- Use an exact MNQ contract code (verified against the LS simulation account). Do not guess month/symbol mapping.
+- Treat every chart bar as already completed, UTC timezone-aware, and derived from an actual entitled CME contract feed. Test fixtures may be synthetic; execution prices must not.
+- The order-intent ledger is not a broker state; account positions, fills, cancellation and buying power must be reconciled from the broker *before* connecting an execution adapter.
+- **No broker credentials** go in Git. Never reuse live account credentials in competition code.
+
+## Phase 1 contents
+
+- `core.py`: deterministic 5m breakout + *completed* 15m EMA20/60 filter, ATR14, plus fail-closed entry gate (freshness, real CME quote, position reconciliation, stop, max-risk sizing, daily P&L).
+- `ledger.py`: SQLite unique `signal_id` reservation and unresolved order state. No automatic resubmission after restart or timeout.
+- `tests/trading`: synthetic fixtures for research only; invariants and recovery tests.
+
+## Required gates before any unattended execution
+
+1. Competition organizer explicitly permits standalone Python bots (or requires a ProgramGarden adapter); confirm allowed host/run infrastructure.
+2. Test **actual** LS overseas futures demo quote, exact MNQ contract lookup, historical bars, and OVC/TC1/TC2/TC3 subscription; record quote timestamp and source identity.
+3. Confirm whether the demo API supports `CIDBT00100` and which **demo REST endpoint** applies; no real-money endpoint fallback.
+4. Add simulation-only authenticated broker adapter: order response checking, broker-side protection orders, cancel/replace, account position/working order/filled event reconciliation, margin and trading-hours checks.
+5. Replay historical MNQ bars with exact symbol roll rules, slippage, $1/side commissions (verify official rules), conservative stop-first collisions, walk-forward and out-of-sample testing.
+6. Prove restart safety, websocket reconnect, stale data fail-close, duplicate events, broker timeouts, partial fills, gap-through-stop, daily circuit-breaker, and UTC/KST/CME schedule rollovers.
+7. Explicit human sign-off to enable simulation orders. **Real-money mode must remain unsupported.**
+
+## Test
+
+`python -m pytest -q tests/trading` from the repository root (requires pytest).
+
+## Critical limits
+
+The `evaluate_entry` function approves a *candidate* only. It is not a final trading authorization: broker-side margin, tick rounding, session hours, verified stop execution and recovery state must still be checked. Never treat a successful offline unit test as proof of a safe unattended trading system.
