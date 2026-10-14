@@ -92,3 +92,32 @@ def test_demo_stream_single_connection_no_order(monkeypatch):
     assert "mock-token" not in str(result)
     assert len(calls) == 1
     assert calls[0]["body"]["tr_cd"] == "OVC"
+
+
+def test_ws_failure_diagnostics_hide_exception_message_and_secrets():
+    from services.trading.ls_mnq_ws_probe import classify_connection_error
+    err = ConnectionRefusedError(10061, "Bearer secret-must-not-print")
+    result = classify_connection_error(err, "websocket_connect")
+    assert result["failure_code"] == "TCP_CONNECTION_REFUSED"
+    assert result["failure_stage"] == "websocket_connect"
+    assert "secret-must-not-print" not in str(result)
+    timeout = classify_connection_error(TimeoutError("token123"), "websocket_connect")
+    assert timeout["failure_code"] == "CONNECT_OR_RECEIVE_TIMEOUT"
+    assert "token123" not in str(timeout)
+
+
+def test_ws_failure_keeps_order_and_account_disabled(monkeypatch):
+    from services.trading import ls_mnq_ws_probe as mod
+
+    def no_connect(url, **kwargs):
+        raise ConnectionRefusedError(10061, "bearer secret")
+
+    monkeypatch.setattr(mod.websockets, "connect", no_connect)
+    result = asyncio.run(observe_ovc("fake-token", duration_seconds=1))
+    assert result["ok"] is False
+    assert result["frames_received"] == 0
+    assert result["failure_code"] == "TCP_CONNECTION_REFUSED"
+    assert result["failure_stage"] == "websocket_connect"
+    assert result["execution_enabled"] is False
+    assert result["order_permission_verified"] is False
+    assert "secret" not in str(result)
