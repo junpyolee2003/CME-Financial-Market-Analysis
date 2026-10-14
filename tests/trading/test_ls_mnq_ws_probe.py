@@ -12,6 +12,10 @@ from services.trading.ls_mnq_ws_probe import (
 from services.trading.ls_auth_probe import TOKEN_URL
 
 
+def test_official_demo_endpoint_is_shared_websocket_path():
+    assert DEMO_WS_URL == "wss://openapi.ls-sec.co.kr:29443/websocket"
+
+
 def test_subscribe_is_only_ovc_for_named_contract():
     result = subscription("test-token", "MNQZ26")
     assert result == {
