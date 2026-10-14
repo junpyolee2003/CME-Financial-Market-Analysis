@@ -1,0 +1,94 @@
+"""Pure parser + offline async transport tests; no network or real credentials."""
+import asyncio
+from datetime import datetime, timezone
+import json
+
+import httpx
+import pytest
+
+from services.trading.ls_mnq_ws_probe import (
+    DEMO_WS_URL, parse_ovc, subscription, observe_ovc, read_demo_token,
+)
+from services.trading.ls_auth_probe import TOKEN_URL
+
+
+def test_subscribe_is_only_ovc_for_named_contract():
+    result = subscription("test-token", "MNQZ26")
+    assert result == {
+        "header": {"token": "test-token", "tr_type": "3"},
+        "body": {"tr_cd": "OVC", "tr_key": "MNQZ26"},
+    }
+    with pytest.raises(ValueError):
+        subscription("test-token", "NQZ26")
+
+
+def test_parse_ovc_with_correct_korea_timestamp():
+    frame = {
+        "header": {"tr_cd": "OVC"},
+        "body": {"symbol": "MNQZ26", "curpr": "30192.5",
+                 "kordate": "20261015", "kortm": "023350"},
+    }
+    now = datetime(2026, 10, 14, 17, 33, 51, tzinfo=timezone.utc)
+    result = parse_ovc(frame, "MNQZ26", now=now)
+    assert result["price"] == 30192.5
+    assert result["observed_age_seconds"] == 1.0
+    assert result["timestamp_parseable"]
+    assert result["event_timestamp_utc"] == "2026-10-14T17:33:50+00:00"
+
+
+def test_bad_symbol_bad_price_and_ack_not_trades():
+    sample = {"header": {"tr_cd": "OVC"},
+              "body": {"symbol": "NQZ26", "curpr": "30000"}}
+    assert parse_ovc(sample, "MNQZ26") is None
+    sample["body"]["symbol"] = "MNQZ26"
+    sample["body"]["curpr"] = "-10"
+    assert parse_ovc(sample, "MNQZ26") is None
+    assert parse_ovc({"header": {"tr_cd": "OVC"}, "body": {"rsp_cd": "00000"}}, "MNQZ26") is None
+    assert parse_ovc({"header": {"tr_cd": "OVH"}, "body": sample["body"]}, "MNQZ26") is None
+
+
+def test_oauth_does_not_expose_token_on_failure():
+    def handle(request):
+        assert request.url == TOKEN_URL
+        return httpx.Response(200, json={"access_token": "SENSITIVE_TOKEN"})
+    with httpx.Client(transport=httpx.MockTransport(handle)) as client:
+        assert read_demo_token("demo-key", "demo-secret", client) == "SENSITIVE_TOKEN"
+    assert read_demo_token("", "") is None
+
+
+def test_demo_stream_single_connection_no_order(monkeypatch):
+    from services.trading import ls_mnq_ws_probe as mod
+    calls = []
+
+    class FakeSocket:
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, *_):
+            return False
+        async def send(self, message):
+            calls.append(json.loads(message))
+        async def recv(self):
+            data = {
+                "header": {"tr_cd": "OVC"},
+                "body": {"symbol": "MNQZ26", "curpr": "30190.25",
+                         "kordate": "20261015", "kortm": "023350"},
+            }
+            return json.dumps(data)
+
+    def fake_connect(url, **kwargs):
+        assert url == DEMO_WS_URL
+        assert ":29443/" in url
+        assert ":9443/" not in url
+        assert kwargs["max_size"] <= 256 * 1024
+        return FakeSocket()
+
+    monkeypatch.setattr(mod.websockets, "connect", fake_connect)
+    result = asyncio.run(observe_ovc("mock-token", duration_seconds=1))
+    assert result["ok"] is True
+    assert result["demo_endpoint"] is True
+    assert result["order_permission_verified"] is False
+    assert result["execution_enabled"] is False
+    assert result["quote_stream_observed"] is True
+    assert "mock-token" not in str(result)
+    assert len(calls) == 1
+    assert calls[0]["body"]["tr_cd"] == "OVC"
