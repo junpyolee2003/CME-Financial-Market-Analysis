@@ -112,8 +112,11 @@ def generate_signal(bars: Sequence[Bar], config: StrategyConfig = StrategyConfig
     timestamp = bars[-1].close_time
     if any(left.close_time >= right.close_time for left, right in zip(bars, bars[1:])):
         return Signal("FLAT", timestamp, "UNSORTED_OR_DUPLICATED_BARS")
-    if any(right.close_time - left.close_time != timedelta(minutes=5) for left, right in zip(bars, bars[1:])):
-        return Signal("FLAT", timestamp, "INCOMPLETE_FIVE_MINUTE_HISTORY")
+    # Old session breaks are permissible. Only the entry/ATR lookback must
+    # be contiguous; never interpolate a missing recent five-minute candle.
+    recent = bars[-max(config.breakout_bars + 1, config.atr_bars + 1):]
+    if any(right.close_time - left.close_time != timedelta(minutes=5) for left, right in zip(recent, recent[1:])):
+        return Signal("FLAT", timestamp, "INCOMPLETE_RECENT_FIVE_MINUTE_HISTORY")
     needed = max(config.breakout_bars + 1, config.atr_bars + 1, config.slow_ema * 3)
     if len(bars) < needed:
         return Signal("FLAT", timestamp, "INSUFFICIENT_HISTORY")
