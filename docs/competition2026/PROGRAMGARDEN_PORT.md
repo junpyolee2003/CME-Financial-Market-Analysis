@@ -53,6 +53,8 @@ signals; use them only as higher-horizon risk context after PIT checks.
    nodes only after contest-specific CME DEMO mappings are verified.
 5. Wire a deterministic **RiskGate** before any order node.
    Broker-side position/order truth overrides strategy assumptions.
+   A pre-entry risk gate verifies that protective-exit *capability* exists;
+   after fill, reconcile actual broker-attached protective order placement.
 6. Validate via `WorkflowExecutor.validate()` and execute a
    dry-run with `context_params={"dry_run": True, "max_cycles": 1}`.
    Verify the exact installed library version; never invent node fields.
