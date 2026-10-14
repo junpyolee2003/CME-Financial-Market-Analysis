@@ -56,7 +56,8 @@ Current source layout:
 - Tests: `tests/trading`; user locally confirmed 41 passed on 2026-10-15
   BEFORE latest code change; confirm the current branch's tests yourself.
 - The MNQ Actions workflow `.github/workflows/mnq-competition.yml`
-  installs pytest/httpx but omits `websockets` while importing it. Fix this first.
+  was missing `websockets` and schema validation dependencies; a CI patch is
+  now committed in the handoff branch. **Verify it actually passes** before claiming green.
 
 ## CONFIRMED BROKER FINDINGS (2026-10-15)
 
@@ -100,7 +101,7 @@ Strategy core must be deterministic on a versioned snapshot even if an LLM
 generates a narrative or candidate hypothesis. LLM does NOT generate an
 arbitrary authenticated order or change the risk gate.
 
-Port all decisions via `competition2026/decision.schema.json` and adapt
+Port all decisions via `docs/competition2026/decision.schema.json` and adapt
 ProgramGarden nodes to it. ProgramGarden engine is a **deployment adapter**,
 not a place to recreate divergent trading logic. When source import is
 impossible, implement a tested parity-equivalent native workflow and compare
@@ -148,7 +149,7 @@ before switching environments.
 P0. Gate check and reproducible CI (high priority):
     - Check organizer rules on standalone Python, ProgramGarden and cloud
       eligibility; capture sources and mark unknowns.
-    - Fix CI Python dependencies and add Next.js typecheck/test/build.
+    - Verify CI Python dependency patch, add Next.js typecheck/test/build and repair any failing tests.
     - Audit existing paths, freeze baseline, ensure no secret files tracked.
 P1. Contracts + data:
     - Typed decision schema with provenance, observation/release timestamps,
@@ -164,7 +165,8 @@ P3. Runtime DEMO/PAPER:
       API response, working orders, fills, cancel, partial fills, timeout
       reconciliation. Do not issue actual orders before permission+consent.
     - One execution owner, persistence, recovery, circuit breakers,
-      protective-exit contingency.
+      pre-entry protective order capability and post-fill protective stop presence,
+      with emergency flatten policy and broker error contingency.
 P4. Dashboard:
     - Add /trading view and FastAPI read-only status/strategy/signal/orders/
       equity/risk/provenance/log endpoints; secure state-changing admin
