@@ -72,3 +72,17 @@ It never sends a broker order or accesses an account. Expected result fields:
 
 This probe does not print API keys, bearer tokens, account information, or raw
 broker response. Do not add keys to issue comments or screenshots.
+
+
+## Current quote snapshot gate (read-only)
+
+`python -m services.trading.ls_mnq_quote_probe`
+
+Uses only local demo API credentials and sends **one** `o3105` current-price/instrument-info request for `MNQZ26`.
+Output is restricted to exact contract identity, last trade price, exchange and broker
+trade time; never prints token, account, full broker response or secrets.
+
+An `ok: true` snapshot does **not** confirm quote is current, that the feed is
+real-time, that the demo account is mapped, that the market is open, or that
+automated orders will be accepted. Next gate is entitlement/timestamp checks
+and `OVC` websocket receive with broker account-state reconciliation.
