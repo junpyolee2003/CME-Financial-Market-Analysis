@@ -22,7 +22,7 @@ from .ls_auth_probe import TOKEN_URL, read_demo_credentials
 HOST = "openapi.ls-sec.co.kr"
 DEMO_PORT = 29443
 REST_BASE = "https://openapi.ls-sec.co.kr:8080"
-WS_PATH = "/websocket/overseas-futureoption"
+WS_PATH = "/websocket"
 SYMBOL = "MNQZ26"
 
 
