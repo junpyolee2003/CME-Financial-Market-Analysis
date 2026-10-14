@@ -35,3 +35,20 @@ This is an isolated, broker-independent foundation for the four-day competition 
 ## Critical limits
 
 The `evaluate_entry` function approves a *candidate* only. It is not a final trading authorization: broker-side margin, tick rounding, session hours, verified stop execution and recovery state must still be checked. Never treat a successful offline unit test as proof of a safe unattended trading system.
+
+## LS demo OAuth check without terminal paste
+
+The VS Code PowerShell terminal may not accept paste into Python `getpass`.
+The read-only probe now reads **only** `LS_DEMO_APP_KEY` and `LS_DEMO_APP_SECRET`
+from the ignored repository-root `.env` (process environment overrides file).
+Do **not** reuse `LS_APP_KEY` / `LS_FUTURES_APP_KEY` because they may be live-account keys.
+
+Add to local `.env` (never commit or screenshot actual values):
+
+```dotenv
+LS_DEMO_APP_KEY=your_demo_key
+LS_DEMO_APP_SECRET=your_demo_secret
+```
+
+Run: `python -m services.trading.ls_auth_probe`.
+An `ok: true` response confirms **OAuth only**, not simulated CME market-data access or order permission.
