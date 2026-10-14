@@ -41,7 +41,7 @@ tree can be pasted wholesale into ProgramGarden's AI chat.
 | OVC real-time trade subscription | BLOCKED_EXTERNAL_OR_SUBSCRIPTION | One non-trade frame, then peer-close |
 | Demo cash and holdings | NOT_VERIFIED | CIDBQ03000 error 00136, CIDBQ01500 error 00707 |
 | Broker order placement | NOT_ATTEMPTED | No simulated or live orders sent |
-| Cloud Python test pipeline | NEEDS_REPAIR | MNQ CI omits websockets dep |
+| Cloud Python test pipeline | FIX_COMMITTED_NOT_YET_VERIFIED | CI dependency installation patched for websockets and jsonschema; Work must verify actual cloud run |
 | ProgramGarden contest import | NOT_ATTEMPTED | No project/contest app access yet |
 | Strategy profitability | NOT_VALIDATED | Offline synthetic 5m fixtures only |
 | Runtime daemon + UI + order reconcile | NOT_IMPLEMENTED | Standalone research foundations exist |
@@ -107,7 +107,7 @@ do not ask me to manually run your development tests.
 
 ## Next autonomous tasks for Work
 
-- Repair incomplete CI dependency and assert unit safety redaction.
+- Run/fix GitHub Actions CI after dependency patch and assert unit safety redaction.
 - Validate `decision.schema.json` against both FLAT and positive
   examples; ensure no executable authorization can be inferred from
   malformed or stale input.
