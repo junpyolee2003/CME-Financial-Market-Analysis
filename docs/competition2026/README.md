@@ -1,0 +1,121 @@
+# 2026 CME MNQ Competition — Work → ProgramGarden Handoff
+
+Prepared 2026-10-15 KST. Owner repo:
+https://github.com/junpyolee2003/CME-Financial-Market-Analysis
+Branch: `competition-mnq-2026` (keep `NASDAQ100` unchanged).
+
+## Strategic goal
+
+An **autonomous, research-driven and risk-controlled** MNQ strategy
+that needs no human per-trade approval AFTER the user opts into
+the special, verified competition-DEMO execution account once.
+System automatically selects from approved models or NO_TRADE,
+monitors economic data/contract quotes, submits/cancels/recovers demo
+orders, protects downside and reports its own process.
+Profitability is a RESEARCH HYPOTHESIS, not an assured feature.
+
+Maintain the existing macro dashboard/Part 6/7 research and add a
+fully separate broker execution plane with hard limits. Export exact
+inputs/decisions, not a fictional claim that a private GitHub source
+tree can be pasted wholesale into ProgramGarden's AI chat.
+
+## Read these files IN ORDER
+
+1. [WORK_HANDOFF.md](WORK_HANDOFF.md): **Full Work mission**, phases,
+   repo code-map, safe autonomy, completion criteria.
+2. [PROGRAMGARDEN_PORT.md](PROGRAMGARDEN_PORT.md): three migration routes,
+   platform caveats, broker permissions and parity validation.
+3. [decision.schema.json](decision.schema.json): **portable typed**
+   strategy output contract. NOT an order route or an authorization.
+4. [PG_CHAT_PROMPT.md](PG_CHAT_PROMPT.md): ready-to-paste Korean contest
+   ProgramGarden chatbot request after Work produces validated artifacts.
+
+## Readiness snapshot / DO NOT MISREPRESENT
+
+| Gate | Status 2026-10-15 | Evidence |
+|---|---|---|
+| MNQ contract master | VERIFIED | LS DEMO o3101 returned 599, MNQZ26 present |
+| MNQ snapshot | VERIFIED_SNAPSHOT | LS DEMO o3105 trade price, real-time not proven |
+| MNQ 1m history | VERIFIED_LIMITED | o3103 returned 180 bars |
+| WebSocket TCP/TLS/HTTP upgrade | VERIFIED | DEMO port 29443 path /websocket HTTP 101 |
+| OVC real-time trade subscription | BLOCKED_EXTERNAL_OR_SUBSCRIPTION | One non-trade frame, then peer-close |
+| Demo cash and holdings | NOT_VERIFIED | CIDBQ03000 error 00136, CIDBQ01500 error 00707 |
+| Broker order placement | NOT_ATTEMPTED | No simulated or live orders sent |
+| Cloud Python test pipeline | NEEDS_REPAIR | MNQ CI omits websockets dep |
+| ProgramGarden contest import | NOT_ATTEMPTED | No project/contest app access yet |
+| Strategy profitability | NOT_VALIDATED | Offline synthetic 5m fixtures only |
+| Runtime daemon + UI + order reconcile | NOT_IMPLEMENTED | Standalone research foundations exist |
+
+Latest user-confirmed test count: 41 trading tests on 2026-10-15
+BEFORE last read-only WebSocket response-parser change. This is a
+**local** test result; Work must run all CI and integration tests itself.
+No claim of unattended readiness.
+
+## Critical portability caveat
+
+Public ProgramGarden open-source docs state HKEX-only futures paper
+simulation, explicitly excluding CME; a special tournament exception
+is independently announced and FAQ screenshots indicate CME MNQ demo
++ paid data entitlement after contest start. Do not conflate these.
+The exact competition account and ProgramGarden execution permission
+must be confirmed in the official tournament environment. No
+unapproved real-account workaround.
+
+## Contest / scheduling
+
+- Instrument: CME Micro E-mini Nasdaq-100, currently listed MNQZ26,
+  verify correct listed expiry and trading session.
+- Contest: 2026-10-19 → 2026-11-13, four weeks.
+- Press says $1 per contract per side; backtest must verify rate.
+- Ranking combines returns and max drawdown (verify exact formula).
+- Weekly minimum transaction counting ambiguous across press and FAQ;
+  obtain exact official definition in writing.
+- Expected special CME paid feed provisioning after start per event FAQ
+  screenshot. Do not treat unsupported earlier demo OVC as surprise.
+
+## Work task entry point — copy the following into Work mode
+
+Read the private GitHub repo
+`junpyolee2003/CME-Financial-Market-Analysis`, branch
+`competition-mnq-2026`, and execute the complete scoped work
+in `docs/competition2026/WORK_HANDOFF.md`.
+Use `PROGRAMGARDEN_PORT.md` and `decision.schema.json`
+to make the strategy architecture **portable into the official
+competition ProgramGarden AI chatbot/workflow**, not just a separate
+Python trading script. Build tested research/backtest + standalone
+paper strategy engine + ProgramGarden native bridge/import candidate +
+existing FastAPI/Next.js trading monitor. Make code changes, run actual
+cloud Python/JS tests, inspect failures, fix and repeat until feasible.
+Autonomous runtime trading is allowed **only inside an explicitly armed
+and independently verified DEMO competition account** with independent
+hard risk gates. Never route live-money orders or request the user's
+secrets via chat. Do not merge into NASDAQ100. Report actual tests,
+OOS performance, ProgramGarden compatibility, remaining event-day
+broker/paid-feed blockers and links to commits/PRs. Ask me only for
+necessary organizer entitlements or the final one-time DEMO enablement;
+do not ask me to manually run your development tests.
+
+## Reference URLs
+
+- https://docs.programgarden.com/docs/library
+- https://docs.programgarden.com/docs/library/nodes/ai-agent-guide
+- https://docs.programgarden.com/docs/library/nodes/node-runner-guide
+- https://github.com/programgarden/programgarden
+- https://docs.programgarden.com/docs/dashboard/ai-assistant/chat-with-ai
+- https://programgarden.com/faq
+- https://www.etnews.com/20260923000108
+
+## Next autonomous tasks for Work
+
+- Repair incomplete CI dependency and assert unit safety redaction.
+- Validate `decision.schema.json` against both FLAT and positive
+  examples; ensure no executable authorization can be inferred from
+  malformed or stale input.
+- Do feature-time provenance audit of Part 6/7 and operational macro.
+- Create multi-regime OOS research report and cost-sensitive comparisons.
+- Build and test sole-owner simulation execution, risk, reconciliation.
+- Generate and validate **native ProgramGarden** JSON or documented
+  compatible alternate after inspecting installed version/node schemas.
+- Build the dashboard trading monitor; print non-approval blockers.
+- Finalize runbook, test results, exact commit and unattended
+  deployment limitations.
