@@ -7,8 +7,9 @@ not for use as an execution-grade market-data feed.
 """
 from __future__ import annotations
 
+import asyncio
 import base64
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import os
 import socket
@@ -18,6 +19,7 @@ import time
 import httpx
 
 from .ls_auth_probe import TOKEN_URL, read_demo_credentials
+from .ls_mnq_ws_probe import observe_ovc
 
 HOST = "openapi.ls-sec.co.kr"
 DEMO_PORT = 29443
@@ -183,10 +185,17 @@ def check_demo_account_read_only(client: httpx.Client, token: str) -> dict:
     actual account identity and paper mode still require broker verification.
     """
     results = {}
+    # Official 2026-10-12 LS API schema requires non-empty account TR blocks.
+    # Diagnostic sends no account number/password and never stores raw balances.
+    korea_date = datetime.now(timezone(timedelta(hours=9))).strftime("%Y%m%d")
+    blocks = {
+        "CIDBQ03000": {"RecCnt": 1, "AcntTpCode": "1", "TrdDt": korea_date},
+        "CIDBQ01500": {"RecCnt": 1, "AcntTpCode": "1", "QryDt": korea_date, "BalTpCode": "1"},
+    }
     for tr in ("CIDBQ03000", "CIDBQ01500"):
         payload, status = _post_tr(
             client, token, "/overseas-futureoption/accno", tr,
-            {tr + "InBlock1": {}},
+            {tr + "InBlock1": blocks[tr]},
         )
         status["recognized_output_block"] = (
             isinstance(payload, dict)
@@ -216,6 +225,13 @@ def run_diagnostic() -> dict:
         else:
             result["mnq_1m_history"] = check_mnq_minute_history(client, token)
             result["account_read_only"] = check_demo_account_read_only(client, token)
+    # One bounded authenticated OVC observation using demo OAuth token.
+    # No subscription/order outside OVC and no reconnect loop.
+    if token is not None and result["websocket"].get("tls"):
+        result["ovc_demo"] = asyncio.run(observe_ovc(token, SYMBOL, duration_seconds=12))
+    else:
+        result["ovc_demo"] = {"ok": False, "reason": "SKIPPED_TLS_OR_TOKEN_UNAVAILABLE",
+                              "execution_enabled": False}
     transport = result["websocket"]
     if not transport["tcp"]:
         result["next_action"] = "DEMO_PORT_UNREACHABLE"
@@ -225,13 +241,17 @@ def run_diagnostic() -> dict:
         result["next_action"] = "DEMO_WEBSOCKET_UPGRADE_NOT_CONFIRMED"
     elif not result["mnq_1m_history"].get("history_available"):
         result["next_action"] = "CHECK_MNQ_HISTORY_ENTITLEMENT"
+    elif not result["ovc_demo"].get("quote_stream_observed", False):
+        result["next_action"] = "CHECK_DEMO_OVC_SUBSCRIPTION_OR_EXCHANGE_HOURS"
+    elif not all(v.get("ok", False) for v in result["account_read_only"].values()):
+        result["next_action"] = "CHECK_ACCOUNT_TR_REJECTION_AFTER_SCHEMA_FIX"
     else:
-        result["next_action"] = "MARKET_DATA_DIAGNOSTICS_PASSED_ACCOUNT_AND_STREAM_NOT_YET_VERIFIED"
+        result["next_action"] = "READ_ONLY_DIAGNOSTICS_PASSED_EXECUTION_REMAINS_DISABLED"
     return result
 
 
 def main() -> int:
-    print("LS증권 MNQ 통합 진단 — 모의키만 사용, 주문/계좌 변경 없음")
+    print("LS증권 MNQ 통합 진단 V2 — 최신 WebSocket 경로·계좌 필드·OVC 구독 (주문 없음)")
     result = run_diagnostic()
     print(json.dumps(result, ensure_ascii=False, indent=2))
     print("이 결과는 매매 활성화 허가가 아닙니다. 출력에는 계좌번호·키·토큰·금액이 포함되지 않습니다.")
