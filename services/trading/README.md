@@ -129,3 +129,30 @@ without logging credentials, URLs containing credentials, or response bodies.
 If TCP is blocked, check local/network firewall and the official support
 channel before trying any alternative endpoint. Never switch to the production
 9443 endpoint with demo credentials, and never route orders through an unverified feed.
+
+
+## Batch LS demo diagnostics — ONE command after updating
+
+Run this once, in the repository root, after `git fetch origin` and
+`git merge --ff-only origin/competition-mnq-2026`:
+
+`python -m services.trading.ls_bulk_diagnostic`
+
+**Read-only** requests: one demo-key OAuth token, MNQZ26 `o3103`
+minute chart, `CIDBQ03000` account-money response, and
+`CIDBQ01500` open-position response. Independently checks demo
+port 29443 TCP → verified TLS → unauthenticated WebSocket HTTP Upgrade
+(without even sending a subscription). No production WS, no order API,
+no account numbers/balances or full broker data in the printed report.
+
+This is a **diagnostic** only. It must never gate trading; recognized
+`o3103` bar data may be delayed or incomplete. A broker account
+response does not alone prove the simulation account identifier.
+A WebSocket HTTP 101 upgrade also does not prove OVC subscription or streaming.
+
+Use one copy-paste line from PowerShell:
+`git fetch origin; if ($LASTEXITCODE -eq 0) { git merge --ff-only origin/competition-mnq-2026; if ($LASTEXITCODE -eq 0) { .\.venv\Scripts\python.exe -m pytest -q tests/trading; if ($LASTEXITCODE -eq 0) { .\.venv\Scripts\python.exe -m services.trading.ls_bulk_diagnostic } } }`
+
+The tool categorizes server-side limits separately from local TLS and network
+problems. Do not change the hard-coded demo host/port or call any live-order
+endpoints as a workaround.
