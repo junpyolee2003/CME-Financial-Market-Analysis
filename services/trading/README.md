@@ -86,3 +86,27 @@ An `ok: true` snapshot does **not** confirm quote is current, that the feed is
 real-time, that the demo account is mapped, that the market is open, or that
 automated orders will be accepted. Next gate is entitlement/timestamp checks
 and `OVC` websocket receive with broker account-state reconciliation.
+
+
+## DEMO OVC websocket 25-second read-only probe
+
+Run after local demo OAuth and MNQZ26 snapshot both succeed:
+
+`python -m services.trading.ls_mnq_ws_probe`
+
+- Sends only `OVC` subscription to **demo** URL
+  `wss://openapi.ls-sec.co.kr:29443/websocket/overseas-futureoption`.
+  Never accesses the production 9443 WebSocket, and never requests account/order endpoints.
+- Captures a bounded maximum of 500 frames for 25 seconds; emits only
+  sanitized, matching MNQZ26 trade samples including broker Korea time and
+  observed receive-time age. No raw stream messages, tokens, or keys are printed.
+- `quote_stream_observed=true` only means at least one valid OVC frame
+  was received. Freshness and production readiness remain unverified.
+- A successful o3105 REST quote does not imply that OVC ticks can be
+  subscribed on a separate demo WebSocket. Error/empty output may represent
+  entitlement, network/firewall, exchange off-hours, or subscription rejection.
+- Do not enable trading because of these probe results. Account reconciliation
+  and controlled demo order acceptance are still missing.
+
+This diagnostic is for finite, local network testing and contains no
+automatic-reconnect loop.
