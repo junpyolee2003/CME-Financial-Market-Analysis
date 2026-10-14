@@ -300,7 +300,7 @@
         "broker_demo_verified",
         "broker_positions_reconciled",
         "working_orders_reconciled",
-        "protective_order_verified",
+        "protective_exit_capability_verified",
         "single_execution_owner",
         "one_time_user_armed",
         "hard_stop_active",
@@ -316,7 +316,7 @@
         "working_orders_reconciled": {
           "type": "boolean"
         },
-        "protective_order_verified": {
+        "protective_exit_capability_verified": {
           "type": "boolean"
         },
         "single_execution_owner": {
@@ -515,7 +515,7 @@
               "working_orders_reconciled": {
                 "const": true
               },
-              "protective_order_verified": {
+              "protective_exit_capability_verified": {
                 "const": true
               },
               "single_execution_owner": {
