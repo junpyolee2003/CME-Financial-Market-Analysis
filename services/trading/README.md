@@ -52,3 +52,23 @@ LS_DEMO_APP_SECRET=your_demo_secret
 
 Run: `python -m services.trading.ls_auth_probe`.
 An `ok: true` response confirms **OAuth only**, not simulated CME market-data access or order permission.
+
+## Next gate: read-only MNQ contract-master probe
+
+After the demo-only OAuth check succeeds, from the repository root:
+
+`python -m services.trading.ls_mnq_probe`
+
+This sends **one** `o3101` overseas futures master request to the official
+`/overseas-futureoption/market-data` endpoint with only demo credentials.
+It never sends a broker order or accesses an account. Expected result fields:
+`ok`, `master_records`, `mnq_symbols`, and `mnq_listed_in_master`.
+
+- `ok=true` with no MNQ: master is reachable, but CME/MNQ is not listed.
+  Confirm the competition's **special CME demo access** with the organizers.
+- `ok=false`: check returned stage, HTTP or broker error code.
+- MNQ symbol listed: **not** proof of MNQ quote permission, demo account eligibility
+  or trade permission. Independently verify each before attempting any order.
+
+This probe does not print API keys, bearer tokens, account information, or raw
+broker response. Do not add keys to issue comments or screenshots.
