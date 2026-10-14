@@ -1,4 +1,5 @@
 """Offline tests for bundled demo-only diagnostics. No real credentials/network."""
+import json
 import httpx
 import pytest
 
@@ -24,7 +25,14 @@ def _client(chart=None, account=True, chart_code="00000"):
                 ],
             })
         assert req.headers["tr_cd"] in ("CIDBQ03000", "CIDBQ01500")
-        return httpx.Response(200, json={"rsp_cd": "00000", req.headers["tr_cd"] + "OutBlock1": {}})
+        tr = req.headers["tr_cd"]
+        block = json.loads(req.content)[tr + "InBlock1"]
+        assert block["RecCnt"] == 1
+        assert block["AcntTpCode"] == "1"
+        assert block["TrdDt"] if tr == "CIDBQ03000" else block["QryDt"]
+        if tr == "CIDBQ01500":
+            assert block["BalTpCode"] == "1"
+        return httpx.Response(200, json={"rsp_cd": "00000", tr + "OutBlock1": {}})
     return httpx.Client(transport=httpx.MockTransport(handler)), requests
 
 
@@ -87,12 +95,18 @@ def test_one_command_report_without_credentials(monkeypatch):
         "tcp": True, "tls": True, "handshake_http_status": 101,
     })
     monkeypatch.setattr(diag.time, "sleep", lambda secs: None)
+    async def demo_stream(token, symbol, duration_seconds):
+        assert token == "SECRET_TOKEN"
+        assert symbol == "MNQZ26"
+        return {"ok": True, "quote_stream_observed": True, "execution_enabled": False}
+    monkeypatch.setattr(diag, "observe_ovc", demo_stream)
     prepared_client, _ = _client()
     monkeypatch.setattr(diag.httpx, "Client", lambda *args, **kwargs: prepared_client)
     result = diag.run_diagnostic()
     assert result["oauth"]["ok"]
     assert result["mnq_1m_history"]["history_available"]
-    assert result["next_action"] == "MARKET_DATA_DIAGNOSTICS_PASSED_ACCOUNT_AND_STREAM_NOT_YET_VERIFIED"
+    assert result["next_action"] == "READ_ONLY_DIAGNOSTICS_PASSED_EXECUTION_REMAINS_DISABLED"
+    assert result["ovc_demo"]["quote_stream_observed"]
     assert result["trading_enabled"] is False
     assert "SECRET_TOKEN" not in str(result)
     assert "demo-secret" not in str(result)
