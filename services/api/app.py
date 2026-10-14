@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 import asyncio
 
-from fastapi import Body, FastAPI, WebSocket, WebSocketDisconnect, Request
+from fastapi import Body, FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
@@ -313,26 +313,6 @@ async def delete_user_state(section: str):
     return {"section": section, "deleted": deleted}
 
 
-# Competition development plane: no arm or broker order route.
-@app.get('/api/v1/trading/status')
-async def trading_status():
-    from services.trading.monitor import status_payload
-    return status_payload()
 
-@app.get('/api/v1/trading/{section}')
-async def trading_section(section: str):
-    from services.trading.monitor import status_payload
-    payload=status_payload()
-    if section not in {'orders','working_orders','position','events','equity_curve','decision','macro_context'}:
-        raise HTTPException(404,'UNKNOWN_TRADING_SECTION')
-    return {'mode':payload['mode'],'broker_mutations_enabled':False,section:payload.get(section)}
-
-@app.post('/api/v1/trading/control/halt')
-async def trading_halt(request: Request):
-    import hmac
-    from services.trading.monitor import halt_paper
-    expected=os.environ.get('MNQ_CONTROL_TOKEN','')
-    provided=request.headers.get('authorization','')
-    if len(expected)<32 or not hmac.compare_digest(provided,'Bearer '+expected):
-        raise HTTPException(403,'AUTHENTICATED_PAPER_CONTROL_REQUIRED')
-    return halt_paper()
+from .trading import router as trading_router
+app.include_router(trading_router)

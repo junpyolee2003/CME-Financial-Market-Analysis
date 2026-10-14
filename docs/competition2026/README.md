@@ -47,7 +47,7 @@ tree can be pasted wholesale into ProgramGarden's AI chat.
 | OVC real-time trade subscription | BLOCKED_EXTERNAL_OR_SUBSCRIPTION | One non-trade frame, then peer-close |
 | Demo cash and holdings | NOT_VERIFIED | CIDBQ03000 error 00136, CIDBQ01500 error 00707 |
 | Broker order placement | NOT_ATTEMPTED | No simulated or live orders sent |
-| Cloud Python test pipeline | BASELINE_VERIFIED_NEW_CI_PENDING | baseline run 38616749989 succeeded; new Python/terminal/PG jobs must run after development commit |
+| Cloud Python test pipeline | EXPANDED_CI_LINKED | initial expanded run: terminal 49 + backend 206 + PG 9 passed; isolated dependency fix follows; latest Actions is authoritative |
 | ProgramGarden contest import | NOT_ATTEMPTED | No project/contest app access yet |
 | Strategy profitability | NOT_VALIDATED | Offline synthetic 5m fixtures only |
 | Runtime daemon + UI + order reconcile | FAKE_IMPLEMENTED | fake state/recovery, read-only telemetry and /trading; broker adapter remains locked |

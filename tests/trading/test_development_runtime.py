@@ -11,7 +11,10 @@ from services.trading.ledger import OrderLedger
 from services.trading.paper import FakeBroker,PaperCoordinator,ProcessOwner
 from services.trading.portable import validate_decision
 from services.trading.research import walk_forward_splits,select_strategy,train_predictor
-from services.api.app import app
+from fastapi import FastAPI
+from services.api.trading import router
+app=FastAPI()
+app.include_router(router)
 UTC=timezone.utc
 T=datetime(2026,10,15,0,5,tzinfo=UTC)
 

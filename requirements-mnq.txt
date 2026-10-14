@@ -2,6 +2,3 @@
 jsonschema==4.26.0
 numpy==2.3.5
 scikit-learn==1.8.0
-pandas==2.2.3
-PyYAML==6.0.3
-beautifulsoup4==4.15.0
