@@ -221,3 +221,13 @@ start with commands but do not ask the user to manually run every test.
 
 Use branch `competition-mnq-2026` or isolated subbranches
 targeting it, never modify `NASDAQ100`. Do not merge without review.
+
+## HARD PHASE BOUNDARY — NO BROKER ORDERS BEFORE COMPETITION START
+
+The user explicitly clarified the pre-competition scope on 2026-10-15.
+
+**Through 2026-10-18 (KST), development and verification ONLY.** Work may autonomously build models, research strategies, collect read-only market data, backtest, run walk-forward validation, run local FakeBroker / paper simulations, generate ProgramGarden workflows, test dry-run/parity, construct dashboards and deployment scaffolding. **Do NOT transmit any order, cancellation, or position-changing request to the LS Securities competition DEMO API or the ProgramGarden tournament account before the contest opens.** This includes supposedly harmless test orders. No real-account endpoints at any time.
+
+**On or after 2026-10-19 (KST), the date alone does NOT authorize placing demo orders.** First verify official contest opening and eligibility, entitled real-time MNQ CME feed, activated competition demo account, permissible execution route, order/position reconciliation and broker-side protections. Report verification results and obtain separate, explicit user authorization to arm the competition DEMO execution system. Until then, remain in read-only / dry-run / shadow mode and keep execution-disabled gates closed.
+
+Work's deliverable **before the tournament** is a thoroughly tested, operationally ready MODEL/STRATEGY/SYSTEM PACKAGE awaiting activation; it is NOT an early live paper-trading operation. The system should eventually manage trades autonomously after verification and the user's explicit activation, without per-trade approvals, subject to hard risk gates. Preserve this distinction in the dashboard, documentation and ProgramGarden chatbot prompt.
