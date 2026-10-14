@@ -21,7 +21,7 @@ import websockets
 from .ls_auth_probe import TOKEN_URL, read_demo_credentials
 from .ls_mnq_quote_probe import VALID_MNQ
 
-DEMO_WS_URL = "wss://openapi.ls-sec.co.kr:29443/websocket/overseas-futureoption"
+DEMO_WS_URL = "wss://openapi.ls-sec.co.kr:29443/websocket"
 KST = ZoneInfo("Asia/Seoul")
 TR_CODE = "OVC"
 
