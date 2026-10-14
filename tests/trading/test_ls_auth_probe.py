@@ -33,10 +33,10 @@ def test_read_demo_credentials_from_ignored_env(tmp_path, monkeypatch):
     monkeypatch.delenv("LS_DEMO_APP_SECRET", raising=False)
     path = tmp_path / ".env"
     path.write_text(
-        "LS_APP_KEY=LIVE_KEY_NOT_ALLOWED\\n"
-        "LS_FUTURES_APP_SECRET=LIVE_SECRET_NOT_ALLOWED\\n"
-        "LS_DEMO_APP_KEY=demo-key\\n"
-        "LS_DEMO_APP_SECRET='demo-secret'\\n"
+        "LS_APP_KEY=LIVE_KEY_NOT_ALLOWED\n"
+        "LS_FUTURES_APP_SECRET=LIVE_SECRET_NOT_ALLOWED\n"
+        "LS_DEMO_APP_KEY=demo-key\n"
+        "LS_DEMO_APP_SECRET='demo-secret'\n"
     )
     assert read_demo_credentials(path) == ("demo-key", "demo-secret")
 
@@ -46,5 +46,5 @@ def test_never_fall_back_to_live_keys(tmp_path, monkeypatch):
     monkeypatch.delenv("LS_DEMO_APP_KEY", raising=False)
     monkeypatch.delenv("LS_DEMO_APP_SECRET", raising=False)
     path = tmp_path / ".env"
-    path.write_text("LS_APP_KEY=live\\nLS_FUTURES_APP_SECRET=live-secret\\n")
+    path.write_text("LS_APP_KEY=live\nLS_FUTURES_APP_SECRET=live-secret\n")
     assert read_demo_credentials(path) == ("", "")
