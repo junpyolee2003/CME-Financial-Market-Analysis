@@ -29,6 +29,8 @@ tree can be pasted wholesale into ProgramGarden's AI chat.
    strategy output contract. NOT an order route or an authorization.
 4. [PG_CHAT_PROMPT.md](PG_CHAT_PROMPT.md): ready-to-paste Korean contest
    ProgramGarden chatbot request after Work produces validated artifacts.
+5. [decision.example.NO_TRADE.json](decision.example.NO_TRADE.json):
+   secret-free, non-executable exchange fixture for transfer and safety parity.
 
 ## Readiness snapshot / DO NOT MISREPRESENT
 
@@ -119,3 +121,22 @@ do not ask me to manually run your development tests.
 - Build the dashboard trading monitor; print non-approval blockers.
 - Finalize runbook, test results, exact commit and unattended
   deployment limitations.
+
+## Dated priority / deliverables (target, NOT promised)
+
+- **Oct 15**: CI/contract validation; broker/demo permission audit; source
+  provenance; data quality and ProgramGarden node version audit.
+- **Oct 16**: historical MNQ data retention, baseline and macro-vs-no-macro
+  walk-forward study; reject unprofitable candidates.
+- **Oct 17**: paper execution engine, reconciled order state, protective exits,
+  recovery/kill-switch, single-writer lock.
+- **Oct 18**: native ProgramGarden workflow/dry-run/parity plus /trading
+  monitor and deployment/incident runbook; if import impossible, produce
+  validated compatible route and precise blocker.
+- **Oct 19+**: after organizer enables CME data and DEMO, test account and
+  broker-side protection with explicit activation consent. If gates fail,
+  remain NO_TRADE instead of silently falling back to live orders.
+
+Performance objective: maximize **realistic, after-cost, out-of-sample
+return under drawdown / execution constraints**, NOT tune a historical
+curve until it looks profitable. No guaranteed return.
