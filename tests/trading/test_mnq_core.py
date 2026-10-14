@@ -48,7 +48,8 @@ def test_no_bars_and_short_history_fail_closed():
 def test_gaps_duplicate_and_future_bar_rejected():
     b = bars()
     assert generate_signal(b[:-1] + [b[-2]]).side == "FLAT"
-    assert generate_signal(b[:100] + b[101:]).reason == "INCOMPLETE_FIVE_MINUTE_HISTORY"
+    assert generate_signal(b[:-8] + b[-7:]).reason == "INCOMPLETE_RECENT_FIVE_MINUTE_HISTORY"
+    assert generate_signal(b[:100] + b[101:]).side == "LONG"
     with pytest.raises(ValueError):
         Bar(datetime(2026, 10, 1), 100, 101, 99, 100)
 
