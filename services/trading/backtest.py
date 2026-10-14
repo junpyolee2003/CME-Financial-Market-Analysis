@@ -56,8 +56,8 @@ def run_backtest(
     """
     if any(b.close_time >= c.close_time for b, c in zip(bars, bars[1:])):
         raise ValueError("NONMONOTONIC_HISTORY")
-    if any(c.close_time - b.close_time != timedelta(minutes=5) for b, c in zip(bars, bars[1:])):
-        raise ValueError("MISSING_COMPLETED_BARS")
+    # Exchange maintenance and weekend gaps are allowed, never filled.
+    # Do not enter at a new-session open based on a pre-break signal.
     if not bars:
         raise ValueError("NO_HISTORICAL_BARS")
     equity = config.starting_equity_usd
@@ -69,7 +69,7 @@ def run_backtest(
     slip = config.slippage_ticks_per_side * MNQ_TICK_SIZE
     for i in range(1, len(bars)):
         bar = bars[i]
-        if active is None and i >= config.warmup_bars:
+        if active is None and i >= config.warmup_bars and bar.close_time - bars[i-1].close_time == timedelta(minutes=5):
             # Completed bars strictly before this bar; never inspect bar i.
             preceding = bars[max(0, i - config.strategy_history_bars):i]
             signal = signal_fn(preceding, strategy)
