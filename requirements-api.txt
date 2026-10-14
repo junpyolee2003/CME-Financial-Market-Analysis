@@ -3,3 +3,4 @@ httpx==0.28.1
 pydantic==2.11.7
 uvicorn[standard]==0.35.0
 websockets>=15,<16
+jsonschema==4.26.0

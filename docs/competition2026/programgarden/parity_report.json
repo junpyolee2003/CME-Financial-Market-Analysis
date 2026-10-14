@@ -1,0 +1,91 @@
+{
+  "library_versions": {
+    "programgarden": "2.6.5",
+    "programgarden-core": "2.6.2",
+    "programgarden-finance": "2.0.2"
+  },
+  "scope": "OFFLINE_BASELINE_AND_SHADOW_SELECTOR_RISK_CODENODES",
+  "hosted_competition_import_verified": false,
+  "broker_execution_verified": false,
+  "cases": [
+    {
+      "case": "long",
+      "validation_passed": true,
+      "dry_run_passed": true,
+      "decision_parity_passed": true,
+      "selector_risk_rejection_parity_passed": true,
+      "broker_mutations": 0
+    },
+    {
+      "case": "short",
+      "validation_passed": true,
+      "dry_run_passed": true,
+      "decision_parity_passed": true,
+      "selector_risk_rejection_parity_passed": true,
+      "broker_mutations": 0
+    },
+    {
+      "case": "empty",
+      "validation_passed": true,
+      "dry_run_passed": true,
+      "decision_parity_passed": true,
+      "selector_risk_rejection_parity_passed": true,
+      "broker_mutations": 0
+    },
+    {
+      "case": "insufficient",
+      "validation_passed": true,
+      "dry_run_passed": true,
+      "decision_parity_passed": true,
+      "selector_risk_rejection_parity_passed": true,
+      "broker_mutations": 0
+    },
+    {
+      "case": "flat",
+      "validation_passed": true,
+      "dry_run_passed": true,
+      "decision_parity_passed": true,
+      "selector_risk_rejection_parity_passed": true,
+      "broker_mutations": 0
+    },
+    {
+      "case": "duplicate",
+      "validation_passed": true,
+      "dry_run_passed": true,
+      "decision_parity_passed": true,
+      "selector_risk_rejection_parity_passed": true,
+      "broker_mutations": 0
+    },
+    {
+      "case": "missing_recent",
+      "validation_passed": true,
+      "dry_run_passed": true,
+      "decision_parity_passed": true,
+      "selector_risk_rejection_parity_passed": true,
+      "broker_mutations": 0
+    },
+    {
+      "case": "missing_old",
+      "validation_passed": true,
+      "dry_run_passed": true,
+      "decision_parity_passed": true,
+      "selector_risk_rejection_parity_passed": true,
+      "broker_mutations": 0
+    },
+    {
+      "case": "unaligned",
+      "validation_passed": true,
+      "dry_run_passed": true,
+      "decision_parity_passed": true,
+      "selector_risk_rejection_parity_passed": true,
+      "broker_mutations": 0
+    }
+  ],
+  "passed": true,
+  "limitations": [
+    "NO_BROKER_OR_ORDER_NODE",
+    "NO_HOSTED_CONTEST_ACCOUNT_ACCESS",
+    "CHALLENGER_ML_MODELS_NOT_PORTED",
+    "PRODUCTION_BROKER_AUTHORITATIVE_STATE_AND_ORDER_PARITY_STILL_REQUIRED"
+  ]
+}

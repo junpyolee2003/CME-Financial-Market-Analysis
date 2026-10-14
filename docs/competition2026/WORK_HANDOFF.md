@@ -5,6 +5,10 @@ Last prepared: 2026-10-15 (KST). Source of truth: GitHub private repository
 development branch `competition-mnq-2026`. Preserve the original
 `NASDAQ100` branch and all frozen research artifacts.
 
+## Latest Work checkpoint
+
+Read `IMPLEMENTATION_REPORT.md` and `CLOUD_RUNBOOK.md` after this file. The complete user instruction plus highest-priority pre-opening embargo is preserved in `USER_MISSION_2026-10-15.md`. Fake execution, data contracts, offline candidate research, /trading and native ProgramGarden dry-run are implemented. Actual MNQ data/OOS, production broker order adapter and hosted contest import remain blockers; do not infer complete readiness.
+
 ## MISSION AND NON-NEGOTIABLE USER INTENT
 
 Build an **operationally autonomous**, exclusively **LS Securities competition DEMO**
@@ -231,3 +235,4 @@ The user explicitly clarified the pre-competition scope on 2026-10-15.
 **On or after 2026-10-19 (KST), the date alone does NOT authorize placing demo orders.** First verify official contest opening and eligibility, entitled real-time MNQ CME feed, activated competition demo account, permissible execution route, order/position reconciliation and broker-side protections. Report verification results and obtain separate, explicit user authorization to arm the competition DEMO execution system. Until then, remain in read-only / dry-run / shadow mode and keep execution-disabled gates closed.
 
 Work's deliverable **before the tournament** is a thoroughly tested, operationally ready MODEL/STRATEGY/SYSTEM PACKAGE awaiting activation; it is NOT an early live paper-trading operation. The system should eventually manage trades autonomously after verification and the user's explicit activation, without per-trade approvals, subject to hard risk gates. Preserve this distinction in the dashboard, documentation and ProgramGarden chatbot prompt.
+

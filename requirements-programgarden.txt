@@ -1,0 +1,4 @@
+# Install in a SEPARATE virtual environment: its yfinance constraint differs.
+programgarden==2.6.5
+programgarden-core==2.6.2
+programgarden-finance==2.0.2

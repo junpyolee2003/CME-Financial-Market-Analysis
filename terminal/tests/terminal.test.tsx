@@ -27,11 +27,12 @@ const strategy = JSON.parse(
   ),
 );
 describe("Part 8 integrated terminal", () => {
-  it("has exact title and three Korean primary workspaces", () => {
+  it("has exact title and Korean workspaces including trading", () => {
     expect(PRIMARY_WORKSPACES.map((x) => x.label)).toEqual([
       "매크로 레짐",
       "상품 분석",
       "이벤트 캘린더",
+      "MNQ 자동매매",
     ]);
     expect(
       renderToStaticMarkup(<TerminalShell active="macro">내용</TerminalShell>),
@@ -125,3 +126,4 @@ describe("Part 8 integrated terminal", () => {
     ).toBeNull();
   });
 });
+

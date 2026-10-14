@@ -1,0 +1,702 @@
+{
+  "report_version": "1.0.0",
+  "data_audit": {
+    "status": "AUDITED",
+    "bar_count": 2000,
+    "first_close_utc": "2026-10-01T00:05:00+00:00",
+    "last_close_utc": "2026-10-07T22:40:00+00:00",
+    "identity": {
+      "contract": "MNQZ26",
+      "provider": "SYNTHETIC_QA_ONLY",
+      "source_role": "SYNTHETIC_TEST_ONLY",
+      "interval_minutes": 5,
+      "retrieved_at_utc": "2026-10-01T00:05:00+00:00",
+      "timestamp_basis": "BAR_CLOSE_UTC"
+    },
+    "data_revision": "0db459cfea0d6cd7da0502c7f2be8d8cd3b3d1bc93bc738175b430633575e51c",
+    "duplicate_or_unsorted": 0,
+    "unaligned_rows": [],
+    "gaps": [],
+    "actual_mnq": false,
+    "profitability_validated": false,
+    "calendar_verified": false
+  },
+  "cost_assumptions": {
+    "starting_equity_usd": 100000.0,
+    "commission_per_side_usd": 1.0,
+    "slippage_ticks_per_side": 1,
+    "quantity": 1,
+    "warmup_bars": 210,
+    "strategy_history_bars": 750
+  },
+  "candidates": [
+    {
+      "candidate": "baseline_breakout",
+      "macro_enabled": false,
+      "folds": [
+        {
+          "train_end_exclusive": 747,
+          "validation_start": 750,
+          "validation_end_exclusive": 1000,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100099.5,
+            "net_pnl_usd": 99.5,
+            "return_fraction": 0.0009950000000000792,
+            "max_drawdown_fraction": 0.00047430277492088724,
+            "max_closed_equity_drawdown_fraction": 0.0004543412052523399,
+            "trade_count": 9,
+            "win_rate": 0.5555555555555556,
+            "profit_factor": 2.0698924731182795,
+            "average_win_loss_ratio": 1.6559139784946237,
+            "expectancy_usd": 11.055555555555555,
+            "max_consecutive_losses": 2,
+            "max_daily_loss_usd": 0,
+            "weekly_round_trips": {
+              "2026-W40": 9
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 997,
+          "validation_start": 1000,
+          "validation_end_exclusive": 1250,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100262.5,
+            "net_pnl_usd": 262.5,
+            "return_fraction": 0.0026250000000000995,
+            "max_drawdown_fraction": 0.00034000000000000696,
+            "max_closed_equity_drawdown_fraction": 0.00023499999999998522,
+            "trade_count": 8,
+            "win_rate": 0.875,
+            "profit_factor": 12.666666666666666,
+            "average_win_loss_ratio": 1.8095238095238095,
+            "expectancy_usd": 32.8125,
+            "max_consecutive_losses": 1,
+            "max_daily_loss_usd": 0,
+            "weekly_round_trips": {
+              "2026-W40": 4,
+              "2026-W41": 4
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 1247,
+          "validation_start": 1250,
+          "validation_end_exclusive": 1500,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100051.5,
+            "net_pnl_usd": 51.5,
+            "return_fraction": 0.0005150000000000432,
+            "max_drawdown_fraction": 0.0004950000000000232,
+            "max_closed_equity_drawdown_fraction": 0.0004450000000000287,
+            "trade_count": 6,
+            "win_rate": 0.5,
+            "profit_factor": 1.762962962962963,
+            "average_win_loss_ratio": 1.7629629629629628,
+            "expectancy_usd": 8.583333333333334,
+            "max_consecutive_losses": 2,
+            "max_daily_loss_usd": 26.0,
+            "weekly_round_trips": {
+              "2026-W41": 6
+            }
+          }
+        }
+      ],
+      "validation_net_pnl_usd": 413.5,
+      "validation_trade_count": 23,
+      "validation_gate_passed": false,
+      "revision": "baseline_breakout-v1",
+      "research_only": true,
+      "approved_release": false
+    },
+    {
+      "candidate": "ema_trend",
+      "macro_enabled": false,
+      "folds": [
+        {
+          "train_end_exclusive": 747,
+          "validation_start": 750,
+          "validation_end_exclusive": 1000,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100114.5,
+            "net_pnl_usd": 114.5,
+            "return_fraction": 0.0011449999999999516,
+            "max_drawdown_fraction": 0.0012969651016621064,
+            "max_closed_equity_drawdown_fraction": 0.0011474125846216987,
+            "trade_count": 20,
+            "win_rate": 0.5,
+            "profit_factor": 1.48109243697479,
+            "average_win_loss_ratio": 1.4810924369747898,
+            "expectancy_usd": 5.725,
+            "max_consecutive_losses": 5,
+            "max_daily_loss_usd": 0,
+            "weekly_round_trips": {
+              "2026-W40": 20
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 997,
+          "validation_start": 1000,
+          "validation_end_exclusive": 1250,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100233.0,
+            "net_pnl_usd": 233.0,
+            "return_fraction": 0.0023299999999999432,
+            "max_drawdown_fraction": 0.0007150000000000212,
+            "max_closed_equity_drawdown_fraction": 0.0007249999999999757,
+            "trade_count": 13,
+            "win_rate": 0.6923076923076923,
+            "profit_factor": 3.4526315789473685,
+            "average_win_loss_ratio": 1.5345029239766081,
+            "expectancy_usd": 17.923076923076923,
+            "max_consecutive_losses": 3,
+            "max_daily_loss_usd": 0,
+            "weekly_round_trips": {
+              "2026-W40": 8,
+              "2026-W41": 5
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 1247,
+          "validation_start": 1250,
+          "validation_end_exclusive": 1500,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 99922.0,
+            "net_pnl_usd": -78.0,
+            "return_fraction": -0.0007800000000000029,
+            "max_drawdown_fraction": 0.0017194411816159327,
+            "max_closed_equity_drawdown_fraction": 0.0017294379326718845,
+            "trade_count": 14,
+            "win_rate": 0.2857142857142857,
+            "profit_factor": 0.6790123456790124,
+            "average_win_loss_ratio": 1.6975308641975309,
+            "expectancy_usd": -5.571428571428571,
+            "max_consecutive_losses": 6,
+            "max_daily_loss_usd": 75.0,
+            "weekly_round_trips": {
+              "2026-W41": 14
+            }
+          }
+        }
+      ],
+      "validation_net_pnl_usd": 269.5,
+      "validation_trade_count": 47,
+      "validation_gate_passed": false,
+      "revision": "ema_trend-v1",
+      "research_only": true,
+      "approved_release": false
+    },
+    {
+      "candidate": "mean_reversion",
+      "macro_enabled": false,
+      "folds": [
+        {
+          "train_end_exclusive": 747,
+          "validation_start": 750,
+          "validation_end_exclusive": 1000,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 99999.5,
+            "net_pnl_usd": -0.5,
+            "return_fraction": -5.000000000032756e-06,
+            "max_drawdown_fraction": 0.00014499999999995072,
+            "max_closed_equity_drawdown_fraction": 9.99999999995449e-06,
+            "trade_count": 1,
+            "win_rate": 0.0,
+            "profit_factor": 0.0,
+            "average_win_loss_ratio": null,
+            "expectancy_usd": -0.5,
+            "max_consecutive_losses": 1,
+            "max_daily_loss_usd": 0.5,
+            "weekly_round_trips": {
+              "2026-W40": 1
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 997,
+          "validation_start": 1000,
+          "validation_end_exclusive": 1250,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 99904.0,
+            "net_pnl_usd": -96.0,
+            "return_fraction": -0.0009599999999999609,
+            "max_drawdown_fraction": 0.0011298079326514943,
+            "max_closed_equity_drawdown_fraction": 0.0009599999999999609,
+            "trade_count": 4,
+            "win_rate": 0.0,
+            "profit_factor": 0.0,
+            "average_win_loss_ratio": null,
+            "expectancy_usd": -24.0,
+            "max_consecutive_losses": 4,
+            "max_daily_loss_usd": 96.0,
+            "weekly_round_trips": {
+              "2026-W40": 4
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 1247,
+          "validation_start": 1250,
+          "validation_end_exclusive": 1500,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100109.5,
+            "net_pnl_usd": 109.5,
+            "return_fraction": 0.0010950000000000681,
+            "max_drawdown_fraction": 0.0008685625290144605,
+            "max_closed_equity_drawdown_fraction": 0.0004992461383310776,
+            "trade_count": 8,
+            "win_rate": 0.625,
+            "profit_factor": 2.5642857142857145,
+            "average_win_loss_ratio": 1.5385714285714285,
+            "expectancy_usd": 13.6875,
+            "max_consecutive_losses": 2,
+            "max_daily_loss_usd": 26.5,
+            "weekly_round_trips": {
+              "2026-W41": 8
+            }
+          }
+        }
+      ],
+      "validation_net_pnl_usd": 13.0,
+      "validation_trade_count": 13,
+      "validation_gate_passed": false,
+      "revision": "mean_reversion-v1",
+      "research_only": true,
+      "approved_release": false
+    },
+    {
+      "candidate": "volatility_breakout",
+      "macro_enabled": false,
+      "folds": [
+        {
+          "train_end_exclusive": 747,
+          "validation_start": 750,
+          "validation_end_exclusive": 1000,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100199.5,
+            "net_pnl_usd": 199.5,
+            "return_fraction": 0.001994999999999969,
+            "max_drawdown_fraction": 0.00048493210950462107,
+            "max_closed_equity_drawdown_fraction": 0.0002950000000000452,
+            "trade_count": 7,
+            "win_rate": 0.7142857142857143,
+            "profit_factor": 4.530973451327434,
+            "average_win_loss_ratio": 1.8123893805309736,
+            "expectancy_usd": 28.5,
+            "max_consecutive_losses": 1,
+            "max_daily_loss_usd": 0,
+            "weekly_round_trips": {
+              "2026-W40": 7
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 997,
+          "validation_start": 1000,
+          "validation_end_exclusive": 1250,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100257.5,
+            "net_pnl_usd": 257.5,
+            "return_fraction": 0.002574999999999994,
+            "max_drawdown_fraction": 0.0004049999999999887,
+            "max_closed_equity_drawdown_fraction": 0.00029999999999996696,
+            "trade_count": 6,
+            "win_rate": 0.8333333333333334,
+            "profit_factor": 9.879310344827585,
+            "average_win_loss_ratio": 1.975862068965517,
+            "expectancy_usd": 42.916666666666664,
+            "max_consecutive_losses": 1,
+            "max_daily_loss_usd": 0,
+            "weekly_round_trips": {
+              "2026-W40": 3,
+              "2026-W41": 3
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 1247,
+          "validation_start": 1250,
+          "validation_end_exclusive": 1500,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100064.0,
+            "net_pnl_usd": 64.0,
+            "return_fraction": 0.0006399999999999739,
+            "max_drawdown_fraction": 0.0006648537321789494,
+            "max_closed_equity_drawdown_fraction": 0.00032487817068593827,
+            "trade_count": 5,
+            "win_rate": 0.6,
+            "profit_factor": 2.1130434782608694,
+            "average_win_loss_ratio": 1.4086956521739131,
+            "expectancy_usd": 12.8,
+            "max_consecutive_losses": 1,
+            "max_daily_loss_usd": 0,
+            "weekly_round_trips": {
+              "2026-W41": 5
+            }
+          }
+        }
+      ],
+      "validation_net_pnl_usd": 521.0,
+      "validation_trade_count": 18,
+      "validation_gate_passed": false,
+      "revision": "volatility_breakout-v1",
+      "research_only": true,
+      "approved_release": false
+    },
+    {
+      "candidate": "ridge",
+      "macro_enabled": false,
+      "folds": [
+        {
+          "train_end_exclusive": 747,
+          "validation_start": 750,
+          "validation_end_exclusive": 1000,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100217.0,
+            "net_pnl_usd": 217.0,
+            "return_fraction": 0.0021700000000000053,
+            "max_drawdown_fraction": 0.0005337323855841847,
+            "max_closed_equity_drawdown_fraction": 0.00045982756466322883,
+            "trade_count": 14,
+            "win_rate": 0.6428571428571429,
+            "profit_factor": 2.9035087719298245,
+            "average_win_loss_ratio": 1.6130604288499024,
+            "expectancy_usd": 15.5,
+            "max_consecutive_losses": 2,
+            "max_daily_loss_usd": 0,
+            "weekly_round_trips": {
+              "2026-W40": 14
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 997,
+          "validation_start": 1000,
+          "validation_end_exclusive": 1250,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100201.0,
+            "net_pnl_usd": 201.0,
+            "return_fraction": 0.0020100000000000673,
+            "max_drawdown_fraction": 0.0006899758508451814,
+            "max_closed_equity_drawdown_fraction": 0.0005450000000000177,
+            "trade_count": 12,
+            "win_rate": 0.6666666666666666,
+            "profit_factor": 3.1157894736842104,
+            "average_win_loss_ratio": 1.5578947368421052,
+            "expectancy_usd": 16.75,
+            "max_consecutive_losses": 2,
+            "max_daily_loss_usd": 31.0,
+            "weekly_round_trips": {
+              "2026-W40": 7,
+              "2026-W41": 5
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 1247,
+          "validation_start": 1250,
+          "validation_end_exclusive": 1500,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100020.5,
+            "net_pnl_usd": 20.5,
+            "return_fraction": 0.00020500000000001073,
+            "max_drawdown_fraction": 0.0012445955064603886,
+            "max_closed_equity_drawdown_fraction": 0.0012545922575163404,
+            "trade_count": 12,
+            "win_rate": 0.4166666666666667,
+            "profit_factor": 1.12094395280236,
+            "average_win_loss_ratio": 1.5693215339233038,
+            "expectancy_usd": 1.7083333333333333,
+            "max_consecutive_losses": 5,
+            "max_daily_loss_usd": 52.5,
+            "weekly_round_trips": {
+              "2026-W41": 12
+            }
+          }
+        }
+      ],
+      "validation_net_pnl_usd": 438.5,
+      "validation_trade_count": 38,
+      "validation_gate_passed": true,
+      "revision": "ridge-v1",
+      "research_only": true,
+      "approved_release": false
+    },
+    {
+      "candidate": "logistic",
+      "macro_enabled": false,
+      "folds": [
+        {
+          "train_end_exclusive": 747,
+          "validation_start": 750,
+          "validation_end_exclusive": 1000,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100134.5,
+            "net_pnl_usd": 134.5,
+            "return_fraction": 0.0013449999999999296,
+            "max_drawdown_fraction": 0.0009479240463384775,
+            "max_closed_equity_drawdown_fraction": 0.0008631270143788505,
+            "trade_count": 14,
+            "win_rate": 0.5714285714285714,
+            "profit_factor": 1.96415770609319,
+            "average_win_loss_ratio": 1.4731182795698925,
+            "expectancy_usd": 9.607142857142858,
+            "max_consecutive_losses": 3,
+            "max_daily_loss_usd": 0,
+            "weekly_round_trips": {
+              "2026-W40": 14
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 997,
+          "validation_start": 1000,
+          "validation_end_exclusive": 1250,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100201.0,
+            "net_pnl_usd": 201.0,
+            "return_fraction": 0.0020100000000000673,
+            "max_drawdown_fraction": 0.0006000000000000449,
+            "max_closed_equity_drawdown_fraction": 0.0004899999999999904,
+            "trade_count": 9,
+            "win_rate": 0.7777777777777778,
+            "profit_factor": 5.1875,
+            "average_win_loss_ratio": 1.482142857142857,
+            "expectancy_usd": 22.333333333333332,
+            "max_consecutive_losses": 2,
+            "max_daily_loss_usd": 25.5,
+            "weekly_round_trips": {
+              "2026-W40": 4,
+              "2026-W41": 5
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 1247,
+          "validation_start": 1250,
+          "validation_end_exclusive": 1500,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 99940.5,
+            "net_pnl_usd": -59.5,
+            "return_fraction": -0.0005950000000000122,
+            "max_drawdown_fraction": 0.0007149285071492706,
+            "max_closed_equity_drawdown_fraction": 0.0005950000000000122,
+            "trade_count": 6,
+            "win_rate": 0.16666666666666666,
+            "profit_factor": 0.41089108910891087,
+            "average_win_loss_ratio": 2.0544554455445545,
+            "expectancy_usd": -9.916666666666666,
+            "max_consecutive_losses": 3,
+            "max_daily_loss_usd": 35.5,
+            "weekly_round_trips": {
+              "2026-W41": 6
+            }
+          }
+        }
+      ],
+      "validation_net_pnl_usd": 276.0,
+      "validation_trade_count": 29,
+      "validation_gate_passed": false,
+      "revision": "logistic-v1",
+      "research_only": true,
+      "approved_release": false
+    },
+    {
+      "candidate": "hist_gradient_boosting",
+      "macro_enabled": false,
+      "folds": [
+        {
+          "train_end_exclusive": 747,
+          "validation_start": 750,
+          "validation_end_exclusive": 1000,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100055.5,
+            "net_pnl_usd": 55.5,
+            "return_fraction": 0.0005550000000000832,
+            "max_drawdown_fraction": 0.0010733631212400674,
+            "max_closed_equity_drawdown_fraction": 0.0009485723985401817,
+            "trade_count": 19,
+            "win_rate": 0.42105263157894735,
+            "profit_factor": 1.222,
+            "average_win_loss_ratio": 1.68025,
+            "expectancy_usd": 2.9210526315789473,
+            "max_consecutive_losses": 4,
+            "max_daily_loss_usd": 0,
+            "weekly_round_trips": {
+              "2026-W40": 19
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 997,
+          "validation_start": 1000,
+          "validation_end_exclusive": 1250,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100263.0,
+            "net_pnl_usd": 263.0,
+            "return_fraction": 0.00262999999999991,
+            "max_drawdown_fraction": 0.00045934772622879816,
+            "max_closed_equity_drawdown_fraction": 0.00044936414972818195,
+            "trade_count": 13,
+            "win_rate": 0.6923076923076923,
+            "profit_factor": 3.922222222222222,
+            "average_win_loss_ratio": 1.7432098765432098,
+            "expectancy_usd": 20.23076923076923,
+            "max_consecutive_losses": 2,
+            "max_daily_loss_usd": 0,
+            "weekly_round_trips": {
+              "2026-W40": 7,
+              "2026-W41": 6
+            }
+          }
+        },
+        {
+          "train_end_exclusive": 1247,
+          "validation_start": 1250,
+          "validation_end_exclusive": 1500,
+          "metrics": {
+            "starting_equity_usd": 100000.0,
+            "ending_equity_usd": 100029.5,
+            "net_pnl_usd": 29.5,
+            "return_fraction": 0.0002949999999999342,
+            "max_drawdown_fraction": 0.0010942176343914367,
+            "max_closed_equity_drawdown_fraction": 0.0009194942781469706,
+            "trade_count": 13,
+            "win_rate": 0.38461538461538464,
+            "profit_factor": 1.1629834254143647,
+            "average_win_loss_ratio": 1.8607734806629834,
+            "expectancy_usd": 2.269230769230769,
+            "max_consecutive_losses": 4,
+            "max_daily_loss_usd": 2.0,
+            "weekly_round_trips": {
+              "2026-W41": 13
+            }
+          }
+        }
+      ],
+      "validation_net_pnl_usd": 348.0,
+      "validation_trade_count": 45,
+      "validation_gate_passed": true,
+      "revision": "hist_gradient_boosting-v1",
+      "research_only": true,
+      "approved_release": false
+    }
+  ],
+  "selected_research_candidate": "ridge",
+  "holdout_start": 1600,
+  "holdout_metrics": {
+    "starting_equity_usd": 100000.0,
+    "ending_equity_usd": 99944.0,
+    "net_pnl_usd": -56.0,
+    "return_fraction": -0.0005600000000000049,
+    "max_drawdown_fraction": 0.0018433778275117607,
+    "max_closed_equity_drawdown_fraction": 0.0017336824013749474,
+    "trade_count": 14,
+    "win_rate": 0.2857142857142857,
+    "profit_factor": 0.740139211136891,
+    "average_win_loss_ratio": 1.8503480278422273,
+    "expectancy_usd": -4.0,
+    "max_consecutive_losses": 5,
+    "max_daily_loss_usd": 136.5,
+    "weekly_round_trips": {
+      "2026-W41": 14
+    }
+  },
+  "cost_sensitivity": [
+    {
+      "slippage_ticks_per_side": 1,
+      "metrics": {
+        "starting_equity_usd": 100000.0,
+        "ending_equity_usd": 99944.0,
+        "net_pnl_usd": -56.0,
+        "return_fraction": -0.0005600000000000049,
+        "max_drawdown_fraction": 0.0018433778275117607,
+        "max_closed_equity_drawdown_fraction": 0.0017336824013749474,
+        "trade_count": 14,
+        "win_rate": 0.2857142857142857,
+        "profit_factor": 0.740139211136891,
+        "average_win_loss_ratio": 1.8503480278422273,
+        "expectancy_usd": -4.0,
+        "max_consecutive_losses": 5,
+        "max_daily_loss_usd": 136.5,
+        "weekly_round_trips": {
+          "2026-W41": 14
+        }
+      }
+    },
+    {
+      "slippage_ticks_per_side": 2,
+      "metrics": {
+        "starting_equity_usd": 100000.0,
+        "ending_equity_usd": 100057.0,
+        "net_pnl_usd": 57.0,
+        "return_fraction": 0.0005699999999999594,
+        "max_drawdown_fraction": 0.0004545636189258184,
+        "max_closed_equity_drawdown_fraction": 0.00025980384809465296,
+        "trade_count": 4,
+        "win_rate": 0.75,
+        "profit_factor": 3.28,
+        "average_win_loss_ratio": 1.0933333333333333,
+        "expectancy_usd": 14.25,
+        "max_consecutive_losses": 1,
+        "max_daily_loss_usd": 20.0,
+        "weekly_round_trips": {
+          "2026-W41": 4
+        }
+      }
+    },
+    {
+      "slippage_ticks_per_side": 4,
+      "metrics": {
+        "starting_equity_usd": 100000.0,
+        "ending_equity_usd": 99975.0,
+        "net_pnl_usd": -25.0,
+        "return_fraction": -0.00024999999999997247,
+        "max_drawdown_fraction": 0.00024999999999997247,
+        "max_closed_equity_drawdown_fraction": 0.00024999999999997247,
+        "trade_count": 1,
+        "win_rate": 0.0,
+        "profit_factor": 0.0,
+        "average_win_loss_ratio": null,
+        "expectancy_usd": -25.0,
+        "max_consecutive_losses": 1,
+        "max_daily_loss_usd": 25.0,
+        "weekly_round_trips": {
+          "2026-W41": 1
+        }
+      }
+    }
+  ],
+  "backtest_status": "NOT_VALIDATED",
+  "approved_release": false,
+  "runtime_selection": "NO_TRADE",
+  "trial_count": 7,
+  "limitations": [
+    "FIXED_SMALL_CANDIDATE_SET_NO_STATISTICAL_MULTIPLE_TESTING_CLAIM",
+    "NO_FORMAL_PARAMETER_STABILITY_OR_REGIME_STRATIFIED_SIGNIFICANCE_YET",
+    "NEW_DATA_REVISION_REQUIRED_FOR_ANOTHER_FINAL_HOLDOUT_EVALUATION",
+    "PART6_PART7_5D_10D_FORECASTS_NOT_INTRADAY_LABELS"
+  ]
+}

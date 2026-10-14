@@ -1,0 +1,39 @@
+{
+  "id": "mnq-offline-parity",
+  "version": "1.0.0",
+  "name": "MNQ 개발 전용 기준전략",
+  "description": "Broker credentials and order nodes are absent. Offline parity only.",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "StartNode"
+    },
+    {
+      "id": "strategy",
+      "type": "CodeNode",
+      "code": "\"\"\"Credential-free ProgramGarden CodeNode baseline reference (research only).\"\"\"\nimport math\n\ndef ema(values, period):\n    result=sum(values[:period])/period\n    alpha=2.0/(period+1)\n    for value in values[period:]:\n        result=alpha*value+(1-alpha)*result\n    return result\n\ndef execute(data, params, context):\n    bars=data or []\n    def flat(reason, atr=None):\n        return {'side':'FLAT','quantity':0,'reason':reason,'atr_points':atr,\n                'stop_distance_points':None,'target_distance_points':None,'execution_permitted':False}\n    if not bars:\n        return flat('NO_BARS')\n    for b in bars:\n        prices=[b.get(k) for k in ('open','high','low','close')]\n        if any(not isinstance(p,(int,float)) or isinstance(p,bool) or not math.isfinite(p) or p<=0 for p in prices):\n            return flat('INVALID_BAR_PRICE')\n        if b['low']>min(b['open'],b['close']) or b['high']<max(b['open'],b['close']) or b['low']>b['high']:\n            return flat('INCONSISTENT_OHLC')\n        if not isinstance(b.get('t'),int) or isinstance(b['t'],bool) or b['t']<=0:\n            return flat('FIVE_MINUTE_CLOSE_TIME_REQUIRED')\n    if any(a['t']>=b['t'] for a,b in zip(bars,bars[1:])):\n        return flat('UNSORTED_OR_DUPLICATED_BARS')\n    recent=bars[-21:]\n    if any(b['t']-a['t']!=300 for a,b in zip(recent,recent[1:])):\n        return flat('INCOMPLETE_RECENT_FIVE_MINUTE_HISTORY')\n    if len(bars)<180:\n        return flat('INSUFFICIENT_HISTORY')\n    buckets={}\n    for b in bars:\n        if b['t']%300:\n            return flat('FIVE_MINUTE_CLOSE_TIME_REQUIRED')\n        end=((b['t']+899)//900)*900\n        buckets.setdefault(end,[]).append(b)\n    ht=[]\n    for end in sorted(buckets):\n        group=buckets[end]\n        if [b['t'] for b in group]==[end-600,end-300,end]:\n            ht.append(group[-1]['close'])\n    if len(ht)<60:\n        return flat('INSUFFICIENT_COMPLETED_HTF_BARS')\n    fast,slow=ema(ht,20),ema(ht,60)\n    tr=[]\n    for i in range(len(bars)-14,len(bars)):\n        b=bars[i]\n        tr.append(max(b['high']-b['low'],abs(b['high']-bars[i-1]['close']),abs(b['low']-bars[i-1]['close'])))\n    atr=sum(tr)/14\n    if atr<=0:\n        return flat('ZERO_ATR')\n    prior,last=bars[-21:-1],bars[-1]\n    side=('LONG' if fast>slow and last['close']>max(b['high'] for b in prior)\n          else 'SHORT' if fast<slow and last['close']<min(b['low'] for b in prior) else 'FLAT')\n    if side=='FLAT':\n        return flat('NO_CONFIRMED_BREAKOUT',atr)\n    stop,target=1.5*atr,3*atr\n    # A direction is a research candidate. This node never enables execution.\n    return {'side':side,'quantity':1,'reason':'CONFIRMED_5M_BREAKOUT_15M_TREND','atr_points':atr,\n            'stop_distance_points':stop,'target_distance_points':target,'execution_permitted':False}\n",
+      "data": []
+    },
+    {
+      "id": "guard",
+      "type": "CodeNode",
+      "code": "\"\"\"Pure, portable reviewed-strategy selection and FAKE-only shadow risk guard.\"\"\"\nimport math\n\ndef select_strategy(registry,regime,event_gate,data_ready):\n    if not data_ready or event_gate!='PASS':\n        return {'strategy_id':None,'side':'FLAT','reason':'DATA_OR_EVENT_GATE_BLOCKED'}\n    candidates=[r for r in registry if r.get('approved_release') is True\n                and r.get('backtest_status')=='PASSED_OOS' and r.get('source_role','').startswith('ACTUAL_CME_CONTRACT')\n                and regime in r.get('validated_regimes',[]) and r.get('expected_net_edge_usd',0)>0]\n    if not candidates:\n        return {'strategy_id':None,'side':'FLAT','reason':'NO_VALIDATED_APPROVED_STRATEGY'}\n    best=max(candidates,key=lambda r:(r['expected_net_edge_usd'],r['strategy_id']))\n    return {'strategy_id':best['strategy_id'],'revision':best['revision'],'reason':'VALIDATED_REGIME_MATCH'}\n\ndef shadow_guard(candidate,params):\n    selection=select_strategy(params.get('registry',[]),params.get('regime'),params.get('event_gate'),params.get('data_ready') is True)\n    reasons=[]\n    if not selection.get('strategy_id'):reasons.append(selection['reason'])\n    if params.get('mode')!='FAKE_PAPER':reasons.append('DEVELOPMENT_FAKE_BROKER_ONLY')\n    for key in ('fake_broker_verified','single_owner','positions_reconciled','orders_reconciled','protection_verified'):\n        if params.get(key) is not True:reasons.append(key.upper()+'_REQUIRED')\n    if params.get('halted') is not False:reasons.append('HARD_STOP_ACTIVE')\n    if params.get('open_positions')!=0 or params.get('working_orders')!=0:reasons.append('POSITION_OR_ORDER_ALREADY_EXISTS')\n    if candidate.get('side') not in ('LONG','SHORT') or candidate.get('quantity')!=1:reasons.append('NO_VALID_ONE_CONTRACT_SIGNAL')\n    money=[params.get(k) for k in ('equity_usd','session_start_equity_usd','realized_pnl_usd','unrealized_pnl_usd')]\n    distances=[candidate.get(k) for k in ('stop_distance_points','target_distance_points')]\n    if any(not isinstance(v,(int,float)) or isinstance(v,bool) or not math.isfinite(v) for v in money+distances):\n        reasons.append('NUMERICAL_RISK_INPUT_REQUIRED')\n    else:\n        equity,start,realized,unrealized=money\n        stop,target=distances\n        if equity<=0 or start<=0 or stop<=0 or target<=0:reasons.append('INVALID_RISK_INPUT')\n        else:\n            # Immutable one-contract .25% trade / 1% day, $1 side, one tick side.\n            risk=math.ceil(stop/0.25)*0.25*2+3\n            remaining=start*0.01+realized+unrealized\n            if risk>min(equity*0.0025,remaining):reasons.append('RISK_BUDGET_INSUFFICIENT')\n    allowed=not reasons\n    return {'side':candidate.get('side') if allowed else 'FLAT','quantity':1 if allowed else 0,\n            'stop_distance_points':candidate.get('stop_distance_points') if allowed else None,\n            'target_distance_points':candidate.get('target_distance_points') if allowed else None,\n            'risk_allowed_for_fake_only':allowed,'strategy_selection':selection,'blockers':reasons,\n            'execution_permitted':False}\n\ndef execute(data,params,context):\n    return shadow_guard(data,params)\n",
+      "data": "{{ nodes.strategy.result }}",
+      "params": {
+        "registry": [],
+        "mode": "FAKE_PAPER"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "strategy"
+    },
+    {
+      "from": "strategy",
+      "to": "guard"
+    }
+  ],
+  "credentials": []
+}

@@ -1,7 +1,6 @@
 # ProgramGarden Competition Portability & AI Chatbot Handoff
 
-Status (2026-10-15): **architecture/requirements prepared, NOT imported or
-tested inside the competition ProgramGarden account**. Do not state otherwise.
+Status (2026-10-15): **ProgramGarden 2.6.5 offline native schema validation and 9 baseline/selector-risk CodeNode dry-runs passed. NOT imported or tested inside the competition ProgramGarden account.** See `programgarden/{workflow.json,code_node.py,samples.jsonl,parity_report.json}`, `scripts/validate_mnq_programgarden.py`, and `CLOUD_RUNBOOK.md`. No broker or order node exists in this workflow.
 
 ## Official sources to inspect
 
@@ -203,3 +202,4 @@ Work has generated, validated and summarized the route-specific portable
 artifacts. If no file-upload/GitHub connector is offered by ProgramGarden,
 pasting the prompt + public-safe typed JSON/strategy rules is the fallback,
 not a claim that the full GitHub project was copied.
+

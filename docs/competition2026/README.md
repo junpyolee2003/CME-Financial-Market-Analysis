@@ -4,6 +4,10 @@ Prepared 2026-10-15 KST. Owner repo:
 https://github.com/junpyolee2003/CME-Financial-Market-Analysis
 Branch: `competition-mnq-2026` (keep `NASDAQ100` unchanged).
 
+## Work implementation update (2026-10-15)
+
+See [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md), [CLOUD_RUNBOOK.md](CLOUD_RUNBOOK.md), and the verbatim [USER_MISSION_2026-10-15.md](USER_MISSION_2026-10-15.md). Offline FakeBroker, marked-equity backtest, seven-candidate research, `/trading`, and native ProgramGarden baseline/selector-risk dry-run are now implemented. **Actual MNQ profitability, competition app integration, broker order transport and deployment are still NOT validated. No order was sent.**
+
 ## Strategic goal
 
 An **autonomous, research-driven and risk-controlled** MNQ strategy
@@ -43,12 +47,12 @@ tree can be pasted wholesale into ProgramGarden's AI chat.
 | OVC real-time trade subscription | BLOCKED_EXTERNAL_OR_SUBSCRIPTION | One non-trade frame, then peer-close |
 | Demo cash and holdings | NOT_VERIFIED | CIDBQ03000 error 00136, CIDBQ01500 error 00707 |
 | Broker order placement | NOT_ATTEMPTED | No simulated or live orders sent |
-| Cloud Python test pipeline | FIX_COMMITTED_NOT_YET_VERIFIED | CI dependency installation patched for websockets and jsonschema; Work must verify actual cloud run |
+| Cloud Python test pipeline | BASELINE_VERIFIED_NEW_CI_PENDING | baseline run 38616749989 succeeded; new Python/terminal/PG jobs must run after development commit |
 | ProgramGarden contest import | NOT_ATTEMPTED | No project/contest app access yet |
 | Strategy profitability | NOT_VALIDATED | Offline synthetic 5m fixtures only |
-| Runtime daemon + UI + order reconcile | NOT_IMPLEMENTED | Standalone research foundations exist |
+| Runtime daemon + UI + order reconcile | FAKE_IMPLEMENTED | fake state/recovery, read-only telemetry and /trading; broker adapter remains locked |
 
-Latest user-confirmed test count: 41 trading tests on 2026-10-15
+Historical user-confirmed test count: 41 trading tests on 2026-10-15
 BEFORE last read-only WebSocket response-parser change. This is a
 **local** test result; Work must run all CI and integration tests itself.
 No claim of unattended readiness.
@@ -146,3 +150,4 @@ curve until it looks profitable. No guaranteed return.
 **Before 2026-10-19 KST: models, backtests, FakeBroker simulation, and ProgramGarden dry-run ONLY.** No LS Securities competition DEMO order/cancel/change operations, no ProgramGarden competition order execution, and never any live-account order. No one may assume a demo account is safe for pre-contest test orders.
 
 **2026-10-19 or later:** competition opening does not itself switch orders on. Inspect CME entitlement, account/position/order reconciliation, organizer rules, and native ProgramGarden or external runtime capability; obtain the user's *separate express authorization* before arming the verified competition demo. Work must finish implementation and dry-run testing ahead of time, not execute a trade as part of its development task.
+

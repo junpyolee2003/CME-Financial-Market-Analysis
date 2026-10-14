@@ -5,12 +5,12 @@
   "mode": "RESEARCH",
   "contract": "MNQZ26",
   "market_data": {
-    "source_role": "ACTUAL_CME_CONTRACT_DELAYED_HISTORY",
+    "source_role": "UNVERIFIED",
     "provider": "SYNTHETIC_EXAMPLE_ONLY",
     "quote_at_utc": null,
     "last_completed_bar_at_utc": null,
     "completed_bar": false,
-    "actual_contract": true,
+    "actual_contract": false,
     "freshness_verified": false,
     "price": null,
     "lag_seconds": null

@@ -36,6 +36,11 @@ class OrderLedger:
         db.execute("PRAGMA busy_timeout = 10000")
         return db
 
+    def status(self, signal_id: str) -> str | None:
+        with self._connect() as db:
+            row = db.execute("SELECT status FROM order_intents WHERE signal_id=?", (signal_id,)).fetchone()
+            return row[0] if row else None
+
     def outstanding(self) -> list[tuple[str, str]]:
         with self._connect() as db:
             return list(db.execute("SELECT signal_id, status FROM order_intents WHERE status NOT IN ('FILLED','REJECTED','CANCELED')"))
@@ -79,3 +84,4 @@ class OrderLedger:
             except Exception:
                 db.execute("ROLLBACK")
                 raise
+

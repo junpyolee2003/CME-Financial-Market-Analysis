@@ -173,6 +173,18 @@ class RiskPolicy:
     max_daily_loss_fraction: float = 0.01
     max_quote_age_seconds: int = 90
     max_signal_age_seconds: int = 360
+    commission_per_side_usd: float = 1.0
+    slippage_ticks_per_side: int = 1
+
+    def __post_init__(self):
+        if (type(self.max_contracts) is not int or self.max_contracts != 1
+                or not 0 < self.max_risk_per_trade_fraction <= 0.0025
+                or not 0 < self.max_daily_loss_fraction <= 0.01
+                or not 0 < self.max_quote_age_seconds <= 90
+                or not 0 < self.max_signal_age_seconds <= 360
+                or not isfinite(self.commission_per_side_usd) or self.commission_per_side_usd < 0
+                or type(self.slippage_ticks_per_side) is not int or self.slippage_ticks_per_side < 0):
+            raise ValueError("RISK_POLICY_EXCEEDS_IMMUTABLE_LIMITS")
 
 
 @dataclass(frozen=True)
@@ -194,7 +206,8 @@ def evaluate_entry(signal: Signal, ctx: ExecutionContext, policy: RiskPolicy = R
         reasons.append("NO_ENTRY_SIGNAL")
     if ctx.source_role != "ACTUAL_CME_CONTRACT_REALTIME" or not ctx.actual_contract:
         reasons.append("ACTUAL_CME_FEED_REQUIRED")
-    if not ctx.contract_code.startswith("MNQ") or len(ctx.contract_code) < 5:
+    import re
+    if not re.fullmatch(r"MNQ[FGHJKMNQUVXZ][0-9]{2}", ctx.contract_code):
         reasons.append("MNQ_CONTRACT_REQUIRED")
     if ctx.quote_time is None or ctx.quote_time.tzinfo is None:
         reasons.append("QUOTE_TIMESTAMP_REQUIRED")
@@ -202,7 +215,9 @@ def evaluate_entry(signal: Signal, ctx: ExecutionContext, policy: RiskPolicy = R
         age = (ctx.now - ctx.quote_time).total_seconds()
         if age < -2 or age > policy.max_quote_age_seconds:
             reasons.append("STALE_OR_FUTURE_QUOTE")
-    if signal.as_of is not None and ctx.now.tzinfo is not None:
+    if signal.as_of is not None and (signal.as_of.tzinfo is None or signal.as_of.utcoffset() is None):
+        reasons.append("SIGNAL_TIMESTAMP_REQUIRED")
+    elif signal.as_of is not None and ctx.now.tzinfo is not None:
         age = (ctx.now - signal.as_of).total_seconds()
         if age < 0 or age > policy.max_signal_age_seconds:
             reasons.append("STALE_OR_FUTURE_SIGNAL")
@@ -237,7 +252,9 @@ def evaluate_entry(signal: Signal, ctx: ExecutionContext, policy: RiskPolicy = R
     # Conservative tick rounding for *loss*; fees/slippage are additional costs.
     from math import ceil, floor
     stop_ticks = ceil(stop / MNQ_TICK_SIZE)
-    loss_per_contract = stop_ticks * MNQ_TICK_SIZE * MNQ_POINT_VALUE_USD
+    loss_per_contract = (stop_ticks * MNQ_TICK_SIZE * MNQ_POINT_VALUE_USD
+                         + 2 * policy.commission_per_side_usd
+                         + 2 * policy.slippage_ticks_per_side * MNQ_TICK_SIZE * MNQ_POINT_VALUE_USD)
     available = ctx.account_equity_usd * policy.max_risk_per_trade_fraction
     remaining_daily = (ctx.session_start_equity_usd * policy.max_daily_loss_fraction
                        + ctx.realized_pnl_usd + ctx.unrealized_pnl_usd)
@@ -245,3 +262,4 @@ def evaluate_entry(signal: Signal, ctx: ExecutionContext, policy: RiskPolicy = R
     if quantity < 1:
         return Decision(False, ("RISK_BUDGET_INSUFFICIENT",))
     return Decision(True, (), quantity, quantity * loss_per_contract)
+

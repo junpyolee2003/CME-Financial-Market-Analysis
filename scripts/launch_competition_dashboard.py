@@ -64,6 +64,13 @@ def stop_owned(children):
     import psutil
     # Capture descendants while their owning parent is alive, never scan by name/port.
     descendants=[]
+    # POSIX subprocess groups stay owned even if npm exits and reparents Next.
+    if os.name != 'nt':
+        import signal
+        for child in children:
+            if getattr(child, '_owned_process_group', False):
+                try: os.killpg(child.pid, signal.SIGTERM)
+                except ProcessLookupError: pass
     for child in reversed(children):
         if child.poll() is None:
             try: descendants.extend(psutil.Process(child.pid).children(recursive=True))
@@ -77,6 +84,8 @@ def stop_owned(children):
     for p in alive:
         try: p.kill()
         except (psutil.NoSuchProcess,psutil.AccessDenied): pass
+    # SIGKILL is asynchronous; wait for owned descendants to release sockets.
+    psutil.wait_procs(alive,timeout=5)
     for p in children:
         try: p.wait(timeout=5)
         except subprocess.TimeoutExpired: p.kill(); p.wait()
@@ -123,7 +132,9 @@ def main(argv=None):
         commands=[('api',[sys.executable,'-m','uvicorn','services.api.app:app','--host','127.0.0.1','--port',str(api_port)],ROOT),('scheduler',[sys.executable,'-m','services.runtime.scheduler'],ROOT),('frontend',[npm,'run','start','--','--port',str(web_port)],ROOT/'terminal')]
         for name,command,cwd in commands:
             log=(RUNTIME/f'{name}.log').open('ab');logs.append(log)
-            children.append(subprocess.Popen(command,cwd=cwd,stdout=log,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0))
+            child=subprocess.Popen(command,cwd=cwd,stdout=log,stderr=log,creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0,start_new_session=os.name!='nt')
+            child._owned_process_group=os.name!='nt'
+            children.append(child)
         wait_healthy(API,children);wait_healthy(WEB,children);ready.set()
         if not args.no_browser: webbrowser.open(WEB)
         while not stopped.wait(.5):
@@ -146,3 +157,4 @@ if __name__=='__main__':
             ctypes.windll.user32.MessageBoxW(0,message,TITLE,0x10)
         elif sys.stderr: print(message,file=sys.stderr)
         raise SystemExit(1)
+

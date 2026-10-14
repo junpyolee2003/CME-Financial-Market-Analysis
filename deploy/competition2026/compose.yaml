@@ -1,0 +1,17 @@
+services:
+  mnq-paper:
+    build:
+      context: ../..
+      dockerfile: deploy/competition2026/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ${MNQ_DATASET_PATH:?Set the offline dataset file}:/input/dataset.json:ro
+      - mnq-paper-state:/state
+    tmpfs: [/tmp]
+    # No LS credentials, account endpoint, order node, or automatic activation.
+volumes:
+  mnq-paper-state:
