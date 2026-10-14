@@ -25,3 +25,26 @@ def test_probe_network_or_rejected_credentials_fail_closed():
     with transport(status=401) as client:
         assert probe_oauth("key", "secret", client)["ok"] is False
     assert probe_oauth("", "")["reason"] == "MISSING_CREDENTIALS"
+
+
+def test_read_demo_credentials_from_ignored_env(tmp_path, monkeypatch):
+    from services.trading.ls_auth_probe import read_demo_credentials
+    monkeypatch.delenv("LS_DEMO_APP_KEY", raising=False)
+    monkeypatch.delenv("LS_DEMO_APP_SECRET", raising=False)
+    path = tmp_path / ".env"
+    path.write_text(
+        "LS_APP_KEY=LIVE_KEY_NOT_ALLOWED\\n"
+        "LS_FUTURES_APP_SECRET=LIVE_SECRET_NOT_ALLOWED\\n"
+        "LS_DEMO_APP_KEY=demo-key\\n"
+        "LS_DEMO_APP_SECRET='demo-secret'\\n"
+    )
+    assert read_demo_credentials(path) == ("demo-key", "demo-secret")
+
+
+def test_never_fall_back_to_live_keys(tmp_path, monkeypatch):
+    from services.trading.ls_auth_probe import read_demo_credentials
+    monkeypatch.delenv("LS_DEMO_APP_KEY", raising=False)
+    monkeypatch.delenv("LS_DEMO_APP_SECRET", raising=False)
+    path = tmp_path / ".env"
+    path.write_text("LS_APP_KEY=live\\nLS_FUTURES_APP_SECRET=live-secret\\n")
+    assert read_demo_credentials(path) == ("", "")
