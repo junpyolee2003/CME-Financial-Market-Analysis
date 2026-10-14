@@ -158,3 +158,12 @@ def test_flat_cannot_permit_execution():
     candidate = _ready()
     candidate["signal"].update(side="FLAT", quantity=0)
     assert not _valid(candidate)
+
+
+def test_documented_no_trade_sample_matches_schema():
+    sample_path = SCHEMA_FILE.with_name("decision.example.NO_TRADE.json")
+    sample = json.loads(sample_path.read_text(encoding="utf-8"))
+    assert _valid(sample)
+    assert sample["signal"]["side"] == "FLAT"
+    assert sample["execution_permitted"] is False
+    assert sample["risk"]["hard_stop_active"] is True
