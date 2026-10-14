@@ -80,6 +80,8 @@ def test_demo_stream_single_connection_no_order(monkeypatch):
         assert ":29443/" in url
         assert ":9443/" not in url
         assert kwargs["max_size"] <= 256 * 1024
+        assert kwargs["proxy"] is None  # no system proxy to demo endpoint
+        assert kwargs["open_timeout"] >= 15
         return FakeSocket()
 
     monkeypatch.setattr(mod.websockets, "connect", fake_connect)
