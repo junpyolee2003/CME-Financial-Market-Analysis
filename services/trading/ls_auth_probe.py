@@ -6,7 +6,7 @@ Never paste keys or tokens into chat, issues, screenshots or source code.
 """
 from __future__ import annotations
 
-from getpass import getpass
+from pathlib import Path
 import json
 import os
 import sys
@@ -52,11 +52,38 @@ def probe_oauth(appkey: str, secret: str, client: httpx.Client | None = None) ->
             client.close()
 
 
+def read_demo_credentials(env_path: str | Path = ".env") -> tuple[str, str]:
+    """Read only explicitly named *demo* credentials from the local ignored .env.
+
+    Never fall back to LS_APP_KEY or LS_FUTURES_APP_KEY: these may be real-money
+    credentials. Process environment takes precedence over the project .env.
+    """
+    names = {"LS_DEMO_APP_KEY", "LS_DEMO_APP_SECRET"}
+    local: dict[str, str] = {}
+    path = Path(env_path)
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "=" not in stripped:
+                continue
+            key, value = stripped.split("=", 1)
+            key, value = key.strip(), value.strip()
+            if key not in names:
+                continue
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+                value = value[1:-1]
+            local[key] = value
+    return tuple(os.getenv(name) or local.get(name, "") for name in ("LS_DEMO_APP_KEY", "LS_DEMO_APP_SECRET"))
+
+
 def main() -> int:
     print("LS 모의투자 키 인증 확인 (조회 전용; 주문/계좌 호출 없음)")
-    print("App Key/Secret은 화면에 표시하지 않습니다. 반드시 모의투자용 키를 입력하세요.")
-    appkey = os.getenv("LS_DEMO_APP_KEY") or getpass("모의투자 App Key: ")
-    secret = os.getenv("LS_DEMO_APP_SECRET") or getpass("모의투자 App Secret: ")
+    print("로컬 .env의 LS_DEMO_APP_KEY / LS_DEMO_APP_SECRET만 읽습니다. 실거래용 키는 사용하지 않습니다.")
+    appkey, secret = read_demo_credentials()
+    if not appkey or not secret:
+        print(json.dumps({"ok": False, "stage": "input", "reason": "MISSING_DEMO_CREDENTIALS_IN_ENV"}, ensure_ascii=False))
+        print("프로젝트 최상위 .env에 두 모의투자 전용 키를 추가하고 다시 실행하세요.")
+        return 1
     result = probe_oauth(appkey, secret)
     print(json.dumps(result, ensure_ascii=False))
     if result["ok"]:
