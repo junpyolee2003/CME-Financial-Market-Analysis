@@ -140,3 +140,9 @@ do not ask me to manually run your development tests.
 Performance objective: maximize **realistic, after-cost, out-of-sample
 return under drawdown / execution constraints**, NOT tune a historical
 curve until it looks profitable. No guaranteed return.
+
+## Competition opening is a hard order embargo
+
+**Before 2026-10-19 KST: models, backtests, FakeBroker simulation, and ProgramGarden dry-run ONLY.** No LS Securities competition DEMO order/cancel/change operations, no ProgramGarden competition order execution, and never any live-account order. No one may assume a demo account is safe for pre-contest test orders.
+
+**2026-10-19 or later:** competition opening does not itself switch orders on. Inspect CME entitlement, account/position/order reconciliation, organizer rules, and native ProgramGarden or external runtime capability; obtain the user's *separate express authorization* before arming the verified competition demo. Work must finish implementation and dry-run testing ahead of time, not execute a trade as part of its development task.
