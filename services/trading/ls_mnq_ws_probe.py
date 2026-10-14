@@ -149,8 +149,8 @@ async def observe_ovc(token: str, contract: str = "MNQZ26", duration_seconds: in
     end = loop.time() + duration_seconds
     try:
         async with websockets.connect(
-            DEMO_WS_URL, open_timeout=10, close_timeout=3, ping_interval=20,
-            ping_timeout=10, max_size=256 * 1024
+            DEMO_WS_URL, open_timeout=20, close_timeout=3, ping_interval=20,
+            ping_timeout=10, max_size=256 * 1024, proxy=None
         ) as socket:
             connection_stage = "subscription_send"
             await socket.send(json.dumps(subscription(token, contract)))
