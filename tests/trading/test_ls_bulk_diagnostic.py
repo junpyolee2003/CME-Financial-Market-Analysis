@@ -87,10 +87,8 @@ def test_one_command_report_without_credentials(monkeypatch):
         "tcp": True, "tls": True, "handshake_http_status": 101,
     })
     monkeypatch.setattr(diag.time, "sleep", lambda secs: None)
-    def make_client(*args, **kwargs):
-        client, _ = _client()
-        return client
-    monkeypatch.setattr(diag.httpx, "Client", make_client)
+    prepared_client, _ = _client()
+    monkeypatch.setattr(diag.httpx, "Client", lambda *args, **kwargs: prepared_client)
     result = diag.run_diagnostic()
     assert result["oauth"]["ok"]
     assert result["mnq_1m_history"]["history_available"]
