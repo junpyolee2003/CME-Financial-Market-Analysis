@@ -10,6 +10,8 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timezone
 import json
+import socket
+import ssl
 from math import isfinite
 from zoneinfo import ZoneInfo
 
@@ -98,6 +100,39 @@ def read_demo_token(key: str, secret: str, client: httpx.Client | None = None) -
             client.close()
 
 
+
+def classify_connection_error(exc: BaseException, stage: str) -> dict:
+    """Return safe, whitelisted diagnostics; never exception message or response body."""
+    kind = type(exc).__name__
+    if isinstance(exc, socket.gaierror):
+        code = "DNS_RESOLUTION_FAILED"
+    elif isinstance(exc, ssl.SSLError):
+        code = "TLS_HANDSHAKE_FAILED"
+    elif isinstance(exc, ConnectionRefusedError):
+        code = "TCP_CONNECTION_REFUSED"
+    elif isinstance(exc, TimeoutError):
+        code = "CONNECT_OR_RECEIVE_TIMEOUT"
+    elif isinstance(exc, websockets.exceptions.InvalidStatus):
+        code = "WEBSOCKET_HANDSHAKE_REJECTED"
+    elif isinstance(exc, websockets.exceptions.ConnectionClosed):
+        code = "WEBSOCKET_CLOSED_BY_PEER"
+    elif "Proxy" in kind or "proxy" in kind:
+        code = "WEBSOCKET_PROXY_ERROR"
+    elif isinstance(exc, OSError):
+        code = "NETWORK_OR_PORT_UNAVAILABLE"
+    else:
+        code = "WEBSOCKET_PROTOCOL_ERROR"
+    result = {"failure_stage": stage, "failure_code": code, "exception_class": kind}
+    response = getattr(exc, "response", None)
+    http_status = getattr(response, "status_code", None)
+    if isinstance(http_status, int) and 100 <= http_status < 600:
+        result["handshake_http_status"] = http_status
+    os_errno = getattr(exc, "winerror", None) or getattr(exc, "errno", None)
+    if isinstance(os_errno, int):
+        result["os_error_number"] = os_errno
+    return result
+
+
 async def observe_ovc(token: str, contract: str = "MNQZ26", duration_seconds: int = 25) -> dict:
     """A finite single connection with no reconnect or outbound order methods."""
     if not VALID_MNQ.fullmatch(contract) or not token:
@@ -108,6 +143,8 @@ async def observe_ovc(token: str, contract: str = "MNQZ26", duration_seconds: in
     frames_received = 0
     other_frames = 0
     reason = "OBSERVATION_WINDOW_ENDED"
+    diagnostics: dict = {}
+    connection_stage = "websocket_connect"
     loop = asyncio.get_running_loop()
     end = loop.time() + duration_seconds
     try:
@@ -115,7 +152,9 @@ async def observe_ovc(token: str, contract: str = "MNQZ26", duration_seconds: in
             DEMO_WS_URL, open_timeout=10, close_timeout=3, ping_interval=20,
             ping_timeout=10, max_size=256 * 1024
         ) as socket:
+            connection_stage = "subscription_send"
             await socket.send(json.dumps(subscription(token, contract)))
+            connection_stage = "frame_receive"
             while loop.time() < end and frames_received < 500:
                 try:
                     raw = await asyncio.wait_for(socket.recv(), timeout=min(5.0, max(0.01, end - loop.time())))
@@ -141,8 +180,9 @@ async def observe_ovc(token: str, contract: str = "MNQZ26", duration_seconds: in
                         if code is not None and str(code).strip() not in {"", "0", "0000", "00000"}:
                             reason = "SERVER_REJECTION_OR_SUBSCRIPTION_ERROR"
                             break
-    except (OSError, TimeoutError, websockets.exceptions.WebSocketException):
+    except (OSError, TimeoutError, websockets.exceptions.WebSocketException) as exc:
         reason = "DEMO_WEBSOCKET_CONNECTION_ERROR"
+        diagnostics = classify_connection_error(exc, connection_stage)
     # Avoid any unbounded raw broker payload, bearer token or account details.
     return {
         "ok": len(seen) > 0,
@@ -158,6 +198,7 @@ async def observe_ovc(token: str, contract: str = "MNQZ26", duration_seconds: in
         "simulation_account_verified": False,
         "order_permission_verified": False,
         "execution_enabled": False,
+        **diagnostics,
     }
 
 
