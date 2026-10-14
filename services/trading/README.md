@@ -110,3 +110,22 @@ Run after local demo OAuth and MNQZ26 snapshot both succeed:
 
 This diagnostic is for finite, local network testing and contains no
 automatic-reconnect loop.
+
+## Demo WebSocket diagnostics when zero frames arrive
+
+Run these commands individually in VS Code PowerShell:
+
+```powershell
+Test-NetConnection openapi.ls-sec.co.kr -Port 29443
+Test-NetConnection openapi.ls-sec.co.kr -Port 8080
+python -m services.trading.ls_mnq_ws_probe
+```
+
+The first command tests demo WebSocket TCP reachability only. A successful
+TCP check does not prove TLS, WebSocket upgrade or OVC subscription approval.
+The second is a control check for the previously working OAuth/REST port.
+The WebSocket probe returns sanitized failure_stage/failure_code fields
+without logging credentials, URLs containing credentials, or response bodies.
+If TCP is blocked, check local/network firewall and the official support
+channel before trying any alternative endpoint. Never switch to the production
+9443 endpoint with demo credentials, and never route orders through an unverified feed.
