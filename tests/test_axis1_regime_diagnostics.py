@@ -131,3 +131,71 @@ def test_diagnostic_prefers_current_unfinished_run_over_previous_latest(tmp_path
     assert result["last_attempt"]["required_model_input_failures"] == [
         {"series_id": "MOVE", "state": "FAILED"}
     ]
+
+
+def test_partial_auxiliary_failure_does_not_discard_new_validated_regime(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+    from services.runtime import regime as regime_module
+    from services.runtime.update_manager import UpdateManager
+    from services.runtime.automation_status import record_job_result
+
+    store = RuntimeStateStore(tmp_path / "runtime")
+    monkeypatch.setattr(regime_module, "load_config", lambda: {"cache_root": tmp_path})
+    monkeypatch.setattr(regime_module, "operational_input_blockers", lambda: {})
+    run_id = "20261015T012200_verified"
+
+    def run_partial(_config, _as_of, *, kind):
+        assert kind == "provisional"
+        _write_json(tmp_path / "latest.json", {"run_id": run_id})
+        _write_json(tmp_path / "last_regime.json", {"run_id": run_id})
+        _write_json(tmp_path / "runs" / run_id / "regime" / "summary.json", {
+            "status": "ok", "run_id": run_id,
+            "effective_date": "2026-10-14", "requested_as_of": "2026-10-15",
+            "recorded_at": "2026-10-15T01:22:00+00:00",
+            "baseline_id": "macro_regime_v2_2026-09-23",
+            "baseline_verified": True, "training_unchanged": True,
+            "calibration_rows": 194,
+            "latest": {"Final_Regime": "High_Inflation_Slowdown"},
+        })
+        return 1  # A separate, non-model Yahoo auxiliary source failed.
+
+    monkeypatch.setattr(regime_module, "refresh", run_partial)
+    payload = regime_module.refresh_operational_regime(store)
+    assert payload["refresh_status"] == "SUCCESS_MODEL_PARTIAL_COLLECTOR"
+    assert payload["collection_status"] == "PARTIAL_AUXILIARY_SOURCES"
+    assert payload["operational_mode"] == "VALIDATED_OPERATIONAL_EXTENSION"
+    assert payload["calibration_sample_unchanged"] is True
+
+    monkeypatch.setattr(
+        "services.runtime.update_manager.refresh_operational_regime",
+        lambda _store: payload,
+    )
+    result = UpdateManager(store).update_regime()
+    assert result["status"] == "PARTIAL_SUCCESS"
+    record_job_result(store, "regime", datetime.now(timezone.utc).isoformat(), result)
+    assert store.read("health", "JOB_regime")["latest_status"] == "PARTIAL_SUCCESS"
+
+
+def test_failed_new_regime_retains_prior_last_good(tmp_path, monkeypatch):
+    from services.runtime import regime as regime_module
+
+    monkeypatch.setattr(regime_module, "load_config", lambda: {"cache_root": tmp_path})
+    monkeypatch.setattr(regime_module, "operational_input_blockers", lambda: {})
+    old_id = "20261014T012200_old"
+    new_id = "20261015T012200_failed"
+    _write_json(tmp_path / "last_regime.json", {"run_id": old_id})
+    _write_json(tmp_path / "runs" / old_id / "regime" / "summary.json", {
+        "status": "ok", "run_id": old_id, "recorded_at": "2026-10-14T01:22:00+00:00",
+        "effective_date": "2026-10-13", "baseline_verified": True,
+        "training_unchanged": True, "latest": {"Final_Regime": "Reflation_Recovery"},
+    })
+
+    def failed_run(_config, _as_of, *, kind):
+        _write_json(tmp_path / "latest.json", {"run_id": new_id})
+        return 1
+
+    monkeypatch.setattr(regime_module, "refresh", failed_run)
+    payload = regime_module.refresh_operational_regime()
+    assert payload["refresh_status"] == "RETAINED_LAST_GOOD_AFTER_PARTIAL_REFRESH"
+    assert payload["freshness_status"] == "STALE"
+    assert payload["effective_date"] == "2026-10-13"
