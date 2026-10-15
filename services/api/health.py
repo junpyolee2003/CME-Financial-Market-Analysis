@@ -43,8 +43,17 @@ def runtime_status_payload() -> dict:
     status="OPERATIONAL" if healthy else "PARTIAL_OPERATIONAL" if successful else "DEGRADED_NO_CURRENT_UPDATES" if completed else "READY_NO_SUCCESSFUL_COLLECTION_YET"
     unhealthy=[job["provider_job_id"] for job in jobs if job["latest_status"] != "SUCCESS" or job["freshness_status"] != "CURRENT_SCHEDULED"]
     return {"status":status,"scheduler":"IMPLEMENTED_SOURCE_AWARE",
+        "scheduler_heartbeat": scheduler_heartbeat(),
         "scheduled_job_count":len(jobs),"jobs_with_completed_attempt":completed,
         "jobs_with_successful_update":successful,"all_scheduled_jobs_healthy":healthy,
         "unhealthy_job_ids":unhealthy,
         "automation_contract":contract,"frozen_baseline_overwrite_allowed":False,
         "runtime_store":"data/runtime/providers","atomic_writes":True}
+
+
+def scheduler_heartbeat():
+    from services.runtime.clocks import utc
+    record=RuntimeStateStore().read("health","SCHEDULER_HEARTBEAT") or {}
+    stamp=utc(record.get("heartbeat_at"))
+    live=record.get("mode")=="SERVE" and stamp is not None and 0<=(datetime.now(timezone.utc)-stamp).total_seconds()<=20
+    return {**record,"status":"SERVE_HEARTBEAT_RECENT" if live else "NO_RECENT_SERVE_HEARTBEAT", "process_liveness_guaranteed":False}

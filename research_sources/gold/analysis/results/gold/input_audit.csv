@@ -1,0 +1,4 @@
+﻿input,rows,missing_values,nonpositive_values,date_min,date_max
+gold,6538,0,0,2000-08-30,2026-09-18
+real_yield,6187,254,,2003-01-02,2026-09-18
+dollar,14146,0,0,1971-01-04,2026-09-18

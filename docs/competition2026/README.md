@@ -167,3 +167,13 @@ curve until it looks profitable. No guaranteed return.
 - [AXIS1_P0_REGIME_AUTOMATION_REPAIR_2026-10-15.md](AXIS1_P0_REGIME_AUTOMATION_REPAIR_2026-10-15.md): 실제 대시보드 실행 기록을 근거로 매크로 레짐 실패를 추적하고, 안전한 원천/빈티지/ISM 진단 API+UI, 부분 성공 레짐 보존, stale/false-green 차단 및 테스트를 정리한 1축 P0 인수 문서.
 
 - [AXIS1_REDUCED_MACRO_FALLBACK_V1_2026-10-15.md](AXIS1_REDUCED_MACRO_FALLBACK_V1_2026-10-15.md): **MOVE/ISM 등 일부 소스가 불능이어도 공식 FRED 지표로 계속 분석**하는 새 축소형 매크로 운영 엔진. 정규 31-input 검증 레짐 우선, 부분 결측 커버리지·CPI/PCE YoY 상승률 변화, 자동 FRED 수집/재산출, 별도 API/UI, 표본외 미검증 및 매매 금지 경계 명시.
+
+## 1축 운영 분석 및 원본 증거 통합 (2026-10-15)
+
+- `services/axis1/`: 현재 설명 분석, 공개 뉴스 수신 정규화, 버전 고정 원본 증거, 별도 NQ 후보 검증.
+- `GET /api/v1/axis1/nq`, `/axis1/news`, `/axis1/evidence?asset=NQ`: 읽기 전용. 주문 활성화 경로 없음.
+- `research_sources/manifest.json`: 원본 브랜치 커밋과 Git blob SHA로 고정. 원본 연구 코드는 실행하거나 현재 모델로 승격하지 않음.
+- `analysis/operational/nq_v1/validation.json`: ALFRED 최초 발표 + Yahoo 보조 가격의 워크포워드/홀드아웃. 새 후보 미채택, 수익성 검증 아님.
+- 공개 뉴스 자동 수집은 `ENABLE_PUBLIC_NEWS_INGESTION=true`에서만 수신. 기본 미연결이며 Telegram 세션·알림 발송기 미사용.
+- Chromium 통합 검증: `cd terminal && npx playwright install --with-deps chromium && npx playwright test`.
+- 운영 분석은 개별 수집 및 스케줄러 완료 후 재계산. API도 현재 입력을 다시 검사하므로 저장 결과의 오래된 정상 상태를 재사용하지 않음.

@@ -1,0 +1,2 @@
+observation_date,seasonally_relevant,gulf_tropical_risk_status,active_alert_count,alert_details,infrastructure_context,source,status,limitations
+2026-10-01,True,no_active_relevant_nws_alerts,0,[],"Monitor Gulf production, pipelines, LNG terminals, and shipping if alerts emerge.","NOAA/NWS active alerts for TX, LA, MS, AL, and FL",current,"Alert screen is current event context, not a historical storm trading model."

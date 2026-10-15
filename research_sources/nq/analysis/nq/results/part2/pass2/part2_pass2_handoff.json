@@ -1,0 +1,154 @@
+{
+  "2026_outcomes_included": false,
+  "alpha_enrichment_status": "DEFERRED_RATE_LIMITED",
+  "as_of": "2026-10-02T13:24:17+00:00",
+  "canonical_primary_event_count": 112691,
+  "cohort_definition": "CURRENT_PROXY_COHORT",
+  "composite_fundamental_score_generated": false,
+  "coverage_by_feature": {
+    "eps_yoy": 4896,
+    "free_cash_flow": 3692,
+    "free_cash_flow_yoy": 2677,
+    "net_margin": 6489,
+    "operating_income_yoy": 4932,
+    "operating_margin": 5575,
+    "operating_margin_change": 4454,
+    "revenue_yoy": 5409,
+    "shares_outstanding_growth": 4912
+  },
+  "current_universe_source": "PROXY_QQQ_HOLDINGS",
+  "current_universe_status": "PROXY_QQQ_CURRENT",
+  "data_quality_warnings": [
+    "CURRENT_PROXY_COHORT is survivorship-biased and is not historical NDX membership.",
+    "Event-day coefficient sign disagrees for eps_yoy at 5D.",
+    "Event-day coefficient sign disagrees for operating_income_yoy at 10D.",
+    "Event-day coefficient sign disagrees for free_cash_flow_yoy at 5D.",
+    "Event-day coefficient sign disagrees for free_cash_flow_yoy at 10D.",
+    "Event-day coefficient sign disagrees for shares_outstanding_growth at 5D."
+  ],
+  "descriptive_only_features": [],
+  "directional_recommendation_generated": false,
+  "event_canonicalization_ratio": 0.560813568094276,
+  "event_count": 45953,
+  "fdr_significant_count": 0,
+  "fdr_significant_relationships": [],
+  "feature_quality_warnings": [
+    "shares_outstanding_growth is SPLIT_SENSITIVE_SHARE_COUNT and must not be interpreted as pure dilution."
+  ],
+  "historical_membership_status": "DEFERRED_SURVIVORSHIP_RISK",
+  "historical_ndx_aggregate_performed": false,
+  "horizons": [
+    1,
+    3,
+    5,
+    10,
+    20
+  ],
+  "insufficient_robust_variation_count": 13,
+  "local_rerun_required": false,
+  "low_sample_relationships": [],
+  "normalization_clip_limit": 10.0,
+  "normalization_clipped_event_count": 1152,
+  "normalization_method": "EXPANDING_WITHIN_TICKER_ROBUST_Z_PRIOR_ONLY",
+  "oos_start": "2026-01-01",
+  "part": 2,
+  "pass": 2,
+  "previous_result_invalidated_due_to_data_integrity": true,
+  "previous_result_invalidation_reason": "Earlier results used repeated/revised disclosures as pseudo-events and non-robust expanding mean/std normalization with pathological leverage.",
+  "price_source": "Yahoo NQ=F",
+  "price_source_role": "CONTINUOUS_AUXILIARY",
+  "primary_horizons": [
+    5,
+    10
+  ],
+  "primary_inferential_features": [
+    "revenue_yoy",
+    "eps_yoy",
+    "operating_income_yoy",
+    "operating_margin",
+    "operating_margin_change",
+    "net_margin",
+    "free_cash_flow",
+    "free_cash_flow_yoy",
+    "shares_outstanding_growth"
+  ],
+  "primary_test_count": 45,
+  "raw_primary_event_count": 200942,
+  "ready_for_part3": true,
+  "ready_for_part5_integration": true,
+  "real_empirical_results_generated": true,
+  "reliable_test_count": 45,
+  "repeated_disclosure_count": 77883,
+  "research_end": "2025-12-31",
+  "research_start": "2009-11-01",
+  "revision_restatement_count": 10368,
+  "roll_sensitivity_warnings": [],
+  "stability_warnings": [
+    {
+      "feature": "eps_yoy",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature": "free_cash_flow_yoy",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature": "free_cash_flow_yoy",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature": "net_margin",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature": "net_margin",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature": "operating_income_yoy",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature": "operating_income_yoy",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature": "operating_margin_change",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature": "shares_outstanding_growth",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature": "shares_outstanding_growth",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    }
+  ],
+  "status": "COMPLETE",
+  "trading_strategy_generated": false,
+  "unique_ticker_count": 96,
+  "usable_features": [
+    "revenue_yoy",
+    "eps_yoy",
+    "operating_income_yoy",
+    "operating_margin",
+    "operating_margin_change",
+    "net_margin",
+    "free_cash_flow",
+    "free_cash_flow_yoy",
+    "shares_outstanding_growth"
+  ],
+  "valid_event_count": 45953,
+  "valid_for_exact_futures_pnl": false
+}

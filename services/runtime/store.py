@@ -24,7 +24,7 @@ class RuntimeStateStore:
     def write(self, provider: str, dataset_id: str, payload: dict[str,Any]) -> Path:
         target=self.path(provider,dataset_id)
         target.parent.mkdir(parents=True,exist_ok=True)
-        encoded=(json.dumps(payload,ensure_ascii=False,sort_keys=True,indent=2)+"\n").encode()
+        encoded=(json.dumps(payload,ensure_ascii=False,sort_keys=True,indent=2,allow_nan=False)+"\n").encode()
         fd,name=tempfile.mkstemp(prefix=f".{target.stem}.",suffix=".tmp",dir=target.parent)
         try:
             with os.fdopen(fd,"wb") as handle:
@@ -36,8 +36,13 @@ class RuntimeStateStore:
 
     def read(self, provider: str, dataset_id: str) -> dict[str,Any] | None:
         path=self.path(provider,dataset_id)
-        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        try:
+            result = json.loads(path.read_text(encoding="utf-8"), parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
+            return result if isinstance(result, dict) else None
+        except (OSError, ValueError, UnicodeError):
+            return None
 
     def list_provider(self, provider: str) -> list[dict[str,Any]]:
         directory=self.path(provider,"x").parent
-        return [json.loads(path.read_text(encoding="utf-8")) for path in sorted(directory.glob("*.json"))] if directory.exists() else []
+        return [row for path in sorted(directory.glob("*.json")) if (row := self.read(provider, path.stem)) is not None] if directory.exists() else []
+

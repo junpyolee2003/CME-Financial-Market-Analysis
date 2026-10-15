@@ -1,4 +1,5 @@
 "use client";
+import { Axis1Workspace } from "./axis1-workspace";
 import { Fragment, useEffect, useState } from "react";
 import { api, API_BASE_URL } from "@/lib/api";
 import { ASSET_FALLBACKS } from "@/config/navigation";
@@ -502,6 +503,7 @@ export function AssetWorkspace() {
   };
   return (
     <div className="workspace">
+      <Axis1Workspace asset={selected} showAnalysis={selected === "NQ"} />
       <header className="page-heading">
         <div>
           <small>상품 분석 · 자동 운영 컨텍스트 / 동결 검증 연구 분리</small>
@@ -851,3 +853,4 @@ export function AssetWorkspace() {
     </div>
   );
 }
+

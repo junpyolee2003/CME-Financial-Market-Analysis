@@ -328,3 +328,28 @@ async def delete_user_state(section: str):
 
 from .trading import router as trading_router
 app.include_router(trading_router)
+
+
+@app.get("/api/v1/axis1/nq")
+async def axis1_nq():
+    from services.axis1.operational import analyze
+    return await asyncio.to_thread(analyze)
+
+
+@app.get("/api/v1/axis1/news")
+async def axis1_news():
+    from services.axis1.news import state
+    return state()
+
+
+@app.get("/api/v1/axis1/evidence")
+async def axis1_evidence(asset: str | None = None):
+    from services.axis1.evidence import catalog
+    return catalog(asset)
+
+
+@app.get("/api/v1/axis1/evidence/{evidence_id}")
+async def axis1_evidence_detail(evidence_id: str, offset: int = 0, limit: int = 25):
+    from services.axis1.evidence import detail
+    try: return await asyncio.to_thread(detail,evidence_id,offset,limit)
+    except KeyError: raise HTTPException(status_code=404,detail="EVIDENCE_NOT_FOUND")

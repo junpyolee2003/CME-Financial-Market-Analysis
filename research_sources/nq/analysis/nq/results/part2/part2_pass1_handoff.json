@@ -1,0 +1,156 @@
+{
+  "alpha_vantage_completed_symbols": 0,
+  "alpha_vantage_pending_symbols": 100,
+  "alpha_vantage_remaining_queue": 100,
+  "alpha_vantage_symbol_coverage": 0,
+  "as_of": "2026-10-02",
+  "current_ndx_constituent_count": 100,
+  "current_only_features": [],
+  "current_universe_available": true,
+  "current_universe_source": "PROXY_QQQ_HOLDINGS",
+  "current_universe_status": "PROXY_QQQ_CURRENT",
+  "data_quality_warnings": [
+    "Current QQQ holdings proxy acquired; official NDX membership remains unavailable."
+  ],
+  "deferred_features": [
+    "trailing_pe",
+    "forward_pe",
+    "earnings_yield",
+    "earnings_yield_minus_real_yield"
+  ],
+  "earnings_calendar_coverage": 90,
+  "filtered_proxy_security_count": 100,
+  "finnhub_entitlement_status": "UNKNOWN",
+  "historical_membership_available": false,
+  "historical_membership_status": "DEFERRED_SURVIVORSHIP_RISK",
+  "live_provider_status": {
+    "CQG": {
+      "credentials_configured": false,
+      "status": "INTERFACE_ONLY"
+    },
+    "Finnhub": {
+      "status": "UNKNOWN",
+      "symbols_tested": [
+        "AAPL",
+        "MSFT",
+        "NVDA"
+      ]
+    },
+    "Yahoo": {
+      "realtime_claim": "AUXILIARY",
+      "source_role": "AUXILIARY",
+      "status": "AUXILIARY",
+      "symbols": [
+        "NQ=F",
+        "QQQ"
+      ]
+    },
+    "as_of": "2026-10-02",
+    "tested_at": "2026-10-02T06:09:37+00:00"
+  },
+  "macro_event_calendar_backbone_status": "SCHEMA_READY_COLLECTION_DEFERRED",
+  "official_ndx_membership_available": false,
+  "official_ndx_weights_available": false,
+  "official_weight_coverage_pct": 0.0,
+  "part": 2,
+  "pass": 1,
+  "pass2_readiness_reason": "Company-level PIT studies may proceed; historical NDX aggregate research remains blocked.",
+  "providers": {
+    "Alpha Vantage": {
+      "status": "OK"
+    },
+    "BEA": {
+      "status": "OK"
+    },
+    "BLS": {
+      "status": "SCHEMA_CHANGED"
+    },
+    "Census": {
+      "status": "SCHEMA_CHANGED"
+    },
+    "EIA": {
+      "status": "OK"
+    },
+    "EODHD": {
+      "status": "OK"
+    },
+    "FRED": {
+      "status": "OK"
+    },
+    "Finnhub": {
+      "status": "OK"
+    },
+    "Nasdaq": {
+      "status": "PROXY_QQQ_CURRENT"
+    },
+    "SEC": {
+      "status": "OK"
+    },
+    "Yahoo": {
+      "status": "AUXILIARY"
+    }
+  },
+  "proxy_current_universe_available": true,
+  "proxy_weight_coverage_pct": 100.0,
+  "rate_limit_warnings": [
+    "Alpha Vantage queue is capped at 20 requests per day when a key becomes available."
+  ],
+  "raw_proxy_holding_count": 103,
+  "ready_for_company_level_part2_pass2": true,
+  "ready_for_historical_ndx_aggregate_part2_pass2": false,
+  "ready_for_part2_pass2": true,
+  "sec_company_coverage_pct": 98.0,
+  "sec_mapping_coverage_pct": 100.0,
+  "sec_metric_coverage": {
+    "basic_eps": 96.0,
+    "capital_expenditures": 89.0,
+    "cash_and_equivalents": 98.0,
+    "diluted_eps": 96.0,
+    "free_cash_flow": 89.0,
+    "net_income": 98.0,
+    "operating_cash_flow": 98.0,
+    "operating_income": 96.0,
+    "revenue": 96.0,
+    "shares_outstanding": 85.0,
+    "stockholders_equity": 98.0,
+    "total_assets": 98.0,
+    "total_liabilities": 77.0
+  },
+  "statistical_relationship_study_performed": false,
+  "status": "COMPLETE_WITH_LIMITATIONS",
+  "survivorship_warnings": [
+    "Current constituents cannot be used for historical index aggregation."
+  ],
+  "unclear_pit_features": [
+    "eps_surprise",
+    "revenue_surprise",
+    "forward_eps",
+    "forward_revenue",
+    "eps_revision_1m",
+    "eps_revision_3m",
+    "revenue_revision"
+  ],
+  "usable_company_level_pit_features": [
+    "revenue_yoy",
+    "eps_yoy",
+    "operating_income_yoy",
+    "operating_margin",
+    "operating_margin_change",
+    "net_margin",
+    "free_cash_flow",
+    "free_cash_flow_yoy",
+    "shares_outstanding_growth"
+  ],
+  "usable_pit_features": [
+    "revenue_yoy",
+    "eps_yoy",
+    "operating_income_yoy",
+    "operating_margin",
+    "operating_margin_change",
+    "net_margin",
+    "free_cash_flow",
+    "free_cash_flow_yoy",
+    "shares_outstanding_growth"
+  ],
+  "yahoo_nq_status": "AUXILIARY"
+}

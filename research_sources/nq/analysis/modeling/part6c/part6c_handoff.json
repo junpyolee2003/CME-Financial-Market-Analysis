@@ -1,0 +1,55 @@
+{
+  "2026_features_used_for_post_freeze_inference": true,
+  "2026_outcomes_used": false,
+  "CL_fallback_policy_applied": true,
+  "CL_predictive_shortlist_exists": false,
+  "asset_package_status": {
+    "CL": "FROZEN",
+    "GC": "FROZEN",
+    "NG": "FROZEN",
+    "NQ": "FROZEN",
+    "SI": "FROZEN"
+  },
+  "benchmark_fallback_component_count": 42,
+  "blocking_issues": [],
+  "calibration_complete": true,
+  "current_forecast_as_of_by_asset": {
+    "CL": "2026-09-18T00:00:00+00:00",
+    "GC": "2026-09-18T00:00:00+00:00",
+    "NG": "2026-09-18T00:00:00+00:00",
+    "NQ": "2026-09-18T00:00:00+00:00",
+    "SI": "2026-09-18T00:00:00+00:00"
+  },
+  "dashboard_model_contract_ready": true,
+  "deterministic_rerun": "PASS",
+  "event_specific_scenario_probabilities_fabricated": false,
+  "expected_price_fabricated": false,
+  "local_full_pytest_required": false,
+  "market_state_probabilities_complete": true,
+  "model_packages": [
+    "nq_model_v1",
+    "gold_model_v1",
+    "silver_model_v1",
+    "wti_model_v1",
+    "ng_model_v1",
+    "cross_asset_model_v1"
+  ],
+  "monthly_distribution_complete": true,
+  "part": 6,
+  "part6a_frozen_commit": "2537b4fd00f5c1455336572c958293a28cbeede6",
+  "part6a_modified": false,
+  "part6b_frozen_commit": "1a6bec2690779a6cb4465f01c04dcb35bf7ec627",
+  "part6b_modified": false,
+  "pass": "C",
+  "political_directional_assumptions_generated": false,
+  "ready_for_part7": true,
+  "reference_price_status_by_asset": {
+    "CL": "REFERENCE_PRICE_PROVIDER_REQUIRED",
+    "GC": "REFERENCE_PRICE_PROVIDER_REQUIRED",
+    "NG": "REFERENCE_PRICE_PROVIDER_REQUIRED",
+    "NQ": "REFERENCE_PRICE_PROVIDER_REQUIRED",
+    "SI": "REFERENCE_PRICE_PROVIDER_REQUIRED"
+  },
+  "selected_predictive_component_count": 28,
+  "trade_recommendations_generated": false
+}

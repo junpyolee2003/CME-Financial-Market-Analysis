@@ -1,4 +1,5 @@
 "use client";
+import { Axis1Workspace } from "./axis1-workspace";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { ko, num, pct } from "@/lib/presentation";
@@ -45,6 +46,7 @@ export function MacroWorkspace() {
   const frozenRegime = overview?.regime;
   return (
     <div className="workspace">
+      <Axis1Workspace />
       <section className="panel hero accent-panel" data-testid="macro-hero">
         <div>
           <small>현재 매크로 운영 레짐 · 자동 최신화</small>

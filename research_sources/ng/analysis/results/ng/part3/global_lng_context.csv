@@ -1,0 +1,6 @@
+metric,symbol,value,unit,observation_date,collection_timestamp,source,status,limitations
+ttf_continuous_proxy,TTF=F,72.35700225830078,provider quote units; contract metadata not independently verified,2026-09-30,2026-10-01T07:53:06.704248+00:00,Yahoo Finance continuous proxy,PARTIAL_auxiliary_proxy,5D return=0.48%; 20D return=0.19%; not an official settlement or full global balance.
+jkm_continuous_proxy,JKM=F,25.739999771118164,provider quote units; zero reported volume reduces confidence,2026-09-30,2026-10-01T07:53:06.704248+00:00,Yahoo Finance continuous proxy,PARTIAL_auxiliary_proxy,5D return=-1.19%; 20D return=13.37%; not an official settlement or full global balance.
+europe_gas_storage,,,% full,,2026-10-01T07:53:06.704248+00:00,not obtained from permitted reliable source,PARTIAL,No value fabricated.
+europe_asia_lng_demand,,,state,,2026-10-01T07:53:06.704248+00:00,not obtained from permitted reliable source,PARTIAL,Fresh regional flow intelligence deferred; no value fabricated.
+us_global_arbitrage,,,state,,2026-10-01T07:53:06.704248+00:00,insufficient comparable verified contract units,PARTIAL,No cross-market spread calculated from ambiguous quote units.

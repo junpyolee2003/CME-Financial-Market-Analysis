@@ -1,0 +1,92 @@
+{
+  "analysis_id": "gold_macro_v1",
+  "interpretation": "historical_explanatory_analysis_not_prediction",
+  "config": {
+    "schema_version": 1,
+    "analysis_id": "gold_macro_v1",
+    "interpretation": "historical_explanatory_analysis_not_prediction",
+    "parent_baseline": "macro_regime_v2_2026-09-23",
+    "sample": {
+      "anchor_start": "2009-11-30",
+      "anchor_end": "2025-12-31",
+      "price_cutoff": "2026-09-18",
+      "allow_forward_exit_after_anchor_end": true
+    },
+    "paths": {
+      "regimes": "analysis/snapshots/frozen_monthly_regimes_2009_2025.csv",
+      "gold": "data/raw/yfinance/GC_F_continuous_aux.csv",
+      "real_yield": "data/raw/fred/DFII10.csv",
+      "dollar": "data/raw/yfinance/DX-Y.NYB_continuous_aux.csv",
+      "return_flags": "data/raw/yfinance/_meta/roll_suspects_return.csv",
+      "volume_flags": "data/raw/yfinance/_meta/roll_suspects_volume.csv",
+      "output": "analysis/results/gold"
+    },
+    "horizons_trading_days": [
+      3,
+      5,
+      10
+    ],
+    "low_sample_warning_below": 20,
+    "returns": {
+      "price_column": "Close",
+      "formula": "exit_close / entry_close - 1",
+      "unit": "decimal_return",
+      "calendar": "gold_observed_trading_sessions",
+      "missing_policy": "exact_endpoint_complete_cases_no_fill",
+      "maximum_regime_entry_lag_days": 0
+    },
+    "regression": {
+      "timing": "contemporaneous_t_minus_h_to_t",
+      "real_yield_unit": "percentage_point",
+      "covariance": "Newey_West_Bartlett_on_original_gold_session_grid",
+      "hac_lags": "horizon",
+      "small_sample_correction": "n_over_n_minus_k",
+      "nonoverlapping_check": "fixed_gold_session_position_modulo_horizon"
+    },
+    "conditional_2x2": {
+      "timing": "lagged_factors_then_forward_gold_return",
+      "factor_lag_gold_sessions": 1,
+      "factor_lookback_gold_sessions": "horizon",
+      "zero_change_policy": "exclude_from_four_cells_report_separately",
+      "interpretation": "retrospective_conditioning_not_validated_trading_strategy"
+    },
+    "roll_sensitivity": {
+      "samples": [
+        "all",
+        "exclude_return_suspects",
+        "exclude_return_or_volume_suspects"
+      ],
+      "flag_window": "inclusive_gold_return_entry_to_exit",
+      "primary_sample": "all",
+      "flags_are_retrospective_not_live_signals": true
+    }
+  },
+  "versions": {
+    "python": "3.14.7",
+    "pandas": "2.3.3",
+    "numpy": "2.5.3",
+    "statsmodels": "0.15.0"
+  },
+  "sha256": {
+    "config/gold_macro_v1.yaml": "5c6db01e129dad96a81f7ee80bc6e22c555e8118ef3c45fcdfa06f74b780b3dc",
+    "analysis/snapshots/frozen_monthly_regimes_2009_2025.csv": "84cebea11f9662a7323e0618e9fe9dbd0cde44756013d979f579c652331f9088",
+    "data/raw/yfinance/GC_F_continuous_aux.csv": "18183bfdf991004813093ff9f80de6cca99170d3a128c4c3d8018c43689a91dd",
+    "data/raw/fred/DFII10.csv": "10d550aafd6019feec3f438ba52c1bb2104357494f936ddcc3887e258a01064f",
+    "data/raw/yfinance/DX-Y.NYB_continuous_aux.csv": "7a41f33b4a6c7b31fba979042772b9d95797e05bdb66ddf5fa6dfcf17f78352e",
+    "data/raw/yfinance/_meta/roll_suspects_return.csv": "40c456992a066312b9ba3bc4e3660500aa01504852c58d935a43e108d2d3c708",
+    "data/raw/yfinance/_meta/roll_suspects_volume.csv": "429185dbe79a1f0a6c01904378fe70e1dda891867166fc18c7939930fad220d4",
+    "src/analysis/gold_macro.py": "673646d1d516a5844a6a974ada34b25742d8aa47e24d46b0ab968ccd979a8f28",
+    "src/analysis/conditional_returns.py": "ff6ce97930c9f341491a90771f27669e5261a0969fa8e304ad22c09946f261b7",
+    "scripts/build_gold_macro.py": "0d56f29e7ff60b9d8f22e8da61f2d52f7174b1d8483c5d911bf3945b6741e36b"
+  },
+  "output_rows": {
+    "regime_observations": 582,
+    "regime_summary": 45,
+    "factor_observations": 12141,
+    "factor_regression": 54,
+    "conditional_observations": 12141,
+    "conditional_summary": 45,
+    "input_audit": 3,
+    "coverage": 9
+  }
+}

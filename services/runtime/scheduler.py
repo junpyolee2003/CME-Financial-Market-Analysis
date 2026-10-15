@@ -31,18 +31,31 @@ def run_once(manager: UpdateManager | None=None) -> dict:
                 result[name]=job.result();record_job_result(manager.store,name,attempts[name],result[name])
             except Exception as exc:
                 result[name]={"status":"FAILED","error_type":type(exc).__name__};record_job_result(manager.store,name,attempts[name],error=exc)
+        from services.axis1.operational import refresh
+        from services.axis1.news import refresh as refresh_news
+        result["axis1_derived"]=refresh(manager.store)
+        result["news"]=refresh_news(manager.store)
+        manager.store.write("health","SCHEDULER_HEARTBEAT",{"mode":"ONCE_COMPLETED","heartbeat_at":datetime.now(timezone.utc).isoformat()})
         return result
 
 
 def serve(manager: UpdateManager | None=None):
     manager=manager or UpdateManager();due={provider:0.0 for provider in SCHEDULES};pending={};attempts={}
-    with ThreadPoolExecutor(max_workers=len(SCHEDULES)) as pool:
+    news_due=0.0
+    with ThreadPoolExecutor(max_workers=len(SCHEDULES)+1) as pool:
         while True:
             now=time.monotonic()
+            manager.store.write("health","SCHEDULER_HEARTBEAT",{"mode":"SERVE","heartbeat_at":datetime.now(timezone.utc).isoformat()})
+            if now>=news_due and ("news" not in pending or pending["news"].done()):
+                from services.axis1.news import refresh as refresh_news
+                pending["news"]=pool.submit(refresh_news,manager.store);news_due=now+300
             for provider,schedule in SCHEDULES.items():
                 job=pending.get(provider)
                 if job and job.done():
-                    try: record_job_result(manager.store,provider,attempts[provider],job.result())
+                    try:
+                        record_job_result(manager.store,provider,attempts[provider],job.result())
+                        from services.axis1.operational import refresh
+                        refresh(manager.store)
                     except Exception as exc: record_job_result(manager.store,provider,attempts[provider],error=exc)
                     pending.pop(provider);due[provider]=now+schedule.interval_seconds
                 if provider not in pending and now>=due[provider]:
@@ -55,3 +68,4 @@ def serve(manager: UpdateManager | None=None):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(); parser.add_argument("--once",action="store_true"); args=parser.parse_args()
     print(run_once() if args.once else serve())
+

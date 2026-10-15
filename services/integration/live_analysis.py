@@ -193,9 +193,12 @@ def operational_regime_overlay() -> dict:
             0 <= (datetime.now(timezone.utc) - recorded).total_seconds() <= 48 * 3600
         )
         retained = status.startswith(("RETAINED", "DISCOVERED"))
+        effective = _parse_utc(str(payload.get("effective_date", ""))[:10] + "T00:00:00+00:00")
+        input_current = effective is not None and 0 <= (datetime.now(timezone.utc) - effective).total_seconds() <= 45 * 86400
+        verified = payload.get("baseline_verified") is True and payload.get("calibration_sample_unchanged") is True
         validated_current = (not retained
                              and payload.get("freshness_status") == "CURRENT_SCHEDULED"
-                             and record_current)
+                             and record_current and input_current and verified)
         if validated_current:
             payload.setdefault("operational_mode", "VALIDATED_OPERATIONAL_EXTENSION")
             payload.setdefault("current_input_blockers", blockers)

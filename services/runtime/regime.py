@@ -66,7 +66,7 @@ def _latest_successful_summary(config: dict) -> dict | None:
 
 def normalize_operational_summary(summary: dict, *, refresh_status: str) -> dict:
     latest = summary.get("latest") or {}
-    recorded = summary.get("recorded_at") or datetime.now(timezone.utc).isoformat()
+    recorded = summary.get("recorded_at")  # Missing provenance must stay unknown.
     retained=refresh_status.startswith("RETAINED") or refresh_status.startswith("DISCOVERED")
     return {
         "schema_version": "1.0",

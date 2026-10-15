@@ -1,0 +1,363 @@
+{
+  "2026_outcomes_included": false,
+  "as_of": "2026-10-02T15:18:04+00:00",
+  "bls_status": "PARSER_READY_NOT_TESTED_THIS_RUN",
+  "census_status": "PARSER_READY_NOT_TESTED_THIS_RUN",
+  "composite_market_driver_score_generated": false,
+  "cqg_status": "INTERFACE_ONLY",
+  "credit_volatility_findings_status": "NO_GLOBAL_FDR_SIGNIFICANT_HISTORICAL_ASSOCIATIONS",
+  "cross_asset_lead_lag_status": "EXPLORATORY_SEPARATE_BH_FDR_COMPLETE",
+  "cross_asset_primary_features": [
+    "gc_return_5d",
+    "si_return_5d",
+    "hg_return_5d",
+    "cl_return_5d",
+    "ng_return_5d",
+    "es_return_5d",
+    "rty_return_5d",
+    "zn_return_5d",
+    "zt_return_5d",
+    "dxy_return_5d"
+  ],
+  "cross_asset_primary_significant_relationships": [],
+  "cross_asset_research_status": "NO_GLOBAL_FDR_SIGNIFICANT_HISTORICAL_ASSOCIATIONS",
+  "directional_recommendation_generated": false,
+  "event_research_status": "DEFERRED_RELEASE_TIMESTAMP_UNAVAILABLE",
+  "event_schema_ready": true,
+  "event_types_deferred": [
+    "CPI",
+    "CORE_CPI",
+    "PPI",
+    "NFP",
+    "UNEMPLOYMENT_RATE",
+    "AVERAGE_HOURLY_EARNINGS",
+    "GDP",
+    "PCE",
+    "CORE_PCE",
+    "FOMC_DECISION",
+    "FOMC_MINUTES",
+    "EIA_CRUDE_INVENTORY",
+    "EIA_NATURAL_GAS_STORAGE",
+    "RETAIL_SALES",
+    "DURABLE_GOODS",
+    "HOUSING_STARTS",
+    "BUILDING_PERMITS",
+    "INDUSTRIAL_PRODUCTION",
+    "ISM_MANUFACTURING",
+    "ISM_SERVICES"
+  ],
+  "event_types_with_valid_history": [],
+  "events_with_actuals": 0,
+  "events_with_consensus": 0,
+  "family_diagnostic_significant_counts": {
+    "A_RATES_REAL_CURVE_INFLATION": 0,
+    "B_PIT_SAFE_LIQUIDITY": 0,
+    "C_CREDIT_VOLATILITY": 0,
+    "E_METALS_CROSS_ASSET": 0,
+    "F_ENERGY_CROSS_ASSET": 0,
+    "G_EQUITY_RISK_CROSS_ASSET": 0,
+    "H_RATES_FX_CROSS_ASSET": 0
+  },
+  "finnhub_entitlement_status": "UNKNOWN",
+  "global_fdr_significant_count": 0,
+  "global_fdr_significant_relationships": [],
+  "historical_breadth_status": "DEFERRED_SURVIVORSHIP_RISK",
+  "liquidity_deferred_pit_features": [
+    "WALCL",
+    "WTREGEN",
+    "WRBWFRBL",
+    "NFCI",
+    "STLFSI4",
+    "conventional_net_liquidity"
+  ],
+  "liquidity_findings_status": "NO_GLOBAL_FDR_SIGNIFICANT_HISTORICAL_ASSOCIATIONS",
+  "local_rerun_required": false,
+  "market_driver_research_status": "COMPLETE",
+  "oos_start": "2026-01-01",
+  "part": 3,
+  "pass": 2,
+  "positioning_findings_status": "PRIMARY_UNAVAILABLE_AMBIGUOUS_CFTC_DEFINITION_SECONDARY_CONTEXT_ONLY",
+  "predictive_relationship_research_performed": true,
+  "price_source": "Yahoo NQ=F",
+  "price_source_role": "CONTINUOUS_AUXILIARY",
+  "primary_feature_count_available": 21,
+  "primary_feature_count_planned": 24,
+  "primary_horizons": [
+    5,
+    10
+  ],
+  "primary_test_count": 42,
+  "rates_findings_status": "NO_GLOBAL_FDR_SIGNIFICANT_HISTORICAL_ASSOCIATIONS",
+  "ready_for_part4": true,
+  "ready_for_part5_integration": true,
+  "regime_low_sample_warnings": [],
+  "reliable_primary_test_count": 40,
+  "research_end": "2025-12-31",
+  "research_start": "2009-11-01",
+  "roll_sensitivity_warnings": [
+    {
+      "feature_id": "t10yie_change_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_RETURN_SUSPECTS"
+    },
+    {
+      "feature_id": "t10yie_change_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_RETURN_OR_VOLUME_SUSPECTS"
+    },
+    {
+      "feature_id": "t10yie_change_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_ANY_NQ_OR_SOURCE_SUSPECTS"
+    },
+    {
+      "feature_id": "baa10y_change_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_RETURN_SUSPECTS"
+    },
+    {
+      "feature_id": "baa10y_change_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_RETURN_OR_VOLUME_SUSPECTS"
+    },
+    {
+      "feature_id": "baa10y_change_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_ANY_NQ_OR_SOURCE_SUSPECTS"
+    },
+    {
+      "feature_id": "bamlh0a0hym2_change_5d",
+      "horizon_days": 5,
+      "sample": "EXCLUDE_RETURN_SUSPECTS"
+    },
+    {
+      "feature_id": "bamlh0a0hym2_change_5d",
+      "horizon_days": 5,
+      "sample": "EXCLUDE_RETURN_OR_VOLUME_SUSPECTS"
+    },
+    {
+      "feature_id": "bamlh0a0hym2_change_5d",
+      "horizon_days": 5,
+      "sample": "EXCLUDE_ANY_NQ_OR_SOURCE_SUSPECTS"
+    },
+    {
+      "feature_id": "move_change_5d",
+      "horizon_days": 5,
+      "sample": "EXCLUDE_RETURN_SUSPECTS"
+    },
+    {
+      "feature_id": "move_change_5d",
+      "horizon_days": 5,
+      "sample": "EXCLUDE_RETURN_OR_VOLUME_SUSPECTS"
+    },
+    {
+      "feature_id": "move_change_5d",
+      "horizon_days": 5,
+      "sample": "EXCLUDE_ANY_NQ_OR_SOURCE_SUSPECTS"
+    },
+    {
+      "feature_id": "gc_return_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_RETURN_SUSPECTS"
+    },
+    {
+      "feature_id": "gc_return_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_RETURN_OR_VOLUME_SUSPECTS"
+    },
+    {
+      "feature_id": "gc_return_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_ANY_NQ_OR_SOURCE_SUSPECTS"
+    },
+    {
+      "feature_id": "zt_return_5d",
+      "horizon_days": 5,
+      "sample": "EXCLUDE_ANY_NQ_OR_SOURCE_SUSPECTS"
+    },
+    {
+      "feature_id": "dxy_return_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_RETURN_SUSPECTS"
+    },
+    {
+      "feature_id": "dxy_return_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_RETURN_OR_VOLUME_SUSPECTS"
+    },
+    {
+      "feature_id": "dxy_return_5d",
+      "horizon_days": 10,
+      "sample": "EXCLUDE_ANY_NQ_OR_SOURCE_SUSPECTS"
+    }
+  ],
+  "scenario_generated": false,
+  "secondary_feature_count": 118,
+  "shared_factor_sensitivity_status": "SHARED_FACTOR_SENSITIVITY_ONLY_COMPLETE",
+  "stability_warnings": [
+    {
+      "feature_id": "dgs2_change_5d",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "dgs10_change_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "t10y2y_change_5d",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "t10y2y_change_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "t10yie_change_5d",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "t10yie_change_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "rrpontsyd_change_5d",
+      "horizon_days": 10,
+      "valid_window_count": 12
+    },
+    {
+      "feature_id": "baa10y_change_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "bamlh0a0hym2_change_5d",
+      "horizon_days": 5,
+      "valid_window_count": 2
+    },
+    {
+      "feature_id": "bamlh0a0hym2_change_5d",
+      "horizon_days": 10,
+      "valid_window_count": 2
+    },
+    {
+      "feature_id": "vxn_change_5d",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "vxn_change_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "move_change_5d",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "move_change_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "cftc_nq_net_pct_open_interest",
+      "horizon_days": 5,
+      "valid_window_count": 0
+    },
+    {
+      "feature_id": "cftc_nq_net_pct_open_interest",
+      "horizon_days": 10,
+      "valid_window_count": 0
+    },
+    {
+      "feature_id": "cftc_nq_prior_only_zscore",
+      "horizon_days": 5,
+      "valid_window_count": 0
+    },
+    {
+      "feature_id": "cftc_nq_prior_only_zscore",
+      "horizon_days": 10,
+      "valid_window_count": 0
+    },
+    {
+      "feature_id": "cftc_nq_week_over_week_change",
+      "horizon_days": 5,
+      "valid_window_count": 0
+    },
+    {
+      "feature_id": "cftc_nq_week_over_week_change",
+      "horizon_days": 10,
+      "valid_window_count": 0
+    },
+    {
+      "feature_id": "gc_return_5d",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "gc_return_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "si_return_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "cl_return_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "es_return_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "rty_return_5d",
+      "horizon_days": 5,
+      "valid_window_count": 8
+    },
+    {
+      "feature_id": "rty_return_5d",
+      "horizon_days": 10,
+      "valid_window_count": 8
+    },
+    {
+      "feature_id": "zn_return_5d",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "zn_return_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "zt_return_5d",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "dxy_return_5d",
+      "horizon_days": 5,
+      "valid_window_count": 13
+    },
+    {
+      "feature_id": "dxy_return_5d",
+      "horizon_days": 10,
+      "valid_window_count": 13
+    }
+  ],
+  "status": "COMPLETE",
+  "trading_strategy_generated": false,
+  "valid_for_exact_futures_pnl": false,
+  "yahoo_current_mode": "EOD_AUXILIARY_OR_CURRENT_INTRADAY_AUXILIARY_BY_TIMESTAMP_NOT_REFRESHED_THIS_RUN"
+}

@@ -1,0 +1,47 @@
+schema_version: 1
+analysis_id: wti_first_pass_v1
+as_of: 2026-09-29
+parent_baseline: macro_regime_v2_2026-09-23
+interpretation: descriptive_in_sample_not_trading_backtest
+snapshot_dir: analysis/snapshots/wti_first_pass_2026-09-29
+output_dir: analysis/results/wti_first_pass
+regimes: analysis/snapshots/frozen_monthly_regimes_2009_2025.csv
+baseline_summary: analysis/results/conditional_forward_returns_summary.csv
+prices: data/raw/yfinance/CL_F_continuous_aux.csv
+return_flags: data/raw/yfinance/_meta/roll_suspects_return.csv
+volume_flags: data/raw/yfinance/_meta/roll_suspects_volume.csv
+horizons: [3, 5, 10]
+bootstrap:
+  unit: frozen_contiguous_regime_episode
+  replications: 3000
+  seed: 20260929
+  confidence_level: 0.95
+  minimum_episodes: 2
+seasonal_inventory:
+  comparison: previous_5_ISO_years_same_ISO_week
+  minimum_years: 5
+cot:
+  report: disaggregated_futures_only
+  contract_code: '067651'
+  path: data/raw/cftc/disaggregated/CL_067651.csv
+  percentile_window: 52
+  percentile_min_observations: 52
+  eligibility: known_release_date_on_or_before_as_of
+  use_for_predictive_returns: false
+eia_weekly:
+  commercial_crude: {series_id: PET.WCESTUS1.W, unit: MBBL, label: 상업용 원유 재고}
+  cushing: {series_id: PET.W_EPC0_SAX_YCUOK_MBBL.W, unit: MBBL, label: 쿠싱 재고}
+  gasoline: {series_id: PET.WGTSTUS1.W, unit: MBBL, label: 휘발유 재고}
+  distillate: {series_id: PET.WDISTUS1.W, unit: MBBL, label: 정제유 재고}
+  spr: {series_id: PET.WCSSTUS1.W, unit: MBBL, label: 전략비축유}
+  production: {series_id: PET.WCRFPUS2.W, unit: MBBL/D, label: 미국 원유 생산}
+  utilization: {series_id: PET.WPULEUS3.W, unit: '%', label: 정제가동률}
+curve:
+  series: [PET.RCLC1.D, PET.RCLC2.D, PET.RCLC3.D, PET.RCLC4.D]
+  provided_end: 2024-04-05
+  definition: front_minus_deferred_price
+macro_correlations:
+  start: 2009-11-30
+  training_end: 2025-12-31
+  transforms: {DXY: percentage_return, REAL10: first_difference_pp, HY_OAS: first_difference_pp}
+  interpretation: same_date_change_association_not_leading_signal

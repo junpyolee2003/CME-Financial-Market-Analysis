@@ -43,3 +43,6 @@ terminal/*.tsbuildinfo
 # Versioned public collection outputs
 !data/raw/**/*.xlsx
 !data/raw/**/*.parquet
+
+terminal/test-results/
+terminal/playwright-report/

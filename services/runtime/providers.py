@@ -8,6 +8,7 @@ import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
+from math import isfinite
 
 USER_AGENT="CME-Financial-Market-Analysis/5B-2 research terminal"
 
@@ -60,11 +61,15 @@ class FREDAdapter:
         for row in raw.get("observations",[]):
             try: value=float(row["value"])
             except (KeyError,TypeError,ValueError): continue
+            if not isfinite(value) or isinstance(row.get("value"), bool): continue
+            try: datetime.fromisoformat(row["date"])
+            except (ValueError,KeyError,TypeError): continue
             observations.append({"observation_date":row["date"],"value":value,"realtime_start":row.get("realtime_start"),"realtime_end":row.get("realtime_end")})
         observations.sort(key=lambda row:row["observation_date"])
         if not observations: raise ValueError(f"FRED_NO_VALID_OBSERVATIONS:{series_id}")
         return {"schema_version":"1.0","dataset_id":series_id,"provider":"FRED","source_role":"CURRENT_OPERATIONAL_OFFICIAL","retrieved_at":retrieved_at,
-                "last_successful_update":retrieved_at,"latest_observation_date":observations[-1]["observation_date"],"observations":observations}
+                "last_successful_update":retrieved_at,"latest_observation_date":observations[-1]["observation_date"],
+                "released_at":None,"available_at":None,"release_time_status":"UNKNOWN_REALTIME_PERIOD_IS_QUERY_VINTAGE_NOT_PUBLICATION_TIME","observations":observations}
 
 
 class EIAAdapter:
@@ -81,6 +86,7 @@ class EIAAdapter:
         for row in raw.get("response",{}).get("data",[]):
             try: value=float(row["value"])
             except (KeyError,TypeError,ValueError): continue
+            if not isfinite(value): continue
             observations.append({"observation_period":str(row["period"]),"value":value,"unit":row.get("unit") or spec.unit})
         observations.sort(key=lambda row:row["observation_period"])
         if not observations: raise ValueError(f"EIA_NO_VALID_OBSERVATIONS:{spec.dataset_id}")
@@ -105,7 +111,9 @@ class CFTCAdapter:
         for row in rows:
             def number(*keys):
                 for key in keys:
-                    try: return float(row[key])
+                    try:
+                        value=float(row[key])
+                        if isfinite(value): return value
                     except (KeyError,TypeError,ValueError): pass
                 return None
             long=number("m_money_positions_long_all","noncomm_positions_long_all")
@@ -120,3 +128,4 @@ class CFTCAdapter:
         if not normalized: raise ValueError(f"CFTC_NO_VALID_ROWS:{asset}")
         return {"schema_version":"1.0","dataset_id":f"{asset}_CFTC_POSITIONING","asset":asset,"provider":"CFTC","source_role":"CURRENT_OPERATIONAL_OFFICIAL_RELEASE",
                 "retrieved_at":retrieved_at,"last_successful_update":retrieved_at,"definition":normalized[-1]["category"],"records":normalized}
+

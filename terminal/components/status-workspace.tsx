@@ -1,4 +1,5 @@
 "use client";
+import { Axis1Workspace } from "./axis1-workspace";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { ko } from "@/lib/presentation";
@@ -30,6 +31,7 @@ export function StatusWorkspace() {
   }, []);
   return (
     <div className="workspace">
+      <Axis1Workspace />
       <header className="page-heading">
         <div>
           <h1>데이터 상태</h1>

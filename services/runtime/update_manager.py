@@ -81,8 +81,16 @@ class UpdateManager:
     def _persist(self,provider,dataset_id,fetcher):
         attempted=datetime.now(timezone.utc).isoformat()
         try:
-            payload=fetcher(); path=self.store.write(provider,dataset_id,payload)
+            payload=fetcher()
+            from .clocks import utc
+            success=utc(payload.get("last_successful_update"))
+            if success is None or not 0 <= (datetime.now(timezone.utc)-success).total_seconds() <= 48*3600:
+                raise ValueError("INVALID_PROVIDER_SUCCESS_CLOCK")
+            path=self.store.write(provider,dataset_id,payload)
             result={"provider":provider,"dataset_id":dataset_id,"status":"SUCCESS","last_attempt":attempted,"last_successful_update":payload["last_successful_update"],"path":str(path)}
+            if provider in {"fred","market","eia","cftc","noaa"}:
+                from services.axis1.operational import refresh
+                result["axis1_derived"]=refresh(self.store)
             self._health(provider,dataset_id,result,attempted)
             return result
         except Exception as exc:
@@ -95,7 +103,8 @@ class UpdateManager:
         cadence=60 if provider=="fast_market" else 900 if provider=="market" else 21600 if provider in {"fred","yahoo"} else 86400
         self.store.write("health",f"{provider}_{dataset}",{k:v for k,v in result.items() if k!="path"}|{
             "last_attempt":attempted,"last_successful_update":prior.get("last_successful_update"),
-            "source_timestamp":prior.get("latest_observation_date") or prior.get("latest_observation_period"),
+            "source_timestamp":prior.get("latest_observation_date") or prior.get("latest_observation_period") or prior.get("source_timestamp"),
+            "data_clocks": __import__("services.runtime.clocks", fromlist=["clocks"]).clocks(prior),
             "received_at":prior.get("retrieved_at"),"next_retry_at":(datetime.fromisoformat(attempted)+timedelta(seconds=cadence)).isoformat(),
             "update_cadence_seconds":cadence,"error_message_safe":None if result["status"]=="SUCCESS" else ("새 운영 레짐 차단 · 마지막 정상 결과 보존" if result["status"]=="DEGRADED_RETAINED_LAST_GOOD" else "수집 실패 · 기존 검증 자료 보존")})
 

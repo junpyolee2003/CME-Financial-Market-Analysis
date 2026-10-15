@@ -1,0 +1,2 @@
+metric,value,unit,observation_date,release_date,collection_timestamp,source,freshness,status,limitations,details
+active_gulf_tropical_alerts,0,count,2026-10-01,2026-10-01,2026-10-01T07:53:06.704248+00:00,NOAA/NWS active alerts for Gulf states,current,available,Event-risk screen; storms can disrupt both supply and LNG demand/export capacity.,[]

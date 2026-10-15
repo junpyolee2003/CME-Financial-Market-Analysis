@@ -1,0 +1,471 @@
+{
+  "schema_version": "1.0",
+  "model_id": "nq_daily_release_candidate_v1",
+  "adopted": false,
+  "evaluation_kind": "AUXILIARY_PRICE_FORECAST_ERROR_NOT_TRADING_PERFORMANCE",
+  "baseline_improvement_gate": false,
+  "selected_alpha": 10000.0,
+  "features": [
+    "momentum_5",
+    "momentum_20",
+    "volatility_20",
+    "UNRATE",
+    "ICSA",
+    "CPILFESL",
+    "PCEPILFE"
+  ],
+  "walk_forward": [
+    {
+      "year": 2015,
+      "alpha": 1.0,
+      "train_n": 656,
+      "train_last_label": "2014-12-22",
+      "test_first": "2015-01-02",
+      "candidate": {
+        "mse": 0.0004919930815991483,
+        "mae": 0.017762602218330103,
+        "n": 132
+      },
+      "expanding_mean": {
+        "mse": 0.0004477067822488988,
+        "mae": 0.01653634810254708,
+        "n": 132
+      },
+      "improved": false
+    },
+    {
+      "year": 2016,
+      "alpha": 1.0,
+      "train_n": 793,
+      "train_last_label": "2015-12-22",
+      "test_first": "2016-01-04",
+      "candidate": {
+        "mse": 0.00044054282602939727,
+        "mae": 0.015564168200380285,
+        "n": 128
+      },
+      "expanding_mean": {
+        "mse": 0.0004435191471463366,
+        "mae": 0.015621407324700635,
+        "n": 128
+      },
+      "improved": true
+    },
+    {
+      "year": 2017,
+      "alpha": 1.0,
+      "train_n": 926,
+      "train_last_label": "2016-12-22",
+      "test_first": "2017-01-03",
+      "candidate": {
+        "mse": 0.00017439855088362686,
+        "mae": 0.010844121337477454,
+        "n": 125
+      },
+      "expanding_mean": {
+        "mse": 0.00016005066628879962,
+        "mae": 0.010104714980075043,
+        "n": 125
+      },
+      "improved": false
+    },
+    {
+      "year": 2018,
+      "alpha": 1.0,
+      "train_n": 1056,
+      "train_last_label": "2017-12-22",
+      "test_first": "2018-01-02",
+      "candidate": {
+        "mse": 0.0009601268666619077,
+        "mae": 0.023180089634503992,
+        "n": 130
+      },
+      "expanding_mean": {
+        "mse": 0.0009400553448140946,
+        "mae": 0.023299152789960496,
+        "n": 130
+      },
+      "improved": false
+    },
+    {
+      "year": 2020,
+      "alpha": 1.0,
+      "train_n": 1293,
+      "train_last_label": "2019-12-31",
+      "test_first": "2020-01-02",
+      "candidate": {
+        "mse": 0.0019740696241732246,
+        "mae": 0.03214135507788299,
+        "n": 131
+      },
+      "expanding_mean": {
+        "mse": 0.001899252446532892,
+        "mae": 0.03162771484730458,
+        "n": 131
+      },
+      "improved": false
+    },
+    {
+      "year": 2021,
+      "alpha": 1.0,
+      "train_n": 1429,
+      "train_last_label": "2020-12-22",
+      "test_first": "2021-01-04",
+      "candidate": {
+        "mse": 0.0004894373631996744,
+        "mae": 0.017135377406260557,
+        "n": 137
+      },
+      "expanding_mean": {
+        "mse": 0.0005004121322810819,
+        "mae": 0.017481131214867093,
+        "n": 137
+      },
+      "improved": true
+    },
+    {
+      "year": 2022,
+      "alpha": 1.0,
+      "train_n": 1571,
+      "train_last_label": "2021-12-22",
+      "test_first": "2022-01-03",
+      "candidate": {
+        "mse": 0.0020355638626383225,
+        "mae": 0.03667932790693278,
+        "n": 132
+      },
+      "expanding_mean": {
+        "mse": 0.002090463863198698,
+        "mae": 0.036889701111032666,
+        "n": 132
+      },
+      "improved": true
+    },
+    {
+      "year": 2015,
+      "alpha": 100.0,
+      "train_n": 656,
+      "train_last_label": "2014-12-22",
+      "test_first": "2015-01-02",
+      "candidate": {
+        "mse": 0.00047836134645078826,
+        "mae": 0.01745810548594557,
+        "n": 132
+      },
+      "expanding_mean": {
+        "mse": 0.0004477067822488988,
+        "mae": 0.01653634810254708,
+        "n": 132
+      },
+      "improved": false
+    },
+    {
+      "year": 2016,
+      "alpha": 100.0,
+      "train_n": 793,
+      "train_last_label": "2015-12-22",
+      "test_first": "2016-01-04",
+      "candidate": {
+        "mse": 0.00044100490774822966,
+        "mae": 0.015572146330437428,
+        "n": 128
+      },
+      "expanding_mean": {
+        "mse": 0.0004435191471463366,
+        "mae": 0.015621407324700635,
+        "n": 128
+      },
+      "improved": true
+    },
+    {
+      "year": 2017,
+      "alpha": 100.0,
+      "train_n": 926,
+      "train_last_label": "2016-12-22",
+      "test_first": "2017-01-03",
+      "candidate": {
+        "mse": 0.00017179276531180022,
+        "mae": 0.010733022435386694,
+        "n": 125
+      },
+      "expanding_mean": {
+        "mse": 0.00016005066628879962,
+        "mae": 0.010104714980075043,
+        "n": 125
+      },
+      "improved": false
+    },
+    {
+      "year": 2018,
+      "alpha": 100.0,
+      "train_n": 1056,
+      "train_last_label": "2017-12-22",
+      "test_first": "2018-01-02",
+      "candidate": {
+        "mse": 0.0009484852999661757,
+        "mae": 0.023063646043391395,
+        "n": 130
+      },
+      "expanding_mean": {
+        "mse": 0.0009400553448140946,
+        "mae": 0.023299152789960496,
+        "n": 130
+      },
+      "improved": false
+    },
+    {
+      "year": 2020,
+      "alpha": 100.0,
+      "train_n": 1293,
+      "train_last_label": "2019-12-31",
+      "test_first": "2020-01-02",
+      "candidate": {
+        "mse": 0.001900730226527687,
+        "mae": 0.03146634597813993,
+        "n": 131
+      },
+      "expanding_mean": {
+        "mse": 0.001899252446532892,
+        "mae": 0.03162771484730458,
+        "n": 131
+      },
+      "improved": false
+    },
+    {
+      "year": 2021,
+      "alpha": 100.0,
+      "train_n": 1429,
+      "train_last_label": "2020-12-22",
+      "test_first": "2021-01-04",
+      "candidate": {
+        "mse": 0.00048297058203680243,
+        "mae": 0.01707353313018603,
+        "n": 137
+      },
+      "expanding_mean": {
+        "mse": 0.0005004121322810819,
+        "mae": 0.017481131214867093,
+        "n": 137
+      },
+      "improved": true
+    },
+    {
+      "year": 2022,
+      "alpha": 100.0,
+      "train_n": 1571,
+      "train_last_label": "2021-12-22",
+      "test_first": "2022-01-03",
+      "candidate": {
+        "mse": 0.0020609884574351984,
+        "mae": 0.036901533584419395,
+        "n": 132
+      },
+      "expanding_mean": {
+        "mse": 0.002090463863198698,
+        "mae": 0.036889701111032666,
+        "n": 132
+      },
+      "improved": true
+    },
+    {
+      "year": 2015,
+      "alpha": 10000.0,
+      "train_n": 656,
+      "train_last_label": "2014-12-22",
+      "test_first": "2015-01-02",
+      "candidate": {
+        "mse": 0.000448118275047926,
+        "mae": 0.016577223977637685,
+        "n": 132
+      },
+      "expanding_mean": {
+        "mse": 0.0004477067822488988,
+        "mae": 0.01653634810254708,
+        "n": 132
+      },
+      "improved": false
+    },
+    {
+      "year": 2016,
+      "alpha": 10000.0,
+      "train_n": 793,
+      "train_last_label": "2015-12-22",
+      "test_first": "2016-01-04",
+      "candidate": {
+        "mse": 0.0004427617003191398,
+        "mae": 0.01558805033537524,
+        "n": 128
+      },
+      "expanding_mean": {
+        "mse": 0.0004435191471463366,
+        "mae": 0.015621407324700635,
+        "n": 128
+      },
+      "improved": true
+    },
+    {
+      "year": 2017,
+      "alpha": 10000.0,
+      "train_n": 926,
+      "train_last_label": "2016-12-22",
+      "test_first": "2017-01-03",
+      "candidate": {
+        "mse": 0.00016007683718645104,
+        "mae": 0.010140099526041469,
+        "n": 125
+      },
+      "expanding_mean": {
+        "mse": 0.00016005066628879962,
+        "mae": 0.010104714980075043,
+        "n": 125
+      },
+      "improved": false
+    },
+    {
+      "year": 2018,
+      "alpha": 10000.0,
+      "train_n": 1056,
+      "train_last_label": "2017-12-22",
+      "test_first": "2018-01-02",
+      "candidate": {
+        "mse": 0.0009361015796634535,
+        "mae": 0.023221715168784587,
+        "n": 130
+      },
+      "expanding_mean": {
+        "mse": 0.0009400553448140946,
+        "mae": 0.023299152789960496,
+        "n": 130
+      },
+      "improved": true
+    },
+    {
+      "year": 2020,
+      "alpha": 10000.0,
+      "train_n": 1293,
+      "train_last_label": "2019-12-31",
+      "test_first": "2020-01-02",
+      "candidate": {
+        "mse": 0.0018867693183554674,
+        "mae": 0.031511905813779155,
+        "n": 131
+      },
+      "expanding_mean": {
+        "mse": 0.001899252446532892,
+        "mae": 0.03162771484730458,
+        "n": 131
+      },
+      "improved": true
+    },
+    {
+      "year": 2021,
+      "alpha": 10000.0,
+      "train_n": 1429,
+      "train_last_label": "2020-12-22",
+      "test_first": "2021-01-04",
+      "candidate": {
+        "mse": 0.0004930852679851739,
+        "mae": 0.017343170102988956,
+        "n": 137
+      },
+      "expanding_mean": {
+        "mse": 0.0005004121322810819,
+        "mae": 0.017481131214867093,
+        "n": 137
+      },
+      "improved": true
+    },
+    {
+      "year": 2022,
+      "alpha": 10000.0,
+      "train_n": 1571,
+      "train_last_label": "2021-12-22",
+      "test_first": "2022-01-03",
+      "candidate": {
+        "mse": 0.002078615823724638,
+        "mae": 0.03680977374299728,
+        "n": 132
+      },
+      "expanding_mean": {
+        "mse": 0.002090463863198698,
+        "mae": 0.036889701111032666,
+        "n": 132
+      },
+      "improved": true
+    }
+  ],
+  "holdout": {
+    "start": "2023-01-03",
+    "end": "2025-10-10",
+    "candidate": {
+      "mse": 0.0008281792909935698,
+      "mae": 0.02238157470639507,
+      "n": 387
+    },
+    "expanding_mean": {
+      "mse": 0.0008116568530833946,
+      "mae": 0.02204052693499107,
+      "n": 387
+    },
+    "zero_return": {
+      "mse": 0.0008564767620629281,
+      "mae": 0.0229510999690518,
+      "n": 387
+    }
+  },
+  "rejection_reasons": [
+    "NO_ENTITLED_CME_CONTRACT_HISTORY",
+    "EXACT_INTRADAY_RELEASE_CLOCK_UNAVAILABLE",
+    "NO_ROBUST_BASELINE_IMPROVEMENT"
+  ],
+  "input_sha256": {
+    "data/raw/yfinance/NQ_F_continuous_aux.csv": "2da262ab3d9711229179c07677abfd894e606bcca5478c8f4811636cc3fa4d7d",
+    "data/raw/alfred/UNRATE_first_release.csv": "4379a9495c358f91c2520e03c1c801e56aeb0d57d0512ab3df75f031474b40e1",
+    "data/raw/alfred/ICSA_first_release.csv": "99602ce322e50b87c317091fbc7b31c492fc7ea3a6b446d475443ec98d77f968",
+    "data/raw/alfred/CPILFESL_first_release.csv": "57be3ee1bce19d6e49651014c13e6db5079e3df8b597c7388d48d7f826bfd97b",
+    "data/raw/alfred/PCEPILFE_first_release.csv": "d28cf5a4126d70d8687113af1f08a5d67b75ec21bfd88c133b1f2ecd2dc3d089"
+  },
+  "first_release_policy": "FIRST_RELEASE_ONLY_NO_LATER_REVISION_HISTORY; realtime_start +1 UTC DAY",
+  "technical_policy": "Yahoo daily features lagged two rows; labels are five-session auxiliary close changes",
+  "training_end": "2022-12-22",
+  "full_input_end": "2026-09-11",
+  "research_parameters_only": {
+    "mean": [
+      0.0032218169406192914,
+      0.01128499222927188,
+      0.011535401731673658,
+      6.187002341920374,
+      12.717772233229141,
+      0.022604582142965676,
+      0.007096253945948022
+    ],
+    "scale": [
+      0.028016156963132373,
+      0.049612132147504234,
+      0.006605647778819081,
+      2.25703836068132,
+      0.5039438372822318,
+      0.012817834221682459,
+      0.03168287685301639
+    ],
+    "coef": [
+      -0.0001452111283457644,
+      -0.0001481373615132105,
+      0.00019943669049296626,
+      0.00028042385578938393,
+      0.0006844936353705991,
+      -0.0005375416100600307,
+      -0.0002184298704195366
+    ],
+    "intercept": 0.003477147384114821
+  },
+  "limitations": [
+    "Date-level availability only; original ingestion timestamps unavailable.",
+    "First-release CPI/PCE base-year comparability and Yahoo rolls can distort returns.",
+    "Overlapping five-day labels; fold errors are not independent significance tests.",
+    "2026 observations excluded from selection and holdout; no claim of real-time shadow validation.",
+    "No spread, slippage, costs, leverage, contract volume or strategy P&L evaluated."
+  ],
+  "forecast_probability": null,
+  "execution_permitted": false
+}

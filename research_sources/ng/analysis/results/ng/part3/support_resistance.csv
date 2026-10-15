@@ -1,0 +1,10 @@
+level_type,level,method,symbol,analysis_as_of,source
+horizontal_support,2.9019999504089355,nearest confirmed swing low below current price,NGX26.NYM,2026-10-01T07:53:06.704248+00:00,Objective rules on actual-contract OHLCV
+horizontal_resistance,3.125,nearest confirmed swing high above current price,NGX26.NYM,2026-10-01T07:53:06.704248+00:00,Objective rules on actual-contract OHLCV
+breakout_level,3.3949999809265137,prior 20-session high,NGX26.NYM,2026-10-01T07:53:06.704248+00:00,Objective rules on actual-contract OHLCV
+breakdown_level,2.9019999504089355,prior 20-session low,NGX26.NYM,2026-10-01T07:53:06.704248+00:00,Objective rules on actual-contract OHLCV
+dominant_range_high,3.3989999294281006,prior 60-session high,NGX26.NYM,2026-10-01T07:53:06.704248+00:00,Objective rules on actual-contract OHLCV
+dominant_range_low,2.8959999084472656,prior 60-session low,NGX26.NYM,2026-10-01T07:53:06.704248+00:00,Objective rules on actual-contract OHLCV
+trendline_60d,3.042003811903992,OLS close trend over 60 sessions; slope=-0.00022,NGX26.NYM,2026-10-01T07:53:06.704248+00:00,Objective rules on actual-contract OHLCV
+current_price,2.9730000495910645,latest actual-contract daily close,NGX26.NYM,2026-10-01T07:53:06.704248+00:00,Objective rules on actual-contract OHLCV
+atr14,0.11366032592890414,Wilder-style ATR(14),NGX26.NYM,2026-10-01T07:53:06.704248+00:00,Objective rules on actual-contract OHLCV

@@ -1,0 +1,13 @@
+﻿series,period,sample,transform,n_pairs,first_date,last_date,pearson,spearman
+DXY,2009_2025,all_positive_pairs,percentage_return,4041,2009-11-30,2025-12-31,-0.3391748434963256,-0.36363078526668335
+DXY,2009_2025,exclude_return_suspects,percentage_return,4040,2009-11-30,2025-12-31,-0.34324218653895805,-0.3639507729283998
+DXY,2026_to_snapshot,all_positive_pairs,percentage_return,184,2026-01-02,2026-09-25,-0.4032227992675978,-0.4434149040738046
+DXY,2026_to_snapshot,exclude_return_suspects,percentage_return,182,2026-01-02,2026-09-25,-0.3645688933015803,-0.4263879716999265
+REAL10,2009_2025,all_positive_pairs,first_difference_pp,3837,2009-11-30,2025-12-31,-0.18912758613406755,-0.172095197628363
+REAL10,2009_2025,exclude_return_suspects,first_difference_pp,3836,2009-11-30,2025-12-31,-0.1867978292693068,-0.17148078025747368
+REAL10,2026_to_snapshot,all_positive_pairs,first_difference_pp,175,2026-01-05,2026-09-24,-0.1788003845678781,-0.22371046020832822
+REAL10,2026_to_snapshot,exclude_return_suspects,first_difference_pp,173,2026-01-05,2026-09-24,-0.19945683996892835,-0.21721804011788887
+HY_OAS,2009_2025,all_positive_pairs,first_difference_pp,550,2023-09-19,2025-12-31,-0.21827145319573105,-0.1351253635070802
+HY_OAS,2009_2025,exclude_return_suspects,first_difference_pp,550,2023-09-19,2025-12-31,-0.21827145319573105,-0.1351253635070802
+HY_OAS,2026_to_snapshot,all_positive_pairs,first_difference_pp,172,2026-01-05,2026-09-24,-0.2659911740298719,-0.30651713923550045
+HY_OAS,2026_to_snapshot,exclude_return_suspects,first_difference_pp,170,2026-01-05,2026-09-24,-0.30501626521683395,-0.3054031737974324
