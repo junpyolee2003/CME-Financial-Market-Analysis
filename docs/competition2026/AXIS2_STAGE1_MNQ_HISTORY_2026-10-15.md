@@ -142,3 +142,60 @@ UTC 완료 봉 변환 및 5·15분, 1시간 집계를 후속 구현한다.
 참조: LS증권 OpenAPI 해외선물 차트 `o3103`, 공식 TR 가이드
 `https://openapi.ls-sec.co.kr/apiservice`. 호출 제한 1/s,
 `cts_date`/`cts_time` 및 `o3103OutBlock1` 응답 확인.
+
+
+## 2026-10-15 — 100-page observation and bounded continuation
+
+Local user-reported read-only o3103 response (do not confuse with CI mock evidence):
+
+- 100 pages received, `PAGE_LIMIT_REACHED`; **this is a local client cap, not a measured LS history limit**.
+- 13,490 new original bars + 4,506 overlapping observations; staged MNQZ26 1-minute originals: **18,000**, across 16 local calendar dates; earliest `20260928000300`, latest `20261015010200`.
+- Four unresolved conflicted bars, four quarantined alternatives; 10 cumulative revision observations. `timediff=-14` remains uninterpreted.
+- `history_depth_limit_verified=false`, `timestamp_timezone_verified=false`, `bar_close_semantics_verified=false`, `session_calendar_verified=false`, `research_ready=false`, `execution_permitted=false`.
+
+The historical collection now atomically stores the o3103 response continuation body
+cursor **and** opaque `tr_cont_key` alongside each successfully committed page in
+the existing ignored SQLite archive. This permits running **additional bounded
+100-page batches** without re-querying the first 100 pages. The checkpoint is
+created only on the first collection performed with this updated code. **Older
+staging DBs cannot synthesize an original cursor or header key.** Therefore do
+not attempt to resume directly from the old 18,000-bar database without first
+running a fresh batch to capture a checkpoint. Every original and revision is
+preserved; no resets or deletes are needed.
+
+Read-only PowerShell workflow from project root:
+
+```powershell
+git fetch origin competition-mnq-2026
+git merge --ff-only FETCH_HEAD
+.\.venv\Scripts\python.exe -m pytest -q tests/trading/test_ls_mnq_history.py tests/trading/test_ls_mnq_audit.py
+# No network or credentials, audit existing local DB:
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_audit
+# One fresh bounded batch to create a durable checkpoint (overlapping rows expected):
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_history --max-pages 100
+# Now backfill the next 100 pages from the committed cursor, not from newest:
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_history --resume-backfill --max-pages 100
+# Review progress without network / credentials:
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_audit
+```
+
+Run **only one collector process at a time**. Repeated `--resume-backfill` calls
+continue to older records while the checkpoint state is `ACTIVE`. Once it
+becomes `EXHAUSTED`, do not silently restart; the API did not supply
+another cursor. That *still* does **not** independently verify LS provider's
+history-depth policy. A `STOPPED_SAFELY` error preserves staged pages and
+checkpoint; investigate the reason rather than dropping data or looping.
+
+The offline audit checks original OHLCV/tick/volume structure, revision hash
+integrity and produces only sanitized aggregate gap statistics. **A local-clock
+gap is not automatically a missing bar**: weekends, exchange breaks, holidays,
+DST/time basis and publication adjustments have not yet been resolved. Never
+fill these gaps with fabricated prices or claim audit `STAGED_AUDIT_UNVERIFIED`
+means research approval. Corrupted OHLCV returns `STAGING_INTEGRITY_FAILURE`.
+
+Live LS/API data cannot be queried from CI without local DEMO entitlement;
+unit tests use MockTransport and synthetic fixtures. Once the real PC output
+is available, compare reports and confirm provider documentation on timezone,
+`timediff`, whether the minute timestamp indicates bar open/close, and
+official CME Globex session calendar before UTC conversion, walk-forward
+training or broker activation.
