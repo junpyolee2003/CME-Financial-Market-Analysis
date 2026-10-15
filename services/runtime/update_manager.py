@@ -46,8 +46,11 @@ class UpdateManager:
         try:
             payload=refresh_operational_regime(self.store)
             path=self.store.write("regime",dataset_id,payload)
-            retained=str(payload.get("refresh_status","")).startswith("RETAINED_LAST_GOOD")
-            status="DEGRADED_RETAINED_LAST_GOOD" if retained else "SUCCESS"
+            refresh_status=str(payload.get("refresh_status",""))
+            retained=refresh_status.startswith("RETAINED_LAST_GOOD")
+            status=("DEGRADED_RETAINED_LAST_GOOD" if retained
+                    else "PARTIAL_SUCCESS" if refresh_status=="SUCCESS_MODEL_PARTIAL_COLLECTOR"
+                    else "SUCCESS")
             result={"provider":"regime","dataset_id":dataset_id,"status":status,"last_attempt":attempted,
                     "last_successful_update":payload.get("last_successful_update"),"path":str(path)}
             self._health("regime",dataset_id,result,attempted)
