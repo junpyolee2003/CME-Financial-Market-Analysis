@@ -53,6 +53,16 @@ describe("full automatic runtime wiring", () => {
     expect(source).toContain("automation_audit");
     expect(source).toContain("요청 시 최신 입력으로 재계산");
   });
+
+  it("surfaces actual regime input and vintage blockers instead of a generic green badge", () => {
+    const source = readFileSync("components/status-workspace.tsx", "utf8");
+    expect(source).toContain("/api/v1/runtime/regime-diagnostics");
+    expect(source).toContain("검증 매크로 레짐 · 자동 산출 장애 진단");
+    expect(source).toContain("required_model_input_failures");
+    expect(source).toContain("vintage_failures");
+    expect(source).toContain("manual_inputs_needing_update");
+    expect(source).toContain("기존 정상 레짐");
+  });
 });
 
 
