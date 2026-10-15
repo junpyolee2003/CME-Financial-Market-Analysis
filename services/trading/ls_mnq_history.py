@@ -184,6 +184,12 @@ class StagingArchive:
             columns = {row[1] for row in db.execute("PRAGMA table_info(retrieval_pages)")}
             if "provider_timediff" not in columns:
                 db.execute("ALTER TABLE retrieval_pages ADD COLUMN provider_timediff TEXT")
+            db.execute("""CREATE TABLE IF NOT EXISTS history_checkpoints(
+                contract TEXT NOT NULL, interval_minutes INTEGER NOT NULL,
+                state TEXT NOT NULL, cursor_date TEXT, cursor_time TEXT,
+                header_key TEXT, oldest_local TEXT, pages_committed INTEGER NOT NULL,
+                updated_utc TEXT NOT NULL,
+                PRIMARY KEY(contract,interval_minutes))""")
             db.execute("""CREATE TABLE IF NOT EXISTS bar_revisions(
                 contract TEXT NOT NULL, interval_minutes INTEGER NOT NULL,
                 local_date TEXT NOT NULL, local_time TEXT NOT NULL,
@@ -194,8 +200,44 @@ class StagingArchive:
                 observations INTEGER NOT NULL,
                 PRIMARY KEY(contract, interval_minutes, local_date, local_time, variant_hash))""")
 
+    def load_checkpoint(self, contract: str) -> dict:
+        """Return local cursor state; never print the opaque continuation header."""
+        if not CONTRACT.fullmatch(contract):
+            raise HistoryError("INVALID_HISTORY_CONTRACT")
+        with sqlite3.connect(self.path, timeout=15.0) as db:
+            row = db.execute(
+                """SELECT state,cursor_date,cursor_time,header_key,oldest_local,pages_committed
+                   FROM history_checkpoints WHERE contract=? AND interval_minutes=1""",
+                (contract,)).fetchone()
+        if row is None:
+            raise HistoryError("NO_STORED_BACKFILL_CHECKPOINT")
+        state, date, clock, header, oldest, pages = row
+        if state != "ACTIVE":
+            raise HistoryError("BACKFILL_CURSOR_EXHAUSTED")
+        try:
+            _local_clock(date, clock)
+            _local_clock(oldest[:8], oldest[8:])
+        except (ValueError, TypeError, HistoryError) as exc:
+            raise HistoryError("INVALID_STORED_CHECKPOINT") from exc
+        if not isinstance(header, str) or len(header) > 18 or any(
+            ord(c) < 32 or ord(c) > 126 for c in header
+        ) or not isinstance(pages, int) or pages < 1:
+            raise HistoryError("INVALID_STORED_CHECKPOINT")
+        return {"cursor": (date, clock), "header_key": header,
+                "oldest_local": oldest, "pages_committed": pages}
+
+    def checkpoint_status(self, contract: str) -> str:
+        if not CONTRACT.fullmatch(contract):
+            raise HistoryError("INVALID_HISTORY_CONTRACT")
+        with sqlite3.connect(self.path, timeout=15.0) as db:
+            found = db.execute(
+                "SELECT state FROM history_checkpoints WHERE contract=? AND interval_minutes=1",
+                (contract,)).fetchone()
+        return found[0] if found else "NOT_CAPTURED"
+
     def append_page(self, contract: str, rows: list[dict],
-                    next_cursor, received_utc: str, provider_timediff=None) -> dict:
+                    next_cursor, received_utc: str, provider_timediff=None,
+                    *, checkpoint=None) -> dict:
         """Atomically stage a page; immutable originals and all revisions survive.
 
         A conflicting bar does NOT truncate the history backfill. It is kept
@@ -249,6 +291,24 @@ class StagingArchive:
                         rows[0]["local_date"] + rows[0]["local_time"] if rows else None,
                         rows[-1]["local_date"] + rows[-1]["local_time"] if rows else None,
                         int(next_cursor is not None), provider_timediff))
+            if checkpoint is not None:
+                # Commit the page and continuation atomically. On interruption the
+                # last committed page remains restartable; never invent a cursor.
+                header_key, oldest_local, pages_committed = checkpoint
+                state = "ACTIVE" if next_cursor else "EXHAUSTED"
+                db.execute(
+                    """INSERT INTO history_checkpoints VALUES(?,?,?,?,?,?,?,?,?)
+                       ON CONFLICT(contract,interval_minutes) DO UPDATE SET
+                       state=excluded.state,cursor_date=excluded.cursor_date,
+                       cursor_time=excluded.cursor_time,header_key=excluded.header_key,
+                       oldest_local=excluded.oldest_local,
+                       pages_committed=excluded.pages_committed,
+                       updated_utc=excluded.updated_utc""",
+                    (contract, 1, state,
+                     next_cursor[0] if next_cursor else None,
+                     next_cursor[1] if next_cursor else None,
+                     header_key if next_cursor else None, oldest_local,
+                     pages_committed, received_utc))
         return {"new_rows": added, "overlapping_rows": duplicates,
                 "quarantined_revision_observations": revisions,
                 "new_revision_variants": new_variants}
@@ -290,6 +350,7 @@ class StagingArchive:
             "original_bars_immutable": True,
             "revisions_quarantined_from_training": True,
             "provider_timediff_values_uninterpreted": provider_diffs,
+            "backfill_checkpoint_state": self.checkpoint_status(contract),
             "timestamp_timezone_verified": False,
             "bar_close_semantics_verified": False,
             "session_calendar_verified": False, "research_ready": False,
@@ -342,15 +403,21 @@ def fetch_page(client: httpx.Client, token: str, symbol: str,
 
 def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchive,
             *, max_pages: int = 3, readcnt: int = 180, pace_seconds: float = MIN_PACE_SECONDS,
-            sleep=time.sleep, clock=lambda: datetime.now(timezone.utc)) -> dict:
+            sleep=time.sleep, clock=lambda: datetime.now(timezone.utc),
+            resume_backfill: bool = False) -> dict:
     if not CONTRACT.fullmatch(symbol) or not 1 <= max_pages <= MAX_PAGES or not 1 <= readcnt <= MAX_PAGE_SIZE:
         raise HistoryError("INVALID_COLLECTION_LIMITS")
     if pace_seconds < MIN_PACE_SECONDS:
         raise HistoryError("RATE_LIMIT_TOO_FAST")
-    cursor = None
-    header_key = ""
+    if resume_backfill:
+        checkpoint = archive.load_checkpoint(symbol)
+        cursor = checkpoint["cursor"]
+        header_key = checkpoint["header_key"]
+        older_than = checkpoint["oldest_local"]
+        previous_pages = checkpoint["pages_committed"]
+    else:
+        cursor, header_key, older_than, previous_pages = None, "", None, 0
     seen_cursors = set()
-    older_than = None
     pages = new = overlaps = quarantined = new_variants = 0
     stop_reason = "PAGE_LIMIT_REACHED"
     for page_no in range(max_pages):
@@ -369,8 +436,10 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
         if next_cursor and (next_cursor == cursor or next_cursor in seen_cursors):
             raise HistoryError("REPEATED_HISTORY_CURSOR")
         stamp = clock().astimezone(timezone.utc).isoformat()
-        counts = archive.append_page(symbol, rows, next_cursor, stamp,
-                                     provider_timediff=page["provider_timediff"])
+        counts = archive.append_page(
+            symbol, rows, next_cursor, stamp,
+            provider_timediff=page["provider_timediff"],
+            checkpoint=(page["header_key"], oldest, previous_pages + pages + 1))
         new += counts["new_rows"]
         overlaps += counts["overlapping_rows"]
         quarantined += counts["quarantined_revision_observations"]
@@ -390,17 +459,21 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
         "quarantined_revision_observations_this_run": quarantined,
         "new_revision_variants_this_run": new_variants,
         "stop_reason": stop_reason,
-        "history_depth_limit_verified": False, **summary}
+        "history_depth_limit_verified": False,
+        "collection_mode": "RESUMED_BACKFILL" if resume_backfill else "LATEST_FIRST",
+        **summary}
 
 
-def run(*, symbol="MNQZ26", max_pages=3, readcnt=180, path=DEFAULT_ARCHIVE) -> dict:
+def run(*, symbol="MNQZ26", max_pages=3, readcnt=180, path=DEFAULT_ARCHIVE,
+        resume_backfill=False) -> dict:
     if not CONTRACT.fullmatch(symbol) or max_pages not in range(1, MAX_PAGES + 1):
         raise HistoryError("INVALID_COLLECTION_LIMITS")
     key, secret = read_demo_credentials()
     archive = StagingArchive(Path(path))
     with httpx.Client(timeout=15, follow_redirects=False) as client:
         token = _oauth(client, key, secret)
-        return collect(client, token, symbol, archive, max_pages=max_pages, readcnt=readcnt)
+        return collect(client, token, symbol, archive, max_pages=max_pages,
+                       readcnt=readcnt, resume_backfill=resume_backfill)
 
 
 def main(argv=None) -> int:
@@ -408,7 +481,11 @@ def main(argv=None) -> int:
     parser.add_argument("--contract", default="MNQZ26")
     parser.add_argument("--max-pages", type=int, default=3)
     parser.add_argument("--page-size", type=int, default=180)
-    parser.add_argument("--inspect-only", action="store_true", help="offline staging summary; no network or authentication")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--inspect-only", action="store_true",
+                      help="offline staging summary; no network or authentication")
+    mode.add_argument("--resume-backfill", action="store_true",
+                      help="continue from atomically persisted page cursor; never guess legacy cursor")
     args = parser.parse_args(argv)
     if not CONTRACT.fullmatch(args.contract):
         parser.error("expected exact MNQ month contract")
@@ -416,7 +493,8 @@ def main(argv=None) -> int:
         if args.inspect_only:
             result = StagingArchive(DEFAULT_ARCHIVE).summary(args.contract)
         else:
-            result = run(symbol=args.contract, max_pages=args.max_pages, readcnt=args.page_size)
+            result = run(symbol=args.contract, max_pages=args.max_pages,
+                         readcnt=args.page_size, resume_backfill=args.resume_backfill)
     except HistoryError as exc:
         result = {"status": "STOPPED_SAFELY", "reason": str(exc), "execution_permitted": False,
                   "staging_preserved": True}
