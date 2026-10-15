@@ -20,7 +20,7 @@ NOW = datetime(2026, 10, 15, 12, tzinfo=timezone.utc)
 def _monthly_history():
     rows = []
     for n in range(16):
-        serial = (2025 * 12 + 6) + n  # July 2025 to October 2026
+        serial = (2025 * 12 + 7) + n  # July 2025 to October 2026
         year, month_zero = divmod(serial - 1, 12)
         rows.append({
             "observation_date": date(year, month_zero + 1, 1).isoformat(),
