@@ -409,6 +409,9 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
         raise HistoryError("INVALID_COLLECTION_LIMITS")
     if pace_seconds < MIN_PACE_SECONDS:
         raise HistoryError("RATE_LIMIT_TOO_FAST")
+    # Routine latest-first refresh must never silently discard a deeper
+    # continuation watermark captured by earlier backfill batches.
+    capture_checkpoint = resume_backfill or archive.checkpoint_status(symbol) == "NOT_CAPTURED"
     if resume_backfill:
         checkpoint = archive.load_checkpoint(symbol)
         cursor = checkpoint["cursor"]
@@ -439,7 +442,8 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
         counts = archive.append_page(
             symbol, rows, next_cursor, stamp,
             provider_timediff=page["provider_timediff"],
-            checkpoint=(page["header_key"], oldest, previous_pages + pages + 1))
+            checkpoint=((page["header_key"], oldest, previous_pages + pages + 1)
+                        if capture_checkpoint else None))
         new += counts["new_rows"]
         overlaps += counts["overlapping_rows"]
         quarantined += counts["quarantined_revision_observations"]
@@ -461,6 +465,7 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
         "stop_reason": stop_reason,
         "history_depth_limit_verified": False,
         "collection_mode": "RESUMED_BACKFILL" if resume_backfill else "LATEST_FIRST",
+        "checkpoint_updated_this_run": capture_checkpoint and pages > 0,
         **summary}
 
 
