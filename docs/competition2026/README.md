@@ -151,3 +151,11 @@ curve until it looks profitable. No guaranteed return.
 
 **2026-10-19 or later:** competition opening does not itself switch orders on. Inspect CME entitlement, account/position/order reconciliation, organizer rules, and native ProgramGarden or external runtime capability; obtain the user's *separate express authorization* before arming the verified competition demo. Work must finish implementation and dry-run testing ahead of time, not execute a trade as part of its development task.
 
+
+## 1축 재감사 — 팀 전체 CME 대시보드와 원본 연구 (2026-10-15)
+
+- [AXIS1_FULL_TEAM_SOURCE_AUDIT_2026-10-15.md](AXIS1_FULL_TEAM_SOURCE_AUDIT_2026-10-15.md): **8개 브랜치의 팀 데이터셋, 분석 모델, 3종 대시보드, 실제 미반영 원본, NQ 연계 우선순위** 종합 감사. 최종 CME 대시보드에 Gold/Silver/WTI/NG 원본 표와 뉴스 수집 코드가 아직 없다는 사실 포함.
+- [AXIS1_TEAM_SOURCE_INTEGRATION_MATRIX.csv](AXIS1_TEAM_SOURCE_INTEGRATION_MATRIX.csv): **19개 구성요소의 원본·최신 포함 상태·역할·포팅 우선순위** 기계 판독 표.
+- [AXIS1_DASHBOARD_DATA_FRAMEWORK_AUDIT_2026-10-15.md](AXIS1_DASHBOARD_DATA_FRAMEWORK_AUDIT_2026-10-15.md): 최초 데이터 출처/PIT/분석 프레임워크 감사.
+
+1축 후속 개발자는 **새로운 코딩 전에 두 번째 (종합) 감사를 반드시 먼저 읽을 것.** 과거 Part 5A의 REUSE/COMPACT_EVIDENCE_ADAPTER 표기만으로 팀 연구 원본이 시스템에 합쳐졌다고 가정하지 말 것. 뉴스 시스템은 Gold(2채널)와 Silver(5채널) 두 개이며 silver 브랜치는 Part5A 기준 이후 추가 커밋이 있음. 현재 문서는 읽기 전용 감사이며 기능을 통합한 것 자체는 아니다.
