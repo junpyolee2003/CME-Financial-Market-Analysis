@@ -166,33 +166,91 @@ def _heuristic_regime_overlay() -> dict:
 
 
 def operational_regime_overlay() -> dict:
-    """Prefer the validated frozen-v2 operational extension; fail over safely."""
+    """Use validated current model first, then bounded descriptive reduced input.
+
+    Historical last-good regime is retained for reference only; a stale
+    validated snapshot cannot silently override sufficiently covered current
+    official features.  Never represent reduced context as a trained model.
+    """
+    from services.runtime.reduced_macro import reduced_macro_context
+    reduced = reduced_macro_context()
     try:
-        from services.runtime.regime import latest_operational_regime,operational_input_blockers
+        from services.runtime.regime import latest_operational_regime, operational_input_blockers
         operational = latest_operational_regime()
+        blockers = operational_input_blockers()
     except Exception:
         operational = None
+        blockers = {"status": "UNAVAILABLE",
+                    "reason": "OPERATIONAL_INPUT_STATUS_UNAVAILABLE"}
+
     if operational and operational.get("final_regime"):
         payload = dict(operational)
         payload.setdefault("refit_performed", False)
-        payload.setdefault("freshness_label_ko", "동결 보정표본 기반 자동 운영 레짐")
-        retained=str(payload.get("refresh_status","")).startswith(("RETAINED","DISCOVERED"))
-        payload.setdefault("operational_mode","RETAINED_LAST_VALIDATED" if retained else "VALIDATED_OPERATIONAL_EXTENSION")
-        payload.setdefault("current_input_blockers",operational_input_blockers())
+        payload.setdefault("freshness_label_ko", "동결 보정표본 기반 운영 레짐")
+        status = str(payload.get("refresh_status", ""))
+        recorded = _parse_utc(payload.get("recorded_at"))
+        record_current = recorded is not None and (
+            0 <= (datetime.now(timezone.utc) - recorded).total_seconds() <= 48 * 3600
+        )
+        retained = status.startswith(("RETAINED", "DISCOVERED"))
+        validated_current = (not retained
+                             and payload.get("freshness_status") == "CURRENT_SCHEDULED"
+                             and record_current)
+        if validated_current:
+            payload.setdefault("operational_mode", "VALIDATED_OPERATIONAL_EXTENSION")
+            payload.setdefault("current_input_blockers", blockers)
+            payload["reduced_feature_context"] = {
+                "status": reduced["status"], "data_coverage_ratio": reduced["data_coverage_ratio"],
+                "model_id": reduced["model_id"],
+            }
+            return payload
+        if reduced["status"] == "REDUCED_DESCRIPTIVE_AVAILABLE":
+            reduced["fallback_reason"] = "VALIDATED_OPERATIONAL_REGIME_STALE"
+            reduced["last_validated_reference"] = {
+                "effective_date": payload.get("effective_date"),
+                "recorded_at": payload.get("recorded_at"),
+                "final_regime": payload.get("final_regime"),
+                "source_mode": payload.get("source_mode"),
+                "status": "HISTORICAL_REFERENCE_ONLY",
+            }
+            reduced["current_input_blockers"] = blockers
+            return reduced
+        # Do not claim today's current inference from a retained/old snapshot.
+        payload["operational_mode"] = "RETAINED_LAST_VALIDATED"
+        payload["freshness_status"] = "STALE"
+        payload["refresh_status"] = status or "VALIDATED_SNAPSHOT_TOO_OLD"
+        payload["current_input_blockers"] = blockers
+        payload["reduced_feature_context"] = reduced
         return payload
-    fallback = _heuristic_regime_overlay()
-    fallback["fallback_reason"] = "VALIDATED_OPERATIONAL_REGIME_UNAVAILABLE"
-    fallback["operational_mode"] = "HEURISTIC_FALLBACK"
-    try:
-        from services.runtime.regime import operational_input_blockers
 
-        fallback["current_input_blockers"] = operational_input_blockers()
-    except Exception:
-        fallback["current_input_blockers"] = {
-            "status": "UNAVAILABLE",
-            "reason": "OPERATIONAL_INPUT_STATUS_UNAVAILABLE",
-        }
+    if reduced["status"] == "REDUCED_DESCRIPTIVE_AVAILABLE":
+        reduced["fallback_reason"] = "VALIDATED_OPERATIONAL_REGIME_UNAVAILABLE"
+        reduced["current_input_blockers"] = blockers
+        return reduced
+
+    # Legacy votes are shown only as missing-data detail, never as a reliable
+    # current regime when independent family coverage requirements are unmet.
+    fallback = _heuristic_regime_overlay()
+    fallback["final_regime"] = "INSUFFICIENT_CURRENT_INPUTS"
+    fallback["economic_regime"] = "INSUFFICIENT_CURRENT_INPUTS"
+    fallback["confidence"] = None
+    fallback["risk_overlay"] = "UNKNOWN"
+    fallback["freshness_status"] = "UNAVAILABLE"
+    fallback["fallback_reason"] = "REDUCED_FEATURE_COVERAGE_INSUFFICIENT"
+    fallback["operational_mode"] = "NO_CLASSIFICATION_INSUFFICIENT_COVERAGE"
+    fallback["reduced_feature_context"] = reduced
+    fallback["current_input_blockers"] = blockers
     return fallback
+
+
+def _parse_utc(value: object) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed if parsed.tzinfo is not None else None
+    except ValueError:
+        return None
 
 
 CROSS = {
