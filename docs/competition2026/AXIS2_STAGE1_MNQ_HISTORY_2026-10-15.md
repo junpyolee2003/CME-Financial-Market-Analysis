@@ -23,16 +23,52 @@ git pull --ff-only origin competition-mnq-2026
 .\.venv\Scripts\python.exe -m services.trading.ls_mnq_history --inspect-only
 ```
 
+실제 첫 540봉 조회 후 동일 봉 충돌이 확인됐으므로 **수정된 커밋을
+pull한 뒤** 다음 명령으로 25페이지 연속조회와 별도 충돌 이력을 검증한다.
+
+```powershell
+git pull --ff-only origin competition-mnq-2026
+.\.venv\Scripts\python.exe -m pytest tests/trading/test_ls_mnq_history.py -q
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_history --max-pages 25
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_history --inspect-only
+```
+
+데이터베이스를 삭제하거나 새로 생성할 필요는 없다. **기존 540개를
+살린 채 충돌한 시각과 더 오래된 수집 범위를 확인**하는 게 목적이다.
+
 일단 `--max-pages 3`의 **민감정보가 없는 JSON 요약만** 확인한다.
 실제 연속조회가 성공하고 커서가 일관적으로 이전 시점으로 이동하는 것이
 검증되면 `--max-pages 10` (최대 25)으로 확대할 수 있다. 오류가 발생하면
 무리하게 반복하지 말고 오류 코드로 원인을 분류한다. 키를 출력하거나 공유하지 않는다.
 
 원본 보존 장소: `data/runtime/competition2026/ls_mnq_history_staging.sqlite3`
-(Git에 추적되지 않는 로컬 운영 데이터). 동일 봉의 중복조회는 건수만 계수하고,
-가격 변경/충돌을 만나면 해당 페이지 전체를 롤백해 과거 기록을 보존한다.
-계약 월물별·1분 주기별로 분리하고, OHLC 유효성, MNQ 0.25 틱, 정수 거래량,
-타임스탬프·커서 형식, 중복·역방향 페이지 이동을 검증한다.
+(Git에 추적되지 않는 로컬 운영 데이터). 동일 봉의 중복조회는 건수만 계수한다.
+
+**2026-10-15 2차 조회에서 발생한 `CONFLICTING_HISTORICAL_BAR_REVISION` 대응:**
+최초 3페이지 540봉은 정상 저장됐지만, 다음 실행에서 같은 현지 시각의
+OHLC/거래량이 다른 봉이 반환돼 기존 수집기는 안전 중단했다.
+이것만으로 **미완성 봉, 서버 수정, 시각·DST 문제 중 어느 것이 원인인지
+확정할 수 없다**. 새 수집기는 원본 `raw_bars`를 수정하지 않고
+대체 값을 **`bar_revisions`에 별도 버전**으로 저장한다.
+같은 수정값의 반복 수신은 `observations`만 증가시키며, 충돌 시각과
+변경된 필드 종류를 요약에 출력한다. 정규화 차이(30000 vs 30000.00)는
+충돌로 취급하지 않는다. 데이터 충돌만으로 전체 조회를 중단하지 않되,
+**같은 응답 내 상충 봉, 반복 커서, 역방향 페이지 오류, 잘못된 가격**에는
+여전히 중단한다. 기존 DB는 안전하게 테이블만 추가하며 보존한다.
+
+신규 JSON 필드:
+- `unresolved_conflicted_bars`: 원본과 다른 대체값이 관찰된 현지 시각 수
+- `quarantined_revision_variants`: 별도 보관된 대체값 종류 수
+- `quarantined_revision_observations_this_run`: 이번 조회의 충돌 관측 수
+- `recent_revision_examples`: 최근 충돌 시각·변경 필드 (원본 가격과 인증 정보 제외)
+- `status=STAGED_WITH_QUARANTINED_REVISIONS`: 분봉은 수집됐지만 충돌 미해결
+
+**충돌한 봉은 검증 전 학습에 투입하지 않으며, 어떤 버전도 자동 정답으로
+선택하지 않는다.** 현재는 전체 staged 시계열을 직접 학습으로 승격하지
+않으므로 `research_ready=false`와 `execution_permitted=false`가 유지된다.
+
+계약 월물별·1분 주기별로 분리하고, OHLC 유효성, MNQ 0.25 틱,
+정수 거래량, 타임스탬프·커서 형식, 중복·페이지 이동을 검증한다.
 
 ## 절대 승격 금지: 현지 시각의 의미가 아직 확인되지 않음
 
@@ -59,7 +95,7 @@ UTC 완료 봉 변환 및 5·15분, 1시간 집계를 후속 구현한다.
 - DEMO OAuth 성공, 정확한 MNQ 월물 확인, `o3103` 반환 시계열 조회.
 - 3페이지 이상 실제로 연속조회 가능한지, 제공 가능한 가장 오래된 분봉
   시점이 어디인지 **실제 반환값**으로 기록.
-- 같은 페이지 재수집 시 동일 데이터(또는 출처별 리비전)를 보존하고,
+- 동일 데이터는 중복을 제거하고 변경된 값은 버전별로 격리한다.
   커서 반복·미진전·과도한 응답 등에는 중단.
 - 시간대·완료 봉 의미·세션 캘린더를 검증한 뒤 UTC 입력을 버전 고정;
   이후 거래비용·계약 월물 변경을 반영한 워크포워드 연구.
