@@ -332,3 +332,44 @@ CME explicitly lists 2026-09-14 as the customary U.S. equity-index roll date: ht
 ```
 
 If it safely stops with an API rejection or no bars, document the external data-limit and do not repeatedly retry or guess a symbol. If it returns bars, inspect their dates and whether the checkpoint is active. Only then decide how to retrieve a comparable August/early-September window and validate the session/contract rollover with authoritative time-zone documentation. Do not continue 100-page batches on an expired contract before this preliminary confirmation.
+
+
+## 2026-10-15 — Steps 6 and 7: temporal diagnostics implemented; data gate remains closed
+
+The user tried an expired contract `MNQU26` via a bounded three-page LS
+DEMO o3103 READ-ONLY call. The collector returned
+`STOPPED_SAFELY / CHART_CONTRACT_MISMATCH`, and the first-seen MNQZ26
+staging archive was preserved. This is an inconclusive provider contract
+response, **not proof that expired contracts cannot be queried**. Further
+symbol guessing/retries are not needed for this Step 1 checkpoint.
+
+Implemented `services/trading/ls_mnq_time_gate.py` and credential-free
+unit tests. It compares 54k first-seen minute timestamps against candidate
+Chicago-wall-clock `BAR_CLOSE_LABEL` and `BAR_START_LABEL` conventions,
+excluding every revision-conflicted local timestamp from comparison.
+This is a **hypothesis fit diagnostic**, not proof of LS's IANA zone,
+`timediff` meaning, or exchange UTC bars. No stage data is modified.
+
+See [AXIS2_STAGE1_TEMPORAL_RESEARCH_GATE_2026-10-15.md]
+(AXIS2_STAGE1_TEMPORAL_RESEARCH_GATE_2026-10-15.md)
+for source evidence, official CME trading-hours references, blocked gates
+and required independent confirmations.
+
+The Stage 1 research approval gate currently returns
+`STAGE1_RESEARCH_DATASET_NOT_APPROVED`, with explicit reasons and
+`research_ready=false`, `execution_permitted=false`.
+Until the PC staging audit and exact LS provider semantics have been
+independently validated, it **must not** create 5-minute UTC training
+bars or market orders.
+
+Next **offline-only** PC check:
+
+```powershell
+git fetch origin competition-mnq-2026
+git merge --ff-only FETCH_HEAD
+.\.venv\Scripts\python.exe -m pytest -q tests/trading/test_ls_mnq_time_gate.py
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_time_gate
+```
+
+This is the **next step only**. Do not launch additional history crawls,
+switch focus to ProgramGarden import, or attempt demo orders here.
