@@ -23,6 +23,7 @@ from .ls_auth_probe import read_demo_credentials
 from .ls_mnq_history import DEFAULT_ARCHIVE, HistoryError, _oauth, fetch_page
 from .ls_mnq_time_gate import _regular_week_minute, temporal_gate
 from .ls_mnq_quote_probe import MASTER_URL
+from .ls_mnq_tick_crosscheck import readonly_tick_probe
 
 # Equity-index Globex Labor Day holiday: 2026-09-07 12:00 CT halt,
 # 17:00 CT resume (for the subsequent Sep-8 trade date).
@@ -301,10 +302,22 @@ def main(argv=None) -> int:
     parser.add_argument("--contract", default="MNQZ26")
     parser.add_argument("--probe-demo-clock", action="store_true",
                         help="OPTIONAL: DEMO OAuth + o3103/o3105 READ-ONLY; no account/order calls")
+    parser.add_argument("--probe-ticks", action="store_true",
+                        help="OPTIONAL: DEMO OAuth + o3103/o3116 tick/bar observation (read-only)")
     args = parser.parse_args(argv)
     try:
-        probe = readonly_clock_probe(args.contract) if args.probe_demo_clock else None
-        report = close_stage1(args.path, args.contract, probe)
+        # All remote probes are optional. Run offline first, so API or network
+        # errors cannot prevent the local 54k bar integrity/calendar verdict.
+        report = close_stage1(args.path, args.contract)
+        if args.probe_demo_clock or args.probe_ticks:
+            evidence = {}
+            if args.probe_demo_clock:
+                evidence["quote_clock"] = readonly_clock_probe(args.contract)
+            if args.probe_ticks:
+                evidence["tick_candle"] = readonly_tick_probe(args.contract)
+            report["broker_clock_probe"] = evidence
+            report["research_release_blockers"].append(
+                "BROKER_CLOCK_OBSERVATIONS_NOT_OFFICIAL_TIME_FIELD_DEFINITION")
     except ValueError as exc:
         code = str(exc)
         report = {"status": "STOPPED_SAFELY",
