@@ -7,6 +7,8 @@ development branch `competition-mnq-2026`. Preserve the original
 
 ## Latest 2026-10-16 chat continuity and user-approved B+ design (READ FIRST)
 
+- **Most recent full Work implementation instruction (2026-10-16):** [AXIS2_STAGE2_BPLUS_WORK_EXECUTION_ORDER_2026-10-16.md](AXIS2_STAGE2_BPLUS_WORK_EXECUTION_ORDER_2026-10-16.md). The user received the instruction in chat; **Work execution, live test results and code commits have not been confirmed**. Read this alongside the B+ design and checkpoint before running substantial work.
+
 - **New-chat resumption entrypoint:** [CHAT_CONTINUITY_CHECKPOINT_2026-10-16.md](CHAT_CONTINUITY_CHECKPOINT_2026-10-16.md). Records what the user confirmed, where the conversation stopped, progress estimates, next Work tasks and a copy/paste new-chat prompt.
 - **Complete user-approved B+ strategy design and acceptance cases:** [AXIS2_STAGE2_BPLUS_DECISION_SPEC_2026-10-16.md](AXIS2_STAGE2_BPLUS_DECISION_SPEC_2026-10-16.md). Covers continuous NQ analytical context vs actual MNQ execution, 3-layer macro/news, 5-minute 1–3 confirmation, 30-day event/2–3-month scenarios, event reversion, hard exits, risk fractions, G0–G5, NO_TRADE, approved strategy conflict selection and **weekly 2+ qualifying trades**.
 - **Important:** this is **design/handoff documentation, not code implementation, OOS strategy approval, or a broker enablement**. Earlier Stage 1 research_approved=false / execution_permitted=false gates remain. Existing decision.schema.json has a one-contract ceiling; new dynamic multi-contract sizing requires a versioned schema migration and complete risk/broker tests.
