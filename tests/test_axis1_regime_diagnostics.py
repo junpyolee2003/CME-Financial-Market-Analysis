@@ -111,3 +111,23 @@ def test_diagnostic_endpoint_is_read_only(monkeypatch, tmp_path):
     assert data["read_only"] is True
     assert "external_blockers" in data
     assert "api_key" not in json.dumps(data).lower()
+
+
+def test_diagnostic_prefers_current_unfinished_run_over_previous_latest(tmp_path):
+    current = "20261015T012300_current"
+    previous = "20261014T010000_previous"
+    _write_json(tmp_path / "latest.json", {"run_id": previous})
+    _write_json(tmp_path / "job.json", {"state": "running", "run_id": current})
+    _write_json(tmp_path / "runs" / previous / "manifest.json", {
+        "as_of": "2026-10-14", "regime": {"status": "ok"}
+    })
+    _write_csv(tmp_path / "runs" / current / "status.csv", [
+        {"series_id": "MOVE", "status": "failed", "model_input": "True"}
+    ])
+    store = RuntimeStateStore(tmp_path / "runtime")
+    store.write("health", "JOB_regime", {"latest_status": "RUNNING"})
+    result = regime_diagnostics_payload(cache_root=tmp_path, store=store)
+    assert result["last_attempt"]["run_id"] == current
+    assert result["last_attempt"]["required_model_input_failures"] == [
+        {"series_id": "MOVE", "state": "FAILED"}
+    ]
