@@ -9,6 +9,122 @@ development branch `competition-mnq-2026`. Preserve the original
 
 Read `IMPLEMENTATION_REPORT.md` and `CLOUD_RUNBOOK.md` after this file. The complete user instruction plus highest-priority pre-opening embargo is preserved in `USER_MISSION_2026-10-15.md`. Fake execution, data contracts, offline candidate research, /trading and native ProgramGarden dry-run are implemented. Actual MNQ data/OOS, production broker order adapter and hosted contest import remain blockers; do not infer complete readiness.
 
+## 2026-10-15 checkpoint — original Chat groundwork → Work delivery split
+
+**User-confirmed execution plan (reaffirmed after reviewing prior conversation):**
+
+- **This conversation / ChatGPT:** identify requirements and constraints, read
+  actual sanitized user-PC LS DEMO probe outputs, perform focused broker/data
+  diagnostics, define PIT and quality gates, inspect repo state, make small
+  auditable preparatory changes, and write a precise Work handoff. Do not
+  indefinitely repeat collection or rebuild major infrastructure in chat.
+- **ChatGPT Work:** take over larger multi-file implementation, integration,
+  code repair, full GitHub CI/Chromium, point-in-time cross-source dataset
+  engineering, ML research and cost-aware walk-forward studies, production
+  candidate design, risk/reconciliation chaos tests, deployment preparation,
+  and verified ProgramGarden-native transfer/dry-run. Work must execute tests
+  and fix defects itself; do not require the user to drive every unit test.
+- **Final required destination:** the participant's ProgramGarden contest
+  board `https://programgarden.com/boards/f19ba471-8206-4e47-897d-50ebc542bd94`.
+  Hosted board access, private GitHub integration, native import and eligible
+  broker order nodes are NOT confirmed. ProgramGarden workflow validation in
+  offline Python is not evidence of successful hosted app deployment.
+- Read-only development is permitted before the contest opens **2026-10-19**;
+  no contest DEMO order/cancel/modify calls before that date, and NO execution
+  thereafter without explicit separate approval of a verified competition
+  DEMO account and completed risk/broker/entitlement checks. Never real-money.
+
+**Axis 1, already substantially implemented (do not redo from scratch):**
+See `AXIS1_IMPLEMENTATION_FINAL_2026-10-15.md`. FRED-source operational
+ingestion, reduced macro descriptive regime, source/provenance inventory,
+NQ context and evidence, shared public-news ingestion, FastAPI/Next.js views
+and browser CI have been implemented. This DOES NOT independently validate
+all 31-input original macro regime, past-vintage joins, all external providers,
+reduced-model profitability, or all original team data as executable features.
+Preserve `NASDAQ100` and frozen 5D/10D research. Treat Part 6/7 as higher
+horizon reference until time-aligned out-of-sample validation exists.
+
+**Axis 2 current exact checkpoint — MNQ price-data substage, NOT full Stage 1:**
+
+1. User PC successfully collected **54,000 immutable first-seen MNQZ26
+   1-minute observations**, provider-local 2026-08-11 21:01 through
+   2026-10-15 01:20; 0 original OHLCV structural failures, 0 revision
+   structural failures, five quarantined conflicting minute timestamps.
+   SQLite staging resides ONLY on the user's PC at
+   `data/runtime/competition2026/ls_mnq_history_staging.sqlite3` (ignored
+   by Git); cloud Work cannot assume those bytes are present.
+2. September 14 equity-index roll reference shows strongly different
+   MNQZ26 volume/coverage: 22,181 observations before, 31,819 on/after;
+   4,800 vs 2 short same-local-date 2–30m gap events. This suggests
+   deferred-contract thin trading, NOT proved provider missing candles.
+3. Expired `MNQU26` read-only `o3103` 3-page attempt failed safely with
+   `CHART_CONTRACT_MISMATCH`; original staging preserved. Do not presume
+   that the API categorically refuses expired contracts or try unsafe
+   symbol fallback.
+4. Code + CI: `services/trading/ls_mnq_history.py`,
+   `ls_mnq_audit.py`, `ls_mnq_time_gate.py`; latest GitHub Action
+   `38696688279` succeeded, including isolated MNQ 121 tests and
+   offline ProgramGarden parity. This is mocked/fixture CI; the user has
+   NOT YET provided the real-PC result of
+   `python -m services.trading.ls_mnq_time_gate`.
+5. **Do not mark the MNQ training dataset approved.**
+   `timestamp_timezone_verified=false`,
+   `bar_close_semantics_verified=false`,
+   `session_calendar_verified=false`, `research_ready=false` and
+   `execution_permitted=false`. The observed Fri/Sun and daily boundary
+   patterns favor Chicago CT minute **close** labels as a hypothesis only.
+   `timediff=-14` is uninterpreted. Independent LS `o3103` definition,
+   DST/holiday session boundaries, zero-trade-minute emission semantics
+   and conflict handling remain research release blockers.
+   See `AXIS2_STAGE1_TEMPORAL_RESEARCH_GATE_2026-10-15.md`.
+
+**Critical correction to the earlier shorthand stage labels:**
+The seven-item checklist ending in time/session audit and research approval
+covers the **MNQ historical price-data substage**. The previously agreed
+Axis 2 Stage 1 scope is broader: inventory *all Axis 1 dashboard and
+research data sources*, determine available history/vintage/release times,
+connect MNQ price+volume with admissible macro regimes, yield curve,
+VIX/VXN, CFTC/options, Gold/Silver/WTI/NG/DXY, published news/events,
+and appropriately lagged frozen Part6/7 outputs. Build a PIT-auditable
+feature store for four same-window comparisons:
+(A) MNQ prices only; (B) MNQ + macro; (C) MNQ + cross-assets;
+(D) all admissible macro/cross-assets/events.
+Inputs lacking historical point-in-time availability must be flagged
+`CONTEXT_ONLY` / excluded from causal training, not faked or silently
+forward-filled.
+
+**Next actions in the agreed order:**
+
+1. In the normal chat, collect one credential-free PC diagnostic:
+   `python -m services.trading.ls_mnq_time_gate` after fast-forward
+   fetch/merge. Record its clock hypothesis and blockers as *actual PC
+   evidence*. Do not schedule another 100-page crawl to prolong Stage 1.
+2. Establish definitive LS clock/bar labeling with official vendor
+   documentation or independent synchronized observations. Where not
+   obtainable, record a bounded `NOT_APPROVED` decision, preserve staging
+   and avoid converting ambiguous times to UTC training labels.
+3. Still in the normal chat, prepare **PIT source/feature inventory and
+   Work acceptance checklist** for the broader Axis 2 dataset. Distinguish
+   completed Axis 1 provenance from live or revision-free causal history.
+4. Hand the updated checklist, source inventory and verified gates to
+   Work for the substantial **data pipeline + training/feature joins +
+   walk-forward OOS + strategy selection/risk/PG dry-run integration**.
+   Work should work on bounded, synthetic/known-verified fixtures where
+   external time semantics block real MNQ model validation; report exact
+   dependency and never manufacture approved backtests.
+5. Port the verified decision flow to the actual hosted ProgramGarden
+   competition app when connector/import and contest account permissions
+   are confirmed. Do not claim existing offline `workflow.json` is live.
+
+**Remaining large-work baseline already available:** offline FakeBroker,
+strategy candidate research on *synthetic* data, risk/NO_TRADE selectors,
+portable decision schema, `/trading` monitor, and a ProgramGarden 2.6.5
+Start/CodeNode test workflow with nine parity fixtures. They are not the
+same as real MNQ OOS, verified order/fill reconciliation, protective broker
+orders, hosted PG deployment or continuously running execution.
+
+---
+
 ## MISSION AND NON-NEGOTIABLE USER INTENT
 
 Build an **operationally autonomous**, exclusively **LS Securities competition DEMO**
