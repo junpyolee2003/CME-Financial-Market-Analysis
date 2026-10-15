@@ -137,6 +137,21 @@ orders, hosted PG deployment or continuously running execution.
 
 ---
 
+## Stage-1 same-day final QA update — read-only holiday + clock cross-check
+
+- One-shot runner `services/trading/ls_mnq_final_gate.py` now scans the ignored user-PC 54k MNQZ26 staging database, checks 2026-09-07 Labor Day CME-equity halt (12:00–17:00 CT), and classifies hypothesized in-session vs closed-minute gaps, without creating false candles or modifying staging.
+- Optional `--probe-demo-clock` performs one DEMO OAuth, one read-only `o3103` (five latest bars) and one read-only `o3105` quote, paced 1.1 seconds; reports sanitized age comparisons relative to America/Chicago and Asia/Seoul, without leaking tokens/prices. This *supports hypothesis only*; the specific vendor minute-label and timediff semantics remain blocked without independent proof.
+- Command for user PC, single pass:
+  ```powershell
+  git fetch origin competition-mnq-2026
+  git merge --ff-only FETCH_HEAD
+  .\.venv\Scripts\python.exe -m services.trading.ls_mnq_final_gate --probe-demo-clock
+  ```
+- See `AXIS2_STAGE1_RESEARCH_QA_DECISION_2026-10-15.md`. **Do not equate running the audit with release approval.** Until evidence satisfies exact time, DST, bar-label and calendar gates, `research_ready=false`, `execution_permitted=false`. This is not reason to block all Work engineering: implement typed feature/availability-time joins, independently sourced calendars, tests, and dry-runs with synthetic fixtures but do not claim actual MNQ profitability or enable broker.
+- Official CME trading-hours calendar: https://www.cmegroup.com/trading-hours.html . Labor Day 2026 equity stop 12:00 CT/reopen 17:00 CT corroborated by: https://www.ironbeam.com/labor-day-trading-schedule-2026/ . Official LS TR listing: https://openapi.ls-sec.co.kr/apiservice .
+
+---
+
 ## MISSION AND NON-NEGOTIABLE USER INTENT
 
 Build an **operationally autonomous**, exclusively **LS Securities competition DEMO**
