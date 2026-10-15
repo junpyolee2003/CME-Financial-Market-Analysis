@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -68,7 +69,21 @@ def _number(value, *, positive=False, integer=False) -> str:
         raise HistoryError("INVALID_CHART_NUMBER")
     if integer and result != result.to_integral_value():
         raise HistoryError("INVALID_CHART_VOLUME")
-    return str(result)
+    # Canonical decimals avoid false revisions from e.g. "30000" vs "30000.00".
+    return format(result.normalize(), "f")
+
+
+def _bar_values_equal(first: tuple[str, ...], second: tuple[str, ...]) -> bool:
+    """Compare historic values numerically without changing stored first-seen data."""
+    return all(Decimal(a) == Decimal(b) for a, b in zip(first, second))
+
+
+def _variant_hash(values: tuple[str, ...]) -> str:
+    canonical = [format(Decimal(v).normalize(), "f") for v in values]
+    return sha256(json.dumps(canonical, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+BAR_FIELDS = ("open", "high", "low", "close", "volume")
 
 
 def normalize_rows(rows: object) -> list[dict]:
@@ -129,12 +144,17 @@ def parse_page(payload: object, headers: httpx.Headers, symbol: str) -> dict:
 
 
 class StagingArchive:
-    """Preserve raw local timestamps, verified numeric bars, and source metadata."""
+    """Immutable first-seen rows + quarantined alternative versions, in-place migration.
+
+    Existing 2026-10-15 SQLite staging files are preserved. No variant is
+    automatically promoted to research data. A corrected/unfinished candle
+    may differ, but that is not enough evidence to pick the right version.
+    """
 
     def __init__(self, path: Path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.path) as db:
+        with sqlite3.connect(self.path, timeout=15.0) as db:
             db.execute("""CREATE TABLE IF NOT EXISTS raw_bars(
                 contract TEXT NOT NULL, interval_minutes INTEGER NOT NULL,
                 local_date TEXT NOT NULL, local_time TEXT NOT NULL,
@@ -146,43 +166,108 @@ class StagingArchive:
                 requested_at_utc TEXT NOT NULL, count INTEGER NOT NULL,
                 earliest_local TEXT, latest_local TEXT,
                 cursor_available INTEGER NOT NULL, PRIMARY KEY(contract,interval_minutes,requested_at_utc))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS bar_revisions(
+                contract TEXT NOT NULL, interval_minutes INTEGER NOT NULL,
+                local_date TEXT NOT NULL, local_time TEXT NOT NULL,
+                variant_hash TEXT NOT NULL,
+                o TEXT NOT NULL, h TEXT NOT NULL, l TEXT NOT NULL, c TEXT NOT NULL,
+                volume TEXT NOT NULL, changed_fields TEXT NOT NULL,
+                first_seen_utc TEXT NOT NULL, last_seen_utc TEXT NOT NULL,
+                observations INTEGER NOT NULL,
+                PRIMARY KEY(contract, interval_minutes, local_date, local_time, variant_hash))""")
 
-    def append_page(self, contract: str, rows: list[dict], next_cursor, received_utc: str) -> dict:
-        added = duplicates = 0
-        # Transaction rollback protects all old bars on a conflicting revision.
-        with sqlite3.connect(self.path) as db:
+    def append_page(self, contract: str, rows: list[dict],
+                    next_cursor, received_utc: str) -> dict:
+        """Atomically stage a page; immutable originals and all revisions survive.
+
+        A conflicting bar does NOT truncate the history backfill. It is kept
+        separately with a revision hash and changed-field names for forensics.
+        Fatal response/contract/pagination errors still stop safely.
+        """
+        if not CONTRACT.fullmatch(contract):
+            raise HistoryError("INVALID_HISTORY_CONTRACT")
+        added = duplicates = revisions = new_variants = 0
+        with sqlite3.connect(self.path, timeout=15.0) as db:
             for r in rows:
                 key = (contract, 1, r["local_date"], r["local_time"])
-                values = (r["open"], r["high"], r["low"], r["close"], r["volume"])
+                values = tuple(r[k] for k in BAR_FIELDS)
                 old = db.execute(
                     "SELECT o,h,l,c,volume FROM raw_bars WHERE contract=? AND interval_minutes=? AND local_date=? AND local_time=?",
                     key).fetchone()
-                if old is not None:
-                    if tuple(old) != values:
-                        raise HistoryError("CONFLICTING_HISTORICAL_BAR_REVISION")
+                if old is None:
+                    db.execute("INSERT INTO raw_bars VALUES(?,?,?,?,?,?,?,?,?,?)",
+                               (*key, *values, received_utc))
+                    added += 1
+                elif _bar_values_equal(tuple(old), values):
                     duplicates += 1
                 else:
-                    db.execute("INSERT INTO raw_bars VALUES(?,?,?,?,?,?,?,?,?,?)", (*key, *values, received_utc))
-                    added += 1
+                    changed = [field for field, a, b in zip(BAR_FIELDS, old, values)
+                               if Decimal(a) != Decimal(b)]
+                    digest = _variant_hash(values)
+                    old_revision = db.execute(
+                        """SELECT observations FROM bar_revisions
+                           WHERE contract=? AND interval_minutes=? AND local_date=? AND local_time=?
+                           AND variant_hash=?""", (*key, digest)).fetchone()
+                    if old_revision is None:
+                        db.execute(
+                            """INSERT INTO bar_revisions
+                               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                            (*key, digest, *values, json.dumps(changed),
+                             received_utc, received_utc, 1))
+                        new_variants += 1
+                    else:
+                        db.execute(
+                            """UPDATE bar_revisions SET last_seen_utc=?,
+                               observations=observations+1
+                               WHERE contract=? AND interval_minutes=? AND local_date=? AND local_time=?
+                               AND variant_hash=?""",
+                            (received_utc, *key, digest))
+                    revisions += 1
             db.execute("INSERT INTO retrieval_pages VALUES(?,?,?,?,?,?,?)",
                        (contract, 1, received_utc, len(rows),
                         rows[0]["local_date"] + rows[0]["local_time"] if rows else None,
                         rows[-1]["local_date"] + rows[-1]["local_time"] if rows else None,
                         int(next_cursor is not None)))
-        return {"new_rows": added, "overlapping_rows": duplicates}
+        return {"new_rows": added, "overlapping_rows": duplicates,
+                "quarantined_revision_observations": revisions,
+                "new_revision_variants": new_variants}
 
     def summary(self, contract: str) -> dict:
-        with sqlite3.connect(self.path) as db:
+        if not CONTRACT.fullmatch(contract):
+            raise HistoryError("INVALID_HISTORY_CONTRACT")
+        with sqlite3.connect(self.path, timeout=15.0) as db:
             count, start, end, days = db.execute(
                 """SELECT COUNT(*), MIN(local_date||local_time), MAX(local_date||local_time),
-                   COUNT(DISTINCT local_date) FROM raw_bars WHERE contract=? AND interval_minutes=1""",
-                (contract,)).fetchone()
-        return {"contract": contract, "staged_unique_1m_bars": count,
-                "earliest_exchange_local": start, "latest_exchange_local": end,
-                "distinct_local_dates": days, "timestamp_timezone_verified": False,
-                "bar_close_semantics_verified": False, "session_calendar_verified": False,
-                "research_ready": False, "execution_permitted": False,
-                "source": "LS_DEMO_O3103_READ_ONLY"}
+                   COUNT(DISTINCT local_date) FROM raw_bars
+                   WHERE contract=? AND interval_minutes=1""", (contract,)).fetchone()
+            variants, observations = db.execute(
+                """SELECT COUNT(*), COALESCE(SUM(observations), 0) FROM bar_revisions
+                   WHERE contract=? AND interval_minutes=1""", (contract,)).fetchone()
+            conflicted_count = db.execute(
+                """SELECT COUNT(*) FROM (
+                   SELECT 1 FROM bar_revisions WHERE contract=? AND interval_minutes=1
+                   GROUP BY local_date,local_time)""", (contract,)).fetchone()[0]
+            sample = db.execute(
+                """SELECT local_date||local_time, changed_fields, observations
+                   FROM bar_revisions WHERE contract=? AND interval_minutes=1
+                   ORDER BY last_seen_utc DESC, local_date DESC, local_time DESC
+                   LIMIT 5""", (contract,)).fetchall()
+        return {
+            "contract": contract, "staged_unique_1m_bars": count,
+            "earliest_exchange_local": start, "latest_exchange_local": end,
+            "distinct_local_dates": days,
+            "unresolved_conflicted_bars": conflicted_count,
+            "quarantined_revision_variants": variants,
+            "quarantined_revision_observations_total": observations,
+            "recent_revision_examples": [
+                {"exchange_local": t, "changed_fields": json.loads(changed),
+                 "observations": n} for t, changed, n in sample],
+            "original_bars_immutable": True,
+            "revisions_quarantined_from_training": True,
+            "timestamp_timezone_verified": False,
+            "bar_close_semantics_verified": False,
+            "session_calendar_verified": False, "research_ready": False,
+            "execution_permitted": False, "source": "LS_DEMO_O3103_READ_ONLY"}
 
 
 def _oauth(client: httpx.Client, appkey: str, secret: str) -> str:
@@ -240,7 +325,7 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
     header_key = ""
     seen_cursors = set()
     older_than = None
-    pages = new = overlaps = 0
+    pages = new = overlaps = quarantined = new_variants = 0
     stop_reason = "PAGE_LIMIT_REACHED"
     for page_no in range(max_pages):
         if page_no:
@@ -261,15 +346,24 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
         counts = archive.append_page(symbol, rows, next_cursor, stamp)
         new += counts["new_rows"]
         overlaps += counts["overlapping_rows"]
+        quarantined += counts["quarantined_revision_observations"]
+        new_variants += counts["new_revision_variants"]
         pages += 1
         if not next_cursor:
             stop_reason = "NO_FURTHER_CURSOR_RETURNED"
             break
         seen_cursors.add(next_cursor)
         cursor, header_key, older_than = next_cursor, page["header_key"], oldest
-    return {"status": "STAGED_UNVERIFIED_TIME_BASIS", "pages_received": pages,
-            "new_rows": new, "overlapping_rows": overlaps, "stop_reason": stop_reason,
-            "history_depth_limit_verified": False, **archive.summary(symbol)}
+    summary = archive.summary(symbol)
+    return {
+        "status": ("STAGED_WITH_QUARANTINED_REVISIONS"
+                   if summary["unresolved_conflicted_bars"] else "STAGED_UNVERIFIED_TIME_BASIS"),
+        "pages_received": pages,
+        "new_rows": new, "overlapping_rows": overlaps,
+        "quarantined_revision_observations_this_run": quarantined,
+        "new_revision_variants_this_run": new_variants,
+        "stop_reason": stop_reason,
+        "history_depth_limit_verified": False, **summary}
 
 
 def run(*, symbol="MNQZ26", max_pages=3, readcnt=180, path=DEFAULT_ARCHIVE) -> dict:
@@ -300,7 +394,9 @@ def main(argv=None) -> int:
         result = {"status": "STOPPED_SAFELY", "reason": str(exc), "execution_permitted": False,
                   "staging_preserved": True}
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result.get("status") in ("STAGED_UNVERIFIED_TIME_BASIS",) or args.inspect_only else 1
+    return 0 if result.get("status") in (
+        "STAGED_UNVERIFIED_TIME_BASIS", "STAGED_WITH_QUARANTINED_REVISIONS"
+    ) or args.inspect_only else 1
 
 
 if __name__ == "__main__":
