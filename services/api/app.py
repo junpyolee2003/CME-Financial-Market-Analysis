@@ -186,6 +186,12 @@ async def system_status(): return system_status_payload()
 async def runtime_status(): return runtime_status_payload()
 
 
+@app.get("/api/v1/runtime/regime-diagnostics")
+async def macro_regime_diagnostics():
+    from services.runtime.regime_diagnostics import regime_diagnostics_payload
+    return regime_diagnostics_payload()
+
+
 @app.get("/api/v1/events/stream")
 async def event_stream():
     async def updates():
