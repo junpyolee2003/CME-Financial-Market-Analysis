@@ -12,6 +12,7 @@ import {
 export function MacroWorkspace() {
   const [overview, setOverview] = useState<any>(null),
     [detail, setDetail] = useState<any>(null),
+    [reduced, setReduced] = useState<any>(null),
     [metric, setMetric] = useState<any>(null),
     [favorites, setFavorites] = useState<string[]>([]);
   useEffect(() => {
@@ -21,6 +22,9 @@ export function MacroWorkspace() {
       });
       void api.resource("/api/v1/dashboard/macro").then((r) => {
         if (r.ok) setDetail(r.data);
+      });
+      void api.resource("/api/v1/macro/reduced-regime").then((r) => {
+        if (r.ok) setReduced(r.data);
       });
     };
     load();
@@ -47,13 +51,20 @@ export function MacroWorkspace() {
           <h1>{ko(regime?.final_regime)}</h1>
           <p>
             {regime?.source_mode === "FROZEN_V2_OPERATIONAL_EXTENSION"
-              ? "동결된 2009-11~2025-12 보정표본과 모델 정의를 검증한 뒤 최신 시점만 연장 계산한 운영 레짐입니다."
-              : "검증 운영 레짐이 아직 없을 때 사용하는 최신 FRED·보조 시장 방향성 대체 판단입니다."}
+              ? (regime?.freshness_status === "STALE"
+                ? "이전 검증 레짐 기록입니다. 현재 판단으로 사용하지 않으며 최신 지표와 구분합니다."
+                : "동결된 2009-11~2025-12 보정표본과 모델 정의를 검증한 뒤 최신 시점만 연장 계산한 운영 레짐입니다.")
+              : regime?.source_mode === "REDUCED_FEATURE_MACRO_CONTEXT_V1"
+                ? "일부 원천이 없어 별도 축소형 규칙 분석으로 시장 환경을 설명합니다. 미검증 참고자료이며 매매 신호가 아닙니다."
+                : "검증 운영 레짐이 없거나 현재 지표가 부족합니다. 지금은 시장 국면을 확정하지 않습니다."}
             {" "}새 2026 관측을 보정표본에 추가하지 않습니다.
           </p>
           <p>
             계산시각 {regime?.effective_date?.slice(0, 16) ?? "—"} · 신뢰도 {pct(regime?.confidence)}
-            · {regime?.source_mode === "FROZEN_V2_OPERATIONAL_EXTENSION" ? "동결 보정표본 기반 운영 산출" : "방향성 대체 판단"}
+            · {regime?.source_mode === "FROZEN_V2_OPERATIONAL_EXTENSION"
+                ? (regime?.freshness_status === "STALE" ? "과거 검증값" : "동결 보정표본 기반 운영 산출")
+                : regime?.source_mode === "REDUCED_FEATURE_MACRO_CONTEXT_V1"
+                  ? "축소형 설명 분석 · 예측력 미검증" : "데이터 부족 · 분석 보류"}
             · 신뢰도는 확률이 아님
           </p>
         </div>
@@ -81,6 +92,56 @@ export function MacroWorkspace() {
           {frozenRegime?.effective_date?.slice(0,10) ?? "—"} · 6단계 분석계열 재적합 없음
         </p>
         <p>{overview?.explanation?.summary_ko}</p>
+      </section>
+      <section className="panel" data-testid="axis1-reduced-macro">
+        <h2>일부 데이터 누락 시 대체 매크로 분석</h2>
+        <p>
+          기존 31개 동결 레짐과 별도인 축소형 설명 분석입니다. 최신 FRED 관측의
+          성장·물가·금융긴축 자료를 비교하며, CPI·PCE는 전년동월비 물가상승률의 변화로 계산합니다.
+        </p>
+        {!reduced ? (
+          <p>축소형 데이터 진단 로딩 중 · 구버전 API인 경우 업데이트 필요</p>
+        ) : (
+          <>
+            <p>
+              분석 상태 <strong>{reduced.status}</strong> · 자료 충족률{" "}
+              {typeof reduced.data_coverage_ratio === "number"
+                ? `${Math.round(reduced.data_coverage_ratio * 100)}%`
+                : "미확인"}
+              {" · "}모형 성능 검증 <strong>미완료</strong> · 신규 매매 신호 생성 없음
+            </p>
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>분석 영역</th><th>사용 가능한 지표</th><th>최소 기준</th><th>방향 점수</th><th>누락 또는 지연</th></tr>
+                </thead>
+                <tbody>
+                  {([
+                    ["growth", "경기·고용"],
+                    ["inflation", "물가상승률 변화"],
+                    ["financial_tightness", "금리·신용 긴축"],
+                  ] as const).map(([key, title]) => {
+                    const row = reduced.family_coverage?.[key];
+                    return (
+                      <tr key={key}>
+                        <th>{title}</th>
+                        <td>{row?.usable_count ?? 0} / {row?.possible_count ?? 3}</td>
+                        <td>{row?.required_count ?? "—"}개 · {row?.coverage_met ? "충족" : "미충족"}</td>
+                        <td>{num(row?.direction_score)}</td>
+                        <td>{(row?.missing_dataset_ids ?? []).join(" · ") || "없음"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              현재 계산에 이용한 FRED 관측치의 원래 공표 시점·빈티지가 모두 검증된 것은 아닙니다.
+              투자전략용 예측 확률이나 실제 MNQ 주문 판단에는 사용하지 않습니다.
+              정보가 부족하면 시장 국면을 추측하지 않습니다.
+            </p>
+          </>
+        )}
       </section>
       <section className="block-grid" data-testid="macro-blocks">
         {Object.entries(detail?.blocks ?? {}).map(
