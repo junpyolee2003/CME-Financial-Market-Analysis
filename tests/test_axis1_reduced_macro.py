@@ -74,6 +74,8 @@ def test_reduced_macro_classifies_with_missing_move_ism_and_two_missing_fred(tmp
     # No MOVE, ISM, ICSA or T10YIE is supplied.
     result = reduced_macro_context(store=store, now=NOW)
     assert result["status"] == "REDUCED_DESCRIPTIVE_AVAILABLE"
+    assert result["freshness_label_ko"] == "현재 FRED 관측 기반 · 설명 분석"
+    assert result["refit_performed"] is False
     assert result["source_mode"] == "REDUCED_FEATURE_MACRO_CONTEXT_V1"
     assert result["family_coverage"]["growth"]["usable_count"] == 2
     assert result["family_coverage"]["inflation"]["usable_count"] == 2
@@ -99,6 +101,7 @@ def test_reduced_macro_has_no_regime_when_inflation_coverage_inadequate(tmp_path
     assert result["status"] == "INSUFFICIENT_CURRENT_INPUTS"
     assert result["final_regime"] == "INSUFFICIENT_CURRENT_INPUTS"
     assert result["freshness_status"] == "UNAVAILABLE"
+    assert result["freshness_label_ko"] == "입력자료 부족 · 분석 보류"
     assert result["execution_permitted"] is False
 
 
