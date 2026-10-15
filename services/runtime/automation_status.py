@@ -86,7 +86,7 @@ def record_job_result(
     failure_codes = {"FAILED", "SOURCE_ERROR", "PROVIDER_UNAVAILABLE", "UNAVAILABLE", "BLOCKED"}
     failed = error is not None or any(status in failure_codes for status in statuses)
     retained = any("RETAINED" in status for status in statuses) or (failed and bool(prior.get("last_successful_update")))
-    any_success = any(status in success_codes for status in statuses)
+    any_success = any(status in success_codes or status == "PARTIAL_SUCCESS" for status in statuses)
     if error is not None:
         latest_status = "FAILED"
     elif failed and any_success:
@@ -95,6 +95,8 @@ def record_job_result(
         latest_status = "FAILED"
     elif retained:
         latest_status = "DEGRADED_RETAINED_LAST_GOOD"
+    elif "PARTIAL_SUCCESS" in statuses:
+        latest_status = "PARTIAL_SUCCESS"
     elif any_success:
         latest_status = "SUCCESS"
     else:
