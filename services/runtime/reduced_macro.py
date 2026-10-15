@@ -205,6 +205,9 @@ def reduced_macro_context(*, store: RuntimeStateStore | None = None,
         "effective_date": now.isoformat(), "recorded_at": now.isoformat(),
         "computed_at": now.isoformat(), "freshness_status":
             "CURRENT_SCHEDULED" if status == "REDUCED_DESCRIPTIVE_AVAILABLE" else "UNAVAILABLE",
+        # The Next.js regimeSchema requires a safe display label for every regime.
+        "freshness_label_ko": ("현재 FRED 관측 기반 · 설명 분석" if status == "REDUCED_DESCRIPTIVE_AVAILABLE"
+                               else "입력자료 부족 · 분석 보류"),
         "realtime_claim": False, "pit_status": "CURRENT_FINAL_VINTAGE_NOT_HISTORICAL_PIT",
         "limitations": [
             "현재 FRED 관측을 활용한 축소형 규칙 기반 설명 모델입니다. 31개 입력의 검증된 동결 모델이 아닙니다.",
