@@ -6,7 +6,7 @@
 
 ## EVIDENCE — 실제 구현
 
-현재 위치: **Axis2 Stage2 B+ v2 구현·가상 실행·테스트 → 최종 CI/납품**. 기존 대화의 설계 85%/전체30%는 역사적 주관적 추정이며 이번 코드/운영 완료율로 바꾸지 않는다. 정확한 구현 범위는 기능·검증 표로 관리한다.
+현재 위치: **Axis2 Stage2 B+ v2 구현·가상 실행·테스트 → 최종 CI·브라우저 성공 및 납품 완료**. 기존 대화의 설계 85%/전체30%는 역사적 주관적 추정이며 이번 코드/운영 완료율로 바꾸지 않는다. 정확한 구현 범위는 기능·검증 표로 관리한다.
 
 `services/trading/bplus`에 Layer/Frame/bridge, 7프레임 기술 분석, 동결 1~3 확인, 이벤트/시나리오, 승인 선택·사이징, E0 위험, 주간 Governor, G0-G5/holdout, 다계약 FakeBroker·부분체결·보호/조기청산, 영속 setup/signal 및 C+를 연결했다. v1 1계약 모델/스키마는 보존하고 v2 FAKE 전용 스키마를 별도 추가했다. 기존 Axis1 설명 문맥을 재사용하고 PIT로 승격하지 않는다.
 
@@ -24,3 +24,7 @@ Stage1 BLOCKED, 실제 승인 전략0, 실제 OOS/공통 holdout B+ 비교 미�
 4. 다음은 실제 shadow·브로커 권위 대사·공유 owner/분산 lease·PG 대회 보드 검증이다. 계좌 호출·실행 활성화는 기존 별도 승인 경계를 따른다.
 
 이 체크포인트는 새 대화에서 원래 설계와 실제 구현, 합성 검증과 실데이터 승인, 가상 실행과 실제 계좌 운용을 혼동하지 않기 위한 것이다.
+
+## 최종 확정 실행 증거
+
+테스트한 코드 SHA `8366aeb1196eb7f252a99252f095ae666da70337`, 주 구현 `36d3313768ba8cd958a742a4df5ccc38c6310eab`. CI [38782005919](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38782005919) 4개 job SUCCESS. Python191+26+245, Next56·타입·빌드, Chromium3, 기존PG9+B+12 모두 통과. 실행 코드를 바꾸지 않은 최종 docs-only 기록 뒤에는 위 구현 SHA와 CI를 기준으로 이어간다. Stage1 BLOCKED/실데이터 전략 승인0/실제 주문0은 변함없다.

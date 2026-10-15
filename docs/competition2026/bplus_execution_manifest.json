@@ -26,7 +26,7 @@
     "scripts/validate_bplus_programgarden.py": "855ae79f6b2c33a474b8268fd63f92505fc23fc3c69d8a6a9ab776f1620ede27",
     "docs/competition2026/decision.bplus.v2.schema.json": "a08ceb6d7d45b7869b887377c578e95bdf7c317b6f3ecb4d66b809e54ef27bfe"
   },
-  "v1_schema_sha256": "195b38f7bc219d05ccc58f8c78a4369f33de3edca34408a7ff102cc7b6f83fcb",
+  "v1_schema_sha256": "caf825a8451de1ed6d129eecf516a3034c6ef6c106d960b31061e87019cd6b48",
   "real_data_strategy_approval_count": 0,
   "execution_permitted": false,
   "data_profitability_status": "NOT_VALIDATED",
