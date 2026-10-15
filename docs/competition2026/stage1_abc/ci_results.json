@@ -1,0 +1,25 @@
+{
+  "commit": "2231c44677e7ffa4b005c9315c762933d9002b4f",
+  "run_id": 38713978879,
+  "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38713978879",
+  "conclusion": "success",
+  "jobs": [
+    "stage1-pit-offline",
+    "isolated-mnq-tests",
+    "terminal-tests",
+    "programgarden-offline-parity"
+  ],
+  "counts": {
+    "stage1_pit": 26,
+    "mnq_isolation": 141,
+    "backend_full_history": 245,
+    "frontend": 54,
+    "chromium": 2,
+    "programgarden_offline_cases": 9
+  },
+  "typecheck": "PASS",
+  "next_production_build": "PASS",
+  "frozen_artifact_history_check": "PASS_IN_FULL_HISTORY_CI",
+  "data_zip_sha256": "5ab062873111659042cb4c6ce44540b469457756591ab6a31036a78614827329",
+  "data_zip_bytes": 3009099
+}
