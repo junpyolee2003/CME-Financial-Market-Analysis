@@ -74,7 +74,16 @@ def regime_diagnostics_payload(
     store = store or RuntimeStateStore()
     job = store.read("health", "JOB_regime") or {}
     last = _json(cache_root / "latest.json")
+    job_json = _json(cache_root / "job.json")
     run_id = last.get("run_id")
+    # latest.json is only published at the end of a run. Prefer the job's
+    # in-progress or failed run folder so an ongoing problem is not hidden by
+    # a previous day's successful/partial manifest.
+    in_progress_id = job_json.get("run_id")
+    if (isinstance(in_progress_id, str) and _RUN_ID.fullmatch(in_progress_id)
+            and job_json.get("state") in {"queued", "running", "partial", "complete", "failed"}
+            and (cache_root / "runs" / in_progress_id).is_dir()):
+        run_id = in_progress_id
     if not isinstance(run_id, str) or not _RUN_ID.fullmatch(run_id):
         run_id = None
     run_dir = cache_root / "runs" / run_id if run_id else None
@@ -85,7 +94,6 @@ def regime_diagnostics_payload(
     manifest = _json(run_dir / "manifest.json") if run_dir else {}
     regime = manifest.get("regime")
     regime = regime if isinstance(regime, dict) else {}
-    job_json = _json(cache_root / "job.json")
     last_good = _json(cache_root / "last_regime.json")
     good_id = last_good.get("run_id")
     if not isinstance(good_id, str) or not _RUN_ID.fullmatch(good_id):
@@ -112,7 +120,9 @@ def regime_diagnostics_payload(
     ]
 
     # Never disclose raw exception messages, local paths, tokens or raw manifest.
-    if required_input_failures or vintage_failures or missing_manual:
+    if job.get("latest_status") == "RUNNING" and not manifest:
+        overall = "COLLECTING_OR_CALCULATING"
+    elif required_input_failures or vintage_failures or missing_manual:
         overall = "INPUTS_BLOCKED"
     elif str(regime.get("status") or "").lower() == "ok":
         overall = "MODEL_COMPUTED"
