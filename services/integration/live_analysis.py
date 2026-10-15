@@ -16,9 +16,35 @@ from services.runtime.universe import current_universe_records
 from services.runtime.universe import current_universe_payload
 
 
+# Maximum observational age for a descriptive *current* fallback, not a
+# publication-time forecast or a guarantee that all revisions are point-in-time.
+_MACRO_OBSERVATION_MAX_AGE_DAYS = {
+    "GDPC1": 140, "UNRATE": 65, "ICSA": 21,
+    "CPILFENS": 75, "PCEPILFE": 75,
+    "T10YIE": 12, "DGS10": 12, "DFII10": 12,
+    "BAMLH0A0HYM2": 12,
+}
+
+
 def _observations(dataset_id: str) -> list[dict]:
     record = RuntimeStateStore().read("fred", dataset_id) or {}
-    return record.get("observations") or []
+    rows = record.get("observations") or []
+    if not rows:
+        return []
+    try:
+        now = datetime.now(timezone.utc)
+        collected = datetime.fromisoformat(record["last_successful_update"].replace("Z", "+00:00"))
+        observed = datetime.fromisoformat(str(rows[-1]["observation_date"])[:10] + "T00:00:00+00:00")
+        if collected.tzinfo is None:
+            return []
+        poll_age = (now - collected).total_seconds()
+        observation_age = (now.date() - observed.date()).days
+        max_age = _MACRO_OBSERVATION_MAX_AGE_DAYS.get(dataset_id, 12)
+        if not (0 <= poll_age <= 48 * 3600 and 0 <= observation_age <= max_age):
+            return []
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return []
+    return rows
 
 
 def _direction(dataset_id: str, *, inverse: bool = False, lookback: int = 1) -> int | None:
@@ -36,6 +62,23 @@ def _direction(dataset_id: str, *, inverse: bool = False, lookback: int = 1) -> 
 def _mean_vote(values: list[int | None]) -> tuple[float | None, int]:
     valid = [float(value) for value in values if value is not None]
     return (sum(valid) / len(valid), len(valid)) if valid else (None, 0)
+
+
+def _current_daily_auxiliary(record: dict) -> bool:
+    """Allow completed-weekend Yahoo context; reject stale replayed observations."""
+    try:
+        now = datetime.now(timezone.utc)
+        collected = datetime.fromisoformat(record["last_successful_update"].replace("Z", "+00:00"))
+        observed = datetime.fromisoformat(record["source_timestamp"].replace("Z", "+00:00"))
+        if collected.tzinfo is None or observed.tzinfo is None:
+            return False
+        return (
+            0 <= (now - collected).total_seconds() <= 24 * 3600
+            and -60 <= (now - observed).total_seconds() <= 5 * 86400
+            and record.get("source_role") == "AUXILIARY_CONTINUOUS_MARKET_CONTEXT"
+        )
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
 
 
 def _heuristic_regime_overlay() -> dict:
@@ -75,9 +118,9 @@ def _heuristic_regime_overlay() -> dict:
     vix = market_record(store, "VIX") or {}
     nq = market_record(store, "NQ") or {}
     risk_votes = []
-    if vix.get("change") is not None:
+    if _current_daily_auxiliary(vix) and vix.get("change") is not None:
         risk_votes.append(1 if float(vix["change"]) > 0 else -1)
-    if nq.get("change") is not None:
+    if _current_daily_auxiliary(nq) and nq.get("change") is not None:
         risk_votes.append(1 if float(nq["change"]) < 0 else -1)
     hy = _direction("BAMLH0A0HYM2")
     if hy is not None:
