@@ -124,17 +124,90 @@ def test_bad_response_no_raw_message_or_account_numbers():
     assert "secret" not in str(e.value)
 
 
-def test_page_overwrite_conflict_rolls_back_all_rows(tmp_path):
+def test_page_revision_quarantined_and_original_unchanged(tmp_path):
     db = history.StagingArchive(tmp_path / "e.sqlite3")
     stamp = "2026-10-15T03:12:00+00:00"
     old = _bar("20261015", "030000")
     db.append_page("MNQZ26", history.normalize_rows([old]), None, stamp)
     new = _bar("20261015", "025900")
     modified = _bar("20261015", "030000", close="30000.25")
-    with pytest.raises(history.HistoryError, match="CONFLICTING_HISTORICAL_BAR_REVISION"):
-        db.append_page("MNQZ26", history.normalize_rows([new, modified]), None,
-                       "2026-10-15T03:13:00+00:00")
-    assert db.summary("MNQZ26")["staged_unique_1m_bars"] == 1
+    result = db.append_page("MNQZ26", history.normalize_rows([new, modified]), None,
+                            "2026-10-15T03:13:00+00:00")
+    assert result == {"new_rows": 1, "overlapping_rows": 0,
+                      "quarantined_revision_observations": 1, "new_revision_variants": 1}
+    summary = db.summary("MNQZ26")
+    assert summary["staged_unique_1m_bars"] == 2
+    assert summary["unresolved_conflicted_bars"] == 1
+    assert summary["quarantined_revision_variants"] == 1
+    assert summary["recent_revision_examples"] == [{
+        "exchange_local": "20261015030000", "changed_fields": ["open", "close"],
+        "observations": 1}]
+    assert summary["research_ready"] is False
+    import sqlite3
+    with sqlite3.connect(db.path) as cx:
+        row = cx.execute(
+            "SELECT o,c FROM raw_bars WHERE contract='MNQZ26' AND local_time='030000'"
+        ).fetchone()
+        revised = cx.execute("SELECT o,c FROM bar_revisions WHERE local_time='030000'").fetchone()
+    assert row == ("30000", "30000")
+    assert revised == ("30000.25", "30000.25")
+
+
+def test_revisions_repeat_increments_sightings_without_overwrite(tmp_path):
+    db = history.StagingArchive(tmp_path / "repeat.sqlite3")
+    old = history.normalize_rows([_bar("20261015", "030000")])
+    revision = history.normalize_rows([_bar("20261015", "030000", close="30000.25")])
+    db.append_page("MNQZ26", old, None, "2026-10-15T03:00:00+00:00")
+    db.append_page("MNQZ26", revision, None, "2026-10-15T03:01:00+00:00")
+    result = db.append_page("MNQZ26", revision, None, "2026-10-15T03:02:00+00:00")
+    assert result["quarantined_revision_observations"] == 1
+    assert result["new_revision_variants"] == 0
+    summary = db.summary("MNQZ26")
+    assert summary["quarantined_revision_variants"] == 1
+    assert summary["quarantined_revision_observations_total"] == 2
+    assert summary["unresolved_conflicted_bars"] == 1
+
+
+def test_reformatted_same_price_not_classified_as_revision(tmp_path):
+    db = history.StagingArchive(tmp_path / "repr.sqlite3")
+    original = history.normalize_rows([_bar("20261015", "030000", close="30000")])
+    duplicate = history.normalize_rows([_bar("20261015", "030000", close="30000.00")])
+    db.append_page("MNQZ26", original, None, "2026-10-15T03:00:00+00:00")
+    counts = db.append_page("MNQZ26", duplicate, None, "2026-10-15T03:01:00+00:00")
+    assert counts["overlapping_rows"] == 1
+    assert counts["quarantined_revision_observations"] == 0
+
+
+def test_backfill_continues_across_quarantined_revision_and_paginates(tmp_path):
+    db = history.StagingArchive(tmp_path / "continuing.sqlite3")
+    stamp = "2026-10-15T03:12:00+00:00"
+    db.append_page("MNQZ26", history.normalize_rows(
+        [_bar("20261015", "030000"), _bar("20261015", "030100")]), None, stamp)
+    client, calls = _mock_client([
+        _response([_bar("20261015", "025900"),
+                   _bar("20261015", "030000", close="30000.25"),
+                   _bar("20261015", "030100")],
+                  cursor=("20261015", "025900"), cont="Y"),
+        _response([_bar("20261015", "025700"), _bar("20261015", "025800"),
+                   _bar("20261015", "025900")])
+    ])
+    ticks = iter([datetime(2026, 10, 15, 3, 20, i, tzinfo=timezone.utc)
+                  for i in (0, 1)])
+    with client:
+        result = history.collect(client, "REDACTED_TEST_TOKEN", "MNQZ26", db,
+                                 max_pages=25, sleep=lambda _: None,
+                                 clock=lambda: next(ticks))
+    assert len(calls) == 2
+    assert result["pages_received"] == 2
+    assert result["new_rows"] == 3
+    assert result["overlapping_rows"] == 2
+    assert result["quarantined_revision_observations_this_run"] == 1
+    assert result["new_revision_variants_this_run"] == 1
+    assert result["status"] == "STAGED_WITH_QUARANTINED_REVISIONS"
+    assert result["staged_unique_1m_bars"] == 5
+    assert result["unresolved_conflicted_bars"] == 1
+    assert result["stop_reason"] == "NO_FURTHER_CURSOR_RETURNED"
+    assert result["research_ready"] is False and result["execution_permitted"] is False
 
 
 def test_page_dedup_repeated_within_page_and_closed_boundary(tmp_path):
@@ -187,3 +260,47 @@ def test_inspect_only_requires_no_credentials_or_network(tmp_path, monkeypatch, 
     output = json.loads(capsys.readouterr().out)
     assert output["research_ready"] is False
     assert output["staged_unique_1m_bars"] == 0
+
+
+
+def test_migrates_existing_old_database_without_losing_bars(tmp_path):
+    import sqlite3
+    p = tmp_path / "legacy.sqlite3"
+    with sqlite3.connect(p) as db:
+        db.execute("""CREATE TABLE raw_bars(contract TEXT NOT NULL,
+                   interval_minutes INTEGER NOT NULL,local_date TEXT NOT NULL,local_time TEXT NOT NULL,
+                   o TEXT NOT NULL,h TEXT NOT NULL,l TEXT NOT NULL,c TEXT NOT NULL,
+                   volume TEXT NOT NULL,received_utc TEXT NOT NULL,
+                   PRIMARY KEY(contract,interval_minutes,local_date,local_time))""")
+        db.execute("""INSERT INTO raw_bars VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                   ("MNQZ26",1,"20261015","030000","30000.00","30000.25",
+                    "29999.75","30000.00","10","2026-10-15T03:12:00+00:00"))
+    archive=history.StagingArchive(p)
+    before=archive.summary("MNQZ26")
+    assert before["staged_unique_1m_bars"] == 1
+    same=history.normalize_rows([_bar("20261015","030000",close="30000")])
+    assert archive.append_page("MNQZ26",same,None,"2026-10-15T03:15:00+00:00")[
+        "overlapping_rows"] == 1
+    assert archive.summary("MNQZ26")["quarantined_revision_variants"] == 0
+
+
+def test_conflicting_within_page_still_stops_without_staging(tmp_path):
+    p=tmp_path/"corrupt.sqlite3"
+    a=_bar("20261015","030000")
+    b=_bar("20261015","030000",close="30000.25")
+    with pytest.raises(history.HistoryError,match="CONFLICTING_WITHIN_PAGE_BAR"):
+        history.normalize_rows([a,b])
+    assert history.StagingArchive(p).summary("MNQZ26")["staged_unique_1m_bars"]==0
+
+
+def test_revision_status_cli_is_not_error_but_remains_unapproved(tmp_path, monkeypatch, capsys):
+    db=history.StagingArchive(tmp_path/"status.sqlite3")
+    original=history.normalize_rows([_bar("20261015","030000")])
+    variant=history.normalize_rows([_bar("20261015","030000",close="30000.25")])
+    db.append_page("MNQZ26",original,None,"2026-10-15T03:20:00+00:00")
+    db.append_page("MNQZ26",variant,None,"2026-10-15T03:21:00+00:00")
+    monkeypatch.setattr(history,"DEFAULT_ARCHIVE",db.path)
+    assert history.main(["--inspect-only"])==0
+    result=json.loads(capsys.readouterr().out)
+    assert result["unresolved_conflicted_bars"]==1
+    assert result["revisions_quarantined_from_training"] is True
