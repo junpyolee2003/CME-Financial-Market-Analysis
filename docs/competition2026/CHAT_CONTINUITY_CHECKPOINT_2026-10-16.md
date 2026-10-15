@@ -48,3 +48,10 @@
 > GitHub 비공개 저장소 junpyolee2003/CME-Financial-Market-Analysis의 competition-mnq-2026 브랜치에 연결해 docs/competition2026/CHAT_CONTINUITY_CHECKPOINT_2026-10-16.md, docs/competition2026/AXIS2_STAGE2_BPLUS_DECISION_SPEC_2026-10-16.md, docs/competition2026/WORK_HANDOFF.md, Stage1 최종 QA 및 decision.schema.json을 먼저 읽어줘. 이전 채팅에서 합의한 CME MNQ 자동매매 Axis 2 Stage 2 B+의 결정사항을 이어가자. 이미 확정된 것을 재질문하지 말고 미확정/실제 구현된 사항을 구분해 Work 구현·검증 작업으로 진행해. 2026-10-19 전 대회 DEMO 주문 금지, 이후도 별도 실행 승인 전 주문 금지, 실계좌 금지. 매번 현재 위치, 전략 설계와 전체 프로젝트의 추정 진행률, 남은 단계를 짧게 표시해줘.
 
 참고: 새로운 채팅에 이전 대화 전체가 자동 전달되는 것은 아니므로 GitHub 연결과 위 문서 조회로 문맥을 복구해야 한다.
+
+## 6. 2026-10-16 이후 Work 실행 지시문 인계 추가
+
+- **[AXIS2_STAGE2_BPLUS_WORK_EXECUTION_ORDER_2026-10-16.md](AXIS2_STAGE2_BPLUS_WORK_EXECUTION_ORDER_2026-10-16.md)**에 위 확정 B+ 설계를 실제 코드·테스트·CI·커밋으로 구현하라는 최종 Work 지시문을 보존했다.
+- 이전 채팅에서는 이 지시문을 사용자에게 전달했고 Work에 복사·입력할 것을 안내했음. **Work가 실제 실행을 시작했는지, 어떤 코드를 커밋했는지, 클라우드에서 장시간 완료했는지는 확인되지 않음.** 새 채팅에서 GitHub 최신 커밋과 실제 Work 결과를 확인하라.
+- 새 채팅은 위 **실행 지시문 + B+ 통합 명세 + 최신 CHECKPOINT + WORK_HANDOFF**를 함께 읽고 다음 구현을 재개. 한글로 진행하며 사용자 확인된 결정을 다시 묻지 말 것.
+- 이 대화의 핵심 결정/현재 체크포인트를 저장한 것이며, 과거 채팅의 모든 문장을 원문 전사한 것은 아님.
