@@ -339,3 +339,18 @@ training-data QA decision with strict exclusion of 2026-09-22 missing
 minutes, thin early contract periods, unsettled recent bars, and all
 revision-conflicted timestamps. User confirmation required before
 approval or Work handoff.
+
+
+## Actual PC result — 60-page maximum, early-stop at 31 pages (2026-10-15)
+
+This is **real LS DEMO user-PC evidence**, not GitHub fixture CI.
+
+- 31 o3116 tick pages, 3,100 ticks received; 1,806 recent/boundary ticks excluded; **1,294 eligible ticks spanning three distinct older completed minutes**.
+- **BAR_CLOSE**: 1,294/1,294 tick prices within matched candle high-low; no mismatches. **BAR_START**: 835 matches, **459 mismatches**. In all three distinct minutes, BAR_START has at least one price mismatch and BAR_CLOSE has zero.
+- Actual return: `CLOSE_LABEL_SUPPORTED_BY_COMPLETED_TICKS_NOT_CERTIFIED`; the three-minute repeated result resolves the earlier single-minute/unfinished-candle conflict **in favor of close labels**, but is not a signed LS timestamp specification or full period-DST proof.
+- o3105 same-instant exchange-vs-Korea quote fields: -840 minutes, exactly in line with `o3103.timediff=-14`; under America/Chicago versus Asia/Seoul the two timestamps align at 0-second lag **on this observed date**.
+- Current chart label one minute ahead of the o3105 last-trade minute (trade second 05); supports close-labeled *forming* candle as well.
+- Calendar comparison: 54,000 staged originals, no candle labels outside the Chicago close-label plus documented Sep 7 Labor Day special-hours pattern; two post-roll unobserved tradable minutes on Sep 22, unverified no-trade or provider omission; 5 quarantined conflicting candle times.
+- `research_ready=false`, `execution_permitted=false` correctly still apply to the *unfiltered full staging* and any final training dataset. No staging modification or training export was performed.
+
+**Next concrete release decision:** perform a **targeted, non-synthetic, clean-span exclusion/eligibility test** on the already staged data, excluding conflicts and unverified Sept 22 minute gaps without silently claiming missing-volume truth; independently reconcile any remaining CME holiday exceptions in intended release dates, define DST handling before extrapolating post-November. No more repeated minute-label tick probing is warranted absent contradictory data. Do NOT conflate the `BAR_CLOSE` three-minute evidence with whole-dataset authorization.
