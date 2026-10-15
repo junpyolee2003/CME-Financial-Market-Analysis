@@ -79,8 +79,12 @@ def audit_archive(path: Path = DEFAULT_ARCHIVE, contract: str = "MNQZ26") -> dic
             # These are top *local-clock intervals*, NOT verified missing bars.
             gaps.sort(key=lambda g: g["elapsed_local_minutes"], reverse=True)
             revisions = db.execute(
-                """SELECT local_date,local_time,o,h,l,c,volume,variant_hash,changed_fields
-                   FROM bar_revisions WHERE contract=? AND interval_minutes=1""",
+                """SELECT r.local_date,r.local_time,r.o,r.h,r.l,r.c,r.volume,
+                          r.variant_hash,r.changed_fields,b.o,b.h,b.l,b.c,b.volume
+                   FROM bar_revisions r LEFT JOIN raw_bars b
+                     ON b.contract=r.contract AND b.interval_minutes=r.interval_minutes
+                    AND b.local_date=r.local_date AND b.local_time=r.local_time
+                   WHERE r.contract=? AND r.interval_minutes=1""",
                 (contract,))
             revision_count = invalid_revisions = 0
             conflicting_keys = set()
@@ -90,8 +94,18 @@ def audit_archive(path: Path = DEFAULT_ARCHIVE, contract: str = "MNQZ26") -> dic
                 invalid = not _valid_bar(row[:7])
                 if not invalid:
                     try:
-                        invalid = (_variant_hash(tuple(str(v) for v in row[2:7])) != row[7]
-                                   or not isinstance(json.loads(row[8]), list))
+                        recorded_fields = json.loads(row[8])
+                        original = row[9:14]
+                        expected_fields = ([field for field, old, new in
+                                            zip(BAR_FIELDS, original, row[2:7])
+                                            if Decimal(str(old)) != Decimal(str(new))]
+                                           if all(v is not None for v in original) else None)
+                        invalid = (
+                            _variant_hash(tuple(str(v) for v in row[2:7])) != row[7]
+                            or not isinstance(recorded_fields, list)
+                            or not expected_fields
+                            or recorded_fields != expected_fields
+                        )
                     except (ValueError, TypeError, InvalidOperation):
                         invalid = True
                 invalid_revisions += int(invalid)
