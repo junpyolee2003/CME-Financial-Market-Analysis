@@ -159,3 +159,5 @@ curve until it looks profitable. No guaranteed return.
 - [AXIS1_DASHBOARD_DATA_FRAMEWORK_AUDIT_2026-10-15.md](AXIS1_DASHBOARD_DATA_FRAMEWORK_AUDIT_2026-10-15.md): 최초 데이터 출처/PIT/분석 프레임워크 감사.
 
 1축 후속 개발자는 **새로운 코딩 전에 두 번째 (종합) 감사를 반드시 먼저 읽을 것.** 과거 Part 5A의 REUSE/COMPACT_EVIDENCE_ADAPTER 표기만으로 팀 연구 원본이 시스템에 합쳐졌다고 가정하지 말 것. 뉴스 시스템은 Gold(2채널)와 Silver(5채널) 두 개이며 silver 브랜치는 Part5A 기준 이후 추가 커밋이 있음. 현재 문서는 읽기 전용 감사이며 기능을 통합한 것 자체는 아니다.
+
+- [AXIS1_AUTOMATIC_INGESTION_MODEL_EXECUTION_AUDIT_2026-10-15.md](AXIS1_AUTOMATIC_INGESTION_MODEL_EXECUTION_AUDIT_2026-10-15.md): 11개 스케줄러 작업의 실제 시작 코드, 매크로 운영 레짐 실행 vs Part6 동결 조회 차이, CME 실시간 시세 부재, Gold/Silver 뉴스 미통합, 상태 API의 false-green 리스크, 읽기 전용 실서비스 검증 절차. **자동화 구현=24시간 실제 구동 아님**.
