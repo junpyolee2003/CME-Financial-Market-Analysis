@@ -165,3 +165,5 @@ curve until it looks profitable. No guaranteed return.
 - [AXIS1_LIVE_SCREENSHOT_TRIAGE_2026-10-15.md](AXIS1_LIVE_SCREENSHOT_TRIAGE_2026-10-15.md): 실제 사용자의 데이터 상태 화면(10월15일 KST)에서 확인된 공급자별 수집 성공, 매크로 레짐 DEGRADED, 일정보완 항목, 수정된 false-green/stale 모델 코드, 최신 CI와 후속 읽기 전용 진단.
 
 - [AXIS1_P0_REGIME_AUTOMATION_REPAIR_2026-10-15.md](AXIS1_P0_REGIME_AUTOMATION_REPAIR_2026-10-15.md): 실제 대시보드 실행 기록을 근거로 매크로 레짐 실패를 추적하고, 안전한 원천/빈티지/ISM 진단 API+UI, 부분 성공 레짐 보존, stale/false-green 차단 및 테스트를 정리한 1축 P0 인수 문서.
+
+- [AXIS1_REDUCED_MACRO_FALLBACK_V1_2026-10-15.md](AXIS1_REDUCED_MACRO_FALLBACK_V1_2026-10-15.md): **MOVE/ISM 등 일부 소스가 불능이어도 공식 FRED 지표로 계속 분석**하는 새 축소형 매크로 운영 엔진. 정규 31-input 검증 레짐 우선, 부분 결측 커버리지·CPI/PCE YoY 상승률 변화, 자동 FRED 수집/재산출, 별도 API/UI, 표본외 미검증 및 매매 금지 경계 명시.
