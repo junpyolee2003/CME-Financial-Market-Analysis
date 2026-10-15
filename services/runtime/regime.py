@@ -140,6 +140,16 @@ def refresh_operational_regime(store: RuntimeStateStore | None = None) -> dict:
     current = _latest_successful_summary(config)
     if code == 0 and current:
         return normalize_operational_summary(current, refresh_status="SUCCESS")
+    # The dashboard worker returns code=1 if *any* auxiliary dataset or
+    # non-model ALFRED series failed.  The verified 31-input model may still
+    # have produced and published a fresh valid regime in this same run.
+    # Such a result is PARTIAL, not a stale copy of yesterday's good model.
+    latest_id = read_json(config["cache_root"] / "latest.json", {}).get("run_id")
+    if (current and latest_id and current.get("run_id") == latest_id
+            and (prior is None or prior.get("run_id") != latest_id)):
+        payload = normalize_operational_summary(current, refresh_status="SUCCESS_MODEL_PARTIAL_COLLECTOR")
+        payload["collection_status"] = "PARTIAL_AUXILIARY_SOURCES"
+        return payload
     if current:
         payload = normalize_operational_summary(current, refresh_status="RETAINED_LAST_GOOD_AFTER_PARTIAL_REFRESH")
         payload["freshness_status"] = "STALE"
