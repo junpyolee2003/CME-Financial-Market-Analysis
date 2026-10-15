@@ -49,6 +49,8 @@ def test_market_pit_bridge_contract_source():
     assert replace(b,nq_active_contract='NQH27').blockers(T)==['CONTRACT_MONTH_MISMATCH']
     assert replace(b,verified=False).blockers(T)==['PRICE_BRIDGE_UNVERIFIED']
     assert b.to_mnq(100,T)==101
+    assert replace(b,mnq_price=None).blockers(T)==['PRICE_BRIDGE_NONFINITE']
+    assert replace(b,mnq_price=30000.13).blockers(T)==['ACTUAL_CONTRACT_OFF_TICK']
     future=replace(l['news'],received_at_utc=(T+timedelta(seconds=1)).isoformat())
     assert future.blockers(T,600)
     with pytest.raises(ValueError):replace(b,verified=False).to_mnq(100,T)
@@ -149,7 +151,9 @@ def test_registry_no_automatic_promotion_and_lifecycle(tmp_path):
 
 
 def test_broker_multicontract_partial_stop_priority_and_restart(tmp_path):
-    b=broker(tmp_path);assert b.submit_bplus(order(),3,T,.001)=='ACKNOWLEDGED'
+    b=broker(tmp_path)
+    with pytest.raises(ValueError,match='OFF_TICK'):b.submit_bplus(order(entry_reference=30000.13),3,T,.001)
+    assert b.submit_bplus(order(),3,T,.001)=='ACKNOWLEDGED'
     assert b.submit_bplus(order(),3,T,.001)=='ACKNOWLEDGED'
     with pytest.raises(ValueError):b.submit_bplus(order(stop_points=11),3,T,.001)
     b.on_bar(Bar(T+timedelta(minutes=5),30000,30002,29999,30001),fill_limit=1)

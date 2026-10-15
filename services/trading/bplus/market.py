@@ -3,6 +3,7 @@ from dataclasses import dataclass,field
 from datetime import datetime,timedelta
 from math import isfinite
 import re
+from .policy import finite
 from ..core import Bar
 from ..data import utc,CONTRACT
 FRAMES=('1w','1d','1h','15m','10m','5m','1m')
@@ -63,7 +64,8 @@ class PriceBridge:
     def blockers(self,now):
         if not CONTRACT.fullmatch(self.mnq_contract) or self.nq_active_contract!='NQ'+self.mnq_contract[3:]:return ['CONTRACT_MONTH_MISMATCH']
         if not self.verified or len(self.evidence_hash)!=64 or self.roll_method!='SYNCHRONIZED_ADDITIVE_OFFSET':return ['PRICE_BRIDGE_UNVERIFIED']
-        if not all(isfinite(x) and x>0 for x in (self.continuous_price,self.active_nq_price,self.mnq_price)):return ['PRICE_BRIDGE_NONFINITE']
+        if not finite(self.continuous_price,self.active_nq_price,self.mnq_price) or min(self.continuous_price,self.active_nq_price,self.mnq_price)<=0:return ['PRICE_BRIDGE_NONFINITE']
+        if any(abs(x/.25-round(x/.25))>1e-8 for x in (self.active_nq_price,self.mnq_price)):return ['ACTUAL_CONTRACT_OFF_TICK']
         age=(utc(now)-utc(self.quote_at_utc)).total_seconds()
         if age<0 or age>2:return ['PRICE_BRIDGE_STALE_OR_FUTURE']
         return []

@@ -90,6 +90,7 @@ class BPlusFakeBroker(FakeBroker):
         if type(quantity) is not int or quantity<1:raise ValueError('INTEGER_CONTRACTS_REQUIRED')
         if not CONTRACT.fullmatch(candidate['contract']) or candidate['side'] not in ('LONG','SHORT'):raise ValueError('ACTUAL_MNQ_MONTH_REQUIRED')
         if not finite(candidate['entry_reference'],candidate['stop_points'],candidate['target_points']) or min(candidate['entry_reference'],candidate['stop_points'],candidate['target_points'])<=0:raise ValueError('INVALID_PROTECTION')
+        if abs(candidate['entry_reference']/.25-round(candidate['entry_reference']/.25))>1e-8:raise ValueError('ACTUAL_CONTRACT_OFF_TICK')
         stop=ceil(candidate['stop_points']/.25)*.25;target=floor(candidate['target_points']/.25)*.25
         if target<.25:raise ValueError('TARGET_BELOW_ONE_TICK')
         oid=candidate['signal_id'];fingerprint=content_hash({'candidate':candidate,'quantity':quantity,'risk_fraction':risk_fraction})
