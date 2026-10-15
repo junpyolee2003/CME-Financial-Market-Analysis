@@ -11,6 +11,9 @@ from .data import utc
 ROOT=Path(__file__).resolve().parents[2]
 
 def validate_decision(value):
+    if value.get('schema_version')=='2.0.0':
+        from .bplus.schema import validate
+        return validate(value)
     # JSON Schema's number type accepts NaN in Python; reject it explicitly.
     json.dumps(value,allow_nan=False)
     schema=json.loads((ROOT/'docs/competition2026/decision.schema.json').read_text())

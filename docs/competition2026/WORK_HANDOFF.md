@@ -1,5 +1,10 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
+## 최신 Work 구현 증거 — 2026-10-16 B+ v2 (먼저 읽기)
+
+[구현 체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_BPLUS_IMPLEMENTED.md) → [실행 보고서·최종 CI](AXIS2_STAGE2_BPLUS_IMPLEMENTATION_2026-10-16.md) → [재현/복구 안내](AXIS2_STAGE2_BPLUS_RUNBOOK.md). 기존 설계와 새 Work 지시서 변경을 모두 보존했다. B+ v2 코드·Fake·PG·관제 검증을 구현했지만 Stage1 BLOCKED, 실데이터 전략 승인0, 외부 주문/계좌 접근0이다. 실제 OOS·대회 권한/호스팅·공식 주간 인정 기준은 아직 미검증이다. 아래 과거 체크포인트의 NOT IMPLEMENTED는 당시의 역사적 상태이며 최신 실제 범위는 위 보고서에 있다.
+
+
 Last prepared: 2026-10-15 (KST). Source of truth: GitHub private repository
 `junpyolee2003/CME-Financial-Market-Analysis`,
 development branch `competition-mnq-2026`. Preserve the original
@@ -396,3 +401,4 @@ Work's deliverable **before the tournament** is a thoroughly tested, operational
 실제 MNQ 31,809행에 공식 CPI PIT 특징 2개를 결합했습니다. 5분 6,356행·15분 2,116행, 소스·시리즈 판정 101항목, 실제 출력 2회 해시 재현 완료. LS 시간 정의·특별 세션·무거래/롤오버 한계로 최종 Stage 1은 **BLOCKED**이며 연구·주문 승인은 없습니다. 실데이터는 별도 제공하며 Git에는 코드·검증 메타데이터만 반영합니다.
 
 [최종 판정서](AXIS2_STAGE1_ABC_FINAL_2026-10-15.md) · [재현 실행기](AXIS2_STAGE1_RUNNER.md)
+

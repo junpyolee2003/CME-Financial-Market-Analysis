@@ -19,6 +19,7 @@ on:
       - terminal/**
       - requirements-mnq.txt
       - requirements-programgarden.txt
+      - scripts/validate_bplus_programgarden.py
       - scripts/validate_mnq_programgarden.py
 
 permissions:
@@ -54,6 +55,8 @@ jobs:
         env:
           PYTHONPATH: .
         run: python -m pytest -q tests/trading
+      - name: Execute reproducible BPlus synthetic engineering QA
+        run: python -m services.trading.bplus.qa --output data/runtime/bplus-ci-qa.json
 
 
   terminal-tests:
@@ -109,4 +112,6 @@ jobs:
       - name: Install isolated ProgramGarden runtime
         run: python -m pip install -r requirements-programgarden.txt
       - name: Validate native schema and run credential-free CodeNode parity
-        run: python scripts/validate_mnq_programgarden.py
+        run: |
+          python scripts/validate_mnq_programgarden.py
+          python scripts/validate_bplus_programgarden.py

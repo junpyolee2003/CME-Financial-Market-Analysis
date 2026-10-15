@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BPlus v2 FAKE-only snapshot",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "decision_id",
+    "decision_at_utc",
+    "mode",
+    "side",
+    "quantity",
+    "fake_entry_eligible",
+    "signal",
+    "account_risk",
+    "weekly",
+    "cplus",
+    "provenance",
+    "execution_permitted"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "decision_id": {
+      "type": "string",
+      "minLength": 8
+    },
+    "decision_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "mode": {
+      "const": "FAKE_PAPER"
+    },
+    "side": {
+      "enum": [
+        "LONG",
+        "SHORT",
+        "FLAT"
+      ]
+    },
+    "quantity": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "execution_permitted": {
+      "const": false
+    },
+    "fake_entry_eligible": {
+      "type": "boolean"
+    },
+    "signal": {
+      "type": "object",
+      "required": [
+        "side",
+        "quantity"
+      ],
+      "properties": {
+        "quantity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "side": {
+          "enum": [
+            "LONG",
+            "SHORT",
+            "FLAT"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "side": {
+            "const": "FLAT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "quantity": {
+            "const": 0
+          },
+          "fake_entry_eligible": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "fake_entry_eligible": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "side": {
+            "enum": [
+              "LONG",
+              "SHORT"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

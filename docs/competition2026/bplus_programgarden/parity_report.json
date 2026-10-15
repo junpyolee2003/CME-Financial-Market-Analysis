@@ -1,0 +1,89 @@
+{
+  "scope": "SYNTHETIC_PG_NATIVE_POLICY_PARITY_NOT_HOSTED_EXECUTION",
+  "passed": true,
+  "cases": [
+    {
+      "case": "valid_multi_contract",
+      "passed": true,
+      "quantity": 3,
+      "side": "LONG"
+    },
+    {
+      "case": "no_strategy",
+      "passed": true,
+      "quantity": 0,
+      "side": "FLAT"
+    },
+    {
+      "case": "stage1_blocked",
+      "passed": true,
+      "quantity": 0,
+      "side": "FLAT"
+    },
+    {
+      "case": "conflicting_short",
+      "passed": true,
+      "quantity": 3,
+      "side": "LONG"
+    },
+    {
+      "case": "negative_edge",
+      "passed": true,
+      "quantity": 0,
+      "side": "FLAT"
+    },
+    {
+      "case": "unapproved",
+      "passed": true,
+      "quantity": 0,
+      "side": "FLAT"
+    },
+    {
+      "case": "unknown_order",
+      "passed": true,
+      "quantity": 0,
+      "side": "FLAT"
+    },
+    {
+      "case": "soft_pause",
+      "passed": true,
+      "quantity": 0,
+      "side": "FLAT"
+    },
+    {
+      "case": "hard_lock",
+      "passed": true,
+      "quantity": 0,
+      "side": "FLAT"
+    },
+    {
+      "case": "margin_zero",
+      "passed": true,
+      "quantity": 0,
+      "side": "FLAT"
+    },
+    {
+      "case": "expanded_unapproved",
+      "passed": true,
+      "quantity": 0,
+      "side": "FLAT"
+    },
+    {
+      "case": "zero_risk",
+      "passed": true,
+      "quantity": 0,
+      "side": "FLAT"
+    }
+  ],
+  "library_versions": {
+    "programgarden": "2.6.5",
+    "programgarden-core": "2.6.2",
+    "programgarden-finance": "2.0.2"
+  },
+  "hosted_import_verified": false,
+  "full_ml_model_ported": false,
+  "broker_nodes": 0,
+  "external_mutations": 0,
+  "requires_independent_fenced_python_fake_coordinator": true,
+  "execution_permitted": false
+}

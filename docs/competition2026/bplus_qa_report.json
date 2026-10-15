@@ -1,0 +1,623 @@
+{
+  "execution_permitted": false,
+  "external_broker_mutations": 0,
+  "output_sha256_without_self": "221d352145986debf10cc857cee2125db372e18b43a8a109f1c22471c009f852",
+  "passed": true,
+  "preregistered_study_contract": {
+    "ablations": [
+      "BASELINE",
+      "FIXED_SIZE",
+      "ATR_SIZE",
+      "REGIME_CONTEXT",
+      "BPLUS_FULL"
+    ],
+    "dataset_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "execution_permitted": false,
+    "folds": [
+      {
+        "embargo_bars": 3,
+        "purge_bars": 3,
+        "train_end_exclusive": 747,
+        "validation_end_exclusive": 1000,
+        "validation_start": 753
+      },
+      {
+        "embargo_bars": 3,
+        "purge_bars": 3,
+        "train_end_exclusive": 997,
+        "validation_end_exclusive": 1250,
+        "validation_start": 1003
+      },
+      {
+        "embargo_bars": 3,
+        "purge_bars": 3,
+        "train_end_exclusive": 1247,
+        "validation_end_exclusive": 1500,
+        "validation_start": 1253
+      },
+      {
+        "embargo_bars": 3,
+        "purge_bars": 3,
+        "train_end_exclusive": 1497,
+        "validation_end_exclusive": 1750,
+        "validation_start": 1503
+      },
+      {
+        "embargo_bars": 3,
+        "purge_bars": 3,
+        "train_end_exclusive": 1747,
+        "validation_end_exclusive": 2000,
+        "validation_start": 1753
+      },
+      {
+        "embargo_bars": 3,
+        "purge_bars": 3,
+        "train_end_exclusive": 1997,
+        "validation_end_exclusive": 2250,
+        "validation_start": 2003
+      }
+    ],
+    "holdout_end_exclusive": 3000,
+    "holdout_start": 2400,
+    "parameters": {
+      "scope": "UNAPPROVED_RESEARCH"
+    },
+    "plan_hash": "369529fbb34cbbf5d25fd78b22f93bda90e53b6311780e918dc37dd4b0ad7737",
+    "scope": "PREREGISTRATION_REQUIRED_BEFORE_FINAL_HOLDOUT"
+  },
+  "real_approved_strategy_count": 0,
+  "research_gate_with_actual_stage1_block": {
+    "execution_permitted": false,
+    "expanded": false,
+    "gates": {
+      "G0": "BLOCKED",
+      "G1": "FAIL",
+      "G2": "INSUFFICIENT_EVIDENCE",
+      "G3": "FAIL",
+      "G4": "INSUFFICIENT_EVIDENCE",
+      "G5": "INSUFFICIENT_EVIDENCE"
+    },
+    "status": "INSUFFICIENT_EVIDENCE",
+    "thresholds_are_research_proposals": true
+  },
+  "schema_version": "2.0.0",
+  "scope": "SYNTHETIC_ENGINEERING_QA_NOT_PROFITABILITY",
+  "transcript": {
+    "closed": [
+      {
+        "kind": "POSITION_CLOSED",
+        "net_pnl_usd": -203.0,
+        "quantity": 1,
+        "reason": "HARD_STOP_FIRST_OR_GAP"
+      }
+    ],
+    "cplus_components": [
+      "macro",
+      "tactical",
+      "news",
+      "1w",
+      "1d",
+      "1h",
+      "15m",
+      "10m",
+      "5m",
+      "1m"
+    ],
+    "fresh_decision": "FLAT",
+    "held_side": "FLAT",
+    "initial": {
+      "account_risk": {
+        "consecutive_stops": 0,
+        "hard_latched": false,
+        "initial_equity": 100000.0,
+        "last_equity": 100000.0,
+        "pause_generation": 0,
+        "soft_latched": false,
+        "state": "NORMAL"
+      },
+      "analysis_context": {
+        "bias_is_profit_probability": false,
+        "news_bias": 0,
+        "structural_bias": 0,
+        "tactical_bias": 0
+      },
+      "blockers": [],
+      "contract": "MNQZ26",
+      "cplus": {
+        "analysis_snapshot_hash": "dfc4a07be6f785277bf1b2f5e7719cfd8c94a5d3cc587c7b244d408acea9d600",
+        "evaluated_components": [
+          "macro",
+          "tactical",
+          "news",
+          "1w",
+          "1d",
+          "1h",
+          "15m",
+          "10m",
+          "5m",
+          "1m"
+        ],
+        "required_after": null
+      },
+      "decision_at_utc": "2026-10-16T00:00:00+00:00",
+      "decision_id": "bplus-d3eea9c2bfd67923f12c717df76266ff",
+      "event_reaction": "UNCERTAIN",
+      "events": [],
+      "execution_permitted": false,
+      "fake_entry_eligible": true,
+      "fake_order_status": "ACKNOWLEDGED",
+      "layers": {
+        "macro": {
+          "available_at_utc": "2026-10-16T00:00:00+00:00",
+          "bias": 0,
+          "data_hash": "21b6f55f307de58e75ac42c9c0836de2ac4787427eeef8d5ab3226f28cb1478b",
+          "descriptive_only": true,
+          "version": "SYNTHETIC_QA_V1"
+        },
+        "news": {
+          "available_at_utc": "2026-10-16T00:00:00+00:00",
+          "bias": 0,
+          "data_hash": "21b6f55f307de58e75ac42c9c0836de2ac4787427eeef8d5ab3226f28cb1478b",
+          "descriptive_only": true,
+          "version": "SYNTHETIC_QA_V1"
+        },
+        "tactical": {
+          "available_at_utc": "2026-10-16T00:00:00+00:00",
+          "bias": 0,
+          "data_hash": "21b6f55f307de58e75ac42c9c0836de2ac4787427eeef8d5ab3226f28cb1478b",
+          "descriptive_only": true,
+          "version": "SYNTHETIC_QA_V1"
+        }
+      },
+      "mode": "FAKE_PAPER",
+      "provenance": {
+        "model_probabilities_validated": false,
+        "registry_hash": "955f62128517c33e2a36feeb722422219168c96a201226802950a4fccf11defe",
+        "scope": "SYNTHETIC_QA_ONLY",
+        "stage1_approved": false
+      },
+      "quantity": 3,
+      "schema_version": "2.0.0",
+      "selected_strategy": "SYNTHETIC_BREAKOUT",
+      "selection": {
+        "conflict_present": false,
+        "eligible_count": 1,
+        "execution_permitted": false,
+        "reason": "BEST_APPROVED_NET_UTILITY",
+        "rejected": [],
+        "selected": {
+          "approval_scope": "SYNTHETIC_QA_ONLY",
+          "approved_regimes": [
+            "TREND"
+          ],
+          "atr": 5.0,
+          "churn_penalty_r": 0.1,
+          "confirmation_policy": {
+            "atr_fraction": 0.1,
+            "max_wait_minutes": 15,
+            "required_bars": 1,
+            "tick_buffer": 1,
+            "version": "UNAPPROVED_RESEARCH_1"
+          },
+          "confirmed_at_utc": "2026-10-16T00:00:00+00:00",
+          "correlation_penalty_r": 0.1,
+          "cvar_loss_r": 0.5,
+          "family": "BREAKOUT",
+          "gates": {
+            "G0": "PASS",
+            "G1": "PASS",
+            "G2": "PASS",
+            "G3": "PASS",
+            "G4": "PASS",
+            "G5": "PASS"
+          },
+          "horizon_minutes": 15,
+          "level": 29626,
+          "mdd_fraction": 0.01,
+          "metric_unit": "R_NET_OF_COSTS",
+          "net_lcb_r": 1.0,
+          "operating_status": "NORMAL",
+          "pattern": "BREAKOUT",
+          "release_evidence_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "release_status": "APPROVED",
+          "research_parameters": true,
+          "selection_score_r": 0.79,
+          "setup_id": "setup-06cc5a18cad7bdef532de6a8",
+          "side": "LONG",
+          "signal_created_at_utc": "2026-10-16T00:00:00+00:00",
+          "signal_id": "sig-da656f3e2c9f8c8f69d758ca",
+          "signal_valid": true,
+          "stop_points": 7.5,
+          "strategy_id": "SYNTHETIC_BREAKOUT",
+          "target_points": 15.0,
+          "uncertainty_r": 0.1,
+          "version": "QA_2"
+        },
+        "weekly_evaluation_priority": "ELEVATED"
+      },
+      "side": "LONG",
+      "signal": {
+        "quantity": 3,
+        "setup_id": "setup-06cc5a18cad7bdef532de6a8",
+        "side": "LONG",
+        "signal_id": "sig-da656f3e2c9f8c8f69d758ca",
+        "stop_price": 29620.5,
+        "target_price": 29643.0
+      },
+      "sizing": {
+        "blockers": [],
+        "ceilings_usd": {
+          "daily": 1000.0,
+          "hard_headroom": 10000.0,
+          "portfolio": 1000.0,
+          "soft_headroom": 5950.0,
+          "trade": 100.0
+        },
+        "execution_permitted": false,
+        "per_contract_stop_loss_usd": 18.0,
+        "per_contract_stressed_loss_usd": 25.5,
+        "quantity": 3,
+        "research_contract_cap": 20,
+        "risk_fraction_applied": 0.001,
+        "total_stressed_loss_usd": 76.5
+      },
+      "strategy_health": [
+        {
+          "operating_status": "NORMAL",
+          "release_status": "APPROVED",
+          "strategy_id": "SYNTHETIC_BREAKOUT",
+          "version": "QA_2"
+        }
+      ],
+      "technical": {
+        "10m": {
+          "as_of": "2026-10-16T00:00:00+00:00",
+          "atr14": 5.0,
+          "bars": 210,
+          "bb": {
+            "lower": 29563.90231221599,
+            "middle": 29598.5,
+            "upper": 29633.09768778401
+          },
+          "causal_trendlines": {},
+          "close": 29627,
+          "evidence_families": [
+            "TREND_LEVEL",
+            "VOLATILITY_ENVELOPE",
+            "MOMENTUM",
+            "VOLUME"
+          ],
+          "fibonacci": {},
+          "ma": {
+            "100": 29478.5,
+            "20": 29598.5,
+            "200": 29328.5,
+            "50": 29553.5
+          },
+          "ma200_available": true,
+          "ma_distance_atr": {
+            "100": 29.7,
+            "20": 5.7,
+            "200": 59.7,
+            "50": 14.7
+          },
+          "ma_slope_atr": {
+            "100": 0.6,
+            "20": 0.6,
+            "200": 0.6,
+            "50": 0.6
+          },
+          "macd": {
+            "histogram": 0.0,
+            "line": 21.0,
+            "signal": 21.0
+          },
+          "score_is_probability": false,
+          "status": "COMPLETED_BAR_DESCRIPTIVE",
+          "volume_ratio20": 1.045346062052506
+        },
+        "15m": {
+          "as_of": "2026-10-16T00:00:00+00:00",
+          "atr14": 5.0,
+          "bars": 210,
+          "bb": {
+            "lower": 29563.90231221599,
+            "middle": 29598.5,
+            "upper": 29633.09768778401
+          },
+          "causal_trendlines": {},
+          "close": 29627,
+          "evidence_families": [
+            "TREND_LEVEL",
+            "VOLATILITY_ENVELOPE",
+            "MOMENTUM",
+            "VOLUME"
+          ],
+          "fibonacci": {},
+          "ma": {
+            "100": 29478.5,
+            "20": 29598.5,
+            "200": 29328.5,
+            "50": 29553.5
+          },
+          "ma200_available": true,
+          "ma_distance_atr": {
+            "100": 29.7,
+            "20": 5.7,
+            "200": 59.7,
+            "50": 14.7
+          },
+          "ma_slope_atr": {
+            "100": 0.6,
+            "20": 0.6,
+            "200": 0.6,
+            "50": 0.6
+          },
+          "macd": {
+            "histogram": 0.0,
+            "line": 21.0,
+            "signal": 21.0
+          },
+          "score_is_probability": false,
+          "status": "COMPLETED_BAR_DESCRIPTIVE",
+          "volume_ratio20": 1.045346062052506
+        },
+        "1d": {
+          "as_of": "2026-10-16T00:00:00+00:00",
+          "atr14": 5.0,
+          "bars": 210,
+          "bb": {
+            "lower": 29563.90231221599,
+            "middle": 29598.5,
+            "upper": 29633.09768778401
+          },
+          "causal_trendlines": {},
+          "close": 29627,
+          "evidence_families": [
+            "TREND_LEVEL",
+            "VOLATILITY_ENVELOPE",
+            "MOMENTUM",
+            "VOLUME"
+          ],
+          "fibonacci": {},
+          "ma": {
+            "100": 29478.5,
+            "20": 29598.5,
+            "200": 29328.5,
+            "50": 29553.5
+          },
+          "ma200_available": true,
+          "ma_distance_atr": {
+            "100": 29.7,
+            "20": 5.7,
+            "200": 59.7,
+            "50": 14.7
+          },
+          "ma_slope_atr": {
+            "100": 0.6,
+            "20": 0.6,
+            "200": 0.6,
+            "50": 0.6
+          },
+          "macd": {
+            "histogram": 0.0,
+            "line": 21.0,
+            "signal": 21.0
+          },
+          "score_is_probability": false,
+          "status": "COMPLETED_BAR_DESCRIPTIVE",
+          "volume_ratio20": 1.045346062052506
+        },
+        "1h": {
+          "as_of": "2026-10-16T00:00:00+00:00",
+          "atr14": 5.0,
+          "bars": 210,
+          "bb": {
+            "lower": 29563.90231221599,
+            "middle": 29598.5,
+            "upper": 29633.09768778401
+          },
+          "causal_trendlines": {},
+          "close": 29627,
+          "evidence_families": [
+            "TREND_LEVEL",
+            "VOLATILITY_ENVELOPE",
+            "MOMENTUM",
+            "VOLUME"
+          ],
+          "fibonacci": {},
+          "ma": {
+            "100": 29478.5,
+            "20": 29598.5,
+            "200": 29328.5,
+            "50": 29553.5
+          },
+          "ma200_available": true,
+          "ma_distance_atr": {
+            "100": 29.7,
+            "20": 5.7,
+            "200": 59.7,
+            "50": 14.7
+          },
+          "ma_slope_atr": {
+            "100": 0.6,
+            "20": 0.6,
+            "200": 0.6,
+            "50": 0.6
+          },
+          "macd": {
+            "histogram": 0.0,
+            "line": 21.0,
+            "signal": 21.0
+          },
+          "score_is_probability": false,
+          "status": "COMPLETED_BAR_DESCRIPTIVE",
+          "volume_ratio20": 1.045346062052506
+        },
+        "1m": {
+          "as_of": "2026-10-16T00:00:00+00:00",
+          "atr14": 5.0,
+          "bars": 210,
+          "bb": {
+            "lower": 29563.90231221599,
+            "middle": 29598.5,
+            "upper": 29633.09768778401
+          },
+          "causal_trendlines": {},
+          "close": 29627,
+          "evidence_families": [
+            "TREND_LEVEL",
+            "VOLATILITY_ENVELOPE",
+            "MOMENTUM",
+            "VOLUME"
+          ],
+          "fibonacci": {},
+          "ma": {
+            "100": 29478.5,
+            "20": 29598.5,
+            "200": 29328.5,
+            "50": 29553.5
+          },
+          "ma200_available": true,
+          "ma_distance_atr": {
+            "100": 29.7,
+            "20": 5.7,
+            "200": 59.7,
+            "50": 14.7
+          },
+          "ma_slope_atr": {
+            "100": 0.6,
+            "20": 0.6,
+            "200": 0.6,
+            "50": 0.6
+          },
+          "macd": {
+            "histogram": 0.0,
+            "line": 21.0,
+            "signal": 21.0
+          },
+          "score_is_probability": false,
+          "status": "COMPLETED_BAR_DESCRIPTIVE",
+          "volume_ratio20": 1.045346062052506
+        },
+        "1w": {
+          "as_of": "2026-10-16T00:00:00+00:00",
+          "atr14": 5.0,
+          "bars": 210,
+          "bb": {
+            "lower": 29563.90231221599,
+            "middle": 29598.5,
+            "upper": 29633.09768778401
+          },
+          "causal_trendlines": {},
+          "close": 29627,
+          "evidence_families": [
+            "TREND_LEVEL",
+            "VOLATILITY_ENVELOPE",
+            "MOMENTUM",
+            "VOLUME"
+          ],
+          "fibonacci": {},
+          "ma": {
+            "100": 29478.5,
+            "20": 29598.5,
+            "200": 29328.5,
+            "50": 29553.5
+          },
+          "ma200_available": true,
+          "ma_distance_atr": {
+            "100": 29.7,
+            "20": 5.7,
+            "200": 59.7,
+            "50": 14.7
+          },
+          "ma_slope_atr": {
+            "100": 0.6,
+            "20": 0.6,
+            "200": 0.6,
+            "50": 0.6
+          },
+          "macd": {
+            "histogram": 0.0,
+            "line": 21.0,
+            "signal": 21.0
+          },
+          "score_is_probability": false,
+          "status": "COMPLETED_BAR_DESCRIPTIVE",
+          "volume_ratio20": 1.045346062052506
+        },
+        "5m": {
+          "as_of": "2026-10-16T00:00:00+00:00",
+          "atr14": 5.0,
+          "bars": 210,
+          "bb": {
+            "lower": 29563.90231221599,
+            "middle": 29598.5,
+            "upper": 29633.09768778401
+          },
+          "causal_trendlines": {},
+          "close": 29627,
+          "evidence_families": [
+            "TREND_LEVEL",
+            "VOLATILITY_ENVELOPE",
+            "MOMENTUM",
+            "VOLUME"
+          ],
+          "fibonacci": {},
+          "ma": {
+            "100": 29478.5,
+            "20": 29598.5,
+            "200": 29328.5,
+            "50": 29553.5
+          },
+          "ma200_available": true,
+          "ma_distance_atr": {
+            "100": 29.7,
+            "20": 5.7,
+            "200": 59.7,
+            "50": 14.7
+          },
+          "ma_slope_atr": {
+            "100": 0.6,
+            "20": 0.6,
+            "200": 0.6,
+            "50": 0.6
+          },
+          "macd": {
+            "histogram": 0.0,
+            "line": 21.0,
+            "signal": 21.0
+          },
+          "score_is_probability": false,
+          "status": "COMPLETED_BAR_DESCRIPTIVE",
+          "volume_ratio20": 1.045346062052506
+        }
+      },
+      "weekly": {
+        "boundary_is_official": false,
+        "contest_score_formula": "UNVERIFIED_RETURN_PLUS_MDD",
+        "deadline_risk": "UNKNOWN_RULE",
+        "evaluation_interval_seconds": 60,
+        "execution_permitted": false,
+        "observed_completed_trades": 0,
+        "observed_entry_orders": 0,
+        "qualification_scope": "UNVERIFIED",
+        "remaining_open_seconds": null,
+        "remaining_wall_seconds_research_only": 259200.0,
+        "risk_override_allowed": false,
+        "rule_status": "RULE_UNVERIFIED",
+        "shortfall": null,
+        "target_minimum": 2,
+        "urgent_evaluation": true,
+        "warning": "NO_SAFE_CANDIDATE_MUST_NOT_FORCE_TRADE",
+        "week_end_utc": "2026-10-19T00:00:00+00:00",
+        "week_start_utc": "2026-10-12T00:00:00+00:00",
+        "weekly_qualified_trade_count": null,
+        "weekly_rule_version": "UNVERIFIED"
+      }
+    },
+    "partial_quantity": 1
+  },
+  "transcript_hash": "c387221c2f2761c4861c641c6d74094f8869970cd509770e81c5337d465b5ad7",
+  "two_run_reproducibility": "PASS"
+}

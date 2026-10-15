@@ -9,6 +9,11 @@ router=APIRouter(prefix='/api/v1/trading',tags=['competition development'])
 async def trading_status():
     return status_payload()
 
+@router.get('/bplus')
+async def bplus_status():
+    from services.trading.bplus.telemetry import status
+    return status()
+
 @router.get('/{section}')
 async def trading_section(section:str):
     payload=status_payload()
@@ -22,4 +27,6 @@ async def trading_halt(request:Request):
     provided=request.headers.get('authorization','')
     if len(expected)<32 or not hmac.compare_digest(provided,'Bearer '+expected):
         raise HTTPException(403,'AUTHENTICATED_PAPER_CONTROL_REQUIRED')
-    return halt_paper()
+    from services.trading.bplus.telemetry import halt as halt_bplus
+    legacy=halt_paper();bplus=halt_bplus()
+    return {**legacy,'halted':legacy['halted'] or bplus['halted'],'bplus':bplus}

@@ -1,5 +1,10 @@
 # 새 ChatGPT 대화 / Work 인계 체크포인트 — 2026-10-16 (KST)
 
+## 최신 Work 구현 증거 — 2026-10-16 B+ v2 (먼저 읽기)
+
+[구현 체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_BPLUS_IMPLEMENTED.md) → [실행 보고서·최종 CI](AXIS2_STAGE2_BPLUS_IMPLEMENTATION_2026-10-16.md) → [재현/복구 안내](AXIS2_STAGE2_BPLUS_RUNBOOK.md). 기존 설계와 새 Work 지시서 변경을 모두 보존했다. B+ v2 코드·Fake·PG·관제 검증을 구현했지만 Stage1 BLOCKED, 실데이터 전략 승인0, 외부 주문/계좌 접근0이다. 실제 OOS·대회 권한/호스팅·공식 주간 인정 기준은 아직 미검증이다. 아래 과거 체크포인트의 NOT IMPLEMENTED는 당시의 역사적 상태이며 최신 실제 범위는 위 보고서에 있다.
+
+
 **저장소/브랜치:** junpyolee2003/CME-Financial-Market-Analysis / competition-mnq-2026 (비공개).
 **설계 최상위 문서:** [Axis2 Stage2 B+ 통합 명세](AXIS2_STAGE2_BPLUS_DECISION_SPEC_2026-10-16.md).
 **현재 구현 증거:** [Work 인계](WORK_HANDOFF.md) / [Stage1 QA](AXIS2_STAGE1_ABC_FINAL_2026-10-15.md) / [Implementation Report](IMPLEMENTATION_REPORT.md) / [결정 스키마](decision.schema.json).
@@ -55,3 +60,4 @@
 - 이전 채팅에서는 이 지시문을 사용자에게 전달했고 Work에 복사·입력할 것을 안내했음. **Work가 실제 실행을 시작했는지, 어떤 코드를 커밋했는지, 클라우드에서 장시간 완료했는지는 확인되지 않음.** 새 채팅에서 GitHub 최신 커밋과 실제 Work 결과를 확인하라.
 - 새 채팅은 위 **실행 지시문 + B+ 통합 명세 + 최신 CHECKPOINT + WORK_HANDOFF**를 함께 읽고 다음 구현을 재개. 한글로 진행하며 사용자 확인된 결정을 다시 묻지 말 것.
 - 이 대화의 핵심 결정/현재 체크포인트를 저장한 것이며, 과거 채팅의 모든 문장을 원문 전사한 것은 아님.
+
