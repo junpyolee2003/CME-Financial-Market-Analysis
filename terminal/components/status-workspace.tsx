@@ -7,6 +7,7 @@ import { ExportBar } from "./workstation-tools";
 export function StatusWorkspace() {
   const [providers, setProviders] = useState<any[]>([]),
     [runtime, setRuntime] = useState<any>(null),
+    [regimeDiagnostics, setRegimeDiagnostics] = useState<any>(null),
     [error, setError] = useState("");
   useEffect(() => {
     const load = () => {
@@ -18,6 +19,9 @@ export function StatusWorkspace() {
       });
       void api.resource("/api/v1/dashboard/data-status").then((r) => {
         if (r.ok) setRuntime(r.data);
+      });
+      void api.resource("/api/v1/runtime/regime-diagnostics").then((r) => {
+        if (r.ok) setRegimeDiagnostics(r.data);
       });
     };
     load();
@@ -97,6 +101,71 @@ export function StatusWorkspace() {
             </tbody>
           </table>
         </div>
+      </section>
+      <section className="panel" data-testid="axis1-regime-diagnostics">
+        <h2>검증 매크로 레짐 · 자동 산출 장애 진단</h2>
+        <p>
+          실제 실행 기록에서 실패한 모델 원천·ALFRED 빈티지·ISM 수동 입력을 확인합니다.
+          이 표는 읽기 전용이며 동결 모델을 재학습하지 않습니다.
+        </p>
+        {!regimeDiagnostics ? (
+          <p>진단 API 조회 대기 · API가 구버전이라면 개발 브랜치 업데이트가 필요합니다.</p>
+        ) : (
+          <>
+            <p>
+              판단 상태 <Badge value={regimeDiagnostics.status} />
+              {" · "}스케줄러 <Badge value={regimeDiagnostics.scheduler?.latest_status ?? "UNKNOWN"} />
+              {" · "}최근 시도 {regimeDiagnostics.scheduler?.last_attempt ?? "기록 없음"}
+              {" · "}기존 정상 레짐 {regimeDiagnostics.last_good?.effective_date ?? "없음"}
+            </p>
+            <p>
+              최근 실행 {regimeDiagnostics.last_attempt?.run_id ?? "기록 없음"}
+              {" · "}진행 {regimeDiagnostics.last_attempt?.run_state ?? "미확인"}
+              {" · "}모델 산출 {regimeDiagnostics.last_attempt?.regime_status ?? "미확인"}
+            </p>
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>차단 분야</th>
+                    <th>실제 오류·지표</th>
+                    <th>조치</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>필수 모델 원천</th>
+                    <td>{(regimeDiagnostics.last_attempt?.required_model_input_failures ?? [])
+                      .map((row: any) => `${row.series_id} (${row.state})`).join(" · ") || "확인된 실패 없음 / 원자료 미기록 가능"}</td>
+                    <td>개별 공급자·최신 관측일·권한 점검</td>
+                  </tr>
+                  <tr>
+                    <th>ALFRED 빈티지</th>
+                    <td>{(regimeDiagnostics.last_attempt?.vintage_failures ?? [])
+                      .map((row: any) => `${row.series_id} (${row.state})`).join(" · ") || "확인된 실패 없음 / 원자료 미기록 가능"}</td>
+                    <td>공표시각·빈티지 원천 확인</td>
+                  </tr>
+                  <tr>
+                    <th>ISM 수동 입력</th>
+                    <td>{(regimeDiagnostics.last_attempt?.manual_inputs_needing_update ?? [])
+                      .map((row: any) => `${row.series_id} (기준월 ${row.latest_reference_month ?? "없음"} → 필요 ${row.expected_reference_month ?? "미확인"})`).join(" · ") || "확인된 갱신 필요 없음 / 원자료 미기록 가능"}</td>
+                    <td>검증된 ISM 수치만 반영 · 임의 추정 금지</td>
+                  </tr>
+                  <tr>
+                    <th>추가 보조 원천</th>
+                    <td>{(regimeDiagnostics.last_attempt?.auxiliary_input_failures ?? [])
+                      .map((row: any) => `${row.series_id} (${row.state})`).join(" · ") || "확인된 실패 없음 / 원자료 미기록 가능"}</td>
+                    <td>모델 필수 여부 분리 · 마지막 정상값 보존</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              원천 오류의 상세 문구·파일 경로·API 키는 표시하지 않습니다.
+              실패 목록이 비어 있어도 수집 성공이나 모델 정상 산출을 의미하지 않습니다.
+            </p>
+          </>
+        )}
       </section>
       <section className="panel">
         <h2>공급자 상태</h2>
