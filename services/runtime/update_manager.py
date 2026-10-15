@@ -23,7 +23,16 @@ class UpdateManager:
             symbol=specs[dataset].symbol if dataset in specs else dataset
             data=adapter.fetch(symbol);data.update(dataset_id=dataset,source_series_id=symbol)
             return data
-        return [self._persist("fred",series_id,lambda series_id=series_id:fetch_series(series_id)) for series_id in ids]
+        results=[self._persist("fred",series_id,lambda series_id=series_id:fetch_series(series_id)) for series_id in ids]
+        # Re-evaluate the independent, descriptive macro fallback even if some
+        # FRED sources fail.  A derived model failure must not overwrite
+        # successful official collection or the frozen-v2 research artifacts.
+        try:
+            from .reduced_macro import reduced_macro_context, DATASET_ID
+            self.store.write("regime",DATASET_ID,reduced_macro_context(store=self.store))
+        except Exception:
+            pass  # Request-time inference will still report input insufficiency.
+        return results
     def update_eia(self,dataset_ids: list[str] | None=None) -> list[dict]:
         wanted=set(dataset_ids or [spec.dataset_id for spec in EIA_SERIES]); adapter=EIAAdapter()
         return [self._persist("eia",spec.dataset_id,lambda spec=spec:adapter.fetch(spec)) for spec in EIA_SERIES if spec.dataset_id in wanted]
