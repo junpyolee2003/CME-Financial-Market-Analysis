@@ -26,7 +26,7 @@ TR = "o3103"
 CHART_URL = "https://openapi.ls-sec.co.kr:8080/overseas-futureoption/chart"
 DEFAULT_ARCHIVE = Path("data/runtime/competition2026/ls_mnq_history_staging.sqlite3")
 OK_CODES = {"0", "0000", "00000"}
-MAX_PAGES = 25
+MAX_PAGES = 100
 MAX_PAGE_SIZE = 180
 MIN_PACE_SECONDS = 1.1
 DATE = re.compile(r"^[0-9]{8}$")
@@ -139,8 +139,22 @@ def parse_page(payload: object, headers: httpx.Headers, symbol: str) -> dict:
     # cannot be safely reconstructed, even if a tr_cont_key is available.
     if header_flag == "Y" and not day:
         raise HistoryError("CONTINUATION_CURSOR_REQUIRED")
+    # Official o3103 defines timediff as a numeric "time difference" field.
+    # Record it verbatim for provenance, NEVER infer a timezone or UTC offset.
+    timediff = head.get("timediff")
+    if timediff is not None and str(timediff).strip():
+        try:
+            diff_value = Decimal(str(timediff).strip())
+        except (InvalidOperation, ValueError) as exc:
+            raise HistoryError("INVALID_PROVIDER_TIMEDIFF") from exc
+        if not diff_value.is_finite() or abs(diff_value) >= 10000:
+            raise HistoryError("INVALID_PROVIDER_TIMEDIFF")
+        timediff = format(diff_value.normalize(), "f")
+    else:
+        timediff = None
     return {"rows": records, "next_cursor": (day, clock) if day else None,
-            "header_flag": header_flag, "header_key": header_key}
+            "header_flag": header_flag, "header_key": header_key,
+            "provider_timediff": timediff}
 
 
 class StagingArchive:
@@ -166,6 +180,10 @@ class StagingArchive:
                 requested_at_utc TEXT NOT NULL, count INTEGER NOT NULL,
                 earliest_local TEXT, latest_local TEXT,
                 cursor_available INTEGER NOT NULL, PRIMARY KEY(contract,interval_minutes,requested_at_utc))""")
+            # Forward-compatible, additive SQLite migration; existing 4,502 bars untouched.
+            columns = {row[1] for row in db.execute("PRAGMA table_info(retrieval_pages)")}
+            if "provider_timediff" not in columns:
+                db.execute("ALTER TABLE retrieval_pages ADD COLUMN provider_timediff TEXT")
             db.execute("""CREATE TABLE IF NOT EXISTS bar_revisions(
                 contract TEXT NOT NULL, interval_minutes INTEGER NOT NULL,
                 local_date TEXT NOT NULL, local_time TEXT NOT NULL,
@@ -177,7 +195,7 @@ class StagingArchive:
                 PRIMARY KEY(contract, interval_minutes, local_date, local_time, variant_hash))""")
 
     def append_page(self, contract: str, rows: list[dict],
-                    next_cursor, received_utc: str) -> dict:
+                    next_cursor, received_utc: str, provider_timediff=None) -> dict:
         """Atomically stage a page; immutable originals and all revisions survive.
 
         A conflicting bar does NOT truncate the history backfill. It is kept
@@ -223,11 +241,14 @@ class StagingArchive:
                                AND variant_hash=?""",
                             (received_utc, *key, digest))
                     revisions += 1
-            db.execute("INSERT INTO retrieval_pages VALUES(?,?,?,?,?,?,?)",
+            db.execute("""INSERT INTO retrieval_pages
+                        (contract, interval_minutes, requested_at_utc, count,
+                         earliest_local, latest_local, cursor_available, provider_timediff)
+                        VALUES(?,?,?,?,?,?,?,?)""",
                        (contract, 1, received_utc, len(rows),
                         rows[0]["local_date"] + rows[0]["local_time"] if rows else None,
                         rows[-1]["local_date"] + rows[-1]["local_time"] if rows else None,
-                        int(next_cursor is not None)))
+                        int(next_cursor is not None), provider_timediff))
         return {"new_rows": added, "overlapping_rows": duplicates,
                 "quarantined_revision_observations": revisions,
                 "new_revision_variants": new_variants}
@@ -247,6 +268,10 @@ class StagingArchive:
                 """SELECT COUNT(*) FROM (
                    SELECT 1 FROM bar_revisions WHERE contract=? AND interval_minutes=1
                    GROUP BY local_date,local_time)""", (contract,)).fetchone()[0]
+            provider_diffs = [r[0] for r in db.execute(
+                """SELECT DISTINCT provider_timediff FROM retrieval_pages
+                   WHERE contract=? AND interval_minutes=1 AND provider_timediff IS NOT NULL
+                   ORDER BY provider_timediff LIMIT 12""", (contract,))]
             sample = db.execute(
                 """SELECT local_date||local_time, changed_fields, observations
                    FROM bar_revisions WHERE contract=? AND interval_minutes=1
@@ -264,6 +289,7 @@ class StagingArchive:
                  "observations": n} for t, changed, n in sample],
             "original_bars_immutable": True,
             "revisions_quarantined_from_training": True,
+            "provider_timediff_values_uninterpreted": provider_diffs,
             "timestamp_timezone_verified": False,
             "bar_close_semantics_verified": False,
             "session_calendar_verified": False, "research_ready": False,
@@ -343,7 +369,8 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
         if next_cursor and (next_cursor == cursor or next_cursor in seen_cursors):
             raise HistoryError("REPEATED_HISTORY_CURSOR")
         stamp = clock().astimezone(timezone.utc).isoformat()
-        counts = archive.append_page(symbol, rows, next_cursor, stamp)
+        counts = archive.append_page(symbol, rows, next_cursor, stamp,
+                                     provider_timediff=page["provider_timediff"])
         new += counts["new_rows"]
         overlaps += counts["overlapping_rows"]
         quarantined += counts["quarantined_revision_observations"]
