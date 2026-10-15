@@ -211,8 +211,11 @@ def test_yahoo_stale_max_history_gets_real_recent_bars_without_relabeling(monkey
         return {'chart':{'result':[{'timestamp':[stamp],'meta':{},'indicators':{'quote':[{'open':[price],'high':[price+1],'low':[price-1],'close':[price],'volume':[10]}]}}]}}
     old=int((datetime.now(timezone.utc)-timedelta(days=30)).timestamp())
     recent=int((datetime.now(timezone.utc)-timedelta(days=1)).timestamp())
-    monkeypatch.setattr(market,'fetch',lambda url,params:json.dumps(payload(old,100) if params['range']=='max' else payload(recent,101)))
+    maximum=payload(old,100)
+    r=maximum['chart']['result'][0];r['timestamp'].append(int(datetime.now(timezone.utc).timestamp()))
+    for k in ('open','high','low','close','volume'):r['indicators']['quote'][0][k].append(999)
+    monkeypatch.setattr(market,'fetch',lambda url,params:json.dumps(maximum if params['range']=='max' else payload(recent,101)))
     r=market.YahooMarketContextAdapter().fetch('NQ')
-    assert len(r['bars'])==2 and r['bars'][0]['close']==100 and r['bars'][1]['close']==101
+    assert len(r['bars'])==3 and r['bars'][0]['close']==100 and r['bars'][1]['close']==101
     assert r['recent_window_status']=='OBSERVED_RECENT_BARS_MERGED'
     assert not r['actual_contract'] and not r['realtime_claim']

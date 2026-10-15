@@ -78,8 +78,10 @@ class YahooMarketContextAdapter:
         # Some Yahoo maximum-history responses lag the recent window. Fetch an
         # independent official Yahoo recent window and merge observed bars only;
         # never advance a stale observation date merely because it was polled.
-        latest_day=max(datetime.fromisoformat(b["event_time"]).date() for b in bars)
-        if (datetime.now(timezone.utc).date()-latest_day).days>5:
+        today=datetime.now(timezone.utc).date()
+        completed_days=[datetime.fromisoformat(b["event_time"]).date() for b in bars if datetime.fromisoformat(b["event_time"]).date()<today]
+        latest_day=max(completed_days) if completed_days else None
+        if latest_day is None or (today-latest_day).days>5:
             try:
                 recent_raw=json.loads(fetch(self.endpoint.format(symbol=quote(symbol,safe="")),
                     {"range":"1mo","interval":"1d","includePrePost":"false","events":"div,splits"}))
