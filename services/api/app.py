@@ -78,6 +78,12 @@ async def macro_overview(): return overview_payload()
 async def macro_regime(): return regime_payload()
 
 
+@app.get("/api/v1/macro/reduced-regime")
+async def macro_reduced_regime():
+    from services.runtime.reduced_macro import reduced_macro_context
+    return reduced_macro_context()
+
+
 @app.get("/api/v1/macro/operational-regime")
 async def macro_operational_regime():
     from services.integration.live_analysis import operational_regime_overlay
