@@ -5,7 +5,7 @@ descriptive decision support only and is recomputed from the latest runtime stor
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from math import isfinite
 
 import pandas as pd
@@ -284,13 +284,31 @@ def _strategy_direction(value: object) -> int | None:
     return None
 
 
+def _current_fast_proxy(record: dict, *, now: datetime | None = None) -> bool:
+    """Do not score a cached 1m proxy after collection stops or during replay."""
+    if record.get("source_role") != "REALTIME_TRADFI_PROXY_NOT_CME":
+        return False
+    now = now or datetime.now(timezone.utc)
+    try:
+        source_at = datetime.fromisoformat(record["source_timestamp"].replace("Z", "+00:00"))
+        fetched_at = datetime.fromisoformat(record["last_successful_update"].replace("Z", "+00:00"))
+        if source_at.tzinfo is None or fetched_at.tzinfo is None:
+            return False
+        source_age = (now - source_at).total_seconds()
+        fetch_age = (now - fetched_at).total_seconds()
+        return -15 <= source_age <= 180 and -15 <= fetch_age <= 180
+    except (KeyError, AttributeError, TypeError, ValueError):
+        return False
+
+
 def scenario_context(asset: str, technical: dict | None = None, frozen_strategy: dict | None = None) -> dict:
     asset = asset.upper()
     regime = operational_regime_overlay()
     technical = technical or {}
     indicators = technical.get("indicators") or {}
     store = RuntimeStateStore()
-    fast = store.read("fast_market", f"{asset}_FAST_MARKET_OVERLAY") or {}
+    raw_fast = store.read("fast_market", f"{asset}_FAST_MARKET_OVERLAY") or {}
+    fast = raw_fast if _current_fast_proxy(raw_fast) else {}
     factors = []
 
     trend = indicators.get("trend_state")
@@ -324,11 +342,12 @@ def scenario_context(asset: str, technical: dict | None = None, frozen_strategy:
         "directional_score": fast.get("directional_score"),
         "volatility_state": fast.get("volatility_state"),
         "volume_state": fast.get("volume_state"),
-        "source_timestamp": fast.get("source_timestamp"),
-        "source_role": fast.get("source_role"),
+        "source_timestamp": raw_fast.get("source_timestamp"),
+        "source_role": raw_fast.get("source_role"),
+        "source_freshness": "CURRENT_PROXY" if fast else "STALE_OR_UNAVAILABLE",
         "actual_contract": False,
         "cme_realtime_claim": False,
-        "core_scenario_score_input": True,
+        "core_scenario_score_input": False,
         "execution_price_input": False,
     }
     factors.append(fast_factor)
@@ -352,7 +371,8 @@ def scenario_context(asset: str, technical: dict | None = None, frozen_strategy:
     )
 
     score_map = {"SUPPORTIVE": 1, "ADVERSE": -1, "MIXED": 0}
-    score = sum(score_map[row["state"]] for row in factors)
+    # Intraday Binance proxy is a supplemental modifier, never the core score.
+    score = sum(score_map[row["state"]] for row in factors if row["factor"] != "fast_market_intraday_proxy")
     state = "SUPPORTIVE_CONTEXT" if score >= 2 else "ADVERSE_CONTEXT" if score <= -2 else "MIXED_CONTEXT"
 
     research_bias = (frozen_strategy or {}).get("research_bias")
@@ -382,7 +402,9 @@ def scenario_context(asset: str, technical: dict | None = None, frozen_strategy:
         "factors": factors,
         "supplemental_fast_factor": fast_factor,
         "fast_market_overlay": fast or {
-            "status": "AWAITING_FAST_MARKET_REFRESH",
+            "status": "STALE_OR_UNAVAILABLE",
+            "source_timestamp": raw_fast.get("source_timestamp"),
+            "source_role": raw_fast.get("source_role"),
             "actual_contract": False,
             "cme_realtime_claim": False,
         },
