@@ -1,0 +1,569 @@
+[
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "contract",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "local_close_label",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "utc_close_candidate",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "open",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "high",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "low",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "close",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "volume",
+    "dtype": "int64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_CONTRACTS_RECORDED_BY_LS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "source",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "research_approved",
+    "dtype": "bool",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "decision_time_utc",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "session_date",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "segment_id",
+    "dtype": "int64",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "segment_start",
+    "dtype": "bool",
+    "null_policy": "AS_RECORDED",
+    "role": "MASK",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "return_1m",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "price_received_at_utc",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "price_time_status",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "price_availability_status",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "calendar_status",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "execution_permitted",
+    "dtype": "bool",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "session_complete_under_regular_template",
+    "dtype": "bool",
+    "null_policy": "AS_RECORDED",
+    "role": "MASK",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m5__open",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m5__high",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m5__low",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m5__close",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m5__volume",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_CONTRACTS_RECORDED_BY_LS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m5__feature_available_at_utc",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m5__missing",
+    "dtype": "bool",
+    "null_policy": "AS_RECORDED",
+    "role": "MASK",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m15__open",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m15__high",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m15__low",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m15__close",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_INDEX_POINTS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m15__volume",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "PRICE_FEATURE_CONDITIONAL_CLOCK",
+    "source": "LS_MNQZ26_CONDITIONAL",
+    "unit": "MNQ_CONTRACTS_RECORDED_BY_LS"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m15__feature_available_at_utc",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "m15__missing",
+    "dtype": "bool",
+    "null_policy": "AS_RECORDED",
+    "role": "MASK",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_ALL_NSA_INDEX",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "FEATURE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_ALL_NSA_INDEX__missing",
+    "dtype": "bool",
+    "null_policy": "AS_RECORDED",
+    "role": "MASK",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_ALL_NSA_INDEX__available_at_utc",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_ALL_NSA_INDEX__published_at_utc",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_ALL_NSA_INDEX__observed_for",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_ALL_NSA_INDEX__source_id",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_ALL_NSA_INDEX__vintage_id",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_ALL_NSA_INDEX__evidence_sha256",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_ALL_NSA_INDEX__age_seconds",
+    "dtype": "float64",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_CORE_NSA_INDEX",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "FEATURE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_CORE_NSA_INDEX__missing",
+    "dtype": "bool",
+    "null_policy": "AS_RECORDED",
+    "role": "MASK",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_CORE_NSA_INDEX__available_at_utc",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_CORE_NSA_INDEX__published_at_utc",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_CORE_NSA_INDEX__observed_for",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_CORE_NSA_INDEX__source_id",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_CORE_NSA_INDEX__vintage_id",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_CORE_NSA_INDEX__evidence_sha256",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1__BLS_CPI_CORE_NSA_INDEX__age_seconds",
+    "dtype": "float64",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
+    "unit": "index_1982_84_100"
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1_features_attached",
+    "dtype": "bool",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "axis1_nonmissing_features",
+    "dtype": "int64",
+    "null_policy": "AS_RECORDED",
+    "role": "PROVENANCE",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "partition",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "SPLIT",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "split",
+    "dtype": "object",
+    "null_policy": "AS_RECORDED",
+    "role": "SPLIT",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "target_return_5m",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "TARGET",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "target_end_5m_utc",
+    "dtype": "object",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "TARGET",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "target_return_5m__missing",
+    "dtype": "bool",
+    "null_policy": "AS_RECORDED",
+    "role": "MASK",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "target_return_15m",
+    "dtype": "float64",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "TARGET",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "target_end_15m_utc",
+    "dtype": "object",
+    "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
+    "role": "TARGET",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  },
+  {
+    "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
+    "column": "target_return_15m__missing",
+    "dtype": "bool",
+    "null_policy": "AS_RECORDED",
+    "role": "MASK",
+    "source": "DERIVED_OR_PROVENANCE",
+    "unit": ""
+  }
+]

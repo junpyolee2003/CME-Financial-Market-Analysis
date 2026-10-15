@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "actual_rows_by_minutes": {
+    "1": 31809,
+    "5": 6356,
+    "15": 2116
+  },
+  "verified_nonmissing_pit_cells_all_resolutions": 80562,
+  "output_hashes_verified": 17,
+  "feature_availability_violations": 0,
+  "target_split_violations": 0,
+  "aggregation_mismatches": 0,
+  "context_segment_violations": 0,
+  "execution_permitted": false
+}

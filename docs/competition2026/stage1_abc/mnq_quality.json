@@ -1,0 +1,37 @@
+{
+  "actual_dst_transition_in_sample": false,
+  "candidate_rows": 31809,
+  "complete_15m_bars": 2116,
+  "complete_5m_bars": 6356,
+  "complete_regular_sessions": 21,
+  "conflicting_timestamps_quarantined": 5,
+  "continuity_boundaries": 30,
+  "continuous_roll_series_created": false,
+  "execution_permitted": false,
+  "full_special_calendar_attested": false,
+  "incomplete_bars_quarantined": 1,
+  "incomplete_labels": [
+    "20261015012000"
+  ],
+  "input_candidate_rows": 31810,
+  "input_derivation_checks": {
+    "supplied_15m_closes_equal": true,
+    "supplied_15m_volumes_equal": true,
+    "supplied_5m_closes_equal": true,
+    "supplied_5m_volumes_equal": true,
+    "supplied_returns_equal": true
+  },
+  "kst_minus_chicago_hours": 14,
+  "ohlcv_errors": 0,
+  "pre_reference_rows_excluded": 22181,
+  "raw_equality_mismatches": 0,
+  "raw_rows": 54000,
+  "raw_sha256": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+  "raw_sha256_after_read": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+  "segments": 31,
+  "status": "QA_COMPLETED_CONDITIONAL_PROVIDER_CLOCK",
+  "tick_size_errors": 0,
+  "timezone": "America/Chicago_CONDITIONAL",
+  "valid_1m_returns": 31778,
+  "vendor_time_certified": false
+}

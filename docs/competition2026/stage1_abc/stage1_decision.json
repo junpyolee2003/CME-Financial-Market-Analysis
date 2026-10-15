@@ -1,0 +1,30 @@
+{
+  "A": "COMPLETED_CONDITIONAL_MNQ_CLOCK_CALENDAR",
+  "B": "COMPLETED_SOURCE_QUALIFICATION",
+  "C": "REAL_TWO_FEATURE_PIT_JOIN_COMPLETED_CONDITIONAL_PRICE_CLOCK",
+  "actual_rows_15m": 2116,
+  "actual_rows_1m": 31809,
+  "actual_rows_5m": 6356,
+  "approved_for_unqualified_research": false,
+  "blocks": [
+    "LS official bar timezone/end-label definition remains unconfirmed",
+    "Full instrument-specific special-hours and no-trade/missing-bar policy not independently attested",
+    "Single contract post-thin-period filter is not a certified continuous front-month rollover map",
+    "Historical public CPI availability plus 60s research buffer is not measured historical system/feed receipt"
+  ],
+  "execution_permitted": false,
+  "pit_features": 2,
+  "price_only_misrepresented_as_integrated": false,
+  "price_range_utc": [
+    "2026-09-14T05:00:00+00:00",
+    "2026-10-15T06:19:00+00:00"
+  ],
+  "real_event_rows": 18,
+  "source_class_counts": {
+    "CONDITIONAL": 25,
+    "NOT_PIT_SAFE": 74,
+    "PIT_READY": 2
+  },
+  "stage1": "BLOCKED",
+  "synthetic_data_used": false
+}

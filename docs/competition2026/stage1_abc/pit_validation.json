@@ -1,0 +1,15 @@
+{
+  "availability_scope": "PUBLICATION_HISTORY_NOT_HISTORICAL_SYSTEM_RECEIPT",
+  "eligible_feature_count": 2,
+  "execution_permitted": false,
+  "future_feature_violations": 0,
+  "missing_by_feature": {
+    "BLS_CPI_ALL_NSA_INDEX": 0,
+    "BLS_CPI_CORE_NSA_INDEX": 0
+  },
+  "nonmissing_feature_cells": 63618,
+  "price_rows": 31809,
+  "research_approved": false,
+  "rows_with_real_axis1": 31809,
+  "status": "REAL_AXIS1_JOIN_CONDITIONAL_MNQ_CLOCK"
+}

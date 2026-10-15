@@ -379,3 +379,10 @@ The user explicitly clarified the pre-competition scope on 2026-10-15.
 
 Work's deliverable **before the tournament** is a thoroughly tested, operationally ready MODEL/STRATEGY/SYSTEM PACKAGE awaiting activation; it is NOT an early live paper-trading operation. The system should eventually manage trades autonomously after verification and the user's explicit activation, without per-trade approvals, subject to hard risk gates. Preserve this distinction in the dashboard, documentation and ProgramGarden chatbot prompt.
 
+
+
+## Axis 2 Stage 1 A·B·C — 2026-10-15
+
+실제 MNQ 31,809행에 공식 CPI PIT 특징 2개를 결합했습니다. 5분 6,356행·15분 2,116행, 소스·시리즈 판정 101항목, 실제 출력 2회 해시 재현 완료. LS 시간 정의·특별 세션·무거래/롤오버 한계로 최종 Stage 1은 **BLOCKED**이며 연구·주문 승인은 없습니다. 실데이터는 별도 제공하며 Git에는 코드·검증 메타데이터만 반영합니다.
+
+[최종 판정서](AXIS2_STAGE1_ABC_FINAL_2026-10-15.md) · [재현 실행기](AXIS2_STAGE1_RUNNER.md)

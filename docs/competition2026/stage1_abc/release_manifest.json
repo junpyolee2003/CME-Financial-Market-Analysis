@@ -1,0 +1,83 @@
+{
+  "baseline_github_head": "b090c58cd8dbd3f65837236dcd25e4070f37a26f",
+  "code_sha256": {
+    "__init__.py": "358a80d0caf6f9c75e0434e63011f54f7e7b7bc8aeac3b62bc64419559ba3524",
+    "market_qa.py": "f633ae055f4fd4e60e0c95b880803cf6f7e0148cdfc9dd58846bdcc8afe4a04b",
+    "pit.py": "30634551a14f061f3c58019c60a384e7f1c3daa18a442d359ce8f666ffdb4046",
+    "runner.py": "c73a2ee5ce7f7b46b9878d3df5c70aa75088db75823f8c526f1f975e3da0da03",
+    "sources.py": "8cda9bddba595acfb5df5db63d75522f71f4c526b3155b37b94c58d8ad2a0b17",
+    "verify.py": "dffdfacff64ddd927f660f0397a603645d9c4ada3387fd83c75d37aa9525c2bc"
+  },
+  "decision": {
+    "A": "COMPLETED_CONDITIONAL_MNQ_CLOCK_CALENDAR",
+    "B": "COMPLETED_SOURCE_QUALIFICATION",
+    "C": "REAL_TWO_FEATURE_PIT_JOIN_COMPLETED_CONDITIONAL_PRICE_CLOCK",
+    "actual_rows_15m": 2116,
+    "actual_rows_1m": 31809,
+    "actual_rows_5m": 6356,
+    "approved_for_unqualified_research": false,
+    "blocks": [
+      "LS official bar timezone/end-label definition remains unconfirmed",
+      "Full instrument-specific special-hours and no-trade/missing-bar policy not independently attested",
+      "Single contract post-thin-period filter is not a certified continuous front-month rollover map",
+      "Historical public CPI availability plus 60s research buffer is not measured historical system/feed receipt"
+    ],
+    "execution_permitted": false,
+    "pit_features": 2,
+    "price_only_misrepresented_as_integrated": false,
+    "price_range_utc": [
+      "2026-09-14T05:00:00+00:00",
+      "2026-10-15T06:19:00+00:00"
+    ],
+    "real_event_rows": 18,
+    "source_class_counts": {
+      "CONDITIONAL": 25,
+      "NOT_PIT_SAFE": 74,
+      "PIT_READY": 2
+    },
+    "stage1": "BLOCKED",
+    "synthetic_data_used": false
+  },
+  "evidence_retrieved_now_not_backdated": true,
+  "input_sha256": {
+    "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
+    "MNQZ26_stage1_price_only_PIT_candidate(1).csv": "3ec02ad821cc3d453dbc7dab9a3dcf917c871c346a01c1d9771499799b655e18",
+    "MNQZ26_stage1_release_manifest(2).json": "53a614e404b2341059c4b2c4951cada381d96a1c07bc0ae6c10c5a63431ddf16",
+    "evidence/cme_hours.html": "4d1349417d707457f444a524c777ed733005c8f71509aa7d4768e21e75d70c56",
+    "evidence/cpi_08122026.html": "d18471db7736e302e35085e14d746eddf51a4f6d27b954642e3ddec3e85778e5",
+    "evidence/cpi_09112026.html": "aee0cdff604c295d784e6302b2ba74130f10f535675a5a0fb7262c936edaaabd",
+    "evidence/cpi_10142026.html": "b9f981390c08f4a530d839495fce582124015b979bac0398bfcc35ffde0544e4",
+    "evidence/mnq_specs.html": "d0cef741ae18a49787fb960c6f5e5dda764d181d60b6a5134d0ef0e1a064f543",
+    "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f"
+  },
+  "output_sha256": {
+    "README.md": "6b24d1bf742258e505055c0c9a9181de7a0df85945d7544529b2bdce281dde4d",
+    "aggregate_dictionaries.json": "577e9e661895a62a8960e407b7bc0abd9466a7cad7855b44b3602ae8413702c6",
+    "axis1_feature_events.csv": "5d3f3b0861dbd7dccfd76560de1f2736ec5fad257002765df97073c2555eca94",
+    "axis1_source_eligibility.csv": "3c1fb0be723bc8ea2d450b30c006b2de55f66e0febc3e4be0286880507c9c90b",
+    "data_dictionary.json": "89923deaa0d0a97669486e9cdfc0ab5e5a3680c9ddf60d6906ac024d5e261ac3",
+    "feature_registry.json": "a82fa6b7c236ae2d1484b9b4b07ce206f7b0ae0c28829186e6d6402cc5aa324e",
+    "mnq_axis1_15m.csv.gz": "055d679860efd45c3bd915b5c9dbaca9527bb9aac3e7fb2525380f0ed522e9b2",
+    "mnq_axis1_1m.csv.gz": "f3e902f92374f60a2ae5dd496685558c490a3cde76422fda96283b9cacab87c5",
+    "mnq_axis1_5m.csv.gz": "dcd6123653106ff2bb00c81a2b44fc2feac06e10948fa12712dc38bd52c5336d",
+    "mnq_continuity_boundaries.csv": "10d013ddfd465fba51b3ba44566d0e6ab2314acf56cba4e7c4569ebbf3d2ed2f",
+    "mnq_quality.json": "84d01e72f4e6d5eb1c8cbe4efa564b84d9524eca26ad7a8c1a2252ba44ed229f",
+    "mnq_sessions.csv": "09f4fbdaa91f67ff4c8ece922d79fed3a17223a2a5881155ae376e12e66b433f",
+    "pit_validation.json": "3b0bb2a853c6d9cbd4c49bc816029eac47eee4416313cf8ce78972d4a9c1df22",
+    "source_evidence.json": "a6441bab716b246b0d157904b1f4012172e100117beb3bb8f7a3b6356969bc85",
+    "split_validation.json": "1854fc11ed6f419224a156997315c5a47408ac6d519f0a4eb733cb12339f8ea0",
+    "stage1_decision.json": "8beacc34bafcf1a5203d4f3a705559136bb7e81f1a5c587f65bad3275bef1eda",
+    "vintage_revision_audit.csv": "70e251a996767cd496bd217c66175344b996580fea47d2d395ebafc2c6fa2224"
+  },
+  "reproducibility": "same exact inputs and code -> same CSV/JSON/gzip bytes",
+  "schema_version": "axis2_stage1_abc_v1",
+  "supplied_attachment_sha256": {
+    "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
+    "MNQZ26_stage1_price_only_PIT_candidate(1).csv": "3ec02ad821cc3d453dbc7dab9a3dcf917c871c346a01c1d9771499799b655e18",
+    "MNQZ26_stage1_real_data_report(1).md": "96a3577a86fb23a73c38448ed3d3d219b9909edbaabc53d8f854568017fdd339",
+    "MNQZ26_stage1_release_manifest(2).json": "53a614e404b2341059c4b2c4951cada381d96a1c07bc0ae6c10c5a63431ddf16",
+    "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+    "mnq_axis1_pit_join(1).py": "57837d520900c61af78d7ea3ca0c852b84b9bcd506219feedf378fd869385b73",
+    "test_mnq_axis1_pit_join(1).py": "555e6db78962092ac5fe67411ca2fab37b9d1682bc860b2bc023d51da322ffb6"
+  }
+}

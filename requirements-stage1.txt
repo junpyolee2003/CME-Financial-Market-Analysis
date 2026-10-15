@@ -1,0 +1,6 @@
+# Offline Stage 1 QA/PIT runner; no broker SDK or credentials required.
+pandas>=2.2,<3
+numpy>=1.26,<3
+beautifulsoup4>=4.12,<5
+lxml>=5,<7
+pytest>=8,<9

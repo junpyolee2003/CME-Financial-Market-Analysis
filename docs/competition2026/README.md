@@ -182,3 +182,10 @@ curve until it looks profitable. No guaranteed return.
 CFTC 현재 수집은 NQ의 TFF leveraged funds와 원자재의 Disaggregated managed money를 구분합니다. Legacy 비상업 포지션을 managed money로 표기하지 않습니다.
 
 최종 구현·실수집·검증·미해결 의존성: [AXIS1_IMPLEMENTATION_FINAL_2026-10-15.md](AXIS1_IMPLEMENTATION_FINAL_2026-10-15.md). 근거 JSON은 `analysis/operational/nq_v1/`에 저장했다.
+
+
+## Axis 2 Stage 1 A·B·C — 2026-10-15
+
+실제 MNQ 31,809행에 공식 CPI PIT 특징 2개를 결합했습니다. 5분 6,356행·15분 2,116행, 소스·시리즈 판정 101항목, 실제 출력 2회 해시 재현 완료. LS 시간 정의·특별 세션·무거래/롤오버 한계로 최종 Stage 1은 **BLOCKED**이며 연구·주문 승인은 없습니다. 실데이터는 별도 제공하며 Git에는 코드·검증 메타데이터만 반영합니다.
+
+[최종 판정서](AXIS2_STAGE1_ABC_FINAL_2026-10-15.md) · [재현 실행기](AXIS2_STAGE1_RUNNER.md)

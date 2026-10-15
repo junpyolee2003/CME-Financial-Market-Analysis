@@ -1,0 +1,18 @@
+{
+  "cut_sessions": [
+    "2026-10-06",
+    "2026-10-12"
+  ],
+  "embargo_minutes": 15,
+  "method": "WHOLE_SESSION_CHRONOLOGICAL_70_15_15",
+  "purge_minutes": 15,
+  "row_counts": {
+    "EMBARGO": 30,
+    "test": 4619,
+    "train": 21655,
+    "validation": 5505
+  },
+  "sessions": 24,
+  "target_split_violations": 0,
+  "targets_are_not_features": true
+}
