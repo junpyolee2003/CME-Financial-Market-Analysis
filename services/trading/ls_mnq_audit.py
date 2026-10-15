@@ -6,6 +6,7 @@ and DST are independently confirmed. No rows are promoted to trading data.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 import json
@@ -50,6 +51,9 @@ def audit_archive(path: Path = DEFAULT_ARCHIVE, contract: str = "MNQZ26") -> dic
             count = invalid_originals = gap_events = same_day_gaps = 0
             largest_gap = 0
             gaps = []
+            gap_sizes = Counter()
+            ct_pattern_counts = Counter()
+            unexplained_gaps = []
             previous = None
             earliest = latest = None
             for row in originals:
@@ -71,13 +75,30 @@ def audit_archive(path: Path = DEFAULT_ARCHIVE, contract: str = "MNQZ26") -> dic
                         if prev_stamp[:8] == stamp[:8]:
                             same_day_gaps += 1
                         largest_gap = max(largest_gap, int(delta))
-                        gaps.append({"from_exchange_local": prev_stamp,
-                                     "to_exchange_local": stamp,
-                                     "elapsed_local_minutes": int(delta),
-                                     "same_local_date": prev_stamp[:8] == stamp[:8]})
+                        event = {"from_exchange_local": prev_stamp,
+                                 "to_exchange_local": stamp,
+                                 "elapsed_local_minutes": int(delta),
+                                 "same_local_date": prev_stamp[:8] == stamp[:8]}
+                        gaps.append(event)
+                        gap_sizes[int(delta)] += 1
+                        # This is ONLY a clock-pattern hypothesis, not a
+                        # verified session calendar or IANA time zone.
+                        if prev_naive.weekday() == 4 and prev_naive.strftime("%H%M") == "1600" and (
+                            naive.weekday() == 6 and naive.strftime("%H%M") == "1701"
+                        ) and int(delta) == 2941:
+                            ct_pattern_counts["WEEKEND_CT_HYPOTHESIS"] += 1
+                        elif prev_naive.weekday() in (0, 1, 2, 3) and (
+                            prev_naive.strftime("%H%M") == "1600"
+                            and naive.strftime("%H%M") == "1701"
+                            and int(delta) == 61
+                        ):
+                            ct_pattern_counts["MAINTENANCE_CT_HYPOTHESIS"] += 1
+                        else:
+                            unexplained_gaps.append(event)
                 previous = (stamp, naive)
             # These are top *local-clock intervals*, NOT verified missing bars.
             gaps.sort(key=lambda g: g["elapsed_local_minutes"], reverse=True)
+            unexplained_gaps.sort(key=lambda g: g["elapsed_local_minutes"], reverse=True)
             revisions = db.execute(
                 """SELECT r.local_date,r.local_time,r.o,r.h,r.l,r.c,r.volume,
                           r.variant_hash,r.changed_fields,b.o,b.h,b.l,b.c,b.volume
@@ -141,6 +162,19 @@ def audit_archive(path: Path = DEFAULT_ARCHIVE, contract: str = "MNQZ26") -> dic
         "same_local_date_gap_events_unclassified": same_day_gaps,
         "largest_local_gap_minutes": largest_gap,
         "top_local_gap_examples": gaps[:5],
+        "gap_elapsed_minutes_histogram": [
+            {"elapsed_local_minutes": minutes, "events": amount}
+            for minutes, amount in sorted(gap_sizes.items())
+        ],
+        "ct_session_pattern_only_hypothesis": {
+            "maintenance_61m": ct_pattern_counts["MAINTENANCE_CT_HYPOTHESIS"],
+            "weekend_2941m": ct_pattern_counts["WEEKEND_CT_HYPOTHESIS"],
+            "assumed_iana_timezone": "America/Chicago",
+            "independently_verified": False,
+        },
+        "unexplained_local_gap_events": len(unexplained_gaps),
+        "top_unexplained_local_gap_examples": unexplained_gaps[:10],
+        "unexplained_gaps_include_absent_trade_minutes_or_provider_omissions": True,
         "local_gaps_are_not_verified_missing_bars": True,
         "backfill_checkpoint_state": checkpoint,
         "provider_timediff_values_uninterpreted": provider_diffs,
