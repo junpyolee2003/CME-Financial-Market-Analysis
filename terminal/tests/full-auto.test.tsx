@@ -47,6 +47,16 @@ describe("full automatic runtime wiring", () => {
     );
   });
 
+  it("separates missing-data reduced macro context from validated frozen regime", () => {
+    const source = readFileSync("components/macro-workspace.tsx", "utf8");
+    expect(source).toContain("/api/v1/macro/reduced-regime");
+    expect(source).toContain("일부 데이터 누락 시 대체 매크로 분석");
+    expect(source).toContain("REDUCED_FEATURE_MACRO_CONTEXT_V1");
+    expect(source).toContain("data_coverage_ratio");
+    expect(source).toContain("미검증 참고자료");
+    expect(source).toContain("정보가 부족하면 시장 국면을 추측하지 않습니다.");
+  });
+
   it("shows machine-readable automation audit in status workspace", () => {
     const source = readFileSync("components/status-workspace.tsx", "utf8");
     expect(source).toContain("자동화 범위 감사");
