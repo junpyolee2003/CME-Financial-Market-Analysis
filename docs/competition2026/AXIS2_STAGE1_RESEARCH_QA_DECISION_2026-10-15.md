@@ -277,3 +277,65 @@ No real MNQ model-training approval or permission to send even DEMO
 orders is granted by passing a proxy or synthetic test. Stage1 gate
 remains blocked pending actual evidence; DO NOT pivot to Work/model
 training before user sees and accepts the final verified QA decision.
+
+
+## 2026-10-15 user's actual 20-page completed-tick evidence and bounded fix
+
+The user's Windows PC returned `STAGE1_AUDIT_COMPLETED_RESEARCH_RELEASE_BLOCKED`
+after direct LS DEMO read-only checks:
+
+- `o3105` paired quote trade/receive clocks:
+  `exchange_minus_korea_minutes=-840`,
+  `same_instant_lag_seconds_if_chicago_and_seoul=0.0`,
+  and chart `timediff=-14` matches provider exchange-minus-Korea
+  clock difference **at the observed instant**. This is a verified
+  offset for the observation, not a vendor statement naming an IANA zone
+  or proof of behavior after US DST transition.
+- The latest `o3103` chart label is exactly one minute ahead of
+  the minute containing the LS-reported latest `o3105` trade
+  (`trade_second_in_minute=54`). Together with 23 local 16:00
+  last-candle and 23 local 17:01 first-candle samples, this strongly
+  favors `BAR_CLOSE` labels, but not independently certified yet.
+- `o3116` accepted `gubun=0` and 20 read-only pages: exactly
+  2,000 ticks. After excluding 1,942 recent/boundary ticks,
+  **58** older ticks remained, **all from a single completed minute**.
+  Of these, 53 supported `BAR_CLOSE` but not `BAR_START`,
+  five supported both, zero supported start only and zero neither.
+  This is 1 independent *minute window*, not 58 independent minute
+  confirmations; the existing cross-minute gate correctly returns
+  `INSUFFICIENT_OLDER_COMPLETED_MINUTES`.
+- Existing 54k offline calendar remains: no returned bars outside
+  assumed Chicago+Labor Day session template; 9,498 candidate absent
+  tradable minutes pre-roll and **two** after-roll on 2026-09-22.
+  Out-of-session gap minutes, including the 300m Labor Day halt,
+  are not mislabeled as missing trade data.
+- Existing original/revision OHLCV integrity remains intact; five
+  conflict timestamps excluded. `research_ready=false` remains
+  correct pending multi-minute independent evidence and a documented
+  **restricted clean-span** dataset release decision.
+
+**Implemented targeted, automatic early-stop improvement** to the
+read-only `ls_mnq_strict_validation` probe: allow at most 80 bounded
+o3116 pages (default 60), stop early once independent evidence spans
+at least **three completed minutes** and at least **two distinct
+minute windows** have start/close-discriminating range mismatches.
+Count minute-level outcomes separately from highly correlated trade
+ticks to avoid false confidence.
+
+The one next PC command (not repeated broad history crawling):
+
+```powershell
+git fetch origin competition-mnq-2026
+git merge --ff-only FETCH_HEAD
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_strict_validation --tick-pages 60
+```
+
+This can take approximately 1 minute at the 1.1-second-per-request
+rate limit; stops early when the minute-level comparison becomes
+informative. Does NOT call account/order endpoints, modify staging,
+or export a training dataset. If this test produces at least three
+independent completed minute confirmations, perform a final scoped
+training-data QA decision with strict exclusion of 2026-09-22 missing
+minutes, thin early contract periods, unsettled recent bars, and all
+revision-conflicted timestamps. User confirmation required before
+approval or Work handoff.
