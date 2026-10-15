@@ -68,7 +68,7 @@ jobs:
       - name: Run backend and production lifecycle regression after frontend build
         run: |
           python -m pip install -r requirements-dev.txt
-          python -m pytest -q tests/test_part8_dashboard.py tests/test_full_auto_runtime.py tests/test_realtime_market_data.py tests/test_part8_runtime_portability.py tests/test_market_inputs.py tests/test_part8_1_stabilization.py tests/test_part8_2_passb.py tests/test_part8_3_final_polish.py tests/test_calendar_hotfix.py tests/test_alfred_calendar.py
+          python -m pytest -q tests/test_axis1_regime_diagnostics.py tests/test_part8_dashboard.py tests/test_full_auto_runtime.py tests/test_realtime_market_data.py tests/test_part8_runtime_portability.py tests/test_market_inputs.py tests/test_part8_1_stabilization.py tests/test_part8_2_passb.py tests/test_part8_3_final_polish.py tests/test_calendar_hotfix.py tests/test_alfred_calendar.py
   programgarden-offline-parity:
     runs-on: ubuntu-latest
     timeout-minutes: 10
