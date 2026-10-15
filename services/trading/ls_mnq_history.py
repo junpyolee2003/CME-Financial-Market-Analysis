@@ -1,0 +1,307 @@
+"""Bounded, READ-ONLY LS DEMO MNQ o3103 historical 1-minute discovery.
+
+This collector NEVER contacts an account/order endpoint, never uses live keys,
+and never promotes local exchange timestamps to verified UTC bar closes.
+Data stays in an ignored SQLite *staging* archive until clock/session semantics
+and contract history coverage are independently verified.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+import json
+from pathlib import Path
+import re
+import sqlite3
+import time
+
+import httpx
+
+from .data import CONTRACT
+from .ls_auth_probe import TOKEN_URL, read_demo_credentials
+
+TR = "o3103"
+CHART_URL = "https://openapi.ls-sec.co.kr:8080/overseas-futureoption/chart"
+DEFAULT_ARCHIVE = Path("data/runtime/competition2026/ls_mnq_history_staging.sqlite3")
+OK_CODES = {"0", "0000", "00000"}
+MAX_PAGES = 25
+MAX_PAGE_SIZE = 180
+MIN_PACE_SECONDS = 1.1
+DATE = re.compile(r"^[0-9]{8}$")
+CLOCK = re.compile(r"^[0-9]{6}$")
+
+
+class HistoryError(ValueError):
+    """Public fixed-code failure. Do not interpolate broker response bodies."""
+
+
+def _cursor_part(value, width: int) -> str:
+    value = str(value or "").strip()
+    if not value or value == "0" * width:
+        return ""
+    if not value.isascii() or not value.isdigit() or len(value) != width:
+        raise HistoryError("MALFORMED_CONTINUATION_CURSOR")
+    return value
+
+
+def _local_clock(date_value, time_value) -> tuple[str, str]:
+    day = str(date_value or "").strip()
+    clock = str(time_value or "").strip()
+    if not DATE.fullmatch(day) or not CLOCK.fullmatch(clock):
+        raise HistoryError("INVALID_EXCHANGE_LOCAL_CLOCK")
+    try:
+        datetime.strptime(day + clock, "%Y%m%d%H%M%S")
+    except ValueError as exc:
+        raise HistoryError("INVALID_EXCHANGE_LOCAL_CLOCK") from exc
+    if clock[-2:] != "00":
+        raise HistoryError("NON_MINUTE_EXCHANGE_CLOCK")
+    return day, clock
+
+
+def _number(value, *, positive=False, integer=False) -> str:
+    try:
+        result = Decimal(str(value).strip())
+    except (InvalidOperation, ValueError, AttributeError) as exc:
+        raise HistoryError("INVALID_CHART_NUMBER") from exc
+    if not result.is_finite() or (positive and result <= 0) or (not positive and result < 0):
+        raise HistoryError("INVALID_CHART_NUMBER")
+    if integer and result != result.to_integral_value():
+        raise HistoryError("INVALID_CHART_VOLUME")
+    return str(result)
+
+
+def normalize_rows(rows: object) -> list[dict]:
+    if not isinstance(rows, list) or len(rows) > MAX_PAGE_SIZE:
+        raise HistoryError("INVALID_CHART_ROWS")
+    seen = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise HistoryError("INVALID_CHART_ROW")
+        day, clock = _local_clock(row.get("date"), row.get("time"))
+        record = {"local_date": day, "local_time": clock}
+        for key in ("open", "high", "low", "close"):
+            record[key] = _number(row.get(key), positive=True)
+            # MNQ prices are multiples of the 0.25-point contract tick.
+            if Decimal(record[key]) % Decimal("0.25"):
+                raise HistoryError("MNQ_TICK_ALIGNMENT_FAILED")
+        record["volume"] = _number(row.get("volume"), integer=True)
+        if not (Decimal(record["low"]) <= min(Decimal(record["open"]), Decimal(record["close"]))
+                and Decimal(record["high"]) >= max(Decimal(record["open"]), Decimal(record["close"]))
+                and Decimal(record["high"]) >= Decimal(record["low"])):
+            raise HistoryError("INCONSISTENT_OHLC")
+        key = (day, clock)
+        if key in seen and seen[key] != record:
+            raise HistoryError("CONFLICTING_WITHIN_PAGE_BAR")
+        seen[key] = record
+    return [seen[k] for k in sorted(seen)]
+
+
+def parse_page(payload: object, headers: httpx.Headers, symbol: str) -> dict:
+    if not isinstance(payload, dict):
+        raise HistoryError("INVALID_CHART_RESPONSE")
+    code = str(payload.get("rsp_cd", "0")).strip()
+    if code not in OK_CODES:
+        # Do not pass through broker message/error body or account information.
+        raise HistoryError("BROKER_REJECTED_CHART")
+    head, rows = payload.get("o3103OutBlock"), payload.get("o3103OutBlock1")
+    if not isinstance(head, dict) or str(head.get("shcode", "")).strip().upper() != symbol:
+        raise HistoryError("CHART_CONTRACT_MISMATCH")
+    records = normalize_rows(rows)
+    day = _cursor_part(head.get("cts_date"), 8)
+    clock = _cursor_part(head.get("cts_time"), 6)
+    if bool(day) != bool(clock):
+        raise HistoryError("INCOMPLETE_CONTINUATION_CURSOR")
+    if day:
+        _local_clock(day, clock)
+    header_flag = headers.get("tr_cont", "").strip().upper()
+    if header_flag not in ("", "N", "Y"):
+        raise HistoryError("INVALID_CONTINUATION_HEADER")
+    header_key = headers.get("tr_cont_key", "").strip()
+    if len(header_key) > 18 or any(ord(c) < 32 or ord(c) > 126 for c in header_key):
+        raise HistoryError("INVALID_CONTINUATION_KEY")
+    # Body cursor is the historical series cursor. A header Y without it
+    # cannot be safely reconstructed, even if a tr_cont_key is available.
+    if header_flag == "Y" and not day:
+        raise HistoryError("CONTINUATION_CURSOR_REQUIRED")
+    return {"rows": records, "next_cursor": (day, clock) if day else None,
+            "header_flag": header_flag, "header_key": header_key}
+
+
+class StagingArchive:
+    """Preserve raw local timestamps, verified numeric bars, and source metadata."""
+
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(self.path) as db:
+            db.execute("""CREATE TABLE IF NOT EXISTS raw_bars(
+                contract TEXT NOT NULL, interval_minutes INTEGER NOT NULL,
+                local_date TEXT NOT NULL, local_time TEXT NOT NULL,
+                o TEXT NOT NULL, h TEXT NOT NULL, l TEXT NOT NULL, c TEXT NOT NULL,
+                volume TEXT NOT NULL, received_utc TEXT NOT NULL,
+                PRIMARY KEY(contract, interval_minutes, local_date, local_time))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS retrieval_pages(
+                contract TEXT NOT NULL, interval_minutes INTEGER NOT NULL,
+                requested_at_utc TEXT NOT NULL, count INTEGER NOT NULL,
+                earliest_local TEXT, latest_local TEXT,
+                cursor_available INTEGER NOT NULL, PRIMARY KEY(contract,interval_minutes,requested_at_utc))""")
+
+    def append_page(self, contract: str, rows: list[dict], next_cursor, received_utc: str) -> dict:
+        added = duplicates = 0
+        # Transaction rollback protects all old bars on a conflicting revision.
+        with sqlite3.connect(self.path) as db:
+            for r in rows:
+                key = (contract, 1, r["local_date"], r["local_time"])
+                values = (r["open"], r["high"], r["low"], r["close"], r["volume"])
+                old = db.execute(
+                    "SELECT o,h,l,c,volume FROM raw_bars WHERE contract=? AND interval_minutes=? AND local_date=? AND local_time=?",
+                    key).fetchone()
+                if old is not None:
+                    if tuple(old) != values:
+                        raise HistoryError("CONFLICTING_HISTORICAL_BAR_REVISION")
+                    duplicates += 1
+                else:
+                    db.execute("INSERT INTO raw_bars VALUES(?,?,?,?,?,?,?,?,?,?)", (*key, *values, received_utc))
+                    added += 1
+            db.execute("INSERT INTO retrieval_pages VALUES(?,?,?,?,?,?,?)",
+                       (contract, 1, received_utc, len(rows),
+                        rows[0]["local_date"] + rows[0]["local_time"] if rows else None,
+                        rows[-1]["local_date"] + rows[-1]["local_time"] if rows else None,
+                        int(next_cursor is not None)))
+        return {"new_rows": added, "overlapping_rows": duplicates}
+
+    def summary(self, contract: str) -> dict:
+        with sqlite3.connect(self.path) as db:
+            count, start, end, days = db.execute(
+                """SELECT COUNT(*), MIN(local_date||local_time), MAX(local_date||local_time),
+                   COUNT(DISTINCT local_date) FROM raw_bars WHERE contract=? AND interval_minutes=1""",
+                (contract,)).fetchone()
+        return {"contract": contract, "staged_unique_1m_bars": count,
+                "earliest_exchange_local": start, "latest_exchange_local": end,
+                "distinct_local_dates": days, "timestamp_timezone_verified": False,
+                "bar_close_semantics_verified": False, "session_calendar_verified": False,
+                "research_ready": False, "execution_permitted": False,
+                "source": "LS_DEMO_O3103_READ_ONLY"}
+
+
+def _oauth(client: httpx.Client, appkey: str, secret: str) -> str:
+    if not appkey or not secret:
+        raise HistoryError("MISSING_DEMO_CREDENTIALS")
+    try:
+        response = client.post(
+            TOKEN_URL,
+            data={"grant_type": "client_credentials", "appkey": appkey,
+                  "appsecretkey": secret, "scope": "oob"},
+            headers={"content-type": "application/x-www-form-urlencoded"})
+        if response.status_code != 200:
+            raise HistoryError("DEMO_AUTH_FAILED")
+        parsed = response.json()
+    except (httpx.RequestError, ValueError) as exc:
+        if isinstance(exc, HistoryError):
+            raise
+        raise HistoryError("DEMO_AUTH_FAILED") from exc
+    token = parsed.get("access_token") if isinstance(parsed, dict) else None
+    if not isinstance(token, str) or not token:
+        raise HistoryError("DEMO_TOKEN_MISSING")
+    return token
+
+
+def fetch_page(client: httpx.Client, token: str, symbol: str,
+               cursor: tuple[str, str] | None, header_key: str, readcnt: int) -> dict:
+    if not CONTRACT.fullmatch(symbol) or not (1 <= readcnt <= MAX_PAGE_SIZE):
+        raise HistoryError("INVALID_CHART_REQUEST")
+    try:
+        response = client.post(
+            CHART_URL,
+            headers={"authorization": "Bearer " + token, "content-type": "application/json; charset=UTF-8",
+                     "tr_cd": TR, "tr_cont": "Y" if cursor else "N", "tr_cont_key": header_key if cursor else ""},
+            json={"o3103InBlock": {"shcode": symbol, "ncnt": 1, "readcnt": readcnt,
+                                   "cts_date": cursor[0] if cursor else "",
+                                   "cts_time": cursor[1] if cursor else ""}})
+        if response.status_code != 200:
+            raise HistoryError("CHART_HTTP_ERROR")
+        parsed = response.json()
+        return parse_page(parsed, response.headers, symbol)
+    except (httpx.RequestError, ValueError) as exc:
+        if isinstance(exc, HistoryError):
+            raise
+        raise HistoryError("CHART_TRANSPORT_OR_JSON_ERROR") from exc
+
+
+def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchive,
+            *, max_pages: int = 3, readcnt: int = 180, pace_seconds: float = MIN_PACE_SECONDS,
+            sleep=time.sleep, clock=lambda: datetime.now(timezone.utc)) -> dict:
+    if not CONTRACT.fullmatch(symbol) or not 1 <= max_pages <= MAX_PAGES or not 1 <= readcnt <= MAX_PAGE_SIZE:
+        raise HistoryError("INVALID_COLLECTION_LIMITS")
+    if pace_seconds < MIN_PACE_SECONDS:
+        raise HistoryError("RATE_LIMIT_TOO_FAST")
+    cursor = None
+    header_key = ""
+    seen_cursors = set()
+    older_than = None
+    pages = new = overlaps = 0
+    stop_reason = "PAGE_LIMIT_REACHED"
+    for page_no in range(max_pages):
+        if page_no:
+            sleep(pace_seconds)
+        page = fetch_page(client, token, symbol, cursor, header_key, readcnt)
+        rows = page["rows"]
+        if not rows:
+            stop_reason = "EMPTY_HISTORY_PAGE"
+            break
+        oldest = rows[0]["local_date"] + rows[0]["local_time"]
+        if older_than is not None and oldest >= older_than:
+            raise HistoryError("HISTORY_CURSOR_NOT_MOVING_BACKWARD")
+        # A server returning the same cursor or moving forward cannot backfill safely.
+        next_cursor = page["next_cursor"]
+        if next_cursor and (next_cursor == cursor or next_cursor in seen_cursors):
+            raise HistoryError("REPEATED_HISTORY_CURSOR")
+        stamp = clock().astimezone(timezone.utc).isoformat()
+        counts = archive.append_page(symbol, rows, next_cursor, stamp)
+        new += counts["new_rows"]
+        overlaps += counts["overlapping_rows"]
+        pages += 1
+        if not next_cursor:
+            stop_reason = "NO_FURTHER_CURSOR_RETURNED"
+            break
+        seen_cursors.add(next_cursor)
+        cursor, header_key, older_than = next_cursor, page["header_key"], oldest
+    return {"status": "STAGED_UNVERIFIED_TIME_BASIS", "pages_received": pages,
+            "new_rows": new, "overlapping_rows": overlaps, "stop_reason": stop_reason,
+            "history_depth_limit_verified": False, **archive.summary(symbol)}
+
+
+def run(*, symbol="MNQZ26", max_pages=3, readcnt=180, path=DEFAULT_ARCHIVE) -> dict:
+    if not CONTRACT.fullmatch(symbol) or max_pages not in range(1, MAX_PAGES + 1):
+        raise HistoryError("INVALID_COLLECTION_LIMITS")
+    key, secret = read_demo_credentials()
+    archive = StagingArchive(Path(path))
+    with httpx.Client(timeout=15, follow_redirects=False) as client:
+        token = _oauth(client, key, secret)
+        return collect(client, token, symbol, archive, max_pages=max_pages, readcnt=readcnt)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="LS DEMO o3103 minute history; READ ONLY, staged for time-basis verification")
+    parser.add_argument("--contract", default="MNQZ26")
+    parser.add_argument("--max-pages", type=int, default=3)
+    parser.add_argument("--page-size", type=int, default=180)
+    parser.add_argument("--inspect-only", action="store_true", help="offline staging summary; no network or authentication")
+    args = parser.parse_args(argv)
+    if not CONTRACT.fullmatch(args.contract):
+        parser.error("expected exact MNQ month contract")
+    try:
+        if args.inspect_only:
+            result = StagingArchive(DEFAULT_ARCHIVE).summary(args.contract)
+        else:
+            result = run(symbol=args.contract, max_pages=args.max_pages, readcnt=args.page_size)
+    except HistoryError as exc:
+        result = {"status": "STOPPED_SAFELY", "reason": str(exc), "execution_permitted": False,
+                  "staging_preserved": True}
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("status") in ("STAGED_UNVERIFIED_TIME_BASIS",) or args.inspect_only else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
