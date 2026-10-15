@@ -362,3 +362,47 @@ def test_axis1_fast_market_staleness_and_core_score_guard(tmp_path, monkeypatch)
     assert fresh_factor["core_scenario_score_input"] is False
     assert fresh["ordinal_context"] == base["ordinal_context"]
     assert fresh["operational_strategy_modifier"]["action_modifier"] == "WAIT_OR_REDUCE_CONVICTION"
+
+
+def test_axis1_macro_fallback_rejects_old_observations(tmp_path, monkeypatch):
+    monkeypatch.setenv("DASHBOARD_PROVIDER_STATE_DIR", str(tmp_path))
+    from services.integration.live_analysis import _direction
+    store = RuntimeStateStore()
+    now = datetime.now(timezone.utc)
+    old_observations = [
+        {"observation_date": (now - timedelta(days=21)).date().isoformat(), "value": 3.8},
+        {"observation_date": (now - timedelta(days=20)).date().isoformat(), "value": 3.9},
+    ]
+    store.write("fred", "DGS10", {
+        "last_successful_update": now.isoformat(),
+        "observations": old_observations,
+    })
+    assert _direction("DGS10") is None
+    fresh_observations = [
+        {"observation_date": (now - timedelta(days=2)).date().isoformat(), "value": 3.8},
+        {"observation_date": (now - timedelta(days=1)).date().isoformat(), "value": 3.9},
+    ]
+    store.write("fred", "DGS10", {
+        "last_successful_update": now.isoformat(),
+        "observations": fresh_observations,
+    })
+    assert _direction("DGS10") == 1
+    store.write("fred", "DGS10", {
+        "last_successful_update": (now - timedelta(days=3)).isoformat(),
+        "observations": fresh_observations,
+    })
+    assert _direction("DGS10") is None
+
+
+def test_axis1_macro_fallback_rejects_old_market_context():
+    from services.integration.live_analysis import _current_daily_auxiliary
+    now = datetime.now(timezone.utc)
+    sample = {
+        "source_role": "AUXILIARY_CONTINUOUS_MARKET_CONTEXT",
+        "last_successful_update": now.isoformat(),
+        "source_timestamp": (now - timedelta(hours=5)).isoformat(),
+        "change": 10,
+    }
+    assert _current_daily_auxiliary(sample) is True
+    sample["source_timestamp"] = (now - timedelta(days=8)).isoformat()
+    assert _current_daily_auxiliary(sample) is False
