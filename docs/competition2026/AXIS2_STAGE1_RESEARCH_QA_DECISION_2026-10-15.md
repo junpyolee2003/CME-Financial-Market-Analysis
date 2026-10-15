@@ -50,3 +50,41 @@
 3. **외부 독립 확인 병행:** LS `o3103`의 `date/time`, `timediff`, 봉 시작/종료 정책 문의 및 대조, CME 휴일 캘린더. 확인 전 `NOT_APPROVED` 유지. ProgramGarden 주문/계좌 연결 검증은 별도 실행 승인 게이트다.
 
 원본 연구 브랜치 `NASDAQ100`와 팀원 동결 자료 변경 금지; 대회 개막 전 어떤 LS DEMO 주문도 금지; 이후에도 사용자 명시적 승인 전에는 금지.
+
+
+## Immediate closure work — assigned 2026-10-15; decision checkpoint 2026-10-16
+
+The unresolved clock/calendar/data-release items **must be dealt with before
+promoting staged MNQ records to real-price training or backtests**. They are
+not deferred to the final ProgramGarden handoff.
+
+1. **2026-10-15 (now): official source inspection.** CME's official
+   `trading-hours.html` lists a 2026 Labor Day special Globex schedule,
+   while product specs specify the regular Chicago daily maintenance.
+   Cross-check date-specific product-level holiday exceptions, notably
+   Sept 7: the PC staging contains a 12:00 to 17:01 label gap. Treat this
+   as a *candidate special-hours match* until source/product and LS label
+   basis agree. Regular trading hours cannot be used for all dates.
+2. **2026-10-15 to 16: provider-specific time evidence.** Public
+   `https://openapi.ls-sec.co.kr/apiservice` lists o3103 but its
+   detail currently shows "업스트림 연결 실패", directing users to
+   LS DevCenter for detailed TR definitions. Obtain the documented
+   timezone, DST offset sign/meaning for `timediff`, minute candle
+   label open/close rule and whether zero-trade minutes emit bars.
+   When provider docs are incomplete, compare a small **read-only**
+   `o3116` historical tick response against `o3103` for the same
+   verified MNQ contract and *completed* minute. Redact API keys,
+   tokens, account identifiers and full trade payloads; do not query
+   orders or copy private secrets into GitHub.
+3. **2026-10-16 release decision:** produce an updated checklist with
+   pass/fail/dependency and the exact authorized date range. Exclude
+   known conflicting bars (five), thin-contract windows and ambiguous
+   bar periods. Only release UTC training features for independently
+   verified, as-of-correct intervals. If the broker clarification
+   cannot be obtained by the checkpoint, retain `NOT_APPROVED` and
+   document it as an external dependency, not a manufactured PASS.
+
+Work may concurrently implement safe fixtures, PIT join schemas,
+tests and dashboards. Real MNQ historical training/evaluation using
+unverified timestamp conversion remains gated. Account access and
+trading activation remain separately prohibited without consent.
