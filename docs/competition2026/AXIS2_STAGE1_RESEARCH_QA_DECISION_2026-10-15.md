@@ -156,3 +156,54 @@ cannot be demonstrated, the actual training dataset gate remains
 while requesting LS DevCenter definition of `time`, `timediff`,
 DST and bar open/close semantics. No unverified conversion in
 true-price ML or automated demo execution.
+
+
+## Correction — single clock/quote audit is NOT sufficient; tick test added
+
+User explicitly requests **full closure**, not a renamed/recorded
+`NOT_APPROVED`. The original `--probe-demo-clock` alone uses o3105
+quote observation and could NOT independently establish o3103 candle
+time labels, `timediff` definition, or absence-of-trades candle policy.
+
+2026-10-15 corrective work added
+`services/trading/ls_mnq_tick_crosscheck.py` and isolated fixtures:
+- DEMO OAuth + one o3103 1-minute chart request (40 bars) + one o3116
+  historical trade tick page (requested 1,000 recent ticks), 1.1-sec
+  pacing, strictly market-data endpoints only.
+- The o3116 request input `o3116InBlock` has `gubun, shcode,
+  readcnt, cts_seq`. Response `o3116OutBlock1` has
+  `ovsdate, ovstime, price, cvolume, volume`, per a 2026-07-29
+  archive of LS published field catalogue, **not** direct present-day
+  LS confirmation:
+  https://github.com/HgFinance/multi_agent/blob/main/docs/06-integrations/ls-openapi/05-overseas-futures/01-d61d4f85.md
+- `gubun="0"` is a tentative legacy default. If LS rejects this,
+  **do not brute-force** alternate values. Instead verify the enum in
+  LS DevCenter and retry only with the documented value.
+- Compare returned tick prices to OHLC high-low of candidate
+  `START` minute and candidate `CLOSE` minute. Log **counts only**,
+  never raw ticks, prices, token or account data. Identical adjacent
+  ranges / short incomplete tick windows may be inconclusive.
+- Successful price-range alignment supports a labeling hypothesis;
+  it does not independently verify LS `o3103` time-zone/IANA
+  mapping, timestamp direction, `timediff`, DST, or full-session
+  all-tick reconstruction.
+- The 54,000 original bar staging stays unmodified; unknowns block
+  training and order activation.
+
+**Updated ONE PC run (replaces earlier command):**
+```powershell
+git fetch origin competition-mnq-2026
+git merge --ff-only FETCH_HEAD
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_final_gate --probe-demo-clock --probe-ticks
+```
+
+Closeout criteria **not reduced**: verify the LS timestamp
+semantics via provider document/independent tick evidence; validate
+product-specific CME hours and distinguish known closed-market
+minutes from unexplained absent-trade minutes; then approve ONLY
+clean complete post-roll spans for whose UTC bar-close time and
+available historical point-in-time conditions have been documented.
+If the LS vendor documentation/entitlement or sufficient tick
+history are not available, data remains NOT_APPROVED by explicit
+unmet conditions — this is an actual external dependency, **not
+a claim that the user-requested full resolution has occurred**.
