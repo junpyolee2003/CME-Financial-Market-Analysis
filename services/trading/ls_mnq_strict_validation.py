@@ -29,7 +29,7 @@ from .ls_mnq_final_gate import close_stage1
 
 TRADES = "o3116"
 QUOTE = "o3105"
-MAX_TICK_PAGES = 30
+MAX_TICK_PAGES = 80
 PACE_SECONDS = 1.1
 DATE = re.compile(r"^\d{8}$")
 TIME = re.compile(r"^\d{6}$")
@@ -193,6 +193,7 @@ def completed_tick_evidence(chart_rows: list[dict], tick_rows: list[dict],
         "research_ready": False,
     }
     minute_labels = set()
+    minute_label_outcomes = {}
     for dt, price, volume in valid_ticks:
         minute = dt.replace(second=0, microsecond=0)
         if dt >= cutoff or dt.second == 0:
@@ -217,6 +218,12 @@ def completed_tick_evidence(chart_rows: list[dict], tick_rows: list[dict],
         if present_count == 0:
             results["tick_minute_absent_from_both_candidate_candles"] += 1
         a, b = good["BAR_START"], good["BAR_CLOSE"]
+        summary = minute_label_outcomes.setdefault(minute, {
+            "start_matches": 0, "start_mismatches": 0,
+            "close_matches": 0, "close_mismatches": 0,
+        })
+        for label, passed in (("start", a), ("close", b)):
+            summary[f"{label}_matches" if passed else f"{label}_mismatches"] += 1
         if a and b:
             results["both_labels_price_compatible"] += 1
         elif a:
@@ -226,13 +233,26 @@ def completed_tick_evidence(chart_rows: list[dict], tick_rows: list[dict],
         else:
             results["neither_label_price_compatible"] += 1
     results["eligible_distinct_tick_minutes"] = len(minute_labels)
+    results["minute_level_evidence"] = {
+        "minutes_with_start_range_mismatch": sum(v["start_mismatches"] > 0 for v in minute_label_outcomes.values()),
+        "minutes_with_close_range_mismatch": sum(v["close_mismatches"] > 0 for v in minute_label_outcomes.values()),
+        "minutes_with_all_ticks_close_compatible": sum(v["close_matches"] > 0 and v["close_mismatches"] == 0 for v in minute_label_outcomes.values()),
+        "minutes_with_all_ticks_start_compatible": sum(v["start_matches"] > 0 and v["start_mismatches"] == 0 for v in minute_label_outcomes.values()),
+    }
     start, close = results["start_only_prices"], results["close_only_prices"]
+    m = results["minute_level_evidence"]
     if len(minute_labels) < 3 or results["eligible_older_ticks"] < 30:
         status = "INSUFFICIENT_OLDER_COMPLETED_MINUTES"
-    elif start >= 10 and close == 0:
-        status = "START_LABEL_SUPPORTED_BY_COMPLETED_TICKS_NOT_CERTIFIED"
-    elif close >= 10 and start == 0:
+    elif (close >= 10 and start == 0
+          and m["minutes_with_start_range_mismatch"] >= 2
+          and m["minutes_with_close_range_mismatch"] == 0
+          and m["minutes_with_all_ticks_close_compatible"] >= 3):
         status = "CLOSE_LABEL_SUPPORTED_BY_COMPLETED_TICKS_NOT_CERTIFIED"
+    elif (start >= 10 and close == 0
+          and m["minutes_with_close_range_mismatch"] >= 2
+          and m["minutes_with_start_range_mismatch"] == 0
+          and m["minutes_with_all_ticks_start_compatible"] >= 3):
+        status = "START_LABEL_SUPPORTED_BY_COMPLETED_TICKS_NOT_CERTIFIED"
     elif start > 0 and close > 0:
         status = "CONFLICTING_COMPLETED_TICK_EVIDENCE"
     else:
@@ -241,7 +261,7 @@ def completed_tick_evidence(chart_rows: list[dict], tick_rows: list[dict],
     return results
 
 
-def readonly_multi_page_evidence(symbol="MNQZ26", *, max_tick_pages=20,
+def readonly_multi_page_evidence(symbol="MNQZ26", *, max_tick_pages=60,
                                   sleep=time.sleep, client=None,
                                   credentials=read_demo_credentials) -> dict:
     """One OAuth, max 1 chart, 1 quote, and bounded read-only tick pages, no writes."""
@@ -392,7 +412,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Strict read-only completed-minute MNQ evidence + offline local QA")
     ap.add_argument("--path", type=Path, default=DEFAULT_ARCHIVE)
     ap.add_argument("--contract", default="MNQZ26")
-    ap.add_argument("--tick-pages", type=int, default=20)
+    ap.add_argument("--tick-pages", type=int, default=60)
     args = ap.parse_args(argv)
     # Archive is analyzed first; broker errors cannot erase the offline QA.
     try:
