@@ -163,3 +163,5 @@ curve until it looks profitable. No guaranteed return.
 - [AXIS1_AUTOMATIC_INGESTION_MODEL_EXECUTION_AUDIT_2026-10-15.md](AXIS1_AUTOMATIC_INGESTION_MODEL_EXECUTION_AUDIT_2026-10-15.md): 11개 스케줄러 작업의 실제 시작 코드, 매크로 운영 레짐 실행 vs Part6 동결 조회 차이, CME 실시간 시세 부재, Gold/Silver 뉴스 미통합, 상태 API의 false-green 리스크, 읽기 전용 실서비스 검증 절차. **자동화 구현=24시간 실제 구동 아님**.
 
 - [AXIS1_LIVE_SCREENSHOT_TRIAGE_2026-10-15.md](AXIS1_LIVE_SCREENSHOT_TRIAGE_2026-10-15.md): 실제 사용자의 데이터 상태 화면(10월15일 KST)에서 확인된 공급자별 수집 성공, 매크로 레짐 DEGRADED, 일정보완 항목, 수정된 false-green/stale 모델 코드, 최신 CI와 후속 읽기 전용 진단.
+
+- [AXIS1_P0_REGIME_AUTOMATION_REPAIR_2026-10-15.md](AXIS1_P0_REGIME_AUTOMATION_REPAIR_2026-10-15.md): 실제 대시보드 실행 기록을 근거로 매크로 레짐 실패를 추적하고, 안전한 원천/빈티지/ISM 진단 API+UI, 부분 성공 레짐 보존, stale/false-green 차단 및 테스트를 정리한 1축 P0 인수 문서.
