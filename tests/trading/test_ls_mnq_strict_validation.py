@@ -6,6 +6,7 @@ import httpx
 
 from services.trading.ls_mnq_strict_validation import (
     completed_tick_evidence, quote_clock_evidence, readonly_multi_page_evidence,
+    chart_vs_trade_clock_evidence,
 )
 
 
@@ -138,3 +139,22 @@ def test_bad_broker_or_expired_cursor_cannot_enable_training():
     assert v["research_ready"] is False
     assert v["execution_permitted"] is False
     assert "PRIVATE_BROKER_ERROR" not in str(v)
+
+def test_chart_trade_clock_detects_one_minute_advance_without_utc_claim():
+    rows = [bar("030000"), bar("030100")]
+    x = chart_vs_trade_clock_evidence(rows, {
+        "OvsDate": "20261015", "TrdTm": "030023",
+    })
+    assert x["minute_label_minus_trade_minute"] == 1
+    assert x["chart_labels_next_minute_while_latest_trade_in_previous_minute"]
+    assert x["inference"] == "FORMING_BAR_CLOSE_LABEL_SUPPORTED_NOT_VENDOR_PROOF"
+    assert x["bar_label_vendor_verified"] is False
+
+
+def test_chart_trade_clock_cannot_certify_when_quote_lags():
+    x = chart_vs_trade_clock_evidence([bar("032000")], {
+        "OvsDate":"20261015","TrdTm":"030023",
+    })
+    assert x["minute_label_minus_trade_minute"] == 20
+    assert x["chart_labels_next_minute_while_latest_trade_in_previous_minute"] is False
+    assert x["inference"] == "POTENTIALLY_STALE_OR_DIFFERENT_BAR_SEMANTICS"
