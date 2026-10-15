@@ -207,3 +207,73 @@ If the LS vendor documentation/entitlement or sufficient tick
 history are not available, data remains NOT_APPROVED by explicit
 unmet conditions — this is an actual external dependency, **not
 a claim that the user-requested full resolution has occurred**.
+
+## 2026-10-15 — Actual blocker root-cause remediation, not early Stage 1 closure
+
+User specifically requires the three Stage-1 dependencies be **solved**, not
+merely documented or bypassed. The actual `ls_mnq_final_gate` PC output
+provides:
+
+- Real 54,000 local bars preserve zero OHLCV structural failures and five
+  quarantined revision timestamps.
+- **0 labels** outside the Chicago-close / regular hours + Sep 7 Labor Day
+  hypothesis; **41** closed-hour gaps, **5** mixed closed/open gaps,
+  **4,822** fully open-hour gap events.
+- **9,500 possible tradable minutes without a returned 1m bar**, consisting
+  of **9,498 before** customary 2026-09-14 roll and **2 after** (on Sep 22
+  between 09:22–09:24 and 09:32–09:34 local). These are *candidate absent
+  observations*, not confirmed missing trades.
+- Labor Day observed 12:00 last bar and 17:01 first bar, **no bars from
+  12:01–17:00** CT under the working close-label hypothesis, matching CME.
+- LS `o3103` `timediff=-14`; `o3105` Chicago and Korea clocks had near
+  zero apparent lag when interpreted as CT/CDT and KST, respectively.
+  Compute the **provider-local minus Korea offset from the paired fields**
+  to independently test its observed -14h sign, but do not equate a single
+  date with a fully verified IANA zone or all DST transitions.
+- First one-page 100-tick `o3116` high-low overlap was ambiguous:
+  **91** tick prices compatible with BOTH candle label hypotheses,
+  **6** compatible with START only, **0** CLOSE only, **3** with
+  neither. The incomplete, most-recent bar may be included (a chart label
+  was about 0.86m ahead of the wall clock), and the tape was only 100
+  ticks, so it cannot certify either label convention. Earlier claimed
+  close-label certainty **and** simplistic start-label conversion are
+  both rejected.
+
+**New targeted repair:** `services/trading/ls_mnq_strict_validation.py`
+is a one-run, no-write, DEMO-only reconciliation of (1) 54k local
+calendar classification; (2) o3105 *paired quote local/KST* timestamp
+offset and its agreement with `timediff`; and (3) up to 20
+rate-limited o3116 tick continuation pages (max 30, bounded),
+compared to 180 recent o3103 bars. Only trade ticks at least **3m
+older** than the latest observed trade time and not stamped at :00
+seconds contribute to the disambiguation. At least three distinct
+completed minute windows and 30 eligible ticks are needed before
+even issuing a *supporting* verdict. Chart/quote/tick data remain in
+volatile memory; output reports counts only, no prices, tokens,
+credentials or individual trades.
+
+Run after merging latest branch (the previous `ls_mnq_final_gate`
+command is insufficient for final clock verification):
+
+```powershell
+git fetch origin competition-mnq-2026
+git merge --ff-only FETCH_HEAD
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_strict_validation --tick-pages 20
+```
+
+**Mandatory final decision:** combine this new *actual PC* evidence with
+the official LS provider schema and minute trade-time semantics. If
+reproducible completed-tick evidence contradicts the CT-close boundary
+evidence, diagnose broker bar reclassification or stale chart/revision
+behavior rather than guessing. CME exchange calendars must be tested
+over the full **approved target span**, separating the 2026-09-07
+Labor Day special halt and the two Sep 22 unexplained minutes. Scope
+candidate research spans to clean post-roll periods; for every gap
+whose no-trade status is not established, forbid synthesizing
+1-minute zero-volume price bars; only a *reviewed, documented*
+algorithm may exclude/partition unusable samples.
+
+No real MNQ model-training approval or permission to send even DEMO
+orders is granted by passing a proxy or synthetic test. Stage1 gate
+remains blocked pending actual evidence; DO NOT pivot to Work/model
+training before user sees and accepts the final verified QA decision.
