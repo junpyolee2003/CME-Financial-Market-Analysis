@@ -34,8 +34,17 @@ def system_status_payload() -> dict:
 
 def runtime_status_payload() -> dict:
     contract=canonical_automation_status()
-    completed=sum(job["latest_status"] in {"SUCCESS","PARTIAL_SUCCESS","DEGRADED_RETAINED_LAST_GOOD"} for job in contract["jobs"])
-    return {"status":"OPERATIONAL" if completed else "READY_NO_SUCCESSFUL_COLLECTION_YET","scheduler":"IMPLEMENTED_SOURCE_AWARE",
-        "scheduled_job_count":len(contract["jobs"]),"jobs_with_completed_attempt":completed,
+    jobs=contract["jobs"]
+    completed=sum(job["latest_status"] in {"SUCCESS","PARTIAL_SUCCESS","FAILED","DEGRADED_RETAINED_LAST_GOOD"} for job in jobs)
+    successful=sum(job["latest_status"] in {"SUCCESS","PARTIAL_SUCCESS"} for job in jobs)
+    # 'OPERATIONAL' requires a fresh, explicitly successful run of every
+    # scheduled component, not one success among eleven or a retained old value.
+    healthy=all(job["latest_status"] == "SUCCESS" and job["freshness_status"] == "CURRENT_SCHEDULED" for job in jobs)
+    status="OPERATIONAL" if healthy else "PARTIAL_OPERATIONAL" if successful else "DEGRADED_NO_CURRENT_UPDATES" if completed else "READY_NO_SUCCESSFUL_COLLECTION_YET"
+    unhealthy=[job["provider_job_id"] for job in jobs if job["latest_status"] != "SUCCESS" or job["freshness_status"] != "CURRENT_SCHEDULED"]
+    return {"status":status,"scheduler":"IMPLEMENTED_SOURCE_AWARE",
+        "scheduled_job_count":len(jobs),"jobs_with_completed_attempt":completed,
+        "jobs_with_successful_update":successful,"all_scheduled_jobs_healthy":healthy,
+        "unhealthy_job_ids":unhealthy,
         "automation_contract":contract,"frozen_baseline_overwrite_allowed":False,
         "runtime_store":"data/runtime/providers","atomic_writes":True}
