@@ -80,9 +80,13 @@ def record_job_result(
     prior = store.read("health", f"JOB_{job_id}") or {}
     statuses = [status.upper() for status in _statuses(result) if status]
     errors=_error_types(result)
-    failed = error is not None or any(status in {"FAILED", "SOURCE_ERROR"} for status in statuses)
+    # A completed job is successful only when a source explicitly reports success.
+    # Empty results, unknown statuses and supplier-access failures must never turn green.
+    success_codes = {"SUCCESS", "VERIFIED_FUTURE_SCHEDULE", "VERIFIED_NO_FUTURE_SCHEDULE"}
+    failure_codes = {"FAILED", "SOURCE_ERROR", "PROVIDER_UNAVAILABLE", "UNAVAILABLE", "BLOCKED"}
+    failed = error is not None or any(status in failure_codes for status in statuses)
     retained = any("RETAINED" in status for status in statuses) or (failed and bool(prior.get("last_successful_update")))
-    any_success = any(status in {"SUCCESS", "VERIFIED_FUTURE_SCHEDULE", "VERIFIED_NO_FUTURE_SCHEDULE"} for status in statuses)
+    any_success = any(status in success_codes for status in statuses)
     if error is not None:
         latest_status = "FAILED"
     elif failed and any_success:
@@ -91,8 +95,10 @@ def record_job_result(
         latest_status = "FAILED"
     elif retained:
         latest_status = "DEGRADED_RETAINED_LAST_GOOD"
-    else:
+    elif any_success:
         latest_status = "SUCCESS"
+    else:
+        latest_status = "FAILED"
     completed = datetime.now(timezone.utc).isoformat()
     successful = latest_status in {"SUCCESS", "PARTIAL_SUCCESS"}
     store.write("health", f"JOB_{job_id}", {
@@ -106,7 +112,7 @@ def record_job_result(
         "last_successful_update": completed if successful else prior.get("last_successful_update"),
         "next_due": (datetime.fromisoformat(attempted) + timedelta(seconds=contract["cadence_seconds"])).isoformat(),
         "latest_status": latest_status,
-        "latest_error_type": type(error).__name__ if error else (errors[0] if errors else next((status for status in statuses if status in {"FAILED", "SOURCE_ERROR"}), None)),
+        "latest_error_type": type(error).__name__ if error else (errors[0] if errors else next((status for status in statuses if status in failure_codes), None) or ("NO_EXPLICIT_SUCCESS" if latest_status == "FAILED" else None)),
         "freshness_status": "CURRENT_SCHEDULED" if successful else ("STALE_RETAINED" if retained else "UNAVAILABLE"),
         "retained_last_good": retained,
         "completed_at": completed,
