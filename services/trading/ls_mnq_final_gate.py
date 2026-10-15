@@ -59,6 +59,7 @@ def audit_calendar(path: Path, contract: str = "MNQZ26") -> dict:
     uri = "file:" + quote(path.resolve().as_posix(), safe="/:") + "?mode=ro"
     total = 0
     outside = []
+    outside_count = 0
     gap_types = Counter()
     gap_evidence = Counter()
     candidates = Counter()
@@ -78,8 +79,10 @@ def audit_calendar(path: Path, contract: str = "MNQZ26") -> dict:
             ):
                 label = datetime.strptime(day + clock, "%Y%m%d%H%M%S")
                 total += 1
-                if not candidate_open_minute(label) and len(outside) < 10:
-                    outside.append(day + clock)
+                if not candidate_open_minute(label):
+                    outside_count += 1
+                    if len(outside) < 10:
+                        outside.append(day + clock)
                 if HOLIDAY_DATE == day and "115500" <= clock <= "170500":
                     found_holiday.append(clock)
                 if prev is not None:
@@ -138,7 +141,7 @@ def audit_calendar(path: Path, contract: str = "MNQZ26") -> dict:
     }
     return {
         "observed_labels_checked": total,
-        "observed_labels_outside_known_weekly_plus_labor_day_CT_hypothesis": len(outside),
+        "observed_labels_outside_known_weekly_plus_labor_day_CT_hypothesis": outside_count,
         "outside_label_examples_limited": outside,
         "gap_event_classification_under_CT_close_label_hypothesis": dict(gap_types),
         "candidate_open_minutes_without_observed_bar_by_roll": dict(candidates),
