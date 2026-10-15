@@ -88,3 +88,71 @@ Work may concurrently implement safe fixtures, PIT join schemas,
 tests and dashboards. Real MNQ historical training/evaluation using
 unverified timestamp conversion remains gated. Account access and
 trading activation remain separately prohibited without consent.
+
+
+## 2026-10-15 rapid closeout — one PC run only (read-only)
+
+**Urgent user request:** complete all technically possible Stage-1 calendar,
+clock observation, and research-release evaluation today; avoid repeating
+100-page crawls or splitting this into multiple screenshot back-and-forths.
+
+Implemented `services/trading/ls_mnq_final_gate.py` plus
+`tests/trading/test_ls_mnq_final_gate.py`:
+
+- Fully offline, read-only scan of the *existing* ignored 54k local staging.
+  Regular CME Central Time session close-minute template is evaluated
+  **conditionally**, plus **2026-09-07 (Labor Day) 12:00-17:00 CT
+  equity-index trading halt**. 12:00 is the *last completed candle
+  label*, 17:01 is the *first completed candle after the 17:00 restart*,
+  if provider bars are Chicago close-labeled. The predicted no-trade
+  labels in that 12:00→17:01 interval number **300**; do not call
+  those 300 missing prices.
+- Counts for out-of-schedule observed candle labels, interrupted vs
+  in-session minute gaps, as-of-roll candidate absent-trade-minute
+  differences. Missing a 1-minute bar is **not** proof a trade occurred
+  and was lost; no synthetic flat candles are filled.
+- **Optional single bounded DEMO market-only cross-check**:
+  same credentials and OAuth as existing data collector; one `o3103`
+  request (five recent bars) plus one `o3105` quote observation,
+  conservatively paced at 1.1 seconds. Only `/overseas-futureoption/chart`
+  and `/overseas-futureoption/market-data` quote URL used as in existing
+  `ls_mnq_quote_probe.py`; NO account/order/cancel endpoints. No
+  tokens, account numbers, raw broker response bodies or quotes printed.
+  A current-market age under a hypothesized CT/KST zone helps **compare
+  clocks** but does NOT independently prove LS `o3103` open/close
+  labeling or `timediff` semantics.
+- Prints exactly one sanitized JSON summary; no DB writes, no UTC
+  training export, no automatic release approval. Even if the reference
+  comparisons line up, `research_ready=false` and
+  `execution_permitted=false` until LS independent field semantics
+  become conclusive.
+
+PC Windows PowerShell one-run:
+```powershell
+git fetch origin competition-mnq-2026
+git merge --ff-only FETCH_HEAD
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_final_gate --probe-demo-clock
+```
+
+The last flag requires only the existing **LS_DEMO** read credentials,
+not a competition account. If an external API is blocked, the
+program retains a full offline calendar/data verdict and reports
+`broker_clock_probe.status=STOPPED_SAFELY`. To avoid even DEMO
+market-data requests, omit `--probe-demo-clock`.
+
+Primary references:
+- CME 2026 official holiday product schedule:
+  https://www.cmegroup.com/trading-hours.html
+- Corroborating published, product-specific 2026 Labor Day futures
+  equity schedule: https://www.ironbeam.com/labor-day-trading-schedule-2026/
+- Official LS o3103/o3105 TR inventory:
+  https://openapi.ls-sec.co.kr/apiservice
+
+**Closure policy:** complete the engineering + honest Stage-1 QA
+decision today. A data release is not automatically granted by a
+successful QA execution. If the independent LS bar-clock convention
+cannot be demonstrated, the actual training dataset gate remains
+`NOT_APPROVED`; proceed to Work on **schema and test fixtures only**,
+while requesting LS DevCenter definition of `time`, `timediff`,
+DST and bar open/close semantics. No unverified conversion in
+true-price ML or automated demo execution.
