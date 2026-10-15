@@ -1,0 +1,1678 @@
+{
+  "environment": "ISOLATED_WORK_ENVIRONMENT_NOT_USER_PC",
+  "full_cycle_completed": false,
+  "health": [
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:40:17.179135+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:40:17.174568+00:00",
+        "last_successful_update": "2026-10-15T02:40:17.174568+00:00",
+        "observed_at": "2026-10-06",
+        "release_time_status": "UNKNOWN_NOT_REPORT_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CL_CFTC_POSITIONING",
+      "last_attempt": "2026-10-15T02:40:08.134146+00:00",
+      "last_successful_update": "2026-10-15T02:40:17.174568+00:00",
+      "next_retry_at": "2026-10-16T02:40:08.134146+00:00",
+      "provider": "cftc",
+      "received_at": "2026-10-15T02:40:17.174568+00:00",
+      "source_timestamp": "2026-10-06",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:39:57.618924+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:39:57.614825+00:00",
+        "last_successful_update": "2026-10-15T02:39:57.614825+00:00",
+        "observed_at": "2026-10-06",
+        "release_time_status": "UNKNOWN_NOT_REPORT_DATE",
+        "released_at": null
+      },
+      "dataset_id": "GC_CFTC_POSITIONING",
+      "last_attempt": "2026-10-15T02:39:50.243457+00:00",
+      "last_successful_update": "2026-10-15T02:39:57.614825+00:00",
+      "next_retry_at": "2026-10-16T02:39:50.243457+00:00",
+      "provider": "cftc",
+      "received_at": "2026-10-15T02:39:57.614825+00:00",
+      "source_timestamp": "2026-10-06",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:40:24.973274+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:40:24.966983+00:00",
+        "last_successful_update": "2026-10-15T02:40:24.966983+00:00",
+        "observed_at": "2026-10-06",
+        "release_time_status": "UNKNOWN_NOT_REPORT_DATE",
+        "released_at": null
+      },
+      "dataset_id": "NG_CFTC_POSITIONING",
+      "last_attempt": "2026-10-15T02:40:17.462864+00:00",
+      "last_successful_update": "2026-10-15T02:40:24.966983+00:00",
+      "next_retry_at": "2026-10-16T02:40:17.462864+00:00",
+      "provider": "cftc",
+      "received_at": "2026-10-15T02:40:24.966983+00:00",
+      "source_timestamp": "2026-10-06",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:39:49.887213+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:39:49.876951+00:00",
+        "last_successful_update": "2026-10-15T02:39:49.876951+00:00",
+        "observed_at": "2026-10-06",
+        "release_time_status": "UNKNOWN_NOT_REPORT_DATE",
+        "released_at": null
+      },
+      "dataset_id": "NQ_CFTC_POSITIONING",
+      "last_attempt": "2026-10-15T02:39:40.798532+00:00",
+      "last_successful_update": "2026-10-15T02:39:49.876951+00:00",
+      "next_retry_at": "2026-10-16T02:39:40.798532+00:00",
+      "provider": "cftc",
+      "received_at": "2026-10-15T02:39:49.876951+00:00",
+      "source_timestamp": "2026-10-06",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:40:07.808435+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:40:07.803879+00:00",
+        "last_successful_update": "2026-10-15T02:40:07.803879+00:00",
+        "observed_at": "2026-10-06",
+        "release_time_status": "UNKNOWN_NOT_REPORT_DATE",
+        "released_at": null
+      },
+      "dataset_id": "SI_CFTC_POSITIONING",
+      "last_attempt": "2026-10-15T02:39:57.895343+00:00",
+      "last_successful_update": "2026-10-15T02:40:07.803879+00:00",
+      "next_retry_at": "2026-10-16T02:39:57.895343+00:00",
+      "provider": "cftc",
+      "received_at": "2026-10-15T02:40:07.803879+00:00",
+      "source_timestamp": "2026-10-06",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CL_COMMERCIAL_CRUDE_STOCKS",
+      "error_type": "RuntimeError",
+      "last_attempt": "2026-10-15T02:28:17.829976+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.829976+00:00",
+      "provider": "eia",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CL_CUSHING_STOCKS",
+      "error_type": "RuntimeError",
+      "last_attempt": "2026-10-15T02:28:17.865272+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.865272+00:00",
+      "provider": "eia",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CL_DISTILLATE_STOCKS",
+      "error_type": "RuntimeError",
+      "last_attempt": "2026-10-15T02:28:17.898217+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.898217+00:00",
+      "provider": "eia",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CL_GASOLINE_STOCKS",
+      "error_type": "RuntimeError",
+      "last_attempt": "2026-10-15T02:28:17.883330+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.883330+00:00",
+      "provider": "eia",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CL_REFINERY_UTILIZATION",
+      "error_type": "RuntimeError",
+      "last_attempt": "2026-10-15T02:28:17.924523+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.924523+00:00",
+      "provider": "eia",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CL_SPR_STOCKS",
+      "error_type": "RuntimeError",
+      "last_attempt": "2026-10-15T02:28:17.914794+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.914794+00:00",
+      "provider": "eia",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CL_US_PRODUCTION",
+      "error_type": "RuntimeError",
+      "last_attempt": "2026-10-15T02:28:17.923260+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.923260+00:00",
+      "provider": "eia",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "NG_HENRY_HUB_FUTURES",
+      "error_type": "RuntimeError",
+      "last_attempt": "2026-10-15T02:28:17.950040+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.950040+00:00",
+      "provider": "eia",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "NG_LNG_EXPORTS",
+      "error_type": "RuntimeError",
+      "last_attempt": "2026-10-15T02:28:17.939394+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.939394+00:00",
+      "provider": "eia",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "NG_PRODUCTION",
+      "error_type": "RuntimeError",
+      "last_attempt": "2026-10-15T02:28:17.929928+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.929928+00:00",
+      "provider": "eia",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "NG_STORAGE",
+      "error_type": "RuntimeError",
+      "last_attempt": "2026-10-15T02:28:17.925561+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.925561+00:00",
+      "provider": "eia",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CL_FAST_MARKET_OVERLAY",
+      "error_type": "ImportError",
+      "last_attempt": "2026-10-15T02:28:18.130792+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-15T02:29:18.130792+00:00",
+      "provider": "fast_market",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 60
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "GC_FAST_MARKET_OVERLAY",
+      "error_type": "ImportError",
+      "last_attempt": "2026-10-15T02:28:18.113688+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-15T02:29:18.113688+00:00",
+      "provider": "fast_market",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 60
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "NG_FAST_MARKET_OVERLAY",
+      "error_type": "ImportError",
+      "last_attempt": "2026-10-15T02:28:18.136517+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-15T02:29:18.136517+00:00",
+      "provider": "fast_market",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 60
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "NQ_FAST_MARKET_OVERLAY",
+      "error_type": "ImportError",
+      "last_attempt": "2026-10-15T02:28:17.826106+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-15T02:29:17.826106+00:00",
+      "provider": "fast_market",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 60
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "SI_FAST_MARKET_OVERLAY",
+      "error_type": "ImportError",
+      "last_attempt": "2026-10-15T02:28:18.121768+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-15T02:29:18.121768+00:00",
+      "provider": "fast_market",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 60
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:18.959204+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:18.922732+00:00",
+        "last_successful_update": "2026-10-15T02:33:18.922732+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "BAA10Y",
+      "last_attempt": "2026-10-15T02:33:12.195158+00:00",
+      "last_successful_update": "2026-10-15T02:33:18.922732+00:00",
+      "next_retry_at": "2026-10-15T08:33:12.195158+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:18.922732+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:11.317275+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:11.311926+00:00",
+        "last_successful_update": "2026-10-15T02:33:11.311926+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "BAMLH0A0HYM2",
+      "last_attempt": "2026-10-15T02:33:05.083926+00:00",
+      "last_successful_update": "2026-10-15T02:33:11.311926+00:00",
+      "next_retry_at": "2026-10-15T08:33:05.083926+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:11.311926+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:26.416134+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:26.383650+00:00",
+        "last_successful_update": "2026-10-15T02:33:26.383650+00:00",
+        "observed_at": "2026-09-01",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "CPIAUCNS",
+      "last_attempt": "2026-10-15T02:33:20.344742+00:00",
+      "last_successful_update": "2026-10-15T02:33:26.383650+00:00",
+      "next_retry_at": "2026-10-15T08:33:20.344742+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:26.383650+00:00",
+      "source_timestamp": "2026-09-01",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:33.431529+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:33.399782+00:00",
+        "last_successful_update": "2026-10-15T02:33:33.399782+00:00",
+        "observed_at": "2026-09-01",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "CPILFENS",
+      "last_attempt": "2026-10-15T02:33:26.493950+00:00",
+      "last_successful_update": "2026-10-15T02:33:33.399782+00:00",
+      "next_retry_at": "2026-10-15T08:33:26.493950+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:33.399782+00:00",
+      "source_timestamp": "2026-09-01",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:19.121662+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:19.065967+00:00",
+        "last_successful_update": "2026-10-15T02:33:19.065967+00:00",
+        "observed_at": "2026-10-09",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "DEXJPUS",
+      "last_attempt": "2026-10-15T02:33:12.843932+00:00",
+      "last_successful_update": "2026-10-15T02:33:19.065967+00:00",
+      "next_retry_at": "2026-10-15T08:33:12.843932+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:19.065967+00:00",
+      "source_timestamp": "2026-10-09",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:26.622246+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:26.561129+00:00",
+        "last_successful_update": "2026-10-15T02:33:26.561129+00:00",
+        "observed_at": "2026-10-09",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "DEXKOUS",
+      "last_attempt": "2026-10-15T02:33:19.499973+00:00",
+      "last_successful_update": "2026-10-15T02:33:26.561129+00:00",
+      "next_retry_at": "2026-10-15T08:33:19.499973+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:26.561129+00:00",
+      "source_timestamp": "2026-10-09",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:19.022788+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:18.989945+00:00",
+        "last_successful_update": "2026-10-15T02:33:18.989945+00:00",
+        "observed_at": "2026-10-09",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "DEXUSEU",
+      "last_attempt": "2026-10-15T02:33:12.507570+00:00",
+      "last_successful_update": "2026-10-15T02:33:18.989945+00:00",
+      "next_retry_at": "2026-10-15T08:33:12.507570+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:18.989945+00:00",
+      "source_timestamp": "2026-10-09",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:32:49.657724+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:49.576838+00:00",
+        "last_successful_update": "2026-10-15T02:32:49.576838+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "DFF",
+      "last_attempt": "2026-10-15T02:32:42.519172+00:00",
+      "last_successful_update": "2026-10-15T02:32:49.576838+00:00",
+      "next_retry_at": "2026-10-15T08:32:42.519172+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:32:49.576838+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:11.481477+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:11.418156+00:00",
+        "last_successful_update": "2026-10-15T02:33:11.418156+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "DFII10",
+      "last_attempt": "2026-10-15T02:33:04.595884+00:00",
+      "last_successful_update": "2026-10-15T02:33:11.418156+00:00",
+      "next_retry_at": "2026-10-15T08:33:04.595884+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:11.418156+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:32:57.184102+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:57.134647+00:00",
+        "last_successful_update": "2026-10-15T02:32:57.134647+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "DGS10",
+      "last_attempt": "2026-10-15T02:32:51.063839+00:00",
+      "last_successful_update": "2026-10-15T02:32:57.134647+00:00",
+      "next_retry_at": "2026-10-15T08:32:51.063839+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:32:57.134647+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:32:57.183662+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:57.125865+00:00",
+        "last_successful_update": "2026-10-15T02:32:57.125865+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "DGS2",
+      "last_attempt": "2026-10-15T02:32:50.348479+00:00",
+      "last_successful_update": "2026-10-15T02:32:57.125865+00:00",
+      "next_retry_at": "2026-10-15T08:32:50.348479+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:32:57.125865+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:04.098029+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:04.061610+00:00",
+        "last_successful_update": "2026-10-15T02:33:04.061610+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "DGS20",
+      "last_attempt": "2026-10-15T02:32:57.177915+00:00",
+      "last_successful_update": "2026-10-15T02:33:04.061610+00:00",
+      "next_retry_at": "2026-10-15T08:32:57.177915+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:04.061610+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:03.936826+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:03.894376+00:00",
+        "last_successful_update": "2026-10-15T02:33:03.894376+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "DGS30",
+      "last_attempt": "2026-10-15T02:32:57.591075+00:00",
+      "last_successful_update": "2026-10-15T02:33:03.894376+00:00",
+      "next_retry_at": "2026-10-15T08:32:57.591075+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:03.894376+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:32:57.287236+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:57.218134+00:00",
+        "last_successful_update": "2026-10-15T02:32:57.218134+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "DGS5",
+      "last_attempt": "2026-10-15T02:32:51.057838+00:00",
+      "last_successful_update": "2026-10-15T02:32:57.218134+00:00",
+      "next_retry_at": "2026-10-15T08:32:51.057838+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:32:57.218134+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:18.828732+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:18.802097+00:00",
+        "last_successful_update": "2026-10-15T02:33:18.802097+00:00",
+        "observed_at": "2026-10-09",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "DTWEXBGS",
+      "last_attempt": "2026-10-15T02:33:12.225119+00:00",
+      "last_successful_update": "2026-10-15T02:33:18.802097+00:00",
+      "next_retry_at": "2026-10-15T08:33:12.225119+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:18.802097+00:00",
+      "source_timestamp": "2026-10-09",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:39.416065+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:39.371316+00:00",
+        "last_successful_update": "2026-10-15T02:33:39.371316+00:00",
+        "observed_at": "2026-04-01",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "GDP",
+      "last_attempt": "2026-10-15T02:33:34.514978+00:00",
+      "last_successful_update": "2026-10-15T02:33:39.371316+00:00",
+      "next_retry_at": "2026-10-15T08:33:34.514978+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:39.371316+00:00",
+      "source_timestamp": "2026-04-01",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:39.286300+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:39.282423+00:00",
+        "last_successful_update": "2026-10-15T02:33:39.282423+00:00",
+        "observed_at": "2026-04-01",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "GDPC1",
+      "last_attempt": "2026-10-15T02:33:34.708567+00:00",
+      "last_successful_update": "2026-10-15T02:33:39.282423+00:00",
+      "next_retry_at": "2026-10-15T08:33:34.708567+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:39.282423+00:00",
+      "source_timestamp": "2026-04-01",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:46.523910+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:46.504306+00:00",
+        "last_successful_update": "2026-10-15T02:33:46.504306+00:00",
+        "observed_at": "2026-10-03",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "ICSA",
+      "last_attempt": "2026-10-15T02:33:40.014878+00:00",
+      "last_successful_update": "2026-10-15T02:33:46.504306+00:00",
+      "next_retry_at": "2026-10-15T08:33:40.014878+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:46.504306+00:00",
+      "source_timestamp": "2026-10-03",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:33.249889+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:33.245352+00:00",
+        "last_successful_update": "2026-10-15T02:33:33.245352+00:00",
+        "observed_at": "2026-08-01",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "PCEPI",
+      "last_attempt": "2026-10-15T02:33:27.448389+00:00",
+      "last_successful_update": "2026-10-15T02:33:33.245352+00:00",
+      "next_retry_at": "2026-10-15T08:33:27.448389+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:33.245352+00:00",
+      "source_timestamp": "2026-08-01",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:39.284300+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:39.276709+00:00",
+        "last_successful_update": "2026-10-15T02:33:39.276709+00:00",
+        "observed_at": "2026-08-01",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "PCEPILFE",
+      "last_attempt": "2026-10-15T02:33:33.956562+00:00",
+      "last_successful_update": "2026-10-15T02:33:39.276709+00:00",
+      "next_retry_at": "2026-10-15T08:33:33.956562+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:39.276709+00:00",
+      "source_timestamp": "2026-08-01",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:33.431717+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:33.409522+00:00",
+        "last_successful_update": "2026-10-15T02:33:33.409522+00:00",
+        "observed_at": "2026-08-01",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "PPICOR",
+      "last_attempt": "2026-10-15T02:33:27.278029+00:00",
+      "last_successful_update": "2026-10-15T02:33:33.409522+00:00",
+      "next_retry_at": "2026-10-15T08:33:27.278029+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:33.409522+00:00",
+      "source_timestamp": "2026-08-01",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:33.679548+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:33.624797+00:00",
+        "last_successful_update": "2026-10-15T02:33:33.624797+00:00",
+        "observed_at": "2026-08-01",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "PPIFID",
+      "last_attempt": "2026-10-15T02:33:27.249220+00:00",
+      "last_successful_update": "2026-10-15T02:33:33.624797+00:00",
+      "next_retry_at": "2026-10-15T08:33:27.249220+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:33.624797+00:00",
+      "source_timestamp": "2026-08-01",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:32:49.516954+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:49.420472+00:00",
+        "last_successful_update": "2026-10-15T02:32:49.420472+00:00",
+        "observed_at": "2026-10-14",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "RRPONTSYD",
+      "last_attempt": "2026-10-15T02:32:42.517916+00:00",
+      "last_successful_update": "2026-10-15T02:32:49.420472+00:00",
+      "next_retry_at": "2026-10-15T08:32:42.517916+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:32:49.420472+00:00",
+      "source_timestamp": "2026-10-14",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:32:56.897506+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:56.886930+00:00",
+        "last_successful_update": "2026-10-15T02:32:56.886930+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "SOFR",
+      "last_attempt": "2026-10-15T02:32:50.286489+00:00",
+      "last_successful_update": "2026-10-15T02:32:56.886930+00:00",
+      "next_retry_at": "2026-10-15T08:32:50.286489+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:32:56.886930+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:04.086182+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:03.983375+00:00",
+        "last_successful_update": "2026-10-15T02:33:03.983375+00:00",
+        "observed_at": "2026-10-14",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "T10Y2Y",
+      "last_attempt": "2026-10-15T02:32:58.052824+00:00",
+      "last_successful_update": "2026-10-15T02:33:03.983375+00:00",
+      "next_retry_at": "2026-10-15T08:32:58.052824+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:03.983375+00:00",
+      "source_timestamp": "2026-10-14",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:03.889429+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:03.855589+00:00",
+        "last_successful_update": "2026-10-15T02:33:03.855589+00:00",
+        "observed_at": "2026-10-14",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "T10Y3M",
+      "last_attempt": "2026-10-15T02:32:58.058000+00:00",
+      "last_successful_update": "2026-10-15T02:33:03.855589+00:00",
+      "next_retry_at": "2026-10-15T08:32:58.058000+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:03.855589+00:00",
+      "source_timestamp": "2026-10-14",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:11.489036+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:11.445102+00:00",
+        "last_successful_update": "2026-10-15T02:33:11.445102+00:00",
+        "observed_at": "2026-10-14",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "T10YIE",
+      "last_attempt": "2026-10-15T02:33:04.845462+00:00",
+      "last_successful_update": "2026-10-15T02:33:11.445102+00:00",
+      "next_retry_at": "2026-10-15T08:33:04.845462+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:11.445102+00:00",
+      "source_timestamp": "2026-10-14",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:11.480793+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:11.368182+00:00",
+        "last_successful_update": "2026-10-15T02:33:11.368182+00:00",
+        "observed_at": "2026-10-14",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "T5YIFR",
+      "last_attempt": "2026-10-15T02:33:04.967073+00:00",
+      "last_successful_update": "2026-10-15T02:33:11.368182+00:00",
+      "next_retry_at": "2026-10-15T08:33:04.967073+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:11.368182+00:00",
+      "source_timestamp": "2026-10-14",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:39.403745+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:39.357799+00:00",
+        "last_successful_update": "2026-10-15T02:33:39.357799+00:00",
+        "observed_at": "2026-09-01",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "UNRATE",
+      "last_attempt": "2026-10-15T02:33:34.709483+00:00",
+      "last_successful_update": "2026-10-15T02:33:39.357799+00:00",
+      "next_retry_at": "2026-10-15T08:33:34.709483+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:39.357799+00:00",
+      "source_timestamp": "2026-09-01",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:26.180993+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:26.158587+00:00",
+        "last_successful_update": "2026-10-15T02:33:26.158587+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "VIX",
+      "last_attempt": "2026-10-15T02:33:20.334436+00:00",
+      "last_successful_update": "2026-10-15T02:33:26.158587+00:00",
+      "next_retry_at": "2026-10-15T08:33:20.334436+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:26.158587+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:33:26.496658+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:26.432951+00:00",
+        "last_successful_update": "2026-10-15T02:33:26.432951+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "VXN",
+      "last_attempt": "2026-10-15T02:33:20.340381+00:00",
+      "last_successful_update": "2026-10-15T02:33:26.432951+00:00",
+      "next_retry_at": "2026-10-15T08:33:20.340381+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:33:26.432951+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:32:49.504385+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:49.477322+00:00",
+        "last_successful_update": "2026-10-15T02:32:49.477322+00:00",
+        "observed_at": "2026-10-07",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "WALCL",
+      "last_attempt": "2026-10-15T02:32:42.516939+00:00",
+      "last_successful_update": "2026-10-15T02:32:49.477322+00:00",
+      "next_retry_at": "2026-10-15T08:32:42.516939+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:32:49.477322+00:00",
+      "source_timestamp": "2026-10-07",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:32:49.498543+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:49.425982+00:00",
+        "last_successful_update": "2026-10-15T02:32:49.425982+00:00",
+        "observed_at": "2026-10-07",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR",
+        "released_at": null
+      },
+      "dataset_id": "WTREGEN",
+      "last_attempt": "2026-10-15T02:32:42.518524+00:00",
+      "last_successful_update": "2026-10-15T02:32:49.425982+00:00",
+      "next_retry_at": "2026-10-15T08:32:42.518524+00:00",
+      "provider": "fred",
+      "received_at": "2026-10-15T02:32:49.425982+00:00",
+      "source_timestamp": "2026-10-07",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    },
+    {
+      "cadence_seconds": 3600,
+      "classification": "AUTO",
+      "dataset_component_scope": "Official economic, earnings, policy and geopolitical schedules",
+      "dataset_id": "JOB_CALENDAR",
+      "job_id": "calendar",
+      "last_attempt": "2026-10-15T02:28:17.821027+00:00",
+      "latest_error_type": null,
+      "latest_status": "RUNNING",
+      "next_due": "2026-10-15T03:28:17.821027+00:00",
+      "provider": "calendar",
+      "retained_last_good": false
+    },
+    {
+      "cadence_seconds": 86400,
+      "classification": "AUTO",
+      "dataset_component_scope": "CFTC positioning",
+      "dataset_id": "JOB_CFTC",
+      "job_id": "cftc",
+      "last_attempt": "2026-10-15T02:28:17.821052+00:00",
+      "latest_error_type": null,
+      "latest_status": "RUNNING",
+      "next_due": "2026-10-16T02:28:17.821052+00:00",
+      "provider": "cftc",
+      "retained_last_good": false
+    },
+    {
+      "cadence_seconds": 21600,
+      "classification": "AUTO",
+      "dataset_component_scope": "Yahoo auxiliary completed-EOD DXY context",
+      "dataset_id": "JOB_CONTEXT",
+      "job_id": "context",
+      "last_attempt": "2026-10-15T02:28:17.821048+00:00",
+      "latest_error_type": null,
+      "latest_status": "RUNNING",
+      "next_due": "2026-10-15T08:28:17.821048+00:00",
+      "provider": "context",
+      "retained_last_good": false
+    },
+    {
+      "cadence_seconds": 86400,
+      "classification": "AUTO",
+      "dataset_component_scope": "EIA energy fundamentals",
+      "dataset_id": "JOB_EIA",
+      "job_id": "eia",
+      "last_attempt": "2026-10-15T02:28:17.821051+00:00",
+      "latest_error_type": null,
+      "latest_status": "RUNNING",
+      "next_due": "2026-10-16T02:28:17.821051+00:00",
+      "provider": "eia",
+      "retained_last_good": false
+    },
+    {
+      "cadence_seconds": 60,
+      "classification": "AUTO_DERIVED",
+      "dataset_component_scope": "Binance TradFi proxy intraday momentum/volatility overlay; never CME execution price",
+      "dataset_id": "JOB_FAST_MARKET",
+      "job_id": "fast_market",
+      "last_attempt": "2026-10-15T02:28:17.821046+00:00",
+      "latest_error_type": null,
+      "latest_status": "RUNNING",
+      "next_due": "2026-10-15T02:29:17.821046+00:00",
+      "provider": "fast_market",
+      "retained_last_good": false
+    },
+    {
+      "cadence_seconds": 21600,
+      "classification": "AUTO",
+      "dataset_component_scope": "FRED current macro series",
+      "dataset_id": "JOB_FRED",
+      "job_id": "fred",
+      "last_attempt": "2026-10-15T02:28:17.821049+00:00",
+      "latest_error_type": null,
+      "latest_status": "RUNNING",
+      "next_due": "2026-10-15T08:28:17.821049+00:00",
+      "provider": "fred",
+      "retained_last_good": false
+    },
+    {
+      "cadence_seconds": 900,
+      "classification": "AUTO",
+      "dataset_component_scope": "Yahoo auxiliary NQ/GC/SI/CL/NG and cross-asset daily bars",
+      "dataset_id": "JOB_MARKET",
+      "job_id": "market",
+      "last_attempt": "2026-10-15T02:28:17.821043+00:00",
+      "latest_error_type": null,
+      "latest_status": "RUNNING",
+      "next_due": "2026-10-15T02:43:17.821043+00:00",
+      "provider": "market",
+      "retained_last_good": false
+    },
+    {
+      "cadence_seconds": 86400,
+      "classification": "AUTO_DERIVED",
+      "dataset_component_scope": "Frozen-calibration validated operational extension",
+      "dataset_id": "JOB_REGIME",
+      "job_id": "regime",
+      "last_attempt": "2026-10-15T02:28:17.821056+00:00",
+      "latest_error_type": null,
+      "latest_status": "RUNNING",
+      "next_due": "2026-10-16T02:28:17.821056+00:00",
+      "provider": "regime",
+      "retained_last_good": false
+    },
+    {
+      "cadence_seconds": 86400,
+      "classification": "AUTO",
+      "dataset_component_scope": "SEC mapping and current-company facts",
+      "dataset_id": "JOB_SEC",
+      "job_id": "sec",
+      "last_attempt": "2026-10-15T02:28:17.821055+00:00",
+      "latest_error_type": null,
+      "latest_status": "RUNNING",
+      "next_due": "2026-10-16T02:28:17.821055+00:00",
+      "provider": "sec",
+      "retained_last_good": false
+    },
+    {
+      "cadence_seconds": 86400,
+      "classification": "AUTO",
+      "dataset_component_scope": "Current NDX official/proxy universe",
+      "dataset_id": "JOB_UNIVERSE",
+      "job_id": "universe",
+      "last_attempt": "2026-10-15T02:28:17.821054+00:00",
+      "latest_error_type": null,
+      "latest_status": "RUNNING",
+      "next_due": "2026-10-16T02:28:17.821054+00:00",
+      "provider": "universe",
+      "retained_last_good": false
+    },
+    {
+      "cadence_seconds": 86400,
+      "classification": "AUTO",
+      "dataset_component_scope": "Official NOAA weekly HDD/CDD context for NG",
+      "dataset_id": "JOB_WEATHER",
+      "job_id": "weather",
+      "last_attempt": "2026-10-15T02:28:17.821058+00:00",
+      "latest_error_type": null,
+      "latest_status": "RUNNING",
+      "next_due": "2026-10-16T02:28:17.821058+00:00",
+      "provider": "weather",
+      "retained_last_good": false
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:46:42.811507+00:00",
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:46:42.808338+00:00",
+        "last_successful_update": "2026-10-15T02:46:42.808338+00:00",
+        "observed_at": "2026-10-15",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CL_AUTO_AUX",
+      "last_attempt": "2026-10-15T02:46:29.720900+00:00",
+      "last_successful_update": "2026-10-15T02:46:42.808338+00:00",
+      "next_retry_at": "2026-10-15T03:01:29.720900+00:00",
+      "provider": "market",
+      "received_at": "2026-10-15T02:46:42.808338+00:00",
+      "source_timestamp": "2026-10-15",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 900
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:47:09.050569+00:00",
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:47:09.047979+00:00",
+        "last_successful_update": "2026-10-15T02:47:09.047979+00:00",
+        "observed_at": "2026-10-15",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "DXY_AUTO_AUX",
+      "last_attempt": "2026-10-15T02:46:56.764565+00:00",
+      "last_successful_update": "2026-10-15T02:47:09.047979+00:00",
+      "next_retry_at": "2026-10-15T03:01:56.764565+00:00",
+      "provider": "market",
+      "received_at": "2026-10-15T02:47:09.047979+00:00",
+      "source_timestamp": "2026-10-15",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 900
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:28:46.857951+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:28:46.846593+00:00",
+        "last_successful_update": "2026-10-15T02:28:46.846593+00:00",
+        "observed_at": "2026-10-15",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "ES_AUTO_AUX",
+      "last_attempt": "2026-10-15T02:28:43.188310+00:00",
+      "last_successful_update": "2026-10-15T02:28:46.846593+00:00",
+      "next_retry_at": "2026-10-15T02:43:43.188310+00:00",
+      "provider": "market",
+      "received_at": "2026-10-15T02:28:46.846593+00:00",
+      "source_timestamp": "2026-10-15",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 900
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:46:15.961903+00:00",
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:46:15.958337+00:00",
+        "last_successful_update": "2026-10-15T02:46:15.958337+00:00",
+        "observed_at": "2026-10-15",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "GC_AUTO_AUX",
+      "last_attempt": "2026-10-15T02:46:03.001494+00:00",
+      "last_successful_update": "2026-10-15T02:46:15.958337+00:00",
+      "next_retry_at": "2026-10-15T03:01:03.001494+00:00",
+      "provider": "market",
+      "received_at": "2026-10-15T02:46:15.958337+00:00",
+      "source_timestamp": "2026-10-15",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 900
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:28:52.852223+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:28:52.840795+00:00",
+        "last_successful_update": "2026-10-15T02:28:52.840795+00:00",
+        "observed_at": "2026-10-15",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "HG_AUTO_AUX",
+      "last_attempt": "2026-10-15T02:28:46.880591+00:00",
+      "last_successful_update": "2026-10-15T02:28:52.840795+00:00",
+      "next_retry_at": "2026-10-15T02:43:46.880591+00:00",
+      "provider": "market",
+      "received_at": "2026-10-15T02:28:52.840795+00:00",
+      "source_timestamp": "2026-10-15",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 900
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:46:56.427588+00:00",
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:46:56.423785+00:00",
+        "last_successful_update": "2026-10-15T02:46:56.423785+00:00",
+        "observed_at": "2026-10-15",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "NG_AUTO_AUX",
+      "last_attempt": "2026-10-15T02:46:43.091728+00:00",
+      "last_successful_update": "2026-10-15T02:46:56.423785+00:00",
+      "next_retry_at": "2026-10-15T03:01:43.091728+00:00",
+      "provider": "market",
+      "received_at": "2026-10-15T02:46:56.423785+00:00",
+      "source_timestamp": "2026-10-15",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 900
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:46:02.659956+00:00",
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:46:02.656595+00:00",
+        "last_successful_update": "2026-10-15T02:46:02.656595+00:00",
+        "observed_at": "2026-10-15",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "NQ_AUTO_AUX",
+      "last_attempt": "2026-10-15T02:45:49.070013+00:00",
+      "last_successful_update": "2026-10-15T02:46:02.656595+00:00",
+      "next_retry_at": "2026-10-15T03:00:49.070013+00:00",
+      "provider": "market",
+      "received_at": "2026-10-15T02:46:02.656595+00:00",
+      "source_timestamp": "2026-10-15",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 900
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:29:09.138366+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:29:09.135268+00:00",
+        "last_successful_update": "2026-10-15T02:29:09.135268+00:00",
+        "observed_at": "2026-10-14",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "QQQ_AUTO_AUX",
+      "last_attempt": "2026-10-15T02:29:04.104489+00:00",
+      "last_successful_update": "2026-10-15T02:29:09.135268+00:00",
+      "next_retry_at": "2026-10-15T02:44:04.104489+00:00",
+      "provider": "market",
+      "received_at": "2026-10-15T02:29:09.135268+00:00",
+      "source_timestamp": "2026-10-14",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 900
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:46:29.387547+00:00",
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:46:29.383533+00:00",
+        "last_successful_update": "2026-10-15T02:46:29.383533+00:00",
+        "observed_at": "2026-10-15",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "SI_AUTO_AUX",
+      "last_attempt": "2026-10-15T02:46:16.278894+00:00",
+      "last_successful_update": "2026-10-15T02:46:29.383533+00:00",
+      "next_retry_at": "2026-10-15T03:01:16.278894+00:00",
+      "provider": "market",
+      "received_at": "2026-10-15T02:46:29.383533+00:00",
+      "source_timestamp": "2026-10-15",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 900
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:29:00.471797+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:29:00.466377+00:00",
+        "last_successful_update": "2026-10-15T02:29:00.466377+00:00",
+        "observed_at": "2026-10-14",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "VIX_AUTO_AUX",
+      "last_attempt": "2026-10-15T02:28:56.600725+00:00",
+      "last_successful_update": "2026-10-15T02:29:00.466377+00:00",
+      "next_retry_at": "2026-10-15T02:43:56.600725+00:00",
+      "provider": "market",
+      "received_at": "2026-10-15T02:29:00.466377+00:00",
+      "source_timestamp": "2026-10-14",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 900
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:29:04.079045+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:29:04.076161+00:00",
+        "last_successful_update": "2026-10-15T02:29:04.076161+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "VXN_AUTO_AUX",
+      "last_attempt": "2026-10-15T02:29:00.505673+00:00",
+      "last_successful_update": "2026-10-15T02:29:04.076161+00:00",
+      "next_retry_at": "2026-10-15T02:44:00.505673+00:00",
+      "provider": "market",
+      "received_at": "2026-10-15T02:29:04.076161+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 900
+    },
+    {
+      "axis1_derived": {
+        "computed_at": "2026-10-15T02:28:28.247123+00:00",
+        "status": "INSUFFICIENT_CORE_INPUTS"
+      },
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:28:28.246434+00:00",
+        "last_successful_update": "2026-10-15T02:28:28.246434+00:00",
+        "observed_at": "2026-10-10",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "NOAA_WEEKLY_DEGREE_DAYS",
+      "last_attempt": "2026-10-15T02:28:17.901436+00:00",
+      "last_successful_update": "2026-10-15T02:28:28.246434+00:00",
+      "next_retry_at": "2026-10-16T02:28:17.901436+00:00",
+      "provider": "noaa",
+      "received_at": "2026-10-15T02:28:28.246434+00:00",
+      "source_timestamp": "2026-10-10",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CURRENT_OPERATIONAL_REGIME",
+      "error_type": "FileNotFoundError",
+      "last_attempt": "2026-10-15T02:28:17.851256+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.851256+00:00",
+      "provider": "regime",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "observed_at": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "CURRENT_NDX_UNIVERSE",
+      "error_type": "ProviderError",
+      "last_attempt": "2026-10-15T02:28:17.834277+00:00",
+      "last_successful_update": null,
+      "next_retry_at": "2026-10-16T02:28:17.834277+00:00",
+      "provider": "universe",
+      "received_at": null,
+      "source_timestamp": null,
+      "status": "FAILED",
+      "update_cadence_seconds": 86400
+    },
+    {
+      "data_clocks": {
+        "available_at": null,
+        "collected_at": "2026-10-15T02:28:17.850410+00:00",
+        "last_successful_update": "2026-10-15T02:28:17.850410+00:00",
+        "observed_at": "2026-10-13",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE",
+        "released_at": null
+      },
+      "dataset_id": "DXY",
+      "last_attempt": "2026-10-15T02:28:17.850397+00:00",
+      "last_successful_update": "2026-10-15T02:28:17.850410+00:00",
+      "next_retry_at": "2026-10-15T08:28:17.850397+00:00",
+      "provider": "yahoo",
+      "received_at": "2026-10-15T02:28:17.850410+00:00",
+      "source_timestamp": "2026-10-13",
+      "status": "SUCCESS",
+      "update_cadence_seconds": 21600
+    }
+  ]
+}

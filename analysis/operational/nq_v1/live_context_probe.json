@@ -1,0 +1,1956 @@
+{
+  "schema_version": "1.0",
+  "model_id": "nq_operational_context_v1",
+  "computed_at": "2026-10-15T02:48:46.530499+00:00",
+  "status": "DESCRIPTIVE_CONTEXT_AVAILABLE",
+  "market_conclusion": null,
+  "forecast_return": null,
+  "forecast_probability": null,
+  "confidence": null,
+  "macro": {
+    "schema_version": "1.0",
+    "dataset_id": "REDUCED_MACRO_CONTEXT",
+    "model_id": "reduced_macro_descriptive_v1",
+    "model_revision": "1.1.0",
+    "status": "REDUCED_DESCRIPTIVE_AVAILABLE",
+    "source_mode": "REDUCED_FEATURE_MACRO_CONTEXT_V1",
+    "operational_mode": "REDUCED_DESCRIPTIVE_CONTEXT",
+    "source_role": "CURRENT_FRED_OBSERVATION_DERIVED_NOT_HISTORICAL_PIT",
+    "final_regime": "Reflation_Recovery",
+    "economic_regime": "Reflation_Recovery",
+    "statistical_regime": "NOT_RERUN_FROZEN_ENGINE",
+    "risk_overlay": "Mixed_Neutral",
+    "confidence": null,
+    "data_coverage_ratio": 1.0,
+    "family_coverage": {
+      "growth": {
+        "usable_count": 3,
+        "possible_count": 3,
+        "required_count": 2,
+        "coverage_met": true,
+        "direction_score": 0.3333333333333333,
+        "available_dataset_ids": [
+          "GDPC1",
+          "UNRATE",
+          "ICSA"
+        ],
+        "missing_dataset_ids": []
+      },
+      "inflation": {
+        "usable_count": 3,
+        "possible_count": 3,
+        "required_count": 2,
+        "coverage_met": true,
+        "direction_score": 0.3333333333333333,
+        "available_dataset_ids": [
+          "CPILFENS",
+          "PCEPILFE",
+          "T10YIE"
+        ],
+        "missing_dataset_ids": []
+      },
+      "financial_tightness": {
+        "usable_count": 3,
+        "possible_count": 3,
+        "required_count": 1,
+        "coverage_met": true,
+        "direction_score": -0.3333333333333333,
+        "available_dataset_ids": [
+          "DGS10",
+          "DFII10",
+          "BAMLH0A0HYM2"
+        ],
+        "missing_dataset_ids": []
+      }
+    },
+    "input_audit": [
+      {
+        "dataset_id": "GDPC1",
+        "usable": true,
+        "state": "USABLE_CURRENT_OBSERVATION",
+        "method": "QUARTERLY_LEVEL_CHANGE",
+        "vote": 1,
+        "observed_at": "2026-04-01",
+        "clocks": {
+          "observed_at": "2026-04-01",
+          "released_at": null,
+          "available_at": null,
+          "collected_at": "2026-10-15T02:33:39.282423+00:00",
+          "last_successful_update": "2026-10-15T02:33:39.282423+00:00",
+          "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+        },
+        "observed_period_end": "2026-06-30",
+        "observation_age_days": 107
+      },
+      {
+        "dataset_id": "UNRATE",
+        "usable": true,
+        "state": "USABLE_CURRENT_OBSERVATION",
+        "method": "MONTHLY_LEVEL_CHANGE",
+        "vote": -1,
+        "observed_at": "2026-09-01",
+        "clocks": {
+          "observed_at": "2026-09-01",
+          "released_at": null,
+          "available_at": null,
+          "collected_at": "2026-10-15T02:33:39.357799+00:00",
+          "last_successful_update": "2026-10-15T02:33:39.357799+00:00",
+          "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+        },
+        "observed_period_end": "2026-09-30",
+        "observation_age_days": 15
+      },
+      {
+        "dataset_id": "ICSA",
+        "usable": true,
+        "state": "USABLE_CURRENT_OBSERVATION",
+        "method": "FOUR_WEEK_LEVEL_CHANGE",
+        "vote": 1,
+        "observed_at": "2026-10-03",
+        "clocks": {
+          "observed_at": "2026-10-03",
+          "released_at": null,
+          "available_at": null,
+          "collected_at": "2026-10-15T02:33:46.504306+00:00",
+          "last_successful_update": "2026-10-15T02:33:46.504306+00:00",
+          "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+        },
+        "observed_period_end": "2026-10-03",
+        "observation_age_days": 12
+      },
+      {
+        "dataset_id": "CPILFENS",
+        "usable": true,
+        "state": "USABLE_CURRENT_OBSERVATION",
+        "method": "YOY_INFLATION_RATE_CHANGE",
+        "vote": 1,
+        "observed_at": "2026-09-01",
+        "clocks": {
+          "observed_at": "2026-09-01",
+          "released_at": null,
+          "available_at": null,
+          "collected_at": "2026-10-15T02:33:33.399782+00:00",
+          "last_successful_update": "2026-10-15T02:33:33.399782+00:00",
+          "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+        },
+        "observed_period_end": "2026-09-30",
+        "observation_age_days": 15
+      },
+      {
+        "dataset_id": "PCEPILFE",
+        "usable": true,
+        "state": "USABLE_CURRENT_OBSERVATION",
+        "method": "YOY_INFLATION_RATE_CHANGE",
+        "vote": 1,
+        "observed_at": "2026-08-01",
+        "clocks": {
+          "observed_at": "2026-08-01",
+          "released_at": null,
+          "available_at": null,
+          "collected_at": "2026-10-15T02:33:39.276709+00:00",
+          "last_successful_update": "2026-10-15T02:33:39.276709+00:00",
+          "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+        },
+        "observed_period_end": "2026-08-31",
+        "observation_age_days": 45
+      },
+      {
+        "dataset_id": "T10YIE",
+        "usable": true,
+        "state": "USABLE_CURRENT_OBSERVATION",
+        "method": "FIVE_OBSERVATION_LEVEL_CHANGE",
+        "vote": -1,
+        "observed_at": "2026-10-14",
+        "clocks": {
+          "observed_at": "2026-10-14",
+          "released_at": null,
+          "available_at": null,
+          "collected_at": "2026-10-15T02:33:11.445102+00:00",
+          "last_successful_update": "2026-10-15T02:33:11.445102+00:00",
+          "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+        },
+        "observed_period_end": "2026-10-14",
+        "observation_age_days": 1
+      },
+      {
+        "dataset_id": "DGS10",
+        "usable": true,
+        "state": "USABLE_CURRENT_OBSERVATION",
+        "method": "FIVE_OBSERVATION_LEVEL_CHANGE",
+        "vote": -1,
+        "observed_at": "2026-10-13",
+        "clocks": {
+          "observed_at": "2026-10-13",
+          "released_at": null,
+          "available_at": null,
+          "collected_at": "2026-10-15T02:32:57.134647+00:00",
+          "last_successful_update": "2026-10-15T02:32:57.134647+00:00",
+          "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+        },
+        "observed_period_end": "2026-10-13",
+        "observation_age_days": 2
+      },
+      {
+        "dataset_id": "DFII10",
+        "usable": true,
+        "state": "USABLE_CURRENT_OBSERVATION",
+        "method": "FIVE_OBSERVATION_LEVEL_CHANGE",
+        "vote": -1,
+        "observed_at": "2026-10-13",
+        "clocks": {
+          "observed_at": "2026-10-13",
+          "released_at": null,
+          "available_at": null,
+          "collected_at": "2026-10-15T02:33:11.418156+00:00",
+          "last_successful_update": "2026-10-15T02:33:11.418156+00:00",
+          "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+        },
+        "observed_period_end": "2026-10-13",
+        "observation_age_days": 2
+      },
+      {
+        "dataset_id": "BAMLH0A0HYM2",
+        "usable": true,
+        "state": "USABLE_CURRENT_OBSERVATION",
+        "method": "FIVE_OBSERVATION_LEVEL_CHANGE",
+        "vote": 1,
+        "observed_at": "2026-10-13",
+        "clocks": {
+          "observed_at": "2026-10-13",
+          "released_at": null,
+          "available_at": null,
+          "collected_at": "2026-10-15T02:33:11.311926+00:00",
+          "last_successful_update": "2026-10-15T02:33:11.311926+00:00",
+          "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+        },
+        "observed_period_end": "2026-10-13",
+        "observation_age_days": 2
+      }
+    ],
+    "evidence_state": "DESCRIPTIVE_ONLY_UNVALIDATED_REDUCED_FEATURES",
+    "evaluation_status": "NOT_BACKTESTED_OR_PIT_VALIDATED",
+    "forecast_probability": null,
+    "trade_signal": null,
+    "execution_permitted": false,
+    "refit_performed": false,
+    "frozen_model_mutated": false,
+    "effective_date": "2026-10-15T02:48:46.530499+00:00",
+    "recorded_at": "2026-10-15T02:48:46.530499+00:00",
+    "computed_at": "2026-10-15T02:48:46.530499+00:00",
+    "freshness_status": "CURRENT_SCHEDULED",
+    "realtime_claim": false,
+    "pit_status": "CURRENT_FINAL_VINTAGE_NOT_HISTORICAL_PIT",
+    "limitations": [
+      "현재 FRED 관측을 활용한 축소형 규칙 기반 설명 모델입니다. 31개 입력의 검증된 동결 모델이 아닙니다.",
+      "데이터 수집 성공/관측일 확인과 최초 공표·실제 이용가능 시각을 구분합니다.",
+      "CPI·PCE는 전년동월비 인플레이션율의 월간 변화로 평가합니다.",
+      "확률, 성과, NQ/MNQ 미래 방향, 매매 신호 또는 승인된 전략을 산출하지 않습니다."
+    ]
+  },
+  "rates_liquidity_credit": [
+    {
+      "dataset_id": "DFII10",
+      "status": "CURRENT_DESCRIPTIVE",
+      "value": 2.88,
+      "clocks": {
+        "observed_at": "2026-10-13",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:11.418156+00:00",
+        "last_successful_update": "2026-10-15T02:33:11.418156+00:00",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+      },
+      "pit_historical_verified": false
+    },
+    {
+      "dataset_id": "DGS2",
+      "status": "CURRENT_DESCRIPTIVE",
+      "value": 4.79,
+      "clocks": {
+        "observed_at": "2026-10-13",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:57.125865+00:00",
+        "last_successful_update": "2026-10-15T02:32:57.125865+00:00",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+      },
+      "pit_historical_verified": false
+    },
+    {
+      "dataset_id": "DGS5",
+      "status": "CURRENT_DESCRIPTIVE",
+      "value": 5.0,
+      "clocks": {
+        "observed_at": "2026-10-13",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:57.218134+00:00",
+        "last_successful_update": "2026-10-15T02:32:57.218134+00:00",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+      },
+      "pit_historical_verified": false
+    },
+    {
+      "dataset_id": "DGS10",
+      "status": "CURRENT_DESCRIPTIVE",
+      "value": 5.21,
+      "clocks": {
+        "observed_at": "2026-10-13",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:57.134647+00:00",
+        "last_successful_update": "2026-10-15T02:32:57.134647+00:00",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+      },
+      "pit_historical_verified": false
+    },
+    {
+      "dataset_id": "T10Y2Y",
+      "status": "CURRENT_DESCRIPTIVE",
+      "value": 0.37,
+      "clocks": {
+        "observed_at": "2026-10-14",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:03.983375+00:00",
+        "last_successful_update": "2026-10-15T02:33:03.983375+00:00",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+      },
+      "pit_historical_verified": false
+    },
+    {
+      "dataset_id": "T10YIE",
+      "status": "CURRENT_DESCRIPTIVE",
+      "value": 2.35,
+      "clocks": {
+        "observed_at": "2026-10-14",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:11.445102+00:00",
+        "last_successful_update": "2026-10-15T02:33:11.445102+00:00",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+      },
+      "pit_historical_verified": false
+    },
+    {
+      "dataset_id": "BAMLH0A0HYM2",
+      "status": "CURRENT_DESCRIPTIVE",
+      "value": 3.16,
+      "clocks": {
+        "observed_at": "2026-10-13",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:33:11.311926+00:00",
+        "last_successful_update": "2026-10-15T02:33:11.311926+00:00",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+      },
+      "pit_historical_verified": false
+    },
+    {
+      "dataset_id": "WALCL",
+      "status": "CURRENT_DESCRIPTIVE",
+      "value": 6747560.0,
+      "clocks": {
+        "observed_at": "2026-10-07",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:32:49.477322+00:00",
+        "last_successful_update": "2026-10-15T02:32:49.477322+00:00",
+        "release_time_status": "UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR"
+      },
+      "pit_historical_verified": false
+    },
+    {
+      "dataset_id": "M2SL",
+      "status": "UNAVAILABLE_OR_STALE",
+      "value": null,
+      "clocks": {
+        "observed_at": null,
+        "released_at": null,
+        "available_at": null,
+        "collected_at": null,
+        "last_successful_update": null,
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE"
+      },
+      "pit_historical_verified": false
+    }
+  ],
+  "markets": [
+    {
+      "asset": "NQ",
+      "status": "CURRENT_AUXILIARY",
+      "observed_at": "2026-10-14T04:00:00+00:00",
+      "clocks": {
+        "observed_at": "2026-10-15",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:46:02.656595+00:00",
+        "last_successful_update": "2026-10-15T02:46:02.656595+00:00",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE"
+      },
+      "momentum_20_sessions": 0.042096086453639936,
+      "price_source_role": "YAHOO_CONTINUOUS_OR_INDEX_AUXILIARY",
+      "actual_contract": false,
+      "realtime_claim": false
+    },
+    {
+      "asset": "VIX",
+      "status": "CURRENT_AUXILIARY",
+      "observed_at": "2026-10-14T20:15:01+00:00",
+      "clocks": {
+        "observed_at": "2026-10-14",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:29:00.466377+00:00",
+        "last_successful_update": "2026-10-15T02:29:00.466377+00:00",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE"
+      },
+      "momentum_20_sessions": -0.242818657122162,
+      "price_source_role": "YAHOO_CONTINUOUS_OR_INDEX_AUXILIARY",
+      "actual_contract": false,
+      "realtime_claim": false
+    },
+    {
+      "asset": "VXN",
+      "status": "CURRENT_AUXILIARY",
+      "observed_at": "2026-10-13T20:00:00+00:00",
+      "clocks": {
+        "observed_at": "2026-10-13",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:29:04.076161+00:00",
+        "last_successful_update": "2026-10-15T02:29:04.076161+00:00",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE"
+      },
+      "momentum_20_sessions": -0.1667324126786579,
+      "price_source_role": "YAHOO_CONTINUOUS_OR_INDEX_AUXILIARY",
+      "actual_contract": false,
+      "realtime_claim": false
+    },
+    {
+      "asset": "GC",
+      "status": "CURRENT_AUXILIARY",
+      "observed_at": "2026-10-14T04:00:00+00:00",
+      "clocks": {
+        "observed_at": "2026-10-15",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:46:15.958337+00:00",
+        "last_successful_update": "2026-10-15T02:46:15.958337+00:00",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE"
+      },
+      "momentum_20_sessions": -0.06372651798433049,
+      "price_source_role": "YAHOO_CONTINUOUS_OR_INDEX_AUXILIARY",
+      "actual_contract": false,
+      "realtime_claim": false
+    },
+    {
+      "asset": "SI",
+      "status": "CURRENT_AUXILIARY",
+      "observed_at": "2026-10-14T04:00:00+00:00",
+      "clocks": {
+        "observed_at": "2026-10-15",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:46:29.383533+00:00",
+        "last_successful_update": "2026-10-15T02:46:29.383533+00:00",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE"
+      },
+      "momentum_20_sessions": -0.13591965068653034,
+      "price_source_role": "YAHOO_CONTINUOUS_OR_INDEX_AUXILIARY",
+      "actual_contract": false,
+      "realtime_claim": false
+    },
+    {
+      "asset": "CL",
+      "status": "CURRENT_AUXILIARY",
+      "observed_at": "2026-10-14T04:00:00+00:00",
+      "clocks": {
+        "observed_at": "2026-10-15",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:46:42.808338+00:00",
+        "last_successful_update": "2026-10-15T02:46:42.808338+00:00",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE"
+      },
+      "momentum_20_sessions": -0.07165873226024255,
+      "price_source_role": "YAHOO_CONTINUOUS_OR_INDEX_AUXILIARY",
+      "actual_contract": false,
+      "realtime_claim": false
+    },
+    {
+      "asset": "NG",
+      "status": "CURRENT_AUXILIARY",
+      "observed_at": "2026-10-14T04:00:00+00:00",
+      "clocks": {
+        "observed_at": "2026-10-15",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:46:56.423785+00:00",
+        "last_successful_update": "2026-10-15T02:46:56.423785+00:00",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE"
+      },
+      "momentum_20_sessions": 0.10619160095311342,
+      "price_source_role": "YAHOO_CONTINUOUS_OR_INDEX_AUXILIARY",
+      "actual_contract": false,
+      "realtime_claim": false
+    },
+    {
+      "asset": "DXY",
+      "status": "CURRENT_AUXILIARY",
+      "observed_at": "2026-10-14T04:00:00+00:00",
+      "clocks": {
+        "observed_at": "2026-10-15",
+        "released_at": null,
+        "available_at": null,
+        "collected_at": "2026-10-15T02:47:09.047979+00:00",
+        "last_successful_update": "2026-10-15T02:47:09.047979+00:00",
+        "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE"
+      },
+      "momentum_20_sessions": 0.02233082990412405,
+      "price_source_role": "YAHOO_CONTINUOUS_OR_INDEX_AUXILIARY",
+      "actual_contract": false,
+      "realtime_claim": false
+    }
+  ],
+  "fundamentals_context": [
+    {
+      "provider": "eia",
+      "records": 0,
+      "datasets": []
+    },
+    {
+      "provider": "cftc",
+      "records": 5,
+      "datasets": [
+        {
+          "dataset_id": "CL_CFTC_POSITIONING",
+          "clocks": {
+            "observed_at": "2026-10-06",
+            "released_at": null,
+            "available_at": null,
+            "collected_at": "2026-10-15T02:40:17.174568+00:00",
+            "last_successful_update": "2026-10-15T02:40:17.174568+00:00",
+            "release_time_status": "UNKNOWN_NOT_REPORT_DATE"
+          },
+          "metrics": null,
+          "status": "COLLECTED_REQUIRES_SOURCE_SPECIFIC_FRESHNESS"
+        },
+        {
+          "dataset_id": "GC_CFTC_POSITIONING",
+          "clocks": {
+            "observed_at": "2026-10-06",
+            "released_at": null,
+            "available_at": null,
+            "collected_at": "2026-10-15T02:39:57.614825+00:00",
+            "last_successful_update": "2026-10-15T02:39:57.614825+00:00",
+            "release_time_status": "UNKNOWN_NOT_REPORT_DATE"
+          },
+          "metrics": null,
+          "status": "COLLECTED_REQUIRES_SOURCE_SPECIFIC_FRESHNESS"
+        },
+        {
+          "dataset_id": "NG_CFTC_POSITIONING",
+          "clocks": {
+            "observed_at": "2026-10-06",
+            "released_at": null,
+            "available_at": null,
+            "collected_at": "2026-10-15T02:40:24.966983+00:00",
+            "last_successful_update": "2026-10-15T02:40:24.966983+00:00",
+            "release_time_status": "UNKNOWN_NOT_REPORT_DATE"
+          },
+          "metrics": null,
+          "status": "COLLECTED_REQUIRES_SOURCE_SPECIFIC_FRESHNESS"
+        },
+        {
+          "dataset_id": "NQ_CFTC_POSITIONING",
+          "clocks": {
+            "observed_at": "2026-10-06",
+            "released_at": null,
+            "available_at": null,
+            "collected_at": "2026-10-15T02:39:49.876951+00:00",
+            "last_successful_update": "2026-10-15T02:39:49.876951+00:00",
+            "release_time_status": "UNKNOWN_NOT_REPORT_DATE"
+          },
+          "metrics": null,
+          "status": "COLLECTED_REQUIRES_SOURCE_SPECIFIC_FRESHNESS"
+        },
+        {
+          "dataset_id": "SI_CFTC_POSITIONING",
+          "clocks": {
+            "observed_at": "2026-10-06",
+            "released_at": null,
+            "available_at": null,
+            "collected_at": "2026-10-15T02:40:07.803879+00:00",
+            "last_successful_update": "2026-10-15T02:40:07.803879+00:00",
+            "release_time_status": "UNKNOWN_NOT_REPORT_DATE"
+          },
+          "metrics": null,
+          "status": "COLLECTED_REQUIRES_SOURCE_SPECIFIC_FRESHNESS"
+        }
+      ]
+    },
+    {
+      "provider": "noaa",
+      "records": 1,
+      "datasets": [
+        {
+          "dataset_id": "NOAA_WEEKLY_DEGREE_DAYS",
+          "clocks": {
+            "observed_at": "2026-10-10",
+            "released_at": null,
+            "available_at": null,
+            "collected_at": "2026-10-15T02:28:28.246434+00:00",
+            "last_successful_update": "2026-10-15T02:28:28.246434+00:00",
+            "release_time_status": "UNKNOWN_NOT_OBSERVATION_DATE"
+          },
+          "metrics": null,
+          "status": "COLLECTED_REQUIRES_SOURCE_SPECIFIC_FRESHNESS"
+        }
+      ]
+    },
+    {
+      "provider": "sec",
+      "records": 0,
+      "datasets": []
+    }
+  ],
+  "event_risk": {
+    "status": "UNKNOWN_INCOMPLETE_COVERAGE",
+    "events": [],
+    "sources": [
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.224288+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.224288+00:00",
+        "provider": "BLS 공식 발표 일정",
+        "source_document_sha256": null,
+        "source_id": "bls",
+        "source_url": "https://www.bls.gov/schedule/news_release/bls.ics",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.225456+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.225456+00:00",
+        "provider": "BEA 공식 발표 일정",
+        "source_document_sha256": null,
+        "source_id": "bea",
+        "source_url": "https://www.bea.gov/news/schedule",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.228353+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.228353+00:00",
+        "provider": "연준 FOMC 일정",
+        "source_document_sha256": null,
+        "source_id": "fed",
+        "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.229989+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.229989+00:00",
+        "provider": "Census 공식 일정",
+        "source_document_sha256": null,
+        "source_id": "census",
+        "source_url": "https://www.census.gov/economic-indicators/calendar-listview.html",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.231207+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.231207+00:00",
+        "provider": "연준 산업생산 일정",
+        "source_document_sha256": null,
+        "source_id": "fed_g17",
+        "source_url": "https://www.federalreserve.gov/releases/g17/",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.231502+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.231502+00:00",
+        "provider": "DOL 실업수당 일정",
+        "source_document_sha256": null,
+        "source_id": "dol",
+        "source_url": "https://www.dol.gov/newsroom/releases",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "SOURCE_GAP",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_state": null,
+        "event_count": 13,
+        "fetched_at": "2026-10-03T18:43:08.237636+00:00",
+        "last_attempt": "2026-10-03T18:43:08.237636+00:00",
+        "last_successful_update": "2026-10-03T18:43:08.237636+00:00",
+        "next_retry_at": "2026-10-04T00:43:08.237636+00:00",
+        "provider": "EIA 원유·휘발유·정제유 일정",
+        "source_document_sha256": "cbfca2aaf784d8259a7b25909a1ce4f54689ddff096073d575b339e3313d4d65",
+        "source_id": "eia_petroleum",
+        "source_url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php",
+        "status": "VERIFIED_FUTURE_SCHEDULE",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 12,
+        "nearest_verified_future_event": "2026-10-15T12:00:00-04:00",
+        "affected_event_subtypes": [
+          "EIA_WPSR"
+        ],
+        "safe_error_reason": null,
+        "freshness_status": "STALE",
+        "age_seconds": 979539.3043,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_state": null,
+        "event_count": 8,
+        "fetched_at": "2026-10-03T18:43:08.241509+00:00",
+        "last_attempt": "2026-10-03T18:43:08.241509+00:00",
+        "last_successful_update": "2026-10-03T18:43:08.241509+00:00",
+        "next_retry_at": "2026-10-04T00:43:08.241509+00:00",
+        "provider": "EIA 천연가스 저장 일정",
+        "source_document_sha256": "54eb27c75312d169cd8aa55bafbba1c1bce4a6c3dab2b87b5ba0ebdcfc15664a",
+        "source_id": "eia_storage",
+        "source_url": "https://www.eia.gov/reports/upcoming.php",
+        "status": "VERIFIED_FUTURE_SCHEDULE",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 7,
+        "nearest_verified_future_event": "2026-10-22T10:30:00-04:00",
+        "affected_event_subtypes": [
+          "EIA_STORAGE"
+        ],
+        "safe_error_reason": null,
+        "freshness_status": "STALE",
+        "age_seconds": 979539.300427,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_state": null,
+        "event_count": 12,
+        "fetched_at": "2026-10-03T18:43:08.243909+00:00",
+        "last_attempt": "2026-10-03T18:43:08.243909+00:00",
+        "last_successful_update": "2026-10-03T18:43:08.243909+00:00",
+        "next_retry_at": "2026-10-04T00:43:08.243909+00:00",
+        "provider": "CFTC COT 발표 일정",
+        "source_document_sha256": "07759dd75299d5c9b4c0925441f00b3250c1bf84594f0aa5fccffd65e4dc0d9f",
+        "source_id": "cftc_schedule",
+        "source_url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm",
+        "status": "VERIFIED_FUTURE_SCHEDULE",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 11,
+        "nearest_verified_future_event": "2026-10-16T15:30:00-04:00",
+        "affected_event_subtypes": [
+          "CFTC_COT"
+        ],
+        "safe_error_reason": null,
+        "freshness_status": "STALE",
+        "age_seconds": 979539.298027,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": false,
+        "error_state": null,
+        "event_count": 41,
+        "fetched_at": "2026-10-03T18:55:36.080737+00:00",
+        "last_attempt": "2026-10-03T18:55:36.080737+00:00",
+        "last_successful_update": "2026-10-03T18:55:36.080737+00:00",
+        "next_retry_at": "2026-10-04T00:55:36.080737+00:00",
+        "provider": "FRED 게시 발표 일정 · 날짜만",
+        "source_document_sha256": "2816e8d742c6c8870d9b02f50b1e27ab6151b7116885ec9d5165155ddd44da06",
+        "source_id": "fred_calendar",
+        "source_url": "https://api.stlouisfed.org/fred/release/dates",
+        "status": "VERIFIED_FUTURE_SCHEDULE",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 38,
+        "nearest_verified_future_event": "2026-10-15",
+        "affected_event_subtypes": [
+          "CPIAUCSL",
+          "CPILFESL",
+          "GDPC1",
+          "ICSA",
+          "INDPRO",
+          "PAYEMS",
+          "PCEPI",
+          "PCEPILFE",
+          "PPIFIS",
+          "RETAIL_SALES",
+          "UNRATE"
+        ],
+        "safe_error_reason": null,
+        "freshness_status": "STALE",
+        "age_seconds": 978791.461199,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "필수 공급자 설정 없음",
+        "error_state": "LookupError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.244596+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.244596+00:00",
+        "provider": "Finnhub 기업 실적 일정",
+        "source_document_sha256": null,
+        "source_id": "earnings",
+        "source_url": "https://finnhub.io/api/v1/calendar/earnings",
+        "status": "PROVIDER_UNAVAILABLE",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "필수 공급자 설정 없음",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.250233+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.250233+00:00",
+        "provider": "CME 계약·옵션 공식 일정",
+        "source_document_sha256": null,
+        "source_id": "cme_calendar",
+        "source_url": "https://www.cmegroup.com/tools-information/calendars/expiration-calendar.html",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "SOURCE_GAP",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": false,
+        "error_message_safe": "필수 공급자 설정 없음",
+        "error_state": "LookupError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.251458+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.251458+00:00",
+        "provider": "공식 정치·재정·정책 일정",
+        "source_document_sha256": null,
+        "source_id": "policy_calendar",
+        "source_url": null,
+        "status": "PROVIDER_UNAVAILABLE",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "SOURCE_GAP",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "필수 공급자 설정 없음",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.253648+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.253648+00:00",
+        "provider": "OPEC/OPEC+ 공식 일정",
+        "source_document_sha256": null,
+        "source_id": "opec",
+        "source_url": "https://www.opec.org/press-releases.html",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.256878+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.256878+00:00",
+        "provider": "FEC 미국 선거 일정",
+        "source_document_sha256": null,
+        "source_id": "us_elections",
+        "source_url": "https://www.fec.gov/introduction-campaign-finance/election-and-voting-information/",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.259837+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.259837+00:00",
+        "provider": "미 의회 입법·표결 일정",
+        "source_document_sha256": null,
+        "source_id": "legislation",
+        "source_url": "https://www.congress.gov/event",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.262496+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.262496+00:00",
+        "provider": "미 의회 예산·재정 일정",
+        "source_document_sha256": null,
+        "source_id": "budget",
+        "source_url": "https://www.congress.gov/appropriations",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.267562+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.267562+00:00",
+        "provider": "미 재무부 부채한도 공지",
+        "source_document_sha256": null,
+        "source_id": "treasury",
+        "source_url": "https://home.treasury.gov/policy-issues/financial-markets-financial-institutions-and-fiscal-service/debt-limit",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.269021+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.269021+00:00",
+        "provider": "USTR 관세 공식 공지",
+        "source_document_sha256": null,
+        "source_id": "tariffs",
+        "source_url": "https://ustr.gov/about-us/policy-offices/press-office/press-releases",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.273072+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.273072+00:00",
+        "provider": "OFAC 제재 공식 공지",
+        "source_document_sha256": null,
+        "source_id": "sanctions",
+        "source_url": "https://ofac.treasury.gov/recent-actions",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.275566+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.275566+00:00",
+        "provider": "백악관 행정 조치",
+        "source_document_sha256": null,
+        "source_id": "executive",
+        "source_url": "https://www.whitehouse.gov/presidential-actions/",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.279309+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.279309+00:00",
+        "provider": "연방관보 규제 발효일",
+        "source_document_sha256": null,
+        "source_id": "regulatory",
+        "source_url": "https://www.federalregister.gov/api/v1/documents.json",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.284484+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.284484+00:00",
+        "provider": "UN 공식 지정학·휴전 공지",
+        "source_document_sha256": null,
+        "source_id": "geopolitical",
+        "source_url": "https://press.un.org/en",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.288959+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.288959+00:00",
+        "provider": "미 에너지부 공급 차질 공지",
+        "source_document_sha256": null,
+        "source_id": "supply_disruptions",
+        "source_url": "https://www.energy.gov/ceser/energy-emergency-response",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "SOURCE_GAP",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      },
+      {
+        "affected_components": [
+          "이벤트 캘린더",
+          "다음 주요 이벤트"
+        ],
+        "configured": true,
+        "error_message_safe": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "error_state": "URLError",
+        "event_count": 0,
+        "fetched_at": null,
+        "last_attempt": "2026-10-03T18:43:08.292704+00:00",
+        "last_successful_update": null,
+        "next_retry_at": "2026-10-04T00:43:08.292704+00:00",
+        "provider": "ISM 공식 발표 일정 · 공급자 확인 필요",
+        "source_document_sha256": null,
+        "source_id": "ism",
+        "source_url": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/",
+        "status": "SOURCE_ERROR",
+        "update_cadence_seconds": 21600,
+        "access_status": "NOT_ATTEMPTED",
+        "classification": "AUTO",
+        "coverage_completeness": "EXPLICIT_PUBLISHER_DATES_ONLY_NOT_COMPREHENSIVE",
+        "parser_status": "NOT_RUN",
+        "future_event_count": 0,
+        "nearest_verified_future_event": null,
+        "affected_event_subtypes": [],
+        "safe_error_reason": "공식 일정 접근 또는 형식 확인 실패 · 마지막 검증 자료 보존",
+        "freshness_status": "UNAVAILABLE",
+        "age_seconds": null,
+        "realtime_claim": false,
+        "record_origin": "TRACKED_VERIFIED_SNAPSHOT",
+        "connection_status": "CACHED_SNAPSHOT_NOT_LOCAL_CONNECTION"
+      }
+    ],
+    "coverage_complete": false,
+    "trade_permission": false
+  },
+  "news": {
+    "status": "UNKNOWN_COVERAGE",
+    "sources": [
+      {
+        "source": "financialjuice",
+        "status": "DISCONNECTED",
+        "fresh": false
+      },
+      {
+        "source": "WalterBloomberg",
+        "status": "DISCONNECTED",
+        "fresh": false
+      },
+      {
+        "source": "marketfeed",
+        "status": "DISCONNECTED",
+        "fresh": false
+      },
+      {
+        "source": "TheKobeissiLetter",
+        "status": "DISCONNECTED",
+        "fresh": false
+      },
+      {
+        "source": "investinglivenews",
+        "status": "DISCONNECTED",
+        "fresh": false
+      }
+    ],
+    "events": [],
+    "send_enabled": false,
+    "live_subscription_verified": false,
+    "forecast_probability": null,
+    "execution_permitted": false,
+    "limitations": [
+      "Public pages may omit or delay messages; no authenticated Telegram session is loaded.",
+      "Rule importance / asset routing is not a validated directional forecast."
+    ]
+  },
+  "validation": {
+    "schema_version": "1.0",
+    "model_id": "nq_daily_release_candidate_v1",
+    "adopted": false,
+    "evaluation_kind": "AUXILIARY_PRICE_FORECAST_ERROR_NOT_TRADING_PERFORMANCE",
+    "baseline_improvement_gate": false,
+    "selected_alpha": 10000.0,
+    "features": [
+      "momentum_5",
+      "momentum_20",
+      "volatility_20",
+      "UNRATE",
+      "ICSA",
+      "CPILFESL",
+      "PCEPILFE"
+    ],
+    "walk_forward": [
+      {
+        "year": 2015,
+        "alpha": 1.0,
+        "train_n": 656,
+        "train_last_label": "2014-12-22",
+        "test_first": "2015-01-02",
+        "candidate": {
+          "mse": 0.0004919930815991483,
+          "mae": 0.017762602218330103,
+          "n": 132
+        },
+        "expanding_mean": {
+          "mse": 0.0004477067822488988,
+          "mae": 0.01653634810254708,
+          "n": 132
+        },
+        "improved": false
+      },
+      {
+        "year": 2016,
+        "alpha": 1.0,
+        "train_n": 793,
+        "train_last_label": "2015-12-22",
+        "test_first": "2016-01-04",
+        "candidate": {
+          "mse": 0.00044054282602939727,
+          "mae": 0.015564168200380285,
+          "n": 128
+        },
+        "expanding_mean": {
+          "mse": 0.0004435191471463366,
+          "mae": 0.015621407324700635,
+          "n": 128
+        },
+        "improved": true
+      },
+      {
+        "year": 2017,
+        "alpha": 1.0,
+        "train_n": 926,
+        "train_last_label": "2016-12-22",
+        "test_first": "2017-01-03",
+        "candidate": {
+          "mse": 0.00017439855088362686,
+          "mae": 0.010844121337477454,
+          "n": 125
+        },
+        "expanding_mean": {
+          "mse": 0.00016005066628879962,
+          "mae": 0.010104714980075043,
+          "n": 125
+        },
+        "improved": false
+      },
+      {
+        "year": 2018,
+        "alpha": 1.0,
+        "train_n": 1056,
+        "train_last_label": "2017-12-22",
+        "test_first": "2018-01-02",
+        "candidate": {
+          "mse": 0.0009601268666619077,
+          "mae": 0.023180089634503992,
+          "n": 130
+        },
+        "expanding_mean": {
+          "mse": 0.0009400553448140946,
+          "mae": 0.023299152789960496,
+          "n": 130
+        },
+        "improved": false
+      },
+      {
+        "year": 2020,
+        "alpha": 1.0,
+        "train_n": 1293,
+        "train_last_label": "2019-12-31",
+        "test_first": "2020-01-02",
+        "candidate": {
+          "mse": 0.0019740696241732246,
+          "mae": 0.03214135507788299,
+          "n": 131
+        },
+        "expanding_mean": {
+          "mse": 0.001899252446532892,
+          "mae": 0.03162771484730458,
+          "n": 131
+        },
+        "improved": false
+      },
+      {
+        "year": 2021,
+        "alpha": 1.0,
+        "train_n": 1429,
+        "train_last_label": "2020-12-22",
+        "test_first": "2021-01-04",
+        "candidate": {
+          "mse": 0.0004894373631996744,
+          "mae": 0.017135377406260557,
+          "n": 137
+        },
+        "expanding_mean": {
+          "mse": 0.0005004121322810819,
+          "mae": 0.017481131214867093,
+          "n": 137
+        },
+        "improved": true
+      },
+      {
+        "year": 2022,
+        "alpha": 1.0,
+        "train_n": 1571,
+        "train_last_label": "2021-12-22",
+        "test_first": "2022-01-03",
+        "candidate": {
+          "mse": 0.0020355638626383225,
+          "mae": 0.03667932790693278,
+          "n": 132
+        },
+        "expanding_mean": {
+          "mse": 0.002090463863198698,
+          "mae": 0.036889701111032666,
+          "n": 132
+        },
+        "improved": true
+      },
+      {
+        "year": 2015,
+        "alpha": 100.0,
+        "train_n": 656,
+        "train_last_label": "2014-12-22",
+        "test_first": "2015-01-02",
+        "candidate": {
+          "mse": 0.00047836134645078826,
+          "mae": 0.01745810548594557,
+          "n": 132
+        },
+        "expanding_mean": {
+          "mse": 0.0004477067822488988,
+          "mae": 0.01653634810254708,
+          "n": 132
+        },
+        "improved": false
+      },
+      {
+        "year": 2016,
+        "alpha": 100.0,
+        "train_n": 793,
+        "train_last_label": "2015-12-22",
+        "test_first": "2016-01-04",
+        "candidate": {
+          "mse": 0.00044100490774822966,
+          "mae": 0.015572146330437428,
+          "n": 128
+        },
+        "expanding_mean": {
+          "mse": 0.0004435191471463366,
+          "mae": 0.015621407324700635,
+          "n": 128
+        },
+        "improved": true
+      },
+      {
+        "year": 2017,
+        "alpha": 100.0,
+        "train_n": 926,
+        "train_last_label": "2016-12-22",
+        "test_first": "2017-01-03",
+        "candidate": {
+          "mse": 0.00017179276531180022,
+          "mae": 0.010733022435386694,
+          "n": 125
+        },
+        "expanding_mean": {
+          "mse": 0.00016005066628879962,
+          "mae": 0.010104714980075043,
+          "n": 125
+        },
+        "improved": false
+      },
+      {
+        "year": 2018,
+        "alpha": 100.0,
+        "train_n": 1056,
+        "train_last_label": "2017-12-22",
+        "test_first": "2018-01-02",
+        "candidate": {
+          "mse": 0.0009484852999661757,
+          "mae": 0.023063646043391395,
+          "n": 130
+        },
+        "expanding_mean": {
+          "mse": 0.0009400553448140946,
+          "mae": 0.023299152789960496,
+          "n": 130
+        },
+        "improved": false
+      },
+      {
+        "year": 2020,
+        "alpha": 100.0,
+        "train_n": 1293,
+        "train_last_label": "2019-12-31",
+        "test_first": "2020-01-02",
+        "candidate": {
+          "mse": 0.001900730226527687,
+          "mae": 0.03146634597813993,
+          "n": 131
+        },
+        "expanding_mean": {
+          "mse": 0.001899252446532892,
+          "mae": 0.03162771484730458,
+          "n": 131
+        },
+        "improved": false
+      },
+      {
+        "year": 2021,
+        "alpha": 100.0,
+        "train_n": 1429,
+        "train_last_label": "2020-12-22",
+        "test_first": "2021-01-04",
+        "candidate": {
+          "mse": 0.00048297058203680243,
+          "mae": 0.01707353313018603,
+          "n": 137
+        },
+        "expanding_mean": {
+          "mse": 0.0005004121322810819,
+          "mae": 0.017481131214867093,
+          "n": 137
+        },
+        "improved": true
+      },
+      {
+        "year": 2022,
+        "alpha": 100.0,
+        "train_n": 1571,
+        "train_last_label": "2021-12-22",
+        "test_first": "2022-01-03",
+        "candidate": {
+          "mse": 0.0020609884574351984,
+          "mae": 0.036901533584419395,
+          "n": 132
+        },
+        "expanding_mean": {
+          "mse": 0.002090463863198698,
+          "mae": 0.036889701111032666,
+          "n": 132
+        },
+        "improved": true
+      },
+      {
+        "year": 2015,
+        "alpha": 10000.0,
+        "train_n": 656,
+        "train_last_label": "2014-12-22",
+        "test_first": "2015-01-02",
+        "candidate": {
+          "mse": 0.000448118275047926,
+          "mae": 0.016577223977637685,
+          "n": 132
+        },
+        "expanding_mean": {
+          "mse": 0.0004477067822488988,
+          "mae": 0.01653634810254708,
+          "n": 132
+        },
+        "improved": false
+      },
+      {
+        "year": 2016,
+        "alpha": 10000.0,
+        "train_n": 793,
+        "train_last_label": "2015-12-22",
+        "test_first": "2016-01-04",
+        "candidate": {
+          "mse": 0.0004427617003191398,
+          "mae": 0.01558805033537524,
+          "n": 128
+        },
+        "expanding_mean": {
+          "mse": 0.0004435191471463366,
+          "mae": 0.015621407324700635,
+          "n": 128
+        },
+        "improved": true
+      },
+      {
+        "year": 2017,
+        "alpha": 10000.0,
+        "train_n": 926,
+        "train_last_label": "2016-12-22",
+        "test_first": "2017-01-03",
+        "candidate": {
+          "mse": 0.00016007683718645104,
+          "mae": 0.010140099526041469,
+          "n": 125
+        },
+        "expanding_mean": {
+          "mse": 0.00016005066628879962,
+          "mae": 0.010104714980075043,
+          "n": 125
+        },
+        "improved": false
+      },
+      {
+        "year": 2018,
+        "alpha": 10000.0,
+        "train_n": 1056,
+        "train_last_label": "2017-12-22",
+        "test_first": "2018-01-02",
+        "candidate": {
+          "mse": 0.0009361015796634535,
+          "mae": 0.023221715168784587,
+          "n": 130
+        },
+        "expanding_mean": {
+          "mse": 0.0009400553448140946,
+          "mae": 0.023299152789960496,
+          "n": 130
+        },
+        "improved": true
+      },
+      {
+        "year": 2020,
+        "alpha": 10000.0,
+        "train_n": 1293,
+        "train_last_label": "2019-12-31",
+        "test_first": "2020-01-02",
+        "candidate": {
+          "mse": 0.0018867693183554674,
+          "mae": 0.031511905813779155,
+          "n": 131
+        },
+        "expanding_mean": {
+          "mse": 0.001899252446532892,
+          "mae": 0.03162771484730458,
+          "n": 131
+        },
+        "improved": true
+      },
+      {
+        "year": 2021,
+        "alpha": 10000.0,
+        "train_n": 1429,
+        "train_last_label": "2020-12-22",
+        "test_first": "2021-01-04",
+        "candidate": {
+          "mse": 0.0004930852679851739,
+          "mae": 0.017343170102988956,
+          "n": 137
+        },
+        "expanding_mean": {
+          "mse": 0.0005004121322810819,
+          "mae": 0.017481131214867093,
+          "n": 137
+        },
+        "improved": true
+      },
+      {
+        "year": 2022,
+        "alpha": 10000.0,
+        "train_n": 1571,
+        "train_last_label": "2021-12-22",
+        "test_first": "2022-01-03",
+        "candidate": {
+          "mse": 0.002078615823724638,
+          "mae": 0.03680977374299728,
+          "n": 132
+        },
+        "expanding_mean": {
+          "mse": 0.002090463863198698,
+          "mae": 0.036889701111032666,
+          "n": 132
+        },
+        "improved": true
+      }
+    ],
+    "holdout": {
+      "start": "2023-01-03",
+      "end": "2025-10-10",
+      "candidate": {
+        "mse": 0.0008281792909935698,
+        "mae": 0.02238157470639507,
+        "n": 387
+      },
+      "expanding_mean": {
+        "mse": 0.0008116568530833946,
+        "mae": 0.02204052693499107,
+        "n": 387
+      },
+      "zero_return": {
+        "mse": 0.0008564767620629281,
+        "mae": 0.0229510999690518,
+        "n": 387
+      }
+    },
+    "rejection_reasons": [
+      "NO_ENTITLED_CME_CONTRACT_HISTORY",
+      "EXACT_INTRADAY_RELEASE_CLOCK_UNAVAILABLE",
+      "NO_ROBUST_BASELINE_IMPROVEMENT"
+    ],
+    "input_sha256": {
+      "data/raw/yfinance/NQ_F_continuous_aux.csv": "2da262ab3d9711229179c07677abfd894e606bcca5478c8f4811636cc3fa4d7d",
+      "data/raw/alfred/UNRATE_first_release.csv": "4379a9495c358f91c2520e03c1c801e56aeb0d57d0512ab3df75f031474b40e1",
+      "data/raw/alfred/ICSA_first_release.csv": "99602ce322e50b87c317091fbc7b31c492fc7ea3a6b446d475443ec98d77f968",
+      "data/raw/alfred/CPILFESL_first_release.csv": "57be3ee1bce19d6e49651014c13e6db5079e3df8b597c7388d48d7f826bfd97b",
+      "data/raw/alfred/PCEPILFE_first_release.csv": "d28cf5a4126d70d8687113af1f08a5d67b75ec21bfd88c133b1f2ecd2dc3d089"
+    },
+    "first_release_policy": "FIRST_RELEASE_ONLY_NO_LATER_REVISION_HISTORY; realtime_start +1 UTC DAY",
+    "technical_policy": "Yahoo daily features lagged two rows; labels are five-session auxiliary close changes",
+    "training_end": "2022-12-22",
+    "full_input_end": "2026-09-11",
+    "limitations": [
+      "Date-level availability only; original ingestion timestamps unavailable.",
+      "First-release CPI/PCE base-year comparability and Yahoo rolls can distort returns.",
+      "Overlapping five-day labels; fold errors are not independent significance tests.",
+      "2026 observations excluded from selection and holdout; no claim of real-time shadow validation.",
+      "No spread, slippage, costs, leverage, contract volume or strategy P&L evaluated."
+    ],
+    "forecast_probability": null,
+    "execution_permitted": false
+  },
+  "execution_permitted": false,
+  "actual_contract": false,
+  "realtime_claim": false,
+  "frozen_research_modified": false,
+  "limitations": [
+    "Current final-vintage macro context has no historical PIT claim.",
+    "SEC facts are current-universe context; historical constituent survivorship not validated.",
+    "Cross-asset changes and news routing are context, not causal NQ return coefficients.",
+    "CME NQ/MNQ contract-entitled history and exact publication clocks remain required for promotion."
+  ],
+  "probe_environment": "ISOLATED_WORK_ENVIRONMENT_NOT_USER_PC"
+}

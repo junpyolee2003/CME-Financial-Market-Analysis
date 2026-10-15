@@ -1,0 +1,368 @@
+{
+  "environment": "ISOLATED_WORK_ENVIRONMENT",
+  "results": [
+    {
+      "provider": "fred",
+      "dataset_id": "WALCL",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:42.516939+00:00",
+      "last_successful_update": "2026-10-15T02:32:49.477322+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:32:49.504385+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "RRPONTSYD",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:42.517916+00:00",
+      "last_successful_update": "2026-10-15T02:32:49.420472+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:32:49.516954+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "WTREGEN",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:42.518524+00:00",
+      "last_successful_update": "2026-10-15T02:32:49.425982+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:32:49.498543+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "DFF",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:42.519172+00:00",
+      "last_successful_update": "2026-10-15T02:32:49.576838+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:32:49.657724+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "SOFR",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:50.286489+00:00",
+      "last_successful_update": "2026-10-15T02:32:56.886930+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:32:56.897506+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "DGS2",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:50.348479+00:00",
+      "last_successful_update": "2026-10-15T02:32:57.125865+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:32:57.183662+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "DGS5",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:51.057838+00:00",
+      "last_successful_update": "2026-10-15T02:32:57.218134+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:32:57.287236+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "DGS10",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:51.063839+00:00",
+      "last_successful_update": "2026-10-15T02:32:57.134647+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:32:57.184102+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "DGS20",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:57.177915+00:00",
+      "last_successful_update": "2026-10-15T02:33:04.061610+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:04.098029+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "DGS30",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:57.591075+00:00",
+      "last_successful_update": "2026-10-15T02:33:03.894376+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:03.936826+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "T10Y2Y",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:58.052824+00:00",
+      "last_successful_update": "2026-10-15T02:33:03.983375+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:04.086182+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "T10Y3M",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:32:58.058000+00:00",
+      "last_successful_update": "2026-10-15T02:33:03.855589+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:03.889429+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "DFII10",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:04.595884+00:00",
+      "last_successful_update": "2026-10-15T02:33:11.418156+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:11.481477+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "T10YIE",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:04.845462+00:00",
+      "last_successful_update": "2026-10-15T02:33:11.445102+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:11.489036+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "T5YIFR",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:04.967073+00:00",
+      "last_successful_update": "2026-10-15T02:33:11.368182+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:11.480793+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "BAMLH0A0HYM2",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:05.083926+00:00",
+      "last_successful_update": "2026-10-15T02:33:11.311926+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:11.317275+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "BAA10Y",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:12.195158+00:00",
+      "last_successful_update": "2026-10-15T02:33:18.922732+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:18.959204+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "DTWEXBGS",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:12.225119+00:00",
+      "last_successful_update": "2026-10-15T02:33:18.802097+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:18.828732+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "DEXUSEU",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:12.507570+00:00",
+      "last_successful_update": "2026-10-15T02:33:18.989945+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:19.022788+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "DEXJPUS",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:12.843932+00:00",
+      "last_successful_update": "2026-10-15T02:33:19.065967+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:19.121662+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "DEXKOUS",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:19.499973+00:00",
+      "last_successful_update": "2026-10-15T02:33:26.561129+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:26.622246+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "VIX",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:20.334436+00:00",
+      "last_successful_update": "2026-10-15T02:33:26.158587+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:26.180993+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "VXN",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:20.340381+00:00",
+      "last_successful_update": "2026-10-15T02:33:26.432951+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:26.496658+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "CPIAUCNS",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:20.344742+00:00",
+      "last_successful_update": "2026-10-15T02:33:26.383650+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:26.416134+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "CPILFENS",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:26.493950+00:00",
+      "last_successful_update": "2026-10-15T02:33:33.399782+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:33.431529+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "PPIFID",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:27.249220+00:00",
+      "last_successful_update": "2026-10-15T02:33:33.624797+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:33.679548+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "PPICOR",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:27.278029+00:00",
+      "last_successful_update": "2026-10-15T02:33:33.409522+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:33.431717+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "PCEPI",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:27.448389+00:00",
+      "last_successful_update": "2026-10-15T02:33:33.245352+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:33.249889+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "PCEPILFE",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:33.956562+00:00",
+      "last_successful_update": "2026-10-15T02:33:39.276709+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:39.284300+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "GDP",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:34.514978+00:00",
+      "last_successful_update": "2026-10-15T02:33:39.371316+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:39.416065+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "GDPC1",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:34.708567+00:00",
+      "last_successful_update": "2026-10-15T02:33:39.282423+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:39.286300+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "UNRATE",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:34.709483+00:00",
+      "last_successful_update": "2026-10-15T02:33:39.357799+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:39.403745+00:00"
+      }
+    },
+    {
+      "provider": "fred",
+      "dataset_id": "ICSA",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:33:40.014878+00:00",
+      "last_successful_update": "2026-10-15T02:33:46.504306+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:33:46.523910+00:00"
+      }
+    }
+  ]
+}

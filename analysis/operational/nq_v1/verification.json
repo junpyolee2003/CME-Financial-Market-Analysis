@@ -1,0 +1,49 @@
+{
+  "code_commit": "88ff53c8364010e901a1c3fda101919a91a33ca3",
+  "ci_run_id": 38672793503,
+  "ci_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38672793503",
+  "ci_conclusion": "success",
+  "ci_jobs": [
+    "isolated-mnq-tests",
+    "terminal-tests",
+    "programgarden-offline-parity"
+  ],
+  "backend_integration_tests_passed": 245,
+  "frontend_tests_passed": 53,
+  "chromium_tests_passed": 2,
+  "existing_broker_isolation_regression_passed": 80,
+  "existing_programgarden_offline_cases_passed": 9,
+  "frozen_contract_sha256_checks": 45,
+  "protected_source_blob_changes": [],
+  "local_final_integration": {
+    "passed": 244,
+    "deselected": 1,
+    "reason": "historical Git commit absent locally; corresponding GitHub full-history check passed"
+  },
+  "initial_full_historical_research_attempt": {
+    "passed": 710,
+    "failed": 26,
+    "setup_errors": 18,
+    "deselected": 1,
+    "all_green": false,
+    "limitations": [
+      "Local historical Git objects missing",
+      "Some tracked raw inputs initially unmaterialized; 45 restored exactly",
+      "35 ignored frozen OOS outputs and modeling caches absent"
+    ],
+    "followup": "No claim of full historical suite success; frozen outputs not regenerated for acceptance"
+  },
+  "live_probe_scope": "ISOLATED_WORK_ENVIRONMENT_NOT_USER_PC",
+  "actual_cme_data_claim": false,
+  "broker_accessed": false,
+  "orders_sent": 0,
+  "execution_enabled": false,
+  "evidence_lines": [
+    "2026-10-15T02:47:22.7922349Z \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m8 passed\u001b[39m\u001b[22m\u001b[90m (8)\u001b[39m",
+    "2026-10-15T02:47:22.7923815Z \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m53 passed\u001b[39m\u001b[22m\u001b[90m (53)\u001b[39m",
+    "2026-10-15T02:47:44.1518291Z ✓ Compiled successfully in 12.6s",
+    "2026-10-15T02:48:53.4620212Z 245 passed, 2366 warnings in 19.74s",
+    "2026-10-15T02:49:33.0087347Z   2 passed (14.1s)",
+    "2026-10-15T02:49:34.2893250Z Artifact download URL: https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38672793503/artifacts/11945251213"
+  ]
+}

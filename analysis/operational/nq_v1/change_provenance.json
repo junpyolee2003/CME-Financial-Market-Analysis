@@ -1,0 +1,1497 @@
+{
+  "changes": [
+    {
+      "path": ".github/workflows/mnq-competition.yml",
+      "action": "modified",
+      "blob_sha": "977f8bddd696214b09cccbfdac63811c4ecee7ad"
+    },
+    {
+      "path": ".gitignore",
+      "action": "modified",
+      "blob_sha": "a37b05e94fc4f42b5e4700e004b62a8837955ef9"
+    },
+    {
+      "path": "analysis/operational/nq_v1/validation.json",
+      "action": "added",
+      "blob_sha": "fa1182aa476306ec9baa166b007fe68081281b3c"
+    },
+    {
+      "path": "docs/competition2026/README.md",
+      "action": "modified",
+      "blob_sha": "100a3b2ca54647e2d2841bfeff5db511dcde64b8"
+    },
+    {
+      "path": "research_sources/gold/analysis/results/gold/conditional_observations.csv",
+      "action": "added",
+      "blob_sha": "ae3a87a51bf01f71a7b31404d4c92400f1d698b0"
+    },
+    {
+      "path": "research_sources/gold/analysis/results/gold/conditional_summary.csv",
+      "action": "added",
+      "blob_sha": "f79f3e58a80b11f161e827588cedd8ff032ac9c2"
+    },
+    {
+      "path": "research_sources/gold/analysis/results/gold/coverage.csv",
+      "action": "added",
+      "blob_sha": "57ccb6dddb3fbb01d3ac193fb7deeed0cdb8866b"
+    },
+    {
+      "path": "research_sources/gold/analysis/results/gold/factor_observations.csv",
+      "action": "added",
+      "blob_sha": "61d8c2e6fea628912ab1573bb57734c69aa73742"
+    },
+    {
+      "path": "research_sources/gold/analysis/results/gold/factor_regression.csv",
+      "action": "added",
+      "blob_sha": "29c5f7eafc5d72eab85f003d69aee810697d0fd7"
+    },
+    {
+      "path": "research_sources/gold/analysis/results/gold/input_audit.csv",
+      "action": "added",
+      "blob_sha": "b81e7e14358ff35a9f5a14c062d5c0485915392e"
+    },
+    {
+      "path": "research_sources/gold/analysis/results/gold/manifest.json",
+      "action": "added",
+      "blob_sha": "af7f483d820a3037c6a714fef004651c384a199c"
+    },
+    {
+      "path": "research_sources/gold/analysis/results/gold/regime_observations.csv",
+      "action": "added",
+      "blob_sha": "3b4e02bcb0e6446790de3e45f77939d53b2b4402"
+    },
+    {
+      "path": "research_sources/gold/analysis/results/gold/regime_summary.csv",
+      "action": "added",
+      "blob_sha": "26b8ec71b8b94b99bdb697b9a73b9db4ac272af0"
+    },
+    {
+      "path": "research_sources/gold/config/gold_macro_v1.yaml",
+      "action": "added",
+      "blob_sha": "bdaaf51cbf2e7ae40139c89470fa5d0299a461b0"
+    },
+    {
+      "path": "research_sources/gold/docs/gold_macro_analysis.md",
+      "action": "added",
+      "blob_sha": "c9ea6f5c100d4b1a43fcdce0ddf7304ffc4215c8"
+    },
+    {
+      "path": "research_sources/gold/docs/gold_macro_report.md",
+      "action": "added",
+      "blob_sha": "4ad25a3bb510d3a3c40862b3518b4ac72972c611"
+    },
+    {
+      "path": "research_sources/gold/src/analysis/gold_macro.py",
+      "action": "added",
+      "blob_sha": "541762b76b5394e8afa78a484dca362144a94c6a"
+    },
+    {
+      "path": "research_sources/manifest.json",
+      "action": "added",
+      "blob_sha": "ef4f1c3700a1dcaf840ab800474383d45909cbfd"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/figures/01_ng_forward_returns_by_regime.png",
+      "action": "added",
+      "blob_sha": "282f93ba4df0787119eed2a25b67325827cc3395"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/figures/02_regime_median_positive_rate.png",
+      "action": "added",
+      "blob_sha": "ea157765d28fbe6667d465b5236c318d0b84a3f7"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/figures/03_growth_momentum_buckets.png",
+      "action": "added",
+      "blob_sha": "234f232059ae74f963277793ec9103de2fa20936"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/figures/04_inflation_momentum_buckets.png",
+      "action": "added",
+      "blob_sha": "13456c46aba11341d8c9f7869ec2afddf074fb40"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/figures/05_dxy_buckets.png",
+      "action": "added",
+      "blob_sha": "fbee8e7fdf9209ff8121b31d6619584ac2538ad6"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/figures/06_real_yield_buckets.png",
+      "action": "added",
+      "blob_sha": "2275d3ec49596c668a36f22491c0adff016c7666"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/figures/07_vix_move_buckets.png",
+      "action": "added",
+      "blob_sha": "bd4fc07d5b6d4b0ac632a5b878d8bd6f768ec500"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/figures/08_strongest_stable_relationship_rolling.png",
+      "action": "added",
+      "blob_sha": "5a5ddd5ac16014b7974a703c40abdc1b44f511fc"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/figures/09_evidence_heatmap.png",
+      "action": "added",
+      "blob_sha": "df9f5605afef81ad5ff299ad3221d7792a378557"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/ng_evidence_table.csv",
+      "action": "added",
+      "blob_sha": "bfcab13a09c1ac1bbf1dce78158c5fc6d30ff124"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/ng_macro_bucket_analysis.csv",
+      "action": "added",
+      "blob_sha": "00b8203587f4ffd97f1c25bcc95434c9c909d424"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/ng_macro_lag_analysis.csv",
+      "action": "added",
+      "blob_sha": "3c2cb3ea00abeb118fc53e2c6734325863fa89bf"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/ng_macro_regressions.csv",
+      "action": "added",
+      "blob_sha": "170e65954e457283a508e44250fcac7062f05dbc"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/ng_macro_relationships.csv",
+      "action": "added",
+      "blob_sha": "66a9d7e21769285f78ac63ab7b96731e174d4fb5"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/ng_regime_distribution_summary.csv",
+      "action": "added",
+      "blob_sha": "09add9a6c3c853286276937b0bf4e68eef0031fe"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/ng_regime_forward_returns.csv",
+      "action": "added",
+      "blob_sha": "ce1bc713a32d3ba12c15a449f093cc870b6ecf09"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/ng_relationship_stability.csv",
+      "action": "added",
+      "blob_sha": "30e82c1931f40d901de574ce5072a8718afa7298"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/ng_roll_sensitivity.csv",
+      "action": "added",
+      "blob_sha": "03b42fab7a27fa0b7e834ba46e4fe659dc34ba98"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part1/ng_target_panel.csv",
+      "action": "added",
+      "blob_sha": "37a2aa380c0371cf49e2e546d3d1f18ae31d63c5"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/figures/01_storage_vs_5y_average.png",
+      "action": "added",
+      "blob_sha": "8154367160ad6891752c54d4b66f2be821523c98"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/figures/02_storage_surplus_deficit.png",
+      "action": "added",
+      "blob_sha": "03e24ee23110a7c33aa0c3f6fd536a49bdc1a3d1"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/figures/03_production_history.png",
+      "action": "added",
+      "blob_sha": "712314010bed329e0f400493c6fbdc3c2c4eb3b4"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/figures/04_lng_exports_history.png",
+      "action": "added",
+      "blob_sha": "d1c6399d115354a71ce9bc281d969a42a5c766f8"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/figures/05_weather_anomaly.png",
+      "action": "added",
+      "blob_sha": "7bc1dbf3a26658116905b2216d49cb3ecb77204b"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/figures/06_cftc_managed_money_net.png",
+      "action": "added",
+      "blob_sha": "efebebbdbad6ca2f58039ce05807fb7338e7095f"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/figures/07_seasonal_forward_returns.png",
+      "action": "added",
+      "blob_sha": "bfd78d56089e0ee8474eaec6e463497d4df60e76"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/figures/08_evidence_heatmap.png",
+      "action": "added",
+      "blob_sha": "c594122d84e104b5cc78e47f92e44667a4c59740"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/figures/09_storage_weather_interaction.png",
+      "action": "added",
+      "blob_sha": "bc447ac6ad1093380daf20f2884eebbdfc1ba513"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/figures/10_current_fundamental_dashboard.png",
+      "action": "added",
+      "blob_sha": "344665dd9e8e4c264c4528a878b192ff3386dc71"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_cftc_panel.csv",
+      "action": "added",
+      "blob_sha": "1e2617d3900486abaa89307b40d6beb81dd6c099"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_current_fundamental_snapshot.csv",
+      "action": "added",
+      "blob_sha": "c2681ef4a8151bc6e785bd9a65854666a30a6231"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_curve_panel.csv",
+      "action": "added",
+      "blob_sha": "c9fd2d70805642b675469fb67922f0e9437c3916"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_enso_current.csv",
+      "action": "added",
+      "blob_sha": "74dd0691414f54822c2fc6d5584c180f0af93036"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_fundamental_bucket_analysis.csv",
+      "action": "added",
+      "blob_sha": "0b5a0f1a951fd9cc79f0d8bfa4531292240b186a"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_fundamental_evidence_table.csv",
+      "action": "added",
+      "blob_sha": "99d04488dbb334a545694fc92148738722e43b40"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_fundamental_relationships.csv",
+      "action": "added",
+      "blob_sha": "1e13327b3264ff31b8e53b4f917fbc79c1ec5da9"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_gulf_event_risk_current.csv",
+      "action": "added",
+      "blob_sha": "bdbc1e810bbd264088de7a8bde48ab1d43f9eccb"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_interaction_analysis.csv",
+      "action": "added",
+      "blob_sha": "380b8b6c4804d19c0df6f2cb3ee78c835d806673"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_lng_panel.csv",
+      "action": "added",
+      "blob_sha": "dbf848e2fdd1aa06295a02adc0128a0b88290813"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_production_panel.csv",
+      "action": "added",
+      "blob_sha": "e1b4c9655433f7708c5707ff4d573eabad50dc6c"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_seasonality.csv",
+      "action": "added",
+      "blob_sha": "cccdd65558c040174a75e756d58046c9c7b9575d"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_storage_panel.csv",
+      "action": "added",
+      "blob_sha": "a54ca03636abaccad48e78efa58eda31e4c57012"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_weather_current.csv",
+      "action": "added",
+      "blob_sha": "455431e8da50d9e40c4d7f617152fec95046b48a"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part2/ng_weather_historical.csv",
+      "action": "added",
+      "blob_sha": "dfa100fc7aa865e49bf90264712b4e50a6c70ecc"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/candlestick_patterns.csv",
+      "action": "added",
+      "blob_sha": "113135968cfbdbcc16ded5c9fb4da130bf2f1453"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/catalyst_calendar.csv",
+      "action": "added",
+      "blob_sha": "d9b88f0a74820b185df4c775bf2b1684b72da6fb"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/cftc_current.csv",
+      "action": "added",
+      "blob_sha": "72506d1f1462120886dc0b78a87aca80ba5f0937"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/current_fundamental_refresh.csv",
+      "action": "added",
+      "blob_sha": "f5a6bb7b1c4b6acd1a8087eec6b614a92ae2b919"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/current_market_snapshot.csv",
+      "action": "added",
+      "blob_sha": "2d98bbd81bc5d85e50dcf86514683f540c728b36"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/current_news_market_reaction.csv",
+      "action": "added",
+      "blob_sha": "6eae2253254dc1e5822bedf5a1310e9c68d46475"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/curve_historical_context.csv",
+      "action": "added",
+      "blob_sha": "3896dec7b98ada4cc7f1e4979c6f1628da4b2827"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/curve_roll_sensitivity_audit.csv",
+      "action": "added",
+      "blob_sha": "3268d02f15867fd8f8275d0c1d302beb3538bd6b"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/enso_current_part3.csv",
+      "action": "added",
+      "blob_sha": "907fe289e44ec847ddcbbcf80873d7919b14e773"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/evidence_integration.csv",
+      "action": "added",
+      "blob_sha": "80b91ae097e91278320a61131ec54a68ba93539e"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/fibonacci_levels.csv",
+      "action": "added",
+      "blob_sha": "bb5f121c7b6e0c05442f2ab69551a114c8dc0898"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/01_weekly_moving_averages.png",
+      "action": "added",
+      "blob_sha": "7f7ed7f52f441a8cc9a83b24f09ce98cb97610ca"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/02_daily_moving_averages.png",
+      "action": "added",
+      "blob_sha": "946c491988a441198deed7eadf2e3a45b6816429"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/03_macd.png",
+      "action": "added",
+      "blob_sha": "12f2e64a20637522b451ad0887fef0c7b84b95a7"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/04_rsi.png",
+      "action": "added",
+      "blob_sha": "1f8490a6a6db246705e36f41351e3d54b9921f55"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/05_bollinger_bands.png",
+      "action": "added",
+      "blob_sha": "fa2cebb1dfe691a555623d7d421d5690503311f8"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/06_atr.png",
+      "action": "added",
+      "blob_sha": "14d0ef355f103a15b55a59458c951f6cf61c9437"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/07_support_resistance.png",
+      "action": "added",
+      "blob_sha": "62498ce5ee6270e1739ec684b088567354e39bc6"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/08_fibonacci.png",
+      "action": "added",
+      "blob_sha": "4a5697b701f9b68ac0572d2234dcb5a09cdfe6c3"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/09_c1_c6_curve.png",
+      "action": "added",
+      "blob_sha": "5d4bf6c633b9780e6ebfeb9b232707cbffb4efed"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/10_curve_spread_context.png",
+      "action": "added",
+      "blob_sha": "ca046bddc2e162111a343dfee3e20d47834a69fa"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/11_storage.png",
+      "action": "added",
+      "blob_sha": "5e5be8440443d705bfed759eebe81ac7accf385f"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/12_production_lng.png",
+      "action": "added",
+      "blob_sha": "ee5f973bf2f330375d5cf22e12d8449e0254397c"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/figures/13_signal_matrix.png",
+      "action": "added",
+      "blob_sha": "f48690f7acc0a1d39fee65a2ae305f8b10743eaf"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/global_lng_context.csv",
+      "action": "added",
+      "blob_sha": "46154fe06d4f99d8676a4c29d062de236be5da1b"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/gulf_event_risk_current_part3.csv",
+      "action": "added",
+      "blob_sha": "c491998ace9fc560f4ac835aeedd6d87966862df"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/historical_mapping.csv",
+      "action": "added",
+      "blob_sha": "24bf7849c426408ccc98020379616509a3984e04"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/interaction_robustness.csv",
+      "action": "added",
+      "blob_sha": "42615a87e59c6eaa91e5f464a1174e33475b79b7"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/live_futures_curve.csv",
+      "action": "added",
+      "blob_sha": "b6fc076056abb3fa5b8192005b12e69b08acd097"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/options_snapshot.csv",
+      "action": "added",
+      "blob_sha": "37bb7df0ddfcb7ced4e660af46dab7443c9b7143"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/prompt1_prompt2_audit.csv",
+      "action": "added",
+      "blob_sha": "12cd601c6698e3417dba115b2756d9ff6072b76e"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/risk_plan.csv",
+      "action": "added",
+      "blob_sha": "cf5b85335e17381823efd2fc6fecde2058a1870c"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/scenario_analysis.csv",
+      "action": "added",
+      "blob_sha": "bf05ca2677b871aeb0001a494700ca227bb5f89f"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/seasonality_year_sensitivity.csv",
+      "action": "added",
+      "blob_sha": "df823a3a11c8fd2910a1bdae12c35aa9d63fcf7c"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/signal_matrix.csv",
+      "action": "added",
+      "blob_sha": "b0f2d980a96f08f643c93e88a42e53d7e7075fab"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/steo_outlook.csv",
+      "action": "added",
+      "blob_sha": "3faba0751d3889ed577b89151e03ef7f4a7de65d"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/support_resistance.csv",
+      "action": "added",
+      "blob_sha": "50669d9cf57c48f11954061133a328bb04df3cdc"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/technical_indicators_daily.csv",
+      "action": "added",
+      "blob_sha": "2a984bebea1db5188d9b2afb4f07c96691ae3eb3"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/technical_indicators_weekly.csv",
+      "action": "added",
+      "blob_sha": "02ac1984d685aed4475d51c16f809f33f4ae2a6a"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/technical_state.csv",
+      "action": "added",
+      "blob_sha": "df7a619c0a4cea4b268b755186a936ae33d725ae"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/trade_plan.csv",
+      "action": "added",
+      "blob_sha": "2bf238e8e1beda383e2fa8f973d246c498139d02"
+    },
+    {
+      "path": "research_sources/ng/analysis/results/ng/part3/weather_current_part3.csv",
+      "action": "added",
+      "blob_sha": "65f591335933d2f074369621e069156aa84a2a43"
+    },
+    {
+      "path": "research_sources/ng/src/analysis/ng_fundamentals.py",
+      "action": "added",
+      "blob_sha": "5f12f93b4f8fcdc30839996754a53c0b764cdcd8"
+    },
+    {
+      "path": "research_sources/ng/src/analysis/ng_macro.py",
+      "action": "added",
+      "blob_sha": "869659117f58fe30c7ec20c032e06193ac2b9306"
+    },
+    {
+      "path": "research_sources/ng/src/analysis/ng_strategy.py",
+      "action": "added",
+      "blob_sha": "dbaa496f6ef90c34338f2c650c801b9fbffa2735"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/PART6A_MODELING_FOUNDATION.md",
+      "action": "added",
+      "blob_sha": "3aeee86c701bc7cfff26a8609ebcc9f62fb9fef3"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/PART6B_OOS_MODEL_VALIDATION.md",
+      "action": "added",
+      "blob_sha": "883810e877d2562a21789b24d9176c1cb0a8e61b"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/PART6C_FINAL_MODEL_CALIBRATION.md",
+      "action": "added",
+      "blob_sha": "82af1ddba2a1dd8a81ca677859d16d315a296c4a"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/part6b/aggregate_model_performance.csv",
+      "action": "added",
+      "blob_sha": "aee853347558e6c2ef96e7c5d0123700ecfca11b"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/part6b/benchmark_comparison.csv",
+      "action": "added",
+      "blob_sha": "d27a7f60a741154756b78dad7ea7f489145f59a9"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/part6b/family_decisions.csv",
+      "action": "added",
+      "blob_sha": "61fa25e7dad52092c07a8b5f7c0fca94cf995447"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/part6b/feature_decisions.csv",
+      "action": "added",
+      "blob_sha": "805afeb3c37985e75371730b0b46a7ca619f70fe"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/part6b/part6b_handoff.json",
+      "action": "added",
+      "blob_sha": "0e01683f26b99a8fbb376d980d65f3965dc9c054"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/part6c/calibration_summary.csv",
+      "action": "added",
+      "blob_sha": "e6f4d508fa2dbfd3481d031aa441e505f39f2c7d"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/part6c/final_model_registry.csv",
+      "action": "added",
+      "blob_sha": "b17d41e43b10e4c433b919cd35d9741dc98e5563"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/part6c/final_target_components.csv",
+      "action": "added",
+      "blob_sha": "2eda427feb2873ba73c1dde10d6e6574b5543b10"
+    },
+    {
+      "path": "research_sources/nq/analysis/modeling/part6c/part6c_handoff.json",
+      "action": "added",
+      "blob_sha": "ed47c862a27b5aee98b5af07e1f93864a2861d75"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/research/PART1_MACRO_NQ_RESEARCH.md",
+      "action": "added",
+      "blob_sha": "3635c781c112b1050fa2a37aa431bb96a8c3f83c"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/research/PART2_FUNDAMENTAL_NQ_RESEARCH.md",
+      "action": "added",
+      "blob_sha": "e4f4ebb553d3784f7c2c6345eb32caaf665dcee9"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/research/PART2_PASS1_DATA_AUDIT.md",
+      "action": "added",
+      "blob_sha": "48a95a6fd9d2629fb032db4b70a9c7a1fc7e65d4"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/research/PART3_MARKET_DRIVER_NQ_RESEARCH.md",
+      "action": "added",
+      "blob_sha": "76b8a1210145fefbb387de173c070310150431bf"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/research/PART3_PASS1_MARKET_DATA_AUDIT.md",
+      "action": "added",
+      "blob_sha": "d0831b72fa67ebbe501f1aa12b1a8cc39b0bec7a"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/research/PART4_PASS1_TECHNICAL_OPTIONS_AUDIT.md",
+      "action": "added",
+      "blob_sha": "b51879509c4d361c8a947c233272430f99daa1e8"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/research/PART4_TECHNICAL_OPTIONS_RESEARCH.md",
+      "action": "added",
+      "blob_sha": "52bf22bef50fab7a8d47b61b8f89a9d65e6cfbf0"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/research/README.md",
+      "action": "added",
+      "blob_sha": "f6a09229f299ef40d396fb37b6599366d0454220"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part1/part1_handoff.json",
+      "action": "added",
+      "blob_sha": "27a22dd308b398c5b604a53fc4ffbb1c36541442"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part1/regime_distribution_summary.csv",
+      "action": "added",
+      "blob_sha": "8f87efae40947e21fa8a482ef83c6b4a3149e71b"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part1/regime_fdr_summary.csv",
+      "action": "added",
+      "blob_sha": "9a32053e46151fa17f41c51ce8eb13ff3c6edaa8"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part1/regime_stability_summary.csv",
+      "action": "added",
+      "blob_sha": "dd95d46d38ede5d097bde4e947c445754fe799c2"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part1/regime_transition_summary.csv",
+      "action": "added",
+      "blob_sha": "33d7d8f81fba9aa8e7f93bd6e933dc15bce3e64a"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part2/part2_pass1_handoff.json",
+      "action": "added",
+      "blob_sha": "094347a2249d938b284063e22a56c8e0531b0d1c"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part2/pass2/feature_coverage_summary.csv",
+      "action": "added",
+      "blob_sha": "7f7b360df77a0ae81f4c7af508cf3fe019ab8446"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part2/pass2/feature_fdr_summary.csv",
+      "action": "added",
+      "blob_sha": "d2aaa3294944a0420cc09210e58e6ef59247a3f7"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part2/pass2/feature_quintile_summary.csv",
+      "action": "added",
+      "blob_sha": "cfd256ebb466617d20a5053eeda4595b446f6753"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part2/pass2/feature_relationship_summary.csv",
+      "action": "added",
+      "blob_sha": "51c0bac6c2735372deee0582e928284220c3a992"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part2/pass2/feature_stability_summary.csv",
+      "action": "added",
+      "blob_sha": "9b6d2b124b78b7ecbec2b404229d080bed47328d"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part2/pass2/part2_pass2_handoff.json",
+      "action": "added",
+      "blob_sha": "2876c3d0cc82092b6dfb8a9680602b1552eae13d"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass1/part3_pass1_handoff.json",
+      "action": "added",
+      "blob_sha": "e82e7b509dcbde845f76d9f77a9d218f1b508b55"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/cross_asset_divergence_summary.csv",
+      "action": "added",
+      "blob_sha": "9f178cef3098f70649720fbf46f6ab8258344d07"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/cross_asset_lead_lag_summary.csv",
+      "action": "added",
+      "blob_sha": "58f45f62ed045488c601a5bde7bd09a9e0a7e91e"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/cross_asset_relationship_summary.csv",
+      "action": "added",
+      "blob_sha": "46f445a23271962cf5a3730f7e84e2ea7aaf6b7c"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/cross_asset_rolling_correlation_summary.csv",
+      "action": "added",
+      "blob_sha": "6bf399574b07bd69a4dfa040d97ac56770f16206"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/event_coverage_summary.csv",
+      "action": "added",
+      "blob_sha": "6a81bc5aeb56585889c90cd1655960d0661191f2"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/event_reaction_summary.csv",
+      "action": "added",
+      "blob_sha": "6f4622480860ee9c235e89e5373ddc0955f61398"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/feature_coverage_summary.csv",
+      "action": "added",
+      "blob_sha": "ec071d7b7abaf3a354d0f2f4b57fa12419c7f7ed"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/part3_pass2_handoff.json",
+      "action": "added",
+      "blob_sha": "f3c219238a14601d5faaf57602638323f1392fb1"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/primary_fdr_summary.csv",
+      "action": "added",
+      "blob_sha": "831f9fbe9ade61cdb289dd68250ae935c17bcf05"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/primary_relationship_summary.csv",
+      "action": "added",
+      "blob_sha": "c42615e34ad012fe2473b80f4a8f7319022b7fd6"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/quintile_summary.csv",
+      "action": "added",
+      "blob_sha": "57b0a0896baa94a6ac7985ad6ad50ca201f5a640"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/regime_conditioned_summary.csv",
+      "action": "added",
+      "blob_sha": "52bc04f23ff8ffc7fa384bb50b45a701f9d592c3"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/roll_sensitivity_summary.csv",
+      "action": "added",
+      "blob_sha": "ae14d17163d5c8aadbf9664965e881bbbd23d82f"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part3/pass2/rolling_stability_summary.csv",
+      "action": "added",
+      "blob_sha": "9831af78b247d335236a25147f4078976378ca08"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass1/options_expiry_summary.csv",
+      "action": "added",
+      "blob_sha": "4edbe3e45709895427c8cb4685cb8f55b7936c67"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass1/part4_pass1_handoff.json",
+      "action": "added",
+      "blob_sha": "00ce0e6b4da68d503283e62550007ab7b7cf385d"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/part4_pass2_handoff.json",
+      "action": "added",
+      "blob_sha": "9d0598d03338b3892891b3a8259980a0181f683f"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_breakout_event_summary.csv",
+      "action": "added",
+      "blob_sha": "3fa7d23b6e9decab766344603072af8b5a9b845a"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_candlestick_event_summary.csv",
+      "action": "added",
+      "blob_sha": "61971c08d330f99c9cafe06ef1f994b5058d131b"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_chart_pattern_summary.csv",
+      "action": "added",
+      "blob_sha": "78db616c7b500247162b27ccc01be29f9bd513c3"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_primary_fdr_summary.csv",
+      "action": "added",
+      "blob_sha": "7bafb29aaa45ca8166324c83ced216cba1504a37"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_primary_relationship_summary.csv",
+      "action": "added",
+      "blob_sha": "b71ec5541cf58225cb8ed4514722f72ba0fc147e"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_quintile_summary.csv",
+      "action": "added",
+      "blob_sha": "a30d30a963decaea7d10ee81313d92bcef8079f9"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_regime_conditioned_summary.csv",
+      "action": "added",
+      "blob_sha": "dda49e9a575857e68a5fbdec00504d9b07f8d82e"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_roll_sensitivity_summary.csv",
+      "action": "added",
+      "blob_sha": "d4f36ff67c7b35e7e88216d58ab6824aec11c139"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_rolling_stability_summary.csv",
+      "action": "added",
+      "blob_sha": "1e56dd88753ad3fd1986616e8ff02970b50eda16"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_secondary_horizon_summary.csv",
+      "action": "added",
+      "blob_sha": "ebeb9d7faf14855ff6682b7cc607c53616aecb92"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_state_transition_summary.csv",
+      "action": "added",
+      "blob_sha": "0f419206b1c3743fb0e2c1bd3c94c97da22f56a1"
+    },
+    {
+      "path": "research_sources/nq/analysis/nq/results/part4/pass2/technical_structure_summary.csv",
+      "action": "added",
+      "blob_sha": "7f3ab332594ddca2f60d557b3ae9edf01512aa19"
+    },
+    {
+      "path": "research_sources/nq/analysis/strategy/PART7_MULTI_ASSET_STRATEGY_RISK.md",
+      "action": "added",
+      "blob_sha": "e18d06c58e7de687715f11033108eca92dae0108"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/continuous_contract_trace.csv",
+      "action": "added",
+      "blob_sha": "ecd73e15ce00c61e8c422e14c325d72014e97729"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/current_regime_by_year.csv",
+      "action": "added",
+      "blob_sha": "9f7d503b0b742c195f55dfac3be0eab55b015645"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/daily_price_diagnostics.csv",
+      "action": "added",
+      "blob_sha": "74e80418f2449e04988dff98df8eae773dae8ac7"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/input_audit.csv",
+      "action": "added",
+      "blob_sha": "ccce7a8435d99e03ad91d182feacee08b7adf584"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/macro_change_correlations.csv",
+      "action": "added",
+      "blob_sha": "6eba329dae424a2ba76b2818b3c6ee681bd11d7c"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/managed_money_positions.csv",
+      "action": "added",
+      "blob_sha": "248396703412cad64380319984bb0445f9cce41f"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/monthly_closes_2025_2026.csv",
+      "action": "added",
+      "blob_sha": "6782202aebb1acfe353d54e6b679c8cd44d87aac"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/price_location.csv",
+      "action": "added",
+      "blob_sha": "b1f773654c0b1ae62a3c108606c10b621694b188"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/regime_distributions.csv",
+      "action": "added",
+      "blob_sha": "6822cd9b895af9e12f94f17f384c7880de6da934"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/regime_observations.csv",
+      "action": "added",
+      "blob_sha": "7b353c32fb631ed158cae2184b52a81262f4e22e"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/roll_flag_dates.csv",
+      "action": "added",
+      "blob_sha": "abc6d2798ddd1a67ff283f100908b2182b7b3434"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/roll_sensitivity.csv",
+      "action": "added",
+      "blob_sha": "be2309d68a3f0054c9da4c72a87b31a72131171d"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/silver_overview.html",
+      "action": "added",
+      "blob_sha": "8f47428fd7d61138c43a5571f37a7d0761b1ba3a"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/summary.json",
+      "action": "added",
+      "blob_sha": "61dcb449933285b0b575c4dc12fa4fdfe76a7116"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_first_pass/temporal_sensitivity.csv",
+      "action": "added",
+      "blob_sha": "7c721e522592f4a55370c22559012215339638b4"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p1_dxy_bucket.png",
+      "action": "added",
+      "blob_sha": "1b827108d075387b1b4a2364fc61b51dc6122112"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p1_growth_bucket.png",
+      "action": "added",
+      "blob_sha": "09b2caa9c0262a64e5630d9c1d6c2e33f3f0644d"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p1_heatmap.png",
+      "action": "added",
+      "blob_sha": "56b21f081099dbd59ed710cacc9a8a2314f39675"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p1_inflation_bucket.png",
+      "action": "added",
+      "blob_sha": "6ce246d811e14af8b48bfffaeedeb6e99efbb382"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p1_real_bucket.png",
+      "action": "added",
+      "blob_sha": "f39add5563f6566276ced20942a29c32d6656917"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p1_regime_bars.png",
+      "action": "added",
+      "blob_sha": "0d5e656dde48aa7b1bbd0042927ed512819b3336"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p1_regime_box.png",
+      "action": "added",
+      "blob_sha": "c04ef07c442c0f8ab757bab3847cee94a1b7b375"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p1_rolling.png",
+      "action": "added",
+      "blob_sha": "fdd8dc5eabbec0b1104894c81d09d2db46ec3921"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p1_vix_skew_bucket.png",
+      "action": "added",
+      "blob_sha": "2c66b4d5906121f32c5ed2a011dce725b584bb6f"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p2_cftc_groups.png",
+      "action": "added",
+      "blob_sha": "dfbd173ea72a2ed70a2c2bfebfd47ea49126925d"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p2_cftc_mm.png",
+      "action": "added",
+      "blob_sha": "325406fc5afea92164e8a3e944eaf73847bcdffc"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p2_heatmap.png",
+      "action": "added",
+      "blob_sha": "339dc5fa2c41cdee846cc9faeb26beb176e8a723"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p2_hv_bucket.png",
+      "action": "added",
+      "blob_sha": "cf01e89629a0692cb76b2f5ba21eb520a8201c62"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p2_interactions.png",
+      "action": "added",
+      "blob_sha": "d6e47d46b4919af3cd96c6cca9f2e8e87c107a79"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p2_momentum_bucket.png",
+      "action": "added",
+      "blob_sha": "b99e2c0c23ac9711955ab65f9ca79549e4eed93b"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p2_seasonality.png",
+      "action": "added",
+      "blob_sha": "4c323639d05fc2f106023de6513ecd75346fdf55"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p3_atr.png",
+      "action": "added",
+      "blob_sha": "23635c7908ff93d505d08e43b2ad5c9f364d20fe"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p3_bb.png",
+      "action": "added",
+      "blob_sha": "5d5caeea2fa959b9537b5878e9f5a6b9ad948e41"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p3_curve.png",
+      "action": "added",
+      "blob_sha": "a734826386872ca942e0d9cf4dfaf251738c2570"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p3_daily.png",
+      "action": "added",
+      "blob_sha": "6e038a88370a7cde093a7589ca79f2559b69a19b"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p3_fib.png",
+      "action": "added",
+      "blob_sha": "3f4415c1dc7aede68b8b88de2f74d33c4db7c814"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p3_macd.png",
+      "action": "added",
+      "blob_sha": "a7afd9ff992dbd7aafe2be2a9eff3244f79d74aa"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p3_range.png",
+      "action": "added",
+      "blob_sha": "e050b8873e63d6c93c9e7f8a41ee6187c3a38cf8"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p3_rsi.png",
+      "action": "added",
+      "blob_sha": "cd0f2f28bc92b47a4c8e2b6682992969d4d13247"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/figures/p3_weekly.png",
+      "action": "added",
+      "blob_sha": "cfc1472149eaf83179b70f273bd7dbe08a6ad749"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/report_data.json",
+      "action": "added",
+      "blob_sha": "ff4394d6072b91ecc5f2ac5d1209400f418e00a0"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_cftc_panel.csv",
+      "action": "added",
+      "blob_sha": "1e31faae6de173b6eacf9026507cfe7844931ab6"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_fibonacci_levels.csv",
+      "action": "added",
+      "blob_sha": "4fa39ce3ac0ddbb63e75f34d14327c857efee51e"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_interaction_robustness.csv",
+      "action": "added",
+      "blob_sha": "2e56838abbea782ed99f18b53b432a5d8468903b"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_live_futures_curve.csv",
+      "action": "added",
+      "blob_sha": "42aab628bee0b60f05b93cc6bc8dc11c5fcc9618"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_macro_bucket_analysis.csv",
+      "action": "added",
+      "blob_sha": "6394d92f94b7b9c9ca9fa95feeca5ba011941271"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_macro_evidence_table.csv",
+      "action": "added",
+      "blob_sha": "f19945910f4b9cef6d6628311a0474a35968e5ea"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_macro_relationships.csv",
+      "action": "added",
+      "blob_sha": "1edf70f079ab8defb10e730f9d8d985b4c9ab762"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_oos_current_state.csv",
+      "action": "added",
+      "blob_sha": "8b0e4e26f5109490490d78010a286475ef7b1026"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_part2_bucket_analysis.csv",
+      "action": "added",
+      "blob_sha": "71e2200c4c00a8af427dc84a56cddd405c39b9b8"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_part2_evidence_table.csv",
+      "action": "added",
+      "blob_sha": "f79af84d1a5e3673cdec40ab1634c6c399730cf1"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_part2_relationships.csv",
+      "action": "added",
+      "blob_sha": "fe27e240e9183c2e80e21d87be80fda9193190a9"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_regime_distribution_summary.csv",
+      "action": "added",
+      "blob_sha": "4b73d4a660dc6013df175f72023122759b1c16cd"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_regime_forward_returns.csv",
+      "action": "added",
+      "blob_sha": "fba97be635f75e2de4168eb07319188f59e07dbf"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_relationship_stability.csv",
+      "action": "added",
+      "blob_sha": "d4efd3e3df597b1ee5a63238e62b1aae757173c0"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_risk_plan.csv",
+      "action": "added",
+      "blob_sha": "96379f1a36137339b6f896b3265b00bb194aa26b"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_seasonality.csv",
+      "action": "added",
+      "blob_sha": "ca3978aa3d503d0420c138d57886460d52e398d7"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_seasonality_year_sensitivity.csv",
+      "action": "added",
+      "blob_sha": "eab8c7e4aae50e6976c3027b613f6660e4e19bdb"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_support_resistance.csv",
+      "action": "added",
+      "blob_sha": "e4c9472a6959c7bb8bdf252dda04fe1f64d61686"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_target_panel.csv",
+      "action": "added",
+      "blob_sha": "f8d50a18ccf43e087f69f57b1a2b93325c7aff6f"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_technical_indicators_daily.csv",
+      "action": "added",
+      "blob_sha": "34096eb20b5f8c3fb856c9ddbad9e58279f05f98"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_technical_indicators_weekly.csv",
+      "action": "added",
+      "blob_sha": "3d06b5caec7c2d4c8a1a5ffcd41a2a80ce8b07bd"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_technical_state.csv",
+      "action": "added",
+      "blob_sha": "560029922126fa8455e56223082eb01314bd445a"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/si_trade_plan.csv",
+      "action": "added",
+      "blob_sha": "14bee85b50e225419fc1c2cf1bea7f164c251af2"
+    },
+    {
+      "path": "research_sources/silver/analysis/results/silver_research/silver_integrated_report.html",
+      "action": "added",
+      "blob_sha": "25931747587bcf4c3a0145e0c21df2d275eaabc1"
+    },
+    {
+      "path": "research_sources/silver/config/silver_analysis_v1.yaml",
+      "action": "added",
+      "blob_sha": "7b1eb38cdac8f0cdfd7862344aace17ed075c137"
+    },
+    {
+      "path": "research_sources/silver/config/silver_research_v1.yaml",
+      "action": "added",
+      "blob_sha": "701b9c22f9ac9c05d265b0fd3b3a73f1babd1af9"
+    },
+    {
+      "path": "research_sources/silver/docs/silver_integrated_report_2026-10-01.pdf",
+      "action": "added",
+      "blob_sha": "c46be31e8184d336821b58e06883d7ec17c246b9"
+    },
+    {
+      "path": "research_sources/silver/docs/silver_macro_report.md",
+      "action": "added",
+      "blob_sha": "d7e0276be2dc2b69399e249e6ff7c1aac77aa4f4"
+    },
+    {
+      "path": "research_sources/silver/src/analysis/silver.py",
+      "action": "added",
+      "blob_sha": "8d53844498d18ba885ab4736f2dd6b8ce3c60d29"
+    },
+    {
+      "path": "research_sources/silver/src/analysis/silver_report.py",
+      "action": "added",
+      "blob_sha": "48d509f5151b67ea44ec5e23e87f6de4a0fcd984"
+    },
+    {
+      "path": "research_sources/silver/src/analysis/silver_research.py",
+      "action": "added",
+      "blob_sha": "ae1f21b0e7b5054d714fc9751fef2a6343ea079e"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/baseline_reproduction.csv",
+      "action": "added",
+      "blob_sha": "390eca2735b485d8824e719818018371ed925566"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/daily_price_diagnostics.csv",
+      "action": "added",
+      "blob_sha": "d468e61ce24c9a0460f801e857fe6f140ac7c761"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/fundamentals_snapshot.csv",
+      "action": "added",
+      "blob_sha": "b8f5aaa3f3111ca74f513ca52e47d6bb24825ce9"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/historical_curve.csv",
+      "action": "added",
+      "blob_sha": "b72be2e3ef318d17139c656feb7da8cb54dc0804"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/historical_curve_by_regime.csv",
+      "action": "added",
+      "blob_sha": "bc0cd590ee292cdb9abcd7f95d73aea3a350a907"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/input_audit.csv",
+      "action": "added",
+      "blob_sha": "628a9436e26670b9f2d668d42e13810b0495c508"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/inventory_commercial_crude.csv",
+      "action": "added",
+      "blob_sha": "9e3eafc104d7b86b4b55a6370ea97b1823f4e6f6"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/inventory_cushing.csv",
+      "action": "added",
+      "blob_sha": "1c2e604e492e083c8e30daceb4d3a22210e96476"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/inventory_distillate.csv",
+      "action": "added",
+      "blob_sha": "ceb69247522c457fcbd9710b49227a849bcbaffb"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/inventory_gasoline.csv",
+      "action": "added",
+      "blob_sha": "5fb7e8626d81140bfc210fcaf19e76261fe7a33b"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/inventory_spr.csv",
+      "action": "added",
+      "blob_sha": "29267010c86dee09d1e4a7ce78390249f0c46ab7"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/macro_change_correlations.csv",
+      "action": "added",
+      "blob_sha": "302eea76863da7edeca26fcd5aab1fb09e2989ea"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/managed_money_positions.csv",
+      "action": "added",
+      "blob_sha": "ee428472b79544977d322d81130277339ef302c8"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/nonpositive_price_pairs.csv",
+      "action": "added",
+      "blob_sha": "261f564e97b085014a0fbc73f1f7ea935b7e74da"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/price_source_differences.csv",
+      "action": "added",
+      "blob_sha": "dcfff889b08350c42aaa696ece5018f21f55cf60"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/regime_distributions.csv",
+      "action": "added",
+      "blob_sha": "f4b8685176a66c7fb476448f4ed1de09641da7e6"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/regime_observations.csv",
+      "action": "added",
+      "blob_sha": "2884bc55d02b9bd74c289c1606aa4bd6601289d7"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/roll_flag_dates.csv",
+      "action": "added",
+      "blob_sha": "e832119896dacb5f1ac670bceda200db4ef11a38"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/roll_sensitivity.csv",
+      "action": "added",
+      "blob_sha": "584f02a7f12c7bbb7977a06ce01af2a47fe7cbbd"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/summary.json",
+      "action": "added",
+      "blob_sha": "65267e46f7497177577f722c533476724e49f7d0"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/temporal_sensitivity.csv",
+      "action": "added",
+      "blob_sha": "ec244267f939283872467ff8abcc616b41262dcb"
+    },
+    {
+      "path": "research_sources/wti/analysis/results/wti_first_pass/wti_overview.html",
+      "action": "added",
+      "blob_sha": "d13836be325cc9eaa74c23e9765148801a2c1cd5"
+    },
+    {
+      "path": "research_sources/wti/config/wti_analysis_v1.yaml",
+      "action": "added",
+      "blob_sha": "55ce8bfecd2721a495c5e3299bcdd42bfb81db66"
+    },
+    {
+      "path": "research_sources/wti/docs/wti_first_pass.md",
+      "action": "added",
+      "blob_sha": "cf4b5e213c1f70e4a9639f53e1d15f87a53e7a2b"
+    },
+    {
+      "path": "research_sources/wti/src/analysis/wti.py",
+      "action": "added",
+      "blob_sha": "c65b95e3f1d292bd6dd68865638d216e50e2d6e6"
+    },
+    {
+      "path": "services/api/app.py",
+      "action": "modified",
+      "blob_sha": "b3a0421da19a595173552f280ad538c64ec89869"
+    },
+    {
+      "path": "services/api/health.py",
+      "action": "modified",
+      "blob_sha": "f2edac52f854c07e42c88394be983aa4042850de"
+    },
+    {
+      "path": "services/axis1/__init__.py",
+      "action": "added",
+      "blob_sha": "d20fd8595801ed396cf66148d1797bbe7838bc5c"
+    },
+    {
+      "path": "services/axis1/evidence.py",
+      "action": "added",
+      "blob_sha": "91ff109b74374098c7dc7e14037bb78603b67415"
+    },
+    {
+      "path": "services/axis1/news.py",
+      "action": "added",
+      "blob_sha": "207a9d71781bc4eb96c72b895263d903cb77f966"
+    },
+    {
+      "path": "services/axis1/operational.py",
+      "action": "added",
+      "blob_sha": "0ca256a9d48aa904cfad425b06d04be71a41b079"
+    },
+    {
+      "path": "services/axis1/validation.py",
+      "action": "added",
+      "blob_sha": "8a697ced04a3ebf018bb6dd4f7e5999177758572"
+    },
+    {
+      "path": "services/integration/live_analysis.py",
+      "action": "modified",
+      "blob_sha": "a3f4095e6bf7cec2a570d59a25c90259b062ec47"
+    },
+    {
+      "path": "services/runtime/clocks.py",
+      "action": "added",
+      "blob_sha": "a55c65c3983799d7c73555862987a91560ecf298"
+    },
+    {
+      "path": "services/runtime/market.py",
+      "action": "modified",
+      "blob_sha": "2d6ca75edee05b6a99421b5162e25a0223c1cb76"
+    },
+    {
+      "path": "services/runtime/providers.py",
+      "action": "modified",
+      "blob_sha": "30952ca0b98f045ee1569319d157e2cd9d8a68ee"
+    },
+    {
+      "path": "services/runtime/reduced_macro.py",
+      "action": "modified",
+      "blob_sha": "8da4ccd16e4cca0935f585351cecf9bc3f862609"
+    },
+    {
+      "path": "services/runtime/regime.py",
+      "action": "modified",
+      "blob_sha": "db11a4b14a6cf7242ecee60944ecea95dc49d9d5"
+    },
+    {
+      "path": "services/runtime/scheduler.py",
+      "action": "modified",
+      "blob_sha": "11e726a9a3d322be895e8cfd32eeb5c162ddfe6e"
+    },
+    {
+      "path": "services/runtime/store.py",
+      "action": "modified",
+      "blob_sha": "25c9d81ecde616828d47c38cc678c4e560d3dcfd"
+    },
+    {
+      "path": "services/runtime/update_manager.py",
+      "action": "modified",
+      "blob_sha": "903c94b9d3fa55087ba2b5a98562bab7cfea0436"
+    },
+    {
+      "path": "terminal/browser-tests/axis1.spec.ts",
+      "action": "added",
+      "blob_sha": "4858daf7d1372ee04358ee24a163ea121565fac6"
+    },
+    {
+      "path": "terminal/components/asset-workspace.tsx",
+      "action": "modified",
+      "blob_sha": "7d8d19592e2f1854c0a5331459b80c266c8572b2"
+    },
+    {
+      "path": "terminal/components/axis1-workspace.tsx",
+      "action": "added",
+      "blob_sha": "9612e205b5fda4105a23a8c5a05a960ca5748949"
+    },
+    {
+      "path": "terminal/components/macro-workspace.tsx",
+      "action": "modified",
+      "blob_sha": "b9c3c8773a3bd7333a9418457fcfe4e9d73e78cc"
+    },
+    {
+      "path": "terminal/components/status-workspace.tsx",
+      "action": "modified",
+      "blob_sha": "fb175f083d99f7e885946e1e9442747c8609e90d"
+    },
+    {
+      "path": "terminal/package-lock.json",
+      "action": "modified",
+      "blob_sha": "a02733ad831bf7ee27fd60c6d1d75a7981a339cb"
+    },
+    {
+      "path": "terminal/package.json",
+      "action": "modified",
+      "blob_sha": "bea6f1da3172c2927413cf7af2a505e1d4ef2469"
+    },
+    {
+      "path": "terminal/playwright.config.ts",
+      "action": "added",
+      "blob_sha": "a84e90d178499600daeccd481df3a3fc1c224adc"
+    },
+    {
+      "path": "terminal/tests/axis1.test.tsx",
+      "action": "added",
+      "blob_sha": "aed87e2c5f5e33b42a1f1cf6d0b25d397fd14c11"
+    },
+    {
+      "path": "tests/test_axis1_operational.py",
+      "action": "added",
+      "blob_sha": "0ad703b8ba7a932607924fb7938fc61cf05c6aa0"
+    }
+  ],
+  "source_refs": [
+    {
+      "branch": "main",
+      "head": "669ad77f2d136cd1efe9f98fe9e353af3c642961"
+    },
+    {
+      "branch": "gold",
+      "head": "63db5c540d0aab64505fc61ce447ce2143c4380a"
+    },
+    {
+      "branch": "silver",
+      "head": "0efa7cc590f6ce4ac208af27aaf0f9fc6ed1c7c2"
+    },
+    {
+      "branch": "analysis/wti-first-pass",
+      "head": "1ca3bd6fd7816d7e5be9d5925de49dab05c3f118"
+    },
+    {
+      "branch": "NG-Analysis",
+      "head": "2f33019cd1725a5985430fe6c276d120dcdc78c2"
+    },
+    {
+      "branch": "NASDAQ100",
+      "head": "154b214e5020884e27a446b5f054f0d246450365"
+    }
+  ],
+  "code_commit": "88ff53c8364010e901a1c3fda101919a91a33ca3",
+  "run_id": 38672793503
+}

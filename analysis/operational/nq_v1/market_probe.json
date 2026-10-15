@@ -1,0 +1,71 @@
+{
+  "environment": "ISOLATED_WORK_ENVIRONMENT",
+  "results": [
+    {
+      "provider": "market",
+      "dataset_id": "NQ_AUTO_AUX",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:45:49.070013+00:00",
+      "last_successful_update": "2026-10-15T02:46:02.656595+00:00",
+      "axis1_derived": {
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE",
+        "computed_at": "2026-10-15T02:46:02.659956+00:00"
+      }
+    },
+    {
+      "provider": "market",
+      "dataset_id": "GC_AUTO_AUX",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:46:03.001494+00:00",
+      "last_successful_update": "2026-10-15T02:46:15.958337+00:00",
+      "axis1_derived": {
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE",
+        "computed_at": "2026-10-15T02:46:15.961903+00:00"
+      }
+    },
+    {
+      "provider": "market",
+      "dataset_id": "SI_AUTO_AUX",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:46:16.278894+00:00",
+      "last_successful_update": "2026-10-15T02:46:29.383533+00:00",
+      "axis1_derived": {
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE",
+        "computed_at": "2026-10-15T02:46:29.387547+00:00"
+      }
+    },
+    {
+      "provider": "market",
+      "dataset_id": "CL_AUTO_AUX",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:46:29.720900+00:00",
+      "last_successful_update": "2026-10-15T02:46:42.808338+00:00",
+      "axis1_derived": {
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE",
+        "computed_at": "2026-10-15T02:46:42.811507+00:00"
+      }
+    },
+    {
+      "provider": "market",
+      "dataset_id": "NG_AUTO_AUX",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:46:43.091728+00:00",
+      "last_successful_update": "2026-10-15T02:46:56.423785+00:00",
+      "axis1_derived": {
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE",
+        "computed_at": "2026-10-15T02:46:56.427588+00:00"
+      }
+    },
+    {
+      "provider": "market",
+      "dataset_id": "DXY_AUTO_AUX",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:46:56.764565+00:00",
+      "last_successful_update": "2026-10-15T02:47:09.047979+00:00",
+      "axis1_derived": {
+        "status": "DESCRIPTIVE_CONTEXT_AVAILABLE",
+        "computed_at": "2026-10-15T02:47:09.050569+00:00"
+      }
+    }
+  ]
+}

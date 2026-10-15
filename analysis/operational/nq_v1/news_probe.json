@@ -1,0 +1,43 @@
+{
+  "environment": "ISOLATED_PUBLIC_RECEIVE_ONLY_PROBE",
+  "result": {
+    "status": "PARTIAL_OR_FAILED",
+    "sources": [
+      {
+        "source": "financialjuice",
+        "status": "FAILED",
+        "last_attempt": "2026-10-15T02:41:04.130320+00:00",
+        "error_type": "ValueError"
+      },
+      {
+        "source": "WalterBloomberg",
+        "status": "FAILED",
+        "last_attempt": "2026-10-15T02:41:04.130320+00:00",
+        "error_type": "ValueError"
+      },
+      {
+        "source": "marketfeed",
+        "status": "FAILED",
+        "last_attempt": "2026-10-15T02:41:04.130320+00:00",
+        "error_type": "ValueError"
+      },
+      {
+        "source": "TheKobeissiLetter",
+        "status": "FAILED",
+        "last_attempt": "2026-10-15T02:41:04.130320+00:00",
+        "error_type": "ValueError"
+      },
+      {
+        "source": "investinglivenews",
+        "status": "FAILED",
+        "last_attempt": "2026-10-15T02:41:04.130320+00:00",
+        "error_type": "ValueError"
+      }
+    ],
+    "send_enabled": false
+  },
+  "coverage_status": "UNKNOWN_COVERAGE",
+  "event_count": 0,
+  "send_enabled": false,
+  "authenticated_session_loaded": false
+}

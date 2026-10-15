@@ -1,0 +1,60 @@
+{
+  "environment": "ISOLATED_WORK_ENVIRONMENT",
+  "results": [
+    {
+      "provider": "cftc",
+      "dataset_id": "NQ_CFTC_POSITIONING",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:39:40.798532+00:00",
+      "last_successful_update": "2026-10-15T02:39:49.876951+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:39:49.887213+00:00"
+      }
+    },
+    {
+      "provider": "cftc",
+      "dataset_id": "GC_CFTC_POSITIONING",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:39:50.243457+00:00",
+      "last_successful_update": "2026-10-15T02:39:57.614825+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:39:57.618924+00:00"
+      }
+    },
+    {
+      "provider": "cftc",
+      "dataset_id": "SI_CFTC_POSITIONING",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:39:57.895343+00:00",
+      "last_successful_update": "2026-10-15T02:40:07.803879+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:40:07.808435+00:00"
+      }
+    },
+    {
+      "provider": "cftc",
+      "dataset_id": "CL_CFTC_POSITIONING",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:40:08.134146+00:00",
+      "last_successful_update": "2026-10-15T02:40:17.174568+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:40:17.179135+00:00"
+      }
+    },
+    {
+      "provider": "cftc",
+      "dataset_id": "NG_CFTC_POSITIONING",
+      "status": "SUCCESS",
+      "last_attempt": "2026-10-15T02:40:17.462864+00:00",
+      "last_successful_update": "2026-10-15T02:40:24.966983+00:00",
+      "axis1_derived": {
+        "status": "INSUFFICIENT_CORE_INPUTS",
+        "computed_at": "2026-10-15T02:40:24.973274+00:00"
+      }
+    }
+  ]
+}
