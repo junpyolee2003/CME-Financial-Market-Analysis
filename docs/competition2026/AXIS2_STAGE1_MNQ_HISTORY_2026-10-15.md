@@ -251,3 +251,53 @@ and audited immediately:
 No model training, timestamp conversion, gap filling, LS demo orders,
 or pre-2026-10-19 competition activation is authorized. History provider
 depth is not established merely by completing a capped batch.
+
+
+## 2026-10-15 — 54,000 MNQZ26 bars; prioritize roll-liquidity gap diagnosis
+
+Latest user-provided real PC read-only run:
+
+- `--resume-backfill --max-pages 100`: 100 pages, **18,000 new bars, zero overlaps**, `PAGE_LIMIT_REACHED`; 54,000 immutable 1m originals, 57 distinct provider-local dates from **2026-08-11 21:01** to **2026-10-15 01:20**.
+- Offline audit: invalid original OHLCV **0**, invalid quarantined revisions **0**, five unresolved original-vs-revision timestamps (five variants), unchanged from 36k.
+- Raw local-clock gap **events**: **4,868** (not 4,868 independently verified missing candles); `maintenance_61m=32` and `weekend_2941m=8` match the *strict* clock-pattern heuristic; **4,828** remain unclassified under that exact heuristic.
+- The unclassified set includes 2–18 minute short gaps, 62/63-minute near-maintenance intervals, one 2,942-minute near-weekend interval, and a 301-minute interval on **2026-09-07 12:00→17:01**. CME's 2026 Labor Day equity-index holiday schedule indicates a 12:00 CT halt followed by a 17:00 CT reopening. **These are provisional matches** until LS `o3103` IANA time zone and candle timestamp basis are independently confirmed.
+- `backfill_checkpoint_state=ACTIVE`; hitting the **100-page per-execution limit does not prove provider history exhaustion**; `research_ready=false`, `execution_permitted=false`.
+
+**Key research-quality issue:** MNQZ26 (December) was a **deferred** quarterly contract
+for much of August and early September. CME lists **2026-09-14** as the customary
+U.S. equity-index September→December roll date. Short gaps in the deferred
+contract may be trading inactivity rather than broker data omissions. This
+interpretation is **a hypothesis**, and the audit must inspect reported
+volume and bar density by date and before/after the roll before accepting it.
+Do not backfill artificial flat candles, stitch month contracts blindly, or
+train on LS timestamp labels before bar-open/close and time-zone verification.
+
+Authoritative context:
+- CME roll schedule: https://www.cmegroup.com/trading/equity-index/rolldates.html
+- CME hours & 2026 holiday calendar: https://www.cmegroup.com/trading-hours.html
+- CME MNQ futures schedule: https://www.cmegroup.com/trading/equity-index/files/cme-micro-e-mini-futures-fact-card.pdf
+
+An enhanced **offline, credential-free, read-only** audit now emits
+`liquidity_observation_by_roll_reference` (original bar counts, summed
+*provider-reported* volume, zero-volume count, short same-date gaps for
+before/after Sep 14), `local_date_observations_near_september_roll`, and
+`lowest_observed_weekday_date_examples`. Counts include partial dates,
+and LS volume-unit semantics have not been independently verified.
+They measure observed records only, **not expected complete sessions**.
+The roll-date split is on the unverified *provider-local calendar date*,
+not a validated settlement or trading-session cutoff.
+
+**Next task in sequence: review the new offline quality report; do not
+change focus to ProgramGarden deployment or strategy training yet.**
+
+```powershell
+git fetch origin competition-mnq-2026
+git merge --ff-only FETCH_HEAD
+.\.venv\Scripts\python.exe -m pytest -q tests/trading/test_ls_mnq_audit.py
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_audit
+```
+
+Only after inspecting the PC volume/coverage breakdown decide whether to
+continue MNQZ26 depth discovery, collect the then-lead MNQU26 contract
+for a like-for-like controlled data-provider comparison, or add calendar/
+clock documentation verification. No broker account or order calls.
