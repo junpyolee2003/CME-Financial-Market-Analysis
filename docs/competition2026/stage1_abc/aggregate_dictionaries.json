@@ -7,7 +7,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -88,7 +88,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -97,7 +97,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -106,7 +106,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -124,7 +124,7 @@
       "null_policy": "AS_RECORDED",
       "role": "MASK",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -133,7 +133,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -142,7 +142,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -151,7 +151,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "OBSERVATION_MONTH_START_DATE"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -160,7 +160,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -169,7 +169,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -178,7 +178,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -187,7 +187,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "SECONDS"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -205,7 +205,7 @@
       "null_policy": "AS_RECORDED",
       "role": "MASK",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -214,7 +214,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -223,7 +223,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -232,7 +232,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "OBSERVATION_MONTH_START_DATE"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -241,7 +241,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -250,7 +250,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -259,7 +259,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -268,7 +268,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "SECONDS"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -277,7 +277,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -295,7 +295,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -322,7 +322,7 @@
       "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
       "role": "TARGET",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "DECIMAL_RETURN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -331,7 +331,7 @@
       "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
       "role": "TARGET",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -340,7 +340,7 @@
       "null_policy": "AS_RECORDED",
       "role": "MASK",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -349,7 +349,7 @@
       "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
       "role": "TARGET",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "DECIMAL_RETURN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -358,7 +358,7 @@
       "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
       "role": "TARGET",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -367,7 +367,7 @@
       "null_policy": "AS_RECORDED",
       "role": "MASK",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "BOOLEAN"
     }
   ],
   "mnq_axis1_5m.csv.gz": [
@@ -378,7 +378,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -459,7 +459,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -468,7 +468,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -477,7 +477,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -495,7 +495,7 @@
       "null_policy": "AS_RECORDED",
       "role": "MASK",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -504,7 +504,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -513,7 +513,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -522,7 +522,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "OBSERVATION_MONTH_START_DATE"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -531,7 +531,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -540,7 +540,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -549,7 +549,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -558,7 +558,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "SECONDS"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -576,7 +576,7 @@
       "null_policy": "AS_RECORDED",
       "role": "MASK",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -585,7 +585,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -594,7 +594,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -603,7 +603,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "OBSERVATION_MONTH_START_DATE"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -612,7 +612,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -621,7 +621,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -630,7 +630,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": ""
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -639,7 +639,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "BLS_ARCHIVED_CPI_TABLE1_NSA",
-      "unit": "index_1982_84_100"
+      "unit": "SECONDS"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -648,7 +648,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -666,7 +666,7 @@
       "null_policy": "AS_RECORDED",
       "role": "PROVENANCE",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -693,7 +693,7 @@
       "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
       "role": "TARGET",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "DECIMAL_RETURN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -702,7 +702,7 @@
       "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
       "role": "TARGET",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -711,7 +711,7 @@
       "null_policy": "AS_RECORDED",
       "role": "MASK",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "BOOLEAN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -720,7 +720,7 @@
       "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
       "role": "TARGET",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "DECIMAL_RETURN"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -729,7 +729,7 @@
       "null_policy": "NULL_AND_EXPLICIT_MASK_NO_FORWARD_FILL_ACROSS_SEGMENTS",
       "role": "TARGET",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "UTC_ISO8601"
     },
     {
       "availability_rule": "available_at_utc <= decision_time_utc; targets excluded from model inputs",
@@ -738,7 +738,7 @@
       "null_policy": "AS_RECORDED",
       "role": "MASK",
       "source": "DERIVED_OR_PROVENANCE",
-      "unit": ""
+      "unit": "BOOLEAN"
     }
   ]
 }

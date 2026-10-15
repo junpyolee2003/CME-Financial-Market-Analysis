@@ -71,7 +71,12 @@ def dictionary(frame,registry):
         if c.endswith('__feature_available_at_utc'):role='PROVENANCE'
         if c.endswith(('__missing',)) or c in ('segment_start','session_complete_under_regular_template'):role='MASK'
         key=c.removeprefix('axis1__').split('__')[0]
-        unit=registry.get(key,{}).get('unit','')
+        unit=registry.get(key,{}).get('unit','') if role=='FEATURE' else ''
+        if c.endswith('_utc') or c=='utc_close_candidate':unit='UTC_ISO8601'
+        if c.endswith('__age_seconds'):unit='SECONDS'
+        if c.endswith('__observed_for'):unit='OBSERVATION_MONTH_START_DATE'
+        if role=='MASK' or c in ('execution_permitted','research_approved','axis1_features_attached'):unit='BOOLEAN'
+        if c=='return_1m' or c.startswith('target_return_') and not c.endswith('__missing'):unit='DECIMAL_RETURN'
         if c in ('open','high','low','close') or c.endswith(('__open','__high','__low','__close')):unit='MNQ_INDEX_POINTS'
         if c=='volume' or c.endswith('__volume'):unit='MNQ_CONTRACTS_RECORDED_BY_LS'
         result.append({'column':c,'role':role,'unit':unit,'dtype':str(frame[c].dtype),

@@ -152,3 +152,12 @@ def test_verifier_rejects_serialized_hash_tampering(tmp_path):
     (tmp_path/'data.csv').write_text('tampered')
     (tmp_path/'release_manifest.json').write_text(json.dumps({'output_sha256':{'data.csv':'0'*64}}))
     with pytest.raises(ValueError,match='OUTPUT_HASH_MISMATCH'):verify(tmp_path)
+
+
+def test_dictionary_distinguishes_value_units_from_provenance():
+    j,_=join_frame(prices(['2026-09-11T13:00:00+00:00']),pd.DataFrame([event()]),REG)
+    d={x['column']:x for x in dictionary(j,{'X':{**REG['X'],'unit':'INDEX'}})}
+    assert d['axis1__X']['unit']=='INDEX'
+    assert d['axis1__X__published_at_utc']['unit']=='UTC_ISO8601'
+    assert d['axis1__X__age_seconds']['unit']=='SECONDS'
+    assert d['axis1__X__missing']['unit']=='BOOLEAN'

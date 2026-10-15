@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "required": [
+    "decision_time_utc",
+    "segment_id",
+    "execution_permitted",
+    "research_approved"
+  ],
+  "properties": {
+    "decision_time_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "segment_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "execution_permitted": {
+      "const": false
+    },
+    "research_approved": {
+      "const": false
+    }
+  },
+  "additionalProperties": true,
+  "x-pit-rule": "Every nonmissing feature available_at_utc <= decision_time_utc",
+  "x-target-policy": "target_* excluded from predictors",
+  "x-source-scope": "PUBLICATION_HISTORY_NOT_HISTORICAL_SYSTEM_RECEIPT"
+}
