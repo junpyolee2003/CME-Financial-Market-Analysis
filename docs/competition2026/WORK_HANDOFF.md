@@ -65,8 +65,16 @@ horizon reference until time-aligned out-of-sample validation exists.
    `ls_mnq_audit.py`, `ls_mnq_time_gate.py`; latest GitHub Action
    `38696688279` succeeded, including isolated MNQ 121 tests and
    offline ProgramGarden parity. This is mocked/fixture CI; the user has
-   NOT YET provided the real-PC result of
-   `python -m services.trading.ls_mnq_time_gate`.
+   NOW provided the real-PC result of
+   `python -m services.trading.ls_mnq_time_gate`:
+   `observed_original_bars=54000`, `post_reference_unconflicted_bars_checked=31814`,
+   Chicago regular template `BAR_CLOSE_LABEL=31814 inside, 0 outside`,
+   `BAR_START_LABEL=31791 inside, 23 outside`; 16:00 and 17:01
+   label observations 23 each, 17:00 none. Despite strong
+   close-label fit, the local IANA zone, bar semantics and timediff
+   still lack independent proof. **Release decision remains
+   `STAGE1_RESEARCH_DATASET_NOT_APPROVED`**.
+   See `AXIS2_STAGE1_RESEARCH_QA_DECISION_2026-10-15.md`.
 5. **Do not mark the MNQ training dataset approved.**
    `timestamp_timezone_verified=false`,
    `bar_close_semantics_verified=false`,
@@ -95,17 +103,21 @@ forward-filled.
 
 **Next actions in the agreed order:**
 
-1. In the normal chat, collect one credential-free PC diagnostic:
-   `python -m services.trading.ls_mnq_time_gate` after fast-forward
-   fetch/merge. Record its clock hypothesis and blockers as *actual PC
-   evidence*. Do not schedule another 100-page crawl to prolong Stage 1.
-2. Establish definitive LS clock/bar labeling with official vendor
-   documentation or independent synchronized observations. Where not
-   obtainable, record a bounded `NOT_APPROVED` decision, preserve staging
-   and avoid converting ambiguous times to UTC training labels.
-3. Still in the normal chat, prepare **PIT source/feature inventory and
-   Work acceptance checklist** for the broader Axis 2 dataset. Distinguish
-   completed Axis 1 provenance from live or revision-free causal history.
+1. **DONE:** credential-free PC diagnostic
+   `python -m services.trading.ls_mnq_time_gate` was returned by
+   user: 31,814/31,814 close-label regular pattern matches,
+   23 open-label conflicts and 5 quarantined timestamps.
+   Result is archived in the research QA decision document.
+   Do not schedule another 100-page crawl to prolong Stage 1.
+2. **DONE AS A BOUNDED REVIEW / NOT APPROVED:** where definitive
+   independent LS clock/bar labeling cannot be established, document
+   the specific blockers and preserve staging; do not convert
+   ambiguous local times to verified UTC training labels.
+   External official vendor clarification may proceed separately.
+3. **NEXT normal-chat groundwork:** prepare **PIT source/feature
+   inventory and Work acceptance checklist** for the broader Axis 2
+   dataset. Distinguish completed Axis 1 provenance from
+   historically accessible causal/release-time values.
 4. Hand the updated checklist, source inventory and verified gates to
    Work for the substantial **data pipeline + training/feature joins +
    walk-forward OOS + strategy selection/risk/PG dry-run integration**.
