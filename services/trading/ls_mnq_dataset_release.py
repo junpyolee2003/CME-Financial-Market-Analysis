@@ -97,7 +97,7 @@ def build_candidate(path: Path = DEFAULT_ARCHIVE, output_dir: Path = Path(
             reasons.append("CONFLICTING_BAR_REVISION")
         if not candidate_open_minute(stamp):
             reasons.append("OUTSIDE_SESSION_TEMPLATE")
-        if prev is not None:
+        if prev is not None and not (prev.strftime('%Y%m%d') < ROLL_BOUNDARY <= day):
             delta = int((stamp-prev).total_seconds()//60)
             if delta > 1:
                 missing = [prev+timedelta(minutes=i) for i in range(1,delta)]
