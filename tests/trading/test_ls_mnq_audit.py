@@ -141,3 +141,22 @@ def test_audit_revisions_remain_quarantined(tmp_path):
     assert report["invalid_quarantined_revisions"] == 0
     assert report["revisions_quarantined_from_training"] is True
     assert report["research_ready"] is False
+
+
+def test_refresh_from_latest_preserves_existing_deep_backfill_cursor(tmp_path):
+    archive = history.StagingArchive(tmp_path / "progress.sqlite3")
+    client, calls = _client([
+        _page("020000", "020100", cursor=("20261015", "020000"), header_key="deep-key"),
+        _page("030000", end=True),
+    ])
+    ticks = iter(datetime(2026, 10, 15, 4, i, tzinfo=timezone.utc) for i in (0, 1))
+    with client:
+        history.collect(client, "FAKE_TOKEN", "MNQZ26", archive,
+                        max_pages=1, clock=lambda: next(ticks))
+        original = archive.load_checkpoint("MNQZ26")
+        refresh = history.collect(client, "FAKE_TOKEN", "MNQZ26", archive,
+                                  max_pages=1, clock=lambda: next(ticks))
+    assert refresh["collection_mode"] == "LATEST_FIRST"
+    assert refresh["checkpoint_updated_this_run"] is False
+    assert archive.load_checkpoint("MNQZ26") == original
+    assert len(calls) == 2
