@@ -283,3 +283,82 @@ def test_fast_market_overlay_modifies_operational_context_without_overwriting_fr
     assert modifier["action_modifier"]=="WAIT_OR_REDUCE_CONVICTION"
     assert modifier["trade_signal"] is None
     assert modifier["frozen_strategy_overridden"] is False
+
+
+def test_axis1_empty_source_result_does_not_claim_success(tmp_path):
+    store = RuntimeStateStore(tmp_path)
+    at = datetime.now(timezone.utc).isoformat()
+    record_job_attempt(store, "market", at)
+    record_job_result(store, "market", at, [])
+    job = {row["provider_job_id"]: row for row in canonical_automation_status(store)["jobs"]}["market"]
+    assert job["latest_status"] == "FAILED"
+    assert job["last_successful_update"] is None
+    assert job["latest_error_type"] == "NO_EXPLICIT_SUCCESS"
+
+
+def test_axis1_partial_calendar_and_unavailable_source_are_not_fully_healthy(tmp_path):
+    store = RuntimeStateStore(tmp_path)
+    at = datetime.now(timezone.utc).isoformat()
+    record_job_attempt(store, "calendar", at)
+    record_job_result(store, "calendar", at, [
+        {"status": "VERIFIED_FUTURE_SCHEDULE"},
+        {"status": "SOURCE_ERROR", "error_type": "HTTPError"},
+    ])
+    record_job_attempt(store, "regime", at)
+    record_job_result(store, "regime", at, {"status": "PROVIDER_UNAVAILABLE"})
+    jobs = {row["provider_job_id"]: row for row in canonical_automation_status(store)["jobs"]}
+    assert jobs["calendar"]["latest_status"] == "PARTIAL_SUCCESS"
+    assert jobs["calendar"]["latest_error_type"] == "HTTPError"
+    assert jobs["regime"]["latest_status"] == "FAILED"
+
+
+def test_axis1_runtime_health_requires_every_job_not_one_success(monkeypatch):
+    from services.api.health import runtime_status_payload
+    from services.runtime.automation_status import JOB_CONTRACTS
+    rows = [
+        {"provider_job_id": job, "latest_status": "SUCCESS",
+         "freshness_status": "CURRENT_SCHEDULED"}
+        for job in JOB_CONTRACTS
+    ]
+    monkeypatch.setattr(
+        "services.api.health.canonical_automation_status",
+        lambda: {"jobs": rows},
+    )
+    assert runtime_status_payload()["status"] == "OPERATIONAL"
+    rows[-1] = {**rows[-1], "latest_status": "FAILED", "freshness_status": "UNAVAILABLE"}
+    result = runtime_status_payload()
+    assert result["status"] == "PARTIAL_OPERATIONAL"
+    assert result["all_scheduled_jobs_healthy"] is False
+    assert rows[-1]["provider_job_id"] in result["unhealthy_job_ids"]
+
+
+def test_axis1_fast_market_staleness_and_core_score_guard(tmp_path, monkeypatch):
+    monkeypatch.setenv("DASHBOARD_PROVIDER_STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(
+        "services.integration.live_analysis.operational_regime_overlay",
+        lambda: {"risk_overlay": "Mixed_Neutral"},
+    )
+    store = RuntimeStateStore()
+    now = datetime.now(timezone.utc)
+    payload = {
+        "source_role": "REALTIME_TRADFI_PROXY_NOT_CME",
+        "source_timestamp": (now - timedelta(minutes=15)).isoformat(),
+        "last_successful_update": now.isoformat(),
+        "directional_state": "BEARISH_INTRADAY",
+        "directional_score": -0.8,
+    }
+    store.write("fast_market", "NQ_FAST_MARKET_OVERLAY", payload)
+    base = scenario_context("NQ", {"indicators": {"trend_state": "TREND_UP"}}, {"research_bias": "LONG"})
+    old_factor = next(x for x in base["factors"] if x["factor"] == "fast_market_intraday_proxy")
+    assert old_factor["state"] == "MIXED"
+    assert old_factor["source_freshness"] == "STALE_OR_UNAVAILABLE"
+    assert old_factor["core_scenario_score_input"] is False
+    assert base["operational_strategy_modifier"]["action_modifier"] == "NO_FAST_CONFIRMATION"
+    payload["source_timestamp"] = now.isoformat()
+    store.write("fast_market", "NQ_FAST_MARKET_OVERLAY", payload)
+    fresh = scenario_context("NQ", {"indicators": {"trend_state": "TREND_UP"}}, {"research_bias": "LONG"})
+    fresh_factor = next(x for x in fresh["factors"] if x["factor"] == "fast_market_intraday_proxy")
+    assert fresh_factor["state"] == "ADVERSE"
+    assert fresh_factor["core_scenario_score_input"] is False
+    assert fresh["ordinal_context"] == base["ordinal_context"]
+    assert fresh["operational_strategy_modifier"]["action_modifier"] == "WAIT_OR_REDUCE_CONVICTION"
