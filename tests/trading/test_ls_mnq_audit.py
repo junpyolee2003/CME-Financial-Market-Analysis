@@ -160,3 +160,17 @@ def test_refresh_from_latest_preserves_existing_deep_backfill_cursor(tmp_path):
     assert refresh["checkpoint_updated_this_run"] is False
     assert archive.load_checkpoint("MNQZ26") == original
     assert len(calls) == 2
+
+
+def test_audit_rejects_corrupt_revision_field_provenance(tmp_path):
+    archive = history.StagingArchive(tmp_path / "corrupt_revision.sqlite3")
+    archive.append_page("MNQZ26", history.normalize_rows([_bar("020000")]),
+                        None, "2026-10-15T03:00:00+00:00")
+    archive.append_page("MNQZ26", history.normalize_rows([_bar("020000", "30000.25")]),
+                        None, "2026-10-15T03:00:01+00:00")
+    with sqlite3.connect(archive.path) as db:
+        db.execute("UPDATE bar_revisions SET changed_fields='[\"volume\"]'")
+    report = audit_archive(archive.path)
+    assert report["invalid_quarantined_revisions"] == 1
+    assert report["status"] == "STAGING_INTEGRITY_FAILURE"
+    assert report["research_ready"] is False
