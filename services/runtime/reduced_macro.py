@@ -94,6 +94,10 @@ def _vote(store: RuntimeStateStore, key: str, *, max_age_days: int,
         period_end = date(observed_at.year,month,monthrange(observed_at.year,month)[1])
         if period_end > now.date():
             return {**missing,"state":"INCOMPLETE_OBSERVATION_PERIOD","observed_at":observed_at.isoformat()}
+    elif method in {"MONTHLY_LEVEL_CHANGE", "YOY_INFLATION_RATE_CHANGE"}:
+        period_end = date(observed_at.year,observed_at.month,monthrange(observed_at.year,observed_at.month)[1])
+        if period_end > now.date():
+            return {**missing,"state":"INCOMPLETE_OBSERVATION_PERIOD","observed_at":observed_at.isoformat()}
     age = (now.date() - period_end).days
     missing["observed_period_end"] = period_end.isoformat()
     missing["observation_age_days"] = age

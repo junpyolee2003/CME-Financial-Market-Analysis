@@ -194,3 +194,25 @@ def test_cftc_report_families_never_relabel_legacy_as_managed_money():
     nq=CFTCAdapter.normalize('NQ',[tff])
     assert nq['definition']=='TFF_LEVERAGED_FUNDS' and nq['records'][0]['net']==-10
     assert nq['records'][0]['release_date'] is None and not nq['pit_eligible']
+
+
+def test_monthly_period_label_is_not_publication_age(tmp_path):
+    from services.runtime.reduced_macro import _vote
+    s=RuntimeStateStore(tmp_path)
+    s.write('fred','UNRATE',{'source_role':'CURRENT_OPERATIONAL_OFFICIAL','last_successful_update':NOW.isoformat(),
+        'observations':[{'observation_date':'2026-07-01','value':4.0},{'observation_date':'2026-08-01','value':4.1}]})
+    r=_vote(s,'UNRATE',max_age_days=65,lag=1,sense=-1,method='MONTHLY_LEVEL_CHANGE',now=NOW)
+    assert r['usable'] and r['observed_period_end']=='2026-08-31' and r['observation_age_days']==45
+
+
+def test_yahoo_stale_max_history_gets_real_recent_bars_without_relabeling(monkeypatch):
+    from services.runtime import market
+    def payload(stamp,price):
+        return {'chart':{'result':[{'timestamp':[stamp],'meta':{},'indicators':{'quote':[{'open':[price],'high':[price+1],'low':[price-1],'close':[price],'volume':[10]}]}}]}}
+    old=int((datetime.now(timezone.utc)-timedelta(days=30)).timestamp())
+    recent=int((datetime.now(timezone.utc)-timedelta(days=1)).timestamp())
+    monkeypatch.setattr(market,'fetch',lambda url,params:json.dumps(payload(old,100) if params['range']=='max' else payload(recent,101)))
+    r=market.YahooMarketContextAdapter().fetch('NQ')
+    assert len(r['bars'])==2 and r['bars'][0]['close']==100 and r['bars'][1]['close']==101
+    assert r['recent_window_status']=='OBSERVED_RECENT_BARS_MERGED'
+    assert not r['actual_contract'] and not r['realtime_claim']
