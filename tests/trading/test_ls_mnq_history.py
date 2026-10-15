@@ -223,7 +223,7 @@ def test_rate_gate_contract_and_pagination_limits(tmp_path):
     client, _ = _mock_client([])
     with client:
         for kwargs in ({"pace_seconds": 0.5}, {"max_pages": 0},
-                       {"max_pages": 26}, {"readcnt": 181}):
+                       {"max_pages": 101}, {"readcnt": 181}):
             with pytest.raises(history.HistoryError):
                 history.collect(client, "REDACTED_TEST_TOKEN", "MNQZ26",
                                 archive, **kwargs)
@@ -304,3 +304,64 @@ def test_revision_status_cli_is_not_error_but_remains_unapproved(tmp_path, monke
     result=json.loads(capsys.readouterr().out)
     assert result["unresolved_conflicted_bars"]==1
     assert result["revisions_quarantined_from_training"] is True
+
+
+
+def test_page_cap_accepts_100_but_fails_closed_after_no_rows(tmp_path):
+    client, calls = _mock_client([_response([])])
+    with client:
+        report = history.collect(client, "REDACTED_TEST_TOKEN", "MNQZ26",
+                                 history.StagingArchive(tmp_path / "range.sqlite3"),
+                                 max_pages=100, sleep=lambda _: None)
+    assert len(calls) == 1
+    assert report["stop_reason"] == "EMPTY_HISTORY_PAGE"
+    assert report["staged_unique_1m_bars"] == 0
+    assert report["history_depth_limit_verified"] is False
+    assert report["research_ready"] is False
+    assert report["execution_permitted"] is False
+
+
+def test_provider_timediff_retained_but_not_promoted_to_utc(tmp_path):
+    payload = _response([_bar("20261015", "030000")]).json()
+    payload["o3103OutBlock"]["timediff"] = -14
+    parsed = history.parse_page(payload, httpx.Headers(), "MNQZ26")
+    assert parsed["provider_timediff"] == "-14"
+    db = history.StagingArchive(tmp_path / "source.sqlite3")
+    db.append_page("MNQZ26", parsed["rows"], None,
+                   "2026-10-15T03:12:00+00:00", parsed["provider_timediff"])
+    report = db.summary("MNQZ26")
+    assert report["provider_timediff_values_uninterpreted"] == ["-14"]
+    assert report["timestamp_timezone_verified"] is False
+    assert report["bar_close_semantics_verified"] is False
+    assert report["research_ready"] is False
+
+
+@pytest.mark.parametrize("bad", ["NaN", "Infinity", "secret-not-a-number", 10000])
+def test_rejects_invalid_timediff_without_raw_broker_data(bad):
+    payload = _response([_bar("20261015", "030000")]).json()
+    payload["o3103OutBlock"]["timediff"] = bad
+    with pytest.raises(history.HistoryError, match="INVALID_PROVIDER_TIMEDIFF") as err:
+        history.parse_page(payload, httpx.Headers(), "MNQZ26")
+    assert str(bad) not in str(err.value)
+
+
+def test_historical_staging_migration_adds_timediff_column_without_altering_first_seen(tmp_path):
+    import sqlite3
+    path = tmp_path / "old_schema.sqlite3"
+    with sqlite3.connect(path) as db:
+        db.execute("""CREATE TABLE retrieval_pages(
+            contract TEXT NOT NULL, interval_minutes INTEGER NOT NULL,
+            requested_at_utc TEXT NOT NULL, count INTEGER NOT NULL,
+            earliest_local TEXT, latest_local TEXT, cursor_available INTEGER NOT NULL,
+            PRIMARY KEY(contract,interval_minutes,requested_at_utc))""")
+        db.execute("INSERT INTO retrieval_pages VALUES(?,?,?,?,?,?,?)",
+                   ("MNQZ26", 1, "2026-10-15T02:00:00+00:00", 180,
+                    "20261015000000", "20261015025900", 1))
+    archive = history.StagingArchive(path)
+    with sqlite3.connect(path) as db:
+        cols = [r[1] for r in db.execute("PRAGMA table_info(retrieval_pages)")]
+        old_count = db.execute(
+            "SELECT COUNT(*) FROM retrieval_pages WHERE contract='MNQZ26'").fetchone()[0]
+    assert "provider_timediff" in cols
+    assert old_count == 1
+    assert archive.summary("MNQZ26")["provider_timediff_values_uninterpreted"] == []
