@@ -1,0 +1,20 @@
+component,source_branch,original_path,data_or_model,provenance_or_data_role,competition_code_present,original_dataset_present,runtime_wired,review_priority,integration_action,execution_allowed_before_2026_10_19
+macro_frozen_model,main,config/regime_baseline_v2.yaml,31 input 93 features 4 regime model,FROZEN_CALIBRATION_CURRENT_INFERENCE,YES,YES,PARTIAL_RUNTIME,P0,time/freshness and MOVE/ISM audit,NO
+streamlit_macro,main,dashboard/app.py,Korean macro cards and vintage lifecycle,OPERATOR_CACHE_VIEW,YES,YES,PORT_UI_PARTIAL,P1,preserve full semantics in terminal,NO
+explicit_regime_recording,feature/dashboard-explicit-regime-recording,src/dashboard/jobs.py,manual validated regime snapshots,AUDIT_HISTORY,YES,YES,PARTIAL,P1,compare governance record semantics,NO
+cme_nq_dashboard,NASDAQ100,terminal/components/asset-workspace.tsx,five-asset CME competition UI,OPERATING_UI_MIXED_SOURCE,YES,YES,YES,P0,add team historical original evidence and lineage drilldown,NO
+nq_empirical_parts_1_4,NASDAQ100,analysis/nq/results,NQ macro fundamentals drivers technical evidence,RESEARCH_AUXILIARY,YES,YES,READ_ONLY,P0,keep PIT constraints and OOS separation,NO
+nq_part6b_oos,NASDAQ100,analysis/modeling/part6b,NQ core DFII10 DGS10 T10Y2Y; conditional DGS2 DGS5,FROZEN_MULTIVARIATE_OOS_EVIDENCE,YES,YES,READ_ONLY,P0,assess feature update feasibility and 1m horizon separately,NO
+nq_part6c_predictor,NASDAQ100,analysis/modeling/part6c,nq_model_v1 plus multi-asset frozen forecasts,FROZEN_2026_09_18,YES,YES,READ_ONLY,P0,no current prediction claim; validate live update strategy separately,NO
+part7_strategy_evidence,NASDAQ100,analysis/strategy/part7,frozen strategy and risk/portfolio outputs,FROZEN_NON_EXECUTABLE,YES,YES,READ_ONLY,P0,do not promote research bias to MNQ intraday order,NO
+gold_macro_research,gold,analysis/results/gold,DFII10 DXY GC regime HAC 2x2,HISTORICAL_CONTINUOUS_AUXILIARY,PROVENANCE_ONLY,NO,SUMMARY_ONLY,P0,port versioned audited read-only results,NO
+gold_telegram_terminal,gold,macro-terminal,two-channel MTProto news classifier SSE,LIVE_EVENT_SOURCE_PENDING_CREDS,NO,NO,NO,P0,canonical news event adapter and license check,NO
+silver_model_results,silver,analysis/results/silver_research,SI roll CFTC factor seasonality technical risk,HISTORICAL_AUXILIARY_UNVALIDATED_TRADE,PROVENANCE_ONLY,NO,SUMMARY_ONLY,P0,port source SHA date unit checked evidence; ignore trade plan,NO
+silver_first_pass,silver,analysis/results/silver_first_pass,real contract vs SI=F snapshots/regime,HISTORICAL_SNAPSHOT,PROVENANCE_ONLY,NO,SUMMARY_ONLY,P0,add roll/source distinction as evidence,NO
+silver_telegram_alerts,silver,telegram_alerts,five-channel news alerts and fallback,LIVE_EVENT_SOURCE_PENDING_CREDS,NO,NO,NO,P0,compare against gold prevent duplicates and sessions leak,NO
+wti_first_pass,analysis/wti-first-pass,analysis/results/wti_first_pass,EIA CFTC curve DXY rates macro regime,HISTORICAL_AUXILIARY_SNAPSHOT,PROVENANCE_ONLY,NO,SUMMARY_ONLY,P0,port versioned supply/seasonality/read-only evidence,NO
+ng_part1_3_models,NG-Analysis,analysis/results/ng,EIA production storage LNG NOAA NG CFTC curve technical,RESEARCH_NOT_TRADING_SIGNAL,PROVENANCE_ONLY,NO,SUMMARY_ONLY,P0,port eligible factual tables and release times; block options/trade,NO
+macro_fred_runtime,NASDAQ100,services/runtime/providers.py,FRED 6h macro series with atomic store,CURRENT_OPERATIONAL_OFFICIAL,YES,REQUIRES_REMOTE_RUNTIME,YES_CODE_ONLY,P0,verify actual provider freshness and before-release timing,NO
+cme_contract_live_market,competition-mnq-2026,services/trading/feed.py,MNQ actual exchange matching contract history and ticks,CONTRACT_FEED_UNVERIFIED,INTERFACE,NO,NO,P0,entitlement/contract price parity verification after contest opens,NO
+news_event_gate,NASDAQ100,src/part7/event_gate.py,future event windows and incomplete coverage,RESEARCH_GOVERNED_EVENT_RISK,YES,YES,PARTIAL,P0,explicit four-state UNKNOWN not boolean false,NO
+trading_paper_bridge,competition-mnq-2026,services/trading/runner.py,FakeBroker and ProgramGarden shadow parity,SIMULATION_ONLY,YES,YES_SYNTHETIC,YES,P2,validate read-only output and zero broker orders through Oct18,NO
