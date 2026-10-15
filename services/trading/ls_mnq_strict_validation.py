@@ -87,6 +87,42 @@ def quote_clock_evidence(block: dict, chart_timediff: str | None) -> dict:
     return result
 
 
+def chart_vs_trade_clock_evidence(chart_rows: list[dict],
+                                  quote_block: dict) -> dict:
+    """Use exchange-local same-contract trade time to inspect live chart labels.
+
+    If the provider returns a currently forming candle with a label one minute
+    AHEAD of the latest trade's minute, that is direct, independent evidence
+    of a *close-time-labelled forming candle*. Never infer UTC from this.
+    Quote can be delayed and may be older than current chart; expose this.
+    """
+    trade = _dt(quote_block.get("OvsDate"), quote_block.get("TrdTm"))
+    last = max((
+        (dt for row in chart_rows if
+         (dt := _dt(row.get("local_date"), row.get("local_time"))) is not None)
+    ), default=None)
+    result = {
+        "status": "NOT_COMPARABLE",
+        "possible_delayed_quote_or_incomplete_bar": True,
+        "bar_label_vendor_verified": False,
+    }
+    if trade is None or last is None:
+        return result
+    minutes_ahead = int((last-trade.replace(second=0)).total_seconds()/60)
+    result.update({
+        "status": "CHART_VS_LATEST_TRADE_CLOCK_OBSERVED",
+        "minute_label_minus_trade_minute": minutes_ahead,
+        "chart_labels_next_minute_while_latest_trade_in_previous_minute": (
+            minutes_ahead == 1),
+        "chart_label_equal_to_latest_trade_minute": minutes_ahead == 0,
+        "trade_second_in_minute": trade.second,
+        "inference": ("FORMING_BAR_CLOSE_LABEL_SUPPORTED_NOT_VENDOR_PROOF"
+                      if minutes_ahead == 1 else
+                      "POTENTIALLY_STALE_OR_DIFFERENT_BAR_SEMANTICS"),
+    })
+    return result
+
+
 def _safe_tick(raw: object):
     if not isinstance(raw, dict):
         return None
@@ -242,6 +278,9 @@ def readonly_multi_page_evidence(symbol="MNQZ26", *, max_tick_pages=20,
                     and str(q["o3105OutBlock"].get("Symbol", "")).upper() == symbol):
                 response["clock_evidence"] = quote_clock_evidence(
                     q["o3105OutBlock"], chart["provider_timediff"])
+                response["chart_vs_trade_clock_evidence"] = (
+                    chart_vs_trade_clock_evidence(
+                        chart["rows"], q["o3105OutBlock"]))
             else:
                 response["clock_evidence"] = {"status": "QUOTE_UNAVAILABLE"}
         else:
