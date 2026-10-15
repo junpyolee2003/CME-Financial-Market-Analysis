@@ -174,3 +174,25 @@ def test_audit_rejects_corrupt_revision_field_provenance(tmp_path):
     assert report["invalid_quarantined_revisions"] == 1
     assert report["status"] == "STAGING_INTEGRITY_FAILURE"
     assert report["research_ready"] is False
+
+
+def test_ct_session_patterns_remain_hypotheses_not_calendar_validation(tmp_path):
+    archive = history.StagingArchive(tmp_path / "ct_hypothesis.sqlite3")
+    observations = [
+        {**_bar("160000"), "date": "20261015"},
+        {**_bar("170100"), "date": "20261015"},
+        {**_bar("160000"), "date": "20261016"},
+        {**_bar("170100"), "date": "20261018"},
+    ]
+    archive.append_page("MNQZ26", history.normalize_rows(observations),
+                        None, "2026-10-19T00:00:00+00:00")
+    report = audit_archive(archive.path)
+    hypothesis = report["ct_session_pattern_only_hypothesis"]
+    assert hypothesis["maintenance_61m"] == 1
+    assert hypothesis["weekend_2941m"] == 1
+    assert hypothesis["assumed_iana_timezone"] == "America/Chicago"
+    assert hypothesis["independently_verified"] is False
+    assert report["unexplained_local_gap_events"] == 1
+    assert report["gap_elapsed_minutes_histogram"]
+    assert report["session_calendar_verified"] is False
+    assert report["research_ready"] is False
