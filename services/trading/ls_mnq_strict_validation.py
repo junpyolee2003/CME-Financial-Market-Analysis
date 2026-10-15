@@ -29,7 +29,7 @@ from .ls_mnq_final_gate import close_stage1
 
 TRADES = "o3116"
 QUOTE = "o3105"
-MAX_TICK_PAGES = 10
+MAX_TICK_PAGES = 30
 PACE_SECONDS = 1.1
 DATE = re.compile(r"^\d{8}$")
 TIME = re.compile(r"^\d{6}$")
@@ -205,10 +205,10 @@ def completed_tick_evidence(chart_rows: list[dict], tick_rows: list[dict],
     return results
 
 
-def readonly_multi_page_evidence(symbol="MNQZ26", *, max_tick_pages=8,
+def readonly_multi_page_evidence(symbol="MNQZ26", *, max_tick_pages=20,
                                   sleep=time.sleep, client=None,
                                   credentials=read_demo_credentials) -> dict:
-    """One OAuth, max 1 chart, 1 quote, and 8 read-only tick pages, no writes."""
+    """One OAuth, max 1 chart, 1 quote, and bounded read-only tick pages, no writes."""
     if not CONTRACT.fullmatch(symbol) or not 1 <= max_tick_pages <= MAX_TICK_PAGES:
         raise ValueError("INVALID_BOUNDED_MARKET_QUERY")
     owned = client is None
@@ -250,6 +250,7 @@ def readonly_multi_page_evidence(symbol="MNQZ26", *, max_tick_pages=8,
         rows = []
         cursor = 0
         seen_cursors = set()
+        header_key = ""
         seen_fingerprints = set()
         page_count = 0
         stop = "PAGE_CAP_REACHED"
@@ -260,7 +261,7 @@ def readonly_multi_page_evidence(symbol="MNQZ26", *, max_tick_pages=8,
                 headers={"authorization": "Bearer " + token,
                          "content-type": "application/json; charset=UTF-8",
                          "tr_cd": TRADES, "tr_cont": "Y" if i else "N",
-                         "tr_cont_key": ""},
+                         "tr_cont_key": header_key if i else ""},
                 json={"o3116InBlock": {
                     "gubun": "0", "shcode": symbol,
                     "readcnt": 1000, "cts_seq": cursor}},
@@ -302,6 +303,12 @@ def readonly_multi_page_evidence(symbol="MNQZ26", *, max_tick_pages=8,
                 break
             seen_cursors.add(next_cursor)
             cursor = next_cursor
+            broker_header = tr.headers.get("tr_cont_key", "").strip()
+            if (len(broker_header) > 18 or
+                    any(ord(ch) < 32 or ord(ch) > 126 for ch in broker_header)):
+                stop = "UNSAFE_TICK_CONTINUATION_HEADER"
+                break
+            header_key = broker_header
             current_evidence = completed_tick_evidence(chart["rows"], rows)
             if current_evidence["status"] in (
                 "START_LABEL_SUPPORTED_BY_COMPLETED_TICKS_NOT_CERTIFIED",
@@ -346,7 +353,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Strict read-only completed-minute MNQ evidence + offline local QA")
     ap.add_argument("--path", type=Path, default=DEFAULT_ARCHIVE)
     ap.add_argument("--contract", default="MNQZ26")
-    ap.add_argument("--tick-pages", type=int, default=8)
+    ap.add_argument("--tick-pages", type=int, default=20)
     args = ap.parse_args(argv)
     # Archive is analyzed first; broker errors cannot erase the offline QA.
     try:
