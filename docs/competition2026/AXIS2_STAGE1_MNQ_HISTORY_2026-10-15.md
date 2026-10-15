@@ -199,3 +199,55 @@ is available, compare reports and confirm provider documentation on timezone,
 `timediff`, whether the minute timestamp indicates bar open/close, and
 official CME Globex session calendar before UTC conversion, walk-forward
 training or broker activation.
+
+
+## 2026-10-15 — PC verified 36,000-bar continuation and follow-up
+
+The user executed the checkpoint-enabled collector and offline audit on the
+same ignored local staging DB. These numbers are **actual user-provided PC
+outputs**, not synthetic CI fixtures:
+
+| Stage | Observed |
+| --- | --- |
+| 18,000-bar preflight audit | Invalid originals 0; invalid variants 0; 4 quarantined conflicting bars; 13 unclassified local gaps; checkpoint NOT_CAPTURED |
+| Fresh 100-page capture | 18 new bars, 17,977 identical overlaps, 5 revision observations (one new variant); 18,018 originals; checkpoint ACTIVE |
+| `--resume-backfill --max-pages 100` | 17,982 new bars, 18 overlaps, zero new variants; **36,000 unique originals**; checkpoint ACTIVE |
+| 36,000-bar audit | 2026-09-08 14:45 through 2026-10-15 01:20 in **unverified provider-local timestamps**, 33 local dates, invalid originals/revisions both 0, quarantined conflicting bars 5, unclassified local gap events 335 (328 within the same local date), longest 2,941 minutes |
+
+The 2,941-minute Friday 16:00 → Sunday 17:01 gaps and 61-minute
+16:00 → 17:01 gaps **strongly resemble** CME Globex's Chicago-time
+Sunday-Friday 17:00–16:00 session with a daily 16:00–17:00 maintenance
+break. CME documentation lists this schedule, but provider `timediff=-14`,
+the true local-time interpretation, bar *open versus close* labelling,
+holidays and LS bar-emission policy remain **unverified**.
+Source: CME Nasdaq futures contract specs
+https://www.cmegroup.com/markets/equities/nasdaq/e-mini-nasdaq-100.timeAndSales.html
+
+An enhanced **offline read-only** report adds
+`gap_elapsed_minutes_histogram`, `ct_session_pattern_only_hypothesis`,
+`unexplained_local_gap_events` and `top_unexplained_local_gap_examples`
+to distinguish observed schedule-like clock patterns from potentially
+missing intraday minutes. These are **only hypotheses**, not proof that
+every remaining gap is an exchange data loss or that the LS feed omits
+zero-volume candles.
+
+Next after pull, **inspect current staging before collecting further**:
+
+```powershell
+git fetch origin competition-mnq-2026
+git merge --ff-only FETCH_HEAD
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_audit
+```
+
+If checkpoint state remains `ACTIVE`, another safely rate-limited,
+read-only 100-page historical continuation can be requested **once**
+and audited immediately:
+
+```powershell
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_history --resume-backfill --max-pages 100
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_audit
+```
+
+No model training, timestamp conversion, gap filling, LS demo orders,
+or pre-2026-10-19 competition activation is authorized. History provider
+depth is not established merely by completing a capped batch.
