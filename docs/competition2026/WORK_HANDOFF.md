@@ -5,6 +5,14 @@ Last prepared: 2026-10-15 (KST). Source of truth: GitHub private repository
 development branch `competition-mnq-2026`. Preserve the original
 `NASDAQ100` branch and all frozen research artifacts.
 
+## Latest 2026-10-16 chat continuity and user-approved B+ design (READ FIRST)
+
+- **New-chat resumption entrypoint:** [CHAT_CONTINUITY_CHECKPOINT_2026-10-16.md](CHAT_CONTINUITY_CHECKPOINT_2026-10-16.md). Records what the user confirmed, where the conversation stopped, progress estimates, next Work tasks and a copy/paste new-chat prompt.
+- **Complete user-approved B+ strategy design and acceptance cases:** [AXIS2_STAGE2_BPLUS_DECISION_SPEC_2026-10-16.md](AXIS2_STAGE2_BPLUS_DECISION_SPEC_2026-10-16.md). Covers continuous NQ analytical context vs actual MNQ execution, 3-layer macro/news, 5-minute 1–3 confirmation, 30-day event/2–3-month scenarios, event reversion, hard exits, risk fractions, G0–G5, NO_TRADE, approved strategy conflict selection and **weekly 2+ qualifying trades**.
+- **Important:** this is **design/handoff documentation, not code implementation, OOS strategy approval, or a broker enablement**. Earlier Stage 1 research_approved=false / execution_permitted=false gates remain. Existing decision.schema.json has a one-contract ceiling; new dynamic multi-contract sizing requires a versioned schema migration and complete risk/broker tests.
+- User-provided contest FAQ screenshot says **"수익률·MDD를 종합해 순위를 산정합니다. (주당 2회 이상 매매 필수)"**. The exact qualifying fill-count rule, weekly calendar boundaries, and score formula are not yet verified. Never mislabel as "2 net buys" without independent official evidence.
+- **Continuity procedure:** after additional user decisions / Work verified changes, create a dated checkpoint and update this top pointer. Separate USER DECISION vs REPO EVIDENCE vs BLOCKERS. Do not alter frozen research or NASDAQ100. No competition DEMO orders before 2026-10-19 or before separate, explicit verified activation thereafter.
+
 ## Latest Work checkpoint
 
 Read `IMPLEMENTATION_REPORT.md` and `CLOUD_RUNBOOK.md` after this file. The complete user instruction plus highest-priority pre-opening embargo is preserved in `USER_MISSION_2026-10-15.md`. Fake execution, data contracts, offline candidate research, /trading and native ProgramGarden dry-run are implemented. Actual MNQ data/OOS, production broker order adapter and hosted contest import remain blockers; do not infer complete readiness.
