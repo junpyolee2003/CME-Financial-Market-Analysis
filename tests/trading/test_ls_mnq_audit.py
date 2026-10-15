@@ -196,3 +196,35 @@ def test_ct_session_patterns_remain_hypotheses_not_calendar_validation(tmp_path)
     assert report["gap_elapsed_minutes_histogram"]
     assert report["session_calendar_verified"] is False
     assert report["research_ready"] is False
+
+
+def test_liquidity_roll_diagnostic_is_read_only_and_does_not_guess_missing_bars(tmp_path):
+    archive = history.StagingArchive(tmp_path / "roll_diag.sqlite3")
+    raw = [
+        {**_bar("010000"), "date": "20260911", "volume": "3"},
+        {**_bar("010200"), "date": "20260911", "volume": "5"},
+        {**_bar("010000"), "date": "20260914", "volume": "20"},
+        {**_bar("010100"), "date": "20260914", "volume": "40"},
+        {**_bar("010400"), "date": "20260914", "volume": "50"},
+    ]
+    archive.append_page("MNQZ26", history.normalize_rows(raw),
+                        None, "2026-10-15T06:00:00+00:00")
+    before_bytes = archive.path.read_bytes()
+    report = audit_archive(archive.path)
+    profiles = report["liquidity_observation_by_roll_reference"]
+    before = profiles["BEFORE_SEP14_ROLL_REFERENCE"]
+    after = profiles["FROM_SEP14_ROLL_REFERENCE"]
+    assert before["observed_bars"] == 2
+    assert before["reported_volume_sum"] == 8
+    assert before["short_same_date_gap_events_2_to_30m"] == 1
+    assert after["observed_bars"] == 3
+    assert after["reported_volume_sum"] == 110
+    assert after["short_same_date_gap_events_2_to_30m"] == 1
+    assert report["september_2026_equity_roll_reference"]["provider_local_timezone_verified"] is False
+    assert [x["local_date"] for x in report["local_date_observations_near_september_roll"]] == [
+        "20260911", "20260914"]
+    assert report["daily_rows_are_not_full_session_completeness"] is True
+    assert report["reported_volume_units_independently_verified"] is False
+    assert report["research_ready"] is False
+    assert report["execution_permitted"] is False
+    assert archive.path.read_bytes() == before_bytes
