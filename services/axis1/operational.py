@@ -62,6 +62,9 @@ def analyze(store=None, now=None):
             except (ValueError,KeyError,TypeError):continue
         finite.sort()
         valid=valid and record.get('source_role')=='CURRENT_OPERATIONAL_OFFICIAL' and len(finite)>0
+        if finite:
+            maximum=75 if key=='M2SL' else 21 if key=='WALCL' else 12
+            valid=valid and 0<=(now.date()-finite[-1][0]).days<=maximum
         rates.append({'dataset_id':key,'status':'CURRENT_DESCRIPTIVE' if valid else 'UNAVAILABLE_OR_STALE',
                       'value':finite[-1][1] if valid else None,'clocks':clock,'pit_historical_verified':False})
     markets=[]
@@ -70,6 +73,7 @@ def analyze(store=None, now=None):
         valid,clock=_age(r,now,max_days=5,poll_hours=24)
         bars=[]
         for row in r.get('bars',[]):
+            if not isinstance(row,dict):continue
             stamp=utc(row.get('event_time'))
             try:value=float(row['close'])
             except (KeyError,ValueError,TypeError):continue

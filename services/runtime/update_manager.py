@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone, timedelta
+from concurrent.futures import ThreadPoolExecutor
 
 from services.api.registry import MACRO_SERIES
 from .providers import CFTCAdapter,EIAAdapter,EIA_SERIES,FREDAdapter,CFTC_CONTRACTS
@@ -23,13 +24,17 @@ class UpdateManager:
             symbol=specs[dataset].symbol if dataset in specs else dataset
             data=adapter.fetch(symbol);data.update(dataset_id=dataset,source_series_id=symbol)
             return data
-        results=[self._persist("fred",series_id,lambda series_id=series_id:fetch_series(series_id)) for series_id in ids]
+        # Independent failures do not serialize the entire public-source batch.
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results=list(pool.map(lambda key:self._persist("fred",key,lambda:fetch_series(key)),ids))
         # Re-evaluate the independent, descriptive macro fallback even if some
         # FRED sources fail.  A derived model failure must not overwrite
         # successful official collection or the frozen-v2 research artifacts.
         try:
             from .reduced_macro import reduced_macro_context, DATASET_ID
             self.store.write("regime",DATASET_ID,reduced_macro_context(store=self.store))
+            from services.axis1.operational import refresh
+            refresh(self.store)
         except Exception:
             pass  # Request-time inference will still report input insufficiency.
         return results

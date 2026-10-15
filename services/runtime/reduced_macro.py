@@ -8,10 +8,12 @@ predictive/backtest eligibility requires a separately versioned OOS study.
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+from calendar import monthrange
 from math import isfinite
 from typing import Any
 
 from services.runtime.store import RuntimeStateStore
+from services.runtime.clocks import available, clocks
 
 MODEL_ID = "reduced_macro_descriptive_v1"
 DATASET_ID = "REDUCED_MACRO_CONTEXT"
@@ -54,7 +56,7 @@ def _vote(store: RuntimeStateStore, key: str, *, max_age_days: int,
     """Validate collection + observation clocks before deriving an ordinal vote."""
     record = store.read("fred", key) or {}
     missing = {"dataset_id": key, "usable": False, "state": "UNAVAILABLE",
-               "method": method, "vote": None, "observed_at": None}
+               "method": method, "vote": None, "observed_at": None, "clocks": clocks(record)}
     if record.get("source_role") != "CURRENT_OPERATIONAL_OFFICIAL":
         return missing
     retrieved = _utc(record.get("last_successful_update"))
@@ -68,16 +70,33 @@ def _vote(store: RuntimeStateStore, key: str, *, max_age_days: int,
         try:
             day = date.fromisoformat(str(row["observation_date"])[:10])
             value = float(row["value"])
-            if not isfinite(value) or day > now.date():
+            if isinstance(row.get("value"), bool) or not isfinite(value) or day > now.date() or not available(row, now):
                 continue
             values.append((day, value))
         except (KeyError, ValueError, TypeError):
             continue
-    values = sorted(dict(values).items())  # deduplicate by observation date
+    # Conflicting duplicates are not an arbitrary last-writer vote.
+    unique = {}
+    for day, value in values:
+        if day in unique and unique[day] != value:
+            return {**missing, "state": "CONFLICTING_OBSERVATIONS"}
+        unique[day] = value
+    values = sorted(unique.items())
     if not values:
         return missing
     observed_at = values[-1][0]
-    age = (now.date() - observed_at).days
+    # FRED quarterly GDP is stamped at quarter START, not release day.
+    # Measure completed-period age separately instead of rejecting a normal
+    # Q2 observation in October merely because its label is April 1.
+    period_end = observed_at
+    if method == "QUARTERLY_LEVEL_CHANGE":
+        month = ((observed_at.month-1)//3+1)*3
+        period_end = date(observed_at.year,month,monthrange(observed_at.year,month)[1])
+        if period_end > now.date():
+            return {**missing,"state":"INCOMPLETE_OBSERVATION_PERIOD","observed_at":observed_at.isoformat()}
+    age = (now.date() - period_end).days
+    missing["observed_period_end"] = period_end.isoformat()
+    missing["observation_age_days"] = age
     if age > max_age_days:
         return {**missing, "state": "OBSERVATION_STALE",
                 "observed_at": observed_at.isoformat()}
@@ -166,7 +185,7 @@ def reduced_macro_context(*, store: RuntimeStateStore | None = None,
               if enough and regime != no_decision else "INSUFFICIENT_CURRENT_INPUTS")
     return {
         "schema_version": "1.0", "dataset_id": DATASET_ID,
-        "model_id": MODEL_ID, "status": status, "source_mode": "REDUCED_FEATURE_MACRO_CONTEXT_V1",
+        "model_id": MODEL_ID, "model_revision": "1.1.0", "status": status, "source_mode": "REDUCED_FEATURE_MACRO_CONTEXT_V1",
         "operational_mode": "REDUCED_DESCRIPTIVE_CONTEXT" if status == "REDUCED_DESCRIPTIVE_AVAILABLE" else "NO_CLASSIFICATION_INSUFFICIENT_COVERAGE",
         "source_role": "CURRENT_FRED_OBSERVATION_DERIVED_NOT_HISTORICAL_PIT",
         "final_regime": regime, "economic_regime": regime,

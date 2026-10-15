@@ -31,7 +31,6 @@ export function StatusWorkspace() {
   }, []);
   return (
     <div className="workspace">
-      <Axis1Workspace />
       <header className="page-heading">
         <div>
           <h1>데이터 상태</h1>
@@ -41,6 +40,7 @@ export function StatusWorkspace() {
           </p>
         </div>
       </header>
+      <Axis1Workspace />
       {error && <p role="alert">{error}</p>}
       <section className="panel">
         <h2>자동화 범위 감사</h2>

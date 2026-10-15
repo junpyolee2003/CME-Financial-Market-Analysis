@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import argparse
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime,timezone
 
@@ -26,7 +26,9 @@ def run_once(manager: UpdateManager | None=None) -> dict:
     with ThreadPoolExecutor(max_workers=len(SCHEDULES)) as pool:
         jobs={name:pool.submit(getattr(manager,f"update_{name}")) for name in SCHEDULES}
         result={"checked_at":datetime.now(timezone.utc).isoformat()}
-        for name,job in jobs.items():
+        names={job:name for name,job in jobs.items()}
+        for job in as_completed(names):
+            name=names[job]
             try:
                 result[name]=job.result();record_job_result(manager.store,name,attempts[name],result[name])
             except Exception as exc:

@@ -46,7 +46,6 @@ export function MacroWorkspace() {
   const frozenRegime = overview?.regime;
   return (
     <div className="workspace">
-      <Axis1Workspace />
       <section className="panel hero accent-panel" data-testid="macro-hero">
         <div>
           <small>현재 매크로 운영 레짐 · 자동 최신화</small>
@@ -87,6 +86,7 @@ export function MacroWorkspace() {
           }
         />
       </section>
+      <Axis1Workspace />
       <section className="panel">
         <h2>동결 검증 레짐 참조</h2>
         <p>

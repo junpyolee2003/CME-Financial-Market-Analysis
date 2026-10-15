@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import csv
+import io
 import os
 import urllib.parse
 import urllib.request
@@ -51,9 +53,25 @@ class FREDAdapter:
     provider_id="fred"
     def __init__(self,api_key: str | None=None): self.api_key=api_key or os.getenv("FRED_API_KEY")
     def fetch(self,series_id: str,limit: int=5000) -> dict:
-        if not self.api_key: raise RuntimeError("FRED_API_KEY_NOT_CONFIGURED")
+        if not self.api_key: return self.fetch_public_current(series_id,limit)
         raw=_get_json("https://api.stlouisfed.org/fred/series/observations",{"series_id":series_id,"api_key":self.api_key,"file_type":"json","sort_order":"desc","limit":limit})
         return self.normalize(series_id,raw)
+    def fetch_public_current(self,series_id: str,limit: int=5000) -> dict:
+        # Official public graph exports provide current values only, no release
+        # clock or historical vintage metadata. HTTP errors remain failures.
+        url="https://fred.stlouisfed.org/graph/fredgraph.csv?"+urllib.parse.urlencode({"id":series_id})
+        request=urllib.request.Request(url,headers={"User-Agent":USER_AGENT,"Accept":"text/csv"})
+        with urllib.request.urlopen(request,timeout=20) as response:
+            text=response.read(4_000_000).decode("utf-8-sig")
+        reader=csv.DictReader(io.StringIO(text))
+        if not reader.fieldnames or series_id not in reader.fieldnames:
+            raise ValueError("FRED_PUBLIC_EXPORT_SCHEMA_INVALID")
+        rows=[{"date":r.get("observation_date") or r.get("DATE"),"value":r.get(series_id)} for r in reader]
+        result=self.normalize(series_id,{"observations":rows[-limit:]})
+        result.update(source_endpoint=url,collection_mode="FRED_OFFICIAL_PUBLIC_CURRENT_EXPORT",
+                      vintage_available=False, release_time_status="UNKNOWN_PUBLIC_CURRENT_EXPORT_NOT_RELEASE_CALENDAR")
+        return result
+
     @staticmethod
     def normalize(series_id: str,raw: dict,retrieved_at: str | None=None) -> dict:
         retrieved_at=retrieved_at or datetime.now(timezone.utc).isoformat()
@@ -103,8 +121,12 @@ class CFTCAdapter:
     endpoint="https://publicreporting.cftc.gov/resource/6dca-aqww.json"
     def fetch(self,asset: str,limit: int=260) -> dict:
         code=CFTC_CONTRACTS[asset]
-        raw=_get_json(self.endpoint,{"$where":f"cftc_contract_market_code='{code}'","$order":"report_date_as_yyyy_mm_dd DESC","$limit":str(limit)})
-        return self.normalize(asset,raw)
+        endpoint=("https://publicreporting.cftc.gov/resource/gpe5-46if.json" if asset=="NQ"
+                  else "https://publicreporting.cftc.gov/resource/72hh-3qpy.json")
+        raw=_get_json(endpoint,{"$where":f"cftc_contract_market_code='{code}'","$order":"report_date_as_yyyy_mm_dd DESC","$limit":str(limit)})
+        result=self.normalize(asset,raw)
+        result["source_endpoint"]=endpoint
+        return result
     @staticmethod
     def normalize(asset: str,rows: list[dict],retrieved_at: str | None=None) -> dict:
         retrieved_at=retrieved_at or datetime.now(timezone.utc).isoformat(); normalized=[]
@@ -116,16 +138,24 @@ class CFTCAdapter:
                         if isfinite(value): return value
                     except (KeyError,TypeError,ValueError): pass
                 return None
-            long=number("m_money_positions_long_all","noncomm_positions_long_all")
-            short=number("m_money_positions_short_all","noncomm_positions_short_all")
+            if asset=="NQ" and "lev_money_positions_long" in row:
+                category="TFF_LEVERAGED_FUNDS";prefix="lev_money_positions_"
+                long=number(prefix+"long");short=number(prefix+"short");spread=number(prefix+"spread")
+            elif "m_money_positions_long_all" in row:
+                category="MANAGED_MONEY";prefix="m_money_positions_"
+                long=number(prefix+"long_all");short=number(prefix+"short_all");spread=number(prefix+"spread_all")
+            else:
+                category="LEGACY_OR_TFF_SECONDARY_CONTEXT_ONLY" if asset=="NQ" else "LEGACY_NONCOMMERCIAL"
+                long=number("noncomm_positions_long_all");short=number("noncomm_positions_short_all");spread=number("noncomm_postions_spread_all")
             oi=number("open_interest_all")
             normalized.append({"report_date":str(row.get("report_date_as_yyyy_mm_dd") or row.get("report_date"))[:10],"release_date":None,
-                "contract_code":CFTC_CONTRACTS[asset],"category":"MANAGED_MONEY" if asset!="NQ" else "LEGACY_OR_TFF_SECONDARY_CONTEXT_ONLY",
-                "long":long,"short":short,"spread":number("m_money_positions_spread_all","noncomm_postions_spread_all"),"open_interest":oi,
+                "contract_code":CFTC_CONTRACTS[asset],"category":category,
+                "long":long,"short":short,"spread":spread,"open_interest":oi,
                 "net":long-short if long is not None and short is not None else None,"net_pct_oi":(long-short)/oi if long is not None and short is not None and oi else None})
         normalized=[row for row in normalized if row["report_date"] not in {"None",""}]
         normalized.sort(key=lambda row:row["report_date"])
         if not normalized: raise ValueError(f"CFTC_NO_VALID_ROWS:{asset}")
         return {"schema_version":"1.0","dataset_id":f"{asset}_CFTC_POSITIONING","asset":asset,"provider":"CFTC","source_role":"CURRENT_OPERATIONAL_OFFICIAL_RELEASE",
-                "retrieved_at":retrieved_at,"last_successful_update":retrieved_at,"definition":normalized[-1]["category"],"records":normalized}
+                "retrieved_at":retrieved_at,"last_successful_update":retrieved_at,"definition":normalized[-1]["category"],"latest_observation_date":normalized[-1]["report_date"],
+                "release_time_status":"UNKNOWN_NOT_REPORT_DATE","pit_eligible":False,"records":normalized}
 

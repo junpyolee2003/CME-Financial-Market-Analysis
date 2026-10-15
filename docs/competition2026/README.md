@@ -177,3 +177,6 @@ curve until it looks profitable. No guaranteed return.
 - 공개 뉴스 자동 수집은 `ENABLE_PUBLIC_NEWS_INGESTION=true`에서만 수신. 기본 미연결이며 Telegram 세션·알림 발송기 미사용.
 - Chromium 통합 검증: `cd terminal && npx playwright install --with-deps chromium && npx playwright test`.
 - 운영 분석은 개별 수집 및 스케줄러 완료 후 재계산. API도 현재 입력을 다시 검사하므로 저장 결과의 오래된 정상 상태를 재사용하지 않음.
+
+현재 FRED API 키가 없으면 공식 공개 graph CSV 현재값 경로를 사용합니다. 발표 시각과 과거 빈티지는 제공되지 않으므로 축소형 설명 분석에만 사용하며 정규 31개 입력/PIT 검증을 통과한 것으로 승격하지 않습니다. 축소형 모델 계열은 `reduced_macro_descriptive_v1`, 이번 시점·기간 신선도 수정은 revision `1.1.0`입니다.
+CFTC 현재 수집은 NQ의 TFF leveraged funds와 원자재의 Disaggregated managed money를 구분합니다. Legacy 비상업 포지션을 managed money로 표기하지 않습니다.

@@ -503,7 +503,6 @@ export function AssetWorkspace() {
   };
   return (
     <div className="workspace">
-      <Axis1Workspace asset={selected} showAnalysis={selected === "NQ"} />
       <header className="page-heading">
         <div>
           <small>상품 분석 · 자동 운영 컨텍스트 / 동결 검증 연구 분리</small>
@@ -530,6 +529,7 @@ export function AssetWorkspace() {
           </button>
         ))}
       </div>
+      <Axis1Workspace asset={selected} showAnalysis={selected === "NQ"} />
       {error && (
         <p role="alert" className="warning">
           {error}

@@ -159,3 +159,38 @@ def test_malformed_provider_payload_retains_last_good(tmp_path):
     assert result['status']=='FAILED'
     assert s.read('fred','X')['value']==7
     assert s.read('health','fred_X')['last_successful_update'] is not None
+
+
+def test_public_fred_export_is_current_context_with_unknown_release_clock(monkeypatch):
+    import io
+    import services.runtime.providers as providers
+    class Response(io.BytesIO):
+        def __enter__(self):return self
+        def __exit__(self,*args):self.close()
+    monkeypatch.delenv('FRED_API_KEY',raising=False)
+    monkeypatch.setattr(providers.urllib.request,'urlopen',lambda *a,**k:Response(b'observation_date,DFII10\n2026-10-13,2.88\n2026-10-14,.\n'))
+    result=FREDAdapter().fetch('DFII10')
+    assert result['observations']==[{'observation_date':'2026-10-13','value':2.88,'realtime_start':None,'realtime_end':None}]
+    assert result['collection_mode']=='FRED_OFFICIAL_PUBLIC_CURRENT_EXPORT'
+    assert not result['vintage_available'] and result['released_at'] is None
+
+
+def test_quarter_start_label_is_not_mistaken_for_release_age(tmp_path):
+    from services.runtime.reduced_macro import _vote
+    s=RuntimeStateStore(tmp_path)
+    s.write('fred','GDPC1',{'source_role':'CURRENT_OPERATIONAL_OFFICIAL','last_successful_update':NOW.isoformat(),
+        'observations':[{'observation_date':'2026-01-01','value':100},{'observation_date':'2026-04-01','value':101}]})
+    result=_vote(s,'GDPC1',max_age_days=140,lag=1,sense=1,method='QUARTERLY_LEVEL_CHANGE',now=NOW)
+    assert result['usable'] and result['observed_at']=='2026-04-01'
+    assert result['observed_period_end']=='2026-06-30'
+    assert result['clocks']['released_at'] is None
+
+
+def test_cftc_report_families_never_relabel_legacy_as_managed_money():
+    from services.runtime.providers import CFTCAdapter
+    legacy={'report_date_as_yyyy_mm_dd':'2026-10-06','noncomm_positions_long_all':'100','noncomm_positions_short_all':'70','open_interest_all':'1000'}
+    assert CFTCAdapter.normalize('GC',[legacy])['records'][0]['category']=='LEGACY_NONCOMMERCIAL'
+    tff={**legacy,'lev_money_positions_long':'50','lev_money_positions_short':'60','lev_money_positions_spread':'10'}
+    nq=CFTCAdapter.normalize('NQ',[tff])
+    assert nq['definition']=='TFF_LEVERAGED_FUNDS' and nq['records'][0]['net']==-10
+    assert nq['records'][0]['release_date'] is None and not nq['pit_eligible']
