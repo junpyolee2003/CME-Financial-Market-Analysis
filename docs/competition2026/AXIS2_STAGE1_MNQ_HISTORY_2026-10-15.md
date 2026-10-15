@@ -301,3 +301,34 @@ Only after inspecting the PC volume/coverage breakdown decide whether to
 continue MNQZ26 depth discovery, collect the then-lead MNQU26 contract
 for a like-for-like controlled data-provider comparison, or add calendar/
 clock documentation verification. No broker account or order calls.
+
+
+## 2026-10-15 — 54k real-PC deferred-month liquidity audit: roll hypothesis strongly supported
+
+This section records the user's **actual local, read-only** audit after syncing commit `441deea`. It is not a broker API query from CI.
+
+| MNQZ26 provider-local period | Before 2026-09-14 | On/after 2026-09-14 |
+| --- | ---: | ---: |
+| Observed 1m bars | 22,181 | 31,819 |
+| Observed local dates (includes partial dates) | 29 | 28 |
+| Sum of provider-reported volume | 345,143 | 54,679,133 |
+| Volume per *observed* bar | 15.560 | 1,718.443 |
+| Same-calendar-date gaps of 2–30 elapsed minutes | 4,800 | 2 |
+| Zero-volume records received | 0 | 0 |
+
+**Inference only:** roughly **110x** greater *observed-bar* average reported volume after the customary September-to-December roll, and the dramatic reduction of short gaps strongly support the hypothesis that the earlier MNQZ26 contract was a thinly traded deferred expiry. The LS API may omit minutes without trades, but this is **not yet demonstrated**. No fabricated bar insertion, automated roll adjustment, or session labeling follows from this inference.
+
+Evidence closer to the roll: Sep 8/9/10 had 1,146/1,159/1,303 daily observed bars with 154/146/62 short gap events; Sep 14/15/16/17 had 1,380/1,380/1,380/1,380 bars with **zero** 2–30m short gap events. The apparent 23-hour complete-day pattern (17:00–16:00 with daily break) alongside Sunday first observed 17:01 and Friday 16:00 suggests a **possible Chicago-local bar-close timestamp**, **not verified provenance**. Day counts include partial contract-history boundaries, weekend sessions, and holidays.
+
+Absolute stage gates remain: unresolved conflicting timestamps **5** (all alternative revisions remain quarantined); invalid originals/revisions **0**; `history_depth_limit_verified=false`, `timestamp_timezone_verified=false`, `bar_close_semantics_verified=false`, `session_calendar_verified=false`, `research_ready=false`, `execution_permitted=false`.
+
+CME explicitly lists 2026-09-14 as the customary U.S. equity-index roll date: https://www.cmegroup.com/trading/equity-index/rolldates.html.
+
+**Next bounded step, still Stage 1:** determine whether LS DEMO o3103 permits historical read-only access to the now-expired **MNQU26** (September) contract. This tests whether a contract that was liquid **before** the roll is available, without using a continuous proxy or interpreting the Z26 sparsity as a defect. It is not authorized for trading; never request an order/account TR. The collector already accepts exact `MNQU26` month codes, and stores each contract under separate SQLite primary keys.
+
+```powershell
+# From the repository root. One small, read-only probe only.
+.\.venv\Scripts\python.exe -m services.trading.ls_mnq_history --contract MNQU26 --max-pages 3
+```
+
+If it safely stops with an API rejection or no bars, document the external data-limit and do not repeatedly retry or guess a symbol. If it returns bars, inspect their dates and whether the checkpoint is active. Only then decide how to retrieve a comparable August/early-September window and validate the session/contract rollover with authoritative time-zone documentation. Do not continue 100-page batches on an expired contract before this preliminary confirmation.
