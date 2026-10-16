@@ -1,5 +1,9 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
+## 2026-10-16 최신 사용자 결정 및 Stage1/Stage2 Work 재점검 — D1~D3 확정, D4~D6 선택 대기
+
+[최신 전축 검토·밸류업 결정 기록](AXIS1_AXIS2_BPLUS_VALUEUP_DECISIONS_AND_AUDIT_2026-10-16.md)을 우선 읽을 것. **D1 금융 NLP/헤드라인+전체 본문 구조화 추출(B), D2 보수적 뉴스 가중치·Shock/Reversion 대응의 국면별 Gating(B+), D3 Ridge/Logistic 대비 LightGBM/XGBoost 연구형 다중 모델 앙상블(B)** 확정. **D4 데이터셋, D5 전략 결합, D6 Work 범위는 아직 사용자가 선택하지 않았다**. 최종 Work 프롬프트를 사전 생성하지 말 것. 가장 최근 실제 Work는 탐색적 실데이터 24모델/6WFO/966 holdout, 23/24 비용 차감 후 손실, 뉴스/Full 통합 UNAVAILABLE, 승인 전략0, 운영 PIT BLOCKED, 주문0이다. 뉴스를 분석하는 계층과 실제 MNQ 반응을 예측하는 학습 모델을 혼동하지 않으며 보수적 뉴스 가중치·반등/추세 분류·strict as-of & new unseen OOS를 요구한다. 기존 전축 안전/주문 잠금과 정확한 MNQ-only future order allowlist 유지.
+
 ## 최신 Work 실제 실행 — Stage 1·2 실데이터 통합 (2026-10-16)
 
 [최신 체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_REALDATA_CLOSEOUT.md) → [실데이터 결과·판정](AXIS2_STAGE1_STAGE2_REALDATA_CLOSEOUT_2026-10-16.md). 전체53,994분봉에서 광범위5318/clean214830행, 실제24개 탐색ML·WFO6·공통holdout966 학습/검증 완료. Gold read-only NewsItem bridge 구현, 실제뉴스archive/Telegram접속없음으로 뉴스/FULL비교UNAVAILABLE. **이전 문서의 실제학습0·탐색경로미구현은 이번 Work 이전 상태다.** 탐색학습PASS와 PIT/전략승인은 구별하며 실제 채택0·주문0·운영PIT승인BLOCKED 유지. 최종 실행코드 `afe649ed7645e7c9472109155bdf81c57eeceaea`, [CI38876932015](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38876932015) 4job SUCCESS(매매251/Stage126/backend245/Next60/Chromium5/PG26/타입·빌드). 별도 실제 데이터·모델18파일 패키지도 제공.
