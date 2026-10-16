@@ -1,5 +1,7 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
+**[CFA 2025 AI 자산운용 연구 → R0~R7 밸류업 매핑](AXIS1_AXIS2_AXIS3_PROGRESS_ROADMAP_2026-10-16.md#4-cfa-2025-금융-ai-연구-기반-순차-밸류업-사용자-새-참고자료)** — 사용자 제공 214p CFA 연구의 선물 롤정책, 시계열별 앙상블/feature attribution, skew/TSMOM/OI, 금융 NLP 시각누출, market regime, 강화학습 연구 후보를 시점별 검증 과제로 정리했다. 핵심 현행 D6=A 4모델 실제 학습/검증을 교란하지 않고, 성공/재현 가능한 baseline 후 R0에서 최소 CFA 후보를 연구한다. 이 문서는 성능 개선·구현 완료 주장 아님. 이용 가능한 자료부터 실행하고 old 966 OOS 재사용 금지. PDF 원문은 사용자 첨부 연구자료이며 저장소에 재배포하지 않는다.
+
 **[USER-REQUESTED PROGRESS ROADMAP / % REPORTING](AXIS1_AXIS2_AXIS3_PROGRESS_ROADMAP_2026-10-16.md)** — Each substantive future project report must state current stage/phase, weighted rough overall engineering-and-validation completion %, individual phase %, evidence of what actually passed, explicit blockers, next highest-priority task and acceptance criteria. Initial baseline approx 45% (subjective planning estimate, NOT profitability or execution readiness). Actual strategies approved0, external order0. After A Work, reassess percentages **only** from verified code/real-data model fit/CI/OOS receipts. Old 966 holdout nonreusable as a fresh independent evaluation. Prioritize current A-scope order ahead of deferred NLP/gating and hosted LS DEMO. No external account/order calls.
 
 ## CURRENT HIGHEST-PRIORITY NEXT WORK — 2026-10-16 user-selected D6=A (core ML first)
