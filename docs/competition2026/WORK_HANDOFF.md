@@ -1,5 +1,9 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
+## NEXT USER-REQUESTED WORK — R1 data-only forward evidence + NQ continuous + CFA value-up (order prepared, not run)
+
+**[R1_FORWARD_NQ_CFA_VALUEUP_WORK_ORDER_2026-10-16.md](R1_FORWARD_NQ_CFA_VALUEUP_WORK_ORDER_2026-10-16.md)** is the authoritative next user-directed execution specification after Core ML A closeout. Highest priority: take the already written `core_ml/forward.py` freeze/preregister/receipt model ledger from zero observations toward **actual new future data-only readings** from a lawful accessible source (or a fully implemented, fixture-tested provider adapter that honestly reports source unavailable), while constructing genuine source/roll-manifest-driven NQ continuous intraday history (1/5/10/15/60m, daily/week for MA200), paired only with *actual MNQ contracts* for labels/price. Parallel time-boxed CFA-based development WFO features: TSMOM/skew/downside volatility, model error correlation/Multi-Horizon expert diversity, SHAP/feature stability. Preserve prior 966 and other exposed development archive boundaries; freeze model before any future outcome and do not tune based on it. Financial NLP historical source and learned dynamic news Gating remain R2/R3 pending genuine sources. Current validated baseline ~55% overall, S2 ~75%; approve0, account calls0, live trading0. **The next Work has not been started merely by writing the order.** No LS DEMO/real account connection/requests, order/cancel/modify/position calls; MNQ-only eventual execution allowlist and RiskGate remain mandatory.
+
 ## LATEST EXECUTION RESULT — 2026-10-16 core ML A
 
 [Core ML A closeout](AXIS2_STAGE2_CORE_ML_A_CLOSEOUT_2026-10-16.md) · [Continuity checkpoint](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_CORE_ML_A.md) · [Reproducible CLI](CORE_ML_A_RUNNER.md)
