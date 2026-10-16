@@ -1,6 +1,6 @@
 # 2026-10-16 — Axis 1/2 B+ value-up: verified checkpoint and incremental user decisions
 
-> **Status: REVIEW / USER-DECISIONS-1-TO-5-LOCKED / DECISION-6-PENDING. NOT a Work prompt or execution release.** Updated after the actual 2026-10-16 Work. Scope: `competition-mnq-2026`; protect `NASDAQ100`, `gold`, teammate/frozen research, secrets and user archives. No broker operations or demo activation authorized by this document.
+> **Status: REVIEW / USER-DECISIONS-1-TO-6-CONFIRMED / CORE-ML-A-WORK-ORDER-PREPARED. NOT a Work prompt or execution release.** Updated after the actual 2026-10-16 Work. Scope: `competition-mnq-2026`; protect `NASDAQ100`, `gold`, teammate/frozen research, secrets and user archives. No broker operations or demo activation authorized by this document.
 
 ## 1. User-confirmed new design decisions (today's staged choice workflow)
 
@@ -14,7 +14,7 @@
 
 **D5 — B, strategy-level expected utility comparison + independent mandatory risk gate:** The B+ strategy library must independently propose typed, fully specified `TREND`, `BREAKOUT`, `PULLBACK`, `MEAN_REVERSION`, and `EVENT` candidates, and always include `NO_TRADE`. The quantitative ensemble provides **candidate-conditional** MNQ expected post-cost payoff, directional distribution and calibrated forecast only where valid, adverse excursion/uncertainty, volatility, shock continuation-versus-reversion state, strategy/regime applicability, transaction/friction costs and exposure correlation. An independently tested selector compares *net risk-adjusted utility* on one common horizon/cost basis and selects **at most one approved eligible candidate**, without assuming a generic up/down forecast proves a profitable entry. Do **not** aggregate two candidates' full contract sizes or use uncalibrated headline importance/softmax/score as probability. Contradictory signals, poor calibration, negative conservative net advantage, missing PIT or strategy approval => `NO_TRADE` with reason codes; news shock by itself cannot force trend-following or contrarian trade. The separate **nonlearned fail-closed RiskGate** determines integer MNQ contract sizing, margin/fees/slippage, fresh actual MNQ stop/TP values, drawdowns, existing orders/positions, weekly rule, 5m confirmation and single-executor reconciliation; it cannot be relaxed by model scores or gating weights. Hard protective exits precede model reevaluation; any prior exit must be confirmed and reconciled before C+ new-signal analysis/next entry. Preserve exact-MNQ-only final LS/PG order allowlist and separate user authorization for future DEMO access. Shadow/Fake-only until complete G0–G5 evidence.
 
-**D6 remains UNDECIDED by the user.** Continue interactive choice workflow and DO NOT pre-emptively issue a final Work execution prompt. This document captures accepted design only, not fictitious code completion.
+**D6 — A, CORE ML FIRST (USER CONFIRMED):** In this next Work prioritize genuine NQ continuous as an *optional analytical* intraday+longer feature source, isolated MNQ-only actual archived data, **actual train/predict/evaluate** LightGBM/XGBoost alongside Ridge/Logistic, rigorous train-only/nested chronological WFO and **NEW genuinely unexposed OOS** or explicit unavailability, and offline B+ strategy-candidate/independent RiskGate/FakeBroker+ProgramGarden parity. **Do NOT run broad financial NLP production/learned news Gating/hosted LS API or Axis3 tasks now**; only implement typed interfaces and deterministic small safe fixtures for headline-vs-body, shock/reversion and future gating. Previously tested 966 common holdout rows have already influenced these design decisions and are not a fresh independent test. Deliver code+tests+dataset manifests+model results+CI+commits and honestly separate ENGINEERING_PASS from REAL_PIT_BLOCKED/PROFIT_EDGE_UNPROVEN/DEMO_NOT_AUTHORIZED. See **AXIS2_STAGE2_CORE_ML_A_EXECUTION_ORDER_2026-10-16.md** for concrete actionable Work order. This is approved **scope**, not evidence execution has started.
 
 ## 2. Actual repository evidence / exact boundaries
 
@@ -92,9 +92,10 @@ Separate **(i) Axis1 engineering complete**, **(ii) Axis2 code/models evaluated*
 
 ## 4. Decision workflow / handoff
 
-**D4 selected as B (enhanced)**: true NQ continuous 1/5/10/15/60m + daily/weekly analysis with ~6 months intraday target and verified roll; MNQ-only execution labels/orders, MNQ-only fallback, three mandatory correction themes formalized above. **D5 now selected as B**: compare verified per-strategy expected net/risk-adjusted utility and leave all eligibility, integer MNQ sizing, stop/TP, equity limits and transaction authority to independent RiskGate. Next: D6 scope/sequence. After user selects D5–D6, compose actionable Work order; until then **do not write or launch the Work prompt**.
+**ALL SIX DECISIONS NOW CONFIRMED.** D1=B structured financial NLP (future), D2=B+ conservative shock/reversion gating (future trained version), D3=B actual linear-vs-tree model comparison, D4=B enhanced genuine NQ continuous intraday/daily and actual MNQ execution, D5=B candidate-specific expected net utility with separate hard RiskGate, D6=A **core model correctness and testing first**. Next Work must prioritize trained nonlinear real-data models and test safety, with NL/gating advanced training deferred. **Execution order: AXIS2_STAGE2_CORE_ML_A_EXECUTION_ORDER_2026-10-16.md**. No broker/account access or trading activation authorized.
 
 Primary references:
+- `AXIS2_STAGE2_CORE_ML_A_EXECUTION_ORDER_2026-10-16.md`
 - `AXIS2_STAGE1_STAGE2_REALDATA_CLOSEOUT_2026-10-16.md`
 - `CHAT_CONTINUITY_CHECKPOINT_2026-10-16_REALDATA_CLOSEOUT.md`
 - `AXIS2_STAGE1_STAGE2_REALDATA_NEWS_WORK_ORDER_2026-10-16.md`
