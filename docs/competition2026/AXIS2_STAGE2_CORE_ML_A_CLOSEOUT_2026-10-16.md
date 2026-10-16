@@ -47,7 +47,7 @@ The 6 evaluation blocks share **2,325 timestamps per model**. Train is BROAD his
 
 Old exposed interval: 2026-10-08 16:15 UTC through 2026-10-14 21:00 UTC including max outcomes. All new development rows end before its beginning; all remaining later archive rows are excluded as well. The globally shipped guard rejects old intervals even in a fresh ledger or renamed scope. Other reserved outcome intervals are protected in SQLite independent of scope, feature/model hash and contract string. No old holdout outcomes are used in this experiment, including OHLC replay. Previous +$58 / 11-trade -$9 remain exposed historical facts only. A final research bundle's storage/reload probe uses a later feature snapshot **without evaluating its outcome**.
 
-Full plan hash `772cd5a2a9494eaefdd6c7609aedf618d3467241716d0cd0f1de8da97619466f`; archive data hash `5ccd589bf3233ce6ffecb4d9266cf512c8e89cbe91feb77aa81835480509bc0d`; report hash `1d230cb745b7580d32f1371a48ba2381b110ab4fff5b9d7aeea362af45918e21`. The Git [plan summary](core_ml_a_plan.json) has its own hash; the separate package contains the complete frozen timestamp plan. [Full small metrics](core_ml_a_metrics.json), [UI summary](core_ml_a_summary.json), [actual refit/replay receipt](core_ml_a_replay.json), [offline replay summary](core_ml_a_offline_summary.json).
+Full plan hash `772cd5a2a9494eaefdd6c7609aedf618d3467241716d0cd0f1de8da97619466f`; archive data hash `5ccd589bf3233ce6ffecb4d9266cf512c8e89cbe91feb77aa81835480509bc0d`; report hash `1d230cb745b7580d32f1371a48ba2381b110ab4fff5b9d7aeea362af45918e21`. The Git [plan summary](core_ml_a_plan.json) has its own hash; the separate package contains the complete frozen timestamp plan. [Incremental ablation](core_ml_a_ablation.json), [Full small metrics](core_ml_a_metrics.json), [UI summary](core_ml_a_summary.json), [actual refit/replay receipt](core_ml_a_replay.json), [offline replay summary](core_ml_a_offline_summary.json).
 
 ## Actual model comparison — development WFO, not new final OOS
 
@@ -101,4 +101,11 @@ Highest priority: freeze candidate/feature versions and collect genuinely future
 
 ## GitHub delivery / CI receipt
 
-PENDING_REMOTE_VERIFICATION — replaced with actual commit/job results after push. This marker is not a success claim.
+Execution commit: `cfd30839062bbddec8ea867c1b8fe03b064e510f` ([GitHub](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/commit/cfd30839062bbddec8ea867c1b8fe03b064e510f)).
+
+[CI 38884275056](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38884275056): **4/4 jobs SUCCESS**. Trading Python283, Stage1 26, backend full-history245, Next62, typecheck/build PASS, Chromium6, ProgramGarden34 (legacy9+B+12+numeric5+core8) all pass. Local historical-object/browser limitations are resolved for CI acceptance, not relabeled local successes. [Machine-readable CI receipt](core_ml_a_ci.json).
+
+Final closeout update contains documentation/derived ablation receipts only and uses [skip ci]; the above execution commit is the code whose complete CI ran. No source or model was changed after this successful run. Actual-data fits/replay were executed separately in Work; CI uses clearly identified synthetic fixtures and does not claim to retrain inaccessible private archives.
+
+
+Separate data/model package: `CME_Core_ML_A_2026-10-16.zip`, 16,252,483 bytes, 210 entries, SHA256 `c3af865ccb044b34c16a3e3bdf0925727ab1b2096b7a68bd41d7bec389d61410`. Archive contents and every entry hash verified; actual source/model input lineage preserved. Raw SQLite, secrets and account/session files are not included or committed.

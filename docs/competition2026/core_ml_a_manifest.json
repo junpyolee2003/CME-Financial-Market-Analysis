@@ -86,5 +86,6 @@
   "final_run": "core_ml_a_v4",
   "model_adoptions": 0,
   "external_account_calls": 0,
-  "manifest_hash": "94232a8d0aeca8255d7f2154a749203efc17741fce3e8461b0d9b88cb1ff0df2"
+  "execution_commit": "cfd30839062bbddec8ea867c1b8fe03b064e510f",
+  "manifest_hash": "3c15f51d7fb52180a24603501deadb0582e37532e826302bf3e19465288bcd12"
 }

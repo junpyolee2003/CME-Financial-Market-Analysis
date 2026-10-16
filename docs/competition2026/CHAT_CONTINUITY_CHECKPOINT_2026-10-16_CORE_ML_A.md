@@ -16,4 +16,11 @@ Tests: Python trading+Stage1 309 pass; Next62 + typecheck/build pass; local back
 
 Next priority: genuinely future measured-receipt data-only evaluation with frozen models and enough independent outcomes; authorized genuine NQ/roll/news source artifacts. Retain all locks and do not reuse spent archive as unseen. Do not implement advanced NLP/gating ahead of sufficient data, do not force weekly trades or promote research models.
 
-Git/CI: PENDING_REMOTE_VERIFICATION.
+Execution commit: `cfd30839062bbddec8ea867c1b8fe03b064e510f` ([GitHub](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/commit/cfd30839062bbddec8ea867c1b8fe03b064e510f)).
+
+[CI 38884275056](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38884275056): **4/4 jobs SUCCESS**. Trading Python283, Stage1 26, backend full-history245, Next62, typecheck/build PASS, Chromium6, ProgramGarden34 (legacy9+B+12+numeric5+core8) all pass. Local historical-object/browser limitations are resolved for CI acceptance, not relabeled local successes. [Machine-readable CI receipt](core_ml_a_ci.json).
+
+Final closeout update contains documentation/derived ablation receipts only and uses [skip ci]; the above execution commit is the code whose complete CI ran. No source or model was changed after this successful run. Actual-data fits/replay were executed separately in Work; CI uses clearly identified synthetic fixtures and does not claim to retrain inaccessible private archives.
+
+
+Separate data/model package: `CME_Core_ML_A_2026-10-16.zip`, 16,252,483 bytes, 210 entries, SHA256 `c3af865ccb044b34c16a3e3bdf0925727ab1b2096b7a68bd41d7bec389d61410`. Archive contents and every entry hash verified; actual source/model input lineage preserved. Raw SQLite, secrets and account/session files are not included or committed.

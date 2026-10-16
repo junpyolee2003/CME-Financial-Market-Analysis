@@ -1,0 +1,47 @@
+{
+  "version": "core_ml.ci_receipt.v1",
+  "execution_commit": "cfd30839062bbddec8ea867c1b8fe03b064e510f",
+  "run_id": 38884275056,
+  "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38884275056",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 116918132187,
+      "name": "terminal-tests",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38884275056/job/116918132187"
+    },
+    {
+      "id": 116918132556,
+      "name": "stage1-pit-offline",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38884275056/job/116918132556"
+    },
+    {
+      "id": 116918132724,
+      "name": "programgarden-offline-parity",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38884275056/job/116918132724"
+    },
+    {
+      "id": 116918132764,
+      "name": "isolated-mnq-tests",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38884275056/job/116918132764"
+    }
+  ],
+  "verified_counts": {
+    "trading_python": 283,
+    "stage1": 26,
+    "backend_full_history": 245,
+    "nextjs_tests": 62,
+    "chromium": 6,
+    "programgarden_cases": 34
+  },
+  "nextjs_typecheck": "PASS",
+  "nextjs_production_build": "PASS",
+  "local_browser": "BLOCKED_MISSING_CHROMIUM_BINARY_CI_BROWSER_PASSED",
+  "local_backend": "244_PASS_1_UNAVAILABLE_HISTORICAL_GIT_OBJECT_CI_245_PASSED",
+  "execution_permitted": false
+}
