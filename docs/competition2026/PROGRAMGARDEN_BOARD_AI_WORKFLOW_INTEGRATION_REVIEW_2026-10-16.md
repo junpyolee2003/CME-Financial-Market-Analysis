@@ -1,5 +1,10 @@
 # ProgramGarden user board — AI chatbot / workflow architecture review and CME MNQ migration gates
 Review date: 2026-10-16 KST
+
+## 2026-10-16 clarification — MNQ contest trading confirmed by user from official LS announcement
+
+The user confirms they **personally verified the competition's official notice** and says **CME MNQ trading is permitted for participants during the 2026-10-19 to 2026-11-13 competition through an LS contest API**. Accept this as settled user-supplied competition rule evidence: do not repeat generic open-source HKEX-only DEMO availability as an argument that MNQ contest trading is unsupported. Generic ProgramGarden public library constraints may still affect **which adapter/ProgramGarden nodes actually connect to the special LS competition DEMO**, not whether MNQ is eligible in the contest. Future integration work verifies concrete transport and operational correctness; it does not reopen the settled contest support question. No external DEMO/real order API requests or activation authorized by this record.
+
 User-supplied board: https://programgarden.com/boards/f19ba471-8206-4e47-897d-50ebc542bd94
 Project repo: junpyolee2003/CME-Financial-Market-Analysis, development branch competition-mnq-2026.
 
