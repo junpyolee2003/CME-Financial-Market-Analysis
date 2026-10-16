@@ -5,7 +5,7 @@
   "source_sha256": {
     "services/trading/bplus/quant/r1/__init__.py": "3d7eb0d502165d51a26446657042cc2dbb8b80f053b154140a12531124029555",
     "services/trading/bplus/quant/r1/__main__.py": "154b78c1b5c3a2d5488de977f38428c543d47804c3b30294cf0f6310c1b38a25",
-    "services/trading/bplus/quant/r1/collector.py": "992e8c8f54f90b7d164c65bdf06e14987e3276ed130d83a8a504186070325d34",
+    "services/trading/bplus/quant/r1/collector.py": "70db23fe0ad35863eb9767eaf2edf153d5f19e908567b8e0da3d49e64a2527d7",
     "services/trading/bplus/quant/r1/comparison.py": "95316292ac4d2e443ba47c3e7d1f4d8b0db5c4db309023c1ea8429d116d44160",
     "services/trading/bplus/quant/r1/features.py": "17c0f8e58092d652154d75f6c5dc0513ccf9209e6fa2a505888b97ebb94af326",
     "services/trading/bplus/quant/r1/nq_pipeline.py": "b216865ac37747c636508e3e82b5487c3f50d9950280d017dca4816d829c462a",
@@ -56,7 +56,7 @@
   "external_broker_account_requests": 0,
   "execution_permitted": false,
   "precommit_head": "acf82b7ed5fbd03193e823fa3f93598e5fcf1607",
-  "execution_commit": "cdc032b70d18c99b4c72cb8628704546d6e6a08e",
+  "execution_commit": "563623beb0f3a440b6f375d90d357c8b04ac75d8",
   "initial_implementation_commit": "e9aa438fcf08ddb431cb130b1067c06a9731bb05",
-  "manifest_hash": "ecc57712e670bad59004ad892005de9c9a24fab4d05cd15cf8557b516ad94643"
+  "manifest_hash": "1fe82229a63a0a09c284cff7733b00f45e0ee4197058fe4158664bfb14ee773d"
 }

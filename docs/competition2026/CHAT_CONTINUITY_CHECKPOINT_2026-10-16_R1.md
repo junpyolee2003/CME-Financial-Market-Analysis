@@ -14,7 +14,7 @@ CFA research actually executed:4301dev rows,6 A WFO blocks/2325 identical evalua
 
 Real CFA numeric snapshot/model + explicitly synthetic full Fake engine context/empty registry => FLAT,0 quantity/fills; not real full-context C+/G5. Core RiskGate/forced exits/E0 -6/-10/confirmation/weekly/unknown/reconcile/duplicate protections unchanged. MNQ ONLY. NQ/crossassets analytic only. LS DEMO/real account access, orders/cancels/amends/positions and automatic Oct19 activation prohibited.
 
-Local trading+Stage1 335pass; Next64/type/build; backend244pass/1 unavailable historical object, CI full-history required; offline PG40 total cases. Chromium7 acceptance comes from GitHub CI with installed browser, not a local success claim. Commit/CI receipts appended after verification.
+Local trading+Stage1 336pass; Next64/type/build; backend244pass/1 unavailable historical object, CI full-history required; offline PG40 total cases. Chromium7 acceptance comes from GitHub CI with installed browser, not a local success claim. Commit/CI receipts appended after verification.
 
 Progress estimate: whole55%, S1≈80%, S2≈80%; S0 70/S3 20/S4 70/S5 5/S6 20 unchanged. Roadmap weights yield54.5→55%. Engineering/test evidence improves, no independent outcome progress or strategy approval implied.
 

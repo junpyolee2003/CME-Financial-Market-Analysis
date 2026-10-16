@@ -21,6 +21,10 @@ def clock():return datetime.now(timezone.utc)
 
 class Collector:
     def __init__(self,out,models,source,calendar,*,now=None):
+        fields={'source_id','source_url','license_reference','evidence_sha256','fixture','rights_reviewed','max_lag_seconds','producer_public_key_hex'}
+        if not set(source)<=fields:raise ValueError('SOURCE_CONFIGURATION_FIELDS_NO_CREDENTIALS')
+        identity_url=urlsplit(source.get('source_url',''))
+        if identity_url.username or identity_url.password or identity_url.query:raise ValueError('SOURCE_IDENTITY_URL_NO_CREDENTIALS_OR_QUERY')
         self.out=Path(out);self.out.mkdir(parents=True,exist_ok=True);self.path=self.out/'capture.sqlite3';self.owner=str(uuid.uuid4());self.models=models;self.source=source;self.calendar=SessionCalendar(calendar)
         self.bound={'version':'r1.forward.plan.v1','models':{h:b['model_hash'] for h,b in models.items()},'source':source,'calendar_hash':self.calendar.hash,
             'feature_versions':{h:b['feature_version'] for h,b in models.items()},'preprocessing_hashes':{h:core_digest(b['transform']) for h,b in models.items()},

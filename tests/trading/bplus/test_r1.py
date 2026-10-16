@@ -46,6 +46,9 @@ def test_forward_reject_faults(tmp_path,models,change,reason):
 
 def test_missing_source_untrusted_endpoint_and_contract_horizon(tmp_path,models):
     for change in ({'rights_reviewed':False},{'source_url':'https://openapi.ls-sec.co.kr/account'},{'evidence_sha256':''},{'source_url':'https://example.test/market-data?api_key=hidden'}):
+        if '?' in change.get('source_url',''):
+            with pytest.raises(ValueError,match='NO_CREDENTIALS'):Collector(tmp_path/'query',models,SOURCE|change,CAL,now=T)
+            continue
         c=Collector(tmp_path/str(len(str(change))),models,SOURCE|change,CAL,now=T)
         assert not c.source_allowed()
         with pytest.raises(ValueError,match='AUTHORIZED'):c.observe(bar(0),now=T+timedelta(minutes=1,seconds=2))
@@ -213,3 +216,10 @@ def test_real_mode_unsigned_or_tampered_producer_records_rejected():
     signed=record|{'signature_hex':key.sign(message_bytes(record)).hex()};assert verify_record(source,signed)
     with pytest.raises(ValueError,match='INVALID_SOURCE'):verify_record(source,signed|{'close':20001})
     assert verify_record({'fixture':True},record) is False
+
+
+def test_source_config_credentials_rejected_before_persistence(tmp_path,models):
+    with pytest.raises(ValueError,match='NO_CREDENTIALS'):Collector(tmp_path/'secret',models,SOURCE|{'api_key':'SYNTHETIC_DO_NOT_PERSIST'},CAL,now=T)
+    assert not (tmp_path/'secret').exists()
+    with pytest.raises(ValueError,match='NO_CREDENTIALS'):Collector(tmp_path/'url',models,SOURCE|{'source_url':'https://user:synthetic@example.test/feed'},CAL,now=T)
+    assert not (tmp_path/'url').exists()
