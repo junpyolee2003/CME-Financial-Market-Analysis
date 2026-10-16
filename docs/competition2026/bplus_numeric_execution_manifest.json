@@ -21,5 +21,8 @@
   },
   "qa_report_hash": "e8e2f736310fd5c315f2df51839a38f57eb7572ea569f2f3b48c4584b3989b92",
   "reproducibility_hash": "91ea3898bc80b7c2c3e86259bcee655b500ee3970b660279325d462709fe4421",
-  "execution_permitted": false
+  "execution_permitted": false,
+  "verified_code_commit": "30c1a9ab1cc25c5f7c5fe3077a25209fe8cdef69",
+  "ci_run_id": 38865299456,
+  "ci_conclusion": "success"
 }

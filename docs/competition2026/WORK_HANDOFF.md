@@ -2,7 +2,7 @@
 
 ## 최신 Work — 정량 ML 실제 구현 (2026-10-16)
 
-[최신 체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_BPLUS_NUMERIC_ML.md) → [구현·ablation·실행 결과](BPLUS_NUMERIC_ML_IMPLEMENTATION_2026-10-16.md). 정량 특징/PIT·뉴스 추출 인터페이스/중복 제거·Ridge/Logistic WFO/교정·holdout 잠금·검증 registry·B+ Shadow·PG 추론·관제를 실제 구현/합성 실행했다. **아래 “아직 미구현”은 이 Work 이전 시점의 기록이며 현재 범위는 새 보고서를 따른다.** Stage1 BLOCKED, 실제 ML 학습/채택0, 실데이터 교정 확률 없음, 외부 주문0은 유지. 자동 NLP/실시간 뉴스 품질·실제 OOS·트리 학습·hosted 이전은 미검증/미실행이다. 코드 SHA와 CI는 새 체크포인트에서 확인한다.
+[최신 체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_BPLUS_NUMERIC_ML.md) → [구현·ablation·실행 결과](BPLUS_NUMERIC_ML_IMPLEMENTATION_2026-10-16.md). 정량 특징/PIT·뉴스 추출 인터페이스/중복 제거·Ridge/Logistic WFO/교정·holdout 잠금·검증 registry·B+ Shadow·PG 추론·관제를 실제 구현/합성 실행했다. **아래 “아직 미구현”은 이 Work 이전 시점의 기록이며 현재 범위는 새 보고서를 따른다.** Stage1 BLOCKED, 실제 ML 학습/채택0, 실데이터 교정 확률 없음, 외부 주문0은 유지. 자동 NLP/실시간 뉴스 품질·실제 OOS·트리 학습·hosted 이전은 미검증/미실행이다. 최종 실행 코드 `30c1a9ab1cc25c5f7c5fe3077a25209fe8cdef69`, [CI38865299456](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38865299456) 4개 job SUCCESS: 매매231·Stage126·백엔드245·Next58·Chromium4·PG9+12+4, 타입/빌드 PASS. 새 체크포인트/기계 영수증에 기록했다.
 
 ## 최신 사용자 확정 요구 — 정량 증거 기반 판단 (2026-10-16)
 

@@ -1,0 +1,59 @@
+{
+  "id": 38865299456,
+  "head_sha": "30c1a9ab1cc25c5f7c5fe3077a25209fe8cdef69",
+  "status": "completed",
+  "conclusion": "success",
+  "html_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38865299456",
+  "created_at": "2026-10-16T07:08:11Z",
+  "updated_at": "2026-10-16T07:10:25Z",
+  "jobs": [
+    {
+      "id": 116856617760,
+      "name": "terminal-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38865299456/job/116856617760"
+    },
+    {
+      "id": 116856618000,
+      "name": "stage1-pit-offline",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38865299456/job/116856618000"
+    },
+    {
+      "id": 116856618021,
+      "name": "isolated-mnq-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38865299456/job/116856618021"
+    },
+    {
+      "id": 116856618029,
+      "name": "programgarden-offline-parity",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38865299456/job/116856618029"
+    }
+  ],
+  "verified_counts": {
+    "trading_python": 231,
+    "stage1_python": 26,
+    "backend_full_history": 245,
+    "nextjs": 58,
+    "chromium": 4,
+    "programgarden_baseline": 9,
+    "programgarden_bplus": 12,
+    "programgarden_numeric": 4
+  },
+  "next_typecheck": "PASS",
+  "next_production_build": "PASS",
+  "real_model_adoptions": 0,
+  "stage1": "BLOCKED",
+  "execution_permitted": false,
+  "external_account_order_mutations": 0,
+  "first_failed_run": {
+    "id": 38864636038,
+    "cause": "New isolated API unit test imported full dashboard/pandas; fixed router-scoped test in d7457ecc7dad84b8a6e6d5f4dd8b56ad6798f105; production integration coverage retained"
+  }
+}
