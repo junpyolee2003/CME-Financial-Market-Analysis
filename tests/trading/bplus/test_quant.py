@@ -179,7 +179,11 @@ def test_tnum07_hard_exit_precedes_invalid_numeric_input(tmp_path,bundle):
 
 def test_tnum10_api_numeric_read_only_contract():
     from fastapi.testclient import TestClient
-    from services.api.app import app
+    from fastapi import FastAPI
+    from services.api.trading import router
+    # Keep isolated trading CI independent of the full dashboard/pandas stack.
+    # Production FastAPI/Next routing is separately exercised in Chromium CI.
+    app=FastAPI();app.include_router(router)
     r=TestClient(app).get('/api/v1/trading/bplus/numeric')
     assert r.status_code==200 and r.json()['execution_permitted'] is False and r.json()['calibrated_real_probability'] is None
 
