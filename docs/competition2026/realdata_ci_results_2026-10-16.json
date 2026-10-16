@@ -1,0 +1,54 @@
+{
+  "id": 38876932015,
+  "head_sha": "afe649ed7645e7c9472109155bdf81c57eeceaea",
+  "status": "completed",
+  "conclusion": "success",
+  "html_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38876932015",
+  "created_at": "2026-10-16T08:55:26Z",
+  "updated_at": "2026-10-16T08:58:01Z",
+  "jobs": [
+    {
+      "id": 116894108088,
+      "name": "stage1-pit-offline",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38876932015/job/116894108088"
+    },
+    {
+      "id": 116894108583,
+      "name": "isolated-mnq-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38876932015/job/116894108583"
+    },
+    {
+      "id": 116894108614,
+      "name": "programgarden-offline-parity",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38876932015/job/116894108614"
+    },
+    {
+      "id": 116894108639,
+      "name": "terminal-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38876932015/job/116894108639"
+    }
+  ],
+  "counts": {
+    "trading_python": 251,
+    "stage1_python": 26,
+    "backend_full_history": 245,
+    "nextjs": 60,
+    "chromium": 5,
+    "programgarden": 26
+  },
+  "typecheck": "PASS",
+  "production_build": "PASS",
+  "actual_models_trained": 24,
+  "pit_certified": false,
+  "approved_strategies": 0,
+  "external_orders": 0,
+  "execution_permitted": false
+}

@@ -27,5 +27,11 @@
   "real_model_adoptions": 0,
   "execution_permitted": false,
   "preserved_concurrent_instruction_commit": "efa319d6198c62c84a17815fd36eb78d876a0529",
-  "future_mnq_only_transport_gate": "REQUIRED_NOT_VERIFIED_NO_TRANSPORT_IN_THIS_WORK"
+  "future_mnq_only_transport_gate": "REQUIRED_NOT_VERIFIED_NO_TRANSPORT_IN_THIS_WORK",
+  "verified_code_commit": "afe649ed7645e7c9472109155bdf81c57eeceaea",
+  "ci_run_id": 38876932015,
+  "ci_conclusion": "success",
+  "data_package_sha256": "946e3694d90494b7ae607e31f955b93b14c242774e251089a14e441efa4e5b67",
+  "data_package_bytes": 15784828,
+  "data_package_files": 18
 }

@@ -2,7 +2,7 @@
 
 ## 최신 Work 실제 실행 — Stage 1·2 실데이터 통합 (2026-10-16)
 
-[최신 체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_REALDATA_CLOSEOUT.md) → [실데이터 결과·판정](AXIS2_STAGE1_STAGE2_REALDATA_CLOSEOUT_2026-10-16.md). 전체53,994분봉에서 광범위5318/clean214830행, 실제24개 탐색ML·WFO6·공통holdout966 학습/검증 완료. Gold read-only NewsItem bridge 구현, 실제뉴스archive/Telegram접속없음으로 뉴스/FULL비교UNAVAILABLE. **이전 문서의 실제학습0·탐색경로미구현은 이번 Work 이전 상태다.** 탐색학습PASS와 PIT/전략승인은 구별하며 실제 채택0·주문0·운영PIT승인BLOCKED 유지. 최종SHA/CI는 체크포인트 참조.
+[최신 체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_REALDATA_CLOSEOUT.md) → [실데이터 결과·판정](AXIS2_STAGE1_STAGE2_REALDATA_CLOSEOUT_2026-10-16.md). 전체53,994분봉에서 광범위5318/clean214830행, 실제24개 탐색ML·WFO6·공통holdout966 학습/검증 완료. Gold read-only NewsItem bridge 구현, 실제뉴스archive/Telegram접속없음으로 뉴스/FULL비교UNAVAILABLE. **이전 문서의 실제학습0·탐색경로미구현은 이번 Work 이전 상태다.** 탐색학습PASS와 PIT/전략승인은 구별하며 실제 채택0·주문0·운영PIT승인BLOCKED 유지. 최종 실행코드 `afe649ed7645e7c9472109155bdf81c57eeceaea`, [CI38876932015](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38876932015) 4job SUCCESS(매매251/Stage126/backend245/Next60/Chromium5/PG26/타입·빌드). 별도 실제 데이터·모델18파일 패키지도 제공.
 
 ## 최신 실행 작업지시 — Axis 2 Stage 1·2 실데이터 + 팀원 Telegram 뉴스 통합 (2026-10-16)
 

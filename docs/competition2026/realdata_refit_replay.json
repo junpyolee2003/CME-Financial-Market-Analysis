@@ -1,0 +1,10 @@
+{
+  "scope": "TRAIN_ONLY_EXACT_REFIT_REPLAY_NOT_NEW_HOLDOUT_TRIAL",
+  "model": "BROAD:15:TECHNICAL:ridge",
+  "training_partition_rows": 4289,
+  "model_hash": "342f8d97d2bf1f3af3ecb78d9f9ce8760bc38fca062450f68ded491977eac544",
+  "same_seed_two_refits_and_original_equal": true,
+  "holdout_reselected": false,
+  "new_holdout_evaluation": false,
+  "execution_permitted": false
+}

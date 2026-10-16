@@ -125,3 +125,17 @@ python -m pytest -q tests/trading tests/test_axis2_stage1.py
 ## 동시 인계 변경 보존
 
 작업 중 `efa319d6198c62c84a17815fd36eb78d876a0529`에 추가된 **향후 최종 LS/PG 주문 전송 경계의 MNQ-only 정확한 활성 월물 allowlist** 요구를 읽고 보존했다. 실제 NQ/다른 자산/만기·불명·MNQ_CONTINUOUS·문자열 부분 일치만으로 주문 금지, 모든 진입/보호/청산/정정에 같은 검증, 뜻밖의 비MNQ 포지션은 자동 거래 없이 수동 대사가 미래 실행 승인 조건이다. 이번 탐색 코드의 MNQ 명명은 주문 전송 계층 인증이 아니며, 외부 전송기를 구현/활성화하지 않았다.
+
+## 별도 데이터·모델 납품
+
+`CME_Axis2_RealData_Research_2026-10-16.zip` — 18개 구성 파일, 15,784,828 bytes. 실제 처리1/5/15분·전체 연구행·모델JSON·WFO/OOS 전체보고서·원본/출력hash·101소스·격리·holdout ledger를 포함한다. 원본SQLite/비밀키/세션/계좌정보/코드repo를 중복 포함하지 않았다. ZIP SHA256 **`946e3694d90494b7ae607e31f955b93b14c242774e251089a14e441efa4e5b67`**. 압축 무결성 및 manifest의 모든 파일 hash를 검증했다.
+
+## 최종 GitHub CI · 납품 확정
+
+실행 코드 **`afe649ed7645e7c9472109155bdf81c57eeceaea`**, [CI38876932015](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38876932015) **4개 job SUCCESS**. 로그에서 Python trading251·Stage126·전체 Git 이력 backend245, Next60·타입검사·production build, 실제 Chromium5, ProgramGarden 기존9+B+12+수치5를 확인했다. 로컬에 없던 frozen Git 객체 비교도 CI에서 성공했다. [CI 기계 영수증](realdata_ci_results_2026-10-16.json).
+
+학습 데이터만 사용한 실제 `BROAD:15:TECHNICAL:ridge` 모델을 같은 seed/버전으로 두 번 재적합하여 원래 저장 모델과 **bitwise JSON/hash 동일**함을 추가 확인했다. 모델 hash `342f8d97d2bf1f3af3ecb78d9f9ce8760bc38fca062450f68ded491977eac544`. holdout 재선택/새 평가 없이 수행한 재현 검증이며 새 OOS 근거로 세지 않는다. [재적합 영수증](realdata_refit_replay.json).
+
+코드·실데이터 수치·검증서를 `competition-mnq-2026`에 반영했다. 동시 추가된 미래 MNQ-only 최종 주문 gate 지시를 부모 `efa319d`로 보존했다. Gold HEAD `63db5c5`가 작업 후에도 동일함을 API로 확인했다. NASDAQ100·팀원 원본·원본 archive·동결 모델에 변경을 가하지 않았다. 최종 후속 문서 커밋은 이 성공한 코드 CI 결과만 기록한다.
+
+최종 판정은 **엔지니어링 PASS / 탐색 연구 PERMITTED / 실제 탐색학습 PASS / 운영 PIT BLOCKED / 전략 승인 INSUFFICIENT_EVIDENCE(0) / 외부 실행 NOT_AUTHORIZED(0)**다.
