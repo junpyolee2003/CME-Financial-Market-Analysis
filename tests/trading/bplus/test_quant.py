@@ -240,3 +240,12 @@ def test_raw_dataset_builder_cannot_promote_conditional_prices(data):
     rows,meta=build_dataset(nq_5m=p,mnq_5m=m[:65])
     assert rows and meta['source_scope']=='CONDITIONAL'
     with pytest.raises(ValueError):validate_rows(rows,'SYNTHETIC_QA_ONLY')
+
+def test_holdout_protects_equivalent_utc_and_overlapping_targets(tmp_path,data):
+    from services.trading.bplus.quant.learning import reserve_holdout_samples
+    ledger=HoldoutLedger(tmp_path/'holdout.sqlite3');rows=data[0][-20:]
+    reserve_holdout_samples(ledger,rows[:1],H)
+    same=json.loads(json.dumps(rows[:1]));same[0]['decision_time_utc']=same[0]['decision_time_utc'].replace('+00:00','Z')
+    with pytest.raises(ValueError,match='HOLDOUT_WINDOW_ALREADY_RESERVED'):reserve_holdout_samples(ledger,same,'b'*64)
+    # Different decision, but its price outcome overlaps the exposed 60m label.
+    with pytest.raises(ValueError,match='HOLDOUT_WINDOW_ALREADY_RESERVED'):reserve_holdout_samples(ledger,rows[1:2],'c'*64)

@@ -145,7 +145,17 @@ def reserve_holdout_samples(ledger,rows,plan_hash):
 
     An interrupted reserved evaluation burns the window; reuse is never silent.
     """
-    keys=[content_hash({'scope':r['source_scope'],'at':r['decision_time_utc'],'universe':'BPLUS_NQ_MNQ_5M'}) for r in rows]
+    # Canonical UTC timestamps and target coverage prevent reuse by changing
+    # timestamp spelling, receipt delay, or shifting into already exposed labels.
+    keys=set()
+    for r in rows:
+        labels=list(r['labels'].values())
+        start=timestamp(labels[0].get('label_start_utc',r['decision_time_utc']))
+        end=max(timestamp(x['label_end_utc']) for x in labels)
+        while start<=end:
+            keys.add(content_hash({'scope':r['source_scope'],'at':start.isoformat(),'universe':'BPLUS_NQ_MNQ_5M'}))
+            start+=__import__('datetime').timedelta(minutes=5)
+    keys=sorted(keys)
     with sqlite3.connect(ledger.path) as db:
         db.execute('BEGIN IMMEDIATE')
         db.execute('CREATE TABLE IF NOT EXISTS numeric_holdout_samples(sample_id TEXT PRIMARY KEY, plan_hash TEXT)')

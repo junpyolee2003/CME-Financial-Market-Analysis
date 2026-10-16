@@ -12,7 +12,7 @@
     "services/trading/bplus/quant/contract.py": "34d445d03c3348003089df8b6bc596198407e140c74823ed8d23e9dbfc995aa3",
     "services/trading/bplus/quant/dataset.py": "d3beb794925368f9d9e77dc80a6a4610c8e907af3c057f871bc4cf4412137252",
     "services/trading/bplus/quant/features.py": "c4c2f8a08a83ea654011528941ae889d99c727928aa7ca48d75e4c8b5ae70873",
-    "services/trading/bplus/quant/learning.py": "e36db7d55d8be598406f9768aca1b03334d441e8badda7694ae12de75796f216",
+    "services/trading/bplus/quant/learning.py": "7f434431ce2a3fa53203b49023fea42f45676f8baead4d6843feec3a922576e6",
     "services/trading/bplus/quant/news.py": "64b8ab7ef7f7fed0051dbd0abeaaaebff84f38fe0fda35d6ea5ed6dcbca7bdee",
     "services/trading/bplus/quant/pipeline.py": "5db45847f4249a8170eeba4fc8acd52b0ac17e8651cf995733a150a93f607cca",
     "services/trading/bplus/quant/portable.py": "311a3703b0fc4ef459decc8e75e951aa1b90c6967a35779a4f692ec89edd1881",
