@@ -1,5 +1,12 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
+## 2026-10-16 사용자 확정 후속 결정 — Stage 1 전체 자료의 탐색적 연구 허용 (현재 최우선 인계)
+
+- **[전체 연구 접근 정책](AXIS2_STAGE1_BROAD_EXPLORATORY_RESEARCH_POLICY_2026-10-16.md)**: 사용자는 Stage1에 있는 **전체 이용 가능한 데이터의 탐색적 ML 연구**를 허용하고 기존 **21개 정상 세션은 필수 학습 한도가 아니라 높은 신뢰도의 비교군**으로 삼도록 확정했다. [21개 세션 독립 QA](AXIS2_STAGE1_PARALLEL_CLEAN_SPAN_QA_2026-10-16.md), [기존 제한 범위 기록(역사적)](AXIS2_STAGE1_SCOPED_PRICE_RESEARCH_RELEASE_2026-10-16.md) 참고. 원본 MNQ 54,000개·가격 1/5/15분·확보된 거시/뉴스/교차자산을 **자료별 실제 가용시각/PIT 역할을 명시한 탐색적·회고 연구**에 활용할 수 있으나, 미래 정보가 혼입된 가상 수익성을 정식 OOS로 주장하지 않는다.
+- **Work 결과와의 갭:** 최신 `services/trading/bplus/quant/learning.py` `run_study`는 `SYNTHETIC_QA_ONLY` 또는 `REAL_PIT_REVIEWED`만 받으며 `REAL_PIT_REVIEWED`는 엄격한 4개 게이트를 요구한다. `features.py` / `dataset.py`는 실제 5분 NQ 연속선물 + MNQ 계약 동기값을 요구한다. MNQZ26 한 월물 데이터를 검증된 NQ 연속선물인 것처럼 **위장해 통과시키지 말 것**. 따라서 Stage1 자료 **접근 정책은 문서상 확대됐지만 실제 탐색 학습 실행 경로와 적격 데이터 자동 ingest는 아직 구현 필요**.
+- **다음 Work 우선순위:** 원본 데이터의 출처/PIT/롤 태그를 보존하는 `EXPLORATORY_RETROSPECTIVE` **격리 연구 경로**를 구현하여 광범위 MNQ 가격·매크로·뉴스 탐색 모델을 실행 가능하게 하고, 동일 연구의 high-confidence 21-session 비교군·시간순 OOS·이상치/결측 민감도 보고서를 제출할 것. 검증된 NQ continuous+동일 MNQ 계약이 없는 경우에는 이를 요구하는 실제 B+ 5분 실행 모델의 `REAL_PIT_REVIEWED`/G0~G5/VALIDATED_SHADOW 승격은 계속 불허. 사용자 자료는 Work에 실제로 접근 가능해야 하며 로컬/라이브러리 파일이 GitHub나 Work 런타임에 자동 존재한다고 가정하지 말 것.
+- **운영 안전 경계 불변:** `research_approved=false`(정식 전체 데이터셋), `execution_permitted=false`, 실제 채택된 모델 0, LS DEMO 외부 주문 0, 개막 후에도 별도 명시적 활성화 승인 전 주문 금지. 전체 Stage1 **engineering 완료** vs **scoped exploratory access 허용** vs **PIT-certified operating features 미승인**을 구분할 것.
+
 ## 최신 Work — 정량 ML 실제 구현 (2026-10-16)
 
 [최신 체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_BPLUS_NUMERIC_ML.md) → [구현·ablation·실행 결과](BPLUS_NUMERIC_ML_IMPLEMENTATION_2026-10-16.md). 정량 특징/PIT·뉴스 추출 인터페이스/중복 제거·Ridge/Logistic WFO/교정·holdout 잠금·검증 registry·B+ Shadow·PG 추론·관제를 실제 구현/합성 실행했다. **아래 “아직 미구현”은 이 Work 이전 시점의 기록이며 현재 범위는 새 보고서를 따른다.** Stage1 BLOCKED, 실제 ML 학습/채택0, 실데이터 교정 확률 없음, 외부 주문0은 유지. 자동 NLP/실시간 뉴스 품질·실제 OOS·트리 학습·hosted 이전은 미검증/미실행이다. 최종 실행 코드 `30c1a9ab1cc25c5f7c5fe3077a25209fe8cdef69`, [CI38865299456](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38865299456) 4개 job SUCCESS: 매매231·Stage126·백엔드245·Next58·Chromium4·PG9+12+4, 타입/빌드 PASS. 새 체크포인트/기계 영수증에 기록했다.
