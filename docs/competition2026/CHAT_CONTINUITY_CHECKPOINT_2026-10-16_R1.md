@@ -14,10 +14,12 @@ CFA research actually executed:4301dev rows,6 A WFO blocks/2325 identical evalua
 
 Real CFA numeric snapshot/model + explicitly synthetic full Fake engine context/empty registry => FLAT,0 quantity/fills; not real full-context C+/G5. Core RiskGate/forced exits/E0 -6/-10/confirmation/weekly/unknown/reconcile/duplicate protections unchanged. MNQ ONLY. NQ/crossassets analytic only. LS DEMO/real account access, orders/cancels/amends/positions and automatic Oct19 activation prohibited.
 
-Local trading+Stage1 336pass; Next64/type/build; backend244pass/1 unavailable historical object, CI full-history required; offline PG40 total cases. Chromium7 acceptance comes from GitHub CI with installed browser, not a local success claim. Commit/CI receipts appended after verification.
+Local trading+Stage1 336pass; Next64/type/build; backend244pass/1 unavailable historical object, CI full-history required; offline PG40 total cases. Chromium7 acceptance comes from GitHub CI with installed browser, not a local success claim. Final-code GitHub CI verified; receipts linked below.
 
 Progress estimate: whole55%, S1≈80%, S2≈80%; S0 70/S3 20/S4 70/S5 5/S6 20 unchanged. Roadmap weights yield54.5→55%. Engineering/test evidence improves, no independent outcome progress or strategy approval implied.
 
 Next: licensed real MNQ-only data producer + trusted session calendar, new frozen source-bound run, actual35×5m warmup and matured outcomes; NQ chain/roll export next; optional actual Gold NewsItem history. Provider data artifacts/rights needed, not broker account credentials. Do not retune from the forward holdout.
 
-Commit/CI: PENDING_REMOTE_VERIFICATION.
+Final tested execution commit **ad1489c27744c8c26b2c746f5e342ea7dfd30bf0** (initial R1 e9aa438fcf08ddb431cb130b1067c06a9731bb05). CI **38892771348 / all4 SUCCESS**: trading310, Stage1 26, backend245, Next64/type/build, Chromium7, offline PG40. [CI receipt](r1_ci.json). Final delivery commit is docs/receipts only; no executable-source change after tested commit.
+
+Separate actual-data/model delivery: `CME_R1_Forward_NQ_CFA_2026-10-16.zip` — 35,435,467 bytes,227 entries; SHA256 `950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1`. ZIP integrity and every listed entry SHA256 verified. [Package receipt](r1_package.json). Contains original normalized research archive, R1 actual development/model/outer prediction outputs, immutable A TECH comparison bundles, blocked Forward freeze and CI/input/result receipts. Repository source code stays in GitHub; no large data/model files, account keys or CFA PDF committed. Package README supplies exact replay/comparison/refit commands and marks actual Forward/NQ/news0, research only/approved0. [Runner and contracts](R1_RUNNER.md).

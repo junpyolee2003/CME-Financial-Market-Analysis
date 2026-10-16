@@ -1,0 +1,72 @@
+{
+  "version": "r1.ci.v1",
+  "tested_source_commit": "ad1489c27744c8c26b2c746f5e342ea7dfd30bf0",
+  "run_id": 38892771348,
+  "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38892771348",
+  "status": "completed",
+  "conclusion": "success",
+  "completed_at": "2026-10-16T11:19:47Z",
+  "jobs": [
+    {
+      "id": 116946000050,
+      "name": "programgarden-offline-parity",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38892771348/job/116946000050"
+    },
+    {
+      "id": 116946000384,
+      "name": "terminal-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38892771348/job/116946000384"
+    },
+    {
+      "id": 116946000403,
+      "name": "isolated-mnq-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38892771348/job/116946000403"
+    },
+    {
+      "id": 116946000532,
+      "name": "stage1-pit-offline",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38892771348/job/116946000532"
+    }
+  ],
+  "counts": {
+    "trading": 310,
+    "stage1": 26,
+    "backend_api": 245,
+    "nextjs_tests": 64,
+    "chromium": 7,
+    "programgarden_offline_cases": 40,
+    "programgarden_components": [
+      9,
+      12,
+      5,
+      8,
+      6
+    ]
+  },
+  "typecheck": "PASS",
+  "production_build": "PASS",
+  "local": {
+    "trading_plus_stage1": 336,
+    "backend_api": 244,
+    "backend_historical_object_test_deselected": 1,
+    "nextjs_tests": 64,
+    "typecheck": "PASS",
+    "production_build": "PASS",
+    "chromium": "BLOCKED_LOCAL_BINARY_MISSING_CI_IS_ACCEPTANCE",
+    "programgarden_offline_cases": 40
+  },
+  "evidence": "Final-code GitHub run/jobs and decoded logs fetched; Chromium ran installed browser against production Next/FastAPI. ProgramGarden synthetic offline parity, not actual broker execution.",
+  "real_forward_observations": 0,
+  "verified_nq_minute_rows": 0,
+  "approved_models": 0,
+  "external_broker_account_requests": 0,
+  "execution_permitted": false
+}

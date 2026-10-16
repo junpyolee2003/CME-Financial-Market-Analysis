@@ -6,6 +6,20 @@ Current phase: **R1 / S1 data engineering + S2 quantitative research**. Engineer
 
 Baseline HEAD8546e7a14537f508fe094c26982e5cca6313edae. Required R1 order, handoff, A closeout/runner and CFA roadmap read. Previous 16,252,483-byte model/data package remains available and unchanged (SHA c3af865ccb044b34c16a3e3bdf0925727ab1b2096b7a68bd41d7bec389d61410). Original MNQ SQLite remains ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f. No repeat LS tick probes/minute collection. Gold/NASDAQ100/teammate refs, frozen research, A models and original datasets were not changed. [Input/code/result manifest](r1_manifest.json).
 
+## Stage progress basis
+
+| Area | Weight | Estimate | Evidence and remaining acceptance |
+|---|---:|---:|---|
+| S0 Axis1 analysis/dashboard | 15% | 70% | Existing collection/model/dashboard; genuine NQ/PIT acceptance unresolved, unchanged |
+| S1 Stage1 data/QA/PIT | 15% | 80% | Tested measured-receipt collector, session/roll/NQ tooling; actual source/calendar/NQ/complete PIT still blocked |
+| S2 core quantitative ML | 20% | 80% | Four actual families, CFA8 WFO, fixed ensembles, attribution and matched baseline replay; future/generalization evidence missing |
+| S3 financial NLP/gating | 15% | 20% | Existing bridge/interfaces retained; actual news0, trained NLP/gating not implemented, unchanged |
+| S4 B+/RiskGate/FakeBroker | 15% | 70% | Existing independent guards and offline parity retained; full real C+/G5 integration incomplete, unchanged |
+| S5 independent OOS/G0–G5 | 10% | 5% | Fresh observations0, independent final0, approved0; unchanged |
+| S6 hosted/PG/competition adapter | 10% | 20% | Offline PG passes; no hosted worker/account transport acceptance, unchanged |
+
+Engineering weighted sum54.5% → about55%; readiness/profitability remain separate BLOCKED judgements. The same prior weights are retained; additional code and developmental fits do not advance S5.
+
 ## Evidence-based acceptance
 
 | Item | Engineering | Actual evidence |
@@ -97,7 +111,14 @@ Changes: new `quant/r1` collector/CLI/calendar/NQ pipeline/CFA features/research
 
 ## GitHub commit / CI
 
-PENDING_REMOTE_VERIFICATION. This marker will be replaced with observed commit and job results, not a success assumption.
+Final tested code: [ad1489c27744c8c26b2c746f5e342ea7dfd30bf0](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/commit/ad1489c27744c8c26b2c746f5e342ea7dfd30bf0). Main implementation e9aa438fcf08ddb431cb130b1067c06a9731bb05; subsequent cdc032b70d18c99b4c72cb8628704546d6e6a08e enforces legacy horizon maturity,563623beb0f3a440b6f375d90d357c8b04ac75d8 requires producer signatures, and ad1489c rejects accidental source credentials before persistence. All on competition-mnq-2026, no force update. Concurrent user handoff/contest-MNQ updates preserved.
+
+[CI38892771348](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/38892771348): **4/4 SUCCESS**, fetched final run, jobs and decoded logs. Trading310, Stage1 26, backend/API245, Next64, Chromium7; typecheck/build PASS; ProgramGarden40 offline cases (legacy9+B+12+numeric5+core8+R1six). [Machine-readable CI receipt](r1_ci.json). Backend local244+one unavailable historical-object test is distinguished from CI245. Browser acceptance is CI, not local execution. CI exercises synthetic engineering scenarios and historical checked-in evidence; actual model fitting/replay receipts above supply the archival market-data evidence. No CI or browser success implies live provider access.
+
+Final delivery documentation follows as a documentation-only commit using this tested code as parent; its skip-CI marker does not change executable sources.
+
+
+Separate actual-data/model delivery: `CME_R1_Forward_NQ_CFA_2026-10-16.zip` — 35,435,467 bytes,227 entries; SHA256 `950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1`. ZIP integrity and every listed entry SHA256 verified. [Package receipt](r1_package.json). Contains original normalized research archive, R1 actual development/model/outer prediction outputs, immutable A TECH comparison bundles, blocked Forward freeze and CI/input/result receipts. Repository source code stays in GitHub; no large data/model files, account keys or CFA PDF committed. Package README supplies exact replay/comparison/refit commands and marks actual Forward/NQ/news0, research only/approved0. [Runner and contracts](R1_RUNNER.md).
 
 ## Next Work priority / unblock condition
 

@@ -1,0 +1,14 @@
+{
+  "version": "r1.package.v1",
+  "filename": "CME_R1_Forward_NQ_CFA_2026-10-16.zip",
+  "bytes": 35435467,
+  "sha256": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1",
+  "entries": 227,
+  "entry_hashes_verified": true,
+  "tested_source_commit": "ad1489c27744c8c26b2c746f5e342ea7dfd30bf0",
+  "ci_run_id": 38892771348,
+  "contains_source_code": false,
+  "large_data_committed_to_github": false,
+  "scope": "EXPLORATORY_RETROSPECTIVE",
+  "execution_permitted": false
+}
