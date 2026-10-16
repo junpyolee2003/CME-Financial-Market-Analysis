@@ -19,6 +19,7 @@ on:
       - terminal/**
       - requirements-mnq.txt
       - requirements-programgarden.txt
+      - scripts/validate_bplus_numeric_programgarden.py
       - scripts/validate_bplus_programgarden.py
       - scripts/validate_mnq_programgarden.py
 
@@ -41,7 +42,10 @@ jobs:
 
   isolated-mnq-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -58,6 +62,8 @@ jobs:
       - name: Execute reproducible BPlus synthetic engineering QA
         run: python -m services.trading.bplus.qa --output data/runtime/bplus-ci-qa.json
 
+      - name: Execute numeric ML synthetic study without real-data approval
+        run: python -m services.trading.bplus.quant.qa --output data/runtime/bplus-numeric-ci
 
   terminal-tests:
     runs-on: ubuntu-latest
@@ -115,3 +121,4 @@ jobs:
         run: |
           python scripts/validate_mnq_programgarden.py
           python scripts/validate_bplus_programgarden.py
+          python scripts/validate_bplus_numeric_programgarden.py

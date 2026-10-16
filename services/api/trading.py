@@ -14,6 +14,11 @@ async def bplus_status():
     from services.trading.bplus.telemetry import status
     return status()
 
+@router.get('/bplus/numeric')
+async def numeric_status():
+    from services.trading.bplus.quant.registry import status
+    return status()
+
 @router.get('/{section}')
 async def trading_section(section:str):
     payload=status_payload()

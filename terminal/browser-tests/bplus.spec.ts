@@ -8,3 +8,11 @@ test('B+ production API and dashboard remain blocked and distinguish weekly rule
  await expect(panel.getByText(/초기 자산 -6% SOFT_PAUSE/)).toBeVisible();
  await expect(panel.getByText(/승인된 실데이터 전략: 0개/)).toBeVisible();
 });
+test('numeric ML evidence is synthetic and real-model adoption stays blocked',async({page,request})=>{
+ const r=await request.get('http://127.0.0.1:8000/api/v1/trading/bplus/numeric');expect(r.ok()).toBeTruthy();
+ const body=await r.json();expect(body.validated_models).toBe(0);expect(body.calibrated_real_probability).toBeNull();expect(body.execution_permitted).toBe(false);
+ await page.goto('/trading');const region=page.getByRole('region',{name:'B+ 정량 모델 검증'});
+ await expect(region.getByText(/실데이터 승인 모델 0개/)).toBeVisible();
+ await expect(region.getByText(/합성 QA 868행/)).toBeVisible();
+ await expect(region.getByRole('table')).toBeVisible();
+});

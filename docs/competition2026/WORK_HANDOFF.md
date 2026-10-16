@@ -1,5 +1,9 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
+## 최신 Work — 정량 ML 실제 구현 (2026-10-16)
+
+[최신 체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_BPLUS_NUMERIC_ML.md) → [구현·ablation·실행 결과](BPLUS_NUMERIC_ML_IMPLEMENTATION_2026-10-16.md). 정량 특징/PIT·뉴스 추출 인터페이스/중복 제거·Ridge/Logistic WFO/교정·holdout 잠금·검증 registry·B+ Shadow·PG 추론·관제를 실제 구현/합성 실행했다. **아래 “아직 미구현”은 이 Work 이전 시점의 기록이며 현재 범위는 새 보고서를 따른다.** Stage1 BLOCKED, 실제 ML 학습/채택0, 실데이터 교정 확률 없음, 외부 주문0은 유지. 자동 NLP/실시간 뉴스 품질·실제 OOS·트리 학습·hosted 이전은 미검증/미실행이다. 코드 SHA와 CI는 새 체크포인트에서 확인한다.
+
 ## 최신 사용자 확정 요구 — 정량 증거 기반 판단 (2026-10-16)
 
 **반드시 읽기:** [BPLUS_NUMERIC_EVIDENCE_DECISION_CONTRACT_2026-10-16.md](BPLUS_NUMERIC_EVIDENCE_DECISION_CONTRACT_2026-10-16.md). 사용자 신규 지시: **MA·거래량·매크로뿐 아니라 뉴스·실적·정책·선거 등 모든 판단 관련 입력을 타입화된 수치 특징/정량 신호로 변환하고, 버전 고정된 승인 정책만 사용**. LLM의 임의 서술·즉흥적인 방향 전환, 근거 없는 뉴스 점수/승률, 미검증 확률로 주문하거나 기존 보호 규칙을 바꾸는 행위 금지. 같은 as-of 입력/모델/계좌 상태의 결정은 재현 가능해야 함. 뉴스 수신·PIT·중복·정정·가중치·모델 승인은 별도 실증 검증. **현재 B+ v2는 엔진·가상 테스트만 통과했으며 실데이터 뉴스/매크로 정량 예측 학습/OOS 승인 모델은 아직 없음.** 후속 Work는 이 수치 특징→정량 모델→calibration/ablation→selector 경로를 구현·검증할 것. Stage1 BLOCKED/주문 잠금 유지.

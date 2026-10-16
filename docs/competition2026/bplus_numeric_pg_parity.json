@@ -1,0 +1,37 @@
+{
+  "scope": "SYNTHETIC_PG_JSON_LINEAR_INFERENCE_PARITY",
+  "cases": [
+    {
+      "case": "valid",
+      "passed": true,
+      "output_hash": "4d468e11f5c17d07bc992d51df7d505bb742e02aefae5cbb1f0befa679203fb3",
+      "status": "RESEARCH_PREDICTION"
+    },
+    {
+      "case": "model_tampered",
+      "passed": true,
+      "output_hash": "b7805f9cd34bf096c2aec1fc8d34cda80c95c21baf7438a9d2187aacbde3dfc7",
+      "status": "BLOCKED"
+    },
+    {
+      "case": "features_tampered",
+      "passed": true,
+      "output_hash": "ee5ae9ccbcbd51c0de0855119498ef7f9b6e0acd051c32294821776ae6a2e2fa",
+      "status": "BLOCKED"
+    },
+    {
+      "case": "model_not_yet_available",
+      "passed": true,
+      "output_hash": "be5efe5775da51ddc00d4868cdd06d0cf696c90c19c2d728d7ef8742abb43259",
+      "status": "BLOCKED"
+    }
+  ],
+  "passed": true,
+  "broker_nodes": 0,
+  "external_mutations": 0,
+  "execution_permitted": false,
+  "hosted_import_verified": false,
+  "tree_models_ported": false,
+  "training_inside_codenode": false,
+  "library_version": "2.6.5"
+}

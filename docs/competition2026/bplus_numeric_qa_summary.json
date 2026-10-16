@@ -1,0 +1,848 @@
+{
+  "scope": "SYNTHETIC_ENGINEERING_QA_NOT_MARKET_PROFITABILITY",
+  "rows": 868,
+  "feature_dictionary_count": 132,
+  "folds": 2,
+  "holdout_rows": 174,
+  "data_hash": "66e363f44e284180e84c061a0b73ea2d51d4413ed4eaf3a387a6044ed8c81c62",
+  "plan_hash": "21de54577686efbca7f83b5e71516bfc6c4702d0eb175d4f25dde89d3db4a14c",
+  "report_hash": "e8e2f736310fd5c315f2df51839a38f57eb7572ea569f2f3b48c4584b3989b92",
+  "comparisons": [
+    {
+      "key": "5:TECHNICAL:ridge",
+      "walk_forward_net": 5.625824702568273e-05,
+      "holdout": {
+        "net_compounded_return": -0.0007285917377694018,
+        "mdd_fraction": 0.011486454210688612,
+        "cvar95_loss_fraction": 0.0013095675594889267,
+        "trade_count": 108,
+        "fees_already_included": true,
+        "return_mae": 0.0005581667105958868,
+        "brier": 0.2521663724825281,
+        "interval90_coverage": 0.8333333333333334,
+        "adverse_mae": 0.00029195696448892325,
+        "expected_net_per_trade": -6.518555917285307e-06,
+        "expected_net_double_cost": -8.427328894553461e-05,
+        "directional_accuracy": 0.5229885057471264,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "ec63ebeb26ccb0dd5ac068533cfc07b5b9586cbc372b642ca317b1bf9db6b937"
+    },
+    {
+      "key": "5:TECHNICAL:logistic",
+      "walk_forward_net": 5.516057713569644e-05,
+      "holdout": {
+        "net_compounded_return": 0.003301163007390251,
+        "mdd_fraction": 0.007322015398308568,
+        "cvar95_loss_fraction": 0.0012028410043679767,
+        "trade_count": 76,
+        "fees_already_included": true,
+        "return_mae": 0.0005564521118415053,
+        "brier": 0.25105746802900364,
+        "interval90_coverage": 0.8390804597701149,
+        "adverse_mae": 0.00029369707927338,
+        "expected_net_per_trade": 4.358842388052515e-05,
+        "expected_net_double_cost": -3.415227308192609e-05,
+        "directional_accuracy": 0.5287356321839081,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "0328ea1636573d1c8a4042895b2778a770231e762de16e9b8c8978011dff75cd"
+    },
+    {
+      "key": "5:TECH_MACRO:ridge",
+      "walk_forward_net": 9.061331905130094e-05,
+      "holdout": {
+        "net_compounded_return": -0.0004696411581109894,
+        "mdd_fraction": 0.01017802209657448,
+        "cvar95_loss_fraction": 0.001305428619984659,
+        "trade_count": 116,
+        "fees_already_included": true,
+        "return_mae": 0.0005612089441181299,
+        "brier": 0.2529879445712003,
+        "interval90_coverage": 0.8333333333333334,
+        "adverse_mae": 0.0002973937820533462,
+        "expected_net_per_trade": -3.8311399150107434e-06,
+        "expected_net_double_cost": -8.1633502555001e-05,
+        "directional_accuracy": 0.5114942528735632,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "37cc5f9973bd3385dcba92b30727cc05651c3b2745ad2243f76a08e6177f6d1f"
+    },
+    {
+      "key": "5:TECH_MACRO:logistic",
+      "walk_forward_net": 8.085097805693564e-05,
+      "holdout": {
+        "net_compounded_return": -0.000311343732121494,
+        "mdd_fraction": 0.009685228845083715,
+        "cvar95_loss_fraction": 0.001251395237082904,
+        "trade_count": 71,
+        "fees_already_included": true,
+        "return_mae": 0.0005562743583431135,
+        "brier": 0.2509009014652333,
+        "interval90_coverage": 0.8390804597701149,
+        "adverse_mae": 0.0002985726428865309,
+        "expected_net_per_trade": -4.168876270457683e-06,
+        "expected_net_double_cost": -8.193452968536713e-05,
+        "directional_accuracy": 0.5,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "08cfbf78b0be98f6ab3c6777c459bd6803255eb165b15eee5ab078b04a94515c"
+    },
+    {
+      "key": "5:TECH_NEWS:ridge",
+      "walk_forward_net": 5.63601002617106e-05,
+      "holdout": {
+        "net_compounded_return": -0.003786645494797014,
+        "mdd_fraction": 0.013037725104945719,
+        "cvar95_loss_fraction": 0.0013095675594889267,
+        "trade_count": 102,
+        "fees_already_included": true,
+        "return_mae": 0.0005598395696504659,
+        "brier": 0.24807202826142397,
+        "interval90_coverage": 0.8045977011494253,
+        "adverse_mae": 0.0002967992059195542,
+        "expected_net_per_trade": -3.695843954988723e-05,
+        "expected_net_double_cost": -0.00011471323731680003,
+        "directional_accuracy": 0.5344827586206896,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "95384de05747dfca05f9db923b79f100a1fc303c057ca24eaf9f8b15aa82794c"
+    },
+    {
+      "key": "5:TECH_NEWS:logistic",
+      "walk_forward_net": 8.222119747314482e-05,
+      "holdout": {
+        "net_compounded_return": -0.004551789711890519,
+        "mdd_fraction": 0.013032352218591448,
+        "cvar95_loss_fraction": 0.001280648422717222,
+        "trade_count": 84,
+        "fees_already_included": true,
+        "return_mae": 0.0005628173493811534,
+        "brier": 0.24878401876526457,
+        "interval90_coverage": 0.8160919540229885,
+        "adverse_mae": 0.00030851430801582413,
+        "expected_net_per_trade": -5.4080949354663523e-05,
+        "expected_net_double_cost": -0.0001318245938563553,
+        "directional_accuracy": 0.4942528735632184,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "87bbaa30d90dda84a1218cc68359ed96b9a99d99eebd2fe3c10fadab2e945536"
+    },
+    {
+      "key": "5:FULL:ridge",
+      "walk_forward_net": 8.220747346251307e-05,
+      "holdout": {
+        "net_compounded_return": -0.0011069700354700007,
+        "mdd_fraction": 0.011324268183477426,
+        "cvar95_loss_fraction": 0.001305428619984659,
+        "trade_count": 109,
+        "fees_already_included": true,
+        "return_mae": 0.0005616997592510491,
+        "brier": 0.2482328346259938,
+        "interval90_coverage": 0.8103448275862069,
+        "adverse_mae": 0.0002989119649569867,
+        "expected_net_per_trade": -9.9356294653603e-06,
+        "expected_net_double_cost": -8.773737519025834e-05,
+        "directional_accuracy": 0.5172413793103449,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "169678dafcd9ae0222bac293833c541fab3801ed484c2556670be125a27de5ce"
+    },
+    {
+      "key": "5:FULL:logistic",
+      "walk_forward_net": 9.783257034436368e-05,
+      "holdout": {
+        "net_compounded_return": -0.007591537899315215,
+        "mdd_fraction": 0.013953604916110196,
+        "cvar95_loss_fraction": 0.001280648422717222,
+        "trade_count": 84,
+        "fees_already_included": true,
+        "return_mae": 0.0005620820196490452,
+        "brier": 0.2488910103683096,
+        "interval90_coverage": 0.8218390804597702,
+        "adverse_mae": 0.0003114417209374552,
+        "expected_net_per_trade": -9.049154242355483e-05,
+        "expected_net_double_cost": -0.00016825311421737201,
+        "directional_accuracy": 0.4885057471264368,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "4a92a04094d3cfd8eb9fc70ef9e8cf85b19ce86d667a0b6967d91bcb3f36f1d8"
+    },
+    {
+      "key": "15:TECHNICAL:ridge",
+      "walk_forward_net": 0.0002668803335499052,
+      "holdout": {
+        "net_compounded_return": 0.01542617493695042,
+        "mdd_fraction": 0.005074295259736239,
+        "cvar95_loss_fraction": 0.0021115432624862827,
+        "trade_count": 51,
+        "fees_already_included": true,
+        "return_mae": 0.0010559945043876718,
+        "brier": 0.2501747509491113,
+        "interval90_coverage": 0.9195402298850575,
+        "adverse_mae": 0.0005715407666474527,
+        "expected_net_per_trade": 0.00030109155474688593,
+        "expected_net_double_cost": 0.00022331971630735117,
+        "directional_accuracy": 0.5229885057471264,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "a0273fa4c05ad0a97cfaae16d4dcdc95b1941018a31cc90b8218a5326a36bb8f"
+    },
+    {
+      "key": "15:TECHNICAL:logistic",
+      "walk_forward_net": 0.0001218769168562739,
+      "holdout": {
+        "net_compounded_return": 0.011628562654701913,
+        "mdd_fraction": 0.009107107392400948,
+        "cvar95_loss_fraction": 0.0023001014040378367,
+        "trade_count": 46,
+        "fees_already_included": true,
+        "return_mae": 0.0010639656915209423,
+        "brier": 0.2432687205892251,
+        "interval90_coverage": 0.9137931034482759,
+        "adverse_mae": 0.0005616316604288351,
+        "expected_net_per_trade": 0.0002522966924226683,
+        "expected_net_double_cost": 0.00017449113738995803,
+        "directional_accuracy": 0.5459770114942529,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "5320eb9243e9ac18178182145f606fcf0bf2983f79c12e3d022772da4e80f87d"
+    },
+    {
+      "key": "15:TECH_MACRO:ridge",
+      "walk_forward_net": 0.00015998460475316777,
+      "holdout": {
+        "net_compounded_return": 0.0036637167143998006,
+        "mdd_fraction": 0.005087109787078159,
+        "cvar95_loss_fraction": 0.0024263557129804397,
+        "trade_count": 52,
+        "fees_already_included": true,
+        "return_mae": 0.0010751444432710812,
+        "brier": 0.244095156256867,
+        "interval90_coverage": 0.9252873563218391,
+        "adverse_mae": 0.0006008196445734405,
+        "expected_net_per_trade": 7.116385781310937e-05,
+        "expected_net_double_cost": -6.627848421858452e-06,
+        "directional_accuracy": 0.5287356321839081,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "6cd7f9ab2fb1d4f83a0336f1014e840e9dd48d61f23a29e28f519ad70c096d4d"
+    },
+    {
+      "key": "15:TECH_MACRO:logistic",
+      "walk_forward_net": 4.037495314399628e-05,
+      "holdout": {
+        "net_compounded_return": 0.002384571489568943,
+        "mdd_fraction": 0.007253460535785683,
+        "cvar95_loss_fraction": 0.002507745326515104,
+        "trade_count": 51,
+        "fees_already_included": true,
+        "return_mae": 0.001074544435347713,
+        "brier": 0.2452891272441153,
+        "interval90_coverage": 0.896551724137931,
+        "adverse_mae": 0.0005787922740017432,
+        "expected_net_per_trade": 4.7622135444887516e-05,
+        "expected_net_double_cost": -3.0188589965108484e-05,
+        "directional_accuracy": 0.5229885057471264,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "ea8f94be0a9e0f2db019ba2b30156739e21eec238b25057957134e874ed017be"
+    },
+    {
+      "key": "15:TECH_NEWS:ridge",
+      "walk_forward_net": 4.480478460547488e-05,
+      "holdout": {
+        "net_compounded_return": 0.0038740795245573167,
+        "mdd_fraction": 0.008828878147571717,
+        "cvar95_loss_fraction": 0.0023810911105867395,
+        "trade_count": 50,
+        "fees_already_included": true,
+        "return_mae": 0.0010562286582175035,
+        "brier": 0.25449813845446406,
+        "interval90_coverage": 0.9195402298850575,
+        "adverse_mae": 0.0005712464506499136,
+        "expected_net_per_trade": 7.832231998082417e-05,
+        "expected_net_double_cost": 5.442172460600868e-07,
+        "directional_accuracy": 0.5114942528735632,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "edfd365162345157af15c8ed7ac6379ee6bf2e0acd44ca718371a4759ca38274"
+    },
+    {
+      "key": "15:TECH_NEWS:logistic",
+      "walk_forward_net": 5.5499593902903316e-05,
+      "holdout": {
+        "net_compounded_return": 0.012231096361725813,
+        "mdd_fraction": 0.006669254325096352,
+        "cvar95_loss_fraction": 0.0019827509525550398,
+        "trade_count": 46,
+        "fees_already_included": true,
+        "return_mae": 0.0010610931588896219,
+        "brier": 0.2453163952024529,
+        "interval90_coverage": 0.9080459770114943,
+        "adverse_mae": 0.0005630721872417852,
+        "expected_net_per_trade": 0.0002650144680488041,
+        "expected_net_double_cost": 0.00018720213469412193,
+        "directional_accuracy": 0.5287356321839081,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "25a9c39fa62d01f72400c7b4d76cfd9a5d9f672c53abb4d65323f4686589278b"
+    },
+    {
+      "key": "15:FULL:ridge",
+      "walk_forward_net": 8.487009432027246e-05,
+      "holdout": {
+        "net_compounded_return": 0.004826782409949493,
+        "mdd_fraction": 0.006429242699545812,
+        "cvar95_loss_fraction": 0.00248702496472662,
+        "trade_count": 52,
+        "fees_already_included": true,
+        "return_mae": 0.0010749010097699649,
+        "brier": 0.24784491788136662,
+        "interval90_coverage": 0.9195402298850575,
+        "adverse_mae": 0.0006116013465252522,
+        "expected_net_per_trade": 9.346944805572521e-05,
+        "expected_net_double_cost": 1.5670949922527737e-05,
+        "directional_accuracy": 0.5057471264367817,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "b7b3a2623e02c8d7b73564e3faf00071f6f3a441d8fc343b79d663f0272be4c3"
+    },
+    {
+      "key": "15:FULL:logistic",
+      "walk_forward_net": 0.00023939176918051573,
+      "holdout": {
+        "net_compounded_return": -0.0034343265894144492,
+        "mdd_fraction": 0.010186001600327677,
+        "cvar95_loss_fraction": 0.002949974544811347,
+        "trade_count": 52,
+        "fees_already_included": true,
+        "return_mae": 0.0010715824749171704,
+        "brier": 0.24295785250998095,
+        "interval90_coverage": 0.9022988505747126,
+        "adverse_mae": 0.0005862304359378427,
+        "expected_net_per_trade": -6.523299376968967e-05,
+        "expected_net_double_cost": -0.00014303783959955364,
+        "directional_accuracy": 0.5287356321839081,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "5c2eb4c35c0b8d6c0452e918b3d5c8b3e0556a1893a2fd76779bebd18c969ff0"
+    },
+    {
+      "key": "60:TECHNICAL:ridge",
+      "walk_forward_net": -5.8992419848553825e-05,
+      "holdout": {
+        "net_compounded_return": 0.0008791528128042625,
+        "mdd_fraction": 0.00817354801329706,
+        "cvar95_loss_fraction": 0.004806077001528295,
+        "trade_count": 15,
+        "fees_already_included": true,
+        "return_mae": 0.002320007755507184,
+        "brier": 0.2406345771745214,
+        "interval90_coverage": 0.9252873563218391,
+        "adverse_mae": 0.001485726909872636,
+        "expected_net_per_trade": 6.345903884730908e-05,
+        "expected_net_double_cost": -1.430572477465579e-05,
+        "directional_accuracy": 0.45977011494252873,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "326efcfd2199513bc5fafea712952db1db8094db2db7e6a4d16bbfe56a187acf"
+    },
+    {
+      "key": "60:TECHNICAL:logistic",
+      "walk_forward_net": 0.000653736932927949,
+      "holdout": {
+        "net_compounded_return": -0.0043302476910968,
+        "mdd_fraction": 0.008157470810708278,
+        "cvar95_loss_fraction": 0.004451348532257361,
+        "trade_count": 15,
+        "fees_already_included": true,
+        "return_mae": 0.0022883944179094367,
+        "brier": 0.2372911361457296,
+        "interval90_coverage": 0.9252873563218391,
+        "adverse_mae": 0.0014816664536420265,
+        "expected_net_per_trade": -0.00028584700416794744,
+        "expected_net_double_cost": -0.00036362326443491996,
+        "directional_accuracy": 0.4540229885057471,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "5cd1472c3f2188b9ec424151f23e45fe20d345859432e879147e1c42dac3d0f0"
+    },
+    {
+      "key": "60:TECH_MACRO:ridge",
+      "walk_forward_net": 0.0005737367607045336,
+      "holdout": {
+        "net_compounded_return": -0.01498560370649249,
+        "mdd_fraction": 0.018447176014580347,
+        "cvar95_loss_fraction": 0.006784041557530379,
+        "trade_count": 15,
+        "fees_already_included": true,
+        "return_mae": 0.0024400500519981046,
+        "brier": 0.26707933972137554,
+        "interval90_coverage": 0.8793103448275862,
+        "adverse_mae": 0.0014724234631241775,
+        "expected_net_per_trade": -0.0010009704963997391,
+        "expected_net_double_cost": -0.0010787312195059064,
+        "directional_accuracy": 0.4367816091954023,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "3db61838a2348879c3da892b6aca00016f187ea8e61f489fb397a48bc41d0d6b"
+    },
+    {
+      "key": "60:TECH_MACRO:logistic",
+      "walk_forward_net": 0.0004126972296096398,
+      "holdout": {
+        "net_compounded_return": -0.016464167286244558,
+        "mdd_fraction": 0.018447176014580347,
+        "cvar95_loss_fraction": 0.006784041557530379,
+        "trade_count": 15,
+        "fees_already_included": true,
+        "return_mae": 0.002342760528886116,
+        "brier": 0.24824154631835946,
+        "interval90_coverage": 0.9080459770114943,
+        "adverse_mae": 0.0014993197226933531,
+        "expected_net_per_trade": -0.0011009822370341739,
+        "expected_net_double_cost": -0.0011787509592283882,
+        "directional_accuracy": 0.46551724137931033,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "e27749ffe69a9ab7a7dfae8d18584a35c9dcd11c4932c34a59c91c31cc1ffc00"
+    },
+    {
+      "key": "60:TECH_NEWS:ridge",
+      "walk_forward_net": 0.0001435326462876918,
+      "holdout": {
+        "net_compounded_return": 0.0008791528128042625,
+        "mdd_fraction": 0.00817354801329706,
+        "cvar95_loss_fraction": 0.004806077001528295,
+        "trade_count": 15,
+        "fees_already_included": true,
+        "return_mae": 0.0023319494299701166,
+        "brier": 0.23923931840859466,
+        "interval90_coverage": 0.9137931034482759,
+        "adverse_mae": 0.001480256663873849,
+        "expected_net_per_trade": 6.345903884730908e-05,
+        "expected_net_double_cost": -1.430572477465579e-05,
+        "directional_accuracy": 0.47701149425287354,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "300018f54d12d683405468a8715ef58598011d116bddccbb7dc06c79cbd43f3e"
+    },
+    {
+      "key": "60:TECH_NEWS:logistic",
+      "walk_forward_net": 0.0005767666378795475,
+      "holdout": {
+        "net_compounded_return": -0.010392212862589734,
+        "mdd_fraction": 0.011906694111171179,
+        "cvar95_loss_fraction": 0.005178134302845547,
+        "trade_count": 15,
+        "fees_already_included": true,
+        "return_mae": 0.002293565404672866,
+        "brier": 0.23643953551290675,
+        "interval90_coverage": 0.9252873563218391,
+        "adverse_mae": 0.0014779472094327514,
+        "expected_net_per_trade": -0.0006926941846814259,
+        "expected_net_double_cost": -0.0007704625908972344,
+        "directional_accuracy": 0.46551724137931033,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "88788031ee8a056f4d7fdb19fd466ac9ed96bc5b079becb35cef786bc98aac16"
+    },
+    {
+      "key": "60:FULL:ridge",
+      "walk_forward_net": 0.0001359762420414922,
+      "holdout": {
+        "net_compounded_return": -0.01498560370649249,
+        "mdd_fraction": 0.018447176014580347,
+        "cvar95_loss_fraction": 0.006784041557530379,
+        "trade_count": 15,
+        "fees_already_included": true,
+        "return_mae": 0.002458785487468341,
+        "brier": 0.25507121426457396,
+        "interval90_coverage": 0.8793103448275862,
+        "adverse_mae": 0.0014762305088558585,
+        "expected_net_per_trade": -0.0010009704963997391,
+        "expected_net_double_cost": -0.0010787312195059064,
+        "directional_accuracy": 0.43103448275862066,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "c214193bbc1d82b10fa0399bfbeabb769fa49724b80e998e2b5923bc68b74fcb"
+    },
+    {
+      "key": "60:FULL:logistic",
+      "walk_forward_net": 0.0004034123241763253,
+      "holdout": {
+        "net_compounded_return": -0.016464167286244558,
+        "mdd_fraction": 0.018447176014580347,
+        "cvar95_loss_fraction": 0.006784041557530379,
+        "trade_count": 15,
+        "fees_already_included": true,
+        "return_mae": 0.0023518815220742928,
+        "brier": 0.24597025291293798,
+        "interval90_coverage": 0.9080459770114943,
+        "adverse_mae": 0.0014943601931763746,
+        "expected_net_per_trade": -0.0011009822370341739,
+        "expected_net_double_cost": -0.0011787509592283882,
+        "directional_accuracy": 0.4425287356321839,
+        "evaluated_rows": 174,
+        "execution_backtest": false
+      },
+      "model_hash": "aa22e8aa0788d91516d0c9e659ea5c451e5be24eae6ad6cab85d8313ffb6f4bf"
+    }
+  ],
+  "optional_trees": {
+    "LightGBM": {
+      "installed": false,
+      "eligible": false,
+      "status": "SKIPPED_INSUFFICIENT_REVIEWED_REAL_DATA"
+    },
+    "XGBoost": {
+      "installed": false,
+      "eligible": false,
+      "status": "SKIPPED_INSUFFICIENT_REVIEWED_REAL_DATA"
+    }
+  },
+  "pre_holdout_choices": {
+    "5": {
+      "candidate": "5:FULL:logistic",
+      "incremental_net_vs_technical": 4.157432331868095e-05,
+      "status": "RESEARCH_CANDIDATE_ONLY_NOT_RELEASE_APPROVAL"
+    },
+    "15": {
+      "candidate": "15:TECHNICAL:ridge",
+      "incremental_net_vs_technical": 0,
+      "status": "RESEARCH_CANDIDATE_ONLY_NOT_RELEASE_APPROVAL"
+    },
+    "60": {
+      "candidate": "60:TECHNICAL:logistic",
+      "incremental_net_vs_technical": 0,
+      "status": "RESEARCH_CANDIDATE_ONLY_NOT_RELEASE_APPROVAL"
+    }
+  },
+  "reference_baselines": {
+    "5": {
+      "NO_TRADE": {
+        "trade_count": 0,
+        "net_compounded_return": 0.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_fraction": null
+      },
+      "ALWAYS_LONG": {
+        "net_compounded_return": -0.02762798058130911,
+        "mdd_fraction": 0.029123122408816426,
+        "cvar95_loss_fraction": 0.0015957544486645684,
+        "trade_count": 174,
+        "fees_already_included": true
+      },
+      "MOMENTUM_5M": {
+        "net_compounded_return": -0.011487970922497426,
+        "mdd_fraction": 0.013079918504089183,
+        "cvar95_loss_fraction": 0.0014465964502357938,
+        "trade_count": 174,
+        "fees_already_included": true
+      }
+    },
+    "15": {
+      "NO_TRADE": {
+        "trade_count": 0,
+        "net_compounded_return": 0.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_fraction": null
+      },
+      "ALWAYS_LONG": {
+        "net_compounded_return": -0.01881288216815369,
+        "mdd_fraction": 0.021916373389045618,
+        "cvar95_loss_fraction": 0.003179653601610067,
+        "trade_count": 58,
+        "fees_already_included": true
+      },
+      "MOMENTUM_5M": {
+        "net_compounded_return": -0.0002970670442901113,
+        "mdd_fraction": 0.005493621189271991,
+        "cvar95_loss_fraction": 0.002868649391249214,
+        "trade_count": 58,
+        "fees_already_included": true
+      }
+    },
+    "60": {
+      "NO_TRADE": {
+        "trade_count": 0,
+        "net_compounded_return": 0.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_fraction": null
+      },
+      "ALWAYS_LONG": {
+        "net_compounded_return": -0.016601953966151384,
+        "mdd_fraction": 0.019245107441951514,
+        "cvar95_loss_fraction": 0.006784041557530379,
+        "trade_count": 15,
+        "fees_already_included": true
+      },
+      "MOMENTUM_5M": {
+        "net_compounded_return": -0.020175015938377894,
+        "mdd_fraction": 0.020175015938377894,
+        "cvar95_loss_fraction": 0.0049279070990618425,
+        "trade_count": 15,
+        "fees_already_included": true
+      }
+    }
+  },
+  "feature_group_coverage": {
+    "technical": 3472,
+    "macro": 868,
+    "news": 158
+  },
+  "engine_shadow": {
+    "decision_id": "bplus-1a1f5e1556b12e36c0f82f5f7c246ace",
+    "numeric_shadow_hash": "a9303a1869fb6f1bcd94c244d5e351d4d4ccbaf726208840ee34cf1d6294b895",
+    "numeric_prediction_hash": "7baefcf3e610c260726ffa6e94b57e6f34607738978a2e1c20dac2365c9ab934",
+    "engine_side": "FLAT",
+    "engine_quantity": 0,
+    "fake_fills": 0,
+    "stage1_approved": false,
+    "execution_permitted": false,
+    "scope": "SYNTHETIC_EMPTY_STRATEGY_REGISTRY"
+  },
+  "shadow_hash": "cd2e9ae49a5f1edee62e19df7b9087085f5170eb48f4b9ba9b8d875097769079",
+  "shadow_side": "FLAT",
+  "shadow_quantity": 0,
+  "actual_data_audit": {
+    "status": "BLOCKED_NO_TRAINING",
+    "training_attempted": false,
+    "source_manifest_hash": "8722950dd1be22dd085a993988dbaf4aee780d5c46a91ddf78b89cac630722b7",
+    "stage1_decision": {
+      "A": "COMPLETED_CONDITIONAL_MNQ_CLOCK_CALENDAR",
+      "B": "COMPLETED_SOURCE_QUALIFICATION",
+      "C": "REAL_TWO_FEATURE_PIT_JOIN_COMPLETED_CONDITIONAL_PRICE_CLOCK",
+      "actual_rows_15m": 2116,
+      "actual_rows_1m": 31809,
+      "actual_rows_5m": 6356,
+      "approved_for_unqualified_research": false,
+      "blocks": [
+        "LS official bar timezone/end-label definition remains unconfirmed",
+        "Full instrument-specific special-hours and no-trade/missing-bar policy not independently attested",
+        "Single contract post-thin-period filter is not a certified continuous front-month rollover map",
+        "Historical public CPI availability plus 60s research buffer is not measured historical system/feed receipt"
+      ],
+      "execution_permitted": false,
+      "pit_features": 2,
+      "price_only_misrepresented_as_integrated": false,
+      "price_range_utc": [
+        "2026-09-14T05:00:00+00:00",
+        "2026-10-15T06:19:00+00:00"
+      ],
+      "real_event_rows": 18,
+      "source_class_counts": {
+        "CONDITIONAL": 25,
+        "NOT_PIT_SAFE": 74,
+        "PIT_READY": 2
+      },
+      "stage1": "BLOCKED",
+      "synthetic_data_used": false
+    },
+    "files": {
+      "mnq_axis1_1m.csv.gz": {
+        "rows": 31809,
+        "sha256": "f3e902f92374f60a2ae5dd496685558c490a3cde76422fda96283b9cacab87c5",
+        "columns": [
+          "contract",
+          "local_close_label",
+          "utc_close_candidate",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "source",
+          "research_approved",
+          "decision_time_utc",
+          "session_date",
+          "segment_id",
+          "segment_start",
+          "return_1m",
+          "price_received_at_utc",
+          "price_time_status",
+          "price_availability_status",
+          "calendar_status",
+          "execution_permitted",
+          "session_complete_under_regular_template",
+          "m5__open",
+          "m5__high",
+          "m5__low",
+          "m5__close",
+          "m5__volume",
+          "m5__feature_available_at_utc",
+          "m5__missing",
+          "m15__open",
+          "m15__high",
+          "m15__low",
+          "m15__close",
+          "m15__volume",
+          "m15__feature_available_at_utc",
+          "m15__missing",
+          "axis1__BLS_CPI_ALL_NSA_INDEX",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__missing",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__available_at_utc",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__published_at_utc",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__observed_for",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__source_id",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__vintage_id",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__evidence_sha256",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__age_seconds",
+          "axis1__BLS_CPI_CORE_NSA_INDEX",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__missing",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__available_at_utc",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__published_at_utc",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__observed_for",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__source_id",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__vintage_id",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__evidence_sha256",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__age_seconds",
+          "axis1_features_attached",
+          "axis1_nonmissing_features",
+          "partition",
+          "split",
+          "target_return_5m",
+          "target_end_5m_utc",
+          "target_return_5m__missing",
+          "target_return_15m",
+          "target_end_15m_utc",
+          "target_return_15m__missing"
+        ]
+      },
+      "mnq_axis1_5m.csv.gz": {
+        "rows": 6356,
+        "sha256": "dcd6123653106ff2bb00c81a2b44fc2feac06e10948fa12712dc38bd52c5336d",
+        "columns": [
+          "decision_time_utc",
+          "segment_id",
+          "session_date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "input_bars",
+          "source_start_utc",
+          "feature_available_at_utc",
+          "execution_permitted",
+          "axis1__BLS_CPI_ALL_NSA_INDEX",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__missing",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__available_at_utc",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__published_at_utc",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__observed_for",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__source_id",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__vintage_id",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__evidence_sha256",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__age_seconds",
+          "axis1__BLS_CPI_CORE_NSA_INDEX",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__missing",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__available_at_utc",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__published_at_utc",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__observed_for",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__source_id",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__vintage_id",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__evidence_sha256",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__age_seconds",
+          "axis1_features_attached",
+          "axis1_nonmissing_features",
+          "research_approved",
+          "partition",
+          "split",
+          "target_return_5m",
+          "target_end_5m_utc",
+          "target_return_5m__missing",
+          "target_return_15m",
+          "target_end_15m_utc",
+          "target_return_15m__missing"
+        ]
+      },
+      "mnq_axis1_15m.csv.gz": {
+        "rows": 2116,
+        "sha256": "055d679860efd45c3bd915b5c9dbaca9527bb9aac3e7fb2525380f0ed522e9b2",
+        "columns": [
+          "decision_time_utc",
+          "segment_id",
+          "session_date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "input_bars",
+          "source_start_utc",
+          "feature_available_at_utc",
+          "execution_permitted",
+          "axis1__BLS_CPI_ALL_NSA_INDEX",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__missing",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__available_at_utc",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__published_at_utc",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__observed_for",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__source_id",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__vintage_id",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__evidence_sha256",
+          "axis1__BLS_CPI_ALL_NSA_INDEX__age_seconds",
+          "axis1__BLS_CPI_CORE_NSA_INDEX",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__missing",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__available_at_utc",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__published_at_utc",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__observed_for",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__source_id",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__vintage_id",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__evidence_sha256",
+          "axis1__BLS_CPI_CORE_NSA_INDEX__age_seconds",
+          "axis1_features_attached",
+          "axis1_nonmissing_features",
+          "research_approved",
+          "partition",
+          "split",
+          "target_return_5m",
+          "target_end_5m_utc",
+          "target_return_5m__missing",
+          "target_return_15m",
+          "target_end_15m_utc",
+          "target_return_15m__missing"
+        ]
+      }
+    },
+    "verified_numeric_ml_features": 0,
+    "reason": "Actual single MNQ contract and public CPI receipt estimates cannot become verified NQ continuous plus measured-receipt features",
+    "execution_permitted": false
+  },
+  "real_model_adoptions": 0,
+  "validated_registry_entries": 0,
+  "synthetic_registration_rejected": true,
+  "execution_permitted": false,
+  "reproducibility_hash": "91ea3898bc80b7c2c3e86259bcee655b500ee3970b660279325d462709fe4421",
+  "two_run_file_hash_parity": {
+    "study_report.json": true,
+    "shadow.json": true,
+    "summary.json": true,
+    "feature_example.json": true,
+    "feature_dictionary.json": true,
+    "models.json": true
+  }
+}

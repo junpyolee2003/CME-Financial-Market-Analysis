@@ -1,0 +1,250 @@
+{
+  "scope": "SYNTHETIC_QA_ONLY",
+  "bundle": {
+    "version": "bplus.linear.v1",
+    "feature_version": "bplus.numeric.v1",
+    "kind": "ridge",
+    "horizon_minutes": 15,
+    "transform": {
+      "names": [
+        "5m.return1",
+        "5m.realized_vol20",
+        "5m.volume_ratio20",
+        "5m.ma20_distance_atr"
+      ],
+      "median": [
+        -3.5755177390809967e-06,
+        0.000714549438622998,
+        0.991304347826087,
+        -0.08698658005323523
+      ],
+      "mean": [
+        -1.7632266471237707e-06,
+        0.000708905718041102,
+        0.9955017548886184,
+        -0.06318543017946103
+      ],
+      "scale": [
+        0.0007440230706203189,
+        0.00011006531527625471,
+        0.07486572471182616,
+        2.1067875996424306
+      ],
+      "selection": "TRAIN_ONLY_ABSOLUTE_COVARIANCE",
+      "imputation": "TRAIN_MEDIAN_WITH_EXPLICIT_MISSING_INDICATORS"
+    },
+    "head": {
+      "coef": [
+        0.00016971649556926654,
+        0.00013648820027280643,
+        -4.86171085152833e-05,
+        -4.994934340623756e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "intercept": -5.996700644439946e-06
+    },
+    "adverse_heads": {
+      "LONG": {
+        "coef": [
+          -0.00010191271975089563,
+          -4.2805495071065314e-05,
+          8.800687526577117e-05,
+          4.6823381316605714e-05,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "intercept": 0.0009283885996479376
+      },
+      "SHORT": {
+        "coef": [
+          0.00013056177398311158,
+          9.50357748360264e-05,
+          1.0336818406365317e-05,
+          -8.61432357593463e-06,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "intercept": 0.000927070117820757
+      }
+    },
+    "calibrator": {
+      "version": "sigmoid.chronological.v1",
+      "slope": -1324.9335414815305,
+      "intercept": -0.3863961556856367,
+      "rows": 60,
+      "start": "2026-09-03T21:10:00+00:00",
+      "end": "2026-09-04T02:05:00+00:00"
+    },
+    "return_residual_q90": 0.002339699762197142,
+    "positive_mean": 0.001196317601160525,
+    "negative_mean": -0.0011655101696990662,
+    "alpha": 0.1,
+    "scope": "SYNTHETIC_QA_ONLY",
+    "data_hash": "66e363f44e284180e84c061a0b73ea2d51d4413ed4eaf3a387a6044ed8c81c62",
+    "fit_end_utc": "2026-09-03T20:50:00+00:00",
+    "fit_label_end_utc": "2026-09-03T21:05:00+00:00",
+    "calibration_label_end_utc": "2026-09-04T02:20:00+00:00",
+    "training_rows": 607,
+    "calibration_rows": 60,
+    "release_status": "RESEARCH",
+    "execution_permitted": false,
+    "model_hash": "a0273fa4c05ad0a97cfaae16d4dcdc95b1941018a31cc90b8218a5326a36bb8f"
+  },
+  "features": {
+    "version": "bplus.numeric.v1",
+    "decision_time_utc": "2026-09-04T18:35:00+00:00",
+    "values": {
+      "5m.ma20_distance_atr": -0.6459895265837986,
+      "5m.realized_vol20": 0.0006267349647047622,
+      "5m.return1": -0.00040054051358866455,
+      "5m.volume_ratio20": 0.9304347826086956,
+      "news.direction_score": null,
+      "news.uncertainty": null,
+      "vix": 18.209649775473338
+    },
+    "missing_mask": {
+      "5m.ma20_distance_atr": false,
+      "5m.realized_vol20": false,
+      "5m.return1": false,
+      "5m.volume_ratio20": false,
+      "news.direction_score": true,
+      "news.uncertainty": true,
+      "vix": false
+    },
+    "missing_reasons": {
+      "news.direction_score": "SOURCE_MISSING",
+      "news.uncertainty": "SOURCE_MISSING"
+    },
+    "provenance": {
+      "5m.ma20_distance_atr": {
+        "name": "5m.ma20_distance_atr",
+        "value": -0.6459895265837986,
+        "observed_at": "2026-09-04T18:35:00+00:00",
+        "published_at": "2026-09-04T18:35:00+00:00",
+        "received_at": "2026-09-04T18:35:00+00:00",
+        "available_at": "2026-09-04T18:35:00+00:00",
+        "source": "SYNTHETIC_GENERATOR",
+        "source_hash": "4b89c8270342ba2160afeae99fa5dc814ead64af5ac562348083a429cbfd42d8",
+        "transform_version": "qa.features.v1",
+        "revision": "1",
+        "unit": "ratio",
+        "role": "SYNTHETIC_QA_ONLY",
+        "corrected_at": null,
+        "availability_basis": "MEASURED_RECEIPT",
+        "evidence_json": null
+      },
+      "5m.realized_vol20": {
+        "name": "5m.realized_vol20",
+        "value": 0.0006267349647047622,
+        "observed_at": "2026-09-04T18:35:00+00:00",
+        "published_at": "2026-09-04T18:35:00+00:00",
+        "received_at": "2026-09-04T18:35:00+00:00",
+        "available_at": "2026-09-04T18:35:00+00:00",
+        "source": "SYNTHETIC_GENERATOR",
+        "source_hash": "4b89c8270342ba2160afeae99fa5dc814ead64af5ac562348083a429cbfd42d8",
+        "transform_version": "qa.features.v1",
+        "revision": "1",
+        "unit": "fraction",
+        "role": "SYNTHETIC_QA_ONLY",
+        "corrected_at": null,
+        "availability_basis": "MEASURED_RECEIPT",
+        "evidence_json": null
+      },
+      "5m.return1": {
+        "name": "5m.return1",
+        "value": -0.00040054051358866455,
+        "observed_at": "2026-09-04T18:35:00+00:00",
+        "published_at": "2026-09-04T18:35:00+00:00",
+        "received_at": "2026-09-04T18:35:00+00:00",
+        "available_at": "2026-09-04T18:35:00+00:00",
+        "source": "SYNTHETIC_GENERATOR",
+        "source_hash": "4b89c8270342ba2160afeae99fa5dc814ead64af5ac562348083a429cbfd42d8",
+        "transform_version": "qa.features.v1",
+        "revision": "1",
+        "unit": "fraction",
+        "role": "SYNTHETIC_QA_ONLY",
+        "corrected_at": null,
+        "availability_basis": "MEASURED_RECEIPT",
+        "evidence_json": null
+      },
+      "5m.volume_ratio20": {
+        "name": "5m.volume_ratio20",
+        "value": 0.9304347826086956,
+        "observed_at": "2026-09-04T18:35:00+00:00",
+        "published_at": "2026-09-04T18:35:00+00:00",
+        "received_at": "2026-09-04T18:35:00+00:00",
+        "available_at": "2026-09-04T18:35:00+00:00",
+        "source": "SYNTHETIC_GENERATOR",
+        "source_hash": "4b89c8270342ba2160afeae99fa5dc814ead64af5ac562348083a429cbfd42d8",
+        "transform_version": "qa.features.v1",
+        "revision": "1",
+        "unit": "ratio",
+        "role": "SYNTHETIC_QA_ONLY",
+        "corrected_at": null,
+        "availability_basis": "MEASURED_RECEIPT",
+        "evidence_json": null
+      },
+      "news.direction_score": {
+        "name": "news.direction_score",
+        "value": null,
+        "observed_at": "2026-09-04T18:35:00+00:00",
+        "published_at": "2026-09-04T18:35:00+00:00",
+        "received_at": "2026-09-04T18:35:00+00:00",
+        "available_at": "2026-09-04T18:35:00+00:00",
+        "source": "SYNTHETIC_GENERATOR",
+        "source_hash": "4b89c8270342ba2160afeae99fa5dc814ead64af5ac562348083a429cbfd42d8",
+        "transform_version": "qa.features.v1",
+        "revision": "1",
+        "unit": "score_or_count",
+        "role": "SYNTHETIC_QA_ONLY",
+        "corrected_at": null,
+        "availability_basis": "MEASURED_RECEIPT",
+        "evidence_json": null
+      },
+      "news.uncertainty": {
+        "name": "news.uncertainty",
+        "value": null,
+        "observed_at": "2026-09-04T18:35:00+00:00",
+        "published_at": "2026-09-04T18:35:00+00:00",
+        "received_at": "2026-09-04T18:35:00+00:00",
+        "available_at": "2026-09-04T18:35:00+00:00",
+        "source": "SYNTHETIC_GENERATOR",
+        "source_hash": "4b89c8270342ba2160afeae99fa5dc814ead64af5ac562348083a429cbfd42d8",
+        "transform_version": "qa.features.v1",
+        "revision": "1",
+        "unit": "score_or_count",
+        "role": "SYNTHETIC_QA_ONLY",
+        "corrected_at": null,
+        "availability_basis": "MEASURED_RECEIPT",
+        "evidence_json": null
+      },
+      "vix": {
+        "name": "vix",
+        "value": 18.209649775473338,
+        "observed_at": "2026-09-04T18:35:00+00:00",
+        "published_at": "2026-09-04T18:35:00+00:00",
+        "received_at": "2026-09-04T18:35:00+00:00",
+        "available_at": "2026-09-04T18:35:00+00:00",
+        "source": "SYNTHETIC_GENERATOR",
+        "source_hash": "4b89c8270342ba2160afeae99fa5dc814ead64af5ac562348083a429cbfd42d8",
+        "transform_version": "qa.features.v1",
+        "revision": "1",
+        "unit": "source_declared",
+        "role": "SYNTHETIC_QA_ONLY",
+        "corrected_at": null,
+        "availability_basis": "MEASURED_RECEIPT",
+        "evidence_json": null
+      }
+    },
+    "all_requested_features_pit_verified": false,
+    "execution_permitted": false,
+    "feature_vector_hash": "c3e243facb47bc36aaac17b48f7d0bc041aa275708bc90b4ba50fead5b0a3950"
+  }
+}
