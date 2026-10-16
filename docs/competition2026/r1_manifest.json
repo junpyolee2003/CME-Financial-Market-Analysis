@@ -5,7 +5,7 @@
   "source_sha256": {
     "services/trading/bplus/quant/r1/__init__.py": "3d7eb0d502165d51a26446657042cc2dbb8b80f053b154140a12531124029555",
     "services/trading/bplus/quant/r1/__main__.py": "154b78c1b5c3a2d5488de977f38428c543d47804c3b30294cf0f6310c1b38a25",
-    "services/trading/bplus/quant/r1/collector.py": "08616f0bc8826a416aa2bbf8ea558a2bf113c17c1ed168539b116945247e064d",
+    "services/trading/bplus/quant/r1/collector.py": "992e8c8f54f90b7d164c65bdf06e14987e3276ed130d83a8a504186070325d34",
     "services/trading/bplus/quant/r1/comparison.py": "95316292ac4d2e443ba47c3e7d1f4d8b0db5c4db309023c1ea8429d116d44160",
     "services/trading/bplus/quant/r1/features.py": "17c0f8e58092d652154d75f6c5dc0513ccf9209e6fa2a505888b97ebb94af326",
     "services/trading/bplus/quant/r1/nq_pipeline.py": "b216865ac37747c636508e3e82b5487c3f50d9950280d017dca4816d829c462a",
@@ -20,7 +20,9 @@
     "services/trading/bplus/quant/core_ml/nq_import.py": "eac778e73e6095a6258c06f17396178487a728d0aafc5eccd11d8facbb1125c2",
     "services/trading/bplus/quant/learning.py": "ff3c58ccb5cb7d04167002d527e078f6a289d980b3fe53602ace21c3e3e68cd8",
     "services/api/trading.py": "0dfd8bec29add79651ecfddf5d8e8e3f6eb25cd002eba648327f523f8480f1e9",
-    "scripts/validate_r1_programgarden.py": "e13eae0288102cf095bf13871de18463b10116dd8c1f71e38e02aadbb3eba10c"
+    "scripts/validate_r1_programgarden.py": "e13eae0288102cf095bf13871de18463b10116dd8c1f71e38e02aadbb3eba10c",
+    "services/trading/bplus/quant/r1/signatures.py": "2cc033b90b278972306fea4b87175f77b05c7db41be59577ea2b12efff2f6940",
+    "requirements-mnq.txt": "d4c505409c6b38b2123eb13eb83217955aa5a7a16a7fc161cebc32a666dd0bc4"
   },
   "source_data_hash": "5ccd589bf3233ce6ffecb4d9266cf512c8e89cbe91feb77aa81835480509bc0d",
   "feature_data_hash": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
@@ -54,6 +56,7 @@
   "external_broker_account_requests": 0,
   "execution_permitted": false,
   "precommit_head": "acf82b7ed5fbd03193e823fa3f93598e5fcf1607",
-  "execution_commit": "e9aa438fcf08ddb431cb130b1067c06a9731bb05",
-  "manifest_hash": "584267713e99454041bd002c9edc5455f89e55cca2790fdf9695e45c0ae8e4d9"
+  "execution_commit": "cdc032b70d18c99b4c72cb8628704546d6e6a08e",
+  "initial_implementation_commit": "e9aa438fcf08ddb431cb130b1067c06a9731bb05",
+  "manifest_hash": "ecc57712e670bad59004ad892005de9c9a24fab4d05cd15cf8557b516ad94643"
 }

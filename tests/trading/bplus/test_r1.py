@@ -203,3 +203,13 @@ def test_legacy_forward_entry_also_rejects_shortened_60m_labels(tmp_path,models)
     bad={'decision_time_utc':at.isoformat(),'labels':{'60':{'label_start_utc':at.isoformat(),'label_end_utc':(at+timedelta(minutes=5)).isoformat()}}}
     with pytest.raises(ValueError,match='TARGET_CLOCK'):l.outcome(bad,clock=at+timedelta(minutes=6))
     assert l.status()['outcomes']==0
+
+def test_real_mode_unsigned_or_tampered_producer_records_rejected():
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from services.trading.bplus.quant.r1.signatures import verify_record,message_bytes
+    # New ephemeral QA key, not user credentials; no Collector/live-row counter.
+    key=Ed25519PrivateKey.generate();source={'fixture':False,'producer_public_key_hex':key.public_key().public_bytes_raw().hex()};record=bar(0)
+    with pytest.raises(ValueError,match='UNSIGNED'):verify_record(source,record)
+    signed=record|{'signature_hex':key.sign(message_bytes(record)).hex()};assert verify_record(source,signed)
+    with pytest.raises(ValueError,match='INVALID_SOURCE'):verify_record(source,signed|{'close':20001})
+    assert verify_record({'fixture':True},record) is False

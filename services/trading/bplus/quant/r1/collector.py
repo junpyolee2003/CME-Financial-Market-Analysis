@@ -9,13 +9,14 @@ from datetime import datetime,timezone,timedelta
 from urllib.parse import urlsplit
 import pandas as pd
 from .sessions import SessionCalendar
+from .signatures import verify_record
 from ..core_ml.forward import ForwardLedger
 from ..core_ml.portable import core_digest
 from ..contract import timestamp,DICTIONARY
 from ..retrospective.features import indicator_frame
 from ..retrospective import VERSION
 
-ALLOWED={'source_id','contract','bar_close_time_utc','provider_published_at','producer_received_at','open','high','low','close','volume','revision','complete','interval_minutes'}
+ALLOWED={'source_id','contract','bar_close_time_utc','provider_published_at','producer_received_at','open','high','low','close','volume','revision','complete','interval_minutes','signature_hex'}
 def clock():return datetime.now(timezone.utc)
 
 class Collector:
@@ -66,16 +67,18 @@ class Collector:
     def source_allowed(self):
         s=self.source;u=urlsplit(s.get('source_url',''))
         blocked=any(v in (u.hostname or '').lower() for v in ('ls-sec','ebest','xing','lsfinance')) or any(v in u.path.lower() for v in ('account','order','balance','position','cancel','amend'))
-        return bool(s.get('rights_reviewed') is True and s.get('license_reference') and len(s.get('evidence_sha256',''))==64 and all(c in '0123456789abcdefABCDEF' for c in s['evidence_sha256']) and s.get('source_id') and u.scheme=='https' and u.hostname and not u.username and not u.password and not u.query and not blocked)
+        identified=s.get('fixture') is True or (len(s.get('producer_public_key_hex',''))==64 and all(c in '0123456789abcdefABCDEF' for c in s['producer_public_key_hex']))
+        return bool(identified and s.get('rights_reviewed') is True and s.get('license_reference') and len(s.get('evidence_sha256',''))==64 and all(c in '0123456789abcdefABCDEF' for c in s['evidence_sha256']) and s.get('source_id') and u.scheme=='https' and u.hostname and not u.username and not u.password and not u.query and not blocked)
     def observe(self,payload,*,now=None):
         now=now or clock();self.acquire(now)
         if not set(payload)<=ALLOWED:raise ValueError('SOURCE_RECORD_SCHEMA_FIELDS')
         if not self.source_allowed():raise ValueError('NO_AUTHORIZED_MARKET_DATA_ONLY_SOURCE')
+        authenticated=verify_record(self.source,payload)
         close=timestamp(payload['bar_close_time_utc']);pub=payload.get('provider_published_at');r=dict(payload);r['received_at']=now.isoformat();r['first_seen_at']=now.isoformat()
         r['bar_close_time_utc']=close.isoformat()
         for field in ('provider_published_at','producer_received_at'):
             if r.get(field):r[field]=timestamp(r[field]).isoformat()
-        key=payload.get('source_id','')+':'+payload.get('contract','')+':'+close.isoformat();hashbody={k:v for k,v in r.items() if k not in ('producer_received_at','received_at','first_seen_at')};bh=core_digest(hashbody)
+        key=payload.get('source_id','')+':'+payload.get('contract','')+':'+close.isoformat();hashbody={k:v for k,v in r.items() if k not in ('producer_received_at','received_at','first_seen_at','signature_hex')};bh=core_digest(hashbody)
         reason=None;sess=self.calendar.at(close)
         if payload.get('source_id')!=self.source['source_id']:reason='UNIDENTIFIED_SOURCE'
         elif payload.get('contract')!='MNQZ26':reason='UNKNOWN_OR_ROLLED_CONTRACT'
@@ -100,7 +103,7 @@ class Collector:
                 if close<=timestamp(prev['bar_close_time_utc']) and not revisions:reason='NONMONOTONE_OR_LATE'
                 prior_session=self.calendar.at(prev['bar_close_time_utc'])
                 if close-timestamp(prev['bar_close_time_utc'])!=timedelta(minutes=1) or sess!=prior_session:segment+=1
-            r.update(source_hash=bh,session_date=sess['session_date'] if sess else None,segment_id=segment)
+            r.update(producer_signature_verified=authenticated,source_hash=bh,session_date=sess['session_date'] if sess else None,segment_id=segment)
             db.execute('INSERT INTO raw(bar_key,body_hash,payload,received,status,segment) VALUES(?,?,?,?,?,?)',(key,bh,json.dumps(r,sort_keys=True),now.isoformat(),reason or 'ACCEPTED',segment))
             self.event(db,now,reason or 'ACCEPTED',{'hash':bh,'bar_close':close.isoformat(),'received':now.isoformat()})
         if reason:return reason
@@ -185,7 +188,7 @@ class Collector:
             'forward_live_received_rows':0 if fixture else len(rows),'fixture_received_rows':len(rows) if fixture else 0,
             'forward_predictions_preregistered':0 if fixture else sum(x['predictions'] for x in counts.values()),
             'matured_future_outcomes':0 if fixture else sum(x['matured_horizon_outcomes'] for x in counts.values()),'per_horizon':counts,
-            'provider_verified':False,'source_configuration_reviewed':self.source_allowed(),'raw_records':len(records),'audit_events':events,'rejected_outcomes':rejects,
+            'provider_verified':False,'producer_signatures_verified':bool(rows) and all(r.get('producer_signature_verified') for r in rows),'source_configuration_reviewed':self.source_allowed(),'raw_records':len(records),'audit_events':events,'rejected_outcomes':rejects,
             'data_age_distribution_seconds':{'min':min(lags),'max':max(lags),'median':lags[len(lags)//2]} if lags else None,
             'first_received_utc':rows[0]['received_at'] if rows else None,'last_received_utc':rows[-1]['received_at'] if rows else None,
             'audit_chain_tip':self.verify_audit(),'hosted_background_worker_installed':False,'research_approved':False,'registry_approved':False,'execution_permitted':False}
