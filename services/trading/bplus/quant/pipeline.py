@@ -9,17 +9,16 @@ from .features import PriceObservation,feature_row
 from .news import NewsFact,ScheduledScenario,news_cells,scenario_cells
 from ..validation import content_hash
 
-def build_snapshot(*,decision_time_utc,nq_5m=(),nq_daily=(),external=(),news=(),scenarios=()):
+def build_snapshot(*,decision_time_utc,nq_5m=(),nq_daily=(),external=(),news=(),scenarios=(),include_input_audit=True):
     numeric_news,news_audit=news_cells(news,decision_time_utc)
     result=feature_row(nq_5m,decision_time_utc,[*external,*numeric_news,*scenario_cells(scenarios,decision_time_utc)],daily=nq_daily)
     # Resolver/extractor versions and source document hashes travel with the features.
     data={k:v for k,v in result.items() if k!='feature_vector_hash'}
     data['news_audit']=news_audit
-    data['input_snapshot_hash']=content_hash({'nq_5m':[asdict(x) for x in nq_5m], 'nq_daily':[asdict(x) for x in nq_daily],
-        'external':[asdict(x) for x in external],'news':[asdict(x) for x in news],'scenarios':[asdict(x) for x in scenarios]})
+    audit_hash=content_hash({'nq_5m':[asdict(x) for x in nq_5m], 'nq_daily':[asdict(x) for x in nq_daily],
+        'external':[asdict(x) for x in external],'news':[asdict(x) for x in news],'scenarios':[asdict(x) for x in scenarios]}) if include_input_audit else None
     # No future record bytes in the effective snapshot hash: future arrivals must
     # not change an earlier decision. Full immutable input envelope hash is audit-only.
-    audit_hash=data.pop('input_snapshot_hash')
     return {**data,'feature_vector_hash':content_hash(data)},audit_hash
 
 def from_envelope(envelope):

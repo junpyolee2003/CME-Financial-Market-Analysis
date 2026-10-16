@@ -136,7 +136,8 @@ def validate_rows(rows,scope):
             if c['received_at'] is None or c['availability_basis']!='MEASURED_RECEIPT' or max(timestamp(c['available_at']),timestamp(c['received_at']),timestamp(c['published_at']),timestamp(c['corrected_at'] or c['published_at']))>timestamp(r['decision_time_utc']):raise ValueError('PIT_FEATURE_LEAKAGE')
             if c['role']!=('SYNTHETIC_QA_ONLY' if scope=='SYNTHETIC_QA_ONLY' else 'VERIFIED_PIT'):raise ValueError('UNQUALIFIED_STUDY_SOURCE')
         for h,label in r['labels'].items():
-            if timestamp(label['label_end_utc'])-timestamp(r['decision_time_utc'])!=__import__('datetime').timedelta(minutes=int(h)):raise ValueError('TARGET_HORIZON_MISMATCH')
+            start=timestamp(label.get('label_start_utc',r['decision_time_utc']));decision=timestamp(r['decision_time_utc'])
+            if timestamp(label['label_end_utc'])-start!=__import__('datetime').timedelta(minutes=int(h)) or not start<=decision<start+__import__('datetime').timedelta(minutes=5):raise ValueError('TARGET_HORIZON_MISMATCH')
             if not all(math.isfinite(label[n]) for n in ('return','execution_return','entry_price','adverse_long','adverse_short')) or label['entry_price']<=0:raise ValueError('INVALID_TARGET')
 
 def reserve_holdout_samples(ledger,rows,plan_hash):

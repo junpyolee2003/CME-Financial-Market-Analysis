@@ -222,3 +222,21 @@ def test_daily_frame_uses_daily_history_and_ma200(data):
     daily=[replace(x,close_time=(base+timedelta(days=i)).isoformat(),received_at=(base+timedelta(days=i)).isoformat()) for i,x in enumerate(p[:210])]
     cells=technical_cells(daily,'1d',daily[-1].close_time)
     assert next(c.value for c in cells if c.name=='1d.ma200_distance_atr') is not None
+
+def test_raw_dataset_builder_respects_receipt_delay_and_common_targets(data):
+    from services.trading.bplus.quant.dataset import build_dataset
+    _,p,m=data
+    # Receipts after close are available at the explicitly fixed decision delay.
+    p=[replace(x,received_at=(timestamp(x.close_time)+timedelta(seconds=2)).isoformat()) for x in p[:65]]
+    rows,meta=build_dataset(nq_5m=p,mnq_5m=m[:65],decision_delay_seconds=3)
+    assert rows and meta['source_scope']=='SYNTHETIC_QA_ONLY' and not meta['training_approval_granted']
+    validate_rows(rows,'SYNTHETIC_QA_ONLY')
+    assert all(set(r['labels'])=={'5','15','60'} for r in rows)
+    assert all(timestamp(c['available_at'])<=timestamp(r['decision_time_utc']) for r in rows for c in r['features']['provenance'].values())
+
+def test_raw_dataset_builder_cannot_promote_conditional_prices(data):
+    from services.trading.bplus.quant.dataset import build_dataset
+    _,p,m=data;p=[replace(x,role='CONDITIONAL') for x in p[:65]]
+    rows,meta=build_dataset(nq_5m=p,mnq_5m=m[:65])
+    assert rows and meta['source_scope']=='CONDITIONAL'
+    with pytest.raises(ValueError):validate_rows(rows,'SYNTHETIC_QA_ONLY')

@@ -8,7 +8,7 @@
 
 | 영역 | 코드/행동 | 경계 |
 |---|---|---|
-| 통합 계약 | `quant/contract.py`, `pipeline.py`: 132개 수치 특징 사전, 타입·단위·해시·소스·변환/수정 버전, 발표/수신/가용시각, 결측 마스크 | 자료 없음은 null, UNKNOWN_RECEIPT·추정 수신·stale·충돌 제외 |
+| 통합 계약 | `quant/contract.py`, `pipeline.py`, `dataset.py`: 132개 수치 특징 사전, 타입·단위·해시·소스·변환/수정 버전, 발표/수신/가용시각, 결측 마스크 | 자료 없음은 null, UNKNOWN_RECEIPT·추정 수신·stale·충돌 제외 |
 | NQ 특징 | `features.py`: 완료 NQ 5분·UTC 15분/1시간 집계·외부 완료 일봉; 기존 MA20/50/100/200·BB·Fib·확정 pivot 추세·거래량·MACD 재사용 | 불완전/공백/segment·roll 경계 보호. MNQ/Yahoo를 검증된 NQ 입력으로 바꾸지 않음 |
 | 매크로/실적 | 금리·DXY·VIX/VXN·금·은·WTI·NG·유동성/신용·CPI/PCE/고용/FOMC·EPS/매출/가이던스/AI capex의 수치 envelope | 기존 Axis1 설명 분석에 역사 PIT/수신 권한을 자동 부여하지 않음. 입력 이력은 별도 필요 |
 | 뉴스·이벤트 | `news.py`: 버전 고정 추출 인터페이스, canonical 사건 중복 제거·동일 수정본 충돌 격리, 지표 실제-당시 컨센서스, 30/90일 known-at 시나리오 | NLP 추출 모델/실시간 구독을 구현·인증했다고 주장하지 않음. 추출 점수/시장 반응/확률 분리 |
@@ -62,14 +62,14 @@ WFO상 5분 FULL/Logistic이 기술 단독 대비 소폭 나았지만 이는 인
 
 ## 실행·테스트 증거
 
-- Python trading **228개**(기존191 + 정량37) + Stage1 **26개**, 합계 **254개 통과**. 미래 시각/정정/오래된 기간 수정·수신 미상/추정치·뉴스 중복/충돌·감성 vs 반응·컨센서스 사후정보·집계/롤·타깃·학습 전 추론·변조·합성 등록 거부·결정 재현·hard stop 우선·API·홀드아웃 재사용을 검증했다.
+- Python trading **230개**(기존191 + 정량39) + Stage1 **26개**, 합계 **256개 통과**. 미래 시각/정정/오래된 기간 수정·수신 미상/추정치·뉴스 중복/충돌·감성 vs 반응·컨센서스 사후정보·집계/롤·타깃·학습 전 추론·변조·합성 등록 거부·결정 재현·hard stop 우선·API·홀드아웃 재사용을 검증했다.
 - 기존 백엔드 **244개 통과**, 로컬에 없는 과거 Git 객체 동결 비교 1개 제외. CI는 전체 이력으로 원래 검사를 수행한다.
 - Next **58개 통과**, 타입검사·production build 통과. 실제 확률·승인/실행 값을 위조한 API 응답을 관제 스키마가 거부한다.
 - 실제 ProgramGarden2.6.5 CodeNode 새 **4개**(정상·모델 변조·특징 변조·학습 전 시점) 통과. 기존 B+12·v1 9개는 변경 없이 CI 회귀한다.
 - 2회 실행의 보고서/모델/특징/Shadow/사전/요약 **6개 파일 SHA256 모두 동일**. 별도 빈 전략 레지스트리 Fake 엔진에 정상 추론을 연결해 FLAT0·체결0 확인. 이 결과로 체결 수익성을 주장하지 않는다.
 - 로컬 Playwright는 Chromium 파일 부재로 4개 실행 실패. API/프로덕션 서버는 구동됐지만 브라우저 성공이 아니다. GitHub CI에서 설치 후 4개를 검증한다. 사용자 PC에 직접 접근하지 않았다.
 
-CI: 코드 커밋 후 확인하여 이 문서/체크포인트에 기록한다.
+첫 코드 `f5dbba6`의 CI38864636038에서 경량 매매 환경의 새 API 단위 테스트가 전체 대시보드/pandas를 불러와 실패했다. `d7457ec`에서 기존 방식대로 라우터 단위로 분리했으며 전체 앱·브라우저 검증은 유지했다. 원시 envelope→학습 rows 실행기와 고정 수신 지연/label_start 검증을 추가한 최종 코드 CI는 아래에 기록한다.
 
 ## 재현
 
@@ -79,6 +79,7 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/trading tests
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m services.trading.bplus.quant.qa --output data/runtime/competition2026/numeric-qa
 # 실제 Stage1 원본이 로컬에 있을 때만 추가: --actual-stage1 data/runtime/competition2026/stage1_abc/release
 python -m services.trading.bplus.quant.pipeline --input raw_numeric_envelope.json --output numeric_snapshot.json
+python -m services.trading.bplus.quant.dataset --input raw_dataset_envelope.json --output data/runtime/quant-dataset
 # 검증된 연구 입력 준비 이후. BLOCKED manifest로 실제 학습 시도하면 거부:
 python -m services.trading.bplus.quant --input rows.json --manifest manifest.json --scope REAL_PIT_REVIEWED --ledger holdouts.sqlite3 --output research-output
 # requirements-programgarden.txt는 별도 환경에 설치
@@ -86,7 +87,7 @@ python scripts/validate_bplus_numeric_programgarden.py
 cd terminal && npm test && npm run typecheck && npm run build && npx playwright test
 ```
 
-입력 계약: `pipeline.py`의 envelope는 decision_time_utc, nq_5m/nq_daily(PriceObservation), external(Cell), news(NewsFact), scenarios(ScheduledScenario)만 허용한다. ML rows는 결정시각·source_scope·hash가 있는 features snapshot·구간별 labels를 포함한다. 미래 타깃은 features에 넣지 않는다. source hash를 포함한 외부 실데이터·학습 산출물은 ignored runtime에 저장하고 원본/대용량 자료는 GitHub에 추가하지 않았다. Git에는 코드·사전·소규모 합성 fixture/검증 요약만 저장한다.
+입력 계약: `pipeline.py`의 envelope는 decision_time_utc, nq_5m/nq_daily(PriceObservation), external(Cell), news(NewsFact), scenarios(ScheduledScenario)만 허용한다. dataset 실행기는 원시 NQ/MNQ·일봉·외부 수치/뉴스/시나리오에서 동일 결정시각별 features와 별도 labels를 자동 생성한다. 고정 decision_delay_seconds(0~300초 미만)와 label_start_utc를 기록하고, 완료 봉의 수신 후에만 특징에 넣는다. 단일 MNQ를 NQ_CONTINUOUS로 바꾸면 안 된다. 생성 manifest는 훈련 승인을 부여하지 않으므로 별도의 검증 manifest가 없으면 실제 훈련은 거절된다. ML rows는 결정시각·source_scope·hash가 있는 features snapshot·구간별 labels를 포함한다. 미래 타깃은 features에 넣지 않는다. source hash를 포함한 외부 실데이터·학습 산출물은 ignored runtime에 저장하고 원본/대용량 자료는 GitHub에 추가하지 않았다. Git에는 코드·사전·소규모 합성 fixture/검증 요약만 저장한다.
 
 ## 다음 우선순위
 
