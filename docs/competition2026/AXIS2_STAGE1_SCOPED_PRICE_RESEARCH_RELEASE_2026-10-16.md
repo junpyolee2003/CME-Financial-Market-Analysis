@@ -1,5 +1,8 @@
 # Axis 2 Stage 1 — 2026-10-16 restricted MNQZ26 price-research approval
 
+> **NEWER USER DECISION:** The 21-clean-session release is now a **high-confidence subset for comparison, not a limit on exploratory research access**. See [AXIS2_STAGE1_BROAD_EXPLORATORY_RESEARCH_POLICY_2026-10-16.md](AXIS2_STAGE1_BROAD_EXPLORATORY_RESEARCH_POLICY_2026-10-16.md), which permits appropriately provenance-tagged experiments on all available Stage1 archival data. It does **not** certify unverified PIT data or activate broker execution.
+
+
 **DECISION: APPROVED FOR SCOPED EXPLORATORY PRICE RESEARCH ONLY.**
 **GLOBAL STAGE1 FULL DATA / PIT / STRATEGY APPROVAL: NOT APPROVED.**
 **EXTERNAL EXECUTION PERMITTED: FALSE.**
