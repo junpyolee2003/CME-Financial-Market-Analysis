@@ -29,6 +29,11 @@ async def core_ml_status():
     from services.trading.bplus.quant.core_ml.status import status
     return status()
 
+@router.get('/bplus/r1')
+async def r1_status():
+    from services.trading.bplus.quant.r1.status import status
+    return status()
+
 @router.get('/{section}')
 async def trading_section(section:str):
     payload=status_payload()

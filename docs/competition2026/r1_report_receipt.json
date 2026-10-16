@@ -1,0 +1,10 @@
+{
+  "full_report_hash": "37458d65d466dc6b68405a668c3d688e50a569e8fcf74ebbf3914cd8af70eef6",
+  "learner_comparisons_hash": "f366334fb9c1e873cf954cacbe600181219b38ab27b6b8b6c17206d8ace876ea",
+  "plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+  "saved_outer_replay_receipt": "r1_replay.json",
+  "baseline_comparison_receipt": "r1_baseline_comparison.json",
+  "reference_baselines_reused_on_identical_times": true,
+  "no_new_fits_or_forward_outcomes": true,
+  "execution_permitted": false
+}

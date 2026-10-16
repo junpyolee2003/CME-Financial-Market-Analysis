@@ -1,5 +1,14 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
+## LATEST R1 EXECUTION RESULT — 2026-10-16
+
+[R1 closeout](R1_FORWARD_NQ_CFA_VALUEUP_CLOSEOUT_2026-10-16.md) · [R1 checkpoint](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_R1.md) · [R1 runner](R1_RUNNER.md)
+
+R1 actually implemented/executed: data-only file-stream collector with3 frozen A Ridge horizons, measured first receipt/audit,5/15/60m matured-only outcomes, lease/restart/dedup/correction/contract/session guards, sealed forward training exclusion; NQ vendor/session/roll/day/week/basis pipeline; CFA8 real research12 final+72 outer bundles and7 static rules, A same-rule baseline replay. Actual Forward/NQ/news rows0 because authorized source/export/calendar missing; public CME information pages HTTP200 are not live feed success.72 new outer models replayed and four actual refits match hashes.60m equal-mean development costs1/2/4x +1824.50/+1230.50/+42.50, but2/6 losing folds/no independent calibration/no untouched future outcomes: INSUFFICIENT_EVIDENCE, approved0, operating NO_TRADE. Old966/all1017 excluded rows not reused, original data/A artifacts preserved. No hosted worker installed, LS DEMO/real account calls/orders0. Current stage R1/S1+S2, rough overall55%, S1 80%, S2 80% (subjective engineering estimates only). Exact commit/CI receipts follow in closeout/checkpoint.
+
+Next required evidence: reviewed non-broker MNQ market-data-only producer + trusted UTC CME session calendar, freeze a new source-bound run and collect genuinely future observations/matured outcomes; NQ minute/constituent/roll export next, optional actual Gold NewsItem history. No keys/account access, no order activation. User's later Axis3/competition-specific API/cloud requirements below are preserved and do not change current R1 prohibitions. The older R1 “next work not run” text is historical specification, superseded by this execution evidence.
+
+
 
 ## USER-CONFIRMED OFFICIAL NOTICE — MNQ TRADABILITY DURING 2026 CONTEST
 

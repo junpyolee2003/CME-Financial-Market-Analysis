@@ -1,0 +1,87 @@
+{
+  "version": "r1.sources.v1",
+  "actual_live_rows": 0,
+  "verified_nq_minute_rows": 0,
+  "actual_news_records": 0,
+  "forward": {
+    "version": "r1.forward.status.v1",
+    "status": "LIVE_DATA_BLOCKED_NO_AUTHORIZED_SOURCE",
+    "forward_live_received_rows": 0,
+    "forward_predictions_preregistered": 0,
+    "matured_future_outcomes": 0,
+    "provider_verified": false,
+    "research_models_frozen": 3,
+    "calendar_verified": false,
+    "data_age_distribution_seconds": null,
+    "first_received_utc": null,
+    "last_received_utc": null,
+    "hosted_background_worker_installed": false,
+    "research_approved": false,
+    "registry_approved": false,
+    "execution_permitted": false,
+    "asof_utc": "2026-10-16T10:57:17.587293+00:00"
+  },
+  "public_information_probes": [
+    {
+      "url": "https://www.cmegroup.com/markets/equities/nasdaq/micro-e-mini-nasdaq-100.quotes.html",
+      "requested_at_utc": "2026-10-16T10:37:08.953656+00:00",
+      "received_at_utc": "2026-10-16T10:37:14.759728+00:00",
+      "status": 200,
+      "bytes": 205609,
+      "sha256": "3d0dbbefbcbb397161c2513b6f82bd0b7ed6bf317de82466896fc7bc22862816",
+      "market_observations": 0,
+      "type": "PUBLIC_INFORMATION_PAGE_NOT_LICENSED_FEED"
+    },
+    {
+      "url": "https://www.cmegroup.com/datamine/datamine-api.html",
+      "requested_at_utc": "2026-10-16T10:37:14.759889+00:00",
+      "received_at_utc": "2026-10-16T10:37:20.452348+00:00",
+      "status": 200,
+      "bytes": 144554,
+      "sha256": "18e86552b99df23cb1cebeb6b117a034b25252957a3211b924e6d769fff70603",
+      "market_observations": 0,
+      "type": "PUBLIC_INFORMATION_PAGE_NOT_LICENSED_FEED"
+    }
+  ],
+  "private_keys_read": false,
+  "broker_account_requests": 0,
+  "provider_entitlement_verified": false,
+  "providers": [
+    {
+      "provider": "CME public MNQ quote page",
+      "source_url": "https://www.cmegroup.com/markets/equities/nasdaq/micro-e-mini-nasdaq-100.quotes.html",
+      "connectivity": "HTTP_200_INFORMATION_PAGE",
+      "status": "NOT_A_QUALIFIED_LIVE_FEED",
+      "reason": "Official page describes delayed quotes, no verified licensed closed-minute stream/receipt contract"
+    },
+    {
+      "provider": "CME DataMine",
+      "source_url": "https://www.cmegroup.com/datamine/datamine-api.html",
+      "connectivity": "HTTP_200_DOCUMENTATION_ONLY",
+      "status": "BLOCKED_NO_PURCHASED_DATA_ENTITLEMENT_PROVIDED",
+      "reason": "Documentation requires authenticated entitled API ID for purchased history; no account/token request performed"
+    },
+    {
+      "provider": "Databento GLBX.MDP3",
+      "source_url": "https://databento.com/docs/api-reference-historical",
+      "symbology_url": "https://databento.com/docs/standards-and-conventions/symbology",
+      "status": "BLOCKED_NO_AUTHORIZED_EXPORT_OR_DATA_CREDENTIALS_PROVIDED",
+      "reason": "API-key data access required; continuous symbols map actual contracts and return unadjusted prices; constituent mapping/roll policy needed; no key read or protected query"
+    },
+    {
+      "provider": "Yahoo NQ_F_continuous_aux.csv",
+      "status": "EXCLUDED_AUXILIARY_DAILY",
+      "rows_present": 6565,
+      "reason": "No verified constituent/roll or intraday receipt history; not a genuine continuous-minute substitute"
+    }
+  ],
+  "needed_exports": [
+    "Licensed actual MNQZ26 1m realtime JSONL producer with measured local receipt",
+    "Genuine NQ minute CSV and constituent/roll/adjustment manifests",
+    "Trusted UTC CME session intervals/complete-week calendar and source hash",
+    "Optional Gold NewsItem history with original publication/receipt and revisions"
+  ],
+  "no_purchase_or_subscription": true,
+  "no_source_authentication_performed": true,
+  "execution_permitted": false
+}

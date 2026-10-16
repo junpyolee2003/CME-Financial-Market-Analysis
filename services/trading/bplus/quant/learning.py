@@ -57,6 +57,8 @@ def head(model):return {'coef':np.ravel(model.coef_).tolist(),'intercept':float(
 def estimator(kind,alpha,seed):return Ridge(alpha=alpha) if kind=='ridge' else LogisticRegression(C=1/alpha,max_iter=1500,random_state=seed,solver='lbfgs')
 
 def fit_bundle(rows,names,kind,horizon,config,*,scope,data_hash):
+    from .core_ml.exposure import assert_training_archive_only
+    assert_training_archive_only(rows)
     k=horizon//5;cut=len(rows)-config.calibration_size-k
     if cut<80:raise ValueError('INSUFFICIENT_TRAIN_CALIBRATION_ROWS')
     train=rows[:cut];cal=rows[cut+k:];y=np.array([r['labels'][str(horizon)]['return'] for r in train]); labels=(y>0).astype(int)

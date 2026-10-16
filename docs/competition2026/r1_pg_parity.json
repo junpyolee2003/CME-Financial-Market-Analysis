@@ -1,0 +1,39 @@
+{
+  "scope": "SYNTHETIC_NUMERIC_POLICY_FIXTURES_NOT_MARKET_FORECASTS",
+  "cases": [
+    {
+      "case": "same_target_equal",
+      "passed": true,
+      "output_hash": "4e985ff8457f9e8f344883d1485df68c8eabf1178adc930953a6813c93e7ca6b"
+    },
+    {
+      "case": "mixed_targets_rejected",
+      "passed": true,
+      "output_hash": "e973be6e1515f403760a47e2009ba3bcfee4ce551935bc27e94d63ab1aa5e40d"
+    },
+    {
+      "case": "cross_horizon_abstain",
+      "passed": true,
+      "output_hash": "2a24584bbf2213922046a36ca0cb38c9b6725999dbecd22532502b4c90f056a3"
+    },
+    {
+      "case": "cross_horizon_agree",
+      "passed": true,
+      "output_hash": "7c3abc31ca0ab5b622a2b9edac245c1dc38b760077445ab177e5f541b0fb1630"
+    },
+    {
+      "case": "different_snapshot_rejected",
+      "passed": true,
+      "output_hash": "166adc1e0254af9a3aa71073030224bdcf1ee866d6909dbac3c1ed9ae392c47d"
+    },
+    {
+      "case": "promotion_rejected",
+      "passed": true,
+      "output_hash": "23869bd9b1504a8d4e5253574eb43843144398afe690968712832e9bfa491e18"
+    }
+  ],
+  "passed": true,
+  "execution_permitted": false,
+  "hosted_verified": false,
+  "broker_nodes": 0
+}

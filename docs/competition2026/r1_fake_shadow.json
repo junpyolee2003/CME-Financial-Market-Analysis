@@ -1,0 +1,16 @@
+{
+  "scope": "REAL_CFA_NUMERIC_SNAPSHOT_WITH_SYNTHETIC_ENGINE_CONTEXT_NOT_G5",
+  "model_hash": "e2f90293d8822ec23fab5dfcf80742381ddc8d2082af6b1b9789781559d127c0",
+  "feature_hash": "f0d601fdffa7084039b346f1416ef0875fb93486b36b962ebec8b05e91325c89",
+  "decision_time_utc": "2026-10-08T09:45:00+00:00",
+  "candidate_families": 5,
+  "selector_rejected_all": true,
+  "side": "FLAT",
+  "quantity": 0,
+  "fake_fills": 0,
+  "shadow_hash": "be299d67e231cce6b3d068994d2332e10a683e86fdf844b87df3d0ff6decf9f6",
+  "real_nq_news_cplus_verified": false,
+  "external_account_requests": 0,
+  "execution_permitted": false,
+  "receipt_hash": "462ad5af0531e6204058e09f0609bb34239fff1940fc7540a6b734504d8b5f04"
+}

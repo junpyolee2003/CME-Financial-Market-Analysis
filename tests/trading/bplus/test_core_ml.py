@@ -137,7 +137,7 @@ def test_nq_offline_ingest_roll_gap_aggregation_and_basis(tmp_path):
     changed=copy.deepcopy(loaded);changed[4]['underlying_contract']='NQH27';assert len(aggregate(changed,5))==2
     changed=copy.deepcopy(loaded);changed[0]['instrument']='MNQZ26';write(changed);manifest['source_sha256']=hashlib.sha256(p.read_bytes()).hexdigest()
     with pytest.raises(ValueError,match='GENUINE_NQ'):load_nq(p,manifest)
-    n=loaded[-1];m=n|{'instrument':'MNQ_CONTRACT','close':20000.25}
+    n=loaded[-1];m=n|{'instrument':'MNQ_CONTRACT','contract':'MNQZ26','close':20000.25}
     assert paired_asof(n,m,n['close_time_utc'])['analytical_basis_points']==.25
     with pytest.raises(ValueError):paired_asof(n|{'adjustment_policy_id':'BACK_ADJUSTED'},m,n['close_time_utc'])
     with pytest.raises(ValueError):paired_asof(n,m,'2026-10-16T12:20:00Z')

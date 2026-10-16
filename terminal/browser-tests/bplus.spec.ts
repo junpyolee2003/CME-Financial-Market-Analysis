@@ -30,3 +30,9 @@ test('core tree models show development evidence and no independent final approv
  await expect(panel.getByText(/실제 학습 모델 24개/)).toBeVisible();await expect(panel.getByText(/기존 966행 홀드아웃 재사용 금지/)).toBeVisible();
  await expect(panel.getByRole('table')).toBeVisible();
 });
+test('R1 reports zero live evidence separately from actual CFA archive fits',async({page,request})=>{
+ const r=await request.get('http://127.0.0.1:8000/api/v1/trading/bplus/r1');expect(r.ok()).toBeTruthy();const body=await r.json();
+ expect(body.actual_forward_rows).toBe(0);expect(body.actual_nq_rows).toBe(0);expect(body.new_models).toBe(12);expect(body.approved_models).toBe(0);
+ await page.goto('/trading');const panel=page.getByRole('region',{name:'R1 Forward·NQ·CFA 검증'});
+ await expect(panel.getByText(/실제 Forward 수신 0행/)).toBeVisible();await expect(panel.getByRole('table')).toBeVisible();
+});

@@ -35,3 +35,13 @@ def reserve_global(path,rows,plan_hash):
         existing=list(db.execute('SELECT start,end FROM global_exposure'))
         if any(overlaps(r,existing) for r in rows): raise ValueError('GLOBAL_TARGET_INTERVAL_ALREADY_RESERVED')
         db.executemany('INSERT INTO global_exposure VALUES(?,?,?)',[(a.isoformat(),b.isoformat(),plan_hash) for a,b in map(interval,rows)])
+
+
+def assert_training_archive_only(rows):
+    """Forward/outcome data cannot re-enter this frozen archival model fitter.
+
+    Guard is date based as well as role based, so stripping/renaming a source
+    label cannot bypass it. A future training-version review is separate work.
+    """
+    if any(r.get('dataset_role')=='SEALED_FORWARD' or interval(r)[1]>timestamp(ARCHIVE_FRONTIER) for r in rows):
+        raise ValueError('FORWARD_OR_POST_ARCHIVE_DATA_FORBIDDEN_IN_TRAINING')

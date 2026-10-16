@@ -17,12 +17,15 @@ def load_nq(path,manifest):
     rows=list(csv.DictReader(path.open()));previous=None
     for r in rows:
         t=timestamp(r['close_time_utc'])
+        if t.second or t.microsecond:raise ValueError('COMPLETED_MINUTE_GRID_REQUIRED')
         if previous and t<=previous:raise ValueError('DUPLICATE_OR_UNORDERED_NQ')
         if r.get('instrument')!='NQ_CONTINUOUS' or not re.fullmatch(r'NQ[HMUZ]\d{1,4}',r.get('underlying_contract','')):raise ValueError('GENUINE_NQ_CHAIN_REQUIRED')
         if r.get('roll_policy_id')!=manifest['roll_policy_id'] or r.get('adjustment_policy_id')!=manifest['adjustment_policy_id']:raise ValueError('ROW_ROLL_POLICY_MISMATCH')
         if not r.get('received_at') or timestamp(r['received_at'])<t or timestamp(r['available_at'])<timestamp(r['received_at']):raise ValueError('ACTUAL_RECEIPT_AVAILABILITY_REQUIRED')
         prices=[float(r[k]) for k in ('open','high','low','close')];vol=float(r['volume'])
         if not all(math.isfinite(v) for v in prices+[vol]) or min(prices)<=0 or vol<0 or prices[2]>min(prices[0],prices[3]) or prices[1]<max(prices[0],prices[3]):raise ValueError('INVALID_NQ_OHLCV')
+        if vol%1 or (manifest['adjustment_policy_id']=='UNADJUSTED' and any(abs(v*4-round(v*4))>1e-8 for v in prices)):raise ValueError('VOLUME_OR_UNADJUSTED_TICK_ERROR')
+        r['close_time_utc']=t.isoformat();r['received_at']=timestamp(r['received_at']).isoformat();r['available_at']=timestamp(r['available_at']).isoformat()
         r['source_role']='NQ_CONTINUOUS_ANALYTICAL';previous=t
     return rows,{'rows':len(rows),'independent_source_review':'REQUIRED_NOT_AUTOMATIC','continuous_verified':False,'execution_permitted':False,
         'six_month_coverage':bool(rows and timestamp(rows[-1]['close_time_utc'])-timestamp(rows[0]['close_time_utc'])>=timedelta(days=183))}
@@ -45,6 +48,7 @@ def aggregate(rows,minutes):
 def paired_asof(nq,mnq,decision,*,max_age_seconds=60):
     now=timestamp(decision)
     if mnq.get('instrument')!='MNQ_CONTRACT' or nq.get('instrument')!='NQ_CONTINUOUS':raise ValueError('DISTINCT_PRICE_DOMAINS_REQUIRED')
+    if mnq.get('contract')!='M'+str(nq.get('underlying_contract')):raise ValueError('SAME_EXPIRY_PAIR_REQUIRED_NOT_CURVE_CARRY')
     if nq.get('adjustment_policy_id')!='UNADJUSTED':raise ValueError('ADJUSTED_NQ_CANNOT_SET_MNQ_ORDER_LEVEL')
     for r in (nq,mnq):
         if timestamp(r['available_at'])>now or not 0<=(now-timestamp(r['close_time_utc'])).total_seconds()<=max_age_seconds:raise ValueError('STALE_OR_UNAVAILABLE_PAIR')

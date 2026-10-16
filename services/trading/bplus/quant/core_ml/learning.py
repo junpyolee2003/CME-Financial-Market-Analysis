@@ -8,7 +8,7 @@ from ..learning import fit_transform,head
 from ..portable import design
 from ...validation import content_hash
 from ..contract import timestamp
-from .exposure import purged_before
+from .exposure import purged_before,assert_training_archive_only
 from .portable import core_predict,forest_value
 from . import VERSION
 
@@ -72,6 +72,7 @@ def split_fit_cal(rows,c):
     return train,cal
 
 def fit(rows,names,kind,horizon,c,*,data_hash,native_dir=None):
+    assert_training_archive_only(rows)
     train,cal=split_fit_cal(rows,c)
     parameters=(.1,10.) if kind in ('ridge','logistic') else (10.,50.)
     search=[]

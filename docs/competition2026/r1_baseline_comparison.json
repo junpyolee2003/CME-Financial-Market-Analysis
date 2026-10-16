@@ -1,0 +1,10 @@
+{
+  "baseline_saved_models_replayed": 72,
+  "full_report_hash": "a8801a8faa550fc96037fa9146b2624949d302288473408f262894a209cb2b3c",
+  "learner_comparisons_hash": "f366334fb9c1e873cf954cacbe600181219b38ab27b6b8b6c17206d8ace876ea",
+  "plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+  "new_fits": 0,
+  "forward_used": false,
+  "old_966_used": false,
+  "execution_permitted": false
+}

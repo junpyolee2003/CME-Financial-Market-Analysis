@@ -1,0 +1,10 @@
+{
+  "outer_models_replayed": 72,
+  "passed": true,
+  "plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+  "report_hash_at_replay": "bd0726cd8606b4bbf018f30d5a80025d7054bd94b663aedb89bc452becc3a0dd",
+  "learner_comparisons_hash": "f366334fb9c1e873cf954cacbe600181219b38ab27b6b8b6c17206d8ace876ea",
+  "old_966_used": false,
+  "forward_used": false,
+  "execution_permitted": false
+}

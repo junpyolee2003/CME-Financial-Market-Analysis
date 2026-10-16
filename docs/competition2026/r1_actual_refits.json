@@ -1,0 +1,29 @@
+{
+  "rows": 4301,
+  "horizon": 15,
+  "actual_refits": [
+    {
+      "kind": "ridge",
+      "model_hash": "71ee05d307634168f70af993c42296306fc7b7c590c029a933fc2fca4d5275be",
+      "equal": true
+    },
+    {
+      "kind": "logistic",
+      "model_hash": "d4fffec8ebaafcec711902d26106b88eb060133c84d4177229a9fb418e8772b6",
+      "equal": true
+    },
+    {
+      "kind": "lightgbm",
+      "model_hash": "eb1a5b11da2ea963f0582b4bdcb8874a16ac84df652b2b180e1038b89d702630",
+      "equal": true
+    },
+    {
+      "kind": "xgboost",
+      "model_hash": "2ba5d2847eb4e80470f73de94055a2eebe3fe0500247c8968f4babc9c58df157",
+      "equal": true
+    }
+  ],
+  "plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+  "execution_permitted": false,
+  "refit_hash": "a1cd60f64fe089236a2dc772112bd0c5090ce7742d19466b10799aa2d3bb1c0b"
+}
