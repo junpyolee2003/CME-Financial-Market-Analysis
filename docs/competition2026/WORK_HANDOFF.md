@@ -1,5 +1,9 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
+## 최신 사용자 확정 요구 — 정량 증거 기반 판단 (2026-10-16)
+
+**반드시 읽기:** [BPLUS_NUMERIC_EVIDENCE_DECISION_CONTRACT_2026-10-16.md](BPLUS_NUMERIC_EVIDENCE_DECISION_CONTRACT_2026-10-16.md). 사용자 신규 지시: **MA·거래량·매크로뿐 아니라 뉴스·실적·정책·선거 등 모든 판단 관련 입력을 타입화된 수치 특징/정량 신호로 변환하고, 버전 고정된 승인 정책만 사용**. LLM의 임의 서술·즉흥적인 방향 전환, 근거 없는 뉴스 점수/승률, 미검증 확률로 주문하거나 기존 보호 규칙을 바꾸는 행위 금지. 같은 as-of 입력/모델/계좌 상태의 결정은 재현 가능해야 함. 뉴스 수신·PIT·중복·정정·가중치·모델 승인은 별도 실증 검증. **현재 B+ v2는 엔진·가상 테스트만 통과했으며 실데이터 뉴스/매크로 정량 예측 학습/OOS 승인 모델은 아직 없음.** 후속 Work는 이 수치 특징→정량 모델→calibration/ablation→selector 경로를 구현·검증할 것. Stage1 BLOCKED/주문 잠금 유지.
+
 ## 최신 Work 구현 증거 — 2026-10-16 B+ v2 · 최종 CI SUCCESS (먼저 읽기)
 
 [구현 체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_BPLUS_IMPLEMENTED.md) → [실행 보고서·최종 CI](AXIS2_STAGE2_BPLUS_IMPLEMENTATION_2026-10-16.md) → [재현/복구 안내](AXIS2_STAGE2_BPLUS_RUNBOOK.md). 테스트한 실행 코드 `8366aeb`, CI 38782005919의 4개 job·Chromium3 성공. 기존 설계와 새 Work 지시서 변경을 모두 보존했다. B+ v2 코드·Fake·PG·관제 검증을 구현했지만 Stage1 BLOCKED, 실데이터 전략 승인0, 외부 주문/계좌 접근0이다. 실제 OOS·대회 권한/호스팅·공식 주간 인정 기준은 아직 미검증이다. 아래 과거 체크포인트의 NOT IMPLEMENTED는 당시의 역사적 상태이며 최신 실제 범위는 위 보고서에 있다.
