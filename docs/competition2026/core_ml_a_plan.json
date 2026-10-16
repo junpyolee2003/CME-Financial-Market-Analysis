@@ -1,0 +1,104 @@
+{
+  "version": "core_ml.plan_summary.v1",
+  "scope": "EXPLORATORY_RETROSPECTIVE",
+  "data_hash": "5ccd589bf3233ce6ffecb4d9266cf512c8e89cbe91feb77aa81835480509bc0d",
+  "dictionary_hash": "84b9cd532ad64b6553be8319758a3bb3b77d06a63f70808e26a551844feae359",
+  "raw_input_sha256": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+  "old_report_hash": "8e02735590620ac21cdb66e0a596325fbccfb679b3f859ba3c1635086b374a8e",
+  "old_holdout_rows": 966,
+  "blocked_utc_intervals": [
+    [
+      "2026-10-08T16:15:00+00:00",
+      "2026-10-14T21:00:00+00:00"
+    ]
+  ],
+  "examined_archive_frontier": "2026-10-15T05:05:00+00:00",
+  "development_rows": 4301,
+  "excluded_rows": 1017,
+  "folds": [
+    {
+      "train_last_label": "2026-09-23T21:00:00+00:00",
+      "eval_start": "2026-09-24T02:35:00+00:00",
+      "eval_end": "2026-09-25T15:35:00+00:00",
+      "training_input_rows": 1829,
+      "evaluation_rows": 387
+    },
+    {
+      "train_last_label": "2026-09-25T15:40:00+00:00",
+      "eval_start": "2026-09-25T16:45:00+00:00",
+      "eval_end": "2026-09-29T10:35:00+00:00",
+      "training_input_rows": 2225,
+      "evaluation_rows": 387
+    },
+    {
+      "train_last_label": "2026-09-29T10:40:00+00:00",
+      "eval_start": "2026-09-29T11:45:00+00:00",
+      "eval_end": "2026-10-01T05:35:00+00:00",
+      "training_input_rows": 2625,
+      "evaluation_rows": 387
+    },
+    {
+      "train_last_label": "2026-10-01T05:40:00+00:00",
+      "eval_start": "2026-10-01T06:45:00+00:00",
+      "eval_end": "2026-10-02T20:00:00+00:00",
+      "training_input_rows": 3025,
+      "evaluation_rows": 390
+    },
+    {
+      "train_last_label": "2026-10-02T21:00:00+00:00",
+      "eval_start": "2026-10-05T01:45:00+00:00",
+      "eval_end": "2026-10-06T14:45:00+00:00",
+      "training_input_rows": 3439,
+      "evaluation_rows": 387
+    },
+    {
+      "train_last_label": "2026-10-06T14:50:00+00:00",
+      "eval_start": "2026-10-06T15:55:00+00:00",
+      "eval_end": "2026-10-08T09:45:00+00:00",
+      "training_input_rows": 3825,
+      "evaluation_rows": 387
+    }
+  ],
+  "kinds": [
+    "ridge",
+    "logistic",
+    "lightgbm",
+    "xgboost"
+  ],
+  "groups": {
+    "TECHNICAL": [
+      "technical"
+    ],
+    "TECH_MACRO": [
+      "technical",
+      "macro"
+    ]
+  },
+  "horizons": [
+    5,
+    15,
+    60
+  ],
+  "config": {
+    "seed": 20261016,
+    "max_features": 24,
+    "calibration_size": 200,
+    "embargo_minutes": 60,
+    "trees": 48,
+    "inner_folds": 2,
+    "commission_side_usd": 1.0,
+    "slippage_ticks_side": 1.0
+  },
+  "primary_criterion": "DEVELOPMENT_MEAN_2X_COST_NET_EXPECTANCY_WITH_POSITIVE_ALL_FOLDS_AND_TAIL_REVIEW_NO_PROMOTION",
+  "inner_selection": "TWO_EXPANDING_OOF_BLOCKS_TRAIN_ONLY_MSE_OR_BRIER",
+  "calibration": "SEPARATE_CHRONOLOGICAL_SIGMOID",
+  "parameter_budget_per_fit": 2,
+  "new_final_holdout": "NEW_FINAL_HOLDOUT_UNAVAILABLE",
+  "forward_required": true,
+  "news_full": "UNAVAILABLE_NO_TIMESTAMPED_NEWS_ARCHIVE",
+  "nq_continuous": "UNAVAILABLE_NO_VERIFIED_VENDOR_HISTORY",
+  "multiple_testing_adjusted": false,
+  "execution_permitted": false,
+  "frozen_full_plan_hash": "772cd5a2a9494eaefdd6c7609aedf618d3467241716d0cd0f1de8da97619466f",
+  "summary_hash": "5dd22579023ebc1d92b833f9993fc9eb8ad32b59d157c90fba57ae50a08de0eb"
+}

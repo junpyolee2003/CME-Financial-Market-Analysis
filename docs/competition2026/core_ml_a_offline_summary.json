@@ -1,0 +1,54 @@
+{
+  "scope": "DEVELOPMENT_OHLC_NOT_G5_NOT_UNSEEN_OOS",
+  "models": {
+    "ridge": {
+      "trades": 36,
+      "net_usd": 81.0,
+      "cost2_usd": -27.0,
+      "cost4_usd": -243.0,
+      "max_fold_mdd": 0.001835000000000031,
+      "full_cplus_verified": false,
+      "g5_passed": false
+    },
+    "logistic": {
+      "trades": 22,
+      "net_usd": 31.5,
+      "cost2_usd": -34.5,
+      "cost4_usd": -166.5,
+      "max_fold_mdd": 0.0014439675631923166,
+      "full_cplus_verified": false,
+      "g5_passed": false
+    },
+    "lightgbm": {
+      "trades": 31,
+      "net_usd": 113.0,
+      "cost2_usd": 20.0,
+      "cost4_usd": -166.0,
+      "max_fold_mdd": 0.0012748725127487148,
+      "full_cplus_verified": false,
+      "g5_passed": false
+    },
+    "xgboost": {
+      "trades": 28,
+      "net_usd": 19.5,
+      "cost2_usd": -64.5,
+      "cost4_usd": -232.5,
+      "max_fold_mdd": 0.0012999999999999678,
+      "full_cplus_verified": false,
+      "g5_passed": false
+    }
+  },
+  "fake_integration": {
+    "side": "FLAT",
+    "quantity": 0,
+    "model_hash": "4c2bdcca168ec057e59a092cd0873ea5c8ecb3c76806bd3ea7551dd1658fd263",
+    "context_scope": "SYNTHETIC_ENGINE_CONTEXT_WITH_REAL_ARCHIVE_NUMERIC_SNAPSHOT",
+    "fake_fills": 0,
+    "execution_permitted": false
+  },
+  "selector_rejected_all": true,
+  "external_account_calls": 0,
+  "execution_permitted": false,
+  "full_result_hash": "d1e131127f4387e9dbb39db6e72eeaec552ca3419acb442380ad71ab14ecbe55",
+  "summary_hash": "5feefabd47dcd28270c41cddb95fd7e9e90a8d2ac6bad2a38210e4cf54768717"
+}

@@ -19,6 +19,7 @@ on:
       - terminal/**
       - requirements-mnq.txt
       - requirements-programgarden.txt
+      - scripts/validate_core_ml_programgarden.py
       - scripts/validate_bplus_numeric_programgarden.py
       - scripts/validate_bplus_programgarden.py
       - scripts/validate_mnq_programgarden.py
@@ -122,3 +123,4 @@ jobs:
           python scripts/validate_mnq_programgarden.py
           python scripts/validate_bplus_programgarden.py
           python scripts/validate_bplus_numeric_programgarden.py
+          python scripts/validate_core_ml_programgarden.py

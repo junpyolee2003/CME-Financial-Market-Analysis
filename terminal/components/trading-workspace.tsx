@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react';
 import {api,API_BASE_URL} from '@/lib/api';
 import {blockedTradingStatus,equityPath,tradingStatusSchema,type TradingStatus} from '@/lib/trading';
+import {CoreMLPanel} from './core-ml-panel';
 import {BPlusPanel} from './bplus-panel';
 import {InteractiveChart} from './interactive-chart';
 const labels:Record<string,string>={DEVELOPMENT_ONLY:'개발 전용',FAKE_PAPER:'가상 체결',NOT_STARTED:'미실행',HALTED:'중지',
@@ -34,6 +35,7 @@ export function TradingWorkspace({initial=blockedTradingStatus}:{initial?:Tradin
   <header className="page-heading"><div><h1>MNQ 자동매매 관제센터</h1><p>개발·백테스트·가상 체결 전용 · 증권사 주문 비활성화</p></div>
    <span>{connected?'관제 API 연결':'관제 API 미연결'} · {text(state.status)}</span></header>
   {error&&<p role="alert">{error}</p>}
+  <CoreMLPanel/>
   <BPlusPanel/>
   <section className="panel"><h2>실행 경계</h2><p>10월 19일 이후에도 자동으로 매매를 시작하지 않습니다. 대회 권한과 검증 완료 후 별도 승인이 필요합니다.</p>
    <p>현재 모드: {text(state.mode)} · 전략 성과: {text(state.research_status)}</p><ul>{state.blockers.map(b=><li key={b}>{text(b)}</li>)}</ul></section>

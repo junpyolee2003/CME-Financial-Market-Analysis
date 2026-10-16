@@ -1,0 +1,90 @@
+{
+  "version": "core_ml.execution_manifest.v1",
+  "source_branch": "competition-mnq-2026",
+  "initial_head": "a9dce28044dae509bd7baa507ea903d531afbd21",
+  "reconfirmed_head": "49c32a0c9605fdd67689acb3f394ef3c1104755d",
+  "code_sha256": {
+    "services/trading/bplus/quant/core_ml/__init__.py": "73a2a7bacda4595aee5010de996b09bd55c0d2c3c946b0392e2dc55ff9cf0fa7",
+    "services/trading/bplus/quant/core_ml/__main__.py": "58ed0ffef889e543bb750a1e50a157e82e1adfb85736f475c2140381a73803c1",
+    "services/trading/bplus/quant/core_ml/exposure.py": "050eb3382bf2f4d6ac81c4931c0b02a5941754e8a8ff4107d7e92de694c9457e",
+    "services/trading/bplus/quant/core_ml/forward.py": "fcca79fd8deb8f8bfd7f7d6fe5b4772027a29f35d4175b8aae30f35ddd154e23",
+    "services/trading/bplus/quant/core_ml/integration.py": "70fb25330add9dfd2e7d8b68af2765b78431f356677948774af998364f7b136e",
+    "services/trading/bplus/quant/core_ml/learning.py": "74b4dc5e062ec3a3cdb40330386d260abdba88515cbba2de7065e685f9f9dd99",
+    "services/trading/bplus/quant/core_ml/news_contract.py": "28f2456fcf0b79507fac609bb5991d8162f5e80a36931548a935886eb8960152",
+    "services/trading/bplus/quant/core_ml/nq_import.py": "d2218948fd73854f75a3737fa0dfc3f646e95854a4000a4a19f211b75fc4439c",
+    "services/trading/bplus/quant/core_ml/portable.py": "f0c2a7797d1979fec25dbff441a05332bcccc0e7db93047198619c021ade9bb3",
+    "services/trading/bplus/quant/core_ml/postprocess.py": "c4ba0c495ab04c64ff70c1d2399e16002be1cc9033eed7feb0bc4db5dd1c4400",
+    "services/trading/bplus/quant/core_ml/replay.py": "3247f2b1432d56b57d39b2f9ef288e2fbd047ae5b8675a2566a8a12a326b8ba9",
+    "services/trading/bplus/quant/core_ml/status.py": "aad2e84fd7dd6a7b112d96e2724aa54de8d3e38b8195ceb28204b986ff7e1e88",
+    "services/trading/bplus/quant/core_ml/study.py": "3beb63b23d33885d210f105f65de25d9c99ca3207e5f38c9cb744cfd834fa2c6",
+    "services/trading/bplus/quant/learning.py": "372c051fb2194ae132947f07c385cfc96f2c60d765011f307b851f0e7764b313",
+    "services/trading/bplus/quant/retrospective/shadow.py": "d3dbfa14f6000d5b0ca47aea61be0df57c4c8354357f87d7c4ce895b753088d7",
+    "services/api/trading.py": "4b29acdc1d77330646df3572557abb3ceb627fd04f0be57af8ac6b08b9d4547d",
+    "requirements-mnq.txt": "ae87a01fc5180600d3f07f15c02fec84a9b0dc6efbee29ea15397d1d88007a8a",
+    "scripts/validate_core_ml_programgarden.py": "c9a12c1c47743ecfb90d9514a81039f3d7088a4901083a947f8c094f2d359b9b"
+  },
+  "input_sha256": {
+    "research_rows.jsonl.gz": "870a7349d95869591c94b8d6fcf72e72b6f55365a10622838732d69354ba5416",
+    "study_report.json": "e0d6df8e56e4bee41175a5f802a1f8342033375f568d619365beffaebba9af43",
+    "data_manifest.json": "46639b7406759cbdef5db85fa126b7b1bdb6d692919815a2de99d69ea6527932",
+    "feature_dictionary.json": "f6ce9ea179c2d34dddf2120dda4f27aebce6f63f6367ded8a45ccdd65209edcc",
+    "mnq_5m.csv.gz": "3d0be5e4522d85e2fd422ddba5fda14a1fc1bd4ec28faec471397a2c63f31375",
+    "source_matrix.json": "a6a7af014d514d6de259f90ebbd56030c68372cc5778eece5667b91544af2270"
+  },
+  "raw_sha256": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+  "instrument": "MNQZ26",
+  "raw_rows": 54000,
+  "filtered_1m": 53994,
+  "completed_5m": 8568,
+  "completed_15m": 2535,
+  "model_rows": 5318,
+  "development_rows": 4301,
+  "excluded_from_new_experiment": 1017,
+  "actual_nq_continuous_rows": 0,
+  "actual_historical_news_events": 0,
+  "source_pit_status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+  "auxiliary_nq_daily": {
+    "rows": 6565,
+    "sha256": "2da262ab3d9711229179c07677abfd894e606bcca5478c8f4811636cc3fa4d7d",
+    "used_in_new_models": false,
+    "reason": "YAHOO_DAILY_AUXILIARY_NOT_VERIFIED_CONTINUOUS_MINUTES_OR_CONSTITUENT_CHAIN"
+  },
+  "feature_coverage_reference": "realdata_feature_coverage.json",
+  "source_eligibility_reference": "realdata_source_matrix.json",
+  "independent_final_rows": 0,
+  "old_966_reused": false,
+  "forward_status": {
+    "predictions": 0,
+    "outcomes": 0,
+    "status": "FORWARD_EVALUATION_PREPARED_NOT_VALIDATED",
+    "execution_permitted": false
+  },
+  "execution_permitted": false,
+  "acquisition_evidence": {
+    "nq_files_found": [
+      "data/raw/yfinance/NQ_F_continuous_aux.csv"
+    ],
+    "verified_intraday_vendor_export_found": false,
+    "provider_account_requests": 0,
+    "official_documentation": [
+      "https://databento.com/docs/api-reference-historical",
+      "https://databento.tech/docs/examples/symbology/continuous",
+      "https://www.cmegroup.com/market-data/browse-data.html"
+    ],
+    "required_external_inputs": [
+      "Authorized NQ 1m export and daily/weekly history",
+      "Constituent/roll and adjustment manifests",
+      "Verified timestamps/session evidence",
+      "Historical Gold NewsItem export with actual receipt times"
+    ]
+  },
+  "diagnostic_runs": [
+    "v1 native XGBoost persistence/threshold issue; not final evidence",
+    "v2 conservative raw-unit tree gradient issue; interrupted",
+    "v3 development fold-boundary guard strengthened; interrupted"
+  ],
+  "final_run": "core_ml_a_v4",
+  "model_adoptions": 0,
+  "external_account_calls": 0,
+  "manifest_hash": "94232a8d0aeca8255d7f2154a749203efc17741fce3e8461b0d9b88cb1ff0df2"
+}

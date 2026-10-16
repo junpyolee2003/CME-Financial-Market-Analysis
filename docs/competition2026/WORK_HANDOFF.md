@@ -1,5 +1,14 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
+## LATEST EXECUTION RESULT — 2026-10-16 core ML A
+
+[Core ML A closeout](AXIS2_STAGE2_CORE_ML_A_CLOSEOUT_2026-10-16.md) · [Continuity checkpoint](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_CORE_ML_A.md) · [Reproducible CLI](CORE_ML_A_RUNNER.md)
+
+A-scope core research was actually executed: 24 final Ridge/Logistic/LightGBM/XGBoost bundles, 144 outer WFO bundles, 4,301 development rows and 2,325 common evaluation timestamps/model; old 966 and overlapping targets excluded (1,017 rows removed). Native tree save/reload and portable inference checked; all144 WFO bundles replayed and four actual-data refits match hashes. All24 close-to-close candidates lose at2x costs; no model adopted. Research selector/FakeBroker and offline PG remain FLAT; external account calls/orders0. Real operating PIT, genuine NQ history, historical news and new independent final test remain BLOCKED. Forward harness prepared, observations0. Current phase S2; approximate engineering/validation progress overall55%, S2 75% (subjective roadmap estimate, not execution readiness or profitability). Remote commit/CI receipts in the closeout/checkpoint are authoritative. The older “next Work” order below is retained as historical specification.
+
+Next: freeze versions, build measured-receipt future data-only evaluation evidence; obtain actual NQ/roll and NewsItem source artifacts when authorized. No LS DEMO or real account requests, no orders, no release promotion or automatic Oct19 activation.
+
+
 **[CFA 2025 AI 자산운용 연구 → R0~R7 밸류업 매핑](AXIS1_AXIS2_AXIS3_PROGRESS_ROADMAP_2026-10-16.md#4-cfa-2025-금융-ai-연구-기반-순차-밸류업-사용자-새-참고자료)** — 사용자 제공 214p CFA 연구의 선물 롤정책, 시계열별 앙상블/feature attribution, skew/TSMOM/OI, 금융 NLP 시각누출, market regime, 강화학습 연구 후보를 시점별 검증 과제로 정리했다. 핵심 현행 D6=A 4모델 실제 학습/검증을 교란하지 않고, 성공/재현 가능한 baseline 후 R0에서 최소 CFA 후보를 연구한다. 이 문서는 성능 개선·구현 완료 주장 아님. 이용 가능한 자료부터 실행하고 old 966 OOS 재사용 금지. PDF 원문은 사용자 첨부 연구자료이며 저장소에 재배포하지 않는다.
 
 **[USER-REQUESTED PROGRESS ROADMAP / % REPORTING](AXIS1_AXIS2_AXIS3_PROGRESS_ROADMAP_2026-10-16.md)** — Each substantive future project report must state current stage/phase, weighted rough overall engineering-and-validation completion %, individual phase %, evidence of what actually passed, explicit blockers, next highest-priority task and acceptance criteria. Initial baseline approx 45% (subjective planning estimate, NOT profitability or execution readiness). Actual strategies approved0, external order0. After A Work, reassess percentages **only** from verified code/real-data model fit/CI/OOS receipts. Old 966 holdout nonreusable as a fresh independent evaluation. Prioritize current A-scope order ahead of deferred NLP/gating and hosted LS DEMO. No external account/order calls.

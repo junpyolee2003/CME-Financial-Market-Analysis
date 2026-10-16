@@ -1,0 +1,50 @@
+{
+  "scope": "SYNTHETIC_FIXTURE_ACTUAL_TREE_FITS_NOT_PERFORMANCE",
+  "cases": [
+    {
+      "case": "lightgbm",
+      "passed": true,
+      "output_hash": "39ea6aba5859ecb203870e0d9e4daf3e3661eed6b22f301e64fd2aa22e92ab8b"
+    },
+    {
+      "case": "lightgbm_tampered",
+      "passed": true,
+      "output_hash": "b7805f9cd34bf096c2aec1fc8d34cda80c95c21baf7438a9d2187aacbde3dfc7"
+    },
+    {
+      "case": "lightgbm_non_mnq",
+      "passed": true,
+      "output_hash": "b07ceb00ddfbc74aef1105ee543bd538b47d420eda6c80468d3c0cf5ee92944e"
+    },
+    {
+      "case": "lightgbm_pretraining",
+      "passed": true,
+      "output_hash": "be5efe5775da51ddc00d4868cdd06d0cf696c90c19c2d728d7ef8742abb43259"
+    },
+    {
+      "case": "xgboost",
+      "passed": true,
+      "output_hash": "05705203bb6c896f16c4e7dffcd4117c22af8374cadb7c1b76752ae04949340a"
+    },
+    {
+      "case": "xgboost_tampered",
+      "passed": true,
+      "output_hash": "b7805f9cd34bf096c2aec1fc8d34cda80c95c21baf7438a9d2187aacbde3dfc7"
+    },
+    {
+      "case": "xgboost_non_mnq",
+      "passed": true,
+      "output_hash": "b07ceb00ddfbc74aef1105ee543bd538b47d420eda6c80468d3c0cf5ee92944e"
+    },
+    {
+      "case": "xgboost_pretraining",
+      "passed": true,
+      "output_hash": "be5efe5775da51ddc00d4868cdd06d0cf696c90c19c2d728d7ef8742abb43259"
+    }
+  ],
+  "passed": true,
+  "broker_nodes": 0,
+  "library_version": "2.6.5",
+  "hosted_verified": false,
+  "execution_permitted": false
+}

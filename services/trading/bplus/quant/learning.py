@@ -152,6 +152,8 @@ def reserve_holdout_samples(ledger,rows,plan_hash):
     """
     # Canonical UTC timestamps and target coverage prevent reuse by changing
     # timestamp spelling, receipt delay, or shifting into already exposed labels.
+    from .core_ml.exposure import assert_unexposed
+    assert_unexposed(rows)
     keys=set()
     for r in rows:
         labels=list(r['labels'].values())
@@ -165,6 +167,11 @@ def reserve_holdout_samples(ledger,rows,plan_hash):
         db.execute('BEGIN IMMEDIATE')
         db.execute('CREATE TABLE IF NOT EXISTS numeric_holdout_samples(sample_id TEXT PRIMARY KEY, plan_hash TEXT)')
         if any(db.execute('SELECT 1 FROM numeric_holdout_samples WHERE sample_id=?',(k,)).fetchone() for k in keys):raise ValueError('HOLDOUT_WINDOW_ALREADY_RESERVED')
+        from .core_ml.exposure import interval,overlaps
+        db.execute('CREATE TABLE IF NOT EXISTS global_exposure(start TEXT,end TEXT,plan TEXT)')
+        existing=list(db.execute('SELECT start,end FROM global_exposure'))
+        if any(overlaps(r,existing) for r in rows):raise ValueError('HOLDOUT_WINDOW_ALREADY_RESERVED_GLOBAL')
+        db.executemany('INSERT INTO global_exposure VALUES(?,?,?)',[(a.isoformat(),b.isoformat(),plan_hash) for a,b in map(interval,rows)])
         db.executemany('INSERT INTO numeric_holdout_samples VALUES(?,?)',[(k,plan_hash) for k in keys])
 
 def reference_baselines(rows,horizon,config):

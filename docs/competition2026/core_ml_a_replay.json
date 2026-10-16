@@ -1,0 +1,29 @@
+{
+  "saved_outer_models_replayed": 144,
+  "actual_data_refits": [
+    {
+      "kind": "ridge",
+      "model_hash": "18ee2b45fc933d2816e97dbf26a822dd70683caf93039cd73888ca9c53cbd61f",
+      "equal": true
+    },
+    {
+      "kind": "logistic",
+      "model_hash": "6e7a9ba7915fd8896a61f5f0349db50438b59c8ecc5c3b9eed274f6a6cb97e12",
+      "equal": true
+    },
+    {
+      "kind": "lightgbm",
+      "model_hash": "4c2bdcca168ec057e59a092cd0873ea5c8ecb3c76806bd3ea7551dd1658fd263",
+      "equal": true
+    },
+    {
+      "kind": "xgboost",
+      "model_hash": "8fb38aea2a4abdb2e48b97abe9456ed60bd1656983f4463ad2ca8b9c746f92b3",
+      "equal": true
+    }
+  ],
+  "old_holdout_evaluations": 0,
+  "passed": true,
+  "execution_permitted": false,
+  "hash": "be586a272582c78a285ad2e67b3b0fead2c4f9962824c0a07400ab023a4fa7f4"
+}

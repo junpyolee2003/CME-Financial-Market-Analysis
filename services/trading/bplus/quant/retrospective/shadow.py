@@ -37,12 +37,13 @@ def shadow_candidate(bundle,features,account):
             'weekly':governor([],timestamp(features['decision_time_utc'])),'no_broker_or_account_calls':True}
     return {**result,'shadow_hash':content_hash(result)}
 
-def ohlc_replay(bundle,rows,bars,holdout_start,config):
+def ohlc_replay(bundle,rows,bars,holdout_start,config,*,predictor=None):
     """Predeclared two-bar confirmation, next-open, stop-first, bounded risk.
 
     Costs/margin are research assumptions; real monthly MNQ bars only. No absent
     news/C+ data is fabricated: this separate candidate test cannot pass G5.
     """
+    predictor=predictor or infer_retrospective
     lookup={r['decision_time_utc']:r for r in rows};actual=bars.sort_values('decision_time_utc').to_dict('records')
     risk=AccountRisk(100000.);cash=100000.;peak=cash;mdd=0.;position=None;pending=None;state=None;trades=[];last_exit=None;consumed=set();daily={}
     policy=ConfirmationPolicy('RETROSPECTIVE_PREDECLARED_TWO_BARS',2,1,.1,15)
@@ -84,11 +85,11 @@ def ohlc_replay(bundle,rows,bars,holdout_start,config):
         risk.mark(mark);peak=max(peak,mark);mdd=max(mdd,1-mark/peak)
         if position and risk.state in ('SOFT_PAUSE','HARD_LOCKOUT'):finish(b['close'],at,'E0_'+risk.state)
         row=lookup.get(at)
-        if row and not position and not pending and risk.state in ('NORMAL','REDUCED'):
+        if row and previous is not None and not position and not pending and risk.state in ('NORMAL','REDUCED'):
             # This research re-arm uses a later independent setup. Full B+ C+
             # all-layer reanalysis is deliberately NOT claimed without news/NQ.
             if last_exit and now<=last_exit:previous=b;continue
-            p=infer_retrospective(bundle,row['features']);atr=row['features']['values'].get('5m.atr14')
+            p=predictor(bundle,row['features']);atr=row['features']['values'].get('5m.atr14')
             if not atr or p['out_of_distribution']:previous=b;continue
             sign=1 if p['raw_return_prediction']>0 else -1;side='LONG' if sign==1 else 'SHORT'
             cost=(2*config.commission_side_usd+2*config.slippage_ticks_side*.25*2)/(2*b['close'])
