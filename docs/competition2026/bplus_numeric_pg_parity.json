@@ -24,6 +24,12 @@
       "passed": true,
       "output_hash": "be5efe5775da51ddc00d4868cdd06d0cf696c90c19c2d728d7ef8742abb43259",
       "status": "BLOCKED"
+    },
+    {
+      "case": "retrospective_model_blocked",
+      "passed": true,
+      "output_hash": "9c49e49ec9fa143e33bcff4a6c70fcdb96eaf22190bcec2756d0075e1aa9118f",
+      "status": "BLOCKED"
     }
   ],
   "passed": true,

@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import {z} from 'zod';
 import {api} from '@/lib/api';
 import {NumericModelPanel} from './numeric-model-panel';
+import {ExploratoryPanel} from './exploratory-panel';
 export const bplusStatusSchema=z.object({version:z.literal('2.0.0'),mode:z.string(),status:z.string(),execution_permitted:z.literal(false),
  stage1:z.literal('BLOCKED'),blockers:z.array(z.string()),weekly:z.object({rule_status:z.string(),weekly_qualified_trade_count:z.number().int().nullable(),
  observed_entry_orders:z.number(),target_minimum:z.number(),deadline_risk:z.string()}).passthrough(),
@@ -37,6 +38,7 @@ export function BPlusPanel({initial=null}:{initial?:State|null}={}){
    <p>이벤트 30일 상세 / 90일 중기 시나리오 지원 · 현재 확인된 일정은 입력 자료에 한정합니다.</p>
    <ul>{state.blockers.map(b=><li key={b}>{b}</li>)}</ul>
   </>}
+  <ExploratoryPanel/>
   <NumericModelPanel/>
  </section>;
 }

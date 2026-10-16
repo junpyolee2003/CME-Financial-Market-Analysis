@@ -1,0 +1,878 @@
+{
+  "5m.return1": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.realized_vol20": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.atr14": {
+    "group": "technical",
+    "unit": "points",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.bb_position": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.bb_width": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.macd_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.volume_ratio20": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.ma20_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.ma20_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.ma50_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.ma50_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.ma100_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.ma100_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.ma200_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.ma200_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.fib0.236_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.fib0.382_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.fib0.5_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.fib0.618_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.fib0.786_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.trend_HIGH_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "5m.trend_LOW_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 900,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.return1": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.realized_vol20": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.atr14": {
+    "group": "technical",
+    "unit": "points",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.bb_position": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.bb_width": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.macd_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.volume_ratio20": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.ma20_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.ma20_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.ma50_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.ma50_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.ma100_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.ma100_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.ma200_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.ma200_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.fib0.236_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.fib0.382_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.fib0.5_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.fib0.618_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.fib0.786_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.trend_HIGH_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "15m.trend_LOW_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 1800,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.return1": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.realized_vol20": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.atr14": {
+    "group": "technical",
+    "unit": "points",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.bb_position": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.bb_width": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.macd_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.volume_ratio20": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.ma20_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.ma20_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.ma50_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.ma50_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.ma100_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.ma100_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.ma200_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.ma200_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.fib0.236_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.fib0.382_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.fib0.5_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.fib0.618_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.fib0.786_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.trend_HIGH_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1h.trend_LOW_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 7200,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.return1": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.realized_vol20": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.atr14": {
+    "group": "technical",
+    "unit": "points",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.bb_position": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.bb_width": {
+    "group": "technical",
+    "unit": "fraction",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.macd_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.volume_ratio20": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.ma20_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.ma20_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.ma50_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.ma50_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.ma100_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.ma100_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.ma200_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.ma200_slope_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.fib0.236_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.fib0.382_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.fib0.5_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.fib0.618_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.fib0.786_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.trend_HIGH_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "1d.trend_LOW_distance_atr": {
+    "group": "technical",
+    "unit": "ratio",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "real_yield": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "treasury2y": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "treasury10y": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "curve10y2y": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "dxy": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "vix": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "vxn": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "gold": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "silver": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "wti": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "ng": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "cpi_surprise": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 3456000,
+    "version": "bplus.numeric.v1"
+  },
+  "pce_surprise": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 3456000,
+    "version": "bplus.numeric.v1"
+  },
+  "employment_surprise": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 3456000,
+    "version": "bplus.numeric.v1"
+  },
+  "fomc_surprise": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 3456000,
+    "version": "bplus.numeric.v1"
+  },
+  "eps_surprise": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 3456000,
+    "version": "bplus.numeric.v1"
+  },
+  "revenue_surprise": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 3456000,
+    "version": "bplus.numeric.v1"
+  },
+  "guidance_change": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "ai_capex_change": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "nq_company_weight": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "liquidity": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "credit_spread": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 345600,
+    "version": "bplus.numeric.v1"
+  },
+  "news.relevance": {
+    "group": "news",
+    "unit": "score_or_count",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.magnitude": {
+    "group": "news",
+    "unit": "score_or_count",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.direction_score": {
+    "group": "news",
+    "unit": "score_or_count",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.uncertainty": {
+    "group": "news",
+    "unit": "score_or_count",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.source_reliability": {
+    "group": "news",
+    "unit": "score_or_count",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.duplicate_fraction": {
+    "group": "news",
+    "unit": "score_or_count",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.freshness_seconds": {
+    "group": "news",
+    "unit": "score_or_count",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.observed_nq_return": {
+    "group": "news",
+    "unit": "fraction",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.rumor": {
+    "group": "news",
+    "unit": "score_or_count",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.event_count": {
+    "group": "news",
+    "unit": "score_or_count",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.type_MACRO": {
+    "group": "news",
+    "unit": "indicator",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.type_EARNINGS": {
+    "group": "news",
+    "unit": "indicator",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.type_GUIDANCE": {
+    "group": "news",
+    "unit": "indicator",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.type_AI_CAPEX": {
+    "group": "news",
+    "unit": "indicator",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.type_POLICY": {
+    "group": "news",
+    "unit": "indicator",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.type_ELECTION": {
+    "group": "news",
+    "unit": "indicator",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.type_GEOPOLITICS": {
+    "group": "news",
+    "unit": "indicator",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "news.type_OTHER": {
+    "group": "news",
+    "unit": "indicator",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "events30.known_count": {
+    "group": "news",
+    "unit": "count",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "events30.scenario_dispersion": {
+    "group": "news",
+    "unit": "source_declared",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "events90.known_count": {
+    "group": "news",
+    "unit": "count",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "events90.scenario_dispersion": {
+    "group": "news",
+    "unit": "source_declared",
+    "max_age_seconds": 86400,
+    "version": "bplus.numeric.v1"
+  },
+  "retrospective.first_release.CPIAUCSL": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.first_release.CPILFESL": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.first_release.GDPC1": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.first_release.ICSA": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.first_release.INDPRO": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.first_release.PAYEMS": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.first_release.PCEPI": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.first_release.PCEPILFE": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.first_release.PPIFIS": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.first_release.RSAFS": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.first_release.UNRATE": {
+    "group": "macro",
+    "unit": "source_declared",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.BLS_CPI_ALL_NSA_INDEX": {
+    "group": "macro",
+    "unit": "index",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.BLS_CPI_CORE_NSA_INDEX": {
+    "group": "macro",
+    "unit": "index",
+    "max_age_seconds": 6048000,
+    "version": "retrospective.v1"
+  },
+  "retrospective.cftc_leveraged_net_ratio": {
+    "group": "macro",
+    "unit": "fraction_of_open_interest",
+    "max_age_seconds": 1296000,
+    "version": "retrospective.v1"
+  }
+}

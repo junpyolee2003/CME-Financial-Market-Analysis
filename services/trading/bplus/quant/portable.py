@@ -11,6 +11,7 @@ def design(values,transform):
         value=values.get(name)
         if value is not None and (type(value) not in (int,float) or not math.isfinite(value)): raise ValueError('INVALID_NUMERIC_INPUT')
         v=transform['median'][i] if value is None else value
+        if 'lower' in transform:v=max(transform['lower'][i],min(transform['upper'][i],v))
         z.append((v-transform['mean'][i])/transform['scale'][i])
     return z+[float(values.get(n) is None) for n in transform['names']]
 
@@ -18,6 +19,7 @@ def linear(head,x): return head['intercept']+sum(a*b for a,b in zip(head['coef']
 def sigmoid(v): return 1/(1+math.exp(-max(-700,min(700,v))))
 
 def infer(bundle,feature_snapshot):
+    if bundle.get('scope')=='EXPLORATORY_RETROSPECTIVE':raise ValueError('RETROSPECTIVE_MODEL_REQUIRES_ISOLATED_RESEARCH_INFERENCE')
     body={k:v for k,v in bundle.items() if k!='model_hash'}
     if digest(body)!=bundle.get('model_hash'): raise ValueError('MODEL_HASH_MISMATCH')
     if digest({k:v for k,v in feature_snapshot.items() if k!='feature_vector_hash'})!=feature_snapshot.get('feature_vector_hash'): raise ValueError('FEATURE_HASH_MISMATCH')
@@ -28,6 +30,10 @@ def infer(bundle,feature_snapshot):
         times=(c['available_at'],c['published_at'],c['received_at'],c.get('corrected_at') or c['published_at'])
         if any(t is None or datetime.fromisoformat(t.replace('Z','+00:00'))>asof for t in times):raise ValueError('PIT_FEATURE_LEAKAGE')
     if bundle['feature_version']!=feature_snapshot['version']: raise ValueError('FEATURE_VERSION_MISMATCH')
+    return numerical_prediction(bundle,feature_snapshot)
+
+def numerical_prediction(bundle,feature_snapshot):
+    # Arithmetic only. Callers enforce their own explicitly separate provenance boundary.
     x=design(feature_snapshot['values'],bundle['transform']);score=linear(bundle['head'],x)
     raw_probability=sigmoid(score) if bundle['kind']=='logistic' else None
     cal=bundle.get('calibrator');prob=sigmoid(cal['intercept']+cal['slope']*score) if cal else None

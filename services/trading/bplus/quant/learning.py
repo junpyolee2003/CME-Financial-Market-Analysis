@@ -35,17 +35,22 @@ class StudyConfig:
 def matrix(rows,names):
     return np.array([[np.nan if r['features']['values'].get(n) is None else r['features']['values'][n] for n in names] for r in rows],dtype=float)
 
-def fit_transform(rows,names,y,max_features):
+def fit_transform(rows,names,y,max_features,winsor_quantile=0):
     raw=matrix(rows,names); usable=np.flatnonzero(np.isfinite(raw).any(axis=0))
     if not len(usable): raise ValueError('NO_OBSERVED_TRAINING_FEATURES')
     raw=raw[:,usable];names=[names[i] for i in usable]
     med=np.array([np.median(c[np.isfinite(c)]) for c in raw.T]); filled=np.where(np.isnan(raw),med,raw)
+    bounds=None
+    if winsor_quantile:
+        lo=np.quantile(filled,winsor_quantile,axis=0);hi=np.quantile(filled,1-winsor_quantile,axis=0)
+        filled=np.clip(filled,lo,hi);bounds=(lo,hi)
     means=filled.mean(axis=0); scales=filled.std(axis=0);scales[scales<1e-12]=1
     z=(filled-means)/scales;center=np.array(y)-np.mean(y)
     # Supervised screening is fitted on training rows only; ties by dictionary order.
     strength=np.abs(z.T@center); indices=sorted(range(len(names)),key=lambda i:(-strength[i],names[i]))[:max_features]
     tr={'names':[names[i] for i in indices],'median':med[indices].tolist(),'mean':means[indices].tolist(),'scale':scales[indices].tolist(),
         'selection':'TRAIN_ONLY_ABSOLUTE_COVARIANCE','imputation':'TRAIN_MEDIAN_WITH_EXPLICIT_MISSING_INDICATORS'}
+    if bounds is not None:tr.update(lower=bounds[0][indices].tolist(),upper=bounds[1][indices].tolist(),winsor_quantile=winsor_quantile)
     return tr,np.array([design(r['features']['values'],tr) for r in rows])
 
 def head(model):return {'coef':np.ravel(model.coef_).tolist(),'intercept':float(np.ravel(np.asarray(model.intercept_))[0])}
@@ -60,12 +65,12 @@ def fit_bundle(rows,names,kind,horizon,config,*,scope,data_hash):
     split=int(len(train)*.75);inner=train[:split-k];valid=train[split:]
     yi=np.array([r['labels'][str(horizon)]['return'] for r in inner]); iv=np.array([r['labels'][str(horizon)]['return'] for r in valid])
     if len(set(yi>0))<2:raise ValueError('SINGLE_INNER_CLASS')
-    tr,xi=fit_transform(inner,names,yi,config.max_features);xv=np.array([design(r['features']['values'],tr) for r in valid]);scores=[]
+    tr,xi=fit_transform(inner,names,yi,config.max_features,getattr(config,'winsor_quantile',0));xv=np.array([design(r['features']['values'],tr) for r in valid]);scores=[]
     for alpha in config.alphas:
         m=estimator(kind,alpha,config.seed).fit(xi,yi if kind=='ridge' else yi>0)
         pred=m.predict(xv) if kind=='ridge' else m.predict_proba(xv)[:,1]
         loss=float(np.mean((pred-(iv if kind=='ridge' else iv>0))**2));scores.append((loss,alpha))
-    alpha=min(scores)[1];tr,x=fit_transform(train,names,y,config.max_features)
+    alpha=min(scores)[1];tr,x=fit_transform(train,names,y,config.max_features,getattr(config,'winsor_quantile',0))
     model=estimator(kind,alpha,config.seed).fit(x,y if kind=='ridge' else labels)
     xc=np.array([design(r['features']['values'],tr) for r in cal]);yc=np.array([r['labels'][str(horizon)]['return'] for r in cal])
     score=model.predict(xc) if kind=='ridge' else model.decision_function(xc)
@@ -82,7 +87,7 @@ def fit_bundle(rows,names,kind,horizon,config,*,scope,data_hash):
     adverse={}
     for side,label in [('LONG','adverse_long'),('SHORT','adverse_short')]:
         adverse[side]=head(Ridge(alpha=alpha).fit(x,[r['labels'][str(horizon)][label] for r in train]))
-    bundle={'version':'bplus.linear.v1','feature_version':VERSION,'kind':kind,'horizon_minutes':horizon,'transform':tr,
+    bundle={'version':'bplus.linear.v1','feature_version':rows[0]['features']['version'] if scope=='EXPLORATORY_RETROSPECTIVE' else VERSION,'kind':kind,'horizon_minutes':horizon,'transform':tr,
             'head':head(model),'adverse_heads':adverse,'calibrator':calibrator,'return_residual_q90':q,
             'positive_mean':pos,'negative_mean':neg,'alpha':alpha,'scope':scope,'data_hash':data_hash,
             'fit_end_utc':train[-1]['decision_time_utc'],'fit_label_end_utc':max(r['labels'][str(horizon)]['label_end_utc'] for r in train),
@@ -90,11 +95,11 @@ def fit_bundle(rows,names,kind,horizon,config,*,scope,data_hash):
             'training_rows':len(train),'calibration_rows':len(cal),'release_status':'RESEARCH','execution_permitted':False}
     return {**bundle,'model_hash':content_hash(bundle)}
 
-def evaluate(bundle,rows,config):
+def evaluate(bundle,rows,config,*,predictor=infer):
     h=str(bundle['horizon_minutes']); predictions=[];trades=[];last_exit=None;errors=[];briers=[];cover=[];adverse_errors=[]
     for r in rows:
         if timestamp(r['decision_time_utc'])<=timestamp(bundle['calibration_label_end_utc']):raise ValueError('EVALUATION_LABEL_OVERLAP')
-        p=infer(bundle,r['features']);label=r['labels'][h];predictions.append(p);errors.append(abs(p['raw_return_prediction']-label['return']))
+        p=predictor(bundle,r['features']);label=r['labels'][h];predictions.append(p);errors.append(abs(p['raw_return_prediction']-label['return']))
         if p['calibrated_probability'] is not None:briers.append((p['calibrated_probability']-(label['return']>0))**2)
         cover.append(p['return_interval90'][0]<=label['return']<=p['return_interval90'][1]);side=1 if p['raw_return_prediction']>0 else -1
         adverse_errors.append(abs(p['adverse_fraction']['LONG' if side==1 else 'SHORT']-label['adverse_long' if side==1 else 'adverse_short']))
@@ -178,6 +183,9 @@ def reference_baselines(rows,horizon,config):
     return result
 
 def run_study(rows,*,scope,stage1_manifest,ledger,config=StudyConfig()):
+    if scope=='EXPLORATORY_RETROSPECTIVE':
+        from .retrospective.study import run_single
+        return run_single(rows,manifest=stage1_manifest,ledger=ledger,config=config)
     if scope not in ('SYNTHETIC_QA_ONLY','REAL_PIT_REVIEWED'):raise ValueError('STUDY_SCOPE_REQUIRED')
     if scope!='SYNTHETIC_QA_ONLY' and not all(stage1_manifest.get(k) is True for k in ('approved_for_unqualified_research','nq_continuous_verified','mnq_execution_labels_verified','historical_receipt_verified')):raise ValueError('STAGE1_REAL_TRAINING_BLOCKED')
     validate_rows(rows,scope);folds,hold=splits(len(rows),config);data_hash=content_hash(rows)

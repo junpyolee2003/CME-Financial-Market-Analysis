@@ -1,0 +1,1112 @@
+{
+  "status": "INSUFFICIENT_EVIDENCE",
+  "scope": "EXPLORATORY_RETROSPECTIVE",
+  "actual_archive_training_completed": true,
+  "source_manifest_hash": "e6a05beba27df63b37510d51508e12416a23ba12802d37b2986de60917228117",
+  "report_hash": "8e02735590620ac21cdb66e0a596325fbccfb679b3f859ba3c1635086b374a8e",
+  "data_hash": "c9a456f80be08912a8fc33addea714218a019ce99753f53c9596d1cde3114771",
+  "plan_hash": "8223e09c2423ea64f2ff01c3b663e6704d6926aa74d58591036369729257958d",
+  "quality": {
+    "scope": "EXPLORATORY_RETROSPECTIVE",
+    "input_file": "ls_mnq_history_staging(2).sqlite3",
+    "input_sha256": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+    "input_sha256_after_read": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+    "raw_rows": 54000,
+    "accepted_1m": 53994,
+    "revision_variants": 5,
+    "conflicting_timestamps": 5,
+    "quarantine_count": 6,
+    "quarantine_reasons": {
+      "UNFINISHED_WHEN_FIRST_COLLECTED": 6,
+      "QUARANTINED_REVISION_CONFLICT": 5
+    },
+    "complete_5m": 8568,
+    "complete_15m": 2535,
+    "segments": 4875,
+    "clean21_sessions": [
+      "2026-09-15",
+      "2026-09-16",
+      "2026-09-17",
+      "2026-09-18",
+      "2026-09-21",
+      "2026-09-23",
+      "2026-09-24",
+      "2026-09-25",
+      "2026-09-28",
+      "2026-09-29",
+      "2026-09-30",
+      "2026-10-01",
+      "2026-10-02",
+      "2026-10-05",
+      "2026-10-06",
+      "2026-10-07",
+      "2026-10-08",
+      "2026-10-09",
+      "2026-10-12",
+      "2026-10-13",
+      "2026-10-14"
+    ],
+    "clean21_1m": 28980,
+    "clean21_5m": 5796,
+    "clean21_15m": 1932,
+    "liquidity_partitions": {
+      "POST_REFERENCE": 31813,
+      "THIN_PRE_REFERENCE": 22181
+    },
+    "special_or_closed_observations": 0,
+    "price_clock_certified": false,
+    "historical_receipt_replay": false,
+    "continuous_nq_created": false,
+    "research_approved": false,
+    "exploratory_use_authorized": true,
+    "execution_permitted": false
+  },
+  "partition_rows": {
+    "BROAD": 5318,
+    "CLEAN21": 4830
+  },
+  "comparisons": 24,
+  "wfo_blocks": 6,
+  "common_holdout_rows": 966,
+  "ablation_status": {
+    "TECHNICAL": "AVAILABLE",
+    "TECH_MACRO": "AVAILABLE",
+    "TECH_NEWS": "UNAVAILABLE_NO_ARCHIVED_FEATURE_GROUP",
+    "FULL": "UNAVAILABLE_NO_ARCHIVED_FEATURE_GROUP"
+  },
+  "pre_holdout_choices": {
+    "BROAD:5": {
+      "candidate": "NO_TRADE",
+      "status": "RESEARCH_ONLY",
+      "wfo_mean_net": -4.321070080437128e-05
+    },
+    "BROAD:15": {
+      "candidate": "NO_TRADE",
+      "status": "RESEARCH_ONLY",
+      "wfo_mean_net": -8.174451034313413e-05
+    },
+    "BROAD:60": {
+      "candidate": "BROAD:60:TECH_MACRO:logistic",
+      "status": "RESEARCH_ONLY",
+      "wfo_mean_net": 5.684668124434475e-06
+    },
+    "CLEAN21:5": {
+      "candidate": "NO_TRADE",
+      "status": "RESEARCH_ONLY",
+      "wfo_mean_net": -2.742173003251421e-05
+    },
+    "CLEAN21:15": {
+      "candidate": "NO_TRADE",
+      "status": "RESEARCH_ONLY",
+      "wfo_mean_net": -4.425761002190792e-05
+    },
+    "CLEAN21:60": {
+      "candidate": "CLEAN21:60:TECHNICAL:logistic",
+      "status": "RESEARCH_ONLY",
+      "wfo_mean_net": 5.484024899172133e-05
+    }
+  },
+  "shadow_hash": "71a0b999e07ff2348b10ac3029b13bf7ee28c124d40fbba238d4fbb6f7250efc",
+  "shadow_side": "FLAT",
+  "shadow_quantity": 0,
+  "registry_rejection_passed": true,
+  "validated_registry_entries": 0,
+  "real_model_adoptions": 0,
+  "pit_certified": false,
+  "execution_permitted": false,
+  "two_run_raw_to_feature_reproducibility": "PASS",
+  "two_run_frozen_shadow_reproducibility": "PASS",
+  "news": {
+    "status": "UNAVAILABLE_NO_AUTHORIZED_NEWSITEM_EXPORT",
+    "input_rows": 0,
+    "live_connected": false,
+    "database_connected": false,
+    "external_alerts_sent": 0,
+    "upstream_commit": "63db5c540d0aab64505fc61ce447ce2143c4380a",
+    "manual_gold_links_excluded": 6,
+    "reason": "Gold snapshot has six manual message links but lacks exact publication/receipt/body hashes/classification history"
+  },
+  "cost_assumptions": {
+    "horizons": [
+      5,
+      15,
+      60
+    ],
+    "min_train": 1200,
+    "validation_size": 400,
+    "calibration_size": 200,
+    "holdout_fraction": 0.2,
+    "embargo_bars": 12,
+    "max_features": 32,
+    "alphas": [
+      0.1,
+      1.0,
+      10.0
+    ],
+    "commission_side_usd": 1.0,
+    "slippage_ticks_side": 1.0,
+    "seed": 20261016,
+    "winsor_quantile": 0.01
+  },
+  "ohlc_replay": {
+    "scope": "RETROSPECTIVE_NEXT_OPEN_OHLC_CANDIDATE_NOT_G5_BPLUS_PARITY",
+    "trade_count": 11,
+    "net_pnl_usd": -9.0,
+    "ending_equity_usd": 99991.0,
+    "mdd_fraction": 0.000954718358084361,
+    "risk_state": "REDUCED",
+    "stop_first": true,
+    "next_open_entries": true,
+    "confirmed_5m_bars": 2,
+    "dynamic_integer_mnq_sizing": true,
+    "full_cplus_and_multilayer_data_verified": false,
+    "official_weekly_count": null,
+    "margin_fee_entitlement_verified": false,
+    "validated_strategy": false,
+    "execution_permitted": false,
+    "external_mutations": 0
+  },
+  "coverage": {
+    "rows": 5318,
+    "clean21_rows": 4830,
+    "observed_features": 67
+  },
+  "model_comparison": [
+    {
+      "key": "BROAD:5:TECHNICAL:ridge",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": -6.0950567524821596e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.01716779589464945,
+        "mdd_fraction": 0.021543155983974493,
+        "cvar95_loss_fraction": 0.00150133102721865,
+        "trade_count": 355,
+        "fees_already_included": true,
+        "return_mae": 0.0004137600520812894,
+        "brier": 0.2510249456045387,
+        "interval90_coverage": 0.8354037267080745,
+        "adverse_mae": 0.0002775752826890778,
+        "expected_net_per_trade": -4.85784657302793e-05,
+        "expected_net_double_cost": -9.721211640189822e-05,
+        "directional_accuracy": 0.4917184265010352,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1067.999999999964,
+        "ending_equity_usd": 98932.0,
+        "return_on_initial_equity": -0.010680000000000023,
+        "mdd_fraction": 0.013376990177210168,
+        "cvar95_loss_usd": 92.30555555555631,
+        "trade_count": 355,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1067.999999999964,
+          "2x_round_trip_cost": -2132.999999999964,
+          "4x_round_trip_cost": -4262.999999999964
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "BROAD:5:TECHNICAL:logistic",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": -5.9835686323948464e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.01663178823306599,
+        "mdd_fraction": 0.017745341862219655,
+        "cvar95_loss_fraction": 0.001985583778962475,
+        "trade_count": 218,
+        "fees_already_included": true,
+        "return_mae": 0.0004116796130499578,
+        "brier": 0.25104880496778337,
+        "interval90_coverage": 0.8633540372670807,
+        "adverse_mae": 0.00027349433147849173,
+        "expected_net_per_trade": -7.669523835498871e-05,
+        "expected_net_double_cost": -0.00012527253245998604,
+        "directional_accuracy": 0.489648033126294,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1032.9999999999586,
+        "ending_equity_usd": 98967.0,
+        "return_on_initial_equity": -0.01032999999999995,
+        "mdd_fraction": 0.011018292164714505,
+        "cvar95_loss_usd": 122.45454545454562,
+        "trade_count": 218,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1032.9999999999586,
+          "2x_round_trip_cost": -1686.9999999999586,
+          "4x_round_trip_cost": -2994.9999999999586
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "BROAD:5:TECH_MACRO:ridge",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": -4.321070080437128e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.02610923757755934,
+        "mdd_fraction": 0.027836691756206622,
+        "cvar95_loss_fraction": 0.0016328730831966175,
+        "trade_count": 369,
+        "fees_already_included": true,
+        "return_mae": 0.00041499831161571254,
+        "brier": 0.2521560364531937,
+        "interval90_coverage": 0.8364389233954451,
+        "adverse_mae": 0.0002784792125647195,
+        "expected_net_per_trade": -7.148525629975485e-05,
+        "expected_net_double_cost": -0.00012014059561816186,
+        "directional_accuracy": 0.5041407867494824,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1621.4999999999814,
+        "ending_equity_usd": 98378.5,
+        "return_on_initial_equity": -0.01621499999999998,
+        "mdd_fraction": 0.01728474072888908,
+        "cvar95_loss_usd": 100.23684210526338,
+        "trade_count": 369,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1621.4999999999814,
+          "2x_round_trip_cost": -2728.4999999999814,
+          "4x_round_trip_cost": -4942.499999999982
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "BROAD:5:TECH_MACRO:logistic",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": -5.4713237941761966e-05,
+      "holdout_metrics": {
+        "net_compounded_return": 0.0008208729117880065,
+        "mdd_fraction": 0.006928490052481195,
+        "cvar95_loss_fraction": 0.0017083759213998649,
+        "trade_count": 158,
+        "fees_already_included": true,
+        "return_mae": 0.0004117004146149827,
+        "brier": 0.25334533875468324,
+        "interval90_coverage": 0.8612836438923396,
+        "adverse_mae": 0.00027007079106957554,
+        "expected_net_per_trade": 5.609212157239226e-06,
+        "expected_net_double_cost": -4.31072626891752e-05,
+        "directional_accuracy": 0.484472049689441,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": 57.999999999986514,
+        "ending_equity_usd": 100058.0,
+        "return_on_initial_equity": 0.0005800000000000249,
+        "mdd_fraction": 0.004305000000000003,
+        "cvar95_loss_usd": 105.06249999999974,
+        "trade_count": 158,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": 57.999999999986514,
+          "2x_round_trip_cost": -416.0000000000135,
+          "4x_round_trip_cost": -1364.0000000000134
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "BROAD:15:TECHNICAL:ridge",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": -0.00011777564402191916,
+      "holdout_metrics": {
+        "net_compounded_return": -0.01656422007310543,
+        "mdd_fraction": 0.01946824989300633,
+        "cvar95_loss_fraction": 0.00262650082690149,
+        "trade_count": 260,
+        "fees_already_included": true,
+        "return_mae": 0.0007159979261641386,
+        "brier": 0.2483549991303213,
+        "interval90_coverage": 0.8302277432712215,
+        "adverse_mae": 0.0004975970815102445,
+        "expected_net_per_trade": -6.375236855860888e-05,
+        "expected_net_double_cost": -0.00011234490499402601,
+        "directional_accuracy": 0.5113871635610766,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1023.9999999999055,
+        "ending_equity_usd": 98976.0,
+        "return_on_initial_equity": -0.010240000000000027,
+        "mdd_fraction": 0.012043618780252618,
+        "cvar95_loss_usd": 161.50000000000088,
+        "trade_count": 260,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1023.9999999999055,
+          "2x_round_trip_cost": -1803.9999999999054,
+          "4x_round_trip_cost": -3363.9999999999054
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "BROAD:15:TECHNICAL:logistic",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": -0.00015991573644512933,
+      "holdout_metrics": {
+        "net_compounded_return": -0.02351764806616885,
+        "mdd_fraction": 0.024920008070510646,
+        "cvar95_loss_fraction": 0.003046169333587042,
+        "trade_count": 220,
+        "fees_already_included": true,
+        "return_mae": 0.0007150301933884284,
+        "brier": 0.2496501778716196,
+        "interval90_coverage": 0.8219461697722568,
+        "adverse_mae": 0.0004930913315020264,
+        "expected_net_per_trade": -0.00010750806641725596,
+        "expected_net_double_cost": -0.0001560679682971408,
+        "directional_accuracy": 0.505175983436853,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1459.4999999999445,
+        "ending_equity_usd": 98540.5,
+        "return_on_initial_equity": -0.014595000000000025,
+        "mdd_fraction": 0.015464999999999951,
+        "cvar95_loss_usd": 187.6363636363631,
+        "trade_count": 220,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1459.4999999999445,
+          "2x_round_trip_cost": -2119.4999999999445,
+          "4x_round_trip_cost": -3439.4999999999445
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "BROAD:15:TECH_MACRO:ridge",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": -0.00011235313273858949,
+      "holdout_metrics": {
+        "net_compounded_return": -0.0211874931972581,
+        "mdd_fraction": 0.025000389514270194,
+        "cvar95_loss_fraction": 0.0027877025649414413,
+        "trade_count": 270,
+        "fees_already_included": true,
+        "return_mae": 0.0007235184937117785,
+        "brier": 0.2508221826568378,
+        "interval90_coverage": 0.8312629399585921,
+        "adverse_mae": 0.0005000511214363038,
+        "expected_net_per_trade": -7.87425088175283e-05,
+        "expected_net_double_cost": -0.00012731241060419694,
+        "directional_accuracy": 0.5010351966873706,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1300.999999999963,
+        "ending_equity_usd": 98699.0,
+        "return_on_initial_equity": -0.013009999999999966,
+        "mdd_fraction": 0.015380465460140158,
+        "cvar95_loss_usd": 171.3928571428578,
+        "trade_count": 270,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1300.999999999963,
+          "2x_round_trip_cost": -2110.9999999999627,
+          "4x_round_trip_cost": -3730.9999999999627
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "BROAD:15:TECH_MACRO:logistic",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": -8.174451034313413e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.02309596087185284,
+        "mdd_fraction": 0.02309596087185284,
+        "cvar95_loss_fraction": 0.00279894275108826,
+        "trade_count": 190,
+        "fees_already_included": true,
+        "return_mae": 0.0007167562647673628,
+        "brier": 0.25871173023949373,
+        "interval90_coverage": 0.8291925465838509,
+        "adverse_mae": 0.0004835710061028437,
+        "expected_net_per_trade": -0.00012222110347875917,
+        "expected_net_double_cost": -0.00017081913668708283,
+        "directional_accuracy": 0.4699792960662526,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1429.4999999999845,
+        "ending_equity_usd": 98570.5,
+        "return_on_initial_equity": -0.014294999999999947,
+        "mdd_fraction": 0.014325000000000032,
+        "cvar95_loss_usd": 172.60000000000053,
+        "trade_count": 190,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1429.4999999999845,
+          "2x_round_trip_cost": -1999.4999999999845,
+          "4x_round_trip_cost": -3139.4999999999845
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "BROAD:60:TECHNICAL:ridge",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": -1.2648718006367745e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.02221173066518689,
+        "mdd_fraction": 0.028369362361007178,
+        "cvar95_loss_fraction": 0.005073225753971339,
+        "trade_count": 82,
+        "fees_already_included": true,
+        "return_mae": 0.0015354701656405576,
+        "brier": 0.29604555263546684,
+        "interval90_coverage": 0.8146997929606625,
+        "adverse_mae": 0.0009398468726053125,
+        "expected_net_per_trade": -0.00027198810261996507,
+        "expected_net_double_cost": -0.000320557635304478,
+        "directional_accuracy": 0.47619047619047616,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1366.4999999999748,
+        "ending_equity_usd": 98633.5,
+        "return_on_initial_equity": -0.013665000000000038,
+        "mdd_fraction": 0.017573046692103134,
+        "cvar95_loss_usd": 312.3000000000008,
+        "trade_count": 82,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1366.4999999999748,
+          "2x_round_trip_cost": -1612.4999999999748,
+          "4x_round_trip_cost": -2104.4999999999745
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "BROAD:60:TECHNICAL:logistic",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": -4.78572486454543e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.025812396276370775,
+        "mdd_fraction": 0.03199754388901821,
+        "cvar95_loss_fraction": 0.00538695234743158,
+        "trade_count": 84,
+        "fees_already_included": true,
+        "return_mae": 0.0014848357634622174,
+        "brier": 0.27849031797564644,
+        "interval90_coverage": 0.8281573498964804,
+        "adverse_mae": 0.0009755697448750795,
+        "expected_net_per_trade": -0.0003094357513447649,
+        "expected_net_double_cost": -0.0003580028480260593,
+        "directional_accuracy": 0.4803312629399586,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1588.000000000005,
+        "ending_equity_usd": 98412.0,
+        "return_on_initial_equity": -0.015880000000000005,
+        "mdd_fraction": 0.019818698012651348,
+        "cvar95_loss_usd": 330.8000000000002,
+        "trade_count": 84,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1588.000000000005,
+          "2x_round_trip_cost": -1840.000000000005,
+          "4x_round_trip_cost": -2344.000000000005
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "BROAD:60:TECH_MACRO:ridge",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": -5.586893706690136e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.020419281603629047,
+        "mdd_fraction": 0.03009328907636044,
+        "cvar95_loss_fraction": 0.0057943576224040415,
+        "trade_count": 82,
+        "fees_already_included": true,
+        "return_mae": 0.0015710027343930522,
+        "brier": 0.28772249705370945,
+        "interval90_coverage": 0.8302277432712215,
+        "adverse_mae": 0.0010346174349001717,
+        "expected_net_per_trade": -0.00024958494876947,
+        "expected_net_double_cost": -0.00029814332320105946,
+        "directional_accuracy": 0.47929606625258797,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1248.0000000000512,
+        "ending_equity_usd": 98752.0,
+        "return_on_initial_equity": -0.012480000000000047,
+        "mdd_fraction": 0.018566571224051587,
+        "cvar95_loss_usd": 357.50000000000153,
+        "trade_count": 82,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1248.0000000000512,
+          "2x_round_trip_cost": -1494.0000000000512,
+          "4x_round_trip_cost": -1986.0000000000512
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "BROAD:60:TECH_MACRO:logistic",
+      "fit_rows": 4289,
+      "fitted_features": 32,
+      "walk_forward_net": 5.684668124434475e-06,
+      "holdout_metrics": {
+        "net_compounded_return": -0.025307048515465613,
+        "mdd_fraction": 0.030550483159590858,
+        "cvar95_loss_fraction": 0.005116604648578681,
+        "trade_count": 82,
+        "fees_already_included": true,
+        "return_mae": 0.001491923255314907,
+        "brier": 0.2738047481460347,
+        "interval90_coverage": 0.8333333333333334,
+        "adverse_mae": 0.001010712565885307,
+        "expected_net_per_trade": -0.00031076147632714385,
+        "expected_net_double_cost": -0.0003593268535302301,
+        "directional_accuracy": 0.4824016563146998,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1558.9999999999807,
+        "ending_equity_usd": 98441.0,
+        "return_on_initial_equity": -0.015589999999999993,
+        "mdd_fraction": 0.01887676284447104,
+        "cvar95_loss_usd": 315.99999999999756,
+        "trade_count": 82,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1558.9999999999807,
+          "2x_round_trip_cost": -1804.9999999999807,
+          "4x_round_trip_cost": -2296.999999999981
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:5:TECHNICAL:ridge",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": -4.066414532051512e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.016986536477389902,
+        "mdd_fraction": 0.019980552300542742,
+        "cvar95_loss_fraction": 0.001500130458810436,
+        "trade_count": 449,
+        "fees_already_included": true,
+        "return_mae": 0.0004153857548245092,
+        "brier": 0.2525340146800051,
+        "interval90_coverage": 0.8643892339544513,
+        "adverse_mae": 0.0002696213027443181,
+        "expected_net_per_trade": -3.795658875783642e-05,
+        "expected_net_double_cost": -8.659118682132959e-05,
+        "directional_accuracy": 0.510351966873706,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1046.4999999999472,
+        "ending_equity_usd": 98953.5,
+        "return_on_initial_equity": -0.010464999999999947,
+        "mdd_fraction": 0.01232446258449027,
+        "cvar95_loss_usd": 92.06521739130493,
+        "trade_count": 449,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1046.4999999999472,
+          "2x_round_trip_cost": -2393.4999999999472,
+          "4x_round_trip_cost": -5087.499999999947
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:5:TECHNICAL:logistic",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": -2.742173003251421e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.012852578540449966,
+        "mdd_fraction": 0.017914733415704265,
+        "cvar95_loss_fraction": 0.0014967099898310135,
+        "trade_count": 290,
+        "fees_already_included": true,
+        "return_mae": 0.0004128108450646639,
+        "brier": 0.25419985601217887,
+        "interval90_coverage": 0.8633540372670807,
+        "adverse_mae": 0.00026524960306957763,
+        "expected_net_per_trade": -4.441119224557078e-05,
+        "expected_net_double_cost": -9.300957636212996e-05,
+        "directional_accuracy": 0.4751552795031056,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -788.4999999999302,
+        "ending_equity_usd": 99211.5,
+        "return_on_initial_equity": -0.007885000000000031,
+        "mdd_fraction": 0.011003872564675832,
+        "cvar95_loss_usd": 91.6666666666665,
+        "trade_count": 290,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -788.4999999999302,
+          "2x_round_trip_cost": -1658.4999999999302,
+          "4x_round_trip_cost": -3398.49999999993
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:5:TECH_MACRO:ridge",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": -4.2664874303952834e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.03330213848222696,
+        "mdd_fraction": 0.03501683413886769,
+        "cvar95_loss_fraction": 0.00173726357494644,
+        "trade_count": 409,
+        "fees_already_included": true,
+        "return_mae": 0.0004159941408118842,
+        "brier": 0.25384399799657464,
+        "interval90_coverage": 0.8436853002070394,
+        "adverse_mae": 0.0002776431231242277,
+        "expected_net_per_trade": -8.258239850430688e-05,
+        "expected_net_double_cost": -0.00013123938788775515,
+        "directional_accuracy": 0.49585921325051757,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -2074.4999999999823,
+        "ending_equity_usd": 97925.5,
+        "return_on_initial_equity": -0.020745000000000013,
+        "mdd_fraction": 0.02181467277990834,
+        "cvar95_loss_usd": 106.50000000000058,
+        "trade_count": 409,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -2074.4999999999823,
+          "2x_round_trip_cost": -3301.4999999999823,
+          "4x_round_trip_cost": -5755.499999999982
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:5:TECH_MACRO:logistic",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": -4.473897942759698e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.009686995300495993,
+        "mdd_fraction": 0.011018116041113024,
+        "cvar95_loss_fraction": 0.0015454076429914163,
+        "trade_count": 255,
+        "fees_already_included": true,
+        "return_mae": 0.00041359110409100675,
+        "brier": 0.2591386680492862,
+        "interval90_coverage": 0.8561076604554866,
+        "adverse_mae": 0.00027591765846828433,
+        "expected_net_per_trade": -3.78816045406316e-05,
+        "expected_net_double_cost": -8.6568496808566e-05,
+        "directional_accuracy": 0.4782608695652174,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -591.9999999999799,
+        "ending_equity_usd": 99408.0,
+        "return_on_initial_equity": -0.005920000000000036,
+        "mdd_fraction": 0.00670828938620649,
+        "cvar95_loss_usd": 94.76923076923059,
+        "trade_count": 255,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -591.9999999999799,
+          "2x_round_trip_cost": -1356.99999999998,
+          "4x_round_trip_cost": -2886.99999999998
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:15:TECHNICAL:ridge",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": -6.841566423538237e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.01741975065540735,
+        "mdd_fraction": 0.028116272017461696,
+        "cvar95_loss_fraction": 0.002641892845676252,
+        "trade_count": 286,
+        "fees_already_included": true,
+        "return_mae": 0.0007233480757194823,
+        "brier": 0.25635439031445795,
+        "interval90_coverage": 0.8281573498964804,
+        "adverse_mae": 0.0004822167181699263,
+        "expected_net_per_trade": -6.0856140997173906e-05,
+        "expected_net_double_cost": -0.000109421605746547,
+        "directional_accuracy": 0.5175983436853002,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1059.4999999999873,
+        "ending_equity_usd": 98940.5,
+        "return_on_initial_equity": -0.010595000000000021,
+        "mdd_fraction": 0.017298716017716265,
+        "cvar95_loss_usd": 162.63333333333443,
+        "trade_count": 286,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1059.4999999999873,
+          "2x_round_trip_cost": -1917.4999999999873,
+          "4x_round_trip_cost": -3633.4999999999873
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:15:TECHNICAL:logistic",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": -4.425761002190792e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.01837868123655151,
+        "mdd_fraction": 0.019983286494794195,
+        "cvar95_loss_fraction": 0.0027833644984691336,
+        "trade_count": 232,
+        "fees_already_included": true,
+        "return_mae": 0.0007166515588403681,
+        "brier": 0.2720830791693969,
+        "interval90_coverage": 0.8250517598343685,
+        "adverse_mae": 0.00048797661713195165,
+        "expected_net_per_trade": -7.935440703157381e-05,
+        "expected_net_double_cost": -0.00012792310345888046,
+        "directional_accuracy": 0.49585921325051757,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1135.4999999999825,
+        "ending_equity_usd": 98864.5,
+        "return_on_initial_equity": -0.011355000000000004,
+        "mdd_fraction": 0.01234500000000005,
+        "cvar95_loss_usd": 171.41666666666706,
+        "trade_count": 232,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1135.4999999999825,
+          "2x_round_trip_cost": -1831.4999999999825,
+          "4x_round_trip_cost": -3223.4999999999827
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:15:TECH_MACRO:ridge",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": -9.095490773556427e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.033118545275908295,
+        "mdd_fraction": 0.03790746577106574,
+        "cvar95_loss_fraction": 0.003226096161158269,
+        "trade_count": 244,
+        "fees_already_included": true,
+        "return_mae": 0.0007303712084069877,
+        "brier": 0.2506138627428138,
+        "interval90_coverage": 0.8509316770186336,
+        "adverse_mae": 0.0005035415290869689,
+        "expected_net_per_trade": -0.0001373522070202604,
+        "expected_net_double_cost": -0.0001859485856809732,
+        "directional_accuracy": 0.4979296066252588,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -2052.4999999998813,
+        "ending_equity_usd": 97947.5,
+        "return_on_initial_equity": -0.020525000000000015,
+        "mdd_fraction": 0.023548475556552706,
+        "cvar95_loss_usd": 197.80769230769207,
+        "trade_count": 244,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -2052.4999999998813,
+          "2x_round_trip_cost": -2784.4999999998813,
+          "4x_round_trip_cost": -4248.499999999882
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:15:TECH_MACRO:logistic",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": -8.14998636389677e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.02685633789854014,
+        "mdd_fraction": 0.030027656947575476,
+        "cvar95_loss_fraction": 0.0036625093853799007,
+        "trade_count": 158,
+        "fees_already_included": true,
+        "return_mae": 0.0007179783728005894,
+        "brier": 0.2512214074807162,
+        "interval90_coverage": 0.8322981366459627,
+        "adverse_mae": 0.0004908917189207756,
+        "expected_net_per_trade": -0.00017161469637621112,
+        "expected_net_double_cost": -0.00022024461472099007,
+        "directional_accuracy": 0.47101449275362317,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1664.5000000000043,
+        "ending_equity_usd": 98335.5,
+        "return_on_initial_equity": -0.01664500000000002,
+        "mdd_fraction": 0.018626216599716194,
+        "cvar95_loss_usd": 225.0624999999998,
+        "trade_count": 158,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1664.5000000000043,
+          "2x_round_trip_cost": -2138.5000000000045,
+          "4x_round_trip_cost": -3086.5000000000045
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:60:TECHNICAL:ridge",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": -0.00021835722847955014,
+      "holdout_metrics": {
+        "net_compounded_return": -0.03560615731399197,
+        "mdd_fraction": 0.0388885036887342,
+        "cvar95_loss_fraction": 0.005418056009069937,
+        "trade_count": 83,
+        "fees_already_included": true,
+        "return_mae": 0.001519299194502835,
+        "brier": 0.2911152119087002,
+        "interval90_coverage": 0.8302277432712215,
+        "adverse_mae": 0.0009491385410637749,
+        "expected_net_per_trade": -0.0004348694318232019,
+        "expected_net_double_cost": -0.00048343313057319783,
+        "directional_accuracy": 0.474120082815735,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -2212.500000000013,
+        "ending_equity_usd": 97787.5,
+        "return_on_initial_equity": -0.02212499999999995,
+        "mdd_fraction": 0.02424151696606791,
+        "cvar95_loss_usd": 332.70000000000084,
+        "trade_count": 83,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -2212.500000000013,
+          "2x_round_trip_cost": -2461.500000000013,
+          "4x_round_trip_cost": -2959.500000000013
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:60:TECHNICAL:logistic",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": 5.484024899172133e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.03711014090617293,
+        "mdd_fraction": 0.037755855284436146,
+        "cvar95_loss_fraction": 0.0050119484292441745,
+        "trade_count": 81,
+        "fees_already_included": true,
+        "return_mae": 0.0014883571380870284,
+        "brier": 0.28488637244836595,
+        "interval90_coverage": 0.8291925465838509,
+        "adverse_mae": 0.000954179424669429,
+        "expected_net_per_trade": -0.00046505514131114006,
+        "expected_net_double_cost": -0.0005136236182442167,
+        "directional_accuracy": 0.4554865424430642,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -2308.4999999999845,
+        "ending_equity_usd": 97691.5,
+        "return_on_initial_equity": -0.023085000000000022,
+        "mdd_fraction": 0.02354293711886435,
+        "cvar95_loss_usd": 309.59999999999945,
+        "trade_count": 81,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -2308.4999999999845,
+          "2x_round_trip_cost": -2551.4999999999845,
+          "4x_round_trip_cost": -3037.4999999999845
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:60:TECH_MACRO:ridge",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": -8.03055467796148e-05,
+      "holdout_metrics": {
+        "net_compounded_return": -0.027815048184038904,
+        "mdd_fraction": 0.03296236750178949,
+        "cvar95_loss_fraction": 0.00510169152278734,
+        "trade_count": 81,
+        "fees_already_included": true,
+        "return_mae": 0.0015969991622785912,
+        "brier": 0.29844473613646133,
+        "interval90_coverage": 0.8157349896480331,
+        "adverse_mae": 0.0010109780387266868,
+        "expected_net_per_trade": -0.0003462874019963617,
+        "expected_net_double_cost": -0.00039484300798118627,
+        "directional_accuracy": 0.4968944099378882,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1718.5000000000014,
+        "ending_equity_usd": 98281.5,
+        "return_on_initial_equity": -0.017185000000000006,
+        "mdd_fraction": 0.0204541489070017,
+        "cvar95_loss_usd": 314.8000000000011,
+        "trade_count": 81,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1718.5000000000014,
+          "2x_round_trip_cost": -1961.5000000000014,
+          "4x_round_trip_cost": -2447.5000000000014
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    },
+    {
+      "key": "CLEAN21:60:TECH_MACRO:logistic",
+      "fit_rows": 3840,
+      "fitted_features": 32,
+      "walk_forward_net": -0.0001924085235973288,
+      "holdout_metrics": {
+        "net_compounded_return": -0.022019106851563497,
+        "mdd_fraction": 0.0283966100253773,
+        "cvar95_loss_fraction": 0.00574423960767024,
+        "trade_count": 82,
+        "fees_already_included": true,
+        "return_mae": 0.0014966534449902332,
+        "brier": 0.28551730243732754,
+        "interval90_coverage": 0.8312629399585921,
+        "adverse_mae": 0.0010222406892736332,
+        "expected_net_per_trade": -0.0002694828397511255,
+        "expected_net_double_cost": -0.0003180483614800698,
+        "directional_accuracy": 0.48757763975155277,
+        "evaluated_rows": 966,
+        "execution_backtest": false
+      },
+      "one_mnq": {
+        "initial_equity_usd": 100000.0,
+        "fixed_contracts": 1,
+        "net_pnl_usd": -1352.499999999979,
+        "ending_equity_usd": 98647.5,
+        "return_on_initial_equity": -0.01352500000000001,
+        "mdd_fraction": 0.017551024473817844,
+        "cvar95_loss_usd": 353.699999999999,
+        "trade_count": 82,
+        "cost_stress_usd": {
+          "1x_round_trip_cost": -1352.499999999979,
+          "2x_round_trip_cost": -1598.499999999979,
+          "4x_round_trip_cost": -2090.499999999979
+        },
+        "cost_assumption": "RESEARCH_1_USD_PER_SIDE_PLUS_1_TICK_PER_SIDE_NOT_VERIFIED_LS_TARIFF",
+        "execution_backtest": false
+      }
+    }
+  ]
+}

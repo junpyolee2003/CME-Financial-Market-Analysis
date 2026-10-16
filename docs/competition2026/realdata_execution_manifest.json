@@ -1,0 +1,31 @@
+{
+  "scope": "EXPLORATORY_RETROSPECTIVE",
+  "parent_head": "636a543bc819b1203e696bb3a3e748fa5836d901",
+  "code_sha256": {
+    "scripts/export_gold_news_readonly.sql": "8d94952e4a75baf6161034875159c19754e63cbab0bf32e343083f5d036f5ba0",
+    "services/trading/bplus/news_bridge/__init__.py": "75d0ea712c228ed8c80bbad069380c43b2f6f7655cc94af60124ce86e41b7b38",
+    "services/trading/bplus/news_bridge/gold.py": "32e564a8e914b6dc768c8f572885ff1a9a93446bb27d8e4b2b01d1ffee69e94c",
+    "services/trading/bplus/quant/__main__.py": "d625d018ce2975e16172c8c6155331982d88bccdc1e57ee95568e21aae961ecf",
+    "services/trading/bplus/quant/learning.py": "a6b698d8f97fbf891f115431c7ab51233f2465955b080b68ad89e5f89c67e0c4",
+    "services/trading/bplus/quant/portable.py": "b88102112406ac1c8cc6f4215d30857ce7c2b3b908dc8d861a4aef2e2147727c",
+    "services/trading/bplus/quant/retrospective/__init__.py": "3843d179d321ba35617bc16a4a78a75feb6e2c9a3e619f20cbdaf99f556d46ed",
+    "services/trading/bplus/quant/retrospective/features.py": "e358f018f6abf4a476451280960035853be3ab470fecde3308985a2719d21549",
+    "services/trading/bplus/quant/retrospective/importer.py": "397b2057eee3a6631b1175da17cd00c3a1f18573f961b3cc9b930887a58d4ef0",
+    "services/trading/bplus/quant/retrospective/inference.py": "6168d8e7f433f42ce6cf6f11a68b45018bf794ef9d354e2edec874d80b4d9c60",
+    "services/trading/bplus/quant/retrospective/runner.py": "4bc41fea4dc4193e2d9d45c445f58e5582c29b20a6ad576befa0cde1e8ea8910",
+    "services/trading/bplus/quant/retrospective/shadow.py": "38119341c91cb2a33dc9ebac31dd5f48d7e68e29a4984f81dc2ab6ef79e5abbb",
+    "services/trading/bplus/quant/retrospective/sources.py": "72ac091df7281f45b0fd51b45c16ee3ae3e37d94d192a71cabc329421b5ee040",
+    "services/trading/bplus/quant/retrospective/status.py": "00bba5a08a98e0900892d6278b38f197624747e3c6e54d67403398434071bc7b",
+    "services/trading/bplus/quant/retrospective/study.py": "c8778f78976268d9ff879b05d092e4dbd6a6f03a25b006599c0b8add02a4fd57"
+  },
+  "input_raw_sha256": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+  "actual_report_hash": "8e02735590620ac21cdb66e0a596325fbccfb679b3f859ba3c1635086b374a8e",
+  "stage1_engineering": "PASS",
+  "exploratory_use": "PERMITTED",
+  "pit_certified": false,
+  "actual_archive_training_completed": true,
+  "real_model_adoptions": 0,
+  "execution_permitted": false,
+  "preserved_concurrent_instruction_commit": "efa319d6198c62c84a17815fd36eb78d876a0529",
+  "future_mnq_only_transport_gate": "REQUIRED_NOT_VERIFIED_NO_TRANSPORT_IN_THIS_WORK"
+}

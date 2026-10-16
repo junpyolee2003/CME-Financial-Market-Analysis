@@ -1,0 +1,62 @@
+{
+  "upstream_branch": "gold",
+  "upstream_commit": "63db5c540d0aab64505fc61ce447ce2143c4380a",
+  "files": {
+    "macro-terminal/README.md": {
+      "sha256": "fac8471ccd2394df6905eab84a5300cf6554947c0246d5836091f76c065fc986",
+      "bytes": 20003
+    },
+    "macro-terminal/ingestion/worker.py": {
+      "sha256": "335e155dfd63742f76362a660ad793180aaa5a43c9707d460464de1ec7fb9a87",
+      "bytes": 20700
+    },
+    "macro-terminal/sources/telegram.ts": {
+      "sha256": "ae7605396d69b5596b0369d97b98d97b5513d57ec8c2654b1e9fadc44296ffe3",
+      "bytes": 1723
+    },
+    "macro-terminal/core/normalize.ts": {
+      "sha256": "87292e903679a53e8419acdf397a7d8ccf8820c32385339c86fc4c7434ebbbcb",
+      "bytes": 1120
+    },
+    "macro-terminal/core/analyzer.ts": {
+      "sha256": "a1eae448a4986cff0975d051a06db3a2e61f0491664de04c192e5bc5729c12e2",
+      "bytes": 17266
+    },
+    "macro-terminal/core/dedup.ts": {
+      "sha256": "b6e2d264acb9faf59fedb1111954673c07415a3d84014b4172892c49cabdff82",
+      "bytes": 3280
+    },
+    "macro-terminal/core/events.ts": {
+      "sha256": "0a354d1344bc74788988fd808d01b84c43a3090b37bf930505e78e5524d2f6a0",
+      "bytes": 1882
+    },
+    "macro-terminal/core/types.ts": {
+      "sha256": "a11319e0aa061b170e54c0a57f9a9f61be5c066aba6981a911f41055c5c955a8",
+      "bytes": 3157
+    },
+    "macro-terminal/config/scoring.ts": {
+      "sha256": "198c91deea5675dbe5dd0ab1803278d2ab932b72e5acf5832fdf42f2228fa00c",
+      "bytes": 728
+    },
+    "macro-terminal/server/pipeline.ts": {
+      "sha256": "9acdf1c9f7fff794787b421460ee39b98da8c3f9f147df1a0ed82205a4ddb427",
+      "bytes": 6100
+    },
+    "macro-terminal/prisma/schema.prisma": {
+      "sha256": "7ffc4402a57e10076429fd4123fb05766824ef1923ea40dcab94b200f4ebd84a",
+      "bytes": 3780
+    },
+    "macro-terminal/docs/railway-deployment.md": {
+      "sha256": "6232cd085c1c7973dad74f41aa9316728a44ba8ee8db941027687dc0f7aaa352",
+      "bytes": 15779
+    },
+    "macro-terminal/data/public-news.initial.json": {
+      "sha256": "bdecaa4e6ecb8eecb196d6e5de68d0235a60336ecab9d3fbd43dd90e088be513",
+      "bytes": 2005
+    }
+  },
+  "live_connection_verified": false,
+  "credentials_copied": false,
+  "session_copied": false,
+  "alerts_sent": 0
+}

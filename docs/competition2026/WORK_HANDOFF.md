@@ -1,5 +1,9 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
+## 최신 Work 실제 실행 — Stage 1·2 실데이터 통합 (2026-10-16)
+
+[최신 체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_REALDATA_CLOSEOUT.md) → [실데이터 결과·판정](AXIS2_STAGE1_STAGE2_REALDATA_CLOSEOUT_2026-10-16.md). 전체53,994분봉에서 광범위5318/clean214830행, 실제24개 탐색ML·WFO6·공통holdout966 학습/검증 완료. Gold read-only NewsItem bridge 구현, 실제뉴스archive/Telegram접속없음으로 뉴스/FULL비교UNAVAILABLE. **이전 문서의 실제학습0·탐색경로미구현은 이번 Work 이전 상태다.** 탐색학습PASS와 PIT/전략승인은 구별하며 실제 채택0·주문0·운영PIT승인BLOCKED 유지. 최종SHA/CI는 체크포인트 참조.
+
 ## 최신 실행 작업지시 — Axis 2 Stage 1·2 실데이터 + 팀원 Telegram 뉴스 통합 (2026-10-16)
 
 **[실행형 Work 지시서](AXIS2_STAGE1_STAGE2_REALDATA_NEWS_WORK_ORDER_2026-10-16.md)** — 사용자 신규 요구: Stage1·Stage2를 가능한 한 이번 작업에서 마무리한다. 팀원 `gold` 브랜치의 `macro-terminal/`(WalterBloomberg/FinancialJuice Telethon 수신, TypeScript event normalize/classify/dedup, PostgreSQL NewsItem/NewsEvent, Telegram alert, publishedAt/receivedAt/classifiedAt/storedAt/pushedAt)를 **읽기 전용 참조**해 기존 B+ `quant/news.py`에 데이터를 연결한다. 기존 팀원 브랜치·키·session을 건드리지 않고, 모의 수신 성공을 실제 연결로 주장하지 않는다. 광범위 Stage1 연구 경로 `EXPLORATORY_RETROSPECTIVE`를 별도 구현해 실제 접근 가능한 MNQZ26/매크로/뉴스를 수치 특징으로 연구하고, 21개 클린 세션과 비교·OOS·비용 검증한다. 전체 PIT 승인 및 전략 출시, LS DEMO 주문은 별도 증거·승인 전까지 잠금. **Work가 아직 이 신규 작업을 실행했다는 뜻은 아님**.

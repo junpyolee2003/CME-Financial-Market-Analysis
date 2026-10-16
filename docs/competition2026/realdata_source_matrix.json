@@ -1,0 +1,226 @@
+[
+  {
+    "path": "data/raw/fred/DGS2.csv",
+    "feature": "treasury2y",
+    "rows": 13124,
+    "events_2026": 180,
+    "sha256": "97c7a79a8975078415191151be1f9926727bde69220be6650440bec725206bc1",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/fred/DGS10.csv",
+    "feature": "treasury10y",
+    "rows": 16884,
+    "events_2026": 180,
+    "sha256": "a90ac41a65e9b8a236ddbd3b06a9824d74845c407f9982edb2884c309a014831",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/fred/DFII10.csv",
+    "feature": "real_yield",
+    "rows": 6187,
+    "events_2026": 180,
+    "sha256": "10d550aafd6019feec3f438ba52c1bb2104357494f936ddcc3887e258a01064f",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/fred/T10Y2Y.csv",
+    "feature": "curve10y2y",
+    "rows": 13125,
+    "events_2026": 181,
+    "sha256": "d3a05a7ac490ed295b01188eed9a43d52c07bc4f53bdba4e37d7a94844e4b2f3",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/fred/VIXCLS.csv",
+    "feature": "vix",
+    "rows": 9579,
+    "events_2026": 185,
+    "sha256": "f1ca2782757c9ba437a605940b257fec0ee0570f3d6c4ca5de27aed10aef0553",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/nq/VXNCLS.csv",
+    "feature": "vxn",
+    "rows": 6694,
+    "events_2026": 194,
+    "sha256": "85c7c8f9ba155018e834aace03a4d2cdd8f6074b3da0e92d1eaec08a2f9e532c",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/fred/BAMLH0A0HYM2.csv",
+    "feature": "credit_spread",
+    "rows": 797,
+    "events_2026": 189,
+    "sha256": "b4d55194e2cbc509d2c623ca0e6a1ed8c5c110794a7362b22ad55013a7299e2e",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/nq/WALCL.csv",
+    "feature": "liquidity",
+    "rows": 1241,
+    "events_2026": 38,
+    "sha256": "37c1dbe974f7adf1d9c2320e50ef40aa9945032d92fa3dae88709af3d579a9c8",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +8 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/yfinance/DX-Y.NYB_continuous_aux.csv",
+    "feature": "dxy",
+    "rows": 14146,
+    "events_2026": 179,
+    "sha256": "7a41f33b4a6c7b31fba979042772b9d95797e05bdb66ddf5fa6dfcf17f78352e",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/yfinance/GC_F_continuous_aux.csv",
+    "feature": "gold",
+    "rows": 6538,
+    "events_2026": 179,
+    "sha256": "18183bfdf991004813093ff9f80de6cca99170d3a128c4c3d8018c43689a91dd",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/yfinance/SI_F_continuous_aux.csv",
+    "feature": "silver",
+    "rows": 6539,
+    "events_2026": 179,
+    "sha256": "3cdeb8c9ce282b697b3805ded9719bda20147a18c13ad27a6d05f4c4e0f75bf9",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/yfinance/CL_F_continuous_aux.csv",
+    "feature": "wti",
+    "rows": 6546,
+    "events_2026": 179,
+    "sha256": "be2eefa7563e636a7e1a8f0e28eb248ddc00cafd216c64961330b2b2b8bfeda7",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/yfinance/NG_F_continuous_aux.csv",
+    "feature": "ng",
+    "rows": 6543,
+    "events_2026": 179,
+    "sha256": "aadc31c74ecc27c2bb79afa535dd279c985f05ec4a0d76dd501666643e97f3f9",
+    "status": "RETROSPECTIVE_NOT_PIT_VERIFIED",
+    "reason": "Final archive; +1 calendar day availability hypothesis, not certified release/receipt"
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "feature": "retrospective.first_release.CPIAUCSL",
+    "events_2026": 8,
+    "sha256": "c93404e62b1033e1066ff711db4dd680c30b55afdf96ac2af619e5aa5cb37d15",
+    "status": "CONDITIONAL_FIRST_RELEASE_DATE_ONLY",
+    "reason": "True first-release filter; prior-day whole release date; no historical receiver log"
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "feature": "retrospective.first_release.CPILFESL",
+    "events_2026": 8,
+    "sha256": "c93404e62b1033e1066ff711db4dd680c30b55afdf96ac2af619e5aa5cb37d15",
+    "status": "CONDITIONAL_FIRST_RELEASE_DATE_ONLY",
+    "reason": "True first-release filter; prior-day whole release date; no historical receiver log"
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "feature": "retrospective.first_release.GDPC1",
+    "events_2026": 2,
+    "sha256": "c93404e62b1033e1066ff711db4dd680c30b55afdf96ac2af619e5aa5cb37d15",
+    "status": "CONDITIONAL_FIRST_RELEASE_DATE_ONLY",
+    "reason": "True first-release filter; prior-day whole release date; no historical receiver log"
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "feature": "retrospective.first_release.ICSA",
+    "events_2026": 37,
+    "sha256": "c93404e62b1033e1066ff711db4dd680c30b55afdf96ac2af619e5aa5cb37d15",
+    "status": "CONDITIONAL_FIRST_RELEASE_DATE_ONLY",
+    "reason": "True first-release filter; prior-day whole release date; no historical receiver log"
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "feature": "retrospective.first_release.INDPRO",
+    "events_2026": 8,
+    "sha256": "c93404e62b1033e1066ff711db4dd680c30b55afdf96ac2af619e5aa5cb37d15",
+    "status": "CONDITIONAL_FIRST_RELEASE_DATE_ONLY",
+    "reason": "True first-release filter; prior-day whole release date; no historical receiver log"
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "feature": "retrospective.first_release.PAYEMS",
+    "events_2026": 8,
+    "sha256": "c93404e62b1033e1066ff711db4dd680c30b55afdf96ac2af619e5aa5cb37d15",
+    "status": "CONDITIONAL_FIRST_RELEASE_DATE_ONLY",
+    "reason": "True first-release filter; prior-day whole release date; no historical receiver log"
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "feature": "retrospective.first_release.PCEPI",
+    "events_2026": 7,
+    "sha256": "c93404e62b1033e1066ff711db4dd680c30b55afdf96ac2af619e5aa5cb37d15",
+    "status": "CONDITIONAL_FIRST_RELEASE_DATE_ONLY",
+    "reason": "True first-release filter; prior-day whole release date; no historical receiver log"
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "feature": "retrospective.first_release.PCEPILFE",
+    "events_2026": 7,
+    "sha256": "c93404e62b1033e1066ff711db4dd680c30b55afdf96ac2af619e5aa5cb37d15",
+    "status": "CONDITIONAL_FIRST_RELEASE_DATE_ONLY",
+    "reason": "True first-release filter; prior-day whole release date; no historical receiver log"
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "feature": "retrospective.first_release.PPIFIS",
+    "events_2026": 8,
+    "sha256": "c93404e62b1033e1066ff711db4dd680c30b55afdf96ac2af619e5aa5cb37d15",
+    "status": "CONDITIONAL_FIRST_RELEASE_DATE_ONLY",
+    "reason": "True first-release filter; prior-day whole release date; no historical receiver log"
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "feature": "retrospective.first_release.RSAFS",
+    "events_2026": 8,
+    "sha256": "c93404e62b1033e1066ff711db4dd680c30b55afdf96ac2af619e5aa5cb37d15",
+    "status": "CONDITIONAL_FIRST_RELEASE_DATE_ONLY",
+    "reason": "True first-release filter; prior-day whole release date; no historical receiver log"
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "feature": "retrospective.first_release.UNRATE",
+    "events_2026": 8,
+    "sha256": "c93404e62b1033e1066ff711db4dd680c30b55afdf96ac2af619e5aa5cb37d15",
+    "status": "CONDITIONAL_FIRST_RELEASE_DATE_ONLY",
+    "reason": "True first-release filter; prior-day whole release date; no historical receiver log"
+  },
+  {
+    "path": "data/runtime/competition2026/stage1_abc/release/axis1_feature_events.csv",
+    "features": [
+      "retrospective.BLS_CPI_ALL_NSA_INDEX",
+      "retrospective.BLS_CPI_CORE_NSA_INDEX"
+    ],
+    "rows": 18,
+    "sha256": "5d3f3b0861dbd7dccfd76560de1f2736ec5fad257002765df97073c2555eca94",
+    "status": "PUBLICATION_PIT_CONDITIONAL_PRICE_AND_RECEIPT",
+    "reason": "Original official CPI bitemporal records retained; not a surprise/consensus"
+  },
+  {
+    "path": "data/raw/cftc/tff/NQ_209742.csv",
+    "feature": "retrospective.cftc_leveraged_net_ratio",
+    "events_2026": 37,
+    "sha256": "d356d936ba561dc46a0ad729fd10c984a0b3415fe7b1734d628dcb65bfde1214",
+    "status": "RULE_ONLY_RETROSPECTIVE",
+    "reason": "Tuesday observation not available on Tuesday; conservative rule delay, holidays unverified"
+  }
+]

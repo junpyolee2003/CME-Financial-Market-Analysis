@@ -15,6 +15,8 @@ def fixtures():
     cases['features_tampered']={**data,'features':f}
     f=json.loads(json.dumps(data['features']));f['decision_time_utc']='2026-08-01T00:00:00+00:00';f['feature_vector_hash']=digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
     cases['model_not_yet_available']={**data,'features':f}
+    b={**data['bundle'],'scope':'EXPLORATORY_RETROSPECTIVE'};b['model_hash']=digest({k:v for k,v in b.items() if k!='model_hash'})
+    cases['retrospective_model_blocked']={**data,'bundle':b}
     return cases
 
 def workflow(data):

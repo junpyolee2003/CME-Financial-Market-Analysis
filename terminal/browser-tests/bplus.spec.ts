@@ -16,3 +16,10 @@ test('numeric ML evidence is synthetic and real-model adoption stays blocked',as
  await expect(region.getByText(/합성 QA 868행/)).toBeVisible();
  await expect(region.getByRole('table')).toBeVisible();
 });
+test('actual MNQ archive models stay exploratory and show missing historical news',async({page,request})=>{
+ const response=await request.get('http://127.0.0.1:8000/api/v1/trading/bplus/exploratory');expect(response.ok()).toBeTruthy();
+ const body=await response.json();expect(body.actual_models_trained).toBe(24);expect(body.pit_certified).toBe(false);expect(body.execution_permitted).toBe(false);
+ await page.goto('/trading');const panel=page.getByRole('region',{name:'MNQ 실데이터 탐색 연구'});
+ await expect(panel.getByText(/실제 자료 학습 모델 24개/)).toBeVisible();await expect(panel.getByRole('table')).toBeVisible();
+ await expect(panel.getByText(/UNAVAILABLE_NO_ARCHIVED_FEATURE_GROUP/)).toBeVisible();
+});
