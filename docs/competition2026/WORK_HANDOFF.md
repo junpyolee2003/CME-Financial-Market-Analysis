@@ -1,8 +1,8 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
-## 2026-10-16 최신 사용자 결정 및 Stage1/Stage2 Work 재점검 — D1~D3 확정, D4~D6 선택 대기
+## 2026-10-16 최신 사용자 결정 및 Stage1/Stage2 Work 재점검 — D1~D4 확정, D5~D6 선택 대기
 
-[최신 전축 검토·밸류업 결정 기록](AXIS1_AXIS2_BPLUS_VALUEUP_DECISIONS_AND_AUDIT_2026-10-16.md)을 우선 읽을 것. **D1 금융 NLP/헤드라인+전체 본문 구조화 추출(B), D2 보수적 뉴스 가중치·Shock/Reversion 대응의 국면별 Gating(B+), D3 Ridge/Logistic 대비 LightGBM/XGBoost 연구형 다중 모델 앙상블(B)** 확정. **D4 데이터셋, D5 전략 결합, D6 Work 범위는 아직 사용자가 선택하지 않았다**. 최종 Work 프롬프트를 사전 생성하지 말 것. 가장 최근 실제 Work는 탐색적 실데이터 24모델/6WFO/966 holdout, 23/24 비용 차감 후 손실, 뉴스/Full 통합 UNAVAILABLE, 승인 전략0, 운영 PIT BLOCKED, 주문0이다. 뉴스를 분석하는 계층과 실제 MNQ 반응을 예측하는 학습 모델을 혼동하지 않으며 보수적 뉴스 가중치·반등/추세 분류·strict as-of & new unseen OOS를 요구한다. 기존 전축 안전/주문 잠금과 정확한 MNQ-only future order allowlist 유지.
+[최신 전축 검토·밸류업 결정 기록](AXIS1_AXIS2_BPLUS_VALUEUP_DECISIONS_AND_AUDIT_2026-10-16.md)을 우선 읽을 것. **D1 금융 NLP/헤드라인+전체 본문 구조화 추출(B), D2 보수적 뉴스 가중치·Shock/Reversion 대응의 국면별 Gating(B+), D3 Ridge/Logistic 대비 LightGBM/XGBoost 연구형 다중 모델 앙상블(B)** 확정. **D4 NQ 연속선물 단기(1/5/10/15/60m)+중기·장기 분석, 약 6개월 이상의 분봉 수집 목표/롤 정책 검증 및 MNQ 월물만 실제 거래·성과라벨에 사용(B 개선형) 확정. D5 전략 결합과 D6 Work 범위는 아직 사용자가 선택하지 않았다**. 최종 Work 프롬프트를 사전 생성하지 말 것. 추가 확정된 3대 개선: **실제 수신시각·본문이 있는 금융 NLP 뉴스 데이터 품질**, **Shock→Reversion/Confirmed Shift에 따른 보수적 뉴스 Gating**, **기존 966개 Holdout 재사용 금지 및 신규 미노출 구간 확보**. 약 6개월 연속선물 분봉은 수집 목표이지 검증된 소스 보유 주장이 아니며 일봉 MA200에는 200거래일 이상의 이력이 별도로 필요하다.  가장 최근 실제 Work는 탐색적 실데이터 24모델/6WFO/966 holdout, 23/24 비용 차감 후 손실, 뉴스/Full 통합 UNAVAILABLE, 승인 전략0, 운영 PIT BLOCKED, 주문0이다. 뉴스를 분석하는 계층과 실제 MNQ 반응을 예측하는 학습 모델을 혼동하지 않으며 보수적 뉴스 가중치·반등/추세 분류·strict as-of & new unseen OOS를 요구한다. 기존 전축 안전/주문 잠금과 정확한 MNQ-only future order allowlist 유지.
 
 ## 최신 Work 실제 실행 — Stage 1·2 실데이터 통합 (2026-10-16)
 
