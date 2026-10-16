@@ -14,7 +14,7 @@
     "services/trading/bplus/quant/r1/research.py": "e6a5414bfe631748a91a760c6e7bb68f7ba26200c33b55e0d8dc2b17c387cf0c",
     "services/trading/bplus/quant/r1/sessions.py": "22226dd4fc0970a4ce36f7b4c326cf3c4d92cec618a9f9b7536ad9e9efa86987",
     "services/trading/bplus/quant/r1/status.py": "aef1801b07d4612f3cb35b6bec04269dd15d2c7584a146904d1c7f75ea4fd110",
-    "services/trading/bplus/quant/core_ml/forward.py": "9495a163d22264f37636ccefe2df584546ab771a64fe6a9bf497acece2024232",
+    "services/trading/bplus/quant/core_ml/forward.py": "a3c05180a413d7f2db0004e3993f3faee69b9902a67547048e5aac45f7b1c022",
     "services/trading/bplus/quant/core_ml/exposure.py": "f51c8511cf14fe0ee1b37253f3a5748a61468975afd9f95abe1f55ec401f2c58",
     "services/trading/bplus/quant/core_ml/learning.py": "b1ee3b31c70befacf7695d63e5921f7bbad5dcc37fa0752e2d92bdc50c83c911",
     "services/trading/bplus/quant/core_ml/nq_import.py": "eac778e73e6095a6258c06f17396178487a728d0aafc5eccd11d8facbb1125c2",
@@ -54,5 +54,6 @@
   "external_broker_account_requests": 0,
   "execution_permitted": false,
   "precommit_head": "acf82b7ed5fbd03193e823fa3f93598e5fcf1607",
-  "manifest_hash": "aeb0e963d0514b5b99a8c3cb6f8d684ea87ba07efa2943dda310b417e6bd6f08"
+  "execution_commit": "e9aa438fcf08ddb431cb130b1067c06a9731bb05",
+  "manifest_hash": "584267713e99454041bd002c9edc5455f89e55cca2790fdf9695e45c0ae8e4d9"
 }

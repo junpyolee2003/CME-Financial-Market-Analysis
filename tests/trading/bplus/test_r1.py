@@ -193,3 +193,13 @@ def test_source_model_freeze_rejects_mutation_and_receipt_is_immutable(tmp_path,
     with sqlite3.connect(c.ledgers['15'].path) as db:
         with pytest.raises(sqlite3.IntegrityError):db.execute("UPDATE predictions SET recorded='2020-01-01'")
     c.stop(now=T+timedelta(minutes=176))
+
+def test_legacy_forward_entry_also_rejects_shortened_60m_labels(tmp_path,models):
+    rows=copy.deepcopy(synthetic_rows()[0]);f=rows[-1]['features'];at=T+timedelta(minutes=5)
+    f.update(scope='EXPLORATORY_RETROSPECTIVE',version=VERSION,decision_time_utc=at.isoformat())
+    for p in f['provenance'].values():p.update(role='RETROSPECTIVE_NOT_PIT_VERIFIED',received_at=at.isoformat(),availability_basis='MEASURED_RECEIPT')
+    f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
+    l=ForwardLedger(tmp_path/'legacy.sqlite3');l.freeze(models['60'],{'fixture':True},clock=T);l.record(models['60'],f,clock=at)
+    bad={'decision_time_utc':at.isoformat(),'labels':{'60':{'label_start_utc':at.isoformat(),'label_end_utc':(at+timedelta(minutes=5)).isoformat()}}}
+    with pytest.raises(ValueError,match='TARGET_CLOCK'):l.outcome(bad,clock=at+timedelta(minutes=6))
+    assert l.status()['outcomes']==0

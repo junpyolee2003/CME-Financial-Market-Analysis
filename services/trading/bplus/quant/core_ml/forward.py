@@ -50,7 +50,17 @@ class ForwardLedger:
         with sqlite3.connect(self.path) as db:
             db.execute('BEGIN IMMEDIATE');p=db.execute('SELECT payload,recorded FROM predictions WHERE at=?',(at,)).fetchone()
             if not p:raise ValueError('PRERECORDED_FORWARD_PREDICTION_REQUIRED')
-            end=max(timestamp(l['label_end_utc']) for l in row['labels'].values())
+            labels=row['labels']
+            if not labels or any(h not in ('5','15','60') for h in labels):raise ValueError('SUPPORTED_HORIZON_REQUIRED')
+            snapshot=db.execute('SELECT payload FROM snapshots WHERE at=?',(at,)).fetchone()
+            features=json.loads(snapshot[0]) if snapshot else {}
+            start=timestamp(features.get('bar_close_time_utc',row['decision_time_utc']))
+            for h,l in labels.items():
+                if timestamp(l.get('label_start_utc',row['decision_time_utc']))!=start or timestamp(l['label_end_utc'])-start!=timedelta(minutes=int(h)):raise ValueError('FORWARD_TARGET_CLOCK_MISMATCH')
+                if now<timestamp(at)+timedelta(minutes=int(h)):raise ValueError('OUTCOME_NOT_MATURE_OR_POSTDICTED')
+                if features.get('mnq_contract') and (l.get('contract')!=features['mnq_contract'] or l.get('entry_price')!=features.get('decision_price')):raise ValueError('FORWARD_CONTRACT_OR_ENTRY_MISMATCH')
+                if l.get('available_at_utc') and timestamp(l['available_at_utc'])>now:raise ValueError('OUTCOME_RECEIPT_NOT_AVAILABLE')
+            end=max(timestamp(l['label_end_utc']) for l in labels.values())
             if not timestamp(p[1])<end<=now:raise ValueError('OUTCOME_NOT_MATURE_OR_POSTDICTED')
             db.execute('INSERT INTO outcomes VALUES(?,?,?)',(at,json.dumps(row['labels'],sort_keys=True),now.isoformat()))
     def outcome_horizon(self,row,horizon,*,clock=None):
