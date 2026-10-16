@@ -77,7 +77,30 @@
 
 새 Work 결과를 받은 즉시 해당 보고의 코드·실제 모델 훈련·날짜·테스트·브로커 로그를 확인하고 수치를 갱신한다. 근거가 없으면 '보고 없음'으로 표기하며 퍼센트를 자동으로 올리지 않는다. 모델 백테스트 +수익도 운영 승인과 독립.
 
-## 4. Sources of truth
+## 4. CFA 2025 금융 AI 연구 기반 순차 밸류업 (사용자 새 참고자료)
+
+**자료:** 사용자 제공 CFA Institute Research Foundation, *AI in Asset Management: Tools, Applications, and Frontiers* (2025), 214-page monograph, edited by Joseph Simonian. **원문 PDF는 사용자가 채팅에 제공한 참고자료이며 GitHub에 무단 복사/게시하지 않는다.** 연구서에는 Unsupervised Learning/Network Theory/SVM/Ensemble/Deep Learning/RL/NLP/Commodity Futures/Quantum/Ethical AI 등 10개 장이 있다. 주요 연관 장/인쇄쪽: Ensemble pp.52–71; RL pp.92–126; NLP pp.127–150; Commodity Futures pp.151–177. 아래는 문헌 요약이 아니라 **우리 MNQ 연구에 맞춘 개발 가설**이다. 책의 41개 원자재 *일별 횡단면* 전략과 MNQ *5분 단일상품* 전략은 데이터/시장/기간이 다르므로 책의 사례 성과를 이식하지 않는다.
+
+**의사결정:** 현행 사용자 확정 D6=A 범위(핵심 Ridge·Logistic·LightGBM·XGBoost를 실제로 학습·검증)를 끝내기 전에 팀원이 실행 중인 Work 코드/실험을 임의로 변경하지 않는다. 모델 결과 수령 즉시 아래 A-scope 연구 가설 중 비용 대비 가치가 큰 최소 작업을 **사전 계획 등록하고 R0~R1에서 추가**한다. 추가 후보가 늘어났다는 이유로 이미 소비한 966-row holdout을 새로운 테스트로 반복 사용하는 일은 금지. 새로운 미노출 데이터가 없으면 개발 WFO 결과로만 보고한다. D1/D2/D5, MNQ-only and independent RiskGate remain immutable.
+
+| 순서 | CFA 참고 개념 | 우리 모델에 반영할 구체 연구 과제 | 테스트 / 완료 인정 | 시기 |
+|---|---|---|---|---|
+| R0a / S2 | Ensemble Learning: bagging / boosted trees / stacking | Ridge/Logistic vs real LightGBM/XGBoost fitted WFO, model diversity and forecast-error correlations, seed/stability and SHAP **설명값 vs 인과** 구별 | 동일 기간·같은 MNQ 라벨·비용 1/2/4x + 충분한 샘플별 결정 재현. 기존 linear 대비 개선 증거 없으면 단순 모델 유지 | A Work 결과 검수 직후 |
+| R0b / S2 | Ensemble + commodity: horizon diversification | 5m / 15m / 60m **separate targets**, OOF expert predictions, no lookahead, gate/weighted mean/no-trade 가설 비교. Horizon 사이 예측 수준이 같다고 가정하지 않음 | 시간순 nested OOF와 새 OOS; 추가 후 성능·tail risk·회전율 개선 여부 | R0, 정보 품질 확인 후 |
+| R1a / S0+S1 | Commodity Futures: ratio-back-adjusted continuous contract, roll effects | NQ 진짜 1m/5m 연속선물과 MNQ actual monthly price를 분리; 정책별 rollover timestamps, 1st/next futures OI/volume, returns-only normalization, no synthetic order price | genuine source/roll/price/contract timestamps; same-time MNQ-only vs paired NQ incremental ablation | R1, 일부 수집은 R0와 병렬 |
+| R1b / S2 | Commodity: TSMOM, skewness, realized volatility, term structure and OI | MNQ와 NQ completed-bar features: risk-adjusted momentum, rolling skewness (충격 후 되돌림 연구 후보), downside/realized volatility, volume anomalies, real futures chain permits OI and genuine **different-maturity** futures carry/basis. NQ vs MNQ 같은 만기 간 가격차는 carry 아님. | train-only feature computation and bounded candidates; coverage/time + permutation/SHAP + WFO ablation; sparse/unsupported => missing | R0/R1, 자료로 입증되는 소수부터 |
+| R1c / R3 | Unsupervised Learning / network clusters | PCA+KMeans or spectral clusters as **optional** price+macro regime features, effects on trend/range/high vol/shock; direct label peeking, unsupervised cluster instability, same-period fitting disallow | train-only scaler and PCA/cluster assignment, stable out-of-window clusters and actual incremental net value, never a direct order | R1 data 확보 후 R3 |
+| R2 / S3 | NLP: FinBERT, sentence embeddings, LLM / RAG and leakage | Gold Telegram headline+full message, verified official body where permitted; numeric actual/consensus/guidance, conflicting polarity, uncertainty; source quote/evidence and published/received timeline; post-trained LLM **anachronistic learned future knowledge** test; versioned extraction | labeled precision/recall and numeric fidelity + PIT, duplicate correction, unavailable allowed; never sentiment score == probability | R2 |
+| R3 / S3 | Ensemble meta-learning + price skewness / shock/reversal | NORMAL -> INITIAL_SHOCK -> {REVERSION, CONFIRMED_SHIFT, UNCERTAIN}; combine price+macro+news experts through time-causal OOF gate; news importance raises risk caution, not automatic directional position, separate probability calibration | compare static/linear/learned-gate vs NO_TRADE on independent unseen event dates, conservative caps/uncertainty/turnover / data masks | R3 |
+| R4 / S4 | RL/IRL: sequential decision and rewards | First implement static B+ candidate net expected utility with hard-independent RiskGate. Optional future *research-only* RL environment on MNQ dynamics, risk-sensitive rewards including fees/slippage/drawdown and realistic stop execution; compare with simple policy, **never allow RL to bypass RiskGate** | robust simulation and *new* unseen OOS required; if unavailable defer RL, preserve simpler B+ | R4+ optional, not current A |
+| R5 / S5 | All chapters: model validation and explainability | Meta-model and feature-set expanding hypothesis count / multiple testing; leak tests, purged nested chronological WFO, independent calibration, cross-event embargo, fresh sealed OOS, MDD/CVaR/margins and dry-run parity | statistically cautious incremental net-edge evidence; **old 966 is exposed**, operational approval stays 0 absent conditions | R5 |
+| R6–7 / S6 | Ethical AI / robust systems | Model/version provenance and governance, reproducible forecasts, risk monitoring, broker order whitelist MNQ-only, fail-closed automation, hosted and DEMO change management | no external orders/access without explicit approval; actual safety and permission gates | R6–R7 |
+
+**A안을 시작 전에 추가로 재설계하는 것보다**, 현재 A Work에서 4개 핵심 모델의 신뢰도 높은 공통 baseline을 완성한 후, CFA-inspired 후보를 **선택·비교·검증**하는 편이 실제 성과와 원인 진단에 유리하다. 단, A Work가 아직 시작 전이거나 마감일에 매우 가까울 경우, 가벼운 변경인 (1) 모델별 feature attribution/SHAP, (2) 예측 시간별 오차 상관관계, (3) NQ 롤/선물 만기 특성 데이터 계약을 추가하는 것은 기존 범위와 직접 정합적이며 작은 명세 추가로 허용할 수 있다. NLP/RL/complex cluster full production은 그 시점 강제하지 않는다.
+
+**진척도 보고:** 새로운 연구책이 추가되어도 기존 전체 약45%, S2 약45%는 변경되지 않는다. 유효 실제 데이터/코드/CI/OOS 결과가 확인될 때만 진척률과 모델 승인 상태를 갱신한다. 이 문서는 연구 계획 반영 완료일 뿐 새로운 실제 모델 구현이 아니다.
+
+## 5. Sources of truth
 - docs/competition2026/WORK_HANDOFF.md
 - docs/competition2026/AXIS1_AXIS2_BPLUS_VALUEUP_DECISIONS_AND_AUDIT_2026-10-16.md
 - docs/competition2026/AXIS2_STAGE2_CORE_ML_A_EXECUTION_ORDER_2026-10-16.md
