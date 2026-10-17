@@ -1,0 +1,83 @@
+{
+  "version": "work3.independent.uploaded.ls.marketdata.audit.v1",
+  "assessed_date": "2026-10-17",
+  "source_class": "USER_LOCAL_LS_AUTHENTICATED_READONLY_O3103_CAPTURE_TRANSFERRED_IN_CHAT_RECOMPUTED",
+  "source_note": "Three JSON files supplied directly by user as ZIP; independently parsed/recomputed in current chat environment. GitHub stores derived metrics and SHA only, never raw marketdata, keys, tokens or private filesystem paths.",
+  "zip_sha256": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be",
+  "n_q": {
+    "symbol": "NQZ26",
+    "raw_json_sha256": "e953239c77ddb45fb972345b52b57f3cf4e5d280586b991b02957eb2c24d0f24",
+    "record_digest_sha256": "1241d46946b41e927b0dedc64dd0b08383625322bc1d11e3325d76a44544c280",
+    "rows": 3600,
+    "unique_provider_labels": 3600,
+    "pages": 21,
+    "of_which_prior_single_page_imports": 1,
+    "declared_source_type": "HISTORICAL_BACKFILL_NOT_FIRST_LIVE_RECEIPT",
+    "label_first": "20261014020100",
+    "label_last": "20261016160000",
+    "non_one_minute_steps": 2,
+    "naive_total_gap_minutes": 120,
+    "invalid_ohlcv_rows": 0,
+    "invalid_025_tick_rows": 0,
+    "bar_page_discrepancies": 0,
+    "quarantined_rows": 0,
+    "hash_recomputed_matches": true
+  },
+  "m_n_q": {
+    "symbol": "MNQZ26",
+    "raw_json_sha256": "c0721ca93a8331568b62ab3f59de882a667f510b6d93d5f92e7d6b4c0f3531be",
+    "record_digest_sha256": "3cb13d525b3f5ee6fe4b482a5ad5c45ee00df2f01ea933bd97f2da3a61df3245",
+    "rows": 360,
+    "unique_provider_labels": 360,
+    "pages": 2,
+    "declared_source_type": "HISTORICAL_BACKFILL_NOT_FIRST_LIVE_RECEIPT",
+    "label_first": "20261016100100",
+    "label_last": "20261016160000",
+    "non_one_minute_steps": 0,
+    "invalid_ohlcv_rows": 0,
+    "invalid_025_tick_rows": 0,
+    "bar_page_discrepancies": 0,
+    "quarantined_rows": 0,
+    "hash_recomputed_matches": true
+  },
+  "alignment": {
+    "json_sha256": "9641d39c98a0585128bc7b206a315c21d30ad677a2954ed9a78498bf563d7ab8",
+    "canonical_alignment_digest_sha256": "7e3f5b0e817b426d8a11a9df99619eb8cfc075458e48986a39be1c9b30f5276a",
+    "nq_mnq_input_sha256_match": true,
+    "canonical_digest_recomputed_match": true,
+    "paired_provider_minute_labels": 360,
+    "paired_rows_price_receipt_or_timestamp_discrepancy": 0,
+    "masked_rows": 0,
+    "nq_minus_mnq_spread_points_min": -1.75,
+    "max": 2.25,
+    "median": 0,
+    "mean": 0.018055555555555554,
+    "zone_hypothesis": "America/Chicago",
+    "bar_label_hypothesis": "END",
+    "official_clock_attested": false,
+    "same_instant_independently_attested": false
+  },
+  "security": {
+    "api_keys_in_json_keys": false,
+    "account_orders": 0,
+    "execution_permitted": false
+  },
+  "limitations": [
+    "User terminal and sanitized receipts support real local LS NQ chart access; cannot cryptographically prove LS server issuer from exported JSON alone.",
+    "No official provider bar start/end, timezone, timediff=-14 clock attestation.",
+    "NQZ26 single contract; no complete front-month/roll chain.",
+    "Provider past minute labels are not backdated first-live market-data receipts.",
+    "Official CME date-specific special-session verification remains pending.",
+    "No Gold live news or Windows WSL2 24-hour host evidence."
+  ],
+  "entitlement_gate_decision": "PASS_FOR_LOCAL_NQ_O3103_READONLY_MARKETDATA_ACCESS_AND_RAW_EVIDENCE_CUSTODY_ONLY",
+  "pending_distinct_gates": [
+    "NQ_CONTRACT_ROLL_SESSION_VERIFIED",
+    "MACRO_RELEASE_RECEIPT_VINTAGES_AUDITED",
+    "LS_BAR_TIMEZONE_ENDLABEL_ATTESTED",
+    "DST_SPECIAL_SESSION_ROLLOVER_VALIDATED",
+    "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK",
+    "ACTUAL_NEWS_MNQ_REACTION_OR_EXPLICIT_BLOCK",
+    "final_WSL2_ext4_persistent_host_acceptance"
+  ]
+}

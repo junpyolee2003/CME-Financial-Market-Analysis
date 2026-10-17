@@ -2,9 +2,9 @@
   "version": "s04.acceptance.results.v1",
   "stages": {
     "S0": {
-      "passed": 2,
+      "passed": 3,
       "required": 5,
-      "verified_pct": 40.0,
+      "verified_pct": 60,
       "status": "CONDITIONAL",
       "criteria": [
         "LS_NQ_MARKETDATA_ENTITLEMENT_CHECKED",
@@ -17,7 +17,7 @@
     "S1": {
       "passed": 3,
       "required": 5,
-      "verified_pct": 60.0,
+      "verified_pct": 60,
       "status": "CONDITIONAL",
       "criteria": [
         "LS_31809_ROW_READONLY_REPLAY",
@@ -30,7 +30,7 @@
     "S2": {
       "passed": 5,
       "required": 5,
-      "verified_pct": 100.0,
+      "verified_pct": 100,
       "status": "PASS",
       "criteria": [
         "TRAIN_DEV_EXPOSURE_HASHES_FROZEN",
@@ -43,7 +43,7 @@
     "S3": {
       "passed": 3,
       "required": 5,
-      "verified_pct": 60.0,
+      "verified_pct": 60,
       "status": "CONDITIONAL",
       "criteria": [
         "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK",
@@ -56,7 +56,7 @@
     "S4": {
       "passed": 4,
       "required": 5,
-      "verified_pct": 80.0,
+      "verified_pct": 80,
       "status": "CONDITIONAL",
       "criteria": [
         "COST1X2X4X_SIGNED_PNL",
@@ -69,15 +69,18 @@
   },
   "checks": {
     "LS_NQ_MARKETDATA_ENTITLEMENT_CHECKED": {
-      "artifact_path": "docs/competition2026/work2/local_access_receipt.json",
-      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "artifact_path": "docs/competition2026/work3/ls_nq_mnq_sanitized_audit_2026-10-17.json",
+      "source_revision": "02888b3b494c2907a6da29cea2ffc396bad6711c",
       "input_sha256": {
-        "local_access_receipt.json": "3961d49281a0cc9cc32de49d8322ba3d8b436e522d78a96085dfbc0774749fcd"
+        "LS_NQ_MNQ_sanitized_evidence.zip": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be",
+        "NQZ26_sanitized.json": "e953239c77ddb45fb972345b52b57f3cf4e5d280586b991b02957eb2c24d0f24",
+        "MNQZ26_sanitized.json": "c0721ca93a8331568b62ab3f59de882a667f510b6d93d5f92e7d6b4c0f3531be",
+        "alignment.json": "9641d39c98a0585128bc7b206a315c21d30ad677a2954ed9a78498bf563d7ab8"
       },
-      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
-      "result": "Local NQ/MNQ access and 30 NQZ26 historical bars accepted as real. Formal gate remains pending independent sanitized raw-page/hash examination; PC is not mounted. This is NOT a market-data entitlement denial.",
-      "source_class": "USER_VERIFIED_LOCAL_NQ_ACCESS_RAW_CUSTODY_PENDING",
-      "status": "BLOCKED_EXTERNAL"
+      "test_command": "Re-attach the user's original 3-JSON ZIP to Work; SHA256 all 3 JSONs, validate records OHLC/tick/unique labels, recompute core_ml evidence.asof.digest for records and alignment (alignment_hash excludes itself), independently rejoin NQ/MNQ by local label and compare 360 rows.",
+      "result": "User's sanitized local LS o3103 NQZ26 3600 1m and MNQZ26 360 1m records, 360 shared labels and all file/record/alignment SHA256 were independently read and recomputed; 0 OHLC/tick/time/duplicate/page mismatches. This closes ONLY NQ marketdata read-only access+transferred source artifact inspection, not official clocks/roll/macro history or live trading.",
+      "source_class": "USER_LOCAL_LS_MARKETDATA_RESEARCH_SANITIZED_JSON_BYTES_INDEPENDENTLY_VERIFIED",
+      "status": "PASS"
     },
     "NQ_CONTRACT_ROLL_SESSION_VERIFIED": {
       "artifact_path": "docs/competition2026/work2/clock_receipt.json",
@@ -369,8 +372,8 @@
       "status": "PASS"
     }
   },
-  "s0_s4_checklist_pct": 68.0,
-  "s0_s4_weighted_pct": 70.0,
+  "s0_s4_checklist_pct": 68,
+  "s0_s4_weighted_pct": 70,
   "actual_news_rows": 0,
   "G_INT3": "BLOCKED",
   "approved_models": 0,

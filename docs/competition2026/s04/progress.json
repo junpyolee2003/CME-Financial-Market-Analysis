@@ -10,11 +10,11 @@
     "weighted_pct": 59.5
   },
   "final": {
-    "S0": 40.0,
-    "S1": 60.0,
-    "S2": 100.0,
-    "S3": 60.0,
-    "S4": 80.0,
+    "S0": 60,
+    "S1": 60,
+    "S2": 100,
+    "S3": 60,
+    "S4": 80,
     "S5": 20,
     "S6": 45
   },
@@ -27,10 +27,10 @@
     "S5": 10,
     "S6": 10
   },
-  "weighted_total_pct": 62.5,
-  "S0_S4_required_gate_pct": 68.0,
-  "S0_S4_weighted_gate_pct": 70.0,
-  "basis_warning": "S0-S4 fixed gate coverage replaces older subjective estimates. S5=1/5 preparation/data milestones; S6 inherited45,host unverified. Total is provisional mixed-basis engineering evidence,not trading readiness.",
+  "weighted_total_pct": 65.5,
+  "S0_S4_required_gate_pct": 72,
+  "S0_S4_weighted_gate_pct": 73.75,
+  "basis_warning": "S0-S4 current fixed gate coverage updated from independent user-uploaded NQ/MNQ JSON raw-byte SHA, record digest and 360 alignment check. S5 remains preregistration-only 20, S6 inherited 45. Total is mixed-basis engineering evidence, NOT live-trading readiness.",
   "S5_milestones": {
     "preregistration_and_54000_exposure_ids": "PASS",
     "first_live_observations": "BLOCKED_EXTERNAL",
@@ -39,7 +39,7 @@
     "independent_performance_evidence": "BLOCKED_EXTERNAL"
   },
   "axis_progress": {
-    "Axis1": 40,
+    "Axis1": 60,
     "Axis2_weighted_S1_S5": 69.33333333333333,
     "Axis3_inherited": 45
   },
@@ -56,5 +56,9 @@
     "31809_clock_hypothesis_review",
     "Gold_outcome_adapter",
     "measured_180s_overlay_control"
-  ]
+  ],
+  "work3_source_gate_passes": 18,
+  "work3_delta_gate_passes": 1,
+  "work3_local_nq_access": "NQ3600_MNQ360_SANITIZED_JSON_RECALCULATED_ALIGNMENT360",
+  "work3_evidence_path": "docs/competition2026/work3/ls_nq_mnq_sanitized_audit_2026-10-17.json"
 }
