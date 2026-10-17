@@ -65,6 +65,21 @@ def test_beta_corrupt_audit_rejected_before_owner_acquisition(tmp_path):
     db=sqlite3.connect(path);assert db.execute('SELECT * FROM bplus_lease').fetchall()==before;db.close()
 
 
+def test_owner_clock_is_sampled_after_audit_preflight(tmp_path,monkeypatch):
+    from services.trading.bplus.w3 import supervisor as module
+    path=tmp_path/'qa.db';old=rt(path,lease_seconds=1);old.store.checkpoint();old.store.close()
+    phases=[];original=module.verify
+    def preflight(audit):
+        result=original(audit);phases.append('verified');return result
+    def clock():
+        assert phases==['verified'];phases.append('clock');return T+timedelta(seconds=2)
+    monkeypatch.setattr(module,'verify',preflight)
+    new=open_runtime(path,role='SYNTHETIC_QA',owner='B',registry=[qa_registry()],
+        lease_seconds=1,clock=clock)
+    assert phases==['verified','clock'] and new.broker.fence==2
+    new.store.close()
+
+
 @pytest.mark.parametrize('exit_kind', ['STOP','TP'])
 def test_beta_rpc_duplicate_restart_protection_and_cplus(tmp_path,exit_kind):
     path=tmp_path/'qa.db';r=rt(path);cycle(r);cycle(r,T+timedelta(minutes=5),fill_limit=1)

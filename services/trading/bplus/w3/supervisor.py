@@ -44,7 +44,7 @@ def atomic_status(path, payload):
         temporary.unlink(missing_ok=True)
 
 
-def open_runtime(path, *, initialize=False, audit_path=None, **kwargs):
+def open_runtime(path, *, initialize=False, audit_path=None, clock=None, **kwargs):
     if sys.version_info < (3, 12) or not hasattr(sqlite3.Connection, 'setconfig'):
         raise StorageBlocked('W3_PYTHON312_SQLITE_CONFIG_REQUIRED')
     path = Path(path); audit = Path(audit_path or str(path) + '.audit.jsonl')
@@ -60,6 +60,10 @@ def open_runtime(path, *, initialize=False, audit_path=None, **kwargs):
         result = verify(audit)
         if not result['records'] or result['unclosed_transactions'] or result['main_size_decreases']:
             raise StorageBlocked('W3_AUDIT_REVIEW_REQUIRED_NO_AUTOMATIC_RECOVERY')
+    # Large immutable audit verification must not consume a live owner's short
+    # lease before it is even acquired. Virtual replay/QA callers keep explicit
+    # timestamps; only the wall-clock supervisor supplies this clock factory.
+    if clock is not None:kwargs['now']=clock()
     return InstrumentedRuntime(path, audit_path=audit, initialize=initialize, **kwargs)
 
 
@@ -80,7 +84,7 @@ def supervise(path, *, owner, seconds, status_path, source_hash=None, model_poli
             previous[sig] = signal.signal(sig, terminate)
     try:
         runtime = open_runtime(path, initialize=initialize, role='RETROSPECTIVE',
-            owner=owner, now=datetime.now(timezone.utc), registry=(), lease_seconds=lease_seconds,
+            owner=owner, clock=lambda: datetime.now(timezone.utc), registry=(), lease_seconds=lease_seconds,
             source_hash=source_hash, model_policy_hash=model_policy_hash)
         if serve_port is not None:
             if not capability_file: raise ValueError('W3_PRIVATE_CAPABILITY_FILE_REQUIRED')
