@@ -223,3 +223,20 @@ def test_source_config_credentials_rejected_before_persistence(tmp_path,models):
     assert not (tmp_path/'secret').exists()
     with pytest.raises(ValueError,match='NO_CREDENTIALS'):Collector(tmp_path/'url',models,SOURCE|{'source_url':'https://user:synthetic@example.test/feed'},CAL,now=T)
     assert not (tmp_path/'url').exists()
+
+
+def test_s0_nq_mnq_pair_rejects_post_decision_receipt_even_if_available_forged():
+    from services.trading.bplus.quant.core_ml.nq_import import paired_asof
+    at=T+timedelta(minutes=1)
+    s=at.isoformat()
+    nq=nqrow(s)
+    mnq={'instrument':'MNQ_CONTRACT','contract':'MNQZ26','close_time_utc':s,
+         'received_at':s,'available_at':s,'close':20000.25}
+    assert paired_asof(nq,mnq,s)['order_price_mapping_approved'] is False
+    future=(at+timedelta(seconds=3)).isoformat()
+    with pytest.raises(ValueError,match='PAIR_RECEIPT_AVAILABILITY_CLOCK_INVALID'):
+        paired_asof(nq|{'received_at':future},mnq,s)
+    with pytest.raises(ValueError,match='PAIR_RECEIPT_AVAILABILITY_CLOCK_INVALID'):
+        paired_asof(nq,mnq|{'received_at':future},s)
+    with pytest.raises(ValueError,match='PAIR_RECEIPT_AVAILABILITY_CLOCK_INVALID'):
+        paired_asof(nq|{'available_at':(at-timedelta(seconds=1)).isoformat()},mnq,s)
