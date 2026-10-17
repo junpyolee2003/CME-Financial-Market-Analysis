@@ -140,3 +140,17 @@ def test_conflicting_body_batch_has_no_research_features(tmp_path):
     assert receipt["retrospective_features"] == 0
     assert receipt["event_groups"] == 0
     assert receipt["execution_permitted"] is False
+
+
+@pytest.mark.parametrize("patch", [
+    {"receivedAt": "2026-10-17T08:59:59Z"},
+    {"classifiedAt": "2026-10-17T09:00:01Z"},
+    {"storedAt": "2026-10-17T09:00:02Z"},
+    {"pushedAt": "2026-10-17T09:00:03Z", "storedAt": "2026-10-17T09:00:04Z"},
+])
+def test_news_clock_reversal_is_quarantined(tmp_path, patch):
+    path = dump(tmp_path, record(**patch))
+    receipt = audit_gold_jsonl(path, "2026-10-17T09:00:10Z")
+    assert receipt["rejection_reasons"]["NEWS_CLOCK_ORDER_INVALID"] == 1
+    assert receipt["retrospective_features"] == 0
+    assert receipt["shadow_input_gate"]["execution_permitted"] is False
