@@ -27,6 +27,7 @@ def main():
             print(json.dumps({'status':result.get('status','LOCAL_PROBE_IMPORTED'),'rows':len(export['records']),
                  'quarantined':sum(r['quarantined'] for r in export['records']),'external_requests':result.get('external_requests',0),
                  'data_hash':export['data_hash'],'account_requests':0,'orders':0,'execution_permitted':False}))
+            if result.get('status')=='LOCAL_CAPTURE_REQUIRES_EXISTING_PC_KEYS':return 2
     except (HistoryError,OSError,ValueError,sqlite3.DatabaseError) as e:
         print(json.dumps({'status':'BLOCKED_CAPTURE_REVIEW_REQUIRED','reason':str(e) if isinstance(e,HistoryError) else type(e).__name__,'execution_permitted':False}));return 1
     return 0

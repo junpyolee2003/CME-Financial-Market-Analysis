@@ -71,9 +71,11 @@ def audit_publications(directory):
             if sha256(data).hexdigest()!=r['body_sha256']:raise ValueError('PUBLIC_DOCUMENT_CUSTODY_HASH_MISMATCH')
             text=data.decode('utf-8',errors='replace')
             if r['source_id'] in ('CPI','NFP'):
-                matches=re.findall(r'Transmission of material in this release is embargoed until\s+([0-9]+:[0-9]{2})\s*([ap])\.m\.\s*\(ET\)\s+\w+,\s+(\w+\s+\d{1,2},\s+\d{4})\s+(USDL-\d{2}-\d+)',text)
+                matches=re.findall(r'Transmission of material in this (?:news )?release is embargoed until\s+(?:(USDL-\d{2}-\d+)\s+)?([0-9]+:[0-9]{2})\s*([ap])\.m\.\s*\(ET\)\s+\w+,\s+(\w+\s+\d{1,2},\s+\d{4})(?:[^\S\r\n]+(USDL-\d{2}-\d+))?',text)
                 if len(matches)==1:
-                    tm,ampm,date,vintage=matches[0]
+                    leading,tm,ampm,date,trailing=matches[0]
+                    if bool(leading)==bool(trailing):raise ValueError('EXPLICIT_SINGLE_BLS_VINTAGE_REQUIRED')
+                    vintage=leading or trailing
                     local=datetime.strptime(date+' '+tm+' '+ampm.upper()+'M','%B %d, %Y %I:%M %p').replace(tzinfo=ZoneInfo('America/New_York'))
                     pub=local.astimezone(timezone.utc)
                     if pub>utc(r['response_received_at_utc']):raise ValueError('DOCUMENT_PUBLICATION_AFTER_RECEIPT_REVIEW_REQUIRED')

@@ -41,10 +41,12 @@ def test_backfilled_price_receipt_is_not_backdated_label_maturity(tmp_path):
     assert all(x['label_available_at']=='2026-10-16T00:00:00+00:00' for x in r['outcomes'])
 
 
-def test_explicit_publication_parser_separates_receipt_and_detects_tamper(tmp_path):
+@pytest.mark.parametrize('text',[
+ b'Transmission of material in this release is embargoed until\n8:30 a.m. (ET) Wednesday, October 14, 2026 USDL-26-1574',
+ b'Transmission of material in this news release is embargoed until USDL-26-1574\n8:30 a.m. (ET) Wednesday, October 14, 2026'])
+def test_explicit_publication_parser_separates_receipt_and_detects_tamper(tmp_path,text):
     from hashlib import sha256
     from services.trading.bplus.evidence.macro_receipts import audit_publications
-    text=b'Transmission of material in this release is embargoed until\n8:30 a.m. (ET) Wednesday, October 14, 2026 USDL-26-1574'
     body=tmp_path/'CPI.public.html';body.write_bytes(text)
     row={'source_id':'CPI','http_status':200,'body_sha256':sha256(text).hexdigest(),
       'response_received_at_utc':'2026-10-17T13:18:00Z','available_at_utc':'2026-10-17T13:18:00Z'}
@@ -80,3 +82,21 @@ def test_soak_storage_failure_never_retries_or_reports_pass(tmp_path,monkeypatch
     failure=json.loads(next(tmp_path.glob('work2_soak_*/failure.json')).read_text())
     assert failure['status']=='FAILED_CLOSED' and failure['transactions']==0
     assert not failure['long_soak_24h_pass'] and failure['G_INT3']=='BLOCKED'
+
+
+def test_missing_pc_keys_cli_is_nonzero_without_marketdata_requests(tmp_path,monkeypatch,capsys):
+    import scripts.work2_capture_history as cli
+    monkeypatch.setattr(cli,'read_demo_credentials',lambda p:('',''))
+    monkeypatch.setattr('sys.argv',['capture','--symbol','NQZ26','--out',str(tmp_path/'capture')])
+    assert cli.main()==2
+    result=json.loads(capsys.readouterr().out)
+    assert result['external_requests']==0 and result['rows']==0
+    assert result['status']=='LOCAL_CAPTURE_REQUIRES_EXISTING_PC_KEYS'
+
+
+def test_capture_comparison_rejects_tampered_record_hash(tmp_path):
+    from scripts.work2_compare_history import read_export
+    path=tmp_path/'capture.json'
+    path.write_text(json.dumps({'version':'work2.ls.chart.archive.v1','records':[],
+      'data_hash':'0'*64,'execution_permitted':False}))
+    with pytest.raises(ValueError,match='SCHEMA_HASH'):read_export(path)
