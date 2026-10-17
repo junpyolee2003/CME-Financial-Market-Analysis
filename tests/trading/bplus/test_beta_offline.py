@@ -276,3 +276,15 @@ def test_beta_gate_only_reports_bounded_provenance():
     res=input_gate(vals,T.isoformat())
     assert 'source_id' not in res['input_provenance']['nq']
     assert res['strategy']=='NO_TRADE'
+
+
+def test_beta_gate_unknown_top_level_component_name_is_never_logged():
+    vals=valid_inputs()
+    bad='SECRET_HEX_TEST_KEY_NOT_A_COMPONENT'
+    vals[bad]={'token':'PRIVATE_SECRET_TEST_BLOB'}
+    res=input_gate(vals,T.isoformat())
+    assert 'UNKNOWN_INPUT_COMPONENT' in res['blockers']
+    assert bad not in json.dumps(res)
+    assert 'PRIVATE_SECRET_TEST_BLOB' not in json.dumps(res)
+    assert set(res['input_components'])=={'macro','nq','news','events'}
+    assert res['execution_permitted'] is False and res['quantity']==0

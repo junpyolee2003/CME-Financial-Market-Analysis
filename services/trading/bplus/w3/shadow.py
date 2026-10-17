@@ -41,6 +41,8 @@ def input_gate(inputs, decision_time_utc, *, max_age_seconds=300):
     for received_at. This function cannot approve a model or unlock G-INT3.
     """
     now = timestamp(decision_time_utc); blockers = []; provenance = {}
+    if isinstance(inputs, dict) and any(component not in REQUIRED for component in inputs):
+        blockers.append('UNKNOWN_INPUT_COMPONENT')
     if type(max_age_seconds) not in (int, float) or not math.isfinite(max_age_seconds) or max_age_seconds <= 0:
         raise ValueError('BETA_FINITE_FRESHNESS_LIMIT_REQUIRED')
     for name in REQUIRED:
@@ -71,7 +73,8 @@ def input_gate(inputs, decision_time_utc, *, max_age_seconds=300):
     blockers += ['MODEL_NOT_APPROVED','INDEPENDENT_OOS_MISSING','G_INT3_BLOCKED',
                  'CLOUD_HOSTING_PENDING_COUPON','NO_ACCOUNT_TRANSPORT']
     return dict(version='beta.input.gate.v2', decision_time_utc=decision_time_utc,
-        input_provenance=provenance, input_components=sorted(inputs) if isinstance(inputs, dict) else [],
+        input_provenance=provenance,
+        input_components=[name for name in REQUIRED if isinstance(inputs, dict) and name in inputs],
         blockers=blockers, side='FLAT', quantity=0,
         strategy='NO_TRADE', execution_permitted=False)
 
