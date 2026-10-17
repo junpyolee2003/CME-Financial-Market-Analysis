@@ -71,8 +71,21 @@ def test_claimed_24h_without_real_elapsed_remains_unverified(tmp_path):
 def test_synthetic_gold_record_does_not_prove_original_first_receipt(tmp_path):
     a,i=baseline(tmp_path)
     news=tmp_path/"gold.jsonl"
-    from tests.trading.bplus.test_work4_gold_browser_export import browser_shaped_record
-    news.write_text(json.dumps(browser_shaped_record())+"\n")
+    record={
+        "exportVersion":"gold.NewsItem.v1",
+        "sourceId":"WalterBloomberg","externalId":"301",
+        "id":"WalterBloomberg-301",
+        "sourceUrl":"https://t.me/WalterBloomberg/301",
+        "bodyHash":hashlib.sha256(b"synthetic").hexdigest(),
+        "headline":"Synthetic macro release","publishedAt":"2026-10-17T09:00:00Z",
+        "receivedAt":"2026-10-17T09:00:02Z",
+        "classifiedAt":"2026-10-17T09:00:03Z",
+        "assets":["NASDAQ"],"categories":["INFLATION"],
+        "direction":[{"asset":"NASDAQ","direction":"uncertain","confidence":"medium","basis":"price"}],
+        "eventType":"INFLATION","duplicateGroupId":"synthetic",
+        "originMode":"UNKNOWN","revisionHistory":"UNKNOWN_REVISION_HISTORY"
+    }
+    news.write_text(json.dumps(record)+"\\n")
     r=inspect(acceptance=a,identity=i,gold_export=news)
     assert r["gold_metadata"]["accepted_news_rows"]==1
     assert not r["gold_metadata"]["original_news_first_receipt_attested"]

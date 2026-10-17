@@ -12,8 +12,12 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import stat
-from zipfile import ZipFile, BadZipFile
+from zipfile import ZipFile
+
+# Allow direct invocation as: python scripts/work4_evidence_inventory.py
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 MAX_JSON = 16 * 1024 * 1024
 MAX_NEWS = 64 * 1024 * 1024
