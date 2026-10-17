@@ -190,3 +190,22 @@ def test_s0_core_model_rejects_future_first_receipt_even_when_availability_is_fo
     f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
     with pytest.raises(ValueError,match='FEATURE_RECEIPT_AVAILABILITY_INVERSION'):
         core_predict(b,f)
+
+
+def test_s0_aggregated_nq_tracks_latest_receipt_and_availability():
+    from datetime import datetime,timezone
+    at=datetime(2026,10,15,12,tzinfo=timezone.utc)
+    base=[]
+    for i in range(5):
+        clock=(at+timedelta(minutes=i+1)).isoformat()
+        base.append(dict(close_time_utc=clock,received_at=clock,available_at=clock,
+                         underlying_contract='NQZ26',roll_policy_id='QA',
+                         adjustment_policy_id='UNADJUSTED',open=20000.,high=20001.,
+                         low=19999.,close=20000.,volume=2))
+    base[0]['received_at']=(at+timedelta(minutes=30)).isoformat()
+    base[0]['available_at']=(at+timedelta(minutes=31)).isoformat()
+    frame=aggregate(base,5)
+    assert len(frame)==1
+    assert frame[0]['received_at']==base[0]['received_at']
+    assert frame[0]['available_at']==base[0]['available_at']
+    assert frame[0]['available_at']>frame[0]['close_time_utc']

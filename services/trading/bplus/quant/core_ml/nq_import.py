@@ -42,7 +42,9 @@ def aggregate(rows,minutes):
         times=[timestamp(r['close_time_utc']) for r in rs]
         if len(rs)!=minutes or times[-1]!=timestamp(key[0]) or any(b-a!=timedelta(minutes=1) for a,b in zip(times,times[1:])):continue
         out.append({**rs[-1],'open':float(rs[0]['open']),'high':max(float(r['high']) for r in rs),'low':min(float(r['low']) for r in rs),
-            'close':float(rs[-1]['close']),'volume':sum(float(r['volume']) for r in rs),'available_at':max(r['available_at'] for r in rs)})
+            'close':float(rs[-1]['close']),'volume':sum(float(r['volume']) for r in rs),
+            'received_at':max((r['received_at'] for r in rs),key=timestamp),
+            'available_at':max((r['available_at'] for r in rs),key=timestamp)})
     return out
 
 def paired_asof(nq,mnq,decision,*,max_age_seconds=60):
