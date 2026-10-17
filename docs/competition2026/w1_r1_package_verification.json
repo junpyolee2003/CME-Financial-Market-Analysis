@@ -1,0 +1,19 @@
+{
+  "version": "w1.r1.package.v1",
+  "zip_sha256": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1",
+  "zip_bytes": 35435467,
+  "files": 227,
+  "verified_manifest_entries": 226,
+  "is_canonical_r1": true,
+  "role": "RETROSPECTIVE",
+  "source_code_executed": false,
+  "native_models_deserialized": false,
+  "credentials_detected": false,
+  "credential_scan_method": "EXACT_JSON_FIELDS_PRIVATE_KEY_PATTERNS_READONLY_SQLITE_NO_CERTIFICATION",
+  "forward_live_received_rows": 0,
+  "verified_nq_rows": 0,
+  "actual_news_records": 0,
+  "pit_approved": false,
+  "execution_permitted": false,
+  "scan_seconds": 9.768053329000168
+}

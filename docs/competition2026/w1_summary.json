@@ -1,0 +1,67 @@
+{
+  "version": "w1.status.v1",
+  "status": "INTEGRATED_RESEARCH_ONLY_DURABILITY_CONDITIONAL",
+  "scope": "RETROSPECTIVE_ENGINEERING_AND_SEPARATE_SYNTHETIC_QA",
+  "execution_permitted": false,
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "actual_forward_rows": 0,
+  "actual_nq_rows": 0,
+  "actual_news_rows": 0,
+  "independent_final_rows": 0,
+  "engineering_gates": {
+    "G-INT0": "PASS",
+    "G-INT1": "PASS",
+    "G-INT2": "PASS",
+    "G-INT3": "CONDITIONAL"
+  },
+  "real_replay_rows_each": 2325,
+  "repeat_executions": 2,
+  "saved_model_forecasts_per_run": 27900,
+  "ensemble_forecasts_per_run": 6975,
+  "research_candidates_per_run": 11625,
+  "no_trade_decisions_per_run": 2325,
+  "real_path_fake_orders": 0,
+  "real_path_fake_fills": 0,
+  "external_account_requests": 0,
+  "model_families": [
+    "ridge",
+    "logistic",
+    "lightgbm",
+    "xgboost"
+  ],
+  "original_final_models_validated": 12,
+  "original_outer_models_validated": 72,
+  "new_refits": 0,
+  "strategy_experiments": 37,
+  "old_966_used": false,
+  "core_result_hash": "5205eea4e7981583399cf2fbaacca97b6881b6610243d559691a94bbe594cd57",
+  "replay_processing_seconds": {
+    "p50": 0.04576052199990954,
+    "p95": 0.056630140599918374,
+    "p99": 0.11072328235993951,
+    "max": 0.12534421200007273,
+    "count": 2325,
+    "over_45_seconds": 0
+  },
+  "live_latency_sla_verified": false,
+  "progress": {
+    "S0": 70,
+    "S1": 80,
+    "S2": 85,
+    "S3": 20,
+    "S4": 80,
+    "S5": 5,
+    "S6": 25,
+    "weighted": 57.5,
+    "rounded": 60
+  },
+  "blockers": [
+    "NO_AUTHORIZED_FORWARD_PRODUCER_OR_TRUSTED_SESSION_CALENDAR",
+    "GENUINE_NQ_CONTINUOUS_AND_NEWS_ARCHIVES_UNAVAILABLE",
+    "INDEPENDENT_OOS_AND_OPERATING_PIT_UNVERIFIED",
+    "INITIAL_SQLITE_WRITE_FAILURE_CAUSE_UNCONFIRMED_LONG_SOAK_REQUIRED",
+    "WORK2_NATIVE_PG_CLOUD_MULTIHOST_AND_BROKER_ACCEPTANCE_NOT_PERFORMED"
+  ],
+  "summary_hash": "ee91147e24a68ed2173ea33d0c49cbf1b5208b846168bd371bb72c045e4b9eaa"
+}

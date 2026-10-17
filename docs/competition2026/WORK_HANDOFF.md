@@ -1,5 +1,18 @@
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
+## LATEST W1 EXECUTION RESULT — 2026-10-17
+
+[W1 closeout](W1_D1_D18_CORE_INTEGRATION_CLOSEOUT_2026-10-17.md) · [Checkpoint](CHAT_CONTINUITY_CHECKPOINT_2026-10-17_W1.md) · [Runner](W1_D1_D18_CORE_INTEGRATION_RUNNER_2026-10-17.md) · [Work2 handoff](W1_D1_D18_WORK2_HANDOFF_2026-10-17.md)
+
+**W1 actually implemented/executed; engineering G-INT0/1/2 PASS, G-INT3 CONDITIONAL durability.** Three parallel tracks reused verified original R1 ZIP/models without retraining: common role/time/hash contracts, actual saved-model pipeline -> same B+ selector/RiskGate/FakeBroker, multirate protection/callback/queue, local fencing/restart and separate synthetic full lifecycle. Two complete 2,325-row real-data replays have identical core hashes; 27,900 original model forecasts +11,625 research candidates/run, actual path NO_TRADE/0qty/0orders/0fills. Fixed-portfolio same55trades cost1/2/4 +$25/−$140/−$470, no approval. Actual Forward/NQ/news/independentfinal remain0. Historical archive receipts are not historical PIT. Models/strategies approved0,execution_permitted=false,external account/order requests0.
+
+Code **146b8943a535542d4b7375a7615b686abcc730cb**, [CI39004431209](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39004431209) all4 SUCCESS: trading442,Stage1 26,backend245,Next64/type/build,Chromium7,PG46; source files unchanged after tested commit. [Manifest](W1_D1_D18_INTEGRATION_MANIFEST_2026-10-17.json) / [CI receipt](W1_D1_D18_TEST_CI_2026-10-17.json). Final delivery commit documentation/receipts only.
+
+Initial long replay had SQLite corruption of unconfirmed cause, excluded/retained quarantine; restart integrity and fatal-owner/no-retry guards added. Later two full runs +four integrity checks pass, but persistent storage soak/crash/restore remains Work2's first acceptance condition. [Failure audit](w1_failure_audit.json). Do not silently reset a ledger or assume this is a proven filesystem diagnosis. Next: review W1, then separately authorize Work2 scope; no automatic PG/cloud/account/activation work. Official contest MNQ tradability remains accepted user-confirmed evidence, not access permission.
+
+W1 package `CME_W1_D1_D18_Core_Integration_2026-10-17.zip`:6,153,532bytes/24entries,SHA25631c628616524198c48badb56787487d85afe9a32278e61c94445f3cf60c438fb. [Package receipt](w1_package.json). Original R1 ZIP SHA950474... remains required separately and unchanged. No large data/code bundles added to GitHub. Engineering estimates S0 70/S1 80/S2 85/S3 20/S4 80/S5 5/S6 25 ->57.5%, about60%; not profit/readiness. Preserve all R1/user contest/cloud records below as historical evidence.
+
+
 ## LATEST R1 EXECUTION RESULT — 2026-10-16
 
 [R1 closeout](R1_FORWARD_NQ_CFA_VALUEUP_CLOSEOUT_2026-10-16.md) · [R1 checkpoint](CHAT_CONTINUITY_CHECKPOINT_2026-10-16_R1.md) · [R1 runner](R1_RUNNER.md)

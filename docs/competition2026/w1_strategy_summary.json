@@ -1,0 +1,3327 @@
+{
+  "version": "w1.development.strategy.study.v1",
+  "scope": "EXPLORATORY_RETROSPECTIVE",
+  "status": "INSUFFICIENT_EVIDENCE",
+  "plan_hash": "f371b683f8fd3eb2caffa6d68799f2940042ce95647f291eba78cdff61017cfd",
+  "full_report_hash": "ec254a3e101fb539506118161064a5c987a1e0a8154a8cee1529d443e7e4e64c",
+  "models": {
+    "version": "w1.saved_r1.v1",
+    "development_rows": 4301,
+    "final_models_validated": 12,
+    "outer_models_validated": 72,
+    "final_models_inferred_on_training_past": 0,
+    "source_plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+    "source_report_hash": "37458d65d466dc6b68405a668c3d688e50a569e8fcf74ebbf3914cd8af70eef6",
+    "source_data_hash": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
+    "execution_permitted": false
+  },
+  "saved_model_reproduction": [
+    {
+      "horizon": 5,
+      "kind": "ridge",
+      "summary": {
+        "net_usd": -2731.5000000000937,
+        "trades": 1066,
+        "turnover_contracts": 2132,
+        "cost2_usd": -5929.500000000094,
+        "cost4_usd": -12325.500000000095,
+        "max_fold_mdd": 0.0137752475395988,
+        "max_fold_cvar95_usd": 114.9545454545455,
+        "mae": 0.0004346777044186286,
+        "brier": 0.25230189072419046,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 5,
+      "kind": "logistic",
+      "summary": {
+        "net_usd": -1055.0000000000744,
+        "trades": 673,
+        "turnover_contracts": 1346,
+        "cost2_usd": -3074.0000000000746,
+        "cost4_usd": -7112.000000000075,
+        "max_fold_mdd": 0.007415021656254406,
+        "max_fold_cvar95_usd": 120.88888888888908,
+        "mae": 0.00043217117814570914,
+        "brier": 0.25230189072419046,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 5,
+      "kind": "lightgbm",
+      "summary": {
+        "net_usd": 295.9999999999353,
+        "trades": 572,
+        "turnover_contracts": 1144,
+        "cost2_usd": -1420.0000000000646,
+        "cost4_usd": -4852.000000000065,
+        "max_fold_mdd": 0.005223876866473742,
+        "max_fold_cvar95_usd": 137.33333333333385,
+        "mae": 0.0004321059846895408,
+        "brier": 0.25114435451604034,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 5,
+      "kind": "xgboost",
+      "summary": {
+        "net_usd": -691.5000000000194,
+        "trades": 484,
+        "turnover_contracts": 968,
+        "cost2_usd": -2143.5000000000196,
+        "cost4_usd": -5047.500000000019,
+        "max_fold_mdd": 0.0067422019861757,
+        "max_fold_cvar95_usd": 153.000000000001,
+        "mae": 0.0004318982538504482,
+        "brier": 0.2519704322379218,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 5,
+      "kind": "ensemble",
+      "summary": {
+        "net_usd": -866.0000000001003,
+        "trades": 535,
+        "turnover_contracts": 1070,
+        "cost2_usd": -2471.0000000001,
+        "cost4_usd": -5681.0000000001,
+        "max_fold_mdd": 0.005794999999999995,
+        "max_fold_cvar95_usd": 146.25000000000122,
+        "mae": 0.0004319164649308848,
+        "brier": null,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 15,
+      "kind": "ridge",
+      "summary": {
+        "net_usd": -2389.9999999999163,
+        "trades": 644,
+        "turnover_contracts": 1288,
+        "cost2_usd": -4321.999999999916,
+        "cost4_usd": -8185.999999999916,
+        "max_fold_mdd": 0.012155000000000027,
+        "max_fold_cvar95_usd": 213.3333333333339,
+        "mae": 0.0007522406356450336,
+        "brier": 0.25393386205276575,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 15,
+      "kind": "logistic",
+      "summary": {
+        "net_usd": -2551.500000000027,
+        "trades": 523,
+        "turnover_contracts": 1046,
+        "cost2_usd": -4120.500000000026,
+        "cost4_usd": -7258.500000000026,
+        "max_fold_mdd": 0.013666674991882899,
+        "max_fold_cvar95_usd": 231.100000000001,
+        "mae": 0.0007412401725221093,
+        "brier": 0.2540359348545023,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 15,
+      "kind": "lightgbm",
+      "summary": {
+        "net_usd": -1429.5000000000387,
+        "trades": 484,
+        "turnover_contracts": 968,
+        "cost2_usd": -2881.5000000000387,
+        "cost4_usd": -5785.500000000039,
+        "max_fold_mdd": 0.010297254729958683,
+        "max_fold_cvar95_usd": 186.10000000000133,
+        "mae": 0.0007425733555404564,
+        "brier": 0.2516668363954182,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 15,
+      "kind": "xgboost",
+      "summary": {
+        "net_usd": -2600.0000000000487,
+        "trades": 462,
+        "turnover_contracts": 924,
+        "cost2_usd": -3986.0000000000487,
+        "cost4_usd": -6758.000000000048,
+        "max_fold_mdd": 0.013928564294132917,
+        "max_fold_cvar95_usd": 206.29999999999973,
+        "mae": 0.0007447685200362384,
+        "brier": 0.2532039839425234,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 15,
+      "kind": "ensemble",
+      "summary": {
+        "net_usd": -3246.000000000071,
+        "trades": 534,
+        "turnover_contracts": 1068,
+        "cost2_usd": -4848.000000000071,
+        "cost4_usd": -8052.000000000071,
+        "max_fold_mdd": 0.011296640486040288,
+        "max_fold_cvar95_usd": 186.10000000000133,
+        "mae": 0.0007423489338404669,
+        "brier": null,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 60,
+      "kind": "ridge",
+      "summary": {
+        "net_usd": -1836.999999999993,
+        "trades": 199,
+        "turnover_contracts": 398,
+        "cost2_usd": -2433.9999999999927,
+        "cost4_usd": -3627.999999999993,
+        "max_fold_mdd": 0.012050000000000005,
+        "max_fold_cvar95_usd": 445.0000000000031,
+        "mae": 0.0015301182294238244,
+        "brier": 0.2720825376238673,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 60,
+      "kind": "logistic",
+      "summary": {
+        "net_usd": 656.4999999999808,
+        "trades": 196,
+        "turnover_contracts": 392,
+        "cost2_usd": 68.49999999998082,
+        "cost4_usd": -1107.5000000000193,
+        "max_fold_mdd": 0.009874999999999967,
+        "max_fold_cvar95_usd": 317.75000000000324,
+        "mae": 0.0014780159919579555,
+        "brier": 0.2720825376238673,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 60,
+      "kind": "lightgbm",
+      "summary": {
+        "net_usd": -2370.5000000000327,
+        "trades": 184,
+        "turnover_contracts": 368,
+        "cost2_usd": -2922.5000000000327,
+        "cost4_usd": -4026.5000000000327,
+        "max_fold_mdd": 0.010344172466202672,
+        "max_fold_cvar95_usd": 398.74999999999807,
+        "mae": 0.0014747462131535325,
+        "brier": 0.2789417344314921,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 60,
+      "kind": "xgboost",
+      "summary": {
+        "net_usd": -412.99999999999613,
+        "trades": 194,
+        "turnover_contracts": 388,
+        "cost2_usd": -994.9999999999961,
+        "cost4_usd": -2158.999999999996,
+        "max_fold_mdd": 0.010696629213483133,
+        "max_fold_cvar95_usd": 301.0000000000001,
+        "mae": 0.001477004813058862,
+        "brier": 0.2787518974923312,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    },
+    {
+      "horizon": 60,
+      "kind": "ensemble",
+      "summary": {
+        "net_usd": 1824.4999999999832,
+        "trades": 198,
+        "turnover_contracts": 396,
+        "cost2_usd": 1230.4999999999832,
+        "cost4_usd": 42.49999999998306,
+        "max_fold_mdd": 0.007511601361758102,
+        "max_fold_cvar95_usd": 303.5,
+        "mae": 0.0014810026149541917,
+        "brier": null,
+        "evaluated_rows": 2325
+      },
+      "exact_r1_summary_match": true
+    }
+  ],
+  "strategy_experiments": [
+    {
+      "family": "TREND",
+      "risk_policy": "FIXED",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 49,
+        "net_pnl_usd": 65.5,
+        "ending_equity_usd": 100065.5,
+        "mdd_fraction": 0.0020200000000000218,
+        "cvar95_loss_usd": 65.66666666666667,
+        "mean_trade_net_usd": 1.336734693877551,
+        "development_iid_approximation_lcb95_usd": -9.603901332728336,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 98,
+        "stop_count": 6,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 4,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_DOWN_LOW_VOL": {
+              "trade_count": 15,
+              "net_pnl_usd": -89.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 83.0,
+              "mean_trade_net_usd": -5.966666666666667,
+              "development_iid_approximation_lcb95_usd": -28.08298225292812,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 30,
+              "stop_count": 2,
+              "blockers": {},
+              "execution_permitted": false
+            },
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 34,
+              "net_pnl_usd": 155.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 54.75,
+              "mean_trade_net_usd": 4.5588235294117645,
+              "development_iid_approximation_lcb95_usd": -7.90793429553325,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 68,
+              "stop_count": 4,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 49,
+              "net_pnl_usd": 65.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 65.66666666666667,
+              "mean_trade_net_usd": 1.336734693877551,
+              "development_iid_approximation_lcb95_usd": -9.603901332728336,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 98,
+              "stop_count": 6,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 49,
+            "net_pnl_usd": 65.5,
+            "ending_equity_usd": 100065.5,
+            "mdd_fraction": 0.0017500000000000293,
+            "cvar95_loss_usd": 65.66666666666667,
+            "mean_trade_net_usd": 1.336734693877551,
+            "development_iid_approximation_lcb95_usd": -9.603901332728336,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 98,
+            "stop_count": 6,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 4,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 15,
+                  "net_pnl_usd": -89.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 83.0,
+                  "mean_trade_net_usd": -5.966666666666667,
+                  "development_iid_approximation_lcb95_usd": -28.08298225292812,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 30,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 34,
+                  "net_pnl_usd": 155.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 54.75,
+                  "mean_trade_net_usd": 4.5588235294117645,
+                  "development_iid_approximation_lcb95_usd": -7.90793429553325,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 68,
+                  "stop_count": 4,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 49,
+                  "net_pnl_usd": 65.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 65.66666666666667,
+                  "mean_trade_net_usd": 1.336734693877551,
+                  "development_iid_approximation_lcb95_usd": -9.603901332728336,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 98,
+                  "stop_count": 6,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          },
+          "2": {
+            "trade_count": 49,
+            "net_pnl_usd": -81.5,
+            "ending_equity_usd": 99918.5,
+            "mdd_fraction": 0.0018700000000000383,
+            "cvar95_loss_usd": 68.66666666666667,
+            "mean_trade_net_usd": -1.663265306122449,
+            "development_iid_approximation_lcb95_usd": -12.603901332728336,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 98,
+            "stop_count": 6,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 4,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 15,
+                  "net_pnl_usd": -134.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 86.0,
+                  "mean_trade_net_usd": -8.966666666666667,
+                  "development_iid_approximation_lcb95_usd": -31.08298225292812,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 30,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 34,
+                  "net_pnl_usd": 53.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 57.75,
+                  "mean_trade_net_usd": 1.5588235294117647,
+                  "development_iid_approximation_lcb95_usd": -10.90793429553325,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 68,
+                  "stop_count": 4,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 49,
+                  "net_pnl_usd": -81.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 68.66666666666667,
+                  "mean_trade_net_usd": -1.663265306122449,
+                  "development_iid_approximation_lcb95_usd": -12.603901332728336,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 98,
+                  "stop_count": 6,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          },
+          "4": {
+            "trade_count": 49,
+            "net_pnl_usd": -375.5,
+            "ending_equity_usd": 99624.5,
+            "mdd_fraction": 0.0024899999999999922,
+            "cvar95_loss_usd": 74.66666666666667,
+            "mean_trade_net_usd": -7.663265306122449,
+            "development_iid_approximation_lcb95_usd": -18.603901332728334,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 98,
+            "stop_count": 6,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 5,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 15,
+                  "net_pnl_usd": -224.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 92.0,
+                  "mean_trade_net_usd": -14.966666666666667,
+                  "development_iid_approximation_lcb95_usd": -37.08298225292812,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 30,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 34,
+                  "net_pnl_usd": -151.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 63.75,
+                  "mean_trade_net_usd": -4.4411764705882355,
+                  "development_iid_approximation_lcb95_usd": -16.907934295533252,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 68,
+                  "stop_count": 4,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 49,
+                  "net_pnl_usd": -375.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 74.66666666666667,
+                  "mean_trade_net_usd": -7.663265306122449,
+                  "development_iid_approximation_lcb95_usd": -18.603901332728334,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 98,
+                  "stop_count": 6,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "TREND",
+      "risk_policy": "FIXED",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 20,
+        "net_pnl_usd": 74.5,
+        "ending_equity_usd": 100074.5,
+        "mdd_fraction": 0.0012190735041368583,
+        "cvar95_loss_usd": 45.0,
+        "mean_trade_net_usd": 3.725,
+        "development_iid_approximation_lcb95_usd": -12.960235608638838,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 40,
+        "stop_count": 1,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 4,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_DOWN_LOW_VOL": {
+              "trade_count": 4,
+              "net_pnl_usd": 101.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 25.5,
+              "mean_trade_net_usd": 25.375,
+              "development_iid_approximation_lcb95_usd": -17.58205481446945,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 8,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            },
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 16,
+              "net_pnl_usd": -27.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 45.0,
+              "mean_trade_net_usd": -1.6875,
+              "development_iid_approximation_lcb95_usd": -19.32316092467192,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 32,
+              "stop_count": 1,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 20,
+              "net_pnl_usd": 74.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 45.0,
+              "mean_trade_net_usd": 3.725,
+              "development_iid_approximation_lcb95_usd": -12.960235608638838,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 40,
+              "stop_count": 1,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "TREND",
+      "risk_policy": "FIXED",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 3,
+        "net_pnl_usd": -57.5,
+        "ending_equity_usd": 99942.5,
+        "mdd_fraction": 0.0006749325067493261,
+        "cvar95_loss_usd": 44.0,
+        "mean_trade_net_usd": -19.166666666666668,
+        "development_iid_approximation_lcb95_usd": -49.33164046815445,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 6,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 1,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 3,
+              "net_pnl_usd": -57.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 44.0,
+              "mean_trade_net_usd": -19.166666666666668,
+              "development_iid_approximation_lcb95_usd": -49.33164046815445,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 6,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 3,
+              "net_pnl_usd": -57.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 44.0,
+              "mean_trade_net_usd": -19.166666666666668,
+              "development_iid_approximation_lcb95_usd": -49.33164046815445,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 6,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "TREND",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "2": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "4": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "TREND",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "TREND",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "BREAKOUT",
+      "risk_policy": "FIXED",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 8,
+        "net_pnl_usd": -68.0,
+        "ending_equity_usd": 99932.0,
+        "mdd_fraction": 0.0006150000000000322,
+        "cvar95_loss_usd": 60.0,
+        "mean_trade_net_usd": -8.5,
+        "development_iid_approximation_lcb95_usd": -35.13056139100338,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 16,
+        "stop_count": 1,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 3,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 8,
+              "net_pnl_usd": -68.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 60.0,
+              "mean_trade_net_usd": -8.5,
+              "development_iid_approximation_lcb95_usd": -35.13056139100338,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 16,
+              "stop_count": 1,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 8,
+              "net_pnl_usd": -68.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 60.0,
+              "mean_trade_net_usd": -8.5,
+              "development_iid_approximation_lcb95_usd": -35.13056139100338,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 16,
+              "stop_count": 1,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 8,
+            "net_pnl_usd": -68.0,
+            "ending_equity_usd": 99932.0,
+            "mdd_fraction": 0.0006150000000000322,
+            "cvar95_loss_usd": 60.0,
+            "mean_trade_net_usd": -8.5,
+            "development_iid_approximation_lcb95_usd": -35.13056139100338,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 16,
+            "stop_count": 1,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 3,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 8,
+                  "net_pnl_usd": -68.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 60.0,
+                  "mean_trade_net_usd": -8.5,
+                  "development_iid_approximation_lcb95_usd": -35.13056139100338,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 16,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 8,
+                  "net_pnl_usd": -68.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 60.0,
+                  "mean_trade_net_usd": -8.5,
+                  "development_iid_approximation_lcb95_usd": -35.13056139100338,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 16,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          },
+          "2": {
+            "trade_count": 8,
+            "net_pnl_usd": -92.0,
+            "ending_equity_usd": 99908.0,
+            "mdd_fraction": 0.0007049999999999557,
+            "cvar95_loss_usd": 63.0,
+            "mean_trade_net_usd": -11.5,
+            "development_iid_approximation_lcb95_usd": -38.13056139100338,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 16,
+            "stop_count": 1,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 3,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 8,
+                  "net_pnl_usd": -92.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 63.0,
+                  "mean_trade_net_usd": -11.5,
+                  "development_iid_approximation_lcb95_usd": -38.13056139100338,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 16,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 8,
+                  "net_pnl_usd": -92.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 63.0,
+                  "mean_trade_net_usd": -11.5,
+                  "development_iid_approximation_lcb95_usd": -38.13056139100338,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 16,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          },
+          "4": {
+            "trade_count": 8,
+            "net_pnl_usd": -140.0,
+            "ending_equity_usd": 99860.0,
+            "mdd_fraction": 0.0008850000000000247,
+            "cvar95_loss_usd": 69.0,
+            "mean_trade_net_usd": -17.5,
+            "development_iid_approximation_lcb95_usd": -44.13056139100338,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 16,
+            "stop_count": 1,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 3,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 8,
+                  "net_pnl_usd": -140.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 69.0,
+                  "mean_trade_net_usd": -17.5,
+                  "development_iid_approximation_lcb95_usd": -44.13056139100338,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 16,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 8,
+                  "net_pnl_usd": -140.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 69.0,
+                  "mean_trade_net_usd": -17.5,
+                  "development_iid_approximation_lcb95_usd": -44.13056139100338,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 16,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "BREAKOUT",
+      "risk_policy": "FIXED",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 5,
+        "net_pnl_usd": -43.0,
+        "ending_equity_usd": 99957.0,
+        "mdd_fraction": 0.0007599999999999829,
+        "cvar95_loss_usd": 38.0,
+        "mean_trade_net_usd": -8.6,
+        "development_iid_approximation_lcb95_usd": -46.354046882420434,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 10,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 2,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 5,
+              "net_pnl_usd": -43.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 38.0,
+              "mean_trade_net_usd": -8.6,
+              "development_iid_approximation_lcb95_usd": -46.354046882420434,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 10,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 5,
+              "net_pnl_usd": -43.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 38.0,
+              "mean_trade_net_usd": -8.6,
+              "development_iid_approximation_lcb95_usd": -46.354046882420434,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 10,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "BREAKOUT",
+      "risk_policy": "FIXED",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 1,
+        "net_pnl_usd": -44.0,
+        "ending_equity_usd": 99956.0,
+        "mdd_fraction": 0.00043999999999999595,
+        "cvar95_loss_usd": 44.0,
+        "mean_trade_net_usd": -44.0,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 2,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 1,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 1,
+              "net_pnl_usd": -44.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 44.0,
+              "mean_trade_net_usd": -44.0,
+              "development_iid_approximation_lcb95_usd": null,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 2,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 1,
+              "net_pnl_usd": -44.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 44.0,
+              "mean_trade_net_usd": -44.0,
+              "development_iid_approximation_lcb95_usd": null,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 2,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "BREAKOUT",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "2": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "4": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "BREAKOUT",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "BREAKOUT",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "PULLBACK",
+      "risk_policy": "FIXED",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 8,
+        "net_pnl_usd": 110.5,
+        "ending_equity_usd": 100110.5,
+        "mdd_fraction": 0.0007448919906613005,
+        "cvar95_loss_usd": 22.5,
+        "mean_trade_net_usd": 13.8125,
+        "development_iid_approximation_lcb95_usd": -8.373145274591405,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 16,
+        "stop_count": 2,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 2,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_DOWN_LOW_VOL": {
+              "trade_count": 3,
+              "net_pnl_usd": 22.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 22.5,
+              "mean_trade_net_usd": 7.5,
+              "development_iid_approximation_lcb95_usd": -44.590787413258916,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 6,
+              "stop_count": 1,
+              "blockers": {},
+              "execution_permitted": false
+            },
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 5,
+              "net_pnl_usd": 88.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 11.0,
+              "mean_trade_net_usd": 17.6,
+              "development_iid_approximation_lcb95_usd": -5.3650616371913955,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 10,
+              "stop_count": 1,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 8,
+              "net_pnl_usd": 110.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 22.5,
+              "mean_trade_net_usd": 13.8125,
+              "development_iid_approximation_lcb95_usd": -8.373145274591405,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 16,
+              "stop_count": 2,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 8,
+            "net_pnl_usd": 110.5,
+            "ending_equity_usd": 100110.5,
+            "mdd_fraction": 0.00022500000000003073,
+            "cvar95_loss_usd": 22.5,
+            "mean_trade_net_usd": 13.8125,
+            "development_iid_approximation_lcb95_usd": -8.373145274591405,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 16,
+            "stop_count": 2,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 2,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 3,
+                  "net_pnl_usd": 22.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 22.5,
+                  "mean_trade_net_usd": 7.5,
+                  "development_iid_approximation_lcb95_usd": -44.590787413258916,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 6,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 5,
+                  "net_pnl_usd": 88.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 11.0,
+                  "mean_trade_net_usd": 17.6,
+                  "development_iid_approximation_lcb95_usd": -5.3650616371913955,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 10,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 8,
+                  "net_pnl_usd": 110.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 22.5,
+                  "mean_trade_net_usd": 13.8125,
+                  "development_iid_approximation_lcb95_usd": -8.373145274591405,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 16,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          },
+          "2": {
+            "trade_count": 8,
+            "net_pnl_usd": 86.5,
+            "ending_equity_usd": 100086.5,
+            "mdd_fraction": 0.0002550000000000052,
+            "cvar95_loss_usd": 25.5,
+            "mean_trade_net_usd": 10.8125,
+            "development_iid_approximation_lcb95_usd": -11.373145274591405,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 16,
+            "stop_count": 2,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 3,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 3,
+                  "net_pnl_usd": 13.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 25.5,
+                  "mean_trade_net_usd": 4.5,
+                  "development_iid_approximation_lcb95_usd": -47.590787413258916,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 6,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 5,
+                  "net_pnl_usd": 73.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 14.0,
+                  "mean_trade_net_usd": 14.6,
+                  "development_iid_approximation_lcb95_usd": -8.365061637191397,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 10,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 8,
+                  "net_pnl_usd": 86.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 25.5,
+                  "mean_trade_net_usd": 10.8125,
+                  "development_iid_approximation_lcb95_usd": -11.373145274591405,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 16,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          },
+          "4": {
+            "trade_count": 8,
+            "net_pnl_usd": 38.5,
+            "ending_equity_usd": 100038.5,
+            "mdd_fraction": 0.0003149999999999542,
+            "cvar95_loss_usd": 31.5,
+            "mean_trade_net_usd": 4.8125,
+            "development_iid_approximation_lcb95_usd": -17.373145274591405,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 16,
+            "stop_count": 2,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 3,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 3,
+                  "net_pnl_usd": -4.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 31.5,
+                  "mean_trade_net_usd": -1.5,
+                  "development_iid_approximation_lcb95_usd": -53.590787413258916,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 6,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 5,
+                  "net_pnl_usd": 43.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 20.0,
+                  "mean_trade_net_usd": 8.6,
+                  "development_iid_approximation_lcb95_usd": -14.365061637191397,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 10,
+                  "stop_count": 1,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 8,
+                  "net_pnl_usd": 38.5,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 31.5,
+                  "mean_trade_net_usd": 4.8125,
+                  "development_iid_approximation_lcb95_usd": -17.373145274591405,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 16,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "PULLBACK",
+      "risk_policy": "FIXED",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 2,
+        "net_pnl_usd": -39.5,
+        "ending_equity_usd": 99960.5,
+        "mdd_fraction": 0.0002550000000000052,
+        "cvar95_loss_usd": 25.5,
+        "mean_trade_net_usd": -19.75,
+        "development_iid_approximation_lcb95_usd": -31.02,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 4,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 2,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_DOWN_LOW_VOL": {
+              "trade_count": 1,
+              "net_pnl_usd": -25.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 25.5,
+              "mean_trade_net_usd": -25.5,
+              "development_iid_approximation_lcb95_usd": null,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 2,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            },
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 1,
+              "net_pnl_usd": -14.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 14.0,
+              "mean_trade_net_usd": -14.0,
+              "development_iid_approximation_lcb95_usd": null,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 2,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 2,
+              "net_pnl_usd": -39.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 25.5,
+              "mean_trade_net_usd": -19.75,
+              "development_iid_approximation_lcb95_usd": -31.02,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 4,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "PULLBACK",
+      "risk_policy": "FIXED",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "PULLBACK",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "2": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "4": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "PULLBACK",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "PULLBACK",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "MEAN_REVERSION",
+      "risk_policy": "FIXED",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 4,
+        "net_pnl_usd": -123.0,
+        "ending_equity_usd": 99877.0,
+        "mdd_fraction": 0.0014099788503172395,
+        "cvar95_loss_usd": 66.5,
+        "mean_trade_net_usd": -30.75,
+        "development_iid_approximation_lcb95_usd": -70.68324638276566,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 8,
+        "stop_count": 2,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 1,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_DOWN_LOW_VOL": {
+              "trade_count": 3,
+              "net_pnl_usd": -113.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 66.5,
+              "mean_trade_net_usd": -37.666666666666664,
+              "development_iid_approximation_lcb95_usd": -90.78692561851207,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 6,
+              "stop_count": 2,
+              "blockers": {},
+              "execution_permitted": false
+            },
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 1,
+              "net_pnl_usd": -10.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 10.0,
+              "mean_trade_net_usd": -10.0,
+              "development_iid_approximation_lcb95_usd": null,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 2,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 4,
+              "net_pnl_usd": -123.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 66.5,
+              "mean_trade_net_usd": -30.75,
+              "development_iid_approximation_lcb95_usd": -70.68324638276566,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 8,
+              "stop_count": 2,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 4,
+            "net_pnl_usd": -123.0,
+            "ending_equity_usd": 99877.0,
+            "mdd_fraction": 0.001395000000000035,
+            "cvar95_loss_usd": 66.5,
+            "mean_trade_net_usd": -30.75,
+            "development_iid_approximation_lcb95_usd": -70.68324638276566,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 8,
+            "stop_count": 2,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 1,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 3,
+                  "net_pnl_usd": -113.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 66.5,
+                  "mean_trade_net_usd": -37.666666666666664,
+                  "development_iid_approximation_lcb95_usd": -90.78692561851207,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 6,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 1,
+                  "net_pnl_usd": -10.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 10.0,
+                  "mean_trade_net_usd": -10.0,
+                  "development_iid_approximation_lcb95_usd": null,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 2,
+                  "stop_count": 0,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 4,
+                  "net_pnl_usd": -123.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 66.5,
+                  "mean_trade_net_usd": -30.75,
+                  "development_iid_approximation_lcb95_usd": -70.68324638276566,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 8,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          },
+          "2": {
+            "trade_count": 4,
+            "net_pnl_usd": -135.0,
+            "ending_equity_usd": 99865.0,
+            "mdd_fraction": 0.0014849999999999586,
+            "cvar95_loss_usd": 69.5,
+            "mean_trade_net_usd": -33.75,
+            "development_iid_approximation_lcb95_usd": -73.68324638276566,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 8,
+            "stop_count": 2,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 1,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 3,
+                  "net_pnl_usd": -122.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 69.5,
+                  "mean_trade_net_usd": -40.666666666666664,
+                  "development_iid_approximation_lcb95_usd": -93.78692561851207,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 6,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 1,
+                  "net_pnl_usd": -13.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 13.0,
+                  "mean_trade_net_usd": -13.0,
+                  "development_iid_approximation_lcb95_usd": null,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 2,
+                  "stop_count": 0,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 4,
+                  "net_pnl_usd": -135.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 69.5,
+                  "mean_trade_net_usd": -33.75,
+                  "development_iid_approximation_lcb95_usd": -73.68324638276566,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 8,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          },
+          "4": {
+            "trade_count": 4,
+            "net_pnl_usd": -159.0,
+            "ending_equity_usd": 99841.0,
+            "mdd_fraction": 0.0016650000000000276,
+            "cvar95_loss_usd": 75.5,
+            "mean_trade_net_usd": -39.75,
+            "development_iid_approximation_lcb95_usd": -79.68324638276566,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 8,
+            "stop_count": 2,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 1,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 3,
+                  "net_pnl_usd": -140.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 75.5,
+                  "mean_trade_net_usd": -46.666666666666664,
+                  "development_iid_approximation_lcb95_usd": -99.78692561851207,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 6,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 1,
+                  "net_pnl_usd": -19.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 19.0,
+                  "mean_trade_net_usd": -19.0,
+                  "development_iid_approximation_lcb95_usd": null,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 2,
+                  "stop_count": 0,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 4,
+                  "net_pnl_usd": -159.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 75.5,
+                  "mean_trade_net_usd": -39.75,
+                  "development_iid_approximation_lcb95_usd": -79.68324638276566,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 8,
+                  "stop_count": 2,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "MEAN_REVERSION",
+      "risk_policy": "FIXED",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 2,
+        "net_pnl_usd": -78.5,
+        "ending_equity_usd": 99921.5,
+        "mdd_fraction": 0.0007949920500794905,
+        "cvar95_loss_usd": 65.5,
+        "mean_trade_net_usd": -39.25,
+        "development_iid_approximation_lcb95_usd": -90.69999999999999,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 4,
+        "stop_count": 1,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 1,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_DOWN_LOW_VOL": {
+              "trade_count": 1,
+              "net_pnl_usd": -65.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 65.5,
+              "mean_trade_net_usd": -65.5,
+              "development_iid_approximation_lcb95_usd": null,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 2,
+              "stop_count": 1,
+              "blockers": {},
+              "execution_permitted": false
+            },
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 1,
+              "net_pnl_usd": -13.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 13.0,
+              "mean_trade_net_usd": -13.0,
+              "development_iid_approximation_lcb95_usd": null,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 2,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 2,
+              "net_pnl_usd": -78.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 65.5,
+              "mean_trade_net_usd": -39.25,
+              "development_iid_approximation_lcb95_usd": -90.69999999999999,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 4,
+              "stop_count": 1,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "MEAN_REVERSION",
+      "risk_policy": "FIXED",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "MEAN_REVERSION",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "2": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "4": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "MEAN_REVERSION",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "MEAN_REVERSION",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "EVENT",
+      "status": "UNAVAILABLE_NO_ACTUAL_NEWS_HISTORY",
+      "trade_count": 0,
+      "execution_permitted": false
+    },
+    {
+      "family": "NO_TRADE",
+      "risk_policy": "FIXED",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "2": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "4": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "NO_TRADE",
+      "risk_policy": "FIXED",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "NO_TRADE",
+      "risk_policy": "FIXED",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "NO_TRADE",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "2": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "4": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "NO_TRADE",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "NO_TRADE",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "PORTFOLIO",
+      "risk_policy": "FIXED",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 55,
+        "net_pnl_usd": 25.0,
+        "ending_equity_usd": 100025.0,
+        "mdd_fraction": 0.0020200000000000218,
+        "cvar95_loss_usd": 70.83333333333333,
+        "mean_trade_net_usd": 0.45454545454545453,
+        "development_iid_approximation_lcb95_usd": -10.10155004872931,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 110,
+        "stop_count": 9,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 3,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_DOWN_LOW_VOL": {
+              "trade_count": 18,
+              "net_pnl_usd": -108.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 83.0,
+              "mean_trade_net_usd": -6.0,
+              "development_iid_approximation_lcb95_usd": -27.78187673843478,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 36,
+              "stop_count": 5,
+              "blockers": {},
+              "execution_permitted": false
+            },
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 37,
+              "net_pnl_usd": 133.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 54.75,
+              "mean_trade_net_usd": 3.5945945945945947,
+              "development_iid_approximation_lcb95_usd": -8.078070418061552,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 74,
+              "stop_count": 4,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 55,
+              "net_pnl_usd": 25.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 70.83333333333333,
+              "mean_trade_net_usd": 0.45454545454545453,
+              "development_iid_approximation_lcb95_usd": -10.10155004872931,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 110,
+              "stop_count": 9,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 55,
+            "net_pnl_usd": 25.0,
+            "ending_equity_usd": 100025.0,
+            "mdd_fraction": 0.0017500000000000293,
+            "cvar95_loss_usd": 70.83333333333333,
+            "mean_trade_net_usd": 0.45454545454545453,
+            "development_iid_approximation_lcb95_usd": -10.10155004872931,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 110,
+            "stop_count": 9,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 3,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 18,
+                  "net_pnl_usd": -108.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 83.0,
+                  "mean_trade_net_usd": -6.0,
+                  "development_iid_approximation_lcb95_usd": -27.78187673843478,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 36,
+                  "stop_count": 5,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 37,
+                  "net_pnl_usd": 133.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 54.75,
+                  "mean_trade_net_usd": 3.5945945945945947,
+                  "development_iid_approximation_lcb95_usd": -8.078070418061552,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 74,
+                  "stop_count": 4,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 55,
+                  "net_pnl_usd": 25.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 70.83333333333333,
+                  "mean_trade_net_usd": 0.45454545454545453,
+                  "development_iid_approximation_lcb95_usd": -10.10155004872931,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 110,
+                  "stop_count": 9,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          },
+          "2": {
+            "trade_count": 55,
+            "net_pnl_usd": -140.0,
+            "ending_equity_usd": 99860.0,
+            "mdd_fraction": 0.0018700000000000383,
+            "cvar95_loss_usd": 73.83333333333333,
+            "mean_trade_net_usd": -2.5454545454545454,
+            "development_iid_approximation_lcb95_usd": -13.10155004872931,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 110,
+            "stop_count": 9,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 3,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 18,
+                  "net_pnl_usd": -162.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 86.0,
+                  "mean_trade_net_usd": -9.0,
+                  "development_iid_approximation_lcb95_usd": -30.78187673843478,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 36,
+                  "stop_count": 5,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 37,
+                  "net_pnl_usd": 22.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 57.75,
+                  "mean_trade_net_usd": 0.5945945945945946,
+                  "development_iid_approximation_lcb95_usd": -11.078070418061552,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 74,
+                  "stop_count": 4,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 55,
+                  "net_pnl_usd": -140.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 73.83333333333333,
+                  "mean_trade_net_usd": -2.5454545454545454,
+                  "development_iid_approximation_lcb95_usd": -13.10155004872931,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 110,
+                  "stop_count": 9,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          },
+          "4": {
+            "trade_count": 55,
+            "net_pnl_usd": -470.0,
+            "ending_equity_usd": 99530.0,
+            "mdd_fraction": 0.0024899999999999922,
+            "cvar95_loss_usd": 79.83333333333333,
+            "mean_trade_net_usd": -8.545454545454545,
+            "development_iid_approximation_lcb95_usd": -19.101550048729308,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 110,
+            "stop_count": 9,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 5,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {
+                "TREND_DOWN_LOW_VOL": {
+                  "trade_count": 18,
+                  "net_pnl_usd": -270.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 92.0,
+                  "mean_trade_net_usd": -15.0,
+                  "development_iid_approximation_lcb95_usd": -36.781876738434775,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 36,
+                  "stop_count": 5,
+                  "blockers": {},
+                  "execution_permitted": false
+                },
+                "TREND_UP_LOW_VOL": {
+                  "trade_count": 37,
+                  "net_pnl_usd": -200.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 63.75,
+                  "mean_trade_net_usd": -5.405405405405405,
+                  "development_iid_approximation_lcb95_usd": -17.07807041806155,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 74,
+                  "stop_count": 4,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              },
+              "quality": {
+                "CLEAN21": {
+                  "trade_count": 55,
+                  "net_pnl_usd": -470.0,
+                  "ending_equity_usd": 100000.0,
+                  "mdd_fraction": 0.0,
+                  "cvar95_loss_usd": 79.83333333333333,
+                  "mean_trade_net_usd": -8.545454545454545,
+                  "development_iid_approximation_lcb95_usd": -19.101550048729308,
+                  "lcb_is_validated": false,
+                  "independent_event_count": null,
+                  "turnover_contracts": 110,
+                  "stop_count": 9,
+                  "blockers": {},
+                  "execution_permitted": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "PORTFOLIO",
+      "risk_policy": "FIXED",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 22,
+        "net_pnl_usd": -23.5,
+        "ending_equity_usd": 99976.5,
+        "mdd_fraction": 0.0012190735041368583,
+        "cvar95_loss_usd": 55.25,
+        "mean_trade_net_usd": -1.0681818181818181,
+        "development_iid_approximation_lcb95_usd": -17.677356844092113,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 44,
+        "stop_count": 2,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 4,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_DOWN_LOW_VOL": {
+              "trade_count": 5,
+              "net_pnl_usd": 36.0,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 65.5,
+              "mean_trade_net_usd": 7.2,
+              "development_iid_approximation_lcb95_usd": -41.54611024481851,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 10,
+              "stop_count": 1,
+              "blockers": {},
+              "execution_permitted": false
+            },
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 17,
+              "net_pnl_usd": -59.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 45.0,
+              "mean_trade_net_usd": -3.5,
+              "development_iid_approximation_lcb95_usd": -20.458697751058736,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 34,
+              "stop_count": 1,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 22,
+              "net_pnl_usd": -23.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 55.25,
+              "mean_trade_net_usd": -1.0681818181818181,
+              "development_iid_approximation_lcb95_usd": -17.677356844092113,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 44,
+              "stop_count": 2,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "PORTFOLIO",
+      "risk_policy": "FIXED",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 3,
+        "net_pnl_usd": -57.5,
+        "ending_equity_usd": 99942.5,
+        "mdd_fraction": 0.0006749325067493261,
+        "cvar95_loss_usd": 44.0,
+        "mean_trade_net_usd": -19.166666666666668,
+        "development_iid_approximation_lcb95_usd": -49.33164046815445,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 6,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 1,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {
+            "TREND_UP_LOW_VOL": {
+              "trade_count": 3,
+              "net_pnl_usd": -57.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 44.0,
+              "mean_trade_net_usd": -19.166666666666668,
+              "development_iid_approximation_lcb95_usd": -49.33164046815445,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 6,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          },
+          "quality": {
+            "CLEAN21": {
+              "trade_count": 3,
+              "net_pnl_usd": -57.5,
+              "ending_equity_usd": 100000.0,
+              "mdd_fraction": 0.0,
+              "cvar95_loss_usd": 44.0,
+              "mean_trade_net_usd": -19.166666666666668,
+              "development_iid_approximation_lcb95_usd": -49.33164046815445,
+              "lcb_is_validated": false,
+              "independent_event_count": null,
+              "turnover_contracts": 6,
+              "stop_count": 0,
+              "blockers": {},
+              "execution_permitted": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "PORTFOLIO",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 1,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      },
+      "same_path_cost_stress": {
+        "method": "FIX_1X_TRADES_QUANTITIES_EXTRA_3_USD_PER_CONTRACT_PER_COST_MULTIPLE",
+        "mdd_basis": "CLOSED_TRADE_EQUITY_ONLY_NOT_INTRABAR",
+        "multiples": {
+          "1": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "2": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          },
+          "4": {
+            "trade_count": 0,
+            "net_pnl_usd": 0,
+            "ending_equity_usd": 100000.0,
+            "mdd_fraction": 0.0,
+            "cvar95_loss_usd": null,
+            "mean_trade_net_usd": null,
+            "development_iid_approximation_lcb95_usd": null,
+            "lcb_is_validated": false,
+            "independent_event_count": null,
+            "turnover_contracts": 0,
+            "stop_count": 0,
+            "blockers": {},
+            "execution_permitted": false,
+            "losing_folds": 0,
+            "folds": 6,
+            "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+            "stability": {
+              "regime": {},
+              "quality": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "family": "PORTFOLIO",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 2,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    },
+    {
+      "family": "PORTFOLIO",
+      "risk_policy": "NONINCREASING",
+      "cost_multiple": 4,
+      "summary": {
+        "trade_count": 0,
+        "net_pnl_usd": 0,
+        "ending_equity_usd": 100000.0,
+        "mdd_fraction": 0.0,
+        "cvar95_loss_usd": null,
+        "mean_trade_net_usd": null,
+        "development_iid_approximation_lcb95_usd": null,
+        "lcb_is_validated": false,
+        "independent_event_count": null,
+        "turnover_contracts": 0,
+        "stop_count": 0,
+        "blockers": {},
+        "execution_permitted": false,
+        "losing_folds": 0,
+        "folds": 6,
+        "equity_basis": "SUM_OF_SEPARATE_100K_FOLD_EXPERIMENTS",
+        "stability": {
+          "regime": {},
+          "quality": {}
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "ALREADY_EXPOSED_DEVELOPMENT_WFO",
+    "SOURCE_NOT_PIT_CERTIFIED",
+    "RESEARCH_FEE_MARGIN_AND_BAR_FILL_ASSUMPTIONS",
+    "NO_REAL_NEWS_OR_NQ_CONTINUOUS",
+    "NO_FULL_CPLUS_OR_G5_APPROVAL",
+    "ENSEMBLE_PROBABILITY_NOT_SEPARATELY_CALIBRATED",
+    "LCB_NORMAL_APPROXIMATION_NOT_DEPENDENCE_ADJUSTED"
+  ],
+  "approved_models": 0,
+  "execution_permitted": false,
+  "summary_hash": "27ad632779e5fd93191e6226ce6b4002b039760cb9562d445a9ba11ff0acf806"
+}

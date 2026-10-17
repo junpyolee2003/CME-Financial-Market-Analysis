@@ -1,0 +1,63 @@
+{
+  "actual_market_observations": 0,
+  "actual_strategy_approvals": 0,
+  "case_count": 6,
+  "cases": [
+    {
+      "case": "confirmed_breakout_integer_multicontract",
+      "pass": true,
+      "quantity": 3
+    },
+    {
+      "case": "next_five_minute_partial_fill",
+      "pass": true,
+      "quantity": 1
+    },
+    {
+      "case": "malformed_model_cannot_delay_hard_stop",
+      "pass": true
+    },
+    {
+      "case": "all_exits_require_persisted_cplus",
+      "pass": true
+    },
+    {
+      "case": "duplicate_event_exact_persisted_result_no_retry",
+      "pass": true
+    },
+    {
+      "case": "immutable_e0_fill_reconciliation_after_exit",
+      "pass": true
+    }
+  ],
+  "event_count": 4,
+  "execution_permitted": false,
+  "external_requests": 0,
+  "fills": [
+    {
+      "at_utc": "2026-10-17T00:00:00+00:00",
+      "confirmed": true,
+      "execution_id": "sig-9d065be7106c5753bc00f18b-fill-0",
+      "kind": "ENTRY",
+      "order_id": "sig-9d065be7106c5753bc00f18b",
+      "price": 29628.25,
+      "quantity": 1,
+      "trade_id": "sig-9d065be7106c5753bc00f18b"
+    },
+    {
+      "at_utc": "2026-10-17T00:05:01+00:00",
+      "confirmed": true,
+      "execution_id": "sig-9d065be7106c5753bc00f18b-fill-0-exit",
+      "kind": "EXIT",
+      "order_id": "sig-9d065be7106c5753bc00f18b",
+      "price": 29618.5,
+      "quantity": 1,
+      "trade_fully_closed": true,
+      "trade_id": "sig-9d065be7106c5753bc00f18b"
+    }
+  ],
+  "lease_scope": "SHARED_SQLITE_ONLY_NOT_DISTRIBUTED",
+  "report_hash": "2ce4fd2e610c771db0027e60ffc385ed0ad23022b0b47b4cd9b494d932c3f4bd",
+  "schema_version": "w1.runtime.qa.v1",
+  "scope": "SYNTHETIC_QA_ONLY"
+}

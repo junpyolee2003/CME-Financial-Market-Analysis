@@ -1,0 +1,52 @@
+{
+  "version": "w1.ml.execution.receipt.v1",
+  "data_role": "RETROSPECTIVE",
+  "scope": "EXPLORATORY_RETROSPECTIVE",
+  "plan_hash": "f371b683f8fd3eb2caffa6d68799f2940042ce95647f291eba78cdff61017cfd",
+  "report_hash": "ec254a3e101fb539506118161064a5c987a1e0a8154a8cee1529d443e7e4e64c",
+  "two_actual_runs_identical": true,
+  "timing_included_in_core_hash": false,
+  "source_files_sha256": {
+    "services/trading/bplus/w1/models.py": "c478541f0fd3c60d18b89612f87a00fd2b4a2f975013cacc119bd23925ff9cee",
+    "services/trading/bplus/w1/research.py": "a1145dc8f8f84d9c1675dfc9b7ea5f299a3d73bd3d10b551795fec57ff3844b1",
+    "tests/trading/bplus/test_w1_ml.py": "b8547dd29c0e189dbdd40cce6c3eed948eebde4d116958cb8c43d4cf5aea403f"
+  },
+  "development_rows": 4301,
+  "frozen_outer_folds": 6,
+  "evaluation_rows_per_model": 2325,
+  "actual_saved_outer_model_inferences": 27900,
+  "same_target_ensemble_forecasts": 6975,
+  "final_bundles_validated": 12,
+  "outer_bundles_validated": 72,
+  "final_bundle_inferences_on_training_past": 0,
+  "exact_r1_reproduction_summaries": 15,
+  "strategy_experiments": 37,
+  "actual_model_refits": 0,
+  "actual_news_rows": 0,
+  "actual_nq_continuous_rows": 0,
+  "independent_forward_rows": 0,
+  "old_966_used": false,
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "operating_selection": "NO_TRADE",
+  "execution_permitted": false,
+  "focused_synthetic_qa_tests_passed": 18,
+  "risk_and_source_guards": [
+    "ORDERED_UNIQUE_5M_QUARTER_TICK_OHLCV_MNQ_MONTH",
+    "SEGMENT_CONTRACT_AND_SESSION_DATE_BOUNDARY",
+    "NEXT_OPEN_ONE_POSITION_STOP_FIRST",
+    "COST_1_2_4_RESIMULATION_AND_FIXED_PATH_REPRICING",
+    "INTEGER_SIZING_MARGIN_AND_SESSION_1_PERCENT_LOSS_PAUSE",
+    "INITIAL_E0_SOFT6_HARD10_SHARED_STATE_MACHINE",
+    "NONINCREASING_0.001_0.0005_0_RESEARCH_BUDGET",
+    "FRESH_SETUP_AFTER_EXIT_NOT_FULL_CPLUS_CERTIFICATION"
+  ],
+  "limitations": [
+    "COMMON_15M_PRICE_FORECAST_NOT_STRATEGY_CONDITIONAL_CALIBRATION",
+    "ALL_VALIDATION_ALREADY_EXPOSED_DEVELOPMENT",
+    "NO_SOURCE_PIT_OR_G5_OR_PROFITABILITY_CERTIFICATION",
+    "NO_AUTOMATIC_HYPERPARAMETER_OR_SIGNAL_TUNING",
+    "D13_HAS_ZERO_SAFE_INTEGER_CONTRACTS_ON_THIS_SAMPLE"
+  ],
+  "receipt_hash": "251626d9f23844b307cb29e8630b1958c8130ede6d1602cffe250f152bd576b6"
+}

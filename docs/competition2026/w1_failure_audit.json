@@ -1,0 +1,31 @@
+{
+  "version": "w1.failed_attempt.v1",
+  "initial_attempt": "replay_a",
+  "excluded_from_final_evidence": true,
+  "error": "sqlite3.DatabaseError: database disk image is malformed",
+  "completed_decisions_before_failure": 1836,
+  "failed_db_bytes": 24223744,
+  "failed_db_sha256": "2883d11ecbcd6a3f3f9215365de1d1f268ab35b9ae4b895005f8767fabfa8546",
+  "page_size": 4096,
+  "file_pages": 5914,
+  "example_invalid_page_reference": 6054,
+  "root_cause": "UNDETERMINED",
+  "disk_space_exhaustion_observed": false,
+  "repair_or_automatic_recreation_attempted": false,
+  "guards_added": [
+    "READONLY_QUICK_CHECK_BEFORE_OWNER_ACQUIRE",
+    "FATAL_SQLITE_OWNER_LATCH_NO_AUTOMATIC_RETRY",
+    "NO_MODEL_FALLBACK_ON_DATABASE_ERROR"
+  ],
+  "later_successful_full_replays": 2,
+  "rows_each": 2325,
+  "later_integrity_checks": 4,
+  "later_deterministic_core_hash": "5205eea4e7981583399cf2fbaacca97b6881b6610243d559691a94bbe594cd57",
+  "durability_acceptance": "CONDITIONAL_EXTENDED_SOAK_AND_CRASH_RECOVERY_REQUIRED",
+  "other_resolved_integration_issues": [
+    "CSV_BLANK_SOURCE_METADATA_NORMALIZED_TO_NULL_WITHOUT_OHLC_IMPUTATION",
+    "RESTORED_NEXT_CACHE_INVALID_NEW_CLEAN_BUILD_PASS"
+  ],
+  "execution_permitted": false,
+  "audit_hash": "ae4dd14d7a73db9a5cd124c2324f40bae104634bd493e47bcd3da596de0f78ad"
+}

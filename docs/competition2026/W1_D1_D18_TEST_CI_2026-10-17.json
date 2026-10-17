@@ -1,0 +1,80 @@
+{
+  "version": "w1.ci.v1",
+  "tested_source_commit": "146b8943a535542d4b7375a7615b686abcc730cb",
+  "run_id": 39004431209,
+  "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39004431209",
+  "status": "completed",
+  "conclusion": "success",
+  "completed_at": "2026-10-17T04:59:41Z",
+  "jobs": [
+    {
+      "id": 117313876104,
+      "name": "terminal-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39004431209/job/117313876104"
+    },
+    {
+      "id": 117313876196,
+      "name": "programgarden-offline-parity",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39004431209/job/117313876196"
+    },
+    {
+      "id": 117313876207,
+      "name": "isolated-mnq-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39004431209/job/117313876207"
+    },
+    {
+      "id": 117313876252,
+      "name": "stage1-pit-offline",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39004431209/job/117313876252"
+    }
+  ],
+  "counts": {
+    "trading": 442,
+    "stage1": 26,
+    "backend_api": 245,
+    "nextjs_tests": 64,
+    "chromium": 7,
+    "programgarden_offline_cases": 46,
+    "programgarden_components": [
+      9,
+      12,
+      5,
+      8,
+      6,
+      6
+    ],
+    "w1_cli_synthetic_scenarios": 6
+  },
+  "typecheck": "PASS",
+  "production_build": "PASS",
+  "local": {
+    "trading_plus_stage1": 468,
+    "backend_api_passed": 244,
+    "backend_historical_git_object_test_failed": 1,
+    "tests_disabled_or_skipped_to_pass": 0,
+    "nextjs_tests": 64,
+    "typecheck": "PASS",
+    "clean_production_build": "PASS",
+    "chromium": "NOT_CLAIMED_LOCAL_CI_IS_ACCEPTANCE",
+    "programgarden_offline_cases": 46
+  },
+  "source_files_unchanged_after_commit": 21,
+  "actual_market_evidence": "Separate originalR1 package/model/data audit and actual development replay receipts; CI tests engineering fixtures, not live source certification.",
+  "engineering_gates": {
+    "G-INT0": "PASS",
+    "G-INT1": "PASS",
+    "G-INT2": "PASS",
+    "G-INT3": "CONDITIONAL"
+  },
+  "approved_models": 0,
+  "external_account_requests": 0,
+  "execution_permitted": false
+}

@@ -1,0 +1,40 @@
+{
+  "scope": "SYNTHETIC_QA_ONLY_OFFLINE_CONTRACT_PARITY",
+  "cases": [
+    {
+      "case": "qa_contract",
+      "passed": true,
+      "output_hash": "4d4e3a3d6579bc0c6f5060845552c59bb27d9573fc9e633cb4060c08178c2ebe"
+    },
+    {
+      "case": "cross_role",
+      "passed": true,
+      "output_hash": "868b3ef9effb0e8f25c167f4e6e9b40b389364459f642d87f6c62b1ad0413b46"
+    },
+    {
+      "case": "future_available",
+      "passed": true,
+      "output_hash": "f0c712422643af7fb601bea3c68a1a24ffe5a1cc1e9cad76565f02c0a1a8ee75"
+    },
+    {
+      "case": "tampered",
+      "passed": true,
+      "output_hash": "6fc43381fb7ae99aeadd89a79fd762ab3547dc25618bfd40244e644418c0c96f"
+    },
+    {
+      "case": "analysis_only_nq",
+      "passed": true,
+      "output_hash": "2514ab7d3edc1c08238f039f8876651eaa640eaedba1896b15f0e036f28d9b14"
+    },
+    {
+      "case": "transport_unlock",
+      "passed": true,
+      "output_hash": "eec0e9b7fc4a0b3bec5931d4f08c4fe452d26a5b4f0b52acfb5f9d07f666cec4"
+    }
+  ],
+  "passed": true,
+  "execution_permitted": false,
+  "hosted_verified": false,
+  "broker_nodes": 0,
+  "account_requests": 0
+}

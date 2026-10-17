@@ -1,0 +1,17 @@
+{
+  "version": "w1.package.v1",
+  "filename": "CME_W1_D1_D18_Core_Integration_2026-10-17.zip",
+  "bytes": 6153532,
+  "sha256": "31c628616524198c48badb56787487d85afe9a32278e61c94445f3cf60c438fb",
+  "entries": 24,
+  "entry_hashes_verified": true,
+  "tested_source_commit": "146b8943a535542d4b7375a7615b686abcc730cb",
+  "ci_run_id": 39004431209,
+  "original_r1_zip_required_separately": true,
+  "original_r1_sha256": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1",
+  "contains_source_code": false,
+  "large_data_committed_to_github": false,
+  "engineering_acceptance": "CONDITIONAL_DURABILITY",
+  "approved_models": 0,
+  "execution_permitted": false
+}
