@@ -1,0 +1,39 @@
+{
+  "default_operating_model": null,
+  "models": [
+    {
+      "path": "models/lightgbm.json",
+      "model_hash": "404a9435f305af451003af0466fb5bbfc769e698c2cce422cfe2bf7c5d6d1c72",
+      "purpose": "EXISTING_SYNTHETIC_SDK_COMPATIBILITY_FIXTURE_NOT_BEST_MODEL",
+      "scope": "EXPLORATORY_RETROSPECTIVE",
+      "feature_version": "bplus.retrospective.v1",
+      "feature_order": [
+        "vix",
+        "5m.realized_vol20",
+        "5m.return1",
+        "5m.ma20_distance_atr",
+        "5m.volume_ratio20"
+      ],
+      "missing_policy": "FIXED_TRAIN_MEDIANS_AND_MASK",
+      "performance_approved": false
+    },
+    {
+      "path": "models/xgboost.json",
+      "model_hash": "276728ff3245a50aa1cd15209b110dfbb16033958012173c701831ae27beb682",
+      "purpose": "EXISTING_SYNTHETIC_SDK_COMPATIBILITY_FIXTURE_NOT_BEST_MODEL",
+      "scope": "EXPLORATORY_RETROSPECTIVE",
+      "feature_version": "bplus.retrospective.v1",
+      "feature_order": [
+        "vix",
+        "5m.realized_vol20",
+        "5m.return1",
+        "5m.ma20_distance_atr",
+        "5m.volume_ratio20"
+      ],
+      "missing_policy": "FIXED_TRAIN_MEDIANS_AND_MASK",
+      "performance_approved": false
+    }
+  ],
+  "replacement": "new explicit strategy ledger and artifact hash; no frozen Forward edits",
+  "execution_permitted": false
+}

@@ -30,6 +30,8 @@ on:
       - scripts/work8_forward.py
       - scripts/work8_paper.py
       - scripts/work9_ls_forward.py
+      - scripts/work10_strategy.py
+      - scripts/validate_work10_strategy.py
       - scripts/validate_work8_paper_sdk.py
       - scripts/validate_work7_programgarden.py
       - scripts/build_work7_acceptance.py
@@ -183,6 +185,10 @@ jobs:
         env:
           PYTHONPATH: .
         run: python -m scripts.validate_work8_paper_sdk --out data/runtime/work8-paper-sdk
+      - name: Execute integrated Work10 model-risk-position strategy through HTTP and CodeNode
+        env:
+          PYTHONPATH: .
+        run: python -m scripts.validate_work10_strategy --out data/runtime/work10-integrated
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -190,3 +196,6 @@ jobs:
           path: |
             data/runtime/work7-scoped-sdk/*.json
             data/runtime/work8-paper-sdk/*.json
+            data/runtime/work10-integrated/receipt.json
+            data/runtime/work10-integrated/package_receipt.json
+            data/runtime/work10-integrated/MNQ_Work10_Transfer.zip

@@ -1,0 +1,26 @@
+{
+  "status": "PASS_TESTED",
+  "scope": "ARCHIVE_EXTRACTED_OUTSIDE_REPOSITORY_SAME_INSTALLED_PYTHON_DEPENDENCIES",
+  "verified_source_files": 175,
+  "steps": 6,
+  "decisions": [
+    "HOLD",
+    "SHORT",
+    "HOLD",
+    "HOLD",
+    "HOLD",
+    "HOLD"
+  ],
+  "phases": [
+    "FLAT",
+    "ENTRY_PENDING",
+    "HOLDING",
+    "HOLDING",
+    "EXIT_PENDING",
+    "FLAT"
+  ],
+  "model_used_all_steps": true,
+  "fresh_dependency_install_tested": false,
+  "external_orders": 0,
+  "execution_permitted": false
+}
