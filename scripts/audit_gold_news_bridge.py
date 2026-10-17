@@ -46,6 +46,11 @@ def audit_gold_jsonl(path, asof):
     archive = GoldArchive(rows)
     status = archive.status()
     values, meta = archive.at(now.isoformat())
+    # A rejected or conflicting record contaminates the exported batch.
+    # Keep rejection counts for forensic inspection, but publish NO features.
+    if status["rejected"]:
+        values = {}
+        meta = {"events": []}
     # Upstream repository timestamp and editorial classification cannot prove
     # a source message was available with this exact content at decision time.
     if any(v.get("role") != "RETROSPECTIVE_NOT_PIT_VERIFIED" for v in values.values()):

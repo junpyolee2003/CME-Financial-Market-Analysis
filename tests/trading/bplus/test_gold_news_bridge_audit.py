@@ -119,3 +119,24 @@ def test_sql_export_has_readonly_transaction_and_no_historical_pit_promotion():
     assert "'originMode','UNKNOWN'" in sql
     assert "'revisionHistory','UNKNOWN_REVISION_HISTORY'" in sql
     assert "ROLLBACK" in sql
+
+
+def test_mixed_valid_and_invalid_batch_never_emits_research_features(tmp_path):
+    path = dump(tmp_path, record(external_id="301"), record(external_id="bad-id"))
+    receipt = audit_gold_jsonl(path, "2026-10-17T09:00:10Z")
+    assert receipt["accepted_rows"] == 1
+    assert receipt["rejected_rows"] == 1
+    assert receipt["retrospective_features"] == 0
+    assert receipt["event_groups"] == 0
+    assert receipt["research_status"] == "QUARANTINED_EXPORT"
+    assert receipt["shadow_input_gate"]["strategy"] == "NO_TRADE"
+    assert receipt["shadow_input_gate"]["execution_permitted"] is False
+
+
+def test_conflicting_body_batch_has_no_research_features(tmp_path):
+    path = dump(tmp_path, record(body="original"), record(body="tampered"))
+    receipt = audit_gold_jsonl(path, "2026-10-17T09:00:10Z")
+    assert receipt["rejection_reasons"]["UNKNOWN_EDIT_HISTORY_CONFLICT"] == 1
+    assert receipt["retrospective_features"] == 0
+    assert receipt["event_groups"] == 0
+    assert receipt["execution_permitted"] is False
