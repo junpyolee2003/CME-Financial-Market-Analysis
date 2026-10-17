@@ -19,10 +19,10 @@ def test_named_demo_env_and_authorized_files_never_log_values(tmp_path, monkeypa
     for name in ("LS_DEMO_APP_KEY", "LS_DEMO_APP_SECRET"):
         monkeypatch.delenv(name, raising=False)
     env = tmp_path / ".env"
-    env.write_text("LS_DEMO_APP_KEY=SYNTHETIC_PRIVATE_A\\nLS_DEMO_APP_SECRET=SYNTHETIC_PRIVATE_B\\n"
-                   "LS_APP_KEY=REAL_KEY_NEVER_USED\\n")
+    env.write_text("LS_DEMO_APP_KEY=SYNTHETIC_PRIVATE_A\nLS_DEMO_APP_SECRET=SYNTHETIC_PRIVATE_B\n"
+                   "LS_APP_KEY=REAL_KEY_NEVER_USED\n")
     gold = tmp_path / "authorized-news.jsonl"
-    gold.write_text('{"news":"Synthetic headline"}\\n')
+    gold.write_text('{"news":"Synthetic headline"}\n')
     raw = tmp_path / "ls-research.sqlite3"
     raw.write_bytes(b"SYNTHETIC_TEST_DB")
     volume = tmp_path / "wsl-target"

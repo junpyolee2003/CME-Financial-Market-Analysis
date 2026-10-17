@@ -12,6 +12,11 @@ import json
 import os
 from pathlib import Path
 import stat
+import sys
+
+# Direct python scripts/... invocation must find the project package.
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from services.trading.ls_auth_probe import read_demo_credentials
 
