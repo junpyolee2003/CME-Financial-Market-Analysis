@@ -85,7 +85,7 @@ def test_synthetic_gold_record_does_not_prove_original_first_receipt(tmp_path):
         "eventType":"INFLATION","duplicateGroupId":"synthetic",
         "originMode":"UNKNOWN","revisionHistory":"UNKNOWN_REVISION_HISTORY"
     }
-    news.write_text(json.dumps(record)+"\\n")
+    news.write_text(json.dumps(record)+"\n")
     r=inspect(acceptance=a,identity=i,gold_export=news)
     assert r["gold_metadata"]["accepted_news_rows"]==1
     assert not r["gold_metadata"]["original_news_first_receipt_attested"]
