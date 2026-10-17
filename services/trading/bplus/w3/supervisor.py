@@ -93,9 +93,14 @@ def supervise(path, *, owner, seconds, status_path, source_hash=None, model_poli
             server = OfflineLoopbackServer(('127.0.0.1', serve_port), runtime,
                 capability=cap_path.read_text().strip(), snapshot_root=snapshot_root)
             thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
-        while time.monotonic() - started < seconds:
+        while True:
+            # An operator stop already present during initialization takes
+            # precedence even if bootstrap consumed the finite time budget.
+            # Check the deadline next; never extend it or heartbeat afterward.
             if stop.is_set() or (stop_path and Path(stop_path).exists()):
                 reason = 'OPERATOR_STOP'; break
+            if time.monotonic() - started >= seconds:
+                break
             now = datetime.now(timezone.utc); runtime.heartbeat(now)
             status = runtime.w2_status()
             atomic_status(status_path, dict(common, state='ACTIVE', owner=owner,
@@ -142,3 +147,4 @@ def main(argv=None):
 
 
 if __name__ == '__main__': print(json.dumps(main(), sort_keys=True, indent=2))
+
