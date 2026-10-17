@@ -18,6 +18,7 @@ def fixtures():
         "strategy_sha256": "5" * 64,
         "evaluation_protocol_sha256": "6" * 64,
         "frozen_at_utc": "2026-10-17T00:00:00Z",
+        "exposure_index_sha256": canonical_hash(["synthetic-historical-exposed-bar"]),
         "approved_models": 0,
         "execution_permitted": False,
     }
@@ -40,7 +41,7 @@ def fixtures():
     return frozen, capture
 
 
-def evaluate(policy, capture, exposed=()):
+def evaluate(policy, capture, exposed=("synthetic-historical-exposed-bar",)):
     return evaluate_forward_capture(policy, capture, exposed_bar_ids=exposed,
                                     evaluated_at_utc="2026-10-20T00:00:00Z")
 
@@ -104,3 +105,32 @@ def test_unfrozen_policy_rejected_not_promoted():
     p,c=fixtures();p["execution_permitted"]=True
     with pytest.raises(ValueError,match="S5_UNAPPROVED_POLICY_REQUIRED"):
         evaluate(p,c)
+
+
+def test_empty_exposure_index_cannot_claim_provisional_forward():
+    p, c = fixtures()
+    r = evaluate(p, c, ())
+    assert r["status"] == "BLOCKED_NO_INDEPENDENT_OOS"
+    assert "EMPTY_HISTORICAL_EXPOSURE_INDEX" in r["blockers"]
+    assert "UNFROZEN_OR_CHANGED_EXPOSURE_INDEX" in r["blockers"]
+
+
+def test_swapped_historical_exposure_index_blocks_without_dropping_rows():
+    p, c = fixtures()
+    r = evaluate(p, c, ("synthetic-other-exposed-bar",))
+    assert "UNFROZEN_OR_CHANGED_EXPOSURE_INDEX" in r["blockers"]
+    assert r["chronology_eligible_rows"] == 1
+    assert r["approved_models"] == 0 and not r["execution_permitted"]
+
+
+def test_duplicate_historical_exposure_list_blocks():
+    p, c = fixtures()
+    r = evaluate(p, c, ("synthetic-historical-exposed-bar", "synthetic-historical-exposed-bar"))
+    assert "DUPLICATE_HISTORICAL_EXPOSURE_ID" in r["blockers"]
+
+
+def test_missing_freeze_exposure_hash_fails_closed():
+    p, c = fixtures()
+    p.pop("exposure_index_sha256")
+    with pytest.raises(ValueError, match="S5_FROZEN_EXPOSURE_INDEX_HASH_REQUIRED"):
+        evaluate(p, c)

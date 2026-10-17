@@ -44,6 +44,8 @@ def _policy(policy):
                 "strategy_sha256", "evaluation_protocol_sha256"):
         if not _valid_hex(policy.get(key)):
             raise ValueError("S5_FROZEN_" + key.upper() + "_REQUIRED")
+    if not _valid_hex(policy.get("exposure_index_sha256")):
+        raise ValueError("S5_FROZEN_EXPOSURE_INDEX_HASH_REQUIRED")
     freeze = utc_timestamp(policy.get("frozen_at_utc"))
     if policy.get("execution_permitted") is not False or policy.get("approved_models") != 0:
         raise ValueError("S5_UNAPPROVED_POLICY_REQUIRED")
@@ -79,6 +81,16 @@ def evaluate_forward_capture(policy, capture, *, exposed_bar_ids, evaluated_at_u
         records = []
     if not records:
         blockers.append("NEW_INDEPENDENT_OOS_ROWS_ZERO")
+    # Exposures MUST be pinned before collecting new forward observations.
+    # Calling this function with an empty/replaced exposure index is not
+    # independent holdout verification, even if bar IDs appear novel.
+    exposed_ids = list(exposed_bar_ids)
+    if not exposed_ids:
+        blockers.append("EMPTY_HISTORICAL_EXPOSURE_INDEX")
+    if len(exposed_ids) != len(set(exposed_ids)):
+        blockers.append("DUPLICATE_HISTORICAL_EXPOSURE_ID")
+    if canonical_hash(sorted(set(exposed_ids))) != policy["exposure_index_sha256"]:
+        blockers.append("UNFROZEN_OR_CHANGED_EXPOSURE_INDEX")
     exposed = set(exposed_bar_ids)
     seen = set()
     previous_close = None
@@ -131,6 +143,8 @@ def evaluate_forward_capture(policy, capture, *, exposed_bar_ids, evaluated_at_u
         "policy_hash": canonical_hash(policy),
         "capture_hash": canonical_hash(capture),
         "exposure_index_supplied_count": len(exposed),
+        "exposure_index_sha256": canonical_hash(sorted(exposed)),
+        "source_attestation_verified": False,
         "claims_actual_data_authenticated": False,
         "claims_independent_evaluation_complete": False,
         "approved_models": 0,
