@@ -47,6 +47,8 @@ def test_browser_export_static_safety_contract():
     assert "fetch(" in source
     assert "method: \"GET\"" in source
     assert "fetch(endpoint.toString()" in source
+    assert "GOLD_MOCK_NEWS_MUST_NOT_BE_EXPORTED_AS_REAL" in source
+    assert "/api/health/telegram" in source
     assert "/sendMessage" not in source
     assert "TELEGRAM_ALERT_BOT_TOKEN" not in source
     assert "window.localStorage" not in source

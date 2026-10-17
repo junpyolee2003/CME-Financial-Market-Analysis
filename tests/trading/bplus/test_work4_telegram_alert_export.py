@@ -72,3 +72,15 @@ def test_non_gold_messages_do_not_become_gold_alerts():
 def test_alert_posted_time_never_used_as_research_available_time():
     r,_=parse_desktop_export(fake_chat(),expected_chat="SYNTHETIC Gold Bot Alerts",exported_at_utc=NOW)
     assert datetime.fromisoformat(r[0]["research_available_at_utc"]) > datetime.fromisoformat(r[0]["alert_posted_at_utc"])
+
+
+def test_duplicate_platform_delivery_counts_only_identical_repeats():
+    p=fake_chat();p["messages"].insert(1,dict(p["messages"][0]))
+    rows,summary=parse_desktop_export(p,expected_chat="SYNTHETIC Gold Bot Alerts",exported_at_utc=NOW)
+    assert len(rows)==1 and summary["duplicate_count"]==1
+
+
+def test_source_script_declares_direct_cli_repository_bootstrap():
+    from pathlib import Path
+    cli=Path(__file__).resolve().parents[3]/"scripts/work4_telegram_alert_export.py"
+    assert "sys.path.insert(0" in cli.read_text()

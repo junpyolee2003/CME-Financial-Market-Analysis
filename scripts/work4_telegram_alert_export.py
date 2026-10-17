@@ -2,6 +2,10 @@
 import argparse
 import json
 from pathlib import Path
+import sys
+
+# Standalone script execution from scripts/ also resolves the repository package.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from services.trading.bplus.news_bridge.telegram_alert_relay import export_file
 

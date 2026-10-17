@@ -17,6 +17,19 @@
   if (!["http:", "https:"].includes(location.protocol)) throw Error("GOLD_HTTPS_OR_LOCAL_HTTP_REQUIRED");
   if (location.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(location.hostname))
     throw Error("GOLD_SECURE_OR_LOCAL_ORIGIN_REQUIRED");
+  // Reject the Gold app's mock/demo store even when it returns realistic events.
+  // An offline live receiver may still have genuine archived data: keep health
+  // status separate from archival source authenticity and first receipt.
+  const healthRes = await fetch(new URL("/api/health/telegram", location.origin).toString(), {
+    method:"GET", credentials:"same-origin", cache:"no-store",
+    headers:{Accept:"application/json"}
+  });
+  if (!healthRes.ok) throw Error("GOLD_SOURCE_MODE_HEALTH_UNAVAILABLE");
+  const health = await healthRes.json();
+  if (!health || typeof health !== "object" || typeof health.reason !== "string")
+    throw Error("GOLD_SOURCE_MODE_NOT_VERIFIABLE");
+  if (health.reason.includes("NEWS_SOURCE=mock"))
+    throw Error("GOLD_MOCK_NEWS_MUST_NOT_BE_EXPORTED_AS_REAL");
   const res = await fetch(endpoint.toString(), {
     method: "GET", credentials: "same-origin", cache: "no-store",
     headers: { Accept: "application/json" }
@@ -98,6 +111,7 @@
   console.info(JSON.stringify({
     status:"LOCAL_GOLD_PAGE_METADATA_EXPORTED_NOT_PIT_ATTESTED",
     events:payload.events.length, rows:records.length,
+    gold_health_connected:health.connected === true,
     possibly_more_pages:payload.events.length === 150,
     whole_history_verified:false, first_live_receipt_verified:false,
     article_body_exported:false, credential_exported:false,

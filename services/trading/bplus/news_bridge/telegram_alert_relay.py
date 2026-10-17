@@ -56,6 +56,7 @@ def parse_desktop_export(payload: object, *, expected_chat: str, exported_at_utc
     seen = {}
     output = []
     skipped = 0
+    duplicate_count = 0
     for row in messages:
         if not isinstance(row, dict):
             raise ValueError("TELEGRAM_MESSAGE_OBJECT_REQUIRED")
@@ -89,6 +90,7 @@ def parse_desktop_export(payload: object, *, expected_chat: str, exported_at_utc
         if identity in seen:
             if seen[identity] != text_hash:
                 raise ValueError("TELEGRAM_DUPLICATE_MESSAGE_ID_CONFLICT")
+            duplicate_count += 1
             continue
         seen[identity] = text_hash
         output.append({
@@ -110,7 +112,7 @@ def parse_desktop_export(payload: object, *, expected_chat: str, exported_at_utc
         })
     output.sort(key=lambda r: (r["alert_posted_at_utc"], r["platform_message_sha256"]))
     return output, {"input_messages": len(messages), "skipped_not_matching_gold_alert": skipped,
-                    "matching_alerts": len(output), "duplicate_count": len(seen) - len(output)}
+                    "matching_alerts": len(output), "duplicate_count": duplicate_count}
 
 
 def _exclusive(path: Path, blob: bytes):
