@@ -1,0 +1,30 @@
+{
+  "status": "BLOCKED_WINDOWS_WSL_EXT4_TARGET_NOT_ACCESSIBLE",
+  "inventory": {
+    "kernel": "6.18.55",
+    "target": {
+      "target": "/",
+      "fstype": "overlay",
+      "source": "overlay",
+      "maj:min": "0:27"
+    },
+    "work": {
+      "target": "/",
+      "fstype": "overlay",
+      "source": "overlay",
+      "maj:min": "0:27"
+    },
+    "device": 27,
+    "same_mount_as_work": true,
+    "free_bytes": 27278917632,
+    "free_inodes": 2032379,
+    "wsl_ext4_target_available": false,
+    "host_reboot_durability_verified": false,
+    "execution_permitted": false
+  },
+  "actual_elapsed_seconds": 0,
+  "transactions": 0,
+  "long_soak_24h_pass": false,
+  "G_INT3": "BLOCKED",
+  "execution_permitted": false
+}

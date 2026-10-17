@@ -1,0 +1,13 @@
+{
+  "input_sha256": {
+    "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+    "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
+    "MNQZ26_stage1_price_only_PIT_candidate(1).csv": "3ec02ad821cc3d453dbc7dab9a3dcf917c871c346a01c1d9771499799b655e18",
+    "MNQZ26_stage1_release_manifest(2).json": "53a614e404b2341059c4b2c4951cada381d96a1c07bc0ae6c10c5a63431ddf16",
+    "CME_Axis2_Stage1_ABC_2026-10-15.zip": "5ab062873111659042cb4c6ce44540b469457756591ab6a31036a78614827329",
+    "CME_R1_Forward_NQ_CFA_2026-10-16.zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+  },
+  "originals_unchanged": true,
+  "raw_sqlite_opened_for_write": false,
+  "execution_permitted": false
+}

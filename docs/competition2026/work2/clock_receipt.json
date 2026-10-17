@@ -1,0 +1,18 @@
+{
+  "version": "work2.incremental.clock.review.v1",
+  "input_sha256": "f3e902f92374f60a2ae5dd496685558c490a3cde76422fda96283b9cacab87c5",
+  "mnq_rows": 31809,
+  "clock_hypothesis_mismatches": 0,
+  "backfill_received_after_decision_rows": 31809,
+  "macro_availability_cells": 63618,
+  "future_publication_buffer_joins": 0,
+  "clock_policy": "UNATTESTED_CHICAGO_END_LABEL_HYPOTHESIS",
+  "historical_first_receipt_verified": false,
+  "roll_chain_verified": false,
+  "execution_permitted": false,
+  "nq_work_received_rows": 0,
+  "alignment": null,
+  "alignment_status": "BLOCKED_RAW_NQ_PAGE_NOT_TRANSFERRED",
+  "source_access": "USER_VERIFIED_LOCAL_NQ_O3103_SUCCESS_NOT_DISPUTED",
+  "receipt_hash": "96b40db8202b17398f757963df82a830ff8d7eb4e8ddacb15957ef93b6cbbc24"
+}

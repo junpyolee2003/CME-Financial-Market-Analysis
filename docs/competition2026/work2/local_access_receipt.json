@@ -1,0 +1,25 @@
+{
+  "version": "work2.local.access.observation.v1",
+  "source_revision": "73560b09148c9ad7bb0c39641d8dabe1b36684fc",
+  "source_document": "docs/competition2026/LOCAL_LS_NQ_API_EVIDENCE_2026-10-17.md",
+  "source_document_sha256": "cf62feb70e1ae7723b086c716fdf11c87086f976969febd5e4b092d98ded5ff3",
+  "local_readonly_nq_o3103_access": "USER_VERIFIED_HTTP200",
+  "local_nq_single_contract_bars": 30,
+  "local_nq_first_label": "20261016153100",
+  "local_nq_last_label": "20261016160000",
+  "original_local_response_received_at_utc": "2026-10-17T12:46:27.531311+00:00",
+  "original_response_sha256": null,
+  "original_response_bytes_transferred_to_work": false,
+  "source_class": "ACTUAL_USER_LOCAL_OBSERVATION_NOT_SYNTHETIC",
+  "local_quote_access": [
+    "NQZ26",
+    "MNQZ26"
+  ],
+  "work_new_ls_requests": 0,
+  "work_nq_raw_rows": 0,
+  "official_clock_attested": false,
+  "continuous_nq_verified": false,
+  "account_requests": 0,
+  "external_orders": 0,
+  "execution_permitted": false
+}

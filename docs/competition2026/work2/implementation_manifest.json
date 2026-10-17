@@ -1,0 +1,129 @@
+{
+  "version": "work2.implementation.manifest.v1",
+  "code_commit": "04e46afbce0b8002abdbe8162bf793a8cd91bffe",
+  "files": [
+    {
+      "path": "services/trading/ls_mnq_history.py",
+      "sha256": "387141638dd3cdc7514f7555b2faf428b74d147cca5ca68689eb7110eae745f3",
+      "git_blob_sha1": "c48034a5a72d7d1ec33bcbafe973faf14aad14ef",
+      "bytes": 26966
+    },
+    {
+      "path": "services/trading/bplus/evidence/market_history.py",
+      "sha256": "f6a35b7c0713272b08c0d75a98fa415ef8be81fe638e6b2600908306b4595d07",
+      "git_blob_sha1": "ea1d4f015a7588979b1a9d45f9d341afe06356f3",
+      "bytes": 12507
+    },
+    {
+      "path": "services/trading/bplus/evidence/macro_receipts.py",
+      "sha256": "876312356a0b95eddeeea7704377bcee367b507fcc0b8c3ed578cbba94b2cf1f",
+      "git_blob_sha1": "5a259cc4ac42a988441d7e89929c6443be257f00",
+      "bytes": 5268
+    },
+    {
+      "path": "services/trading/bplus/evidence/clock_alignment.py",
+      "sha256": "1fc44c27e8b6285bb5c7960ad67ab814434fda3546c1c76ec3207f043f93a66e",
+      "git_blob_sha1": "350777545dd31aba636d5341601cf889666302fe",
+      "bytes": 2910
+    },
+    {
+      "path": "services/trading/bplus/evidence/news_reactions.py",
+      "sha256": "838b847a6441ad9f5caf96f0fd1ad7dee977d5eadbbeae04b35e123d667f0065",
+      "git_blob_sha1": "972da6d77d625a525f835980a139961efad6ed89",
+      "bytes": 3569
+    },
+    {
+      "path": "services/trading/bplus/evidence/durability.py",
+      "sha256": "600520363ff13fc2d5b9f612f5ba558a1549419d67d521cdbb8e81a7f765ab3a",
+      "git_blob_sha1": "70881326e4ed55902e221902cfea20f619d34eb4",
+      "bytes": 5763
+    },
+    {
+      "path": "scripts/work2_capture_history.py",
+      "sha256": "105e7b9c0c06bdb4d260a6f895ae721ce9ee22ce26f00f64f1cc7ad336e60962",
+      "git_blob_sha1": "460829b940354f1c248c53aead26b3957f888154",
+      "bytes": 2411
+    },
+    {
+      "path": "scripts/work2_clock_receipt.py",
+      "sha256": "2f3afd0e42768334cab6b07334f0c44874fa968b036aec6a5e1801e508ae81a4",
+      "git_blob_sha1": "3ab559cebe06c5748048c574ee5fce259c494334",
+      "bytes": 2463
+    },
+    {
+      "path": "scripts/work2_news_reactions.py",
+      "sha256": "6a396db8894e10ddd4f9bb56ec038590b5c43314994774828c0864d53dbb2f65",
+      "git_blob_sha1": "a535a4e04015c14e588356cfc1b214ec5a9be3ba",
+      "bytes": 774
+    },
+    {
+      "path": "scripts/work2_durability.py",
+      "sha256": "18d48fc72bc15a5b2edebe804dac89316a75f629a2322162ade5cd0590f1f4ac",
+      "git_blob_sha1": "a4ad43bfbfb7168e20320640a98a4484ba6e1eb2",
+      "bytes": 648
+    },
+    {
+      "path": "scripts/work2_publication_audit.py",
+      "sha256": "e52094c6bf78714fa5f181c844d248d0a0bf6a5bef90572e5943a7b2fc63a1a5",
+      "git_blob_sha1": "bcafacc9a3b9392eb840cef5353023b40fb92196",
+      "bytes": 720
+    },
+    {
+      "path": "tests/trading/bplus/test_work2_history.py",
+      "sha256": "6b4c74578d70b594854b717a12618ae4f55da7aa527fe9387696e8bd57d8154b",
+      "git_blob_sha1": "f100399ef0ce0fa60d5cb7f4a4ed7c583ba35cff",
+      "bytes": 6142
+    },
+    {
+      "path": "tests/trading/bplus/test_work2_clock.py",
+      "sha256": "f39bb97180a58cbf1c1610fd0ca54b70165695959f6c102638b25d037d3d7f33",
+      "git_blob_sha1": "1182bdd578d223ef259e8c5a756e89cf9157efc0",
+      "bytes": 1643
+    },
+    {
+      "path": "tests/trading/bplus/test_work2_evidence.py",
+      "sha256": "eaafca1e28197ae8fd470b03a7e575d29e0640344d07cf9373c69a97e35c7cac",
+      "git_blob_sha1": "6ef9c7bf9b2aeb99cf05e3effe70f8ce17782143",
+      "bytes": 5932
+    },
+    {
+      "path": "scripts/work2_compare_history.py",
+      "sha256": "cd0e27ffd0d85196bbf89ce61e15d7015cf7214e248219031e4aa8d2fb85e675",
+      "git_blob_sha1": "145b5d2f59d42bbd68e48f870caf411f729c0fd3",
+      "bytes": 1556
+    },
+    {
+      "path": "scripts/work2_capture_local.ps1",
+      "sha256": "e5db5ff4e3f7db10a4c6591eab51bf9997d837766dcadd0bcce84ad03f98e76f",
+      "git_blob_sha1": "e82f1516309de2e4c26c7fc6cdac50f692b97e33",
+      "bytes": 1933
+    },
+    {
+      "path": "services/trading/bplus/w3/supervisor.py",
+      "sha256": "ee1aa4666c10219e2f05ac12d6ba6e63d3e48b0b860d0f57c35a752bd765ad88",
+      "git_blob_sha1": "878915b5bc2e2116933f463a1c75bda578c95992",
+      "bytes": 7790
+    },
+    {
+      "path": "tests/trading/bplus/test_work2_stop_priority.py",
+      "sha256": "7c555f941f92f71892c5f84e53fc48db35703c2440b413fbd7ff7a4b1919d725",
+      "git_blob_sha1": "a4504dd2d43057d38a993b904e60b21dc85919c6",
+      "bytes": 1232
+    },
+    {
+      "path": "scripts/work2_capture_macro.py",
+      "sha256": "edd0991453ac2e6af8c1f58ff76665420ea1c8f9165041ee7baaeeafe08774b0",
+      "git_blob_sha1": "108e0ef2b9640d8f4aeb1bbf02aacf348d053cb1",
+      "bytes": 611
+    },
+    {
+      "path": "tests/trading/bplus/test_w2_coordinator.py",
+      "sha256": "d465e42807c74b860f48c3876c173b98c7698cad8937a3ff1cf2a7e45a53f6f0",
+      "git_blob_sha1": "93d5abdeec5c949e0894fe5945a8ebfc0275fce5",
+      "bytes": 16141
+    }
+  ],
+  "source_files": 20,
+  "execution_permitted": false,
+  "runtime_code_commit": "57b01cdc945e8184675a4ac33cac979fc09d927c"
+}

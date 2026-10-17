@@ -1,0 +1,138 @@
+{
+  "version": "work2.soak.receipt.v1",
+  "status": "COMPLETED",
+  "plan_hash": "647d243d6c4f161b76b8263204908500e81c7ac0f7e67b153bb416b83f2acf71",
+  "started_at_utc": "2026-10-17T13:22:47.191163+00:00",
+  "finished_at_utc": "2026-10-17T13:25:47.206869+00:00",
+  "actual_elapsed_seconds": 180.0156950789999,
+  "transactions": 12,
+  "checks": [
+    {
+      "transaction": 1,
+      "elapsed_seconds": 0.053281626999932996,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    },
+    {
+      "transaction": 2,
+      "elapsed_seconds": 15.101773829999956,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    },
+    {
+      "transaction": 3,
+      "elapsed_seconds": 30.137289828999883,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    },
+    {
+      "transaction": 4,
+      "elapsed_seconds": 45.17025968000007,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    },
+    {
+      "transaction": 5,
+      "elapsed_seconds": 60.21316709000007,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    },
+    {
+      "transaction": 6,
+      "elapsed_seconds": 75.24831743000004,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    },
+    {
+      "transaction": 7,
+      "elapsed_seconds": 90.29208677099996,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    },
+    {
+      "transaction": 8,
+      "elapsed_seconds": 105.32969397700003,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    },
+    {
+      "transaction": 9,
+      "elapsed_seconds": 120.38240332200007,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    },
+    {
+      "transaction": 10,
+      "elapsed_seconds": 135.42658135300007,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    },
+    {
+      "transaction": 11,
+      "elapsed_seconds": 150.47719824399996,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    },
+    {
+      "transaction": 12,
+      "elapsed_seconds": 165.51734184299994,
+      "integrity": [
+        "ok"
+      ],
+      "consistent": true
+    }
+  ],
+  "scope": "WORK_CONTROL_NOT_TARGET",
+  "error_type": null,
+  "long_soak_24h_pass": false,
+  "G_INT3": "BLOCKED",
+  "execution_permitted": false,
+  "account_requests": 0,
+  "external_orders": 0,
+  "audit_chain": {
+    "version": "w3.audit.verify.v1",
+    "records": 111,
+    "tail_hash": "c1afc9156899d3d227de83931033b649813df0b87ad5d65b198b2904f7868395",
+    "phases": {
+      "OPEN": 1,
+      "TX_BEGIN_REQUEST": 14,
+      "before_sql": 15,
+      "after_sql": 15,
+      "before_commit": 13,
+      "after_commit": 13,
+      "TX_COMMITTED": 14,
+      "CHECKPOINT_BEFORE": 12,
+      "CHECKPOINT_AFTER": 12,
+      "CLOSE_BEFORE_NO_CHECKPOINT": 1,
+      "CLOSE_AFTER": 1
+    },
+    "unclosed_transactions": [],
+    "successful_events": 0,
+    "verified_checkpoints": 12,
+    "main_size_decreases": [],
+    "execution_permitted": false
+  },
+  "receipt_hash": "a28aecb4a36316cea2b59bdd71472a9fdd8fc693822c00f0dcab8be04735b4af"
+}
