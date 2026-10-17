@@ -87,7 +87,7 @@ def test_forward_no_backfill_or_postdiction(tmp_path,rows,fitted):
     with pytest.raises(Exception):ledger.freeze(b,{},clock=freeze)
     with pytest.raises(ValueError,match='BACKFILL'):ledger.record(b,rows[-1]['features'],clock=freeze)
     r=copy.deepcopy(rows[-1]);f=r['features'];f['decision_time_utc']='2026-10-16T12:05:00+00:00';r['decision_time_utc']=f['decision_time_utc']
-    for p in f['provenance'].values():p.update(availability_basis='MEASURED_RECEIPT',received_at=f['decision_time_utc'])
+    for p in f['provenance'].values():p.update(availability_basis='MEASURED_RECEIPT',received_at=f['decision_time_utc'], available_at=f['decision_time_utc'])
     f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
     ledger.record(b,f,clock=timestamp(f['decision_time_utc']))
     for h,l in r['labels'].items():l.update(label_start_utc=f['decision_time_utc'],label_end_utc=(timestamp(f['decision_time_utc'])+timedelta(minutes=int(h))).isoformat())

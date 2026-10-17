@@ -200,7 +200,7 @@ def test_source_model_freeze_rejects_mutation_and_receipt_is_immutable(tmp_path,
 def test_legacy_forward_entry_also_rejects_shortened_60m_labels(tmp_path,models):
     rows=copy.deepcopy(synthetic_rows()[0]);f=rows[-1]['features'];at=T+timedelta(minutes=5)
     f.update(scope='EXPLORATORY_RETROSPECTIVE',version=VERSION,decision_time_utc=at.isoformat())
-    for p in f['provenance'].values():p.update(role='RETROSPECTIVE_NOT_PIT_VERIFIED',received_at=at.isoformat(),availability_basis='MEASURED_RECEIPT')
+    for p in f['provenance'].values():p.update(role='RETROSPECTIVE_NOT_PIT_VERIFIED',received_at=at.isoformat(),available_at=at.isoformat(),availability_basis='MEASURED_RECEIPT')
     f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
     l=ForwardLedger(tmp_path/'legacy.sqlite3');l.freeze(models['60'],{'fixture':True},clock=T);l.record(models['60'],f,clock=at)
     bad={'decision_time_utc':at.isoformat(),'labels':{'60':{'label_start_utc':at.isoformat(),'label_end_utc':(at+timedelta(minutes=5)).isoformat()}}}
