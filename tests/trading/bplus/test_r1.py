@@ -257,3 +257,29 @@ def test_s0_roll_manifest_rejects_duplicate_and_unobserved_contract_changes():
         audit_rolls([a],roll)
     with pytest.raises(ValueError,match='INVALID_ROLL_CONSTITUENT_PAIR'):
         audit_rolls([a,b],{**roll,'rolls':[roll['rolls'][0]|{'to_contract':'NQZ26'}]})
+
+
+def test_s0_nq_historical_backfill_never_promotes_close_time_as_live_model_input(tmp_path):
+    import csv,hashlib
+    from services.trading.bplus.quant.r1.nq_pipeline import run
+    rows=[]
+    for i in range(15):
+        dt=T+timedelta(minutes=i+1)
+        rows.append(nqrow(dt.isoformat(),roll_policy_id='QA',
+                          received_at=(dt+timedelta(minutes=30)).isoformat(),
+                          available_at=(dt+timedelta(minutes=31)).isoformat()))
+    path=tmp_path/'historical-nq.csv'
+    with path.open('w') as f:
+        w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
+    m={'provider':'SYNTHETIC_FIXTURE','source_url':'https://example.test',
+       'license_reference':'QA','source_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+       'roll_policy_id':'QA','adjustment_policy_id':'UNADJUSTED','bar_label':'UTC_CLOSE',
+       'source_role':'NQ_CONTINUOUS_ANALYTICAL'}
+    cal=copy.deepcopy(CAL)
+    cal['sessions'][0]['intervals_utc']=[[T,(T+timedelta(minutes=15)).isoformat()]]
+    frames,status=run(path,m,cal,{'source_sha256':'c'*64,'policy_id':'QA','rolls':[]})
+    assert status['late_at_close_source_rows']==15
+    assert status['online_nq_feature_promotion_approved'] is False
+    assert (frames['5m']['pit_usable_at_close']==False).all()
+    assert (frames['5m']['research_scope']=='RETROSPECTIVE_NQ_NOT_PIT_APPROVED').all()
+    assert not status['execution_permitted']
