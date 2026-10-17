@@ -1,0 +1,67 @@
+{
+  "version": "beta.implementation.v1",
+  "initial_head": "99f3d422d4aaa2a114e6a048d2004617b17ee625",
+  "main_code_commit": "89e5eb0df316bd19d45373c907833174de82c6c8",
+  "final_code_commit": "2634a3c9a3f0e2a0c74325ac0685377c42b43355",
+  "files": [
+    {
+      "path": "services/trading/bplus/w1/replay.py",
+      "sha256": "8026e544778a6d659630ba7cdbfafbc6b9a97db9b6cc358a8046bd4f02b57251",
+      "bytes": 9066
+    },
+    {
+      "path": "services/trading/bplus/w3/replay.py",
+      "sha256": "2694cab60f2265f463fbd13a6d2e4b1ad39a01de08e169c85e80ddce72389ad0",
+      "bytes": 5297
+    },
+    {
+      "path": "services/trading/bplus/w3/storage.py",
+      "sha256": "fa6d265ba34c6d5799faa255b6c9d0ac0ca82dd77bba7cbb39b5ea6204e8af29",
+      "bytes": 9665
+    },
+    {
+      "path": "services/trading/bplus/w3/pg_handoff.py",
+      "sha256": "ed08f4c145120fe02becac9e0a0ce3b1606905e30f1ef377ac88d8e648c67701",
+      "bytes": 8197
+    },
+    {
+      "path": "services/trading/bplus/w3/supervisor.py",
+      "sha256": "115de4456f4eb44eb012140b9ae3fd61da16bd16770be7b877b5d73bbd95a1f2",
+      "bytes": 7209
+    },
+    {
+      "path": "services/trading/bplus/w3/shadow.py",
+      "sha256": "2fda56bc7a400c4be5cb757f4cf60108197212300f59505b85ba370358025fe3",
+      "bytes": 8539
+    },
+    {
+      "path": "tests/trading/bplus/test_beta_offline.py",
+      "sha256": "5297489976fbaf63612d4d010b12a97756ff06f4863175ef439dd45c044f8f47",
+      "bytes": 13716
+    },
+    {
+      "path": "tests/trading/bplus/test_w3_pg_handoff.py",
+      "sha256": "73eeb5a9cd3092d4699239c046d5fb145b778956ed174b699831bb7d5624c52b",
+      "bytes": 4988
+    },
+    {
+      "path": "scripts/validate_w3_hybrid.py",
+      "sha256": "6e78f9111adc2f5838b487207d781c6bf84a726129661ee45e85233a42617531",
+      "bytes": 6515
+    },
+    {
+      "path": "deploy/competition2026/w3/Dockerfile",
+      "sha256": "b90071b2f605e832e0005188f3221bc33c1a3958dfdbf31d835dd6a1ac4e893b",
+      "bytes": 473
+    },
+    {
+      "path": "docs/competition2026/BETA_RESEARCH_V2_RESULTS_2026-10-17.json",
+      "sha256": "dc7212956e28a6215fa1291c42856d387ce5bdb58b876e61463e13a1795b9620",
+      "bytes": 3176
+    }
+  ],
+  "notes": [
+    "Final full replay started with 89e5eb0; all executed replay/storage/model source unchanged at 2634a3c. Only shadow terminal observability and its tests changed in 2634a3c.",
+    "No existing W1/W2/W3 receipt, frozen model or source data overwritten."
+  ]
+}

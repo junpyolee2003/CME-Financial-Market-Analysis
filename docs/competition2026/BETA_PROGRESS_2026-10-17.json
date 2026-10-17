@@ -1,0 +1,58 @@
+{
+  "version": "beta.progress.v1",
+  "full_stage_percent": {
+    "S0": 70,
+    "S1": 80,
+    "S2": 85,
+    "S3": 20,
+    "S4": 80,
+    "S5": 5,
+    "S6": 45
+  },
+  "weights_percent": {
+    "S0": 15,
+    "S1": 15,
+    "S2": 20,
+    "S3": 15,
+    "S4": 15,
+    "S5": 10,
+    "S6": 10
+  },
+  "weighted_full_percent": 59.5,
+  "checklist_names_frozen_hash": "c8e53a6e562f3227196ccf5b9a9dafc8e08b29454c18bacd5700d7600f9aebb4",
+  "phases": [
+    {
+      "phase": "BASELINE",
+      "work_verified": 11,
+      "work_total": 23,
+      "stage_verified": 12,
+      "stage_total": 26
+    },
+    {
+      "phase": "CORRECTED_R1_RESEARCH",
+      "work_verified": 13,
+      "work_total": 23,
+      "stage_verified": 13,
+      "stage_total": 26
+    },
+    {
+      "phase": "FINAL_OFFLINE_ACCEPTANCE",
+      "work_verified": 23,
+      "work_total": 23,
+      "stage_verified": 26,
+      "stage_total": 26,
+      "ci_run": 39019114235,
+      "code_commit": "2634a3c9a3f0e2a0c74325ac0685377c42b43355"
+    }
+  ],
+  "full_gates": {
+    "G_INT3": "BLOCKED",
+    "G_INT4": "BLOCKED_BY_HOST_ACCESS",
+    "G_INT5": "CLOUD_HOSTING_PENDING_COUPON",
+    "independent_oos_rows": 0,
+    "approved_models": 0,
+    "real_order_approval": false,
+    "execution_permitted": false
+  },
+  "note": "Intermediate counts are conservative evidence-closeout counts, not continuous market progress. Full Axis aggregates lack separate approved denominators; only S0-S6 engineering baseline is weighted."
+}

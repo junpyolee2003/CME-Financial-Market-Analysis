@@ -1,0 +1,44 @@
+{
+  "version": "beta.ci.receipt.v1",
+  "code_commit": "2634a3c9a3f0e2a0c74325ac0685377c42b43355",
+  "run_id": 39019114235,
+  "run_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39019114235",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 117357177159,
+      "name": "isolated-mnq-tests",
+      "conclusion": "success"
+    },
+    {
+      "id": 117357177336,
+      "name": "programgarden-offline-parity",
+      "conclusion": "success"
+    },
+    {
+      "id": 117357177350,
+      "name": "terminal-tests",
+      "conclusion": "success"
+    },
+    {
+      "id": 117357177377,
+      "name": "stage1-pit-offline",
+      "conclusion": "success"
+    }
+  ],
+  "trading_tests": 584,
+  "stage1_tests": 26,
+  "pg_sdk_existing_case_groups": 64,
+  "pg_w3_hybrid_cases": 5,
+  "actual_handoff_codenode_cases_local": 3,
+  "broker_accounts_accessed": 0,
+  "external_orders": 0,
+  "approved_strategies": 0,
+  "execution_permitted": false,
+  "backend_tests": 245,
+  "next_tests": 66,
+  "chromium_tests": 8,
+  "typecheck": "PASS",
+  "production_build": "PASS"
+}
