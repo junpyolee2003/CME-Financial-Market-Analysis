@@ -1,0 +1,28 @@
+{
+  "version": "w3.inputs.v1",
+  "source_head": "6356216a3a6425c4971c011a37f0c30e4e5c0156",
+  "inputs": [
+    {
+      "name": "R1",
+      "sha256": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1",
+      "bytes": 35435467,
+      "verified_manifest_entries": 226
+    },
+    {
+      "name": "W1",
+      "sha256": "31c628616524198c48badb56787487d85afe9a32278e61c94445f3cf60c438fb",
+      "bytes": 6153532,
+      "verified_manifest_entries": 23
+    },
+    {
+      "name": "W2",
+      "sha256": "212e30c4ce817e6b96b2cccb8248cd80a0bd11426324b6732470f5f4586e4244",
+      "bytes": 5734956,
+      "verified_manifest_entries": 39
+    }
+  ],
+  "originals_unchanged": true,
+  "approved_models": 0,
+  "execution_permitted": false,
+  "hash": "e544eccc9b26c773d88654c868c310c17c75d8aa9de5c261f8ebe53804514d50"
+}

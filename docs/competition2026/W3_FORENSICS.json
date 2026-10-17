@@ -1,0 +1,50 @@
+{
+  "w1": {
+    "sha256": "2883d11ecbcd6a3f3f9215365de1d1f268ab35b9ae4b895005f8767fabfa8546",
+    "bytes": 24223744,
+    "page_size": 4096,
+    "physical_pages": 5914,
+    "header_pages": 5914,
+    "writer_version": 3053001,
+    "journal_header": [
+      1,
+      1
+    ],
+    "quick_check": {
+      "error": "database disk image is malformed",
+      "ok": false,
+      "sqlite_errorname": "SQLITE_CORRUPT"
+    },
+    "originals_unchanged": true,
+    "root_schema_readable": true,
+    "reachable_btree_out_of_range_refs": 54,
+    "root_cause": "UNDETERMINED"
+  },
+  "w2": {
+    "sha256": "f8a8684ff572d00a365c2721902f325cf4baf1edc86381f75dde21d7d8adcb2b",
+    "bytes": 14688256,
+    "page_size": 4096,
+    "physical_pages": 3586,
+    "header_pages": 3613,
+    "writer_version": 3053001,
+    "journal_header": [
+      2,
+      2
+    ],
+    "quick_check": {
+      "error": "database disk image is malformed",
+      "ok": false,
+      "sqlite_errorname": "SQLITE_CORRUPT"
+    },
+    "originals_unchanged": true,
+    "root_schema_readable": false,
+    "reachable_btree_out_of_range_refs": null,
+    "root_cause": "UNDETERMINED"
+  },
+  "limits": [
+    "W1 header/page count equality does not make its btree valid.",
+    "W2 schema SQL read fails; unknown out-of-range reference count is null, not zero.",
+    "Both headers identify SQLite3.53.1; documented historical WAL-reset affected versions through3.51.2, not a demonstrated explanation for these files.",
+    "No source-level xWrite/fsync syscall trace available; ptrace denied."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "filename": "CME_W3_SQLite_Persistence_2026-10-17.zip",
+  "bytes": 110101926,
+  "entries": 60,
+  "sha256": "21d00d483827d447872687f82046883c21020126ccc53f40a86259e161afc753",
+  "manifest_verified": true,
+  "source_commit": "823abc7f599c0c8a7ed547e978a79742607380f5",
+  "g_int3": "BLOCKED",
+  "execution_permitted": false,
+  "repository_checkout_included": false,
+  "account_secrets_included": false,
+  "library_file_id": "libfile_1718c37242748191ba55ebff736132f8",
+  "file_id": "file_00000000b6a082309fdd9ad636d577b0"
+}

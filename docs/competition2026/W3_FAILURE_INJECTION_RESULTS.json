@@ -1,0 +1,149 @@
+{
+  "version": "w3.failure.injection.receipt.v1",
+  "w2_regression": {
+    "crash_sites": 58,
+    "process_death_recovery_cycles": 58,
+    "passed": 58,
+    "failed": 0,
+    "plan_hash": "ea367d431c31613ca728d6972f80de7004b6db7ad1286d1891a6cae6e0c54235",
+    "additional_cases_passed": 15,
+    "additional_cases_failed": 0,
+    "snapshot_reopens": 20
+  },
+  "w3": {
+    "version": "w3.new.faults.v1",
+    "plan_hash": "5241951c1ebc8e6684578cb06b54dbb2450883cf19753937348df68541615bca",
+    "cases": [
+      {
+        "family": "checkpoint",
+        "point": "before_checkpoint",
+        "passed": true,
+        "process_exit": 91,
+        "integrity": [
+          "ok"
+        ],
+        "state_hash": "6fa257b571f7aee1cdc46513dd54b2ca6f8e7adc62c39ab4013d0d6ee2aff23f",
+        "snapshot_is_older": true,
+        "owner_fence": 2,
+        "spawn_not_fork": true
+      },
+      {
+        "family": "checkpoint",
+        "point": "after_checkpoint",
+        "passed": true,
+        "process_exit": 91,
+        "integrity": [
+          "ok"
+        ],
+        "state_hash": "6fa257b571f7aee1cdc46513dd54b2ca6f8e7adc62c39ab4013d0d6ee2aff23f",
+        "snapshot_is_older": true,
+        "owner_fence": 2,
+        "spawn_not_fork": true
+      },
+      {
+        "family": "hard_stop",
+        "point": "before_commit",
+        "passed": true,
+        "process_exit": 91,
+        "integrity": [
+          "ok"
+        ],
+        "state_hash": "918e7e8eb9515a296cb0226bf4f59e894fc89a2b284816e9f8637f0d5c53dd04",
+        "snapshot_is_older": true,
+        "owner_fence": 2,
+        "spawn_not_fork": true
+      },
+      {
+        "family": "hard_stop",
+        "point": "after_commit",
+        "passed": true,
+        "process_exit": 91,
+        "integrity": [
+          "ok"
+        ],
+        "state_hash": "400842719509a9219bf0da303f785334e2b28d99e000e82cb3233a77ee3446de",
+        "snapshot_is_older": true,
+        "owner_fence": 2,
+        "spawn_not_fork": true
+      },
+      {
+        "family": "take_profit",
+        "point": "before_commit",
+        "passed": true,
+        "process_exit": 91,
+        "integrity": [
+          "ok"
+        ],
+        "state_hash": "20c1e644b4f2220aa224c19da20731c0f3380505b5263a9031389cb2c2341bdd",
+        "snapshot_is_older": true,
+        "owner_fence": 2,
+        "spawn_not_fork": true
+      },
+      {
+        "family": "take_profit",
+        "point": "after_commit",
+        "passed": true,
+        "process_exit": 91,
+        "integrity": [
+          "ok"
+        ],
+        "state_hash": "5b19ce68e6e6445f1fd75000ad0274051ed6f6c1c42e0cdf9a3ce8b747ed9a28",
+        "snapshot_is_older": true,
+        "owner_fence": 2,
+        "spawn_not_fork": true
+      },
+      {
+        "family": "intent",
+        "point": "before_commit",
+        "passed": true,
+        "process_exit": 91,
+        "integrity": [
+          "ok"
+        ],
+        "state_hash": "280c07c6dd983c3a4b877fdb32c316dabc243265838998474e026185ff918293",
+        "snapshot_is_older": true,
+        "owner_fence": 2,
+        "spawn_not_fork": true
+      },
+      {
+        "family": "intent",
+        "point": "after_commit",
+        "passed": true,
+        "process_exit": 91,
+        "integrity": [
+          "ok"
+        ],
+        "state_hash": "f6710c0d3f114007502282d50e5c8e170a08366389053806b3db0aac44229c03",
+        "snapshot_is_older": true,
+        "owner_fence": 2,
+        "spawn_not_fork": true
+      },
+      {
+        "case": "two_spawn_processes_200_updates_no_lost_writes",
+        "passed": true,
+        "integrity": [
+          "ok"
+        ]
+      }
+    ],
+    "passed": 9,
+    "failed": 0,
+    "scope": "LOCAL_SYNTHETIC_QA",
+    "external_requests": 0,
+    "approved_models": 0,
+    "execution_permitted": false,
+    "long_soak_24h_pass": false,
+    "report_hash": "8a15a56fb502f9fc4545c0344008601c32a7736f9dfbdc886d173b0614af54ad"
+  },
+  "combined_unique_forced_exit_sites": 66,
+  "actual_sigkill_vs_exit_note": "W3 hooks use os._exit(91), bypassing Python cleanup; signal-specific takeover is covered by unchanged W2 coordinator regression. Do not call these 8 sites additional SIGKILL sites.",
+  "new_python_tests_passed": 13,
+  "old_and_new_failure_db_hashes_preserved": true,
+  "g_int3": "BLOCKED",
+  "root_cause": "UNDETERMINED",
+  "execution_permitted": false,
+  "approved_models": 0,
+  "external_account_requests": 0,
+  "external_order_requests": 0,
+  "long_soak_24h_pass": false
+}

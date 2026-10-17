@@ -1,0 +1,55 @@
+{
+  "source_commit": "823abc7f599c0c8a7ed547e978a79742607380f5",
+  "source_files": {
+    "services/trading/bplus/w3/__init__.py": {
+      "sha256": "ab0a552a70a69f0a499fb0955482f164473f8ad2701dcb1efd5dd465dfb6c292",
+      "bytes": 78
+    },
+    "services/trading/bplus/w3/audit_verify.py": {
+      "sha256": "ae458a706316f4ed21b9ff7bea0af9f42bcd36a53f19aa6eb9b507224f0dcacc",
+      "bytes": 2028
+    },
+    "services/trading/bplus/w3/faults.py": {
+      "sha256": "9818754a5bbabf2b504b3939a48d2255561491b77a4f1a653d4c5fcce489c7fb",
+      "bytes": 5455
+    },
+    "services/trading/bplus/w3/inventory.py": {
+      "sha256": "f2765d6d29f2aca625251722c4d0e3b8e4525d291e0c3454fddbfaba18281f55",
+      "bytes": 2048
+    },
+    "services/trading/bplus/w3/probe.py": {
+      "sha256": "99bcf7f8ebf6d2cce98b7987ab726695176fd2cddde59aa4b86a01f89e37185c",
+      "bytes": 2097
+    },
+    "services/trading/bplus/w3/replay.py": {
+      "sha256": "ce62725bca4f1e2f08e728115b137d28d7dfff70c023f6e755d2c0d4da7a0878",
+      "bytes": 5255
+    },
+    "services/trading/bplus/w3/runtime.py": {
+      "sha256": "980ca7f2943429b91699d6d1f2ebd9d3fd0a8903f29b5739a576b2dc20f81f4a",
+      "bytes": 3003
+    },
+    "services/trading/bplus/w3/storage.py": {
+      "sha256": "5b507b43ebd3f4c59f16eba089e8389ce59a0e080254d9f5cfde82ee57f1c6fb",
+      "bytes": 8662
+    },
+    "tests/trading/bplus/test_w3_storage.py": {
+      "sha256": "7333b0dbedae36bd9b10075af85178baf2bc17c0603d3ad98793434d103561fa",
+      "bytes": 7710
+    },
+    "services/trading/ledger.py": {
+      "sha256": "1074a0455641435d92390ca5d4111fa49bb291dc2eb5114b523ed92d3d04cde6",
+      "bytes": 4252
+    },
+    "services/trading/bplus/w1/runtime.py": {
+      "sha256": "c9ff3f57ce81b091e4154bb079548ff9aac1fc81d2202cd2c8a0dbc89ab8cd43",
+      "bytes": 22067
+    },
+    ".github/workflows/mnq-competition.yml": {
+      "sha256": "8533d308d1ce0392a735ddc55caf9704a52269dc646046203c203599b3b081ab",
+      "bytes": 5473
+    }
+  },
+  "unchanged_after_tested_commit": true,
+  "release_or_execution_approval": false
+}

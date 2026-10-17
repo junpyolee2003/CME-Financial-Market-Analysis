@@ -1,0 +1,982 @@
+{
+  "version": "w3.persistent.replay.receipt.v1",
+  "runs": [
+    {
+      "name": "a_baseline",
+      "status": "PASS_FINITE_REPLAY_NOT_G_INT3_APPROVAL",
+      "scope": "WORKSPACE_MOUNT_LOCAL_REPLAY",
+      "lifetime_connection": false,
+      "rows": 2325,
+      "saved_forecasts": 27900,
+      "strategy_candidates": 11625,
+      "no_trade": 2325,
+      "orders": 0,
+      "fills": 0,
+      "core_hash": "5205eea4e7981583399cf2fbaacca97b6881b6610243d559691a94bbe594cd57",
+      "forecast_hash": "df33ee7150e5f897d74a6a94023cda89a6d7de423941601bbebdcfaf7f0bd1d9",
+      "source": {
+        "version": "w1.saved_r1.v1",
+        "development_rows": 4301,
+        "final_models_validated": 12,
+        "outer_models_validated": 72,
+        "final_models_inferred_on_training_past": 0,
+        "source_plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+        "source_report_hash": "37458d65d466dc6b68405a668c3d688e50a569e8fcf74ebbf3914cd8af70eef6",
+        "source_data_hash": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
+        "execution_permitted": false
+      },
+      "snapshot": {
+        "schema_version": "w2.sqlite.snapshot.v1",
+        "sha256": "ae800fc6ba98379228d41dfcd91a817d115765eb5bde296bd695b040e4a43083",
+        "bytes": 32096256,
+        "source_journal_policy": "WAL",
+        "backup_method": "SQLITE_BACKUP_API_COMMITTED_WAL_INCLUDED",
+        "at_utc": "2026-10-17T06:03:12.948787+00:00",
+        "scope": "OFFLINE_QA_RESTORE_ONLY",
+        "execution_permitted": false
+      },
+      "state_before_backup": {
+        "hash": "c6547194c4041d97b76a17584f51c3ccc6daf34b6792b4be7a396c39e113bc4b",
+        "table_rows": {
+          "bplus_consumed": 0,
+          "bplus_fills": 0,
+          "bplus_lease": 1,
+          "paper_equity": 2340,
+          "paper_events": 2325,
+          "paper_orders": 0,
+          "paper_state": 24,
+          "sqlite_sequence": 2,
+          "w1_audit": 6975,
+          "w1_bar_identity": 2325,
+          "w1_clock": 1,
+          "w1_identity": 1,
+          "w1_inputs": 2325,
+          "w1_minutes": 0,
+          "w1_queue": 0,
+          "w2_requests": 0,
+          "w2_runtime_pins": 1,
+          "w3_storage_policy": 1
+        }
+      },
+      "state_after_restore": {
+        "hash": "c6547194c4041d97b76a17584f51c3ccc6daf34b6792b4be7a396c39e113bc4b",
+        "table_rows": {
+          "bplus_consumed": 0,
+          "bplus_fills": 0,
+          "bplus_lease": 1,
+          "paper_equity": 2340,
+          "paper_events": 2325,
+          "paper_orders": 0,
+          "paper_state": 24,
+          "sqlite_sequence": 2,
+          "w1_audit": 6975,
+          "w1_bar_identity": 2325,
+          "w1_clock": 1,
+          "w1_identity": 1,
+          "w1_inputs": 2325,
+          "w1_minutes": 0,
+          "w1_queue": 0,
+          "w2_requests": 0,
+          "w2_runtime_pins": 1,
+          "w3_storage_policy": 1
+        }
+      },
+      "environment": {
+        "device": 27,
+        "free_bytes": 25400782848,
+        "free_inodes": 2019214,
+        "sqlite_volume_scope": "LOCAL_MOUNT_NOT_HOST_REBOOT_DURABILITY_CERTIFIED",
+        "mount": "/      overlay   0:27"
+      },
+      "completed_integrity_checkpoints": 24,
+      "final_page_check": {
+        "checkpoint": [
+          0,
+          0,
+          0
+        ],
+        "mode": "TRUNCATE",
+        "integrity": [
+          "ok"
+        ],
+        "logical_pages": 7836,
+        "probe": {
+          "files": {
+            "main": {
+              "bytes": 32096256,
+              "inode": 393220,
+              "device": 27
+            },
+            "-wal": null,
+            "-shm": null,
+            "-journal": null
+          },
+          "reader_pid": 31,
+          "page_size": 4096,
+          "header_pages": 7836,
+          "header_change_counter": 6168,
+          "header_valid_for": 6168,
+          "sqlite_writer_version": 3053001,
+          "read_version": 2,
+          "write_version": 2,
+          "physical_pages": 7836,
+          "trailing_bytes": 0
+        },
+        "consistent": true,
+        "lease": [
+          "W1-REAL-ARCHIVE",
+          1,
+          "2026-12-07T09:45:00+00:00"
+        ]
+      },
+      "after_close_probe": {
+        "files": {
+          "main": {
+            "bytes": 32096256,
+            "inode": 393220,
+            "device": 27
+          },
+          "-wal": null,
+          "-shm": null,
+          "-journal": null
+        },
+        "reader_pid": 33,
+        "page_size": 4096,
+        "header_pages": 7836,
+        "header_change_counter": 6168,
+        "header_valid_for": 6168,
+        "sqlite_writer_version": 3053001,
+        "read_version": 2,
+        "write_version": 2,
+        "physical_pages": 7836,
+        "trailing_bytes": 0
+      },
+      "audit": {
+        "version": "w3.audit.verify.v1",
+        "records": 307039,
+        "tail_hash": "006c8387cc97f2d32848cf0561c178048ce0ba2943780994798f0be284432793",
+        "phases": {
+          "OPEN": 1,
+          "TX_BEGIN_REQUEST": 58129,
+          "before_sql": 65140,
+          "after_sql": 65140,
+          "before_commit": 27901,
+          "after_commit": 27901,
+          "TX_COMMITTED": 58129,
+          "EVENT_BEGIN": 2325,
+          "EVENT_SUCCESS": 2325,
+          "CHECKPOINT_BEFORE": 24,
+          "CHECKPOINT_AFTER": 24
+        },
+        "unclosed_transactions": [],
+        "successful_events": 2325,
+        "verified_checkpoints": 24,
+        "main_size_decreases": [],
+        "execution_permitted": false
+      },
+      "report_hash": "7ac80be488c86c025bcb9405ed966badaa07496e32e0bd13cbdee3a15838d53e"
+    },
+    {
+      "name": "a_lifetime_1",
+      "status": "PASS_FINITE_REPLAY_NOT_G_INT3_APPROVAL",
+      "scope": "WORKSPACE_MOUNT_LOCAL_REPLAY",
+      "lifetime_connection": true,
+      "rows": 2325,
+      "saved_forecasts": 27900,
+      "strategy_candidates": 11625,
+      "no_trade": 2325,
+      "orders": 0,
+      "fills": 0,
+      "core_hash": "5205eea4e7981583399cf2fbaacca97b6881b6610243d559691a94bbe594cd57",
+      "forecast_hash": "df33ee7150e5f897d74a6a94023cda89a6d7de423941601bbebdcfaf7f0bd1d9",
+      "source": {
+        "version": "w1.saved_r1.v1",
+        "development_rows": 4301,
+        "final_models_validated": 12,
+        "outer_models_validated": 72,
+        "final_models_inferred_on_training_past": 0,
+        "source_plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+        "source_report_hash": "37458d65d466dc6b68405a668c3d688e50a569e8fcf74ebbf3914cd8af70eef6",
+        "source_data_hash": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
+        "execution_permitted": false
+      },
+      "snapshot": {
+        "schema_version": "w2.sqlite.snapshot.v1",
+        "sha256": "aba8f0738d0fc5e9bd01d1cd89bd3ffda1b6e84917f8d211b456229fd21cd7a4",
+        "bytes": 32096256,
+        "source_journal_policy": "WAL",
+        "backup_method": "SQLITE_BACKUP_API_COMMITTED_WAL_INCLUDED",
+        "at_utc": "2026-10-17T06:02:29.342631+00:00",
+        "scope": "OFFLINE_QA_RESTORE_ONLY",
+        "execution_permitted": false
+      },
+      "state_before_backup": {
+        "hash": "23e3a7c97d0ef38bdc31a4fcea7a4ee04b739af42a91d0b6b7cd4a1cf96cfca7",
+        "table_rows": {
+          "bplus_consumed": 0,
+          "bplus_fills": 0,
+          "bplus_lease": 1,
+          "paper_equity": 2340,
+          "paper_events": 2325,
+          "paper_orders": 0,
+          "paper_state": 24,
+          "sqlite_sequence": 2,
+          "w1_audit": 6975,
+          "w1_bar_identity": 2325,
+          "w1_clock": 1,
+          "w1_identity": 1,
+          "w1_inputs": 2325,
+          "w1_minutes": 0,
+          "w1_queue": 0,
+          "w2_requests": 0,
+          "w2_runtime_pins": 1,
+          "w3_storage_policy": 1
+        }
+      },
+      "state_after_restore": {
+        "hash": "23e3a7c97d0ef38bdc31a4fcea7a4ee04b739af42a91d0b6b7cd4a1cf96cfca7",
+        "table_rows": {
+          "bplus_consumed": 0,
+          "bplus_fills": 0,
+          "bplus_lease": 1,
+          "paper_equity": 2340,
+          "paper_events": 2325,
+          "paper_orders": 0,
+          "paper_state": 24,
+          "sqlite_sequence": 2,
+          "w1_audit": 6975,
+          "w1_bar_identity": 2325,
+          "w1_clock": 1,
+          "w1_identity": 1,
+          "w1_inputs": 2325,
+          "w1_minutes": 0,
+          "w1_queue": 0,
+          "w2_requests": 0,
+          "w2_runtime_pins": 1,
+          "w3_storage_policy": 1
+        }
+      },
+      "environment": {
+        "device": 27,
+        "free_bytes": 25610461184,
+        "free_inodes": 2019363,
+        "sqlite_volume_scope": "LOCAL_MOUNT_NOT_HOST_REBOOT_DURABILITY_CERTIFIED",
+        "mount": "/      overlay   0:27"
+      },
+      "completed_integrity_checkpoints": 24,
+      "final_page_check": {
+        "checkpoint": [
+          0,
+          0,
+          0
+        ],
+        "mode": "TRUNCATE",
+        "integrity": [
+          "ok"
+        ],
+        "logical_pages": 7836,
+        "probe": {
+          "files": {
+            "main": {
+              "bytes": 32096256,
+              "inode": 393227,
+              "device": 27
+            },
+            "-wal": {
+              "bytes": 0,
+              "inode": 393228,
+              "device": 27
+            },
+            "-shm": {
+              "bytes": 32768,
+              "inode": 393229,
+              "device": 27
+            },
+            "-journal": null
+          },
+          "reader_pid": 31,
+          "page_size": 4096,
+          "header_pages": 7836,
+          "header_change_counter": 25,
+          "header_valid_for": 25,
+          "sqlite_writer_version": 3053001,
+          "read_version": 2,
+          "write_version": 2,
+          "physical_pages": 7836,
+          "trailing_bytes": 0
+        },
+        "consistent": true,
+        "lease": [
+          "W1-REAL-ARCHIVE",
+          1,
+          "2026-12-07T09:45:00+00:00"
+        ]
+      },
+      "after_close_probe": {
+        "files": {
+          "main": {
+            "bytes": 32096256,
+            "inode": 393227,
+            "device": 27
+          },
+          "-wal": {
+            "bytes": 0,
+            "inode": 393228,
+            "device": 27
+          },
+          "-shm": {
+            "bytes": 32768,
+            "inode": 393229,
+            "device": 27
+          },
+          "-journal": null
+        },
+        "reader_pid": 33,
+        "page_size": 4096,
+        "header_pages": 7836,
+        "header_change_counter": 25,
+        "header_valid_for": 25,
+        "sqlite_writer_version": 3053001,
+        "read_version": 2,
+        "write_version": 2,
+        "physical_pages": 7836,
+        "trailing_bytes": 0
+      },
+      "audit": {
+        "version": "w3.audit.verify.v1",
+        "records": 307041,
+        "tail_hash": "e6bf957a9b72e93cc700fd32a168c3969506a217d68af05b63228a6c901c652e",
+        "phases": {
+          "OPEN": 1,
+          "TX_BEGIN_REQUEST": 58129,
+          "before_sql": 65140,
+          "after_sql": 65140,
+          "before_commit": 27901,
+          "after_commit": 27901,
+          "TX_COMMITTED": 58129,
+          "EVENT_BEGIN": 2325,
+          "EVENT_SUCCESS": 2325,
+          "CHECKPOINT_BEFORE": 24,
+          "CHECKPOINT_AFTER": 24,
+          "CLOSE_BEFORE_NO_CHECKPOINT": 1,
+          "CLOSE_AFTER": 1
+        },
+        "unclosed_transactions": [],
+        "successful_events": 2325,
+        "verified_checkpoints": 24,
+        "main_size_decreases": [],
+        "execution_permitted": false
+      },
+      "report_hash": "aa998e0edc31fb50d5f2d006fa151fc32c605099d63b20ffc25f7c5d3803e401"
+    },
+    {
+      "name": "a_lifetime_2",
+      "status": "PASS_FINITE_REPLAY_NOT_G_INT3_APPROVAL",
+      "scope": "WORKSPACE_MOUNT_LOCAL_REPLAY",
+      "lifetime_connection": true,
+      "rows": 2325,
+      "saved_forecasts": 27900,
+      "strategy_candidates": 11625,
+      "no_trade": 2325,
+      "orders": 0,
+      "fills": 0,
+      "core_hash": "5205eea4e7981583399cf2fbaacca97b6881b6610243d559691a94bbe594cd57",
+      "forecast_hash": "df33ee7150e5f897d74a6a94023cda89a6d7de423941601bbebdcfaf7f0bd1d9",
+      "source": {
+        "version": "w1.saved_r1.v1",
+        "development_rows": 4301,
+        "final_models_validated": 12,
+        "outer_models_validated": 72,
+        "final_models_inferred_on_training_past": 0,
+        "source_plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+        "source_report_hash": "37458d65d466dc6b68405a668c3d688e50a569e8fcf74ebbf3914cd8af70eef6",
+        "source_data_hash": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
+        "execution_permitted": false
+      },
+      "snapshot": {
+        "schema_version": "w2.sqlite.snapshot.v1",
+        "sha256": "6af01c060d7a01e3bda0a1f4b524720d2381eb499d55b8dd5423cf1382fcdafd",
+        "bytes": 32096256,
+        "source_journal_policy": "WAL",
+        "backup_method": "SQLITE_BACKUP_API_COMMITTED_WAL_INCLUDED",
+        "at_utc": "2026-10-17T06:07:19.042254+00:00",
+        "scope": "OFFLINE_QA_RESTORE_ONLY",
+        "execution_permitted": false
+      },
+      "state_before_backup": {
+        "hash": "a8644ab1f88159ffb911131a85ac2887688062484080d4a9312c5a16cde2afbf",
+        "table_rows": {
+          "bplus_consumed": 0,
+          "bplus_fills": 0,
+          "bplus_lease": 1,
+          "paper_equity": 2340,
+          "paper_events": 2325,
+          "paper_orders": 0,
+          "paper_state": 24,
+          "sqlite_sequence": 2,
+          "w1_audit": 6975,
+          "w1_bar_identity": 2325,
+          "w1_clock": 1,
+          "w1_identity": 1,
+          "w1_inputs": 2325,
+          "w1_minutes": 0,
+          "w1_queue": 0,
+          "w2_requests": 0,
+          "w2_runtime_pins": 1,
+          "w3_storage_policy": 1
+        }
+      },
+      "state_after_restore": {
+        "hash": "a8644ab1f88159ffb911131a85ac2887688062484080d4a9312c5a16cde2afbf",
+        "table_rows": {
+          "bplus_consumed": 0,
+          "bplus_fills": 0,
+          "bplus_lease": 1,
+          "paper_equity": 2340,
+          "paper_events": 2325,
+          "paper_orders": 0,
+          "paper_state": 24,
+          "sqlite_sequence": 2,
+          "w1_audit": 6975,
+          "w1_bar_identity": 2325,
+          "w1_clock": 1,
+          "w1_identity": 1,
+          "w1_inputs": 2325,
+          "w1_minutes": 0,
+          "w1_queue": 0,
+          "w2_requests": 0,
+          "w2_runtime_pins": 1,
+          "w3_storage_policy": 1
+        }
+      },
+      "environment": {
+        "device": 27,
+        "free_bytes": 24772050944,
+        "free_inodes": 2018075,
+        "sqlite_volume_scope": "LOCAL_MOUNT_NOT_HOST_REBOOT_DURABILITY_CERTIFIED",
+        "mount": "/      overlay   0:27"
+      },
+      "completed_integrity_checkpoints": 24,
+      "final_page_check": {
+        "checkpoint": [
+          0,
+          0,
+          0
+        ],
+        "mode": "TRUNCATE",
+        "integrity": [
+          "ok"
+        ],
+        "logical_pages": 7836,
+        "probe": {
+          "files": {
+            "main": {
+              "bytes": 32096256,
+              "inode": 394039,
+              "device": 27
+            },
+            "-wal": {
+              "bytes": 0,
+              "inode": 394042,
+              "device": 27
+            },
+            "-shm": {
+              "bytes": 32768,
+              "inode": 394043,
+              "device": 27
+            },
+            "-journal": null
+          },
+          "reader_pid": 32,
+          "page_size": 4096,
+          "header_pages": 7836,
+          "header_change_counter": 25,
+          "header_valid_for": 25,
+          "sqlite_writer_version": 3053001,
+          "read_version": 2,
+          "write_version": 2,
+          "physical_pages": 7836,
+          "trailing_bytes": 0
+        },
+        "consistent": true,
+        "lease": [
+          "W1-REAL-ARCHIVE",
+          1,
+          "2026-12-07T09:45:00+00:00"
+        ]
+      },
+      "after_close_probe": {
+        "files": {
+          "main": {
+            "bytes": 32096256,
+            "inode": 394039,
+            "device": 27
+          },
+          "-wal": {
+            "bytes": 0,
+            "inode": 394042,
+            "device": 27
+          },
+          "-shm": {
+            "bytes": 32768,
+            "inode": 394043,
+            "device": 27
+          },
+          "-journal": null
+        },
+        "reader_pid": 34,
+        "page_size": 4096,
+        "header_pages": 7836,
+        "header_change_counter": 25,
+        "header_valid_for": 25,
+        "sqlite_writer_version": 3053001,
+        "read_version": 2,
+        "write_version": 2,
+        "physical_pages": 7836,
+        "trailing_bytes": 0
+      },
+      "audit": {
+        "version": "w3.audit.verify.v1",
+        "records": 307041,
+        "tail_hash": "471215e672ff3743eb53ee11cf341bfacbd91af67b6f867bc514c14afaadeb6e",
+        "phases": {
+          "OPEN": 1,
+          "TX_BEGIN_REQUEST": 58129,
+          "before_sql": 65140,
+          "after_sql": 65140,
+          "before_commit": 27901,
+          "after_commit": 27901,
+          "TX_COMMITTED": 58129,
+          "EVENT_BEGIN": 2325,
+          "EVENT_SUCCESS": 2325,
+          "CHECKPOINT_BEFORE": 24,
+          "CHECKPOINT_AFTER": 24,
+          "CLOSE_BEFORE_NO_CHECKPOINT": 1,
+          "CLOSE_AFTER": 1
+        },
+        "unclosed_transactions": [],
+        "successful_events": 2325,
+        "verified_checkpoints": 24,
+        "main_size_decreases": [],
+        "execution_permitted": false
+      },
+      "report_hash": "6fe4c57611a25099faa3845c468459f4873a2e1e9f42cb6640d2bc4b87463695"
+    },
+    {
+      "name": "a_lifetime_3",
+      "status": "PASS_FINITE_REPLAY_NOT_G_INT3_APPROVAL",
+      "scope": "WORKSPACE_MOUNT_LOCAL_REPLAY",
+      "lifetime_connection": true,
+      "rows": 2325,
+      "saved_forecasts": 27900,
+      "strategy_candidates": 11625,
+      "no_trade": 2325,
+      "orders": 0,
+      "fills": 0,
+      "core_hash": "5205eea4e7981583399cf2fbaacca97b6881b6610243d559691a94bbe594cd57",
+      "forecast_hash": "df33ee7150e5f897d74a6a94023cda89a6d7de423941601bbebdcfaf7f0bd1d9",
+      "source": {
+        "version": "w1.saved_r1.v1",
+        "development_rows": 4301,
+        "final_models_validated": 12,
+        "outer_models_validated": 72,
+        "final_models_inferred_on_training_past": 0,
+        "source_plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+        "source_report_hash": "37458d65d466dc6b68405a668c3d688e50a569e8fcf74ebbf3914cd8af70eef6",
+        "source_data_hash": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
+        "execution_permitted": false
+      },
+      "snapshot": {
+        "schema_version": "w2.sqlite.snapshot.v1",
+        "sha256": "47a14a367bbda1e47fad5d30482667e99493bcf044e35dab7c80defd1edc2eee",
+        "bytes": 32096256,
+        "source_journal_policy": "WAL",
+        "backup_method": "SQLITE_BACKUP_API_COMMITTED_WAL_INCLUDED",
+        "at_utc": "2026-10-17T06:10:36.927239+00:00",
+        "scope": "OFFLINE_QA_RESTORE_ONLY",
+        "execution_permitted": false
+      },
+      "state_before_backup": {
+        "hash": "9db20b7f9fdc1d64d9ae8237026f2c7105e81f09c31d6ae7254cb312c1941374",
+        "table_rows": {
+          "bplus_consumed": 0,
+          "bplus_fills": 0,
+          "bplus_lease": 1,
+          "paper_equity": 2340,
+          "paper_events": 2325,
+          "paper_orders": 0,
+          "paper_state": 24,
+          "sqlite_sequence": 2,
+          "w1_audit": 6975,
+          "w1_bar_identity": 2325,
+          "w1_clock": 1,
+          "w1_identity": 1,
+          "w1_inputs": 2325,
+          "w1_minutes": 0,
+          "w1_queue": 0,
+          "w2_requests": 0,
+          "w2_runtime_pins": 1,
+          "w3_storage_policy": 1
+        }
+      },
+      "state_after_restore": {
+        "hash": "9db20b7f9fdc1d64d9ae8237026f2c7105e81f09c31d6ae7254cb312c1941374",
+        "table_rows": {
+          "bplus_consumed": 0,
+          "bplus_fills": 0,
+          "bplus_lease": 1,
+          "paper_equity": 2340,
+          "paper_events": 2325,
+          "paper_orders": 0,
+          "paper_state": 24,
+          "sqlite_sequence": 2,
+          "w1_audit": 6975,
+          "w1_bar_identity": 2325,
+          "w1_clock": 1,
+          "w1_identity": 1,
+          "w1_inputs": 2325,
+          "w1_minutes": 0,
+          "w1_queue": 0,
+          "w2_requests": 0,
+          "w2_runtime_pins": 1,
+          "w3_storage_policy": 1
+        }
+      },
+      "environment": {
+        "device": 27,
+        "free_bytes": 24453595136,
+        "free_inodes": 2018041,
+        "sqlite_volume_scope": "LOCAL_MOUNT_NOT_HOST_REBOOT_DURABILITY_CERTIFIED",
+        "mount": "/      overlay   0:27"
+      },
+      "completed_integrity_checkpoints": 24,
+      "final_page_check": {
+        "checkpoint": [
+          0,
+          0,
+          0
+        ],
+        "mode": "TRUNCATE",
+        "integrity": [
+          "ok"
+        ],
+        "logical_pages": 7836,
+        "probe": {
+          "files": {
+            "main": {
+              "bytes": 32096256,
+              "inode": 393415,
+              "device": 27
+            },
+            "-wal": {
+              "bytes": 0,
+              "inode": 393418,
+              "device": 27
+            },
+            "-shm": {
+              "bytes": 32768,
+              "inode": 393419,
+              "device": 27
+            },
+            "-journal": null
+          },
+          "reader_pid": 59,
+          "page_size": 4096,
+          "header_pages": 7836,
+          "header_change_counter": 25,
+          "header_valid_for": 25,
+          "sqlite_writer_version": 3053001,
+          "read_version": 2,
+          "write_version": 2,
+          "physical_pages": 7836,
+          "trailing_bytes": 0
+        },
+        "consistent": true,
+        "lease": [
+          "W1-REAL-ARCHIVE",
+          1,
+          "2026-12-07T09:45:00+00:00"
+        ]
+      },
+      "after_close_probe": {
+        "files": {
+          "main": {
+            "bytes": 32096256,
+            "inode": 393415,
+            "device": 27
+          },
+          "-wal": {
+            "bytes": 0,
+            "inode": 393418,
+            "device": 27
+          },
+          "-shm": {
+            "bytes": 32768,
+            "inode": 393419,
+            "device": 27
+          },
+          "-journal": null
+        },
+        "reader_pid": 61,
+        "page_size": 4096,
+        "header_pages": 7836,
+        "header_change_counter": 25,
+        "header_valid_for": 25,
+        "sqlite_writer_version": 3053001,
+        "read_version": 2,
+        "write_version": 2,
+        "physical_pages": 7836,
+        "trailing_bytes": 0
+      },
+      "audit": {
+        "version": "w3.audit.verify.v1",
+        "records": 307041,
+        "tail_hash": "2a35a9dbe026d2aac5d93129b910339a912b2be03b169e273bb947d2339586aa",
+        "phases": {
+          "OPEN": 1,
+          "TX_BEGIN_REQUEST": 58129,
+          "before_sql": 65140,
+          "after_sql": 65140,
+          "before_commit": 27901,
+          "after_commit": 27901,
+          "TX_COMMITTED": 58129,
+          "EVENT_BEGIN": 2325,
+          "EVENT_SUCCESS": 2325,
+          "CHECKPOINT_BEFORE": 24,
+          "CHECKPOINT_AFTER": 24,
+          "CLOSE_BEFORE_NO_CHECKPOINT": 1,
+          "CLOSE_AFTER": 1
+        },
+        "unclosed_transactions": [],
+        "successful_events": 2325,
+        "verified_checkpoints": 24,
+        "main_size_decreases": [],
+        "execution_permitted": false
+      },
+      "report_hash": "ba01a7bbfe4910bcb1b0bfa8fb6dbd640255da2bcf95cb8ff95c6e592a171de6"
+    },
+    {
+      "name": "c_tmpfs",
+      "status": "PASS_FINITE_REPLAY_NOT_G_INT3_APPROVAL",
+      "scope": "VOLATILE_CONTROL",
+      "lifetime_connection": true,
+      "rows": 2325,
+      "saved_forecasts": 27900,
+      "strategy_candidates": 11625,
+      "no_trade": 2325,
+      "orders": 0,
+      "fills": 0,
+      "core_hash": "5205eea4e7981583399cf2fbaacca97b6881b6610243d559691a94bbe594cd57",
+      "forecast_hash": "df33ee7150e5f897d74a6a94023cda89a6d7de423941601bbebdcfaf7f0bd1d9",
+      "source": {
+        "version": "w1.saved_r1.v1",
+        "development_rows": 4301,
+        "final_models_validated": 12,
+        "outer_models_validated": 72,
+        "final_models_inferred_on_training_past": 0,
+        "source_plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+        "source_report_hash": "37458d65d466dc6b68405a668c3d688e50a569e8fcf74ebbf3914cd8af70eef6",
+        "source_data_hash": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
+        "execution_permitted": false
+      },
+      "snapshot": {
+        "schema_version": "w2.sqlite.snapshot.v1",
+        "sha256": "27626ff4c3a8fff4702a889a32de01f194d03e021cfa8a8eb718eb9856821273",
+        "bytes": 32096256,
+        "source_journal_policy": "WAL",
+        "backup_method": "SQLITE_BACKUP_API_COMMITTED_WAL_INCLUDED",
+        "at_utc": "2026-10-17T06:07:11.629617+00:00",
+        "scope": "OFFLINE_QA_RESTORE_ONLY",
+        "execution_permitted": false
+      },
+      "state_before_backup": {
+        "hash": "42cd7b902c49712924fa6e89e6845c09a78b75a92599deeccb925ba730b7eae2",
+        "table_rows": {
+          "bplus_consumed": 0,
+          "bplus_fills": 0,
+          "bplus_lease": 1,
+          "paper_equity": 2340,
+          "paper_events": 2325,
+          "paper_orders": 0,
+          "paper_state": 24,
+          "sqlite_sequence": 2,
+          "w1_audit": 6975,
+          "w1_bar_identity": 2325,
+          "w1_clock": 1,
+          "w1_identity": 1,
+          "w1_inputs": 2325,
+          "w1_minutes": 0,
+          "w1_queue": 0,
+          "w2_requests": 0,
+          "w2_runtime_pins": 1,
+          "w3_storage_policy": 1
+        }
+      },
+      "state_after_restore": {
+        "hash": "42cd7b902c49712924fa6e89e6845c09a78b75a92599deeccb925ba730b7eae2",
+        "table_rows": {
+          "bplus_consumed": 0,
+          "bplus_fills": 0,
+          "bplus_lease": 1,
+          "paper_equity": 2340,
+          "paper_events": 2325,
+          "paper_orders": 0,
+          "paper_state": 24,
+          "sqlite_sequence": 2,
+          "w1_audit": 6975,
+          "w1_bar_identity": 2325,
+          "w1_clock": 1,
+          "w1_identity": 1,
+          "w1_inputs": 2325,
+          "w1_minutes": 0,
+          "w1_queue": 0,
+          "w2_requests": 0,
+          "w2_runtime_pins": 1,
+          "w3_storage_policy": 1
+        }
+      },
+      "environment": {
+        "device": 26,
+        "free_bytes": 5161496576,
+        "free_inodes": 1275802,
+        "sqlite_volume_scope": "LOCAL_MOUNT_NOT_HOST_REBOOT_DURABILITY_CERTIFIED",
+        "mount": "/dev/shm tmpfs    0:26 \n/dev/shm tmpfs    0:26"
+      },
+      "completed_integrity_checkpoints": 24,
+      "final_page_check": {
+        "checkpoint": [
+          0,
+          0,
+          0
+        ],
+        "mode": "TRUNCATE",
+        "integrity": [
+          "ok"
+        ],
+        "logical_pages": 7836,
+        "probe": {
+          "files": {
+            "main": {
+              "bytes": 32096256,
+              "inode": 116379,
+              "device": 26
+            },
+            "-wal": {
+              "bytes": 0,
+              "inode": 116406,
+              "device": 26
+            },
+            "-shm": {
+              "bytes": 32768,
+              "inode": 116407,
+              "device": 26
+            },
+            "-journal": null
+          },
+          "reader_pid": 31,
+          "page_size": 4096,
+          "header_pages": 7836,
+          "header_change_counter": 25,
+          "header_valid_for": 25,
+          "sqlite_writer_version": 3053001,
+          "read_version": 2,
+          "write_version": 2,
+          "physical_pages": 7836,
+          "trailing_bytes": 0
+        },
+        "consistent": true,
+        "lease": [
+          "W1-REAL-ARCHIVE",
+          1,
+          "2026-12-07T09:45:00+00:00"
+        ]
+      },
+      "after_close_probe": {
+        "files": {
+          "main": {
+            "bytes": 32096256,
+            "inode": 116379,
+            "device": 26
+          },
+          "-wal": {
+            "bytes": 0,
+            "inode": 116406,
+            "device": 26
+          },
+          "-shm": {
+            "bytes": 32768,
+            "inode": 116407,
+            "device": 26
+          },
+          "-journal": null
+        },
+        "reader_pid": 33,
+        "page_size": 4096,
+        "header_pages": 7836,
+        "header_change_counter": 25,
+        "header_valid_for": 25,
+        "sqlite_writer_version": 3053001,
+        "read_version": 2,
+        "write_version": 2,
+        "physical_pages": 7836,
+        "trailing_bytes": 0
+      },
+      "audit": {
+        "version": "w3.audit.verify.v1",
+        "records": 307041,
+        "tail_hash": "d74263e855298882e184b4187b5976cf60ee8dee806cb196d73400e7c177a37a",
+        "phases": {
+          "OPEN": 1,
+          "TX_BEGIN_REQUEST": 58129,
+          "before_sql": 65140,
+          "after_sql": 65140,
+          "before_commit": 27901,
+          "after_commit": 27901,
+          "TX_COMMITTED": 58129,
+          "EVENT_BEGIN": 2325,
+          "EVENT_SUCCESS": 2325,
+          "CHECKPOINT_BEFORE": 24,
+          "CHECKPOINT_AFTER": 24,
+          "CLOSE_BEFORE_NO_CHECKPOINT": 1,
+          "CLOSE_AFTER": 1
+        },
+        "unclosed_transactions": [],
+        "successful_events": 2325,
+        "verified_checkpoints": 24,
+        "main_size_decreases": [],
+        "execution_permitted": false
+      },
+      "report_hash": "ab14fe484a29f7a2d497c068ad5bac259153584cd599e64edd83f784b33dbcac"
+    }
+  ],
+  "new_lifetime_workspace_full_replays_success": 3,
+  "new_lifetime_workspace_full_replays_failed": 0,
+  "new_instrumented_per_transaction_baseline_success": 1,
+  "new_tmpfs_control_success": 1,
+  "total_new_full_calculation_success": 5,
+  "new_full_calculation_failure": 0,
+  "trusted_separate_durable_volume_success": 0,
+  "prior_w2_successes_counted": 0,
+  "old_tmpfs_successes_counted": 0,
+  "unique_historical_eval_timestamps": 2325,
+  "independent_forward_observations": 0,
+  "model_refits": 0,
+  "g_int3": "BLOCKED",
+  "root_cause": "UNDETERMINED",
+  "long_soak_24h_pass": false,
+  "source_commit": "823abc7f599c0c8a7ed547e978a79742607380f5",
+  "source_scope_note": "Final source snapshot/CI is separate from in-development execution. First replay bootstrap preceded the legacy OrderLedger close fix; the W3 lifetime/checkpoint policy and frozen model/data contract are the same. Later transaction-ID restart hardening is behaviorally unchanged for fresh logs.",
+  "scope_note": "All workspace runs share the same observed overlay mount. Short successes do not attest physical durability or resolve historical corruption. Instrumentation affects timing.",
+  "execution_permitted": false,
+  "approved_models": 0,
+  "external_account_requests": 0,
+  "external_order_requests": 0,
+  "cross_run_authoritative_risk_state_hashes": {
+    "a_lifetime_1": "a16f4790a9a49ad37c7f23c3be655e5cb5d6f89fc89048d7cd30ace10ee6459c",
+    "a_lifetime_2": "a16f4790a9a49ad37c7f23c3be655e5cb5d6f89fc89048d7cd30ace10ee6459c",
+    "a_lifetime_3": "a16f4790a9a49ad37c7f23c3be655e5cb5d6f89fc89048d7cd30ace10ee6459c"
+  },
+  "cross_run_risk_state_equal": true,
+  "cross_run_scope": "paper_state/paper_orders/bplus_fills/bplus_consumed; measured timing in w1_inputs is excluded from cross-run semantic comparison, but included in each before/after backup digest.",
+  "receipt_hash": "a28b23324af3ae3e321e09bf679c10c234a5b2d629b305347063594833209eb2"
+}
