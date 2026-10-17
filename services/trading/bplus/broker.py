@@ -205,6 +205,10 @@ class BPlusFakeBroker(FakeBroker):
                     if elapsed<=timedelta(0):continue
                     if elapsed>timedelta(minutes=15):
                         db.execute("UPDATE paper_orders SET status='CANCELED' WHERE id=?",(oid,));continue
+                    # A completed bar received after its close cannot fill a
+                    # newly generated order at an already elapsed next open.
+                    # Wait for the first bar whose open follows the signal.
+                    if t-timedelta(minutes=5)<utc(order['signal_at']):continue
                     q=min(order['quantity_remaining'],fill_limit or order['quantity_remaining'])
                     direction=1 if order['side']=='LONG' else -1
                     entry=bar.open+direction*self.config['slippage_ticks_side']*.25

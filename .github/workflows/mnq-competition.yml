@@ -26,6 +26,10 @@ on:
       - scripts/work4_gold_local_browser_export.js
       - scripts/work4_telegram_alert_export.py
       - scripts/run_work7_research.py
+      - scripts/work8_gold_connect.py
+      - scripts/work8_forward.py
+      - scripts/work8_paper.py
+      - scripts/validate_work8_paper_sdk.py
       - scripts/validate_work7_programgarden.py
       - scripts/build_work7_acceptance.py
       - scripts/audit_gold_news_bridge.py
@@ -174,8 +178,14 @@ jobs:
           python scripts/validate_w2_hybrid.py
           python scripts/validate_w3_hybrid.py
           python scripts/validate_work7_programgarden.py --out data/runtime/work7-scoped-sdk
+      - name: Execute new local paper status CodeNode and FakeBroker lifecycle
+        env:
+          PYTHONPATH: .
+        run: python -m scripts.validate_work8_paper_sdk --out data/runtime/work8-paper-sdk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: work7-scoped-programgarden-evidence
-          path: data/runtime/work7-scoped-sdk/*.json
+          path: |
+            data/runtime/work7-scoped-sdk/*.json
+            data/runtime/work8-paper-sdk/*.json

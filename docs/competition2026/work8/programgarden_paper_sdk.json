@@ -1,0 +1,91 @@
+{
+  "status": "PASS_TESTED",
+  "scope": "SYNTHETIC_LOCAL_FAKEBROKER_AND_ACTUAL_SDK",
+  "cases": [
+    {
+      "request_id": "submit",
+      "status": "PASS_TESTED",
+      "output": {
+        "mode": "LOCAL_FAKE_ONLY",
+        "request_id": "submit",
+        "price_calculated": true,
+        "news_state": "MISSING",
+        "fake_order_status": "ACKNOWLEDGED",
+        "position_quantity": 0,
+        "working_orders": 1,
+        "fills": 0,
+        "equity_usd": 100000.0,
+        "pnl_usd": 0.0,
+        "reconciled": true,
+        "execution_permitted": false
+      },
+      "timing": {
+        "validate_seconds": 0.0023572970003442606,
+        "workflow_load_seconds": 0.11558208299993566,
+        "execute_seconds": 0.4524286159994517,
+        "total_seconds": 0.5703679959997316,
+        "serialized_workflow_bytes": 11367
+      }
+    },
+    {
+      "request_id": "fill",
+      "status": "PASS_TESTED",
+      "output": {
+        "mode": "LOCAL_FAKE_ONLY",
+        "request_id": "fill",
+        "price_calculated": true,
+        "news_state": "SOURCE_ERROR",
+        "fake_order_status": null,
+        "position_quantity": 2,
+        "working_orders": 0,
+        "fills": 1,
+        "equity_usd": 99998.0,
+        "pnl_usd": -2.0,
+        "reconciled": true,
+        "execution_permitted": false
+      },
+      "timing": {
+        "validate_seconds": 0.0015196270005617407,
+        "workflow_load_seconds": 0.0021870809996471507,
+        "execute_seconds": 0.044807500000388245,
+        "total_seconds": 0.04851420800059714,
+        "serialized_workflow_bytes": 13535
+      }
+    },
+    {
+      "request_id": "protect",
+      "status": "PASS_TESTED",
+      "output": {
+        "mode": "LOCAL_FAKE_ONLY",
+        "request_id": "protect",
+        "price_calculated": true,
+        "news_state": "MISSING",
+        "fake_order_status": null,
+        "position_quantity": 0,
+        "working_orders": 0,
+        "fills": 2,
+        "equity_usd": 99953.0,
+        "pnl_usd": -47.0,
+        "reconciled": true,
+        "execution_permitted": false
+      },
+      "timing": {
+        "validate_seconds": 0.0019375760002731113,
+        "workflow_load_seconds": 0.0034482880000723526,
+        "execute_seconds": 0.00959007700021175,
+        "total_seconds": 0.014975941000557214,
+        "serialized_workflow_bytes": 14100
+      }
+    }
+  ],
+  "restart_replay_verified": true,
+  "versions": {
+    "programgarden": "2.6.5",
+    "programgarden-core": "2.6.2",
+    "programgarden-finance": "2.0.2"
+  },
+  "desktop_executor_verified": false,
+  "external_orders": 0,
+  "account_connections": 0,
+  "execution_permitted": false
+}

@@ -1,0 +1,68 @@
+{
+  "version": "work8.implementation.v1",
+  "base_head": "5d6c3ad4e5c03f6c891255e6a7843f1773249a61",
+  "base_ci_run": 39059057753,
+  "gold_head": "63db5c540d0aab64505fc61ce447ce2143c4380a",
+  "recorded_at_utc": "2026-10-17T19:01:46.014893+00:00",
+  "local_trading_tests": 852,
+  "new_tests": 31,
+  "sdk_new_cases": 3,
+  "ci": "VERIFY_AFTER_SOURCE_COMMIT_IN_PR4_AND_FINAL_HANDOFF",
+  "legacy_gates": {
+    "accepted": 18,
+    "total": 25
+  },
+  "current_gates": {
+    "PASS_TESTED": 22,
+    "ACCEPTED_BY_POLICY": 1,
+    "BLOCKED_EXTERNAL": 2,
+    "accepted": 23,
+    "total": 25
+  },
+  "new_gate_promotions": 0,
+  "policy_changes": 0,
+  "stages": {
+    "S0": 80,
+    "S1": 100,
+    "S2": 100,
+    "S3": 80,
+    "S4": 100,
+    "S5": 20,
+    "S6": 45
+  },
+  "axes": {
+    "Axis1": 80,
+    "Axis2": 85.33333333333333,
+    "Axis3": 45
+  },
+  "engineering_pct": 80.5,
+  "components": {
+    "gold_local_connector": "PASS_TESTED_SYNTHETIC",
+    "gold_actual_news_e2e": "BLOCKED_EXTERNAL",
+    "price_forward_tools": "PASS_TESTED_SYNTHETIC",
+    "new_independent_price_observations": 0,
+    "independent_performance": "BLOCKED_EXTERNAL",
+    "fakebroker_lifecycle": "PASS_TESTED_SYNTHETIC",
+    "new_programgarden_sdk_contract": "PASS_TESTED",
+    "programgarden_desktop_executor": "IMPLEMENTED_UNVERIFIED"
+  },
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "actual_news_received": 0,
+  "external_orders": 0,
+  "external_accounts": 0,
+  "paid_deployments": 0,
+  "required_24h_seconds": 0,
+  "historical_wsl2_24h": "UNVERIFIED_NOT_REINTRODUCED_AS_GATE",
+  "execution_permitted": false,
+  "failures_resolved": [
+    "Initial nested SQLite snapshot during schema transaction was blocked; moved initial seal read before transaction.",
+    "A real timing flaw was found: late signals could be filled at an elapsed next open. Broker and Forward now wait for an eligible future open. Regression added."
+  ],
+  "acceptance_ledger_unchanged": [
+    "docs/competition2026/s04/acceptance_results.json",
+    "docs/competition2026/s04/progress.json",
+    "docs/competition2026/s04/active_acceptance.json",
+    "docs/competition2026/work7/policy_acceptance_results.json"
+  ]
+}

@@ -1,0 +1,591 @@
+{
+  "id": "work8-paper-observer",
+  "version": "1.0.0",
+  "name": "Local paper observer",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "StartNode"
+    },
+    {
+      "id": "native",
+      "type": "CodeNode",
+      "code": "def paper_view(value):\n    \"\"\"Pure CodeNode-compatible projection; no order command in this contract.\"\"\"\n    if value.get('version') != 'work8.paper.result.v1' or value.get('execution_permitted') is not False:\n        raise ValueError('LOCAL_PAPER_RESULT_REQUIRED')\n    snap = value['snapshot']\n    return {'mode': 'LOCAL_FAKE_ONLY', 'request_id': value['request_id'],\n        'price_calculated': value['research']['STRATEGY_READINESS']['PRICE_TECHNICAL']['calculation_enabled'],\n        'news_state': value['research']['DATA_HEALTH']['news_state'],\n        'fake_order_status': value['research'].get('fake_order_status'),\n        'position_quantity': snap['position']['quantity'] if snap['position'] else 0,\n        'working_orders': len(snap['working_orders']), 'fills': len(snap['fills']),\n        'equity_usd': snap['equity_usd'], 'pnl_usd': snap['equity_usd']-snap['state']['starting_equity'],\n        'reconciled': snap['reconciled'], 'execution_permitted': False}\n\ndef execute(data,params,context):\n    return paper_view(data)\n",
+      "data": {
+        "version": "work8.paper.result.v1",
+        "request_id": "protect",
+        "research": {
+          "version": "work7.strategy.scoped.v1",
+          "contract": "MNQZ26",
+          "asof_utc": "2026-10-20T15:10:00+00:00",
+          "DATA_HEALTH": {
+            "price_processed": true,
+            "price_reasons": [],
+            "news_state": "MISSING",
+            "clock_policy": "LS_CHICAGO_END_RESEARCH_ACCEPTED_20261018"
+          },
+          "MODEL_READINESS": {
+            "loaded": false,
+            "inputs_complete": false,
+            "version": null,
+            "performance_approved": false,
+            "research_calculation_allowed": false,
+            "new_inference_executed": false,
+            "research_forecast": null
+          },
+          "STRATEGY_READINESS": {
+            "PRICE_TECHNICAL": {
+              "calculation_enabled": true,
+              "candidate_count": 1,
+              "required_inputs": [
+                "price"
+              ],
+              "reasons": []
+            },
+            "PRICE_NEWS_CONFIRMATION": {
+              "calculation_enabled": false,
+              "candidate_count": 0,
+              "required_inputs": [
+                "price",
+                "news"
+              ],
+              "reasons": [
+                "NEWS_UNAVAILABLE"
+              ]
+            },
+            "FROZEN_MODEL": {
+              "calculation_enabled": false,
+              "required_inputs": [
+                "price",
+                "model_features"
+              ],
+              "reasons": [
+                "MODEL_OR_FEATURES_UNAVAILABLE"
+              ],
+              "inference_executed": false
+            }
+          },
+          "EXECUTION_SAFETY": {
+            "checks": {
+              "ledger_integrity": true,
+              "owner_fence": true,
+              "orders_known": true,
+              "position_reconciled": true,
+              "loss_limit_ok": false,
+              "protection_ok": true,
+              "duplicate_request": false
+            },
+            "new_order_blockers": [
+              "LOSS_LIMIT_OK"
+            ]
+          },
+          "ENVIRONMENT_APPROVAL": {
+            "mode": "OFFLINE_PAPER",
+            "research_or_offline": true,
+            "external_order_authorized": false,
+            "reason": "NO_EXTERNAL_TRANSPORT_OR_OPERATOR_APPROVAL"
+          },
+          "technical": {
+            "status": "COMPLETED_BAR_DESCRIPTIVE",
+            "bars": 62,
+            "as_of": "2026-10-20T15:10:00+00:00",
+            "close": 29217.75,
+            "atr14": 77.60714285714286,
+            "ma": {
+              "20": 29166.7125,
+              "50": 29095.81,
+              "100": null,
+              "200": null
+            },
+            "ma_slope_atr": {
+              "20": 0.07264150943397163,
+              "50": 0.054183156925931376,
+              "100": null,
+              "200": null
+            },
+            "ma_distance_atr": {
+              "20": 0.6576392084675375,
+              "50": 1.5712471237919756,
+              "100": null,
+              "200": null
+            },
+            "bb": {
+              "middle": 29166.7125,
+              "upper": 29237.608951780046,
+              "lower": 29095.816048219956
+            },
+            "macd": {
+              "line": 36.00283232999209,
+              "signal": 33.91582259356284,
+              "histogram": 2.087009736429252
+            },
+            "fibonacci": {},
+            "causal_trendlines": {},
+            "volume_ratio20": 1.0505450941526264,
+            "ma200_available": false,
+            "evidence_families": [
+              "TREND_LEVEL",
+              "VOLATILITY_ENVELOPE",
+              "MOMENTUM",
+              "VOLUME"
+            ],
+            "score_is_probability": false
+          },
+          "price_candidates": [
+            {
+              "family": "TREND",
+              "side": "LONG",
+              "level": 29166.7125,
+              "pattern": "TREND_CONTINUATION",
+              "atr": 77.60714285714286,
+              "stop_points": 116.41071428571429,
+              "target_points": 232.82142857142858,
+              "research_parameters": true
+            }
+          ],
+          "signal_conflict": false,
+          "proposal": {
+            "family": "TREND",
+            "side": "LONG",
+            "level": 29166.7125,
+            "pattern": "TREND_CONTINUATION",
+            "atr": 77.60714285714286,
+            "stop_points": 116.41071428571429,
+            "target_points": 232.82142857142858,
+            "research_parameters": true,
+            "contract": "MNQZ26",
+            "entry_reference": 29217.75,
+            "strategy_id": "RESEARCH_PRICE_TREND",
+            "version": "work7.research.v1",
+            "setup_id": "research-setup-853bb9ea5b120c3291b15fa917ce29e2ee808dd245a7d91e356636868d0b97dd",
+            "signal_id": "research-signal-853bb9ea5b120c3291b15fa917ce29e2ee808dd245a7d91e356636868d0b97dd",
+            "release_status": "RESEARCH",
+            "news_confirmed": false
+          },
+          "permission_inputs": {
+            "price_processed": true,
+            "technical_ready": true,
+            "news_ready": false,
+            "model_ready": false,
+            "proposal_present": true,
+            "safety": {
+              "ledger_integrity": true,
+              "owner_fence": true,
+              "orders_known": true,
+              "position_reconciled": true,
+              "loss_limit_ok": false,
+              "protection_ok": true,
+              "duplicate_request": false
+            },
+            "mode": "OFFLINE_PAPER"
+          },
+          "permissions": {
+            "price_calculation_allowed": true,
+            "news_calculation_allowed": false,
+            "model_calculation_allowed": false,
+            "offline_fake_request_allowed": false,
+            "external_order_permitted": false,
+            "execution_permitted": false
+          },
+          "offline_fake_order_eligible": false,
+          "external_order_permitted": false,
+          "execution_permitted": false,
+          "approved_models": 0,
+          "approved_strategies": 0,
+          "state_hash": "6893dc8e5de297be69a98821ebf55becadedf8fa6b9469901bb3515bd5d7e4b4",
+          "fake_order_status": null,
+          "fake_order_quantity": 0,
+          "storage_error": null
+        },
+        "snapshot": {
+          "mode": "FAKE_PAPER",
+          "broker_mutations_enabled": false,
+          "state": {
+            "starting_equity": 100000.0,
+            "cash": 99953.0,
+            "peak": 100000.0,
+            "mdd": 0.00046999999999997044,
+            "position": null,
+            "halted": false,
+            "halt_reason": null,
+            "last_bar": "2026-10-20T15:10:00+00:00",
+            "session": "2026-10-20",
+            "session_start_equity": 100000.0,
+            "policy": {
+              "max_contracts": 1,
+              "max_risk_per_trade_fraction": 0.0025,
+              "max_daily_loss_fraction": 0.01,
+              "max_quote_age_seconds": 90,
+              "max_signal_age_seconds": 360,
+              "commission_per_side_usd": 1.0,
+              "slippage_ticks_per_side": 1
+            },
+            "last_decision": null,
+            "bplus_config": {
+              "max_contracts": 20,
+              "commission_side": 1.0,
+              "slippage_ticks_side": 1,
+              "margin_per_contract": 2000.0,
+              "portfolio_risk_fraction": 0.01,
+              "gap_stress_multiplier": 1.5,
+              "soft_buffer_usd": 50.0
+            },
+            "bplus_risk": {
+              "initial_equity": 100000.0,
+              "state": "NORMAL",
+              "soft_latched": false,
+              "hard_latched": false,
+              "consecutive_stops": 1,
+              "pause_generation": 0,
+              "last_equity": 99953.0
+            },
+            "cplus_required_after": "2026-10-20T15:10:00+00:00",
+            "cplus_snapshot_hash": null,
+            "bplus_last_decision": null,
+            "last_exit_ids": [
+              "research-setup-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285",
+              "research-signal-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285"
+            ],
+            "broker_connected": true,
+            "risk_policy_version": "BPLUS_RESEARCH_2.0.0",
+            "bplus_strategy_health": {},
+            "bplus_health_seq": 0,
+            "bplus_signals": {},
+            "bplus_registry_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "orders": [
+            {
+              "family": "BREAKOUT",
+              "side": "LONG",
+              "level": 29210.75,
+              "pattern": "BREAKOUT",
+              "atr": 7.0,
+              "stop_points": 10.5,
+              "target_points": 21.0,
+              "research_parameters": true,
+              "contract": "MNQZ26",
+              "entry_reference": 29217.5,
+              "strategy_id": "RESEARCH_PRICE_BREAKOUT",
+              "version": "work7.research.v1",
+              "setup_id": "research-setup-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285",
+              "signal_id": "research-signal-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285",
+              "release_status": "RESEARCH",
+              "news_confirmed": false,
+              "quantity": 2,
+              "quantity_remaining": 0,
+              "filled_quantity": 2,
+              "stop_distance": 10.5,
+              "target_distance": 21.0,
+              "signal_at": "2026-10-20T15:00:00+00:00",
+              "per_contract_stressed_loss_usd": 34.5,
+              "risk_fraction": 0.001,
+              "request_hash": "354b1c1d86c8ad882979da062f3392077ec0e8c2442724c8583f8435ceeb2566",
+              "unknown": false,
+              "exit_policy_version": "FIXED_HARD_2.0.0",
+              "status": "FILLED"
+            }
+          ],
+          "working_orders": [],
+          "position": null,
+          "equity_curve": [
+            {
+              "at_utc": "2026-10-20T14:55:00+00:00",
+              "equity_usd": 100000.0,
+              "unrealized_pnl_usd": 0.0,
+              "mark_price": 29217.25,
+              "mdd_fraction": 0.0
+            },
+            {
+              "at_utc": "2026-10-20T15:00:00+00:00",
+              "equity_usd": 100000.0,
+              "unrealized_pnl_usd": 0.0,
+              "mark_price": 29217.5,
+              "mdd_fraction": 0.0
+            },
+            {
+              "at_utc": "2026-10-20T15:05:00+00:00",
+              "equity_usd": 99997.0,
+              "unrealized_pnl_usd": -1.0,
+              "mark_price": 29217.5,
+              "mdd_fraction": 2.999999999997449e-05
+            },
+            {
+              "at_utc": "2026-10-20T15:10:00+00:00",
+              "equity_usd": 99953.0,
+              "unrealized_pnl_usd": 0.0,
+              "mark_price": 29217.75,
+              "mdd_fraction": 0.00046999999999997044
+            }
+          ],
+          "events": [
+            {
+              "seq": 5,
+              "at_utc": "2026-10-20T15:10:00+00:00",
+              "kind": "RESEARCH_STATE_TRANSITION",
+              "state_hash": "6893dc8e5de297be69a98821ebf55becadedf8fa6b9469901bb3515bd5d7e4b4",
+              "input_hash": "5a03ff82a412e247ec21bc26cc3ea75251960ba0f57e160e06357987720f599d",
+              "data": {
+                "price_processed": true,
+                "price_reasons": [],
+                "news_state": "MISSING",
+                "clock_policy": "LS_CHICAGO_END_RESEARCH_ACCEPTED_20261018"
+              },
+              "strategies": {
+                "PRICE_TECHNICAL": {
+                  "calculation_enabled": true,
+                  "candidate_count": 1,
+                  "required_inputs": [
+                    "price"
+                  ],
+                  "reasons": []
+                },
+                "PRICE_NEWS_CONFIRMATION": {
+                  "calculation_enabled": false,
+                  "candidate_count": 0,
+                  "required_inputs": [
+                    "price",
+                    "news"
+                  ],
+                  "reasons": [
+                    "NEWS_UNAVAILABLE"
+                  ]
+                },
+                "FROZEN_MODEL": {
+                  "calculation_enabled": false,
+                  "required_inputs": [
+                    "price",
+                    "model_features"
+                  ],
+                  "reasons": [
+                    "MODEL_OR_FEATURES_UNAVAILABLE"
+                  ],
+                  "inference_executed": false
+                }
+              },
+              "safety": {
+                "checks": {
+                  "ledger_integrity": true,
+                  "owner_fence": true,
+                  "orders_known": true,
+                  "position_reconciled": true,
+                  "loss_limit_ok": false,
+                  "protection_ok": true,
+                  "duplicate_request": false
+                },
+                "new_order_blockers": [
+                  "LOSS_LIMIT_OK"
+                ]
+              },
+              "mode": "OFFLINE_PAPER"
+            },
+            {
+              "seq": 4,
+              "at_utc": "2026-10-20T15:10:00+00:00",
+              "kind": "POSITION_CLOSED",
+              "intent_id": "research-signal-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285",
+              "quantity": 2,
+              "reason": "HARD_STOP_FIRST_OR_GAP",
+              "strategy_id": "RESEARCH_PRICE_BREAKOUT",
+              "strategy_version": "work7.research.v1",
+              "trade_fully_closed": true,
+              "trade_net_pnl_usd": -47.0,
+              "exit_price": 29207.0,
+              "net_pnl_usd": -47.0
+            },
+            {
+              "seq": 3,
+              "at_utc": "2026-10-20T15:05:00+00:00",
+              "kind": "RESEARCH_STATE_TRANSITION",
+              "state_hash": "9b14914e65b80de439c5503c899dbae4570ef8aaf6ecc987e1a6b2da72d54a5d",
+              "input_hash": "837af5abcbe228622e06de37bd0f37990b9f0c0756da8c6de56a4f3c7fb06d5f",
+              "data": {
+                "price_processed": true,
+                "price_reasons": [],
+                "news_state": "SOURCE_ERROR",
+                "clock_policy": "LS_CHICAGO_END_RESEARCH_ACCEPTED_20261018"
+              },
+              "strategies": {
+                "PRICE_TECHNICAL": {
+                  "calculation_enabled": true,
+                  "candidate_count": 1,
+                  "required_inputs": [
+                    "price"
+                  ],
+                  "reasons": []
+                },
+                "PRICE_NEWS_CONFIRMATION": {
+                  "calculation_enabled": false,
+                  "candidate_count": 0,
+                  "required_inputs": [
+                    "price",
+                    "news"
+                  ],
+                  "reasons": [
+                    "NEWS_UNAVAILABLE"
+                  ]
+                },
+                "FROZEN_MODEL": {
+                  "calculation_enabled": false,
+                  "required_inputs": [
+                    "price",
+                    "model_features"
+                  ],
+                  "reasons": [
+                    "MODEL_OR_FEATURES_UNAVAILABLE"
+                  ],
+                  "inference_executed": false
+                }
+              },
+              "safety": {
+                "checks": {
+                  "ledger_integrity": true,
+                  "owner_fence": true,
+                  "orders_known": true,
+                  "position_reconciled": false,
+                  "loss_limit_ok": true,
+                  "protection_ok": true,
+                  "duplicate_request": false
+                },
+                "new_order_blockers": [
+                  "POSITION_RECONCILED"
+                ]
+              },
+              "mode": "OFFLINE_PAPER"
+            },
+            {
+              "seq": 2,
+              "at_utc": "2026-10-20T15:00:00+00:00",
+              "kind": "RESEARCH_STATE_TRANSITION",
+              "state_hash": "f86d6e95610ec71a01116c657a07ce9ee2fd9255b71a7b37e17f9e9457ada351",
+              "input_hash": "26f687f9bb8a615fe6f744a1cc8caa724e67b82945a59554a74c2ad652d54c6d",
+              "data": {
+                "price_processed": true,
+                "price_reasons": [],
+                "news_state": "MISSING",
+                "clock_policy": "LS_CHICAGO_END_RESEARCH_ACCEPTED_20261018"
+              },
+              "strategies": {
+                "PRICE_TECHNICAL": {
+                  "calculation_enabled": true,
+                  "candidate_count": 2,
+                  "required_inputs": [
+                    "price"
+                  ],
+                  "reasons": []
+                },
+                "PRICE_NEWS_CONFIRMATION": {
+                  "calculation_enabled": false,
+                  "candidate_count": 0,
+                  "required_inputs": [
+                    "price",
+                    "news"
+                  ],
+                  "reasons": [
+                    "NEWS_UNAVAILABLE"
+                  ]
+                },
+                "FROZEN_MODEL": {
+                  "calculation_enabled": false,
+                  "required_inputs": [
+                    "price",
+                    "model_features"
+                  ],
+                  "reasons": [
+                    "MODEL_OR_FEATURES_UNAVAILABLE"
+                  ],
+                  "inference_executed": false
+                }
+              },
+              "safety": {
+                "checks": {
+                  "ledger_integrity": true,
+                  "owner_fence": true,
+                  "orders_known": true,
+                  "position_reconciled": true,
+                  "loss_limit_ok": true,
+                  "protection_ok": true,
+                  "duplicate_request": false
+                },
+                "new_order_blockers": []
+              },
+              "mode": "OFFLINE_PAPER"
+            },
+            {
+              "seq": 1,
+              "at_utc": "2026-10-20T15:00:00+00:00",
+              "kind": "BPLUS_ORDER_ACKNOWLEDGED",
+              "intent_id": "research-signal-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285",
+              "quantity": 2,
+              "scope": "FAKE_ONLY"
+            }
+          ],
+          "equity_usd": 99953.0,
+          "unrealized_pnl_usd": 0.0,
+          "return_fraction": -0.00046999999999997044,
+          "mdd_fraction": 0.00046999999999997044,
+          "bplus_version": "2.0.0",
+          "account_risk": {
+            "initial_equity": 100000.0,
+            "state": "NORMAL",
+            "soft_latched": false,
+            "hard_latched": false,
+            "consecutive_stops": 1,
+            "pause_generation": 0,
+            "last_equity": 99953.0
+          },
+          "fills": [
+            {
+              "at_utc": "2026-10-20T15:00:00+00:00",
+              "confirmed": true,
+              "execution_id": "research-signal-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285-fill-0",
+              "kind": "ENTRY",
+              "order_id": "research-signal-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285",
+              "price": 29217.75,
+              "quantity": 2,
+              "trade_id": "research-signal-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285"
+            },
+            {
+              "at_utc": "2026-10-20T15:10:00+00:00",
+              "confirmed": true,
+              "execution_id": "research-signal-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285-fill-0-exit",
+              "kind": "EXIT",
+              "order_id": "research-signal-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285",
+              "price": 29207.0,
+              "quantity": 2,
+              "trade_fully_closed": true,
+              "trade_id": "research-signal-64fa1604e0e98cb319107d93baf68287b0a2561d738bea3cbc1033656a3dd285"
+            }
+          ],
+          "reconciled": true,
+          "cplus_required_after": "2026-10-20T15:10:00+00:00",
+          "decision": null,
+          "lease_scope": "SHARED_SQLITE_ONLY_NOT_DISTRIBUTED"
+        },
+        "execution_permitted": false,
+        "external_account_connected": false,
+        "desktop_executor_verified": false,
+        "view": {
+          "mode": "LOCAL_FAKE_ONLY",
+          "request_id": "protect",
+          "price_calculated": true,
+          "news_state": "MISSING",
+          "fake_order_status": null,
+          "position_quantity": 0,
+          "working_orders": 0,
+          "fills": 2,
+          "equity_usd": 99953.0,
+          "pnl_usd": -47.0,
+          "reconciled": true,
+          "execution_permitted": false
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "native"
+    }
+  ],
+  "credentials": []
+}
