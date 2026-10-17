@@ -38,3 +38,10 @@
 ## P1 연구 회계 수정 주의
 
 `services/trading/bplus/w1/research.py` v1 종료 PnL에 포지션 방향 부호가 없어 SHORT 양/음이 뒤집힐 수 있었다. v2는 가격 차이에 `sign`을 곱하고 기존 fill/slippage 및 왕복 커미션을 유지한다. 과거 v1 55-trade/비용 시나리오 숫자는 **SUPERSEDED_FOR_STRATEGY_PROFITABILITY**, 원본 아카이브·과거 receipt는 변경하지 않는다. 실제 R1 재연구는 새로운 출력 경로에서만 실시하고 별도 검증 후 보고한다. W3 동결 핵심 no-trade/core/forecast 결과를 근거 없이 수정하지 않는다.
+
+## 2026-10-17 Work 실행 규칙 추가
+
+- 자세한 실행 지시: [BETA_ENGINE_WORK_ORDER_2026-10-17.md](BETA_ENGINE_WORK_ORDER_2026-10-17.md).
+- 고정 수용 매트릭스: [BETA_READINESS_MATRIX_2026-10-17.json](BETA_READINESS_MATRIX_2026-10-17.json).
+- 두 개의 다른 진행률을 표시: (1) 실제 S0~S6 전체 개발과 해당 검증 게이트, (2) 당일 'ProgramGarden 이관 전 오프라인 베타' 수용 체크리스트만 대상으로 한 정량 완료율. 외부 소스 부재/실제 Forward0/독립 OOS0/cloud 미배포를 전체 100%로 올리지 않는다.
+- Work는 P0~P5 작업과 CI 테스트를 수행하되 LS·실계좌·모의계좌 호출/주문은 전부 0. PR 검토 없이 기본 브랜치 자동 병합 금지.

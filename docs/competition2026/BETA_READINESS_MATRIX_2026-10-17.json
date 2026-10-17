@@ -1,0 +1,170 @@
+{
+  "schema_version": "competition2026.pre_pg_beta.v1",
+  "updated_at_date": "2026-10-17",
+  "branch": "beta-offline-20261017-programgarden-handoff",
+  "code_head": "9bff7ac21700334d9db3caedd3b4587fdc750d37",
+  "distinction": "PRE_PROGRAMGARDEN_OFFLINE_HANDOFF readiness is NOT full AXIS/STAGE completion or trading approval",
+  "full_stage_percent": {
+    "S0": 70,
+    "S1": 80,
+    "S2": 85,
+    "S3": 20,
+    "S4": 80,
+    "S5": 5,
+    "S6": 45
+  },
+  "weighted_total_percent": 59.5,
+  "gates": {
+    "G_INT3": "BLOCKED",
+    "G_INT4": "BLOCKED_BY_HOST_ACCESS",
+    "G_INT5": "CLOUD_HOSTING_PENDING_COUPON",
+    "independent_oos_rows": 0,
+    "approved_models": 0,
+    "real_order_approval": false,
+    "execution_permitted": false
+  },
+  "tracks": [
+    {
+      "id": "P0",
+      "label": "Frozen baseline and audit",
+      "criteria": [
+        {
+          "name": "Read baseline and identify W2/W3 durability gap",
+          "status": "PASS_REPO_REVIEW"
+        },
+        {
+          "name": "Isolate work on review branch + draft PR",
+          "status": "PASS"
+        },
+        {
+          "name": "Protect D1-D18 and account broker fail-closed locks",
+          "status": "PASS_CODE_POLICY"
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "label": "Long/short research PnL correctness",
+      "criteria": [
+        {
+          "name": "Signed MNQ research PnL formula and declared research revision",
+          "status": "PASS_CODE"
+        },
+        {
+          "name": "Regression tests and all relevant GitHub CI gates",
+          "status": "PASS_CI"
+        },
+        {
+          "name": "Actual R1 exposed-development research rerun from new output, no frozen receipt overwrite",
+          "status": "PENDING"
+        },
+        {
+          "name": "Separate superseded v1 strategy economics and versioned corrected receipt",
+          "status": "PENDING"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "label": "Research input/model/selector/risk parity",
+      "criteria": [
+        {
+          "name": "Saved model + BPlus/RiskGate regression",
+          "status": "PASS_CI"
+        },
+        {
+          "name": "W3 audited local ProgramGarden SDK synthetic hybrid",
+          "status": "PASS_CI"
+        },
+        {
+          "name": "Missing/late/NQ/news/PIT input blocks in full integration",
+          "status": "PENDING"
+        },
+        {
+          "name": "Single versioned NO_TRADE output contract with reproducible end-to-end QA",
+          "status": "PENDING"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "label": "W3 operational store integration",
+      "criteria": [
+        {
+          "name": "W3 full finite ext4 replay and fault evidence",
+          "status": "PASS_USER_LOCAL_EVIDENCE"
+        },
+        {
+          "name": "W2 supervisor uses W3 owner/storage with explicit config and close",
+          "status": "PENDING"
+        },
+        {
+          "name": "No silent migration/repair/fence reset or unsafe restart",
+          "status": "PENDING"
+        },
+        {
+          "name": "Fresh integrated restart/fault/status QA and CI",
+          "status": "PENDING"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "label": "Finite autonomous synthetic shadow runner",
+      "criteria": [
+        {
+          "name": "CLI entrypoint finite research-only lifecycle, private local state",
+          "status": "PENDING"
+        },
+        {
+          "name": "Missing inputs/cloud/broker produce NO_TRADE and safe exit",
+          "status": "PENDING"
+        },
+        {
+          "name": "Atomic status + monitor + checkpoint/audit integrity receipts",
+          "status": "PENDING"
+        },
+        {
+          "name": "Bounded repeat/restart tests and explicit stop/failure semantics",
+          "status": "PENDING"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "label": "ProgramGarden tomorrow handoff and CI",
+      "criteria": [
+        {
+          "name": "Existing portable decision.schema and W2 PG SDK parity",
+          "status": "PASS_CI"
+        },
+        {
+          "name": "W3 research-safe handoff generator synthetic tests and CI",
+          "status": "PASS_CI"
+        },
+        {
+          "name": "Evidence-bound actual R1 W3 handoff export, no account or order transport",
+          "status": "PENDING"
+        },
+        {
+          "name": "Consolidated CI+Work Handoff+package manifest with hashes",
+          "status": "PENDING"
+        }
+      ]
+    }
+  ],
+  "by_stage_pre_pg_definition": {
+    "S0": "Existing macro/NQ snapshots deterministic + freshness/PIT absence explicit; offline fallback must block unknown real data",
+    "S1": "Existing MNQ archive input identity, 5m close grid, segments, gaps, unsafe revision fail closed; no live entitlement claim",
+    "S2": "12-model frozen inference reproducibility + hash lineage + unapproved regime decisions NO_TRADE",
+    "S3": "Missing real news triggers unavailable/blocked, no fabricated sentiment, explicit contract for tomorrow",
+    "S4": "W3 persisted B+ RiskGate + fake order, protection, fencing, E0, UNKNOWN, restart, audit and no broker transport",
+    "S5": "Exposed development only accounting corrected and versioned; NO_TRADE on missing independent OOS, never approval",
+    "S6": "Finite shadow service + local PG SDK handoff + operator proof; desktop app/cloud 24h verified only tomorrow/later"
+  },
+  "definitions": {
+    "PASS_CI": "CI in review branch passed; it does not imply end-to-end production readiness",
+    "PENDING": "Not implemented or not evidence-validated; no stage-full 100% until cleared",
+    "PASS_USER_LOCAL_EVIDENCE": "User-run WSL ext4 outputs, not remote CI. G-INT3 BLOCKED"
+  }
+}
