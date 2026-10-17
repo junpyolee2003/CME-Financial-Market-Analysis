@@ -113,7 +113,7 @@ def test_corrupt_json_never_becomes_empty_good_export(tmp_path):
 def test_sql_export_has_readonly_transaction_and_no_historical_pit_promotion():
     from pathlib import Path
     sql = (Path(__file__).resolve().parents[3]/"scripts/export_gold_news_readonly.sql").read_text()
-    assert "\\set ON_ERROR_STOP on" in sql
+    assert sql.splitlines()[0] == chr(92) + "set ON_ERROR_STOP on"
     assert "BEGIN TRANSACTION READ ONLY" in sql
     assert 'WHERE i."telegramVerified" IS TRUE' in sql
     assert "'originMode','UNKNOWN'" in sql
