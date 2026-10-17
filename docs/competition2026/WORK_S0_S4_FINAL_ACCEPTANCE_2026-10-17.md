@@ -3,6 +3,7 @@
 S0–S4 전체 100%는 **미충족**이다. 실제 MNQ 재학습·저장 모델 재생·숫자 뉴스 처리·가상 전략·장애 복구 코드는 실행했다. NQ 원천/권한, LS 공식 봉 시각, 실제 뉴스, 최종 영속 호스트 증거는 만들어내지 않았다. **운영 승인 모델·전략 0개, `execution_permitted=false`, `G_INT3=BLOCKED` 유지.**
 
 - 시작 HEAD `cb1d41a1cd343df3d8b6be34f5863ba692aff34a`; 기본 코드 커밋 `61bc43cea088762ca770ba13671ab444e64fa392`.
+- 최종 검증 코드 `ef767883dce1b8e3b96cb549e091477782036ace`, [CI39030715904](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39030715904) **4/4 SUCCESS**. [변경 코드23개·해시](s04/code_changes_manifest.json).
 - 작업 브랜치 `axis-s0-s5-evidence-hardening-20261017`, [Draft PR #4](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/pull/4). 보호·팀원 브랜치와 Draft PR #3는 수정/병합하지 않았다.
 - [고정 25개 체크리스트 결과](s04/acceptance_results.json), [진척도 산식](s04/progress.json), [CI](s04/ci_receipt.json), [테스트 범위](s04/test_receipt.json).
 
@@ -93,7 +94,7 @@ Gold HEAD `63db5c540d0aab64505fc61ce447ce2143c4380a`의 Prisma NewsItem, normali
 
 ## 테스트·CI와 남은 차단
 
-[코드61bc43c CI39030166313](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39030166313) **4/4 SUCCESS**: 거래675+Stage1 29=704, backend245, Next66/type/build, Chromium8, PG 기존9개 스크립트. 실제 모델 PG24건은 별도 Work 실행 증거다. 후속 사전등록/통계 진단 추가와 최종 납품 커밋은 PR #4의 최신 CI로 추적한다.
+[코드61bc43c CI39030166313](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39030166313) **4/4 SUCCESS**: 거래675+Stage1 29=704, backend245, Next66/type/build, Chromium8, PG 기존9개 스크립트. 실제 모델 PG24건은 별도 Work 실행 증거다. 후속 사전등록/통계 진단을 포함한 최종 코드 ef767883의 CI39030715904도 **4/4 SUCCESS**: 거래676+Stage1 29=705, backend245, Next66/type/build, Chromium8, PG9개 스크립트. 최종 문서 전용 납품 커밋은 코드 해시를 바꾸지 않는다.
 
 로컬에서는 거래+Stage1 전체703개 후 신규 Gold 경계/다중검정 테스트를 추가 검증했다. API243개는 통과했고 Git 이력 의존2개는 부분 소스 복원 환경에서 실행 불가였으며 원격 fresh checkout245개가 통과했다. Next 최초 외부 node_modules symlink 빌드 오류는 로컬 파일 배치로 해결했다. 로컬 Chromium 다운로드는 일반/작은 headless ZIP 모두 손상으로 실패했으므로 로컬 브라우저 PASS로 바꾸지 않았다. **원격 CI Chromium8개는 실제 성공**이다. 첫 백필 연구 실패 로그와 수정 후 결과도 별도 데이터 패키지에 보존한다.
 
@@ -109,3 +110,6 @@ Gold HEAD `63db5c540d0aab64505fc61ce447ce2143c4380a`의 Prisma NewsItem, normali
 전체 raw 54,000 시각의 canonical 노출 ID, 12개 연구 모델 파일 해시, 특징/위험/전략/평가 프로토콜을 봉인했다. [Forward 준비 영수증](s04/forward_receipt.json). 실제 관측·예측·성숙 라벨 0; 로컬 파일 봉인을 외부 공증이라고 하지 않는다. 계좌 API/백그라운드 수집/주문 활성화를 하지 않았다.
 
 [재현 CLI·환경](S04_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md)에 Windows/WSL2 복사·설치·검증·유한 실행·상태/복구·중단/롤백 순서를 제공한다. 클라우드는 `CLOUD_HOSTING_PENDING_COUPON`, 호스팅/데스크톱 실운영은 미검증이다. 10월19일 자동 활성화는 없다.
+
+
+최종 별도 데이터 패키지 `CME_S0_S4_Offline_Evidence_2026-10-17.zip`: 45,556,152bytes, SHA256 `7ab64c28706dba8a5772951bedf05d238a4204764f941f859100a47f082e7c58`, manifest272항목. [패키지 식별](s04/package_identity.json), [패키지 DB 사본 재검사](s04/package_sqlite_readback.json). 정지한 forensic DB/WAL/SHM을 함께 보존했고 분리된 사본3개 integrity=ok. 장애 주입 파일에는 의도된 손상/차단 상태가 포함되므로 운영 원장으로 자동 복원하지 않는다. 대용량 원본/모델 데이터는 GitHub에 올리지 않았다.

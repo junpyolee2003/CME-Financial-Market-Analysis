@@ -1,0 +1,99 @@
+{
+  "source_commit": "ef767883dce1b8e3b96cb549e091477782036ace",
+  "base_commit": "cb1d41a1cd343df3d8b6be34f5863ba692aff34a",
+  "files": [
+    {
+      "path": "services/axis2_stage1/market_qa.py",
+      "sha256": "f9d4a578bb2bbc2788b5c319dfddd05b75eb617f50492cbce21a041825df966a"
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/portable.py",
+      "sha256": "cd24aeb31fc636432a43b33b894091ea260a9618875d173b08f4f988d878a9e7"
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/research.py",
+      "sha256": "1e59d388ed9863dac4cbe89db8dd5f0a9188e4a2b545f0a46ed75cc2f2f44c8a"
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/comparison.py",
+      "sha256": "b9cce0b63b7858dbb72ac87bf0ab5f6636e8e37ed412ad3208f53094cb6cd3eb"
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/replay.py",
+      "sha256": "f31e8eb968b24f3c213bacf72bf29dc4373feb359eb8f8a3c908c5c10d488236"
+    },
+    {
+      "path": "services/trading/bplus/w1/models.py",
+      "sha256": "abcecb358660255fc717cf56112ad2cd22d1cc7c439307d1660bef98a90c6939"
+    },
+    {
+      "path": "services/trading/bplus/w2/portable.py",
+      "sha256": "76f791a8761461821814d3e7d0ec0150688715b06797fd46daae30724fa8aaa3"
+    },
+    {
+      "path": "services/trading/bplus/evidence/__init__.py",
+      "sha256": "61fe0f9e248be249f413a802ddb0a016fea7b8b54a1cef96653211f634cf8547"
+    },
+    {
+      "path": "services/trading/bplus/evidence/asof.py",
+      "sha256": "02db110e4ac18fa1a98c066769db04ee09f4c477afc76c3a268b17c9921f36c4"
+    },
+    {
+      "path": "services/trading/bplus/evidence/ls_marketdata.py",
+      "sha256": "6f41da28d547cb8e8e5ae07e2602effd38dba0ed7ba3da4e95d4cee55266be80"
+    },
+    {
+      "path": "services/trading/bplus/evidence/acceptance.py",
+      "sha256": "ba6e47fdba53acc34b6e93d3ef3d7ae3700922e650c1e60ff0a832789021c369"
+    },
+    {
+      "path": "services/trading/bplus/news_bridge/numeric.py",
+      "sha256": "163569d7d4defcff4a84786bf83537a6fde16e34bedcb392641b4b3097fa840c"
+    },
+    {
+      "path": "scripts/run_s04_source_evidence.py",
+      "sha256": "c02e83862a780985bed9f5e0099fcaa5fc6a096e3f8704766f41db4bb934cf15"
+    },
+    {
+      "path": "scripts/run_s04_ml_evidence.py",
+      "sha256": "9a0995253346fd35eb294df9045e7685c4c77b65bb20d7b4acf8021ccf6726d6"
+    },
+    {
+      "path": "scripts/replay_s04_technical_baseline.py",
+      "sha256": "7d088ee6a8f6e2b2d9d0e839f74ab422f1f7256e920f8c4de771a301725d4768"
+    },
+    {
+      "path": "scripts/validate_s04_real_programgarden.py",
+      "sha256": "d6dcb13f13b4707f35711581d1c23aaa726915e7974c60a9da2f850ae91e7a6f"
+    },
+    {
+      "path": "scripts/capture_ls_marketdata.py",
+      "sha256": "6453a9f9d9c2ea7a26e30818fb0a3150daaf201d326dca13d0e2462e85b4ed68"
+    },
+    {
+      "path": "tests/trading/bplus/test_s04_evidence.py",
+      "sha256": "faac2b6fc40e17edee491f39ecace15e5da4e3410de2a6da912992800966462c"
+    },
+    {
+      "path": "tests/trading/bplus/test_s04_news_numeric.py",
+      "sha256": "a5ce2e39bbab52c6125d5cc46818bb454e1604a390ac2c6a5d1b418219db0c02"
+    },
+    {
+      "path": "tests/trading/bplus/test_core_ml.py",
+      "sha256": "723bd9ae6402758059b81e2309ce0141d264c3b76290f4e5d1ddbf436fe60e90"
+    },
+    {
+      "path": "services/trading/bplus/evidence/statistics.py",
+      "sha256": "704077dc396786d742ccb2a7fb72d3d91b9ea222aff0c118b71b79f08105fed0"
+    },
+    {
+      "path": "scripts/prepare_s04_forward.py",
+      "sha256": "2939c5684925d0f80b05e6ff7d7ec1e4f9b363d8fd7845a9ef853e3cadd74a8b"
+    },
+    {
+      "path": "scripts/summarize_s04_robustness.py",
+      "sha256": "845ecdd23c56ba760440b2b57f9b7bb2b6c40b751d8510fc058d0f1820c67514"
+    }
+  ],
+  "execution_permitted": false
+}

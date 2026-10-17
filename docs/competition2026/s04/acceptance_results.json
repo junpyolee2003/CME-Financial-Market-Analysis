@@ -70,7 +70,7 @@
   "checks": {
     "LS_NQ_MARKETDATA_ENTITLEMENT_CHECKED": {
       "artifact_path": "docs/competition2026/s04/source_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
         "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
@@ -86,7 +86,7 @@
     },
     "NQ_CONTRACT_ROLL_SESSION_VERIFIED": {
       "artifact_path": "docs/competition2026/s04/source_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
         "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
@@ -102,7 +102,7 @@
     },
     "MACRO_RELEASE_RECEIPT_VINTAGES_AUDITED": {
       "artifact_path": "docs/competition2026/s04/source_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
         "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
@@ -118,7 +118,7 @@
     },
     "ASOF_MODEL_STRATEGY_PROVENANCE_REPRODUCED": {
       "artifact_path": "docs/competition2026/s04/source_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
         "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
@@ -134,7 +134,7 @@
     },
     "S0_NEGATIVE_CASES_PASS": {
       "artifact_path": "docs/competition2026/s04/test_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
         "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
@@ -150,7 +150,7 @@
     },
     "LS_31809_ROW_READONLY_REPLAY": {
       "artifact_path": "docs/competition2026/s04/source_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
         "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
@@ -166,7 +166,7 @@
     },
     "LS_BAR_TIMEZONE_ENDLABEL_ATTESTED": {
       "artifact_path": "docs/competition2026/s04/source_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
         "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
@@ -182,7 +182,7 @@
     },
     "DST_SPECIAL_SESSION_ROLLOVER_VALIDATED": {
       "artifact_path": "docs/competition2026/s04/source_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
         "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
@@ -198,7 +198,7 @@
     },
     "BAR_REVISION_AND_MISSINGNESS_QUARANTINE": {
       "artifact_path": "docs/competition2026/s04/source_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
         "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
@@ -214,7 +214,7 @@
     },
     "S1_PIT_QA_PASS": {
       "artifact_path": "docs/competition2026/s04/source_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
         "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
@@ -230,7 +230,7 @@
     },
     "TRAIN_DEV_EXPOSURE_HASHES_FROZEN": {
       "artifact_path": "docs/competition2026/s04/ml_summary.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -241,7 +241,7 @@
     },
     "MODEL_BASELINE_4X3_REPRODUCED": {
       "artifact_path": "docs/competition2026/s04/ml_summary.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -252,7 +252,7 @@
     },
     "COST_MULTIPLIER_CALIBRATION_AND_ROBUSTNESS": {
       "artifact_path": "docs/competition2026/s04/ml_summary.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -263,7 +263,7 @@
     },
     "SERIALIZED_CODE_NODE_PARITY": {
       "artifact_path": "docs/competition2026/s04/programgarden_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -274,7 +274,7 @@
     },
     "MODEL_NO_APPROVAL_GATE": {
       "artifact_path": "docs/competition2026/s04/ml_summary.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -285,7 +285,7 @@
     },
     "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK": {
       "artifact_path": "docs/competition2026/s04/news_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -296,7 +296,7 @@
     },
     "NEWS_PROVENANCE_CORRECTION_DEDUP_REPLAY": {
       "artifact_path": "docs/competition2026/s04/news_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -307,7 +307,7 @@
     },
     "NUMERIC_EVENT_CLASSIFICATION_REVIEW": {
       "artifact_path": "docs/competition2026/s04/news_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -318,7 +318,7 @@
     },
     "ACTUAL_NEWS_MNQ_REACTION_OR_EXPLICIT_BLOCK": {
       "artifact_path": "docs/competition2026/s04/news_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -329,7 +329,7 @@
     },
     "NEWS_ABSTAIN_SAFETY_PASS": {
       "artifact_path": "docs/competition2026/s04/news_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -340,7 +340,7 @@
     },
     "COST1X2X4X_SIGNED_PNL": {
       "artifact_path": "docs/competition2026/s04/strategy_summary.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -351,7 +351,7 @@
     },
     "E0_RISK_SOFT_HARD_AND_STOP_FIRST": {
       "artifact_path": "docs/competition2026/s04/strategy_summary.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -362,7 +362,7 @@
     },
     "RECOVERY_FENCING_DURABILITY_FAULTS": {
       "artifact_path": "docs/competition2026/s04/w3_fault_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -373,7 +373,7 @@
     },
     "MODEL_AND_NEWS_FAIL_CLOSED": {
       "artifact_path": "docs/competition2026/s04/finite_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
@@ -384,12 +384,12 @@
     },
     "INTEGRATED_CI_ALL_PASS": {
       "artifact_path": "docs/competition2026/s04/ci_receipt.json",
-      "source_revision": "61bc43cea088762ca770ba13671ab444e64fa392",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
       "input_sha256": {
         "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
       },
       "test_command": "python -m services.trading.bplus.w1.research; w2.faults; w3.faults; w3.shadow; GitHub CI39030166313",
-      "result": "Code61bc43c CI39030166313 all4SUCCESS: trading675+Stage1 29,backend245,Next66/type/build,Chromium8,PG9scripts.",
+      "result": "Code ef767883 CI39030715904 all4SUCCESS: trading676+Stage1 29=705,backend245,Next66/type/build,Chromium8,PG9scripts.",
       "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
       "status": "PASS"
     }

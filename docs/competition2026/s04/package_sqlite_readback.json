@@ -1,0 +1,30 @@
+{
+  "isolated_copy_only": true,
+  "results": [
+    {
+      "member": "results/finite/replay/restored_qa.sqlite3",
+      "integrity": [
+        "ok"
+      ],
+      "sidecars_copied": []
+    },
+    {
+      "member": "results/finite/replay/RETROSPECTIVE.sqlite3",
+      "integrity": [
+        "ok"
+      ],
+      "sidecars_copied": [
+        "-wal",
+        "-shm"
+      ]
+    },
+    {
+      "member": "results/finite/replay/snapshot.sqlite3",
+      "integrity": [
+        "ok"
+      ],
+      "sidecars_copied": []
+    }
+  ],
+  "originals_modified": false
+}

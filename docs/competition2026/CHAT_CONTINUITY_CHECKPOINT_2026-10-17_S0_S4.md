@@ -1,3 +1,5 @@
+최종 검증 코드 **ef767883dce1b8e3b96cb549e091477782036ace**, [CI39030715904](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39030715904) **4/4 SUCCESS**, trading676+Stage1 29=705, backend245, Next66/type/build, Chromium8, PG9 scripts. 아래 최초 코드61bc43c/CI는 작업 이력이다.
+
 # S0–S4 Work 체크포인트 — 2026-10-17
 
 최신 요청은 `axis-s0-s5-evidence-hardening-20261017` / Draft PR #4. 시작 cb1d41a, 기본 코드61bc43c, CI39030166313 4/4성공. 이번 결과/후속 납품은 [최종 보고서](WORK_S0_S4_FINAL_ACCEPTANCE_2026-10-17.md)와 [25개 고정 게이트](s04/acceptance_results.json), [전체 진척도](s04/progress.json), [이관 CLI](S04_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md)를 먼저 읽는다.

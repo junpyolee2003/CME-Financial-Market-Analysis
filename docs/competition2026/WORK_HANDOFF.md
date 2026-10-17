@@ -1,3 +1,5 @@
+최종 검증 코드 **ef767883dce1b8e3b96cb549e091477782036ace**, [CI39030715904](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39030715904) **4/4 SUCCESS**, trading676+Stage1 29=705, backend245, Next66/type/build, Chromium8, PG9 scripts. 아래 최초 코드61bc43c/CI는 작업 이력이다.
+
 ## 최신 S0–S4 Work — 2026-10-17
 
 [S0–S4 최종 수용](WORK_S0_S4_FINAL_ACCEPTANCE_2026-10-17.md) · [체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-17_S0_S4.md) · [고정 25개 게이트](s04/acceptance_results.json) · [진척도](s04/progress.json) · [10/18 이관](S04_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md). 브랜치 axis-s0-s5-evidence-hardening-20261017 / Draft PR #4, 기본 코드61bc43c / CI39030166313 4/4성공. 실제12refit해시일치, 기술/CFA144outer모델55800예측재현, actual CodeNode24건, 37전략재생, W2 58+15/W3 9장애, 새W3유한20시점NO_TRADE/STOPPED. Stage고정수용40/60/100/60/80, 전체잠정62.5(기준차이명시). **실제NQ/뉴스/독립Forward0, LS공식시계·최종영속호스트미확인. execution_permitted=false, approved0, G_INT3 BLOCKED, coupon pending.** 기존 마일스톤 추정/이전 이관표를 이번 실제 수용률로 오인하지 않는다.
