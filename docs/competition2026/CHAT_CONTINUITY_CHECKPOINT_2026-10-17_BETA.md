@@ -1,3 +1,9 @@
+# Latest Beta lease-clock followup — 2026-10-17
+
+Latest runtime source **3a1b8b686d25307e2ede11382857dd6a271b264d**, [CI39019970270](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39019970270) all4SUCCESS: trading585+Stage1 26=611,API245,Next66/type/build,Chromium8,PG64+W3 RPC5. Local targeted63/Beta39 pass. Prior doc-delivery CI39019690016 had1 existing short-lease assertion failure; test536fe64 anchors it to observed heartbeat, and source3a1b8b6 samples current time after audit preflight. Fencing/risk/approval locks unchanged. Failure details retained, no production timing cause or historical SQLite cause claimed proven.
+
+Frozen real-data package still source2634a3c with original hash; actual replay/storage/model/economics unchanged. [Closeout](BETA_ENGINE_CLOSEOUT_2026-10-17.md), [CI receipt](BETA_TEST_CI_2026-10-17.json), [manifest](BETA_IMPLEMENTATION_MANIFEST_2026-10-17.json), [Oct18 procedure](PROGRAMGARDEN_HANDOFF_2026-10-18.md). Offline acceptance23/23 and26/26; full engineering59.5%. G-INT3BLOCKED,G-INT4host accessBLOCKED,G-INT5coupon pending,approved0,executionfalse,account access0,externalorders0. No auto-enable or merge.
+
 # Latest Beta offline acceptance — 2026-10-17
 
 [Beta closeout](BETA_ENGINE_CLOSEOUT_2026-10-17.md) · [fixed matrix](BETA_READINESS_MATRIX_2026-10-17.json) · [progress](BETA_PROGRESS_2026-10-17.json) · [CI](BETA_TEST_CI_2026-10-17.json) · [Oct18 ProgramGarden procedure](PROGRAMGARDEN_HANDOFF_2026-10-18.md).

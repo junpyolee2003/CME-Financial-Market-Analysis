@@ -43,6 +43,15 @@
       "stage_total": 26,
       "ci_run": 39019114235,
       "code_commit": "2634a3c9a3f0e2a0c74325ac0685377c42b43355"
+    },
+    {
+      "phase": "LEASE_CLOCK_FOLLOWUP_VERIFIED",
+      "work_verified": 23,
+      "work_total": 23,
+      "stage_verified": 26,
+      "stage_total": 26,
+      "ci_run": 39019970270,
+      "code_commit": "3a1b8b686d25307e2ede11382857dd6a271b264d"
     }
   ],
   "full_gates": {

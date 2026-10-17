@@ -2,7 +2,7 @@
   "schema_version": "competition2026.pre_pg_beta.v1",
   "updated_at_date": "2026-10-17",
   "branch": "beta-offline-20261017-programgarden-handoff",
-  "code_head": "2634a3c9a3f0e2a0c74325ac0685377c42b43355",
+  "code_head": "3a1b8b686d25307e2ede11382857dd6a271b264d",
   "distinction": "PRE_PROGRAMGARDEN_OFFLINE_HANDOFF readiness is NOT full AXIS/STAGE completion or trading approval",
   "full_stage_percent": {
     "S0": 70,
@@ -603,5 +603,6 @@
     "G_INT5_CLOUD_HOSTING_PENDING_COUPON",
     "REAL_FORWARD_NEWS_NQ_CONTINUOUS_PIT_AND_INDEPENDENT_OOS",
     "MODEL_AND_ORDER_APPROVAL_REMAIN_ZERO"
-  ]
+  ],
+  "latest_ci_run": 39019970270
 }

@@ -1,33 +1,33 @@
 {
-  "version": "beta.ci.receipt.v1",
-  "code_commit": "2634a3c9a3f0e2a0c74325ac0685377c42b43355",
-  "run_id": 39019114235,
-  "run_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39019114235",
+  "version": "beta.ci.receipt.v2",
+  "code_commit": "3a1b8b686d25307e2ede11382857dd6a271b264d",
+  "run_id": 39019970270,
+  "run_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39019970270",
   "status": "completed",
   "conclusion": "success",
   "jobs": [
     {
-      "id": 117357177159,
-      "name": "isolated-mnq-tests",
-      "conclusion": "success"
-    },
-    {
-      "id": 117357177336,
-      "name": "programgarden-offline-parity",
-      "conclusion": "success"
-    },
-    {
-      "id": 117357177350,
-      "name": "terminal-tests",
-      "conclusion": "success"
-    },
-    {
-      "id": 117357177377,
       "name": "stage1-pit-offline",
+      "id": 117359664738,
+      "conclusion": "success"
+    },
+    {
+      "name": "isolated-mnq-tests",
+      "id": 117359664950,
+      "conclusion": "success"
+    },
+    {
+      "name": "programgarden-offline-parity",
+      "id": 117359664954,
+      "conclusion": "success"
+    },
+    {
+      "name": "terminal-tests",
+      "id": 117359664961,
       "conclusion": "success"
     }
   ],
-  "trading_tests": 584,
+  "trading_tests": 585,
   "stage1_tests": 26,
   "pg_sdk_existing_case_groups": 64,
   "pg_w3_hybrid_cases": 5,
@@ -40,5 +40,64 @@
   "next_tests": 66,
   "chromium_tests": 8,
   "typecheck": "PASS",
-  "production_build": "PASS"
+  "production_build": "PASS",
+  "data_package_source_ci": {
+    "version": "beta.ci.receipt.v1",
+    "code_commit": "2634a3c9a3f0e2a0c74325ac0685377c42b43355",
+    "run_id": 39019114235,
+    "run_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39019114235",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 117357177159,
+        "name": "isolated-mnq-tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 117357177336,
+        "name": "programgarden-offline-parity",
+        "conclusion": "success"
+      },
+      {
+        "id": 117357177350,
+        "name": "terminal-tests",
+        "conclusion": "success"
+      },
+      {
+        "id": 117357177377,
+        "name": "stage1-pit-offline",
+        "conclusion": "success"
+      }
+    ],
+    "trading_tests": 584,
+    "stage1_tests": 26,
+    "pg_sdk_existing_case_groups": 64,
+    "pg_w3_hybrid_cases": 5,
+    "actual_handoff_codenode_cases_local": 3,
+    "broker_accounts_accessed": 0,
+    "external_orders": 0,
+    "approved_strategies": 0,
+    "execution_permitted": false,
+    "backend_tests": 245,
+    "next_tests": 66,
+    "chromium_tests": 8,
+    "typecheck": "PASS",
+    "production_build": "PASS"
+  },
+  "followup_local_targeted_tests": 63,
+  "beta_specific_tests": 39,
+  "earlier_delivery_ci_failure": {
+    "run_id": 39019690016,
+    "commit": "60686a31f8e59aa48e2815010998f098b201937f",
+    "test": "test_active_sigkill_standby_takeover_and_restart_blocks",
+    "passed": 583,
+    "failed": 1,
+    "fix_commit": "536fe645d4bc349ee30b05635f54a9dfd29ecfdc",
+    "note": "Short lease assertion used later wall time; now anchored to observed heartbeat. Exact expiry details were not logged, so an original timing root cause is not claimed proven."
+  },
+  "startup_clock_fix": {
+    "commit": "3a1b8b686d25307e2ede11382857dd6a271b264d",
+    "note": "Supervisor samples current UTC after audit preflight before owner acquisition; explicit virtual QA/replay clocks unchanged."
+  }
 }

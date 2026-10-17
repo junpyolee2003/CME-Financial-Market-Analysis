@@ -4,13 +4,24 @@
 
 시작 HEAD `99f3d422d4aaa2a114e6a048d2004617b17ee625`의 작업 지시서·고정 매트릭스·W3 인계/실패 조사·W2 supervisor·결정 스키마·위험 테스트를 검토했다. [Draft PR #3](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/pull/3)의 `beta-offline-20261017-programgarden-handoff`만 갱신했다. 원래 작업트리는 보존하고 원격 blob과 대조한 별도 검증 소스를 사용했다. production/팀원/NASDAQ100/gold 브랜치 병합·변경은 하지 않았다.
 
-구현 커밋 [89e5eb0](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/commit/89e5eb0df316bd19d45373c907833174de82c6c8), 종료 관측 보강 [2634a3c](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/commit/2634a3c9a3f0e2a0c74325ac0685377c42b43355). [최종 소스 CI 39019114235](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39019114235) **4/4 SUCCESS**. 파일별 hash와 소스 범위는 [manifest](BETA_IMPLEMENTATION_MANIFEST_2026-10-17.json), 정확한 CI는 [receipt](BETA_TEST_CI_2026-10-17.json), 데이터 패키지는 [식별](BETA_PACKAGE_2026-10-17.json)을 따른다. 후속 문서/결과 커밋은 테스트한 실행 소스를 변경하지 않는다.
+구현 커밋 [89e5eb0](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/commit/89e5eb0df316bd19d45373c907833174de82c6c8), 종료 관측 보강 [2634a3c](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/commit/2634a3c9a3f0e2a0c74325ac0685377c42b43355). [데이터 패키지 소스 CI 39019114235](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39019114235) **4/4 SUCCESS**. 파일별 hash와 소스 범위는 [manifest](BETA_IMPLEMENTATION_MANIFEST_2026-10-17.json), 정확한 CI는 [receipt](BETA_TEST_CI_2026-10-17.json), 데이터 패키지는 [식별](BETA_PACKAGE_2026-10-17.json)을 따른다. 후속 문서/결과 커밋은 테스트한 실행 소스를 변경하지 않는다.
+
+
+## 후속 CI·lease 시계 검증 — 최종 소스 3a1b8b6
+
+문서 납품60686a3의 CI39019690016에서 기존 W2 짧은 lease 테스트1개가 실패(583pass/1fail)했다. 운영 source 변경 없이 발생했지만 무시하지 않았다. 이 시험은 0.8초 lease의 ACTIVE 관측 후 다시 현재 시각을 읽어 owner 배제를 단정했다. 만료 상세 로그가 없어 당시 타이밍 원인을 확정하지 않는다. 536fe64에서 **관측된 heartbeat 시각의 미만료 lease 배제**를 검사하도록 바꿨고 runtime fencing은 완화하지 않았다.
+
+3a1b8b6은 감사 preflight가 길어지더라도 초기 lease를 미리 소모하지 않도록 검증 후 current UTC를 읽어 owner를 획득한다. 가상 replay/QA의 명시적 시각은 변경하지 않는다. 순서 회귀와 실제 finite RPC lifecycle을 포함한 local63, SDK5가 통과했다.
+
+[후속 최종 CI 39019970270](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39019970270) **4/4 SUCCESS**: trading585+Stage1 26=611,backend245,Next66/type/build,Chromium8,기존PG64+W3 RPC5. Beta39/handoff10은 포함 suite다. 앞부분의 source2634/CI39019114235/610개는 실제 데이터 재생 패키지의 동결 당시 근거이며 삭제하지 않는다. 최신 실행기 source는3a1b8b6, 전체 재생에 사용된 replay/storage/model 소스는 그대로다. 데이터 패키지는 source2634/기존SHA 그대로 보존하며 후속 소스를 실행해 새 시장 데이터나 수익성을 생성했다고 주장하지 않는다.
+
+고정 오프라인 수용23/23·26/26,전체59.5%,G-INT3/4/5 차단,승인0/executionfalse/계좌·외부주문0은 동일하다. 후속 검증의 실패·수정·최종 CI는 [CI receipt](BETA_TEST_CI_2026-10-17.json)와 manifest에 버전 구분해 기록했다.
 
 ## 완료한 코드·실행
 
 | 작업 | 판정 | 실제 근거 |
 | --- | --- | --- |
-| P0 동결·분리·불변조건 | PASS offline | 지정 HEAD·Draft PR 확인, R1 ZIP/226 manifest hash, 11개 구현/결과 파일 명시 반영, 기존 registry·원본 불변 |
+| P0 동결·분리·불변조건 | PASS offline | 지정 HEAD·Draft PR 확인, R1 ZIP/226 manifest hash, 명시적 구현/결과 파일 목록 반영, 기존 registry·원본 불변 |
 | P1 회계 재검증 | PASS accounting / profitability INSUFFICIENT_EVIDENCE | 실제 MNQ R1 4301 개발행, 2325 평가시점, 6개 노출된 WFO, 37개 사전 정의 실험; 원래 12 final/72 outer model 검증, 재학습0 |
 | P2 기존 예측·선택·위험 통합 | PASS offline | 실제 동결 27900 예측·11625 후보, 기존 selector/RiskGate가 전부 FLAT/0으로 거부; 미래/지연/누락/PIT 미확인 계약 시험 |
 | P3 W3 실행 경로 | PASS finite local / G-INT3 BLOCKED | 새 versioned supervisor, W3 lifetime/FULL/audit/명시 checkpoint/close, 기존 ledger 자동 이관 금지, 실제 RPC·소유권 인계·stop/TP·E0·UNKNOWN·손실파일·고장 QA |
