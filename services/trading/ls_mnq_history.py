@@ -8,6 +8,7 @@ and contract history coverage are independently verified.
 from __future__ import annotations
 
 import argparse
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
@@ -165,10 +166,24 @@ class StagingArchive:
     may differ, but that is not enough evidence to pick the right version.
     """
 
+    contract_pattern = CONTRACT  # Execution symbol policy elsewhere is unchanged.
+
+    @contextmanager
+    def _connect(self):
+        # sqlite3.Connection.__exit__ commits but does not close a connection.
+        with closing(sqlite3.connect(self.path, timeout=15.0)) as db:
+            db.execute("PRAGMA synchronous=FULL")
+            with db:
+                yield db
+
+    def _record_page_evidence(self, db, evidence):
+        if evidence is not None:
+            raise HistoryError("PAGE_EVIDENCE_REQUIRES_ANALYSIS_ARCHIVE")
+
     def __init__(self, path: Path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.path, timeout=15.0) as db:
+        with self._connect() as db:
             db.execute("""CREATE TABLE IF NOT EXISTS raw_bars(
                 contract TEXT NOT NULL, interval_minutes INTEGER NOT NULL,
                 local_date TEXT NOT NULL, local_time TEXT NOT NULL,
@@ -202,9 +217,9 @@ class StagingArchive:
 
     def load_checkpoint(self, contract: str) -> dict:
         """Return local cursor state; never print the opaque continuation header."""
-        if not CONTRACT.fullmatch(contract):
+        if not self.contract_pattern.fullmatch(contract):
             raise HistoryError("INVALID_HISTORY_CONTRACT")
-        with sqlite3.connect(self.path, timeout=15.0) as db:
+        with self._connect() as db:
             row = db.execute(
                 """SELECT state,cursor_date,cursor_time,header_key,oldest_local,pages_committed
                    FROM history_checkpoints WHERE contract=? AND interval_minutes=1""",
@@ -227,9 +242,9 @@ class StagingArchive:
                 "oldest_local": oldest, "pages_committed": pages}
 
     def checkpoint_status(self, contract: str) -> str:
-        if not CONTRACT.fullmatch(contract):
+        if not self.contract_pattern.fullmatch(contract):
             raise HistoryError("INVALID_HISTORY_CONTRACT")
-        with sqlite3.connect(self.path, timeout=15.0) as db:
+        with self._connect() as db:
             found = db.execute(
                 "SELECT state FROM history_checkpoints WHERE contract=? AND interval_minutes=1",
                 (contract,)).fetchone()
@@ -237,17 +252,17 @@ class StagingArchive:
 
     def append_page(self, contract: str, rows: list[dict],
                     next_cursor, received_utc: str, provider_timediff=None,
-                    *, checkpoint=None) -> dict:
+                    *, checkpoint=None, page_evidence=None) -> dict:
         """Atomically stage a page; immutable originals and all revisions survive.
 
         A conflicting bar does NOT truncate the history backfill. It is kept
         separately with a revision hash and changed-field names for forensics.
         Fatal response/contract/pagination errors still stop safely.
         """
-        if not CONTRACT.fullmatch(contract):
+        if not self.contract_pattern.fullmatch(contract):
             raise HistoryError("INVALID_HISTORY_CONTRACT")
         added = duplicates = revisions = new_variants = 0
-        with sqlite3.connect(self.path, timeout=15.0) as db:
+        with self._connect() as db:
             for r in rows:
                 key = (contract, 1, r["local_date"], r["local_time"])
                 values = tuple(r[k] for k in BAR_FIELDS)
@@ -309,14 +324,15 @@ class StagingArchive:
                      next_cursor[1] if next_cursor else None,
                      header_key if next_cursor else None, oldest_local,
                      pages_committed, received_utc))
+            self._record_page_evidence(db, page_evidence)
         return {"new_rows": added, "overlapping_rows": duplicates,
                 "quarantined_revision_observations": revisions,
                 "new_revision_variants": new_variants}
 
     def summary(self, contract: str) -> dict:
-        if not CONTRACT.fullmatch(contract):
+        if not self.contract_pattern.fullmatch(contract):
             raise HistoryError("INVALID_HISTORY_CONTRACT")
-        with sqlite3.connect(self.path, timeout=15.0) as db:
+        with self._connect() as db:
             count, start, end, days = db.execute(
                 """SELECT COUNT(*), MIN(local_date||local_time), MAX(local_date||local_time),
                    COUNT(DISTINCT local_date) FROM raw_bars
