@@ -33,7 +33,7 @@ def probe(key,secret,symbol,*,client=None):
         price=float(b['TrdP'])
         if not 0<price<float('inf'):raise ValueError('INVALID_QUOTE')
         return {**receipt,'status':'SNAPSHOT_ONLY','reason':'QUOTE_NOT_CONTINUOUS_OR_REALTIME_ATTESTATION','price':price,
-                'provider_date':b.get('OvsDate'),'provider_time':b.get('TrdTm'),'provider_clock_definition':'UNATTESTED'}
+                'provider_date':b.get('OvsDate') if re.fullmatch(r'\d{8}',str(b.get('OvsDate',''))) else None,'provider_time':b.get('TrdTm') if re.fullmatch(r'\d{6}',str(b.get('TrdTm',''))) else None,'provider_clock_definition':'UNATTESTED'}
     except (httpx.HTTPError,ValueError,KeyError,TypeError):
         return {**receipt,'reason':'SANITIZED_MARKETDATA_FAILURE'}
     finally:

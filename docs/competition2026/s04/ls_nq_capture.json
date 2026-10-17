@@ -1,0 +1,15 @@
+{
+  "symbol": "NQZ26",
+  "role": "ANALYSIS_ONLY",
+  "collected_at_utc": "2026-10-17T11:50:17.715179+00:00",
+  "external_requests": 0,
+  "account_requests": 0,
+  "execution_permitted": false,
+  "continuous_series_verified": false,
+  "real_time_verified": false,
+  "status": "BLOCKED_EXTERNAL",
+  "reason": "MISSING_DEMO_MARKETDATA_CREDENTIALS",
+  "capture_class": "UNATTESTED_QUOTE_NOT_FORWARD_BAR",
+  "independent_oos_bars": 0,
+  "account_access": false
+}

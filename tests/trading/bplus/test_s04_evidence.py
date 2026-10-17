@@ -40,7 +40,7 @@ def test_quote_only_endpoint_identity_and_no_secrets_in_receipt():
     calls=[]
     def response(req):
         calls.append(req)
-        return httpx.Response(200,json={'access_token':'secret-token'} if len(calls)==1 else {'rsp_cd':'00000','o3105OutBlock':{'Symbol':'NQZ26','TrdP':'22000'}})
+        return httpx.Response(200,json={'access_token':'secret-token'} if len(calls)==1 else {'rsp_cd':'00000','o3105OutBlock':{'Symbol':'NQZ26','TrdP':'22000','OvsDate':'secret-token','TrdTm':'secret-key'}})
     with httpx.Client(transport=httpx.MockTransport(response)) as c:r=probe('secret-key','secret-value','NQZ26',client=c)
     assert r['status']=='SNAPSHOT_ONLY' and r['role']=='ANALYSIS_ONLY' and not r['real_time_verified']
     assert 'secret' not in str(r) and r['account_requests']==0 and calls[1].headers['tr_cd']=='o3105'
@@ -85,3 +85,12 @@ def test_acceptance_denominator_and_actual_news_not_overridden_by_goal():
     assert assess(spec,checks,actual_news_rows=0,g_int3='BLOCKED')['stages']['S3']['verified_pct']==0
     with pytest.raises(ValueError,match='ZERO_ACTUAL_NEWS'):assess(spec,{k:v|{'status':'PASS'} for k,v in checks.items()},actual_news_rows=0,g_int3='BLOCKED')
     with pytest.raises(ValueError,match='DENOMINATOR'):assess(spec,{},actual_news_rows=0,g_int3='BLOCKED')
+
+
+def test_multiplicity_correction_and_dependent_fold_warning():
+    from services.trading.bplus.evidence.statistics import holm,fold_sign_diagnostic
+    assert holm([.01,.04,.03])==pytest.approx([.03,.06,.06])
+    r=fold_sign_diagnostic([(str(i),[1.]*6) for i in range(24)])
+    assert all(x['holm_adjusted_p']==.375 and not x['reject_at_05'] for x in r['candidates'])
+    assert not r['validated_statistical_significance']
+    with pytest.raises(ValueError):holm([float('nan')])

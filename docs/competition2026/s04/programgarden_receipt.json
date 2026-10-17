@@ -1,0 +1,170 @@
+{
+  "real_model_parity": {
+    "scope": "REAL_MNQ_EXPOSED_DEVELOPMENT",
+    "cases": [
+      {
+        "case": "5:CFA8:ridge:new_refit",
+        "status": "PASS",
+        "prediction_hash": "504976f65d05905309fde33ea70dea21b1d665ac7b68bf44dd27fd7006696d36"
+      },
+      {
+        "case": "5:CFA8:ridge:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "504976f65d05905309fde33ea70dea21b1d665ac7b68bf44dd27fd7006696d36"
+      },
+      {
+        "case": "5:CFA8:logistic:new_refit",
+        "status": "PASS",
+        "prediction_hash": "58625bf448796a5c584246ac6e9056137655454c297e290a4b96092be863ec5f"
+      },
+      {
+        "case": "5:CFA8:logistic:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "58625bf448796a5c584246ac6e9056137655454c297e290a4b96092be863ec5f"
+      },
+      {
+        "case": "5:CFA8:lightgbm:new_refit",
+        "status": "PASS",
+        "prediction_hash": "53682bdfa064ce7498b9099f6774add131afe5b0fa38fdd30b2ba1d597c44c9b"
+      },
+      {
+        "case": "5:CFA8:lightgbm:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "53682bdfa064ce7498b9099f6774add131afe5b0fa38fdd30b2ba1d597c44c9b"
+      },
+      {
+        "case": "5:CFA8:xgboost:new_refit",
+        "status": "PASS",
+        "prediction_hash": "a004bb9143efaeb3fcb9cebc6e072037b1c5aa19e6cd889972cf1c9b806fd696"
+      },
+      {
+        "case": "5:CFA8:xgboost:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "a004bb9143efaeb3fcb9cebc6e072037b1c5aa19e6cd889972cf1c9b806fd696"
+      },
+      {
+        "case": "15:CFA8:ridge:new_refit",
+        "status": "PASS",
+        "prediction_hash": "9040bf0084360948244b705445bb9371b8c0029e57f6d8a90aeef2b74fbdd4bb"
+      },
+      {
+        "case": "15:CFA8:ridge:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "9040bf0084360948244b705445bb9371b8c0029e57f6d8a90aeef2b74fbdd4bb"
+      },
+      {
+        "case": "15:CFA8:logistic:new_refit",
+        "status": "PASS",
+        "prediction_hash": "47b0436e8afccaaaafa75ba8ec5d672686595fafe57b7591a73865f1059c97dd"
+      },
+      {
+        "case": "15:CFA8:logistic:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "47b0436e8afccaaaafa75ba8ec5d672686595fafe57b7591a73865f1059c97dd"
+      },
+      {
+        "case": "15:CFA8:lightgbm:new_refit",
+        "status": "PASS",
+        "prediction_hash": "b7258046826e7c6685927042f670acd03413cc3fbefd64b5547158a316cf780a"
+      },
+      {
+        "case": "15:CFA8:lightgbm:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "b7258046826e7c6685927042f670acd03413cc3fbefd64b5547158a316cf780a"
+      },
+      {
+        "case": "15:CFA8:xgboost:new_refit",
+        "status": "PASS",
+        "prediction_hash": "013f363e3382a8c06ba97ae1474e3f1fbd6f52923ccbef0e10a63dc6a70ddb81"
+      },
+      {
+        "case": "15:CFA8:xgboost:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "013f363e3382a8c06ba97ae1474e3f1fbd6f52923ccbef0e10a63dc6a70ddb81"
+      },
+      {
+        "case": "60:CFA8:ridge:new_refit",
+        "status": "PASS",
+        "prediction_hash": "163bea72035fcdbb0bba922663d0afc080056089463a3c56f3041aff090114ac"
+      },
+      {
+        "case": "60:CFA8:ridge:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "163bea72035fcdbb0bba922663d0afc080056089463a3c56f3041aff090114ac"
+      },
+      {
+        "case": "60:CFA8:logistic:new_refit",
+        "status": "PASS",
+        "prediction_hash": "e6259ad3ffb44c006fb966fe2862056803208955558deb5771bc70952df9c34d"
+      },
+      {
+        "case": "60:CFA8:logistic:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "e6259ad3ffb44c006fb966fe2862056803208955558deb5771bc70952df9c34d"
+      },
+      {
+        "case": "60:CFA8:lightgbm:new_refit",
+        "status": "PASS",
+        "prediction_hash": "85b7272cf7446c4d5855b1ba34534c9749ae59ac846dda831f5f3b32dae90810"
+      },
+      {
+        "case": "60:CFA8:lightgbm:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "85b7272cf7446c4d5855b1ba34534c9749ae59ac846dda831f5f3b32dae90810"
+      },
+      {
+        "case": "60:CFA8:xgboost:new_refit",
+        "status": "PASS",
+        "prediction_hash": "318204b48e13a566be01bfc41c8bfe847f37a49aba5cf436f4030a22244be25c"
+      },
+      {
+        "case": "60:CFA8:xgboost:frozen_outer",
+        "status": "PASS",
+        "prediction_hash": "318204b48e13a566be01bfc41c8bfe847f37a49aba5cf436f4030a22244be25c"
+      }
+    ],
+    "broker_nodes": 0,
+    "account_requests": 0,
+    "execution_permitted": false
+  },
+  "regression_scripts": [
+    {
+      "script": "scripts/validate_mnq_programgarden.py",
+      "exit_code": 0
+    },
+    {
+      "script": "scripts/validate_bplus_programgarden.py",
+      "exit_code": 0
+    },
+    {
+      "script": "scripts/validate_bplus_numeric_programgarden.py",
+      "exit_code": 0
+    },
+    {
+      "script": "scripts/validate_core_ml_programgarden.py",
+      "exit_code": 0
+    },
+    {
+      "script": "scripts/validate_r1_programgarden.py",
+      "exit_code": 0
+    },
+    {
+      "script": "scripts/validate_w1_programgarden.py",
+      "exit_code": 0
+    },
+    {
+      "script": "scripts/validate_w2_programgarden.py",
+      "exit_code": 0
+    },
+    {
+      "script": "scripts/validate_w2_hybrid.py",
+      "exit_code": 0
+    },
+    {
+      "script": "scripts/validate_w3_hybrid.py",
+      "exit_code": 0
+    }
+  ],
+  "hosted_verified": false,
+  "execution_permitted": false
+}

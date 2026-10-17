@@ -1,0 +1,505 @@
+{
+  "source_plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+  "source_data_hash": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
+  "plan_hash": "ad8e833b191bb1fc2c3ee20ec1a12ba48b8aecc66a0dcfb8fe6b6119dc820470",
+  "full_report_hash": "06c012e2f4b97808cec3237c0fdbd78975809b778c0345b7a84b7771ea13bff9",
+  "actual_new_refits": 12,
+  "new_refits_exact_frozen_model_hash_matches": 12,
+  "original_frozen_models_replayed": 144,
+  "original_frozen_unique_model_time_forecasts": 55800,
+  "development_rows": 4301,
+  "exposed_wfo_times_per_model": 2325,
+  "folds": 6,
+  "comparisons": [
+    {
+      "key": "5:CFA8:ridge",
+      "frozen_wfo": {
+        "net_usd": -2731.5000000000937,
+        "trades": 1066,
+        "turnover_contracts": 2132,
+        "cost2_usd": -5929.500000000094,
+        "cost4_usd": -12325.500000000095,
+        "max_fold_mdd": 0.0137752475395988,
+        "max_fold_cvar95_usd": 114.9545454545455,
+        "mae": 0.0004346777044186286,
+        "brier": 0.25230189072419046,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": -2467.0000000000423,
+        "trades": 1084,
+        "turnover_contracts": 2168,
+        "cost2_usd": -5719.000000000042,
+        "cost4_usd": -12223.000000000042,
+        "max_fold_mdd": 0.01560499999999998,
+        "max_fold_cvar95_usd": 127.60000000000032,
+        "mae": 0.00043512085446409274,
+        "brier": 0.25172022082010975,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": -210.50000000005184,
+      "native_reload_parity": {},
+      "new_model_hash": "d2fcec5e8a080d590532042088cc74b384b24acf1f2a0cbc004eb149c8e3d9e7",
+      "frozen_fold0_model_hash": "d2fcec5e8a080d590532042088cc74b384b24acf1f2a0cbc004eb149c8e3d9e7",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.5019354838709678,
+      "interval90_coverage": 0.8941935483870967
+    },
+    {
+      "key": "5:CFA8:logistic",
+      "frozen_wfo": {
+        "net_usd": -1055.0000000000744,
+        "trades": 673,
+        "turnover_contracts": 1346,
+        "cost2_usd": -3074.0000000000746,
+        "cost4_usd": -7112.000000000075,
+        "max_fold_mdd": 0.007415021656254406,
+        "max_fold_cvar95_usd": 120.88888888888908,
+        "mae": 0.00043217117814570914,
+        "brier": 0.25230189072419046,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": -725.0000000000553,
+        "trades": 609,
+        "turnover_contracts": 1218,
+        "cost2_usd": -2552.0000000000555,
+        "cost4_usd": -6206.0000000000555,
+        "max_fold_mdd": 0.005910289185566131,
+        "max_fold_cvar95_usd": 115.81250000000028,
+        "mae": 0.0004321008745985786,
+        "brier": 0.25198620231829744,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": -522.0000000000191,
+      "native_reload_parity": {},
+      "new_model_hash": "ce71d952db74b2d395e7efced5c5f7b05d4dfc94fb7e76e406f3fd3979115897",
+      "frozen_fold0_model_hash": "ce71d952db74b2d395e7efced5c5f7b05d4dfc94fb7e76e406f3fd3979115897",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.5079569892473118,
+      "interval90_coverage": 0.8890322580645161
+    },
+    {
+      "key": "5:CFA8:lightgbm",
+      "frozen_wfo": {
+        "net_usd": 295.9999999999353,
+        "trades": 572,
+        "turnover_contracts": 1144,
+        "cost2_usd": -1420.0000000000646,
+        "cost4_usd": -4852.000000000065,
+        "max_fold_mdd": 0.005223876866473742,
+        "max_fold_cvar95_usd": 137.33333333333385,
+        "mae": 0.0004321059846895408,
+        "brier": 0.25114435451604034,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": 420.49999999988637,
+        "trades": 562,
+        "turnover_contracts": 1124,
+        "cost2_usd": -1265.5000000001137,
+        "cost4_usd": -4637.500000000114,
+        "max_fold_mdd": 0.007278180454886263,
+        "max_fold_cvar95_usd": 132.00000000000082,
+        "mae": 0.00043154216156356855,
+        "brier": 0.2506757643138357,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": -154.4999999999509,
+      "native_reload_parity": {
+        "return": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 8.131516293641283e-20,
+          "native_sha256": "938f578fa0ad66cafed621ee42f4dc9964e70da77633ed8a4cb5d1af85a95d2f"
+        },
+        "direction": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 1.1102230246251565e-16,
+          "native_sha256": "1678a6fcd4486b70952cec2e25a1d4f0cf45eca66a7494796734c3a9c5dd3830"
+        }
+      },
+      "new_model_hash": "d4e6dca2cad63fa8174ed30c2ff31cc6a610936805d3d0dbac47b30f436796e0",
+      "frozen_fold0_model_hash": "d4e6dca2cad63fa8174ed30c2ff31cc6a610936805d3d0dbac47b30f436796e0",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.5023655913978494,
+      "interval90_coverage": 0.8924731182795699
+    },
+    {
+      "key": "5:CFA8:xgboost",
+      "frozen_wfo": {
+        "net_usd": -691.5000000000194,
+        "trades": 484,
+        "turnover_contracts": 968,
+        "cost2_usd": -2143.5000000000196,
+        "cost4_usd": -5047.500000000019,
+        "max_fold_mdd": 0.0067422019861757,
+        "max_fold_cvar95_usd": 153.000000000001,
+        "mae": 0.0004318982538504482,
+        "brier": 0.2519704322379218,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": -594.5000000000169,
+        "trades": 530,
+        "turnover_contracts": 1060,
+        "cost2_usd": -2184.500000000017,
+        "cost4_usd": -5364.500000000017,
+        "max_fold_mdd": 0.008679305655547531,
+        "max_fold_cvar95_usd": 152.3333333333337,
+        "mae": 0.00043222747879759465,
+        "brier": 0.2517647731839582,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": 40.99999999999727,
+      "native_reload_parity": {
+        "return": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 3.4321403385344576e-11,
+          "native_sha256": "d2787bec7c53b75b813e786b46661e03412cb6395c45f5d8f3fa95b497c0ea56"
+        },
+        "direction": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 7.554879868920672e-08,
+          "native_sha256": "695b81d0f2a125c79ff803151c5bd3e3239e175b63d493299e09ddb95d9b03bc"
+        }
+      },
+      "new_model_hash": "1ab986e2164cab82bfa93626001abd609387b3a59d16303041d203400d1aa859",
+      "frozen_fold0_model_hash": "1ab986e2164cab82bfa93626001abd609387b3a59d16303041d203400d1aa859",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.4924731182795699,
+      "interval90_coverage": 0.8929032258064517
+    },
+    {
+      "key": "15:CFA8:ridge",
+      "frozen_wfo": {
+        "net_usd": -2389.9999999999163,
+        "trades": 644,
+        "turnover_contracts": 1288,
+        "cost2_usd": -4321.999999999916,
+        "cost4_usd": -8185.999999999916,
+        "max_fold_mdd": 0.012155000000000027,
+        "max_fold_cvar95_usd": 213.3333333333339,
+        "mae": 0.0007522406356450336,
+        "brier": 0.25393386205276575,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": -1508.5000000000073,
+        "trades": 647,
+        "turnover_contracts": 1294,
+        "cost2_usd": -3449.5000000000073,
+        "cost4_usd": -7331.500000000007,
+        "max_fold_mdd": 0.011613676665251371,
+        "max_fold_cvar95_usd": 211.66666666666717,
+        "mae": 0.000751690507946598,
+        "brier": 0.2532253406091744,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": -872.499999999909,
+      "native_reload_parity": {},
+      "new_model_hash": "573e33ffd0c4835eb08665d80bc22cba6830feff45c8d5ba224bc8236ab1a504",
+      "frozen_fold0_model_hash": "573e33ffd0c4835eb08665d80bc22cba6830feff45c8d5ba224bc8236ab1a504",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.4976344086021505,
+      "interval90_coverage": 0.8997849462365591
+    },
+    {
+      "key": "15:CFA8:logistic",
+      "frozen_wfo": {
+        "net_usd": -2551.500000000027,
+        "trades": 523,
+        "turnover_contracts": 1046,
+        "cost2_usd": -4120.500000000026,
+        "cost4_usd": -7258.500000000026,
+        "max_fold_mdd": 0.013666674991882899,
+        "max_fold_cvar95_usd": 231.100000000001,
+        "mae": 0.0007412401725221093,
+        "brier": 0.2540359348545023,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": -1563.5000000000628,
+        "trades": 469,
+        "turnover_contracts": 938,
+        "cost2_usd": -2970.5000000000628,
+        "cost4_usd": -5784.500000000063,
+        "max_fold_mdd": 0.01144883738355107,
+        "max_fold_cvar95_usd": 196.62500000000097,
+        "mae": 0.00074141635620936,
+        "brier": 0.2532253406091744,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": -1149.9999999999636,
+      "native_reload_parity": {},
+      "new_model_hash": "9bffc3dee5720493394c3f0df97b400f7dc5f0db64b0ba416d872b775c2019ab",
+      "frozen_fold0_model_hash": "9bffc3dee5720493394c3f0df97b400f7dc5f0db64b0ba416d872b775c2019ab",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.5075268817204301,
+      "interval90_coverage": 0.9027956989247312
+    },
+    {
+      "key": "15:CFA8:lightgbm",
+      "frozen_wfo": {
+        "net_usd": -1429.5000000000387,
+        "trades": 484,
+        "turnover_contracts": 968,
+        "cost2_usd": -2881.5000000000387,
+        "cost4_usd": -5785.500000000039,
+        "max_fold_mdd": 0.010297254729958683,
+        "max_fold_cvar95_usd": 186.10000000000133,
+        "mae": 0.0007425733555404564,
+        "brier": 0.2516668363954182,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": -2491.0000000000114,
+        "trades": 489,
+        "turnover_contracts": 978,
+        "cost2_usd": -3958.0000000000114,
+        "cost4_usd": -6892.000000000011,
+        "max_fold_mdd": 0.017691596491666406,
+        "max_fold_cvar95_usd": 181.0999999999999,
+        "mae": 0.0007432488442055191,
+        "brier": 0.25256552255511033,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": 1076.4999999999727,
+      "native_reload_parity": {
+        "return": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 1.3552527156068805e-19,
+          "native_sha256": "b5a5a72d2a3606ed996c3c3868deaec43c4935a5106fa624ba6114f858bc9aaa"
+        },
+        "direction": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 1.6653345369377348e-16,
+          "native_sha256": "5385afc1ef171c0096e1a29ca0e93ba922a32b228dbe5d043091833d337c2930"
+        }
+      },
+      "new_model_hash": "dbe0a892292a84bd0772f0bea6c12798ce76e484201aa955ff539a64231a91da",
+      "frozen_fold0_model_hash": "dbe0a892292a84bd0772f0bea6c12798ce76e484201aa955ff539a64231a91da",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.49591397849462365,
+      "interval90_coverage": 0.9045161290322581
+    },
+    {
+      "key": "15:CFA8:xgboost",
+      "frozen_wfo": {
+        "net_usd": -2600.0000000000487,
+        "trades": 462,
+        "turnover_contracts": 924,
+        "cost2_usd": -3986.0000000000487,
+        "cost4_usd": -6758.000000000048,
+        "max_fold_mdd": 0.013928564294132917,
+        "max_fold_cvar95_usd": 206.29999999999973,
+        "mae": 0.0007447685200362384,
+        "brier": 0.2532039839425234,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": -1825.5000000000377,
+        "trades": 479,
+        "turnover_contracts": 958,
+        "cost2_usd": -3262.5000000000377,
+        "cost4_usd": -6136.500000000037,
+        "max_fold_mdd": 0.011646381677558604,
+        "max_fold_cvar95_usd": 204.62500000000065,
+        "mae": 0.0007445205193898591,
+        "brier": 0.25164060930469473,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": -723.5000000000109,
+      "native_reload_parity": {
+        "return": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 6.371635326556796e-11,
+          "native_sha256": "68eae9f6943fe815a6a4c264696410b4c521cc0f93d26f5fec4891fc6ab66973"
+        },
+        "direction": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 1.4756953820027618e-07,
+          "native_sha256": "20b59af8d34d1ad0fcc6e233426ce2398fdf39f709de603e3d7c1331f6b309a5"
+        }
+      },
+      "new_model_hash": "bb85389c95616a3f9e2f90834a73c9d775ff466da3a364e890a10312fd5e467d",
+      "frozen_fold0_model_hash": "bb85389c95616a3f9e2f90834a73c9d775ff466da3a364e890a10312fd5e467d",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.47870967741935483,
+      "interval90_coverage": 0.9023655913978494
+    },
+    {
+      "key": "60:CFA8:ridge",
+      "frozen_wfo": {
+        "net_usd": -1836.999999999993,
+        "trades": 199,
+        "turnover_contracts": 398,
+        "cost2_usd": -2433.9999999999927,
+        "cost4_usd": -3627.999999999993,
+        "max_fold_mdd": 0.012050000000000005,
+        "max_fold_cvar95_usd": 445.0000000000031,
+        "mae": 0.0015301182294238244,
+        "brier": 0.2720825376238673,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": -1442.0000000000368,
+        "trades": 199,
+        "turnover_contracts": 398,
+        "cost2_usd": -2039.0000000000368,
+        "cost4_usd": -3233.000000000037,
+        "max_fold_mdd": 0.009294862241298829,
+        "max_fold_cvar95_usd": 407.7499999999965,
+        "mae": 0.0015278543506517786,
+        "brier": 0.2757909855841688,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": -394.9999999999559,
+      "native_reload_parity": {},
+      "new_model_hash": "be18383b84be579a0613a53339137bf19ab1007db9268b406e7e6c8d31f2c5b6",
+      "frozen_fold0_model_hash": "be18383b84be579a0613a53339137bf19ab1007db9268b406e7e6c8d31f2c5b6",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.48301075268817206,
+      "interval90_coverage": 0.8877419354838709
+    },
+    {
+      "key": "60:CFA8:logistic",
+      "frozen_wfo": {
+        "net_usd": 656.4999999999808,
+        "trades": 196,
+        "turnover_contracts": 392,
+        "cost2_usd": 68.49999999998082,
+        "cost4_usd": -1107.5000000000193,
+        "max_fold_mdd": 0.009874999999999967,
+        "max_fold_cvar95_usd": 317.75000000000324,
+        "mae": 0.0014780159919579555,
+        "brier": 0.2720825376238673,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": 503.9999999999596,
+        "trades": 196,
+        "turnover_contracts": 392,
+        "cost2_usd": -84.00000000004042,
+        "cost4_usd": -1260.0000000000405,
+        "max_fold_mdd": 0.007620053190959486,
+        "max_fold_cvar95_usd": 287.9999999999982,
+        "mae": 0.0014769889135128748,
+        "brier": 0.2757909855841688,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": 152.50000000002123,
+      "native_reload_parity": {},
+      "new_model_hash": "41ab2ec2bf167ce4a7f8b7905ec8d68e1643638fb71c1a509f857319f6375049",
+      "frozen_fold0_model_hash": "41ab2ec2bf167ce4a7f8b7905ec8d68e1643638fb71c1a509f857319f6375049",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.52,
+      "interval90_coverage": 0.884731182795699
+    },
+    {
+      "key": "60:CFA8:lightgbm",
+      "frozen_wfo": {
+        "net_usd": -2370.5000000000327,
+        "trades": 184,
+        "turnover_contracts": 368,
+        "cost2_usd": -2922.5000000000327,
+        "cost4_usd": -4026.5000000000327,
+        "max_fold_mdd": 0.010344172466202672,
+        "max_fold_cvar95_usd": 398.74999999999807,
+        "mae": 0.0014747462131535325,
+        "brier": 0.2789417344314921,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": -1423.999999999974,
+        "trades": 194,
+        "turnover_contracts": 388,
+        "cost2_usd": -2005.999999999974,
+        "cost4_usd": -3169.999999999974,
+        "max_fold_mdd": 0.014536175652529959,
+        "max_fold_cvar95_usd": 324.249999999999,
+        "mae": 0.001471785278952368,
+        "brier": 0.27618054951058485,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": -916.5000000000587,
+      "native_reload_parity": {
+        "return": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 4.336808689942018e-19,
+          "native_sha256": "c44a0b694de36ff2efbf21cf33c6b45905bbb4924c503eef6ef61866763c7bb2"
+        },
+        "direction": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 4.440892098500626e-16,
+          "native_sha256": "08ef606e23451629833e9e15d3b9bbcb6cb19cd36ca650890264dcd7f666d468"
+        }
+      },
+      "new_model_hash": "10649734dc82cbad1149746e9990c97af7e454cbd4fbfc1aca22effe6b72852e",
+      "frozen_fold0_model_hash": "10649734dc82cbad1149746e9990c97af7e454cbd4fbfc1aca22effe6b72852e",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.4834408602150538,
+      "interval90_coverage": 0.8993548387096775
+    },
+    {
+      "key": "60:CFA8:xgboost",
+      "frozen_wfo": {
+        "net_usd": -412.99999999999613,
+        "trades": 194,
+        "turnover_contracts": 388,
+        "cost2_usd": -994.9999999999961,
+        "cost4_usd": -2158.999999999996,
+        "max_fold_mdd": 0.010696629213483133,
+        "max_fold_cvar95_usd": 301.0000000000001,
+        "mae": 0.001477004813058862,
+        "brier": 0.2787518974923312,
+        "evaluated_rows": 2325
+      },
+      "baseline": {
+        "net_usd": -1812.0000000000493,
+        "trades": 192,
+        "turnover_contracts": 384,
+        "cost2_usd": -2388.0000000000496,
+        "cost4_usd": -3540.000000000049,
+        "max_fold_mdd": 0.010740650036735078,
+        "max_fold_cvar95_usd": 324.249999999999,
+        "mae": 0.0014730599272408174,
+        "brier": 0.2783682759922589,
+        "evaluated_rows": 2325
+      },
+      "incremental_cost2_usd": 1393.0000000000534,
+      "native_reload_parity": {
+        "return": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 3.58446960047748e-10,
+          "native_sha256": "04bcff711dc5ae2c0f1f73b0516f6479aab88d13010595e94ad614c33761549c"
+        },
+        "direction": {
+          "native_reload_max_error": 0.0,
+          "portable_max_error": 2.2088549711529737e-07,
+          "native_sha256": "51a891ae394cd511d605bdc29c55b44d6d956f6a6616ce9b5287dad8b60ff70d"
+        }
+      },
+      "new_model_hash": "b4e0677a6a91064684057babf3e7788820a8822dbc1ff25f10719dd976457e04",
+      "frozen_fold0_model_hash": "b4e0677a6a91064684057babf3e7788820a8822dbc1ff25f10719dd976457e04",
+      "new_refit_equals_frozen": true,
+      "new_refit_rows": 387,
+      "direction_accuracy": 0.5131182795698924,
+      "interval90_coverage": 0.9010752688172043
+    }
+  ],
+  "status": "INSUFFICIENT_EVIDENCE",
+  "approved_models": 0,
+  "new_independent_rows": 0,
+  "execution_permitted": false
+}

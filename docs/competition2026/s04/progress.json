@@ -1,0 +1,48 @@
+{
+  "baseline": {
+    "S0": 70,
+    "S1": 80,
+    "S2": 85,
+    "S3": 20,
+    "S4": 80,
+    "S5": 5,
+    "S6": 45,
+    "weighted_pct": 59.5
+  },
+  "final": {
+    "S0": 40.0,
+    "S1": 60.0,
+    "S2": 100.0,
+    "S3": 60.0,
+    "S4": 80.0,
+    "S5": 20,
+    "S6": 45
+  },
+  "weights": {
+    "S0": 15,
+    "S1": 15,
+    "S2": 20,
+    "S3": 15,
+    "S4": 15,
+    "S5": 10,
+    "S6": 10
+  },
+  "weighted_total_pct": 62.5,
+  "S0_S4_required_gate_pct": 68.0,
+  "S0_S4_weighted_gate_pct": 70.0,
+  "basis_warning": "S0-S4 fixed gate coverage replaces older subjective estimates. S5=1/5 preparation/data milestones; S6 inherited45,host unverified. Total is provisional mixed-basis engineering evidence,not trading readiness.",
+  "S5_milestones": {
+    "preregistration_and_54000_exposure_ids": "PASS",
+    "first_live_observations": "BLOCKED_EXTERNAL",
+    "preoutcome_forward_predictions": "BLOCKED_EXTERNAL",
+    "mature_independent_labels": "BLOCKED_EXTERNAL",
+    "independent_performance_evidence": "BLOCKED_EXTERNAL"
+  },
+  "axis_progress": {
+    "Axis1": 40,
+    "Axis2_weighted_S1_S5": 69.33333333333333,
+    "Axis3_inherited": 45
+  },
+  "G_INT3": "BLOCKED",
+  "execution_permitted": false
+}

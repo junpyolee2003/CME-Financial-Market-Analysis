@@ -1,0 +1,35 @@
+{
+  "tested_commit": "61bc43cea088762ca770ba13671ab444e64fa392",
+  "run_id": 39030166313,
+  "run_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39030166313",
+  "jobs": [
+    {
+      "id": 117388860947,
+      "name": "terminal-tests",
+      "conclusion": "success"
+    },
+    {
+      "id": 117388861136,
+      "name": "programgarden-offline-parity",
+      "conclusion": "success"
+    },
+    {
+      "id": 117388861164,
+      "name": "isolated-mnq-tests",
+      "conclusion": "success"
+    },
+    {
+      "id": 117388861186,
+      "name": "stage1-pit-offline",
+      "conclusion": "success"
+    }
+  ],
+  "counts": {
+    "trading": 675,
+    "stage1": 29,
+    "backend": 245,
+    "next": 66,
+    "chromium": 8
+  },
+  "execution_permitted": false
+}

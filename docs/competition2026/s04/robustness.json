@@ -1,0 +1,607 @@
+{
+  "method": "ONE_SIDED_FOLD_SIGN_PLUS_HOLM",
+  "candidates": [
+    {
+      "key": "5:CFA8:ridge",
+      "cost2_positive_folds": 0,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 1.0,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "5:CFA8:logistic",
+      "cost2_positive_folds": 0,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 1.0,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "5:CFA8:lightgbm",
+      "cost2_positive_folds": 1,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.984375,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "5:CFA8:xgboost",
+      "cost2_positive_folds": 0,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 1.0,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "15:CFA8:ridge",
+      "cost2_positive_folds": 1,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.984375,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "15:CFA8:logistic",
+      "cost2_positive_folds": 0,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 1.0,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "15:CFA8:lightgbm",
+      "cost2_positive_folds": 1,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.984375,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "15:CFA8:xgboost",
+      "cost2_positive_folds": 0,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 1.0,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "60:CFA8:ridge",
+      "cost2_positive_folds": 2,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.890625,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "60:CFA8:logistic",
+      "cost2_positive_folds": 3,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.65625,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "60:CFA8:lightgbm",
+      "cost2_positive_folds": 0,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 1.0,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "60:CFA8:xgboost",
+      "cost2_positive_folds": 3,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.65625,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "5:TECHNICAL:ridge",
+      "cost2_positive_folds": 0,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 1.0,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "5:TECHNICAL:logistic",
+      "cost2_positive_folds": 0,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 1.0,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "5:TECHNICAL:lightgbm",
+      "cost2_positive_folds": 2,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.890625,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "5:TECHNICAL:xgboost",
+      "cost2_positive_folds": 1,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.984375,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "15:TECHNICAL:ridge",
+      "cost2_positive_folds": 1,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.984375,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "15:TECHNICAL:logistic",
+      "cost2_positive_folds": 0,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 1.0,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "15:TECHNICAL:lightgbm",
+      "cost2_positive_folds": 1,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.984375,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "15:TECHNICAL:xgboost",
+      "cost2_positive_folds": 0,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 1.0,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "60:TECHNICAL:ridge",
+      "cost2_positive_folds": 1,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.984375,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "60:TECHNICAL:logistic",
+      "cost2_positive_folds": 4,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.34375,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "60:TECHNICAL:lightgbm",
+      "cost2_positive_folds": 1,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.984375,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    },
+    {
+      "key": "60:TECHNICAL:xgboost",
+      "cost2_positive_folds": 2,
+      "nonzero_folds": 6,
+      "one_sided_fold_sign_p": 0.890625,
+      "holm_adjusted_p": 1.0,
+      "reject_at_05": false
+    }
+  ],
+  "family_size": 24,
+  "assumptions": "Sign test requires independent symmetric-null fold outcomes; adjacent market folds need not satisfy this.",
+  "validated_statistical_significance": false,
+  "selection_rule": "DIAGNOSTIC_ONLY_NO_APPROVAL",
+  "execution_permitted": false,
+  "reference_baselines_recomputed": {
+    "5": [
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.016773059351963937,
+          "mdd_fraction": 0.017661243171975594,
+          "cvar95_loss_fraction": 0.0015468800078425654,
+          "trade_count": 387,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.017944893272628493,
+          "mdd_fraction": 0.026208072062051113,
+          "cvar95_loss_fraction": 0.0015489695775201852,
+          "trade_count": 385,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.024163599415737314,
+          "mdd_fraction": 0.028738075761016058,
+          "cvar95_loss_fraction": 0.001492216275404619,
+          "trade_count": 387,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.024101537823860708,
+          "mdd_fraction": 0.024101537823860708,
+          "cvar95_loss_fraction": 0.0015069541289678835,
+          "trade_count": 384,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.009248668780952873,
+          "mdd_fraction": 0.017468003691519907,
+          "cvar95_loss_fraction": 0.0014347935693741856,
+          "trade_count": 387,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.043607364589281494,
+          "mdd_fraction": 0.05034091115905914,
+          "cvar95_loss_fraction": 0.0016640901575901122,
+          "trade_count": 382,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.019901623583996053,
+          "mdd_fraction": 0.020832508935226146,
+          "cvar95_loss_fraction": 0.0019572152558830847,
+          "trade_count": 390,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.032200814041662196,
+          "mdd_fraction": 0.033426588977133576,
+          "cvar95_loss_fraction": 0.001967492223470734,
+          "trade_count": 389,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.008908781389840525,
+          "mdd_fraction": 0.014044278316736158,
+          "cvar95_loss_fraction": 0.0009237310950460746,
+          "trade_count": 387,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.024527667282712384,
+          "mdd_fraction": 0.027026364927987157,
+          "cvar95_loss_fraction": 0.0009725522535457623,
+          "trade_count": 384,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.028551006955876868,
+          "mdd_fraction": 0.028551006955876868,
+          "cvar95_loss_fraction": 0.0009509412873337604,
+          "trade_count": 387,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.02485371504808398,
+          "mdd_fraction": 0.027571129173803444,
+          "cvar95_loss_fraction": 0.0009550121065507314,
+          "trade_count": 382,
+          "fees_already_included": true
+        }
+      }
+    ],
+    "15": [
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.004305902349641011,
+          "mdd_fraction": 0.012277936681139967,
+          "cvar95_loss_fraction": 0.00236173454669687,
+          "trade_count": 129,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.016980508982604947,
+          "mdd_fraction": 0.02806487864416396,
+          "cvar95_loss_fraction": 0.002984607240904113,
+          "trade_count": 129,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.012284015091411415,
+          "mdd_fraction": 0.019089471144844383,
+          "cvar95_loss_fraction": 0.002530113646209175,
+          "trade_count": 130,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.029332446511880605,
+          "mdd_fraction": 0.03489640758520529,
+          "cvar95_loss_fraction": 0.003015711596218646,
+          "trade_count": 130,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": 0.003776172654919696,
+          "mdd_fraction": 0.009367261618031142,
+          "cvar95_loss_fraction": 0.002621926473956411,
+          "trade_count": 130,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.025502542787573024,
+          "mdd_fraction": 0.03648001981485638,
+          "cvar95_loss_fraction": 0.0033479387291900364,
+          "trade_count": 129,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.006723942984004805,
+          "mdd_fraction": 0.01719205787073541,
+          "cvar95_loss_fraction": 0.0030484735021640568,
+          "trade_count": 131,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": 0.01347288888095588,
+          "mdd_fraction": 0.01578562615057244,
+          "cvar95_loss_fraction": 0.0023109074837121997,
+          "trade_count": 131,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": 0.003901796367838939,
+          "mdd_fraction": 0.009484514991168758,
+          "cvar95_loss_fraction": 0.0014433615003327958,
+          "trade_count": 130,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.001367101298327844,
+          "mdd_fraction": 0.011100590800314558,
+          "cvar95_loss_fraction": 0.001336679816703741,
+          "trade_count": 129,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.01618485544725856,
+          "mdd_fraction": 0.016271523670277288,
+          "cvar95_loss_fraction": 0.0014494769370021125,
+          "trade_count": 130,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.010436567806706432,
+          "mdd_fraction": 0.014412410909501294,
+          "cvar95_loss_fraction": 0.001537283936542371,
+          "trade_count": 130,
+          "fees_already_included": true
+        }
+      }
+    ],
+    "60": [
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.0011408833506389993,
+          "mdd_fraction": 0.010261256764924953,
+          "cvar95_loss_fraction": 0.004663750314026046,
+          "trade_count": 33,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.016645018112767085,
+          "mdd_fraction": 0.019764287921491097,
+          "cvar95_loss_fraction": 0.004663750314026046,
+          "trade_count": 33,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.007174871359839741,
+          "mdd_fraction": 0.015479426941218843,
+          "cvar95_loss_fraction": 0.005974909226667242,
+          "trade_count": 34,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.017994464940095267,
+          "mdd_fraction": 0.025184006566863815,
+          "cvar95_loss_fraction": 0.0066171935854831936,
+          "trade_count": 34,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": 0.012205983769612017,
+          "mdd_fraction": 0.005158790697751492,
+          "cvar95_loss_fraction": 0.002985342015675943,
+          "trade_count": 34,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.0030542835752648267,
+          "mdd_fraction": 0.0121617129629783,
+          "cvar95_loss_fraction": 0.004132586742248999,
+          "trade_count": 34,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.0037613133947907995,
+          "mdd_fraction": 0.015899472933243897,
+          "cvar95_loss_fraction": 0.005138949469844947,
+          "trade_count": 34,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": 0.010492174663016884,
+          "mdd_fraction": 0.00865742920279211,
+          "cvar95_loss_fraction": 0.004653381576168387,
+          "trade_count": 34,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": 0.008812090523978133,
+          "mdd_fraction": 0.007960622529052386,
+          "cvar95_loss_fraction": 0.0018943963465408468,
+          "trade_count": 33,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.002964373202543058,
+          "mdd_fraction": 0.01015674895359664,
+          "cvar95_loss_fraction": 0.00462763097610184,
+          "trade_count": 33,
+          "fees_already_included": true
+        }
+      },
+      {
+        "NO_TRADE": {
+          "trade_count": 0,
+          "net_compounded_return": 0.0,
+          "mdd_fraction": 0.0,
+          "cvar95_loss_fraction": null
+        },
+        "ALWAYS_LONG": {
+          "net_compounded_return": -0.01175487377796236,
+          "mdd_fraction": 0.011921005283331176,
+          "cvar95_loss_fraction": 0.0024305089820362766,
+          "trade_count": 34,
+          "fees_already_included": true
+        },
+        "MOMENTUM_5M": {
+          "net_compounded_return": -0.006322542403793596,
+          "mdd_fraction": 0.011525895516484641,
+          "cvar95_loss_fraction": 0.002980425913417749,
+          "trade_count": 34,
+          "fees_already_included": true
+        }
+      }
+    ]
+  },
+  "new_independent_rows": 0
+}

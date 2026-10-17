@@ -1,0 +1,17 @@
+{
+  "version": "s04.s3.v1",
+  "actual_gold_news_rows": 0,
+  "actual_news_reaction_rows": 0,
+  "source_news_export": "BLOCKED_EXTERNAL_NOT_PRESENT_IN_LOCAL_OR_TITLE_SEARCH",
+  "numeric_review_scope": "SYNTHETIC_QA_ONLY_RULE_BASED_NOT_FINANCIAL_NLP_MODEL",
+  "macro_event_table_rows": 18,
+  "unique_macro_publications": 3,
+  "macro_label_rows": 15,
+  "nonmissing_macro_reaction_labels": 5,
+  "macro_clock": "PUBLICATION_PLUS_60S_NOT_MEASURED_NEWS_RECEIPT",
+  "execution_permitted": false,
+  "gold_head": "63db5c540d0aab64505fc61ce447ce2143c4380a",
+  "gold_original_unchanged": true,
+  "local_s3_pipeline_tests": 33,
+  "new_numeric_gold_boundary_tests": 7
+}

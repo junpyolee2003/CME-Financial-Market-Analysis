@@ -1,3 +1,7 @@
+## 최신 S0–S4 Work — 2026-10-17
+
+[S0–S4 최종 수용](WORK_S0_S4_FINAL_ACCEPTANCE_2026-10-17.md) · [체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-17_S0_S4.md) · [고정 25개 게이트](s04/acceptance_results.json) · [진척도](s04/progress.json) · [10/18 이관](S04_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md). 브랜치 axis-s0-s5-evidence-hardening-20261017 / Draft PR #4, 기본 코드61bc43c / CI39030166313 4/4성공. 실제12refit해시일치, 기술/CFA144outer모델55800예측재현, actual CodeNode24건, 37전략재생, W2 58+15/W3 9장애, 새W3유한20시점NO_TRADE/STOPPED. Stage고정수용40/60/100/60/80, 전체잠정62.5(기준차이명시). **실제NQ/뉴스/독립Forward0, LS공식시계·최종영속호스트미확인. execution_permitted=false, approved0, G_INT3 BLOCKED, coupon pending.** 기존 마일스톤 추정/이전 이관표를 이번 실제 수용률로 오인하지 않는다.
+
 # Latest Beta lease-clock followup — 2026-10-17
 
 Latest runtime source **3a1b8b686d25307e2ede11382857dd6a271b264d**, [CI39019970270](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39019970270) all4SUCCESS: trading585+Stage1 26=611,API245,Next66/type/build,Chromium8,PG64+W3 RPC5. Local targeted63/Beta39 pass. Prior doc-delivery CI39019690016 had1 existing short-lease assertion failure; test536fe64 anchors it to observed heartbeat, and source3a1b8b6 samples current time after audit preflight. Fencing/risk/approval locks unchanged. Failure details retained, no production timing cause or historical SQLite cause claimed proven.
@@ -530,5 +534,6 @@ Work's deliverable **before the tournament** is a thoroughly tested, operational
 실제 MNQ 31,809행에 공식 CPI PIT 특징 2개를 결합했습니다. 5분 6,356행·15분 2,116행, 소스·시리즈 판정 101항목, 실제 출력 2회 해시 재현 완료. LS 시간 정의·특별 세션·무거래/롤오버 한계로 최종 Stage 1은 **BLOCKED**이며 연구·주문 승인은 없습니다. 실데이터는 별도 제공하며 Git에는 코드·검증 메타데이터만 반영합니다.
 
 [최종 판정서](AXIS2_STAGE1_ABC_FINAL_2026-10-15.md) · [재현 실행기](AXIS2_STAGE1_RUNNER.md)
+
 
 
