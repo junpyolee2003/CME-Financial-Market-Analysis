@@ -276,7 +276,7 @@ def test_s0_nq_historical_backfill_never_promotes_close_time_as_live_model_input
        'roll_policy_id':'QA','adjustment_policy_id':'UNADJUSTED','bar_label':'UTC_CLOSE',
        'source_role':'NQ_CONTINUOUS_ANALYTICAL'}
     cal=copy.deepcopy(CAL)
-    cal['sessions'][0]['intervals_utc']=[[T,(T+timedelta(minutes=15)).isoformat()]]
+    cal['sessions'][0]['intervals_utc']=[[T.isoformat(),(T+timedelta(minutes=15)).isoformat()]]
     frames,status=run(path,m,cal,{'source_sha256':'c'*64,'policy_id':'QA','rolls':[]})
     assert status['late_at_close_source_rows']==15
     assert status['online_nq_feature_promotion_approved'] is False
