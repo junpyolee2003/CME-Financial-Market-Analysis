@@ -101,8 +101,12 @@ def test_active_sigkill_standby_takeover_and_restart_blocks(tmp_path):
     standby.start();wait_state(tmp_path/'B.json','STANDBY')
     os.kill(active.pid,signal.SIGKILL);active.join(5);assert active.exitcode==-signal.SIGKILL
     b=wait_state(tmp_path/'B.json','ACTIVE');assert b['fence']>a['fence']
+    # Assert the lease contract AT the observed successful heartbeat. Using
+    # wall-clock "now" after spawn/status deserialization can legitimately be
+    # beyond this intentionally short 0.8s lease on a loaded CI runner.
+    observed_heartbeat=datetime.fromisoformat(b['at_utc'])
     with pytest.raises(RuntimeError,match='ALREADY_ACTIVE'):
-        runtime(tmp_path,initialize=False,owner='A-restart',now=datetime.now(timezone.utc),lease_seconds=.8)
+        runtime(tmp_path,initialize=False,owner='A-restart',now=observed_heartbeat,lease_seconds=.8)
     standby.terminate();standby.join(5)
     assert standby.exitcode==0
 
@@ -276,3 +280,4 @@ def test_late_rpc_callback_cannot_commit_after_owner_takeover(tmp_path):
     with current.store.transaction() as db:assert db.execute('SELECT status FROM w2_requests WHERE request_id=?',('late-rpc',)).fetchone()[0]=='PENDING'
     assert current.dispatch(request)['payload']['decision'] is None
     with current.store.transaction() as db:assert db.execute('SELECT status FROM w2_requests WHERE request_id=?',('late-rpc',)).fetchone()[0]=='DONE'
+
