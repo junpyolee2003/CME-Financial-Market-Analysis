@@ -264,7 +264,7 @@ def test_s0_nq_historical_backfill_never_promotes_close_time_as_live_model_input
     from services.trading.bplus.quant.r1.nq_pipeline import run
     rows=[]
     for i in range(15):
-        dt=datetime.fromisoformat(T)+timedelta(minutes=i+1)
+        dt=T+timedelta(minutes=i+1)
         rows.append(nqrow(dt.isoformat(),roll_policy_id='QA',
                           received_at=(dt+timedelta(minutes=30)).isoformat(),
                           available_at=(dt+timedelta(minutes=31)).isoformat()))
