@@ -33,6 +33,8 @@ def normalize(row):
              ('classifiedAt', 'storedAt'), ('storedAt', 'pushedAt'))
     for earlier, later in pairs:
         if row.get(earlier) is not None and row.get(later) is not None:
+            if later == 'pushedAt' and row.get('receivedAt') and timestamp(row[later]) < timestamp(row['receivedAt']):
+                continue  # Previous version push is not proof of this revision's delivery.
             if timestamp(row[later]) < timestamp(row[earlier]):
                 raise ValueError('NEWS_CLOCK_ORDER_INVALID')
     if row.get('correctedAt') is not None and row.get('receivedAt') is not None:
