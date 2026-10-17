@@ -166,5 +166,148 @@
     "PASS_CI": "CI in review branch passed; it does not imply end-to-end production readiness",
     "PENDING": "Not implemented or not evidence-validated; no stage-full 100% until cleared",
     "PASS_USER_LOCAL_EVIDENCE": "User-run WSL ext4 outputs, not remote CI. G-INT3 BLOCKED"
+  },
+  "by_stage_pre_pg_checks": {
+    "S0": [
+      {
+        "name": "Macro/NQ frozen analytical API and dashboard tests",
+        "status": "PASS_CI_PRIOR",
+        "scope": "Existing Axis1/terminal suites"
+      },
+      {
+        "name": "Unknown/stale macro/NQ signal prevents trade eligibility in combined shadow path",
+        "status": "PENDING"
+      },
+      {
+        "name": "Versioned handoff documents observed_at and unavailable macro without fabricated PIT",
+        "status": "PENDING"
+      }
+    ],
+    "S1": [
+      {
+        "name": "Existing MNQ 5m source hash, segment and archive validation",
+        "status": "PASS_USER_LOCAL_EVIDENCE"
+      },
+      {
+        "name": "Stage1 dataset/revision/DST/gap QA GitHub tests",
+        "status": "PASS_CI"
+      },
+      {
+        "name": "One authoritative offline input->predictor boundary with blocked late/incomplete bars",
+        "status": "PENDING"
+      }
+    ],
+    "S2": [
+      {
+        "name": "Saved model inference and lineage synthetic QA",
+        "status": "PASS_CI"
+      },
+      {
+        "name": "72 ProgramGarden SDK representative model parity, previously existing proof",
+        "status": "PASS_CI_PRIOR"
+      },
+      {
+        "name": "W3 hybrid actual SDK synthetic QA",
+        "status": "PASS_CI"
+      },
+      {
+        "name": "Frozen R1 integrated handoff with missing-feature and approval gate assertions",
+        "status": "PENDING"
+      }
+    ],
+    "S3": [
+      {
+        "name": "Unavailable real news is explicitly RESEARCH_ONLY and PIT false in decision schema handoff",
+        "status": "PASS_CI"
+      },
+      {
+        "name": "News missing/stale -> no-trade with lifecycle end-to-end QA",
+        "status": "PENDING"
+      },
+      {
+        "name": "Versioned adapter/placeholder with strict source and event timestamp requirements",
+        "status": "PENDING"
+      }
+    ],
+    "S4": [
+      {
+        "name": "RiskGate E0 stop/TP dedup/fencing and W2 synthetic QA",
+        "status": "PASS_CI"
+      },
+      {
+        "name": "W3 storage 9-case spawn fault QA and local ext4 replay",
+        "status": "PASS_USER_LOCAL_EVIDENCE"
+      },
+      {
+        "name": "W3 versioned operational supervisor integration",
+        "status": "PENDING"
+      },
+      {
+        "name": "Integrated W3 owner restart, stop-first, UNKNOWN, C+ test suite",
+        "status": "PENDING"
+      },
+      {
+        "name": "Explicit no real or demo execution path + portable negative tests",
+        "status": "PENDING"
+      }
+    ],
+    "S5": [
+      {
+        "name": "Short signed PnL formula and regression CI",
+        "status": "PASS_CI"
+      },
+      {
+        "name": "R1 exposed development economic restudy and frozen v1 separation",
+        "status": "PENDING"
+      },
+      {
+        "name": "No-approved-model independent OOS zero -> NO_TRADE gate in integrated service",
+        "status": "PENDING"
+      }
+    ],
+    "S6": [
+      {
+        "name": "WSL2 ext4 first full W3 replay, QA, normal shutdown/restart",
+        "status": "PASS_USER_LOCAL_EVIDENCE"
+      },
+      {
+        "name": "W3 local ProgramGarden SDK hybrid QA",
+        "status": "PASS_CI"
+      },
+      {
+        "name": "Versioned finite local W3 shadow runner with safe lifecycle",
+        "status": "PENDING"
+      },
+      {
+        "name": "Evidence-bound actual W3 export from new local replay (or explicit blocked)",
+        "status": "PENDING"
+      },
+      {
+        "name": "GitHub CI, Work closeout and ProgramGarden tomorrow import contract",
+        "status": "PENDING"
+      }
+    ]
+  },
+  "pre_pg_progress_calculation": {
+    "rule": "Count PASS_* statuses in every fixed acceptance array; PENDING/FAILED/BLOCKED count zero. Ratios measure only pre-PG offline-betareadiness, not full stage validity, data coverage, strategy alpha, independent OOS or cloud authorization.",
+    "functions": "stage_percent=100*passing_stage_checks/total_stage_checks; work_percent=100*passing_P0_P5_criteria/total_P0_P5_criteria",
+    "current_stage_passed": {
+      "S0": 1,
+      "S1": 2,
+      "S2": 3,
+      "S3": 1,
+      "S4": 2,
+      "S5": 1,
+      "S6": 2
+    },
+    "stage_total": {
+      "S0": 3,
+      "S1": 3,
+      "S2": 4,
+      "S3": 3,
+      "S4": 5,
+      "S5": 3,
+      "S6": 5
+    }
   }
 }
