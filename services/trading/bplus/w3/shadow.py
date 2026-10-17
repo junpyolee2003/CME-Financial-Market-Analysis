@@ -16,6 +16,8 @@ import time
 
 from .replay import run as replay
 from .supervisor import atomic_status
+from ..w2.storage import _sync_dir
+import os
 from ..w1.contracts import timestamp
 from ..validation import content_hash
 
@@ -58,6 +60,26 @@ def input_gate(inputs, decision_time_utc, *, max_age_seconds=300):
 
 
 class OperatorStop(RuntimeError): pass
+
+
+def read_status(out):
+    """Prefer a hash-checked immutable terminal receipt over a cached heartbeat."""
+    out=Path(out);terminal=out/'terminal_receipt.json'
+    if terminal.exists():
+        result=json.loads(terminal.read_text())
+        if result.get('receipt_hash') != content_hash({k:v for k,v in result.items() if k!='receipt_hash'}):
+            raise ValueError('BETA_TERMINAL_RECEIPT_HASH_MISMATCH')
+        if result.get('execution_permitted') is not False or result.get('G_INT3')!='BLOCKED':
+            raise ValueError('BETA_STATUS_EXECUTION_LOCK_REQUIRED')
+        return result
+    result=json.loads((out/'status.json').read_text())
+    if result.get('state')=='ACTIVE':
+        observed=timestamp(result['observed_at_utc'])
+        age=(datetime.now(timezone.utc)-observed).total_seconds()
+        if not 0<=age<=10:
+            return dict(version='beta.shadow.health.v1',state='BLOCKED_STALE_OBSERVABILITY',
+                        execution_permitted=False,G_INT3='BLOCKED')
+    return result
 
 
 def run(study, archive, out, *, seconds=600, max_events=20, stop_path=None):
@@ -107,15 +129,27 @@ def run(study, archive, out, *, seconds=600, max_events=20, stop_path=None):
         raise
     finally:
         for sig, handler in previous.items(): signal.signal(sig, handler)
-    receipt['receipt_hash'] = content_hash(receipt); atomic_status(status_path, receipt)
+    receipt['receipt_hash'] = content_hash(receipt)
+    # A terminal proof is written once, separately from the replaceable heartbeat.
+    # Observers never infer continued execution from an old ACTIVE heartbeat.
+    with (out/'terminal_receipt.json').open('x') as stream:
+        os.chmod(stream.name,0o600)
+        json.dump(receipt,stream,sort_keys=True,indent=2);stream.write('\n')
+        stream.flush();os.fsync(stream.fileno())
+    _sync_dir(out);atomic_status(status_path, receipt)
+    if read_status(out)!=receipt:raise ValueError('BETA_TERMINAL_WRITE_READBACK_FAILED')
     return receipt
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ('study','archive','out'): p.add_argument('--'+name, required=True)
+    for name in ('study','archive','out'): p.add_argument('--'+name)
+    p.add_argument('--inspect',help='Read-only terminal proof / heartbeat health; starts no worker')
     p.add_argument('--seconds', type=float, default=600); p.add_argument('--max-events', type=int, default=20)
     p.add_argument('--stop-path'); a = p.parse_args()
+    if a.inspect:
+        print(json.dumps(read_status(a.inspect),sort_keys=True,indent=2));return
+    if not all((a.study,a.archive,a.out)):p.error('--study --archive --out are required for a finite replay')
     print(json.dumps(run(a.study,a.archive,a.out,seconds=a.seconds,max_events=a.max_events,
                          stop_path=a.stop_path), sort_keys=True, indent=2))
 

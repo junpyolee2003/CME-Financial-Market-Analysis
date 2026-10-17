@@ -11,7 +11,7 @@ import urllib.request
 import pytest
 
 from services.trading.bplus.w3.supervisor import open_runtime, supervise, OfflineLoopbackServer
-from services.trading.bplus.w3.shadow import input_gate, run as shadow
+from services.trading.bplus.w3.shadow import input_gate, run as shadow, read_status
 from services.trading.bplus.w3.audit_verify import verify
 from services.trading.bplus.w3.storage import Audit
 from services.trading.bplus.w2.storage import StorageBlocked
@@ -211,11 +211,29 @@ def test_shadow_bounded_lifecycle_missing_news_and_deterministic_decisions(tmp_p
     a=shadow('SYNTHETIC_STUDY','SYNTHETIC_ARCHIVE',tmp_path/'one',max_events=2)
     b=shadow('SYNTHETIC_STUDY','SYNTHETIC_ARCHIVE',tmp_path/'two',max_events=2)
     assert a['completed']==2 and a['core_lineage_hash']==b['core_lineage_hash']
+    # A cached/late ACTIVE heartbeat cannot override a completed immutable proof.
+    (tmp_path/'one'/'status.json').write_text(json.dumps({'state':'ACTIVE'}))
+    assert read_status(tmp_path/'one')==a
+    assert read_status(tmp_path/'two')==b
     assert 'NEWS_UNAVAILABLE' in a['gate']['blockers']
     with pytest.raises(ValueError):shadow('x','x',tmp_path/'one')
     stop=tmp_path/'stop';stop.touch()
     stopped=shadow('x','x',tmp_path/'stopped',stop_path=stop)
     assert stopped['state']=='STOPPED_BY_OPERATOR_OR_DEADLINE' and stopped['completed']==0
+
+
+def test_health_rejects_old_heartbeat_and_tampered_terminal(tmp_path):
+    (tmp_path/'status.json').write_text(json.dumps(dict(state='ACTIVE',observed_at_utc=T.isoformat())))
+    # Guaranteed old relative to this explicitly supplied fixture, no sleep.
+    from services.trading.bplus.w3 import shadow as module
+    class Clock:
+        @staticmethod
+        def now(tz):return T+timedelta(seconds=11)
+    original=module.datetime;module.datetime=Clock
+    try:assert read_status(tmp_path)['state']=='BLOCKED_STALE_OBSERVABILITY'
+    finally:module.datetime=original
+    (tmp_path/'terminal_receipt.json').write_text(json.dumps({'receipt_hash':'forged'}))
+    with pytest.raises(ValueError,match='RECEIPT_HASH'):read_status(tmp_path)
 
 
 @pytest.mark.parametrize('limit', [0,-1,2326,True])
