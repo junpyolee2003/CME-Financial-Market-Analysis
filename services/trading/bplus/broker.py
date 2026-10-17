@@ -142,6 +142,17 @@ class BPlusFakeBroker(FakeBroker):
         with self.db() as db:
             self.check_fence(db,now);self._protect(db,price,price,price,now)
             self._mark(db,price,now)
+    def protect_bar(self,bar,now):
+        """Completed one-minute OHLC protective checks; never creates a fill.
+
+        Stop-first conservatism applies when both boundaries occur inside the
+        minute. New entries still use the existing completed-five-minute path.
+        """
+        if utc(bar.close_time)>utc(now):raise ValueError('PROTECTION_BAR_FUTURE')
+        with self.db() as db:
+            self.check_fence(db,now)
+            self._protect(db,bar.open,bar.high,bar.low,bar.close_time)
+            self._mark(db,bar.close,bar.close_time)
     def _protect(self,db,open_price,high,low,at):
         pos=self.get(db,'position')
         if not pos:return
@@ -223,11 +234,12 @@ class BPlusFakeBroker(FakeBroker):
             self._protect(db,bar.open,bar.high,bar.low,t);self._mark(db,bar.close,t)
             self.set(db,'last_bar',t.isoformat())
         return True
-    def halt(self,reason='USER_KILL_SWITCH'):
+    def halt(self,reason='USER_KILL_SWITCH',*,now=None):
         with self.db() as db:
+            if now is not None:self.check_fence(db,now)
             self.set(db,'halted',True);self.set(db,'halt_reason',reason)
             db.execute("UPDATE paper_orders SET status='CANCELED' WHERE status IN ('ACKNOWLEDGED','PARTIAL')")
-            self.event(db,'HALTED',{'reason':reason,'scope':'FAKE_ONLY'})
+            self.event(db,'HALTED',{'reason':reason,'scope':'FAKE_ONLY'},utc(now) if now is not None else None)
     def tighten_stop(self,lot_id,new_stop,now,*,reviewed_policy_hash):
         with self.db() as db:
             self.check_fence(db,now);pos=self.get(db,'position')

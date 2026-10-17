@@ -24,7 +24,7 @@ class BPlusEngine:
             defaults={'bplus_strategy_health':{},'bplus_health_seq':0,'bplus_signals':{},'bplus_registry_hash':content_hash(self.registry)}
             for k,v in defaults.items():db.execute('INSERT OR IGNORE INTO paper_state VALUES(?,?)',(k,json.dumps(v)))
             if broker.get(db,'bplus_registry_hash')!=content_hash(self.registry):raise ValueError('PINNED_STRATEGY_REGISTRY_MISMATCH')
-    def cycle(self,now,frames,layers,bridge,*,regime,event_reaction='UNCERTAIN',events=(),early_exit_event=None,fill_bar=None,fill_limit=None,behavior='ACKNOWLEDGED'):
+    def cycle(self,now,frames,layers,bridge,*,regime,event_reaction='UNCERTAIN',events=(),early_exit_event=None,fill_bar=None,fill_limit=None,behavior='ACKNOWLEDGED',research_candidates=()):
         now=utc(now);b=self.broker;b.renew(now)
         # Process prior positions, hard exits and execution reconciliation FIRST.
         if fill_bar is not None:b.on_bar(fill_bar,fill_limit=fill_limit)
@@ -90,6 +90,12 @@ class BPlusEngine:
             stop=candidates[0]['stop_points'] if candidates else 1.
             target=candidates[0]['target_points'] if candidates else 1.
             params=b.params(db,snap['equity_usd'],self.risk_fraction,stop,target)
+        # Numeric model candidates enter the SAME selector and independent risk
+        # path. This boundary cannot grant registry scope or bypass technical
+        # confirmation: externally supplied evidence is research-only, always.
+        for item in research_candidates:
+            if item.get('release_status')!='RESEARCH':raise ValueError('EXTERNAL_CANDIDATE_RESEARCH_ONLY')
+            candidates.append({**item,'release_status':'RESEARCH','approval_scope':'RESEARCH_ONLY','gates':{}})
         decision=portable_decide({'fixture':self.fixture,'regime':regime,'candidates':candidates,'data_blockers':blocks,'weekly_urgent':weekly['urgent_evaluation'],'risk':params})
         selected=decision['selection']['selected']
         signal={'side':decision['side'],'quantity':decision['quantity'],'setup_id':selected['setup_id'] if selected else None,
