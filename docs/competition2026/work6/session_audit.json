@@ -1,0 +1,441 @@
+{
+  "version": "work6.ordered.reaudit.v1",
+  "recorded_at_utc": "2026-10-17T18:00:17.276667+00:00",
+  "recorded_at_kst": "2026-10-18T03:00:17.276667+09:00",
+  "audited_head": "d00f7ae2f9607e23056954190142b0470f31d892",
+  "audited_base_ci": {
+    "run_id": 39050525271,
+    "jobs_success": 4,
+    "jobs_required": 4
+  },
+  "formal_acceptance_before": {
+    "PASS": 18,
+    "BLOCKED_EXTERNAL": 7,
+    "required": 25
+  },
+  "formal_acceptance_after": {
+    "PASS": 18,
+    "BLOCKED_EXTERNAL": 7,
+    "required": 25
+  },
+  "formal_gate_promotions": 0,
+  "acceptance_sha256": "53ca8464b8ce0de94492c3764fba8622c99870bf660171f8747f174ea780cac3",
+  "progress_sha256": "5c4ad9092d329abe1e320eadbbaa501e19b7b698656dfb50655cdff144810989",
+  "stage_progress": {
+    "S0": 60,
+    "S1": 60,
+    "S2": 100,
+    "S3": 60,
+    "S4": 80,
+    "S5": 20,
+    "S6": 45
+  },
+  "axis_progress": {
+    "Axis1": 60,
+    "Axis2_weighted_S1_S5": 69.33333333333333,
+    "Axis3_inherited": 45
+  },
+  "weighted_engineering_pct": 65.5,
+  "basis": "S0-S4 fixed gate coverage; S5 preregistration-only; S6 inherited. Not trading readiness.",
+  "steps": [
+    {
+      "step": "01_repository",
+      "status": "PASS",
+      "finding": "HEAD unchanged from handoff; PR4 open/draft/unmerged; baseline CI39050525271 all4 jobs success.",
+      "stages_after": {
+        "S0": 60,
+        "S1": 60,
+        "S2": 100,
+        "S3": 60,
+        "S4": 80,
+        "S5": 20,
+        "S6": 45
+      },
+      "axes_after": {
+        "Axis1": 60,
+        "Axis2_weighted_S1_S5": 69.33333333333333,
+        "Axis3_inherited": 45
+      }
+    },
+    {
+      "step": "02_S0",
+      "status": "BLOCKED_EXTERNAL",
+      "finding": "Customary exchange roll schedule is not the LS adjusted continuous chain; retrospective macro retrieval is not original first receipt.",
+      "stages_after": {
+        "S0": 60,
+        "S1": 60,
+        "S2": 100,
+        "S3": 60,
+        "S4": 80,
+        "S5": 20,
+        "S6": 45
+      },
+      "axes_after": {
+        "Axis1": 60,
+        "Axis2_weighted_S1_S5": 69.33333333333333,
+        "Axis3_inherited": 45
+      }
+    },
+    {
+      "step": "03_S1",
+      "status": "BLOCKED_EXTERNAL",
+      "finding": "Public LS catalog reachable but details returned upstream failure; no START/END/timezone/timediff attestation. No actual LS roll or product/date special-session validation.",
+      "stages_after": {
+        "S0": 60,
+        "S1": 60,
+        "S2": 100,
+        "S3": 60,
+        "S4": 80,
+        "S5": 20,
+        "S6": 45
+      },
+      "axes_after": {
+        "Axis1": 60,
+        "Axis2_weighted_S1_S5": 69.33333333333333,
+        "Axis3_inherited": 45
+      }
+    },
+    {
+      "step": "04_S3",
+      "status": "BLOCKED_EXTERNAL",
+      "finding": "No new authorized Gold NewsItem metadata export; committed actual news/reaction counts remain0. Narrow filename search is not proof no export exists anywhere.",
+      "stages_after": {
+        "S0": 60,
+        "S1": 60,
+        "S2": 100,
+        "S3": 60,
+        "S4": 80,
+        "S5": 20,
+        "S6": 45
+      },
+      "axes_after": {
+        "Axis1": 60,
+        "Axis2_weighted_S1_S5": 69.33333333333333,
+        "Axis3_inherited": 45
+      }
+    },
+    {
+      "step": "05_S4",
+      "status": "BLOCKED_EXTERNAL",
+      "finding": "120s smoke is handoff-reported, raw receipt not available. 24h process start is not completion. Work overlay is not user WSL2.",
+      "stages_after": {
+        "S0": 60,
+        "S1": 60,
+        "S2": 100,
+        "S3": 60,
+        "S4": 80,
+        "S5": 20,
+        "S6": 45
+      },
+      "axes_after": {
+        "Axis1": 60,
+        "Axis2_weighted_S1_S5": 69.33333333333333,
+        "Axis3_inherited": 45
+      }
+    },
+    {
+      "step": "06_ProgramGarden",
+      "status": "PASS_STATIC_ONLY",
+      "finding": "Pinned bundle and actual exported JSON match semantically; CodeNode execution/hosted/localhost/scheduling NOT_RUN. G-INT4 remains blocked; G-INT5 no paid deployment.",
+      "stages_after": {
+        "S0": 60,
+        "S1": 60,
+        "S2": 100,
+        "S3": 60,
+        "S4": 80,
+        "S5": 20,
+        "S6": 45
+      },
+      "axes_after": {
+        "Axis1": 60,
+        "Axis2_weighted_S1_S5": 69.33333333333333,
+        "Axis3_inherited": 45
+      }
+    },
+    {
+      "step": "07_S5",
+      "status": "BLOCKED_EXTERNAL",
+      "finding": "Preregistration, exposure index and ForwardLedger already implemented. No new independent forward prediction or mature label evidence; approvals0.",
+      "stages_after": {
+        "S0": 60,
+        "S1": 60,
+        "S2": 100,
+        "S3": 60,
+        "S4": 80,
+        "S5": 20,
+        "S6": 45
+      },
+      "axes_after": {
+        "Axis1": 60,
+        "Axis2_weighted_S1_S5": 69.33333333333333,
+        "Axis3_inherited": 45
+      }
+    },
+    {
+      "step": "08_minimal_change",
+      "status": "PASS_LOCAL_TESTS",
+      "finding": "One file-only static auditor and12 synthetic adversarial tests; selected regression82 PASS. Delivery CI recorded separately after push.",
+      "stages_after": {
+        "S0": 60,
+        "S1": 60,
+        "S2": 100,
+        "S3": 60,
+        "S4": 80,
+        "S5": 20,
+        "S6": 45
+      },
+      "axes_after": {
+        "Axis1": 60,
+        "Axis2_weighted_S1_S5": 69.33333333333333,
+        "Axis3_inherited": 45
+      }
+    }
+  ],
+  "gates": [
+    {
+      "stage": "S0",
+      "gate": "LS_NQ_MARKETDATA_ENTITLEMENT_CHECKED",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/work3/ls_nq_mnq_sanitized_audit_2026-10-17.json"
+    },
+    {
+      "stage": "S0",
+      "gate": "NQ_CONTRACT_ROLL_SESSION_VERIFIED",
+      "before": "BLOCKED_EXTERNAL",
+      "after": "BLOCKED_EXTERNAL",
+      "existing_artifact": "docs/competition2026/work3/official_session_receipt.json"
+    },
+    {
+      "stage": "S0",
+      "gate": "MACRO_RELEASE_RECEIPT_VINTAGES_AUDITED",
+      "before": "BLOCKED_EXTERNAL",
+      "after": "BLOCKED_EXTERNAL",
+      "existing_artifact": "docs/competition2026/work3/macro_vintage_receipt.json"
+    },
+    {
+      "stage": "S0",
+      "gate": "ASOF_MODEL_STRATEGY_PROVENANCE_REPRODUCED",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/source_receipt.json"
+    },
+    {
+      "stage": "S0",
+      "gate": "S0_NEGATIVE_CASES_PASS",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/test_receipt.json"
+    },
+    {
+      "stage": "S1",
+      "gate": "LS_31809_ROW_READONLY_REPLAY",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/source_receipt.json"
+    },
+    {
+      "stage": "S1",
+      "gate": "LS_BAR_TIMEZONE_ENDLABEL_ATTESTED",
+      "before": "BLOCKED_EXTERNAL",
+      "after": "BLOCKED_EXTERNAL",
+      "existing_artifact": "docs/competition2026/work3/official_session_receipt.json"
+    },
+    {
+      "stage": "S1",
+      "gate": "DST_SPECIAL_SESSION_ROLLOVER_VALIDATED",
+      "before": "BLOCKED_EXTERNAL",
+      "after": "BLOCKED_EXTERNAL",
+      "existing_artifact": "docs/competition2026/work3/official_session_receipt.json"
+    },
+    {
+      "stage": "S1",
+      "gate": "BAR_REVISION_AND_MISSINGNESS_QUARANTINE",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/source_receipt.json"
+    },
+    {
+      "stage": "S1",
+      "gate": "S1_PIT_QA_PASS",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/source_receipt.json"
+    },
+    {
+      "stage": "S2",
+      "gate": "TRAIN_DEV_EXPOSURE_HASHES_FROZEN",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/ml_summary.json"
+    },
+    {
+      "stage": "S2",
+      "gate": "MODEL_BASELINE_4X3_REPRODUCED",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/ml_summary.json"
+    },
+    {
+      "stage": "S2",
+      "gate": "COST_MULTIPLIER_CALIBRATION_AND_ROBUSTNESS",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/ml_summary.json"
+    },
+    {
+      "stage": "S2",
+      "gate": "SERIALIZED_CODE_NODE_PARITY",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/programgarden_receipt.json"
+    },
+    {
+      "stage": "S2",
+      "gate": "MODEL_NO_APPROVAL_GATE",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/ml_summary.json"
+    },
+    {
+      "stage": "S3",
+      "gate": "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK",
+      "before": "BLOCKED_EXTERNAL",
+      "after": "BLOCKED_EXTERNAL",
+      "existing_artifact": "docs/competition2026/work3/gold_access_receipt.json"
+    },
+    {
+      "stage": "S3",
+      "gate": "NEWS_PROVENANCE_CORRECTION_DEDUP_REPLAY",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/news_receipt.json"
+    },
+    {
+      "stage": "S3",
+      "gate": "NUMERIC_EVENT_CLASSIFICATION_REVIEW",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/news_receipt.json"
+    },
+    {
+      "stage": "S3",
+      "gate": "ACTUAL_NEWS_MNQ_REACTION_OR_EXPLICIT_BLOCK",
+      "before": "BLOCKED_EXTERNAL",
+      "after": "BLOCKED_EXTERNAL",
+      "existing_artifact": "docs/competition2026/work3/news_receipt.json"
+    },
+    {
+      "stage": "S3",
+      "gate": "NEWS_ABSTAIN_SAFETY_PASS",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/news_receipt.json"
+    },
+    {
+      "stage": "S4",
+      "gate": "COST1X2X4X_SIGNED_PNL",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/strategy_summary.json"
+    },
+    {
+      "stage": "S4",
+      "gate": "E0_RISK_SOFT_HARD_AND_STOP_FIRST",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/strategy_summary.json"
+    },
+    {
+      "stage": "S4",
+      "gate": "RECOVERY_FENCING_DURABILITY_FAULTS",
+      "before": "BLOCKED_EXTERNAL",
+      "after": "BLOCKED_EXTERNAL",
+      "existing_artifact": "docs/competition2026/work3/host_preflight_receipt.json"
+    },
+    {
+      "stage": "S4",
+      "gate": "MODEL_AND_NEWS_FAIL_CLOSED",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/s04/finite_receipt.json"
+    },
+    {
+      "stage": "S4",
+      "gate": "INTEGRATED_CI_ALL_PASS",
+      "before": "PASS",
+      "after": "PASS",
+      "existing_artifact": "docs/competition2026/work3/ci_receipt.json"
+    }
+  ],
+  "user_host_evidence": {
+    "source": "attached handoff statement only; not independently reviewed raw receipt",
+    "smoke_reported_total_seconds": 127.652,
+    "smoke_reported_soak_seconds": 120.018,
+    "smoke_reported_w2_crash_passed": 58,
+    "smoke_reported_w2_errors_passed": 15,
+    "smoke_reported_w3_passed": 9,
+    "raw_smoke_receipt_verified": false,
+    "soak_process_start_reported": true,
+    "soak_24h_completion_verified": false,
+    "host_reboot_verified": false
+  },
+  "programgarden": {
+    "G_INT3": "BLOCKED",
+    "account_requests": 0,
+    "approved_models": 0,
+    "approved_strategies": 0,
+    "broker_nodes": 0,
+    "bundle_sha256": "539fdd59feee00bb34e98db4f1add60b659cc0aba427c7a2a44243a286291543",
+    "code_executed": false,
+    "credentials": 0,
+    "desktop_execution_verified": false,
+    "execution_permitted": false,
+    "export_bytes": 4936,
+    "export_semantic_sha256": "a25b1b09f7cb313beefd7f206a93d5efc8c1094a590bdd905185c60aaa0e5724",
+    "export_sha256": "8fa779d67ba2c14cb8a0c428f5854553b1af30c891fdc3b0831215047a001480",
+    "external_orders": 0,
+    "formal_gate_promotions": 0,
+    "gui_import_independently_observed": false,
+    "hosted_execution_verified": false,
+    "localhost_reachability_verified": false,
+    "recorded_at_kst": "2026-10-18T02:57:58.737401+09:00",
+    "recorded_at_utc": "2026-10-17T17:57:58.737401+00:00",
+    "scheduling_verified": false,
+    "source_member": "pg-workflows/work3_locked_gate_0.json",
+    "source_semantic_sha256": "a25b1b09f7cb313beefd7f206a93d5efc8c1094a590bdd905185c60aaa0e5724",
+    "source_sha256": "f8d0d636f6f6b0f0c0f41cfe0cd0cca3d80be8da1a1c497643fb0313f4c14d6f",
+    "static_equivalence_verified": true,
+    "status": "PASS_STATIC_EQUIVALENCE_ONLY",
+    "version": "work6.pg.static.equivalence.v1"
+  },
+  "new_local_tests": 12,
+  "selected_local_regression_passed": 82,
+  "selected_local_regression_failed": 0,
+  "test_log_sha256": "f5a0dc1d345542a6f9f4a7fde61733a5df6d49538443bd27f747c0fcefd62c5d",
+  "attempt_history": [
+    {
+      "status": "NOT_RUN_ENVIRONMENT",
+      "reason": "Initial default Python had no pytest."
+    },
+    {
+      "status": "COLLECTION_ERROR_PARTIAL_SOURCE",
+      "reason": "Broader optional local Gold/browser selection missed w3 source imports in the connector-restored subset; not a project test assertion failure. Two modules were excluded locally; full repository CI must check them."
+    },
+    {
+      "status": "PASS",
+      "reason": "Selected self-contained inventory, Gold normalization/numeric/relay, S5 and new static-audit suite82/82."
+    }
+  ],
+  "new_model_refits": 0,
+  "old_predictions_replayed": 0,
+  "new_host_soak_runs": 0,
+  "account_requests": 0,
+  "external_orders": 0,
+  "paid_deployments": 0,
+  "G_INT3": "BLOCKED",
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "execution_permitted": false,
+  "token_budget": "Remaining percentage not exposed to this agent; no numerical estimate asserted. Small verified checkpoint and next-session handoff saved."
+}
