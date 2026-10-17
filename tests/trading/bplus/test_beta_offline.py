@@ -176,7 +176,7 @@ def test_actual_finite_supervisor_loopback_all_operations_and_stop(tmp_path):
         now=datetime.now(timezone.utc);event=qa_event(now,kind='HEARTBEAT',identity='heartbeat',role='RETROSPECTIVE')
         a=post('PROCESS','heartbeat',{'event':event})
         assert a==post('PROCESS','heartbeat',{'event':event})
-        assert post('KILL','halt',{'at_utc':now.isoformat()})['payload']['halted']
+        assert post('KILL','halt',{'at_utc':datetime.now(timezone.utc).isoformat()})['payload']['halted']
         assert post('SNAPSHOT','backup',{})['payload']['scope']=='OFFLINE_QA_RESTORE_ONLY'
     finally:stop.touch();thread.join(8)
     assert not thread.is_alive() and not errors and result[0]['reason']=='OPERATOR_STOP'
