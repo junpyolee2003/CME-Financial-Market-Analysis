@@ -174,3 +174,19 @@ def test_ohlc_without_prior_bar_abstains_safely(rows,fitted):
     bar={'decision_time_utc':r['decision_time_utc'],'session_date':r['session_date'],'segment_id':0,'open':20000.,'high':20001.,'low':19999.,'close':20000.,'volume':10}
     result=ohlc_replay(b,[r],pd.DataFrame([bar]),r['decision_time_utc'],c,predictor=core_predict)
     assert result['trade_count']==0 and result['execution_permitted'] is False
+
+
+def test_s0_core_model_rejects_future_first_receipt_even_when_availability_is_forged(rows, fitted):
+    b,_=fitted
+    f=copy.deepcopy(rows[-1]['features'])
+    at=timestamp(f['decision_time_utc'])
+    p=next(iter(f['provenance'].values()))
+    p['received_at']=(at+timedelta(seconds=1)).isoformat()
+    f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
+    with pytest.raises(ValueError,match='FUTURE_FEATURE'):
+        core_predict(b,f)
+    p['received_at']=(at-timedelta(seconds=1)).isoformat()
+    p['available_at']=(at-timedelta(seconds=2)).isoformat()
+    f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
+    with pytest.raises(ValueError,match='FEATURE_RECEIPT_AVAILABILITY_INVERSION'):
+        core_predict(b,f)

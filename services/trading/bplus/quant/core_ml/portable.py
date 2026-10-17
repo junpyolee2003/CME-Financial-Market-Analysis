@@ -37,8 +37,17 @@ def core_predict(bundle,features):
     if features.get('scope')!=bundle['scope'] or features['version']!=bundle['feature_version']:raise ValueError('FEATURE_SCOPE_VERSION_MISMATCH')
     for p in features.get('provenance',{}).values():
         if p['role']!='RETROSPECTIVE_NOT_PIT_VERIFIED':raise ValueError('RESEARCH_PROVENANCE_REQUIRED')
-        for k in ('available_at','published_at'):
-            if p.get(k) and datetime.fromisoformat(p[k].replace('Z','+00:00'))>now:raise ValueError('FUTURE_FEATURE')
+        observed_times={}
+        for k in ('available_at','published_at','received_at'):
+            if p.get(k):
+                stamp=datetime.fromisoformat(p[k].replace('Z','+00:00'))
+                if stamp.tzinfo is None:raise ValueError('FEATURE_UTC_CLOCK_REQUIRED')
+                stamp=stamp.astimezone(now.tzinfo)
+                if stamp>now:raise ValueError('FUTURE_FEATURE')
+                observed_times[k]=stamp
+        if ('received_at' in observed_times and 'available_at' in observed_times
+                and observed_times['available_at']<observed_times['received_at']):
+            raise ValueError('FEATURE_RECEIPT_AVAILABILITY_INVERSION')
     tr=bundle['transform'];values=features['values'];x=[]
     for name in tr['names']:
         if features.get('missing_mask',{}).get(name)!=(values.get(name) is None):raise ValueError('MISSING_MASK_MISMATCH')
