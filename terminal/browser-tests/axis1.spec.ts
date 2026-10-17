@@ -18,6 +18,9 @@ test('real API and production dashboard expose missing coverage, rejected model 
  await page.screenshot({path:'test-results/axis1-nq.png',fullPage:true});
  await page.locator('.asset-selector').getByRole('button',{name:/^GC ·/}).click();
  await expect(panel.getByRole('heading',{name:'1축 · GC 운영 분석 / 원본 연구'})).toBeVisible();
+ // The heading updates before the asynchronous catalog. Wait for the pinned
+ // GC row before deciding whether the retained details element needs opening.
+ await expect(panel.locator('a[href*="63db5c540d0a"]').first()).toHaveCount(1);
  if(!await panel.getByRole('link',{name:'원본',exact:true}).first().isVisible()) await panel.locator('summary').filter({hasText:'팀원 원본 연구'}).click();
  await expect(panel.getByRole('link',{name:'원본',exact:true}).first()).toHaveAttribute('href',/63db5c540d0a/);
  await page.screenshot({path:'test-results/axis1-gold.png',fullPage:true});

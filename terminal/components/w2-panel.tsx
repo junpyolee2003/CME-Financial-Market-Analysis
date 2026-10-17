@@ -15,7 +15,7 @@ export function W2Panel({initial=null}:{initial?:State|null}={}){
  void load();const timer=setInterval(()=>void load(),10000);return()=>{live=false;clearInterval(timer);};},[]);
  return <section className="panel" aria-label="W2 영속성·배포 준비"><h2>W2 · 영속성·ProgramGarden·배포 준비</h2>
  <p>클라우드 무료 쿠폰 미지급 · 실제 배포 미완료 · 주문 잠금 · 승인 모델 0개</p>
- {error&&<p role="alert">{error}</p>}{s&&<><p>{s.cloud_status}</p>
+ {error&&<p role="alert">{error}</p>}{s&&<><p>상태: {s.status}</p><p>{s.cloud_status}</p>
  <p>로컬 강제 종료 복구 {s.crash_sites_passed??'미확인'}개 지점 · 로컬 SDK 모델 검증 {s.native_model_cases??'미확인'}건 · 실제 MNQ 과거 재생 {s.real_replay_rows??'미확인'}행</p>
  <p>구조 결정: {s.architecture_decision} · 기존 DB 손상 원인과 24시간 안정성은 미확정입니다.</p></>}
  </section>;

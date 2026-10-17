@@ -1,6 +1,6 @@
 {
   "version": "w2.status.v1",
-  "status": "LOCAL_ENGINEERING_PASS_HOSTING_AND_LONG_SOAK_CONDITIONAL",
+  "status": "PARTIAL_ENGINEERING_PASS_DURABILITY_BLOCKED",
   "cloud_status": "CLOUD_HOSTING_PENDING_COUPON",
   "cloud_deployed": false,
   "hosted_native_verified": false,
@@ -30,7 +30,7 @@
   "corruption_root_cause": "UNDETERMINED",
   "long_soak_24h_verified": false,
   "engineering_gates": {
-    "G-INT3": "CONDITIONAL",
+    "G-INT3": "BLOCKED_RECURRENT_SQLITE_CORRUPTION",
     "G-INT4": "BLOCKED_BY_HOST_ACCESS",
     "G-INT5": "BLOCKED_CLOUD_HOSTING_PENDING_COUPON",
     "G-INT6": "PENDING_CI"
@@ -40,11 +40,16 @@
     "S1": 80,
     "S2": 85,
     "S3": 20,
-    "S4": 85,
+    "S4": 80,
     "S5": 5,
     "S6": 45,
-    "weighted_percent": 60.25,
+    "weighted_percent": 59.5,
     "scope": "SUBJECTIVE_ENGINEERING_ONLY_NOT_PROFITABILITY_OR_LIVE_READINESS"
   },
-  "summary_hash": "5e408b19dfc1ec69dbb7de13d60805c6af22bd3d537c3ca3505c651f284feed9"
+  "storage_status": "BLOCKED_RECURRENT_SQLITE_CORRUPTION",
+  "actual_complete_replays": 1,
+  "failed_full_replay_attempts": 1,
+  "failed_w2_ledger_sha256": "f8a8684ff572d00a365c2721902f325cf4baf1edc86381f75dde21d7d8adcb2b",
+  "original_corruption_cause_proven": false,
+  "summary_hash": "1117730888e8b1b2c5453f8b9b2a1763fa174c292747931f09105a5910f32b73"
 }
