@@ -1,3 +1,11 @@
+## 최신 Work3 — 실제 LS 입력·공식 빈티지·오프라인 이관 (2026-10-17 기준)
+
+[Work3 최종 보고](WORK3_7_GATE_CLOSEOUT_2026-10-17.md) · [체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-17_WORK3.md) · [요약/실제 건수](work3/summary.json) · [CI](work3/ci_receipt.json) · [25개 판정](s04/acceptance_results.json) · [10/18 이관](WORK3_PROGRAMGARDEN_TRANSFER_2026-10-18.md) · [별도 데이터 패키지 해시](work3/package_identity.json).
+
+최종 코드 **7b033fe190ec8fe959b3fbb646ba1796148c015c**, CI39043622357 **4/4 SUCCESS**. 로컬758/0, 새22/0; 원격trading729+Stage1 29,backend245,Next66/type/build,Chromium8,PG9. 실제 첨부ZIP 직접검증 NQ3600/MNQ360/동일표기360쌍, 기존31809보존→연구32169행/가설NQ대응1694, strict0셀. 두독립출력해시일치. 기존엔진72 NO_TRADE/0주문/0체결/E0·복원일치, SDK실제provenance3/3와수출workflow3. 공식롤표·NFP2빈티지/FOMC8사실 확보했으나 과거첫수신·LS공식시계·실제롤체인·날짜별세션은 미인증. Gold실제0, WSLext4target0회/0초/24hfalse. S2재학습/55800재생0.
+
+**18/25 보존→18/25, 증가0; S0~S4=60/60/100/60/80, S5준비20/S6상속45, 혼합전체65.5%.** 구현·실제연결과 외부증거 수용을 구분한다. execution_permitted=false,승인0,G_INT3BLOCKED,계좌/외부주문0,couponpending. 실제PC/desktop/cloud운영완료로 보고하지 않는다. 아래 Work2의 NQ미전달/17개 상태는 과거 기록이며 이번 실제자료 확인으로 대체한다. 원본 Work2 영수증과 동결 모델은 그대로 보존했다.
+
 ## 최신 Work2 — 실제 NQ 접근 반영 및8게이트 증거 연결 (2026-10-17)
 
 [Work2 최종 보고](WORK2_8_GATE_CLOSEOUT_2026-10-17.md) · [체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-17_WORK2_8_GATE.md) · [25개 수용](s04/acceptance_results.json) · [새 실행 증거](work2/summary.json) · [CI](work2/ci_receipt.json) · [10/18 PC 실행·이관](WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md).

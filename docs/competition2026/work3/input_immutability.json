@@ -1,0 +1,38 @@
+{
+  "version": "work3.input.immutability.v1",
+  "verified_at_utc": "2026-10-17T15:05:42.734101+00:00",
+  "files": {
+    "LS_NQ_MNQ_sanitized_evidence.zip": {
+      "sha256": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be",
+      "bytes": 170999
+    },
+    "ls_mnq_history_staging(2).sqlite3": {
+      "sha256": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+      "bytes": 8945664
+    },
+    "MNQZ26_1m_conditional_candidate(2).csv": {
+      "sha256": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
+      "bytes": 3575093
+    },
+    "MNQZ26_stage1_price_only_PIT_candidate(1).csv": {
+      "sha256": "3ec02ad821cc3d453dbc7dab9a3dcf917c871c346a01c1d9771499799b655e18",
+      "bytes": 5337736
+    },
+    "mnq_axis1_1m.csv.gz": {
+      "sha256": "f3e902f92374f60a2ae5dd496685558c490a3cde76422fda96283b9cacab87c5",
+      "bytes": 2183154
+    },
+    "axis1_feature_events.csv": {
+      "sha256": "5d3f3b0861dbd7dccfd76560de1f2736ec5fad257002765df97073c2555eca94",
+      "bytes": 6354
+    },
+    "feature_registry.json": {
+      "sha256": "a82fa6b7c236ae2d1484b9b4b07ce206f7b0ae0c28829186e6d6402cc5aa324e",
+      "bytes": 1326
+    }
+  },
+  "original_databases_opened_for_write": 0,
+  "existing_models_refitted": 0,
+  "prior_55800_forecasts_replayed": 0,
+  "execution_permitted": false
+}

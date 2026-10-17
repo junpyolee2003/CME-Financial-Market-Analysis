@@ -1,0 +1,103 @@
+{
+  "version": "work3.actual.price.fake.integration.v1",
+  "source_zip_sha256": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be",
+  "scope": "REAL_BACKFILL_VIRTUAL_HISTORICAL_CLOCK_NOT_FORWARD_OR_HOST_DURABILITY",
+  "cycles": 72,
+  "no_trade": 72,
+  "decision_hash": "db17ed1a76537ad9ba7b36f532785274f34c562bedcd5cc26253ec5bd0076bd0",
+  "orders": 0,
+  "fills": 0,
+  "new_model_fits": 0,
+  "model_inferences": 0,
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "checkpoint": {
+    "checkpoint": [
+      0,
+      0,
+      0
+    ],
+    "mode": "TRUNCATE",
+    "integrity": [
+      "ok"
+    ],
+    "logical_pages": 40,
+    "probe": {
+      "files": {
+        "main": {
+          "bytes": 163840,
+          "inode": 1841477,
+          "device": 27
+        },
+        "-wal": {
+          "bytes": 0,
+          "inode": 1841480,
+          "device": 27
+        },
+        "-shm": {
+          "bytes": 32768,
+          "inode": 1841481,
+          "device": 27
+        },
+        "-journal": null
+      },
+      "reader_pid": 15,
+      "page_size": 4096,
+      "header_pages": 40,
+      "header_change_counter": 25,
+      "header_valid_for": 25,
+      "sqlite_writer_version": 3053001,
+      "read_version": 2,
+      "write_version": 2,
+      "physical_pages": 40,
+      "trailing_bytes": 0
+    },
+    "consistent": true,
+    "lease": [
+      "WORK3-ACTUAL-PRICE-OFFLINE",
+      1,
+      "2026-10-17T21:00:00+00:00"
+    ]
+  },
+  "audit_chain": {
+    "version": "w3.audit.verify.v1",
+    "records": 2613,
+    "tail_hash": "f153e9b5c30b8264b7360afefdca80b0c791818c76945ea1097e0a3428983b9b",
+    "phases": {
+      "OPEN": 1,
+      "TX_BEGIN_REQUEST": 579,
+      "before_sql": 436,
+      "after_sql": 436,
+      "before_commit": 289,
+      "after_commit": 289,
+      "TX_COMMITTED": 579,
+      "CHECKPOINT_BEFORE": 1,
+      "CHECKPOINT_AFTER": 1,
+      "CLOSE_BEFORE_NO_CHECKPOINT": 1,
+      "CLOSE_AFTER": 1
+    },
+    "unclosed_transactions": [],
+    "successful_events": 0,
+    "verified_checkpoints": 1,
+    "main_size_decreases": [],
+    "execution_permitted": false
+  },
+  "snapshot_state_equal": true,
+  "restore_integrity": {
+    "integrity_check": [
+      "ok"
+    ],
+    "quick_check": [
+      "ok"
+    ],
+    "journal_mode": "wal",
+    "synchronous": 2
+  },
+  "E0": 100000.0,
+  "G_INT3": "BLOCKED",
+  "external_requests": 0,
+  "account_requests": 0,
+  "external_orders": 0,
+  "execution_permitted": false,
+  "report_hash": "d74ac78054c334dd9b7b901e9413f425d45db7ec8752adb3e15734281de08f6a"
+}

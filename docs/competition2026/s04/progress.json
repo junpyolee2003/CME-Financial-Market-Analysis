@@ -60,5 +60,12 @@
   "work3_source_gate_passes": 18,
   "work3_delta_gate_passes": 1,
   "work3_local_nq_access": "NQ3600_MNQ360_SANITIZED_JSON_RECALCULATED_ALIGNMENT360",
-  "work3_evidence_path": "docs/competition2026/work3/ls_nq_mnq_sanitized_audit_2026-10-17.json"
+  "work3_evidence_path": "docs/competition2026/work3/ls_nq_mnq_sanitized_audit_2026-10-17.json",
+  "work3_baseline_gate_passes": 18,
+  "work3_final_gate_passes": 18,
+  "work3_newly_closed_formal_gates": 0,
+  "work3_new_nq_mnq_research_rows": 32169,
+  "work3_actual_gold_news_rows": 0,
+  "work3_actual_target_soak_seconds": 0,
+  "work3_final_evidence_path": "docs/competition2026/work3/summary.json"
 }

@@ -1,0 +1,21 @@
+{
+  "baseline_commit": "0e0e67cb1023c1283de375d54fdb0e10572a2f56",
+  "baseline_passes": 18,
+  "final_passes": 18,
+  "increase": 0,
+  "denominator": 25,
+  "prior_pass_statuses_preserved": true,
+  "remaining_gates": [
+    "NQ_CONTRACT_ROLL_SESSION_VERIFIED",
+    "MACRO_RELEASE_RECEIPT_VINTAGES_AUDITED",
+    "LS_BAR_TIMEZONE_ENDLABEL_ATTESTED",
+    "DST_SPECIAL_SESSION_ROLLOVER_VALIDATED",
+    "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK",
+    "ACTUAL_NEWS_MNQ_REACTION_OR_EXPLICIT_BLOCK",
+    "RECOVERY_FENCING_DURABILITY_FAULTS"
+  ],
+  "S0_S4_pct": 72,
+  "mixed_basis_S0_S6_pct": 65.5,
+  "not_trading_readiness": true,
+  "execution_permitted": false
+}

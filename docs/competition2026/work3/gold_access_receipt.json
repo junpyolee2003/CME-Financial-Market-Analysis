@@ -1,0 +1,18 @@
+{
+  "version": "work3.gold.access.audit.v1",
+  "checked_at_utc": "2026-10-17T15:05:29.570249+00:00",
+  "gold_head": "63db5c540d0aab64505fc61ce447ce2143c4380a",
+  "gold_branch_modified": false,
+  "macro_terminal_tree_entries_reviewed": 152,
+  "branch_export_candidates": 0,
+  "library_export_candidates": 0,
+  "library_scope": "Exact Gold export search and task-brief candidates; not a claim that no external database exists",
+  "windows_project_mounted": false,
+  "configured_authorized_export_present": false,
+  "actual_news_rows": 0,
+  "telegram_sessions_accessed": 0,
+  "database_credentials_accessed": 0,
+  "status": "BLOCKED_AUTHORIZED_READONLY_EXPORT_NOT_ACCESSIBLE",
+  "next_input_contract": "Authorized NewsItem/Event JSON or documented bridge JSONL with original publication, receivedAt, storedAt, correction/version/cluster and bodyHash; no sessions/keys",
+  "execution_permitted": false
+}

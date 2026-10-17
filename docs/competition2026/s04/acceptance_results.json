@@ -83,25 +83,27 @@
       "status": "PASS"
     },
     "NQ_CONTRACT_ROLL_SESSION_VERIFIED": {
-      "artifact_path": "docs/competition2026/work2/clock_receipt.json",
-      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "artifact_path": "docs/competition2026/work3/official_session_receipt.json",
+      "source_revision": "7b033fe190ec8fe959b3fbb646ba1796148c015c",
       "input_sha256": {
-        "clock_receipt.json": "a49b5bff904ab665682166a343f5b0545bcb87e4f3184bb5476bf468b84ff1c7"
+        "official_session_receipt.json": "660c669358d769de567daf1e0cc5d2b0571c900f3ff508cd6fbcdf02f2bfe2ee",
+        "LS_NQ_MNQ_sanitized_evidence.zip": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be"
       },
-      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
-      "result": "NQZ26 is a single contract. Work has no transferred NQ price rows, matched same-time bars, roll chain or instrument/date-specific session attestation. Local NQ labels Oct16 do not overlap frozen MNQ ending Oct15.",
-      "source_class": "REAL_MNQ_RESEARCH_NQ_RAW_EXPORT_PENDING",
+      "test_command": "python scripts/audit_work3_sessions.py --official OFFICIAL --zip ZIP --out NEW_JSON",
+      "result": "NQ3600/MNQ360 source files and360 paired labels independently verified. Official 2026 customary roll dates parsed; actual NQ/MNQ Z26 overlap1694. Provider continuous-chain constituents/adjustment/roll not observed, product/date session attestation and translated intraday-halt reconciliation unavailable.",
+      "source_class": "REAL_NQ_MNQ_SINGLE_CONTRACT_PLUS_OFFICIAL_EXCHANGE_CALENDAR",
       "status": "BLOCKED_EXTERNAL"
     },
     "MACRO_RELEASE_RECEIPT_VINTAGES_AUDITED": {
-      "artifact_path": "docs/competition2026/work2/macro_receipts.json",
-      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "artifact_path": "docs/competition2026/work3/macro_vintage_receipt.json",
+      "source_revision": "7b033fe190ec8fe959b3fbb646ba1796148c015c",
       "input_sha256": {
-        "macro_receipts.json": "35aa49c8436317abc6a46e6bf338522fe469eba8e738696d409b197a3b0ddf10"
+        "macro_vintage_receipt.json": "5addfe1c604f4222c37410e8653e8c2171a56bc45b47a5a3e32978d76db10827",
+        "LS_NQ_MNQ_sanitized_evidence.zip": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be"
       },
-      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
-      "result": "Four official pages HTTP200. CPI and NFP explicit publication/vintage parsed separately from actual Oct17 receipt. No historical first-receipt chain, consensus or complete revisions; FOMC/H15 pages have no single-release vintage. Existing 2 CPI features remain research-only.",
-      "source_class": "REAL_PUBLIC_DOCUMENTS_NEW_RECEIPTS_NOT_HISTORICAL_PIT",
+      "test_command": "python scripts/audit_work3_macro_vintages.py --official OFFICIAL --out NEW_JSON",
+      "result": "Two BLS employment vintages yield6 observation-specific values/revisions and dated FOMC statement yields2 target bounds. Existing CPI18 publication events/2 features joined to32169 MNQ research rows. Strict past receipt facts0; original first receipts, full historical CPI/NFP/FOMC/rate revision chain/consensus unavailable. Dated H15 URL404 is recorded, not a general denial of access.",
+      "source_class": "REAL_OFFICIAL_ARCHIVES_RECOVERED_OCT17_NOT_PAST_SYSTEM_RECEIPTS",
       "status": "BLOCKED_EXTERNAL"
     },
     "ASOF_MODEL_STRATEGY_PROVENANCE_REPRODUCED": {
@@ -153,25 +155,27 @@
       "status": "PASS"
     },
     "LS_BAR_TIMEZONE_ENDLABEL_ATTESTED": {
-      "artifact_path": "docs/competition2026/work2/clock_spec_receipt.json",
-      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "artifact_path": "docs/competition2026/work3/official_session_receipt.json",
+      "source_revision": "7b033fe190ec8fe959b3fbb646ba1796148c015c",
       "input_sha256": {
-        "clock_spec_receipt.json": "f9ffccea7f16605b93b2870b8b0eb8241d8b703d4d7ab039c08c228881a1b9f4"
+        "official_session_receipt.json": "660c669358d769de567daf1e0cc5d2b0571c900f3ff508cd6fbcdf02f2bfe2ee",
+        "LS_NQ_MNQ_sanitized_evidence.zip": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be"
       },
-      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
-      "result": "TR guide says time=local time and timediff=time difference, TPS=1. It does not define reference timezone, sign or start/end. -14 is not interpreted as UTC offset.",
-      "source_class": "USER_PRESERVED_PROVIDER_GUIDE_NOT_CLOCK_ATTESTATION",
+      "test_command": "python scripts/audit_work3_sessions.py --official OFFICIAL --zip ZIP --out NEW_JSON",
+      "result": "New360 same-provider-label pairs and two61-minute NQ gaps independently agree under Chicago END hypothesis. LS catalog and prior official field-guide scope do not explicitly attest start/end/local zone or timediff=-14 semantics; hashes/observations cannot substitute for provider definition.",
+      "source_class": "ACTUAL_LS_PROVIDER_LABELS_CHICAGO_END_HYPOTHESIS_NOT_ATTESTATION",
       "status": "BLOCKED_EXTERNAL"
     },
     "DST_SPECIAL_SESSION_ROLLOVER_VALIDATED": {
-      "artifact_path": "docs/competition2026/work2/clock_receipt.json",
-      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "artifact_path": "docs/competition2026/work3/official_session_receipt.json",
+      "source_revision": "7b033fe190ec8fe959b3fbb646ba1796148c015c",
       "input_sha256": {
-        "clock_receipt.json": "a49b5bff904ab665682166a343f5b0545bcb87e4f3184bb5476bf468b84ff1c7"
+        "official_session_receipt.json": "660c669358d769de567daf1e0cc5d2b0571c900f3ff508cd6fbcdf02f2bfe2ee",
+        "LS_NQ_MNQ_sanitized_evidence.zip": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be"
       },
-      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
-      "result": "31809 rows match Chicago END hypothesis,0 clock mismatches/0 future publication-buffer joins; backfill receipt is later in all31809. Synthetic DST ambiguity tests pass. Special sessions/actual roll chain remain unverified.",
-      "source_class": "REAL_MNQ_HYPOTHESIS_QA_NOT_SPECIAL_SESSION_CERTIFICATION",
+      "test_command": "python scripts/run_work3_data_integration.py --zip ZIP --stage1-release RELEASE --out NEW_DIR; python scripts/audit_work3_sessions.py --official OFFICIAL --zip ZIP --out NEW_JSON",
+      "result": "New1/5/10/15/60m frames respect gaps/contracts. Spring/fall UTC arithmetic tested. Official exchange roll table obtained; no observed provider roll, date/product special session rows or LS clock attestation. Columbus settlement PDF and BrokerTec closure explicitly rejected as Globex trading-session evidence.",
+      "source_class": "REAL_MINUTE_GAPS_AND_OFFICIAL_ROLL_TABLE_NOT_FULL_SESSION_ATTESTATION",
       "status": "BLOCKED_EXTERNAL"
     },
     "BAR_REVISION_AND_MISSINGNESS_QUARANTINE": {
@@ -262,14 +266,15 @@
       "status": "PASS"
     },
     "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK": {
-      "artifact_path": "docs/competition2026/work2/gold_access_receipt.json",
-      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "artifact_path": "docs/competition2026/work3/gold_access_receipt.json",
+      "source_revision": "7b033fe190ec8fe959b3fbb646ba1796148c015c",
       "input_sha256": {
-        "gold_access_receipt.json": "66932ea2613cc0593ebf7b69a5a4fbd3fa24d1ddb3a9160ec6e20a72b118a784"
+        "gold_access_receipt.json": "39033319cbaa845e42bd5404c8040b1425956c8165331271d1a5611b03705fe6",
+        "LS_NQ_MNQ_sanitized_evidence.zip": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be"
       },
-      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
-      "result": "Gold head unchanged; schema/dedup code available but no actual export in branch, Library or mounted local path. Read-only importer implemented; no Telegram/DB session requested. Actual rows0.",
-      "source_class": "REAL_GOLD_SOURCE_CODE_ONLY_NO_ACTUAL_NEWS_EXPORT",
+      "test_command": "python scripts/run_work3_news.py --zip ZIP --asof ACTUAL_UTC --out NEW_DIR [--events-json AUTHORIZED_EXPORT]",
+      "result": "Read-only gold macro-terminal source tree reviewed at63db5c5; no actual export candidate among152 entries. Exact Library/local authorized-export search found task briefs, not NewsItem rows. Windows project absent; no sessions/keys/DB credentials accessed. New bounded actual-export adapter reuses Gold conversion/numeric/as-of logic; actual news0.",
+      "source_class": "REAL_GOLD_SOURCE_REVIEW_NO_AUTHORIZED_NEWS_EXPORT",
       "status": "BLOCKED_EXTERNAL"
     },
     "NEWS_PROVENANCE_CORRECTION_DEDUP_REPLAY": {
@@ -295,14 +300,15 @@
       "status": "PASS"
     },
     "ACTUAL_NEWS_MNQ_REACTION_OR_EXPLICIT_BLOCK": {
-      "artifact_path": "docs/competition2026/work2/news_receipt.json",
-      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "artifact_path": "docs/competition2026/work3/news_receipt.json",
+      "source_revision": "7b033fe190ec8fe959b3fbb646ba1796148c015c",
       "input_sha256": {
-        "news_receipt.json": "d118a3dcfc38aba11f8b4712c1090f3c1c9104790c232c6724718437592cd9d4"
+        "news_receipt.json": "b08c5530c1bc99ee38fa6e6c2da506e00c0690677c43719492c46e21a5081d69",
+        "LS_NQ_MNQ_sanitized_evidence.zip": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be"
       },
-      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
-      "result": "Outcome adapter reuses Gold as-of/correction/dedup and 1/5/15/30/60 minute price paths.0 actual news/reaction rows; current public releases are not Gold news. Backfilled label receipts cannot be backdated.",
-      "source_class": "NO_ACTUAL_NEWS_SYNTHETIC_ENGINEERING_TESTS_SEPARATE",
+      "test_command": "python scripts/run_work3_news.py --zip ZIP --asof ACTUAL_UTC --out NEW_DIR",
+      "result": "Real360 MNQ prices passed to existing1/5/15/30/60min reaction adapter. Actual Gold news0, actual reaction rows0; missing-export receipt generated. Synthetic conflict/surprise/correction tests remain separately labeled, cannot close real-news empirical gate.",
+      "source_class": "ACTUAL_MNQ360_PRICE_INPUT_NO_ACTUAL_GOLD_NEWS",
       "status": "BLOCKED_EXTERNAL"
     },
     "NEWS_ABSTAIN_SAFETY_PASS": {
@@ -339,14 +345,15 @@
       "status": "PASS"
     },
     "RECOVERY_FENCING_DURABILITY_FAULTS": {
-      "artifact_path": "docs/competition2026/work2/soak_control_receipt.json",
-      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "artifact_path": "docs/competition2026/work3/host_preflight_receipt.json",
+      "source_revision": "7b033fe190ec8fe959b3fbb646ba1796148c015c",
       "input_sha256": {
-        "soak_control_receipt.json": "469a5bb42cbb8f2fc2c73626ba9d95e5d844259566d201239e2d20d6e8895a8c"
+        "host_preflight_receipt.json": "990d365c08625a7f863528128980d5949c876e1dc9d824a146fe0754335c2748",
+        "LS_NQ_MNQ_sanitized_evidence.zip": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be"
       },
-      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
-      "result": "W2 58 crash+15 error and W3 9 fault regressions pass. New Work overlay180.016s/12 transactions/checkpoints/backup-restore/audit pass. Windows/WSL ext4 target absent; target preflight blocks before DB creation. No24h or historical-root-cause proof; G_INT3 BLOCKED.",
-      "source_class": "WORK_OVERLAY_CONTROL_NOT_WINDOWS_WSL_DURABILITY",
+      "test_command": "python scripts/work3_host_acceptance.py --target EXISTING_WSL_EXT4_DIRECTORY --seconds 86400 --interval 60 --out NEW_JSON",
+      "result": "Actual-price existing engine72 cycles allNO_TRADE,0orders/fills,E0 retained,40physical/header pages,2613 audit records and backup/restore equal. Existing W2 58+15/W3 9 regressions preserved and rerun in tests/CI. Work storage overlay0:27; no Microsoft WSL/ext4 target. New host runner rejects before DB creation. Requested86400s; actual target soak0s/0runs,24hfalse.",
+      "source_class": "WORK_OVERLAY_FAKE_REPLAY_NOT_WINDOWS_WSL2_EXT4_24H",
       "status": "BLOCKED_EXTERNAL"
     },
     "MODEL_AND_NEWS_FAIL_CLOSED": {
@@ -361,22 +368,27 @@
       "status": "PASS"
     },
     "INTEGRATED_CI_ALL_PASS": {
-      "artifact_path": "docs/competition2026/work2/ci_receipt.json",
-      "source_revision": "04e46afbce0b8002abdbe8162bf793a8cd91bffe",
+      "artifact_path": "docs/competition2026/work3/ci_receipt.json",
+      "source_revision": "7b033fe190ec8fe959b3fbb646ba1796148c015c",
       "input_sha256": {
-        "ci_receipt.json": "f9ec7544ce981eff8304aee456054619c669b605b4123b0ed7f7ed69d432613d"
+        "ci_receipt.json": "db0b849588f28693b0a778fbf69a794d852ad9d29e5261f6849b53049cd27481"
       },
-      "test_command": "GitHub MNQ competition safety tests run39037347201",
-      "result": "4/4SUCCESS. trading707+Stage1 29;backend245;Next66/type/build;Chromium8;ProgramGarden9scripts. Prior two failures preserved and fixed;no host/live-data certification.",
-      "source_class": "ACTUAL_GITHUB_CI_PROCESSES_SYNTHETIC_QA_NOT_LIVE_DATA",
+      "test_command": "GitHub MNQ competition safety tests run39043622357",
+      "result": "4/4 SUCCESS: trading729+Stage1 29=758, backend245, Next66/typecheck/production build, Chromium8, ProgramGarden9 regression scripts; existing W2 58+15/W3 9 faults. Local final758/0, Work3-specific22/0. Does not certify target host, actual news or live execution.",
+      "source_class": "ACTUAL_GITHUB_CI_SYNTHETIC_QA_WITH_SEPARATE_LOCAL_TRANSFERRED_DATA_RECEIPTS",
       "status": "PASS"
     }
   },
-  "s0_s4_checklist_pct": 68,
-  "s0_s4_weighted_pct": 70,
+  "s0_s4_checklist_pct": 72,
+  "s0_s4_weighted_pct": 73.75,
   "actual_news_rows": 0,
   "G_INT3": "BLOCKED",
   "approved_models": 0,
   "approved_strategies": 0,
-  "execution_permitted": false
+  "execution_permitted": false,
+  "work3_baseline_passes": 18,
+  "work3_final_passes": 18,
+  "work3_delta_passes": 0,
+  "work3_gate_denominator": 25,
+  "work3_source_revision": "7b033fe190ec8fe959b3fbb646ba1796148c015c"
 }
