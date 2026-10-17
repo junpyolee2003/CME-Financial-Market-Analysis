@@ -240,3 +240,20 @@ def test_s0_nq_mnq_pair_rejects_post_decision_receipt_even_if_available_forged()
         paired_asof(nq,mnq|{'received_at':future},s)
     with pytest.raises(ValueError,match='PAIR_RECEIPT_AVAILABILITY_CLOCK_INVALID'):
         paired_asof(nq|{'available_at':(at-timedelta(seconds=1)).isoformat()},mnq,s)
+
+
+def test_s0_roll_manifest_rejects_duplicate_and_unobserved_contract_changes():
+    from services.trading.bplus.quant.r1.sessions import audit_rolls
+    now=T+timedelta(minutes=2)
+    a=nqrow((T+timedelta(minutes=1)).isoformat())
+    b=nqrow(now.isoformat(),underlying_contract='NQH27')
+    roll={'policy_id':'QA','source_sha256':'c'*64,
+          'rolls':[{'effective_at_utc':now.isoformat(),
+                    'from_contract':'NQZ26','to_contract':'NQH27'}]}
+    assert len(audit_rolls([a,b],roll)['changes'])==1
+    with pytest.raises(ValueError,match='DUPLICATE_ROLL_EFFECTIVE_TIME'):
+        audit_rolls([a,b],{**roll,'rolls':roll['rolls']*2})
+    with pytest.raises(ValueError,match='UNOBSERVED_ROLL_DECLARATION'):
+        audit_rolls([a],roll)
+    with pytest.raises(ValueError,match='INVALID_ROLL_CONSTITUENT_PAIR'):
+        audit_rolls([a,b],{**roll,'rolls':[roll['rolls'][0]|{'to_contract':'NQZ26'}]})
