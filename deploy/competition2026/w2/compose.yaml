@@ -1,0 +1,34 @@
+# PREPARATION ONLY: no cloud coupon/hosting entitlement has been confirmed.
+# One host, local durable SQLite volume; never use NFS or claim multi-host HA.
+x-worker: &worker
+  build:
+    context: ../../..
+    dockerfile: deploy/competition2026/w2/Dockerfile
+  user: '10001:10001'
+  read_only: true
+  init: true
+  restart: 'no' # Ledger faults need review; standby handles a dead active locally.
+  stop_grace_period: 30s
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  pids_limit: 128
+  mem_limit: 2g
+  cpus: 2
+  network_mode: host # RPC still binds 127.0.0.1 only; Linux single-host preparation.
+  tmpfs: ['/tmp:size=64m,mode=1777']
+  volumes:
+    - ./state:/state
+    - ./models:/models:ro
+    - ./local-capability:/run/w2-local-capability:ro
+  healthcheck:
+    test: ['CMD', 'python', '-m', 'services.trading.bplus.w2', 'status', '--ledger', '/state/research.sqlite3']
+    interval: 15s
+    timeout: 10s
+    retries: 3
+services:
+  active:
+    <<: *worker
+    command: ['run', '--ledger', '/state/research.sqlite3', '--role', 'RETROSPECTIVE', '--owner', 'container-active', '--seconds', '86400', '--status-path', '/state/active.status.json', '--capability-file', '/run/w2-local-capability', '--port', '8765', '--destination', '/state/snapshots']
+  standby:
+    <<: *worker
+    command: ['standby', '--ledger', '/state/research.sqlite3', '--role', 'RETROSPECTIVE', '--owner', 'container-standby', '--seconds', '86400', '--status-path', '/state/standby.status.json', '--capability-file', '/run/w2-local-capability', '--port', '8765', '--destination', '/state/snapshots']

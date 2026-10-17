@@ -39,6 +39,11 @@ async def w1_status():
     from services.trading.bplus.w1.status import status
     return status()
 
+@router.get('/bplus/w2')
+async def w2_status():
+    from services.trading.bplus.w2.status import status
+    return status()
+
 @router.get('/{section}')
 async def trading_section(section:str):
     payload=status_payload()

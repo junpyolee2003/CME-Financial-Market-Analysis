@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import {api,API_BASE_URL} from '@/lib/api';
 import {blockedTradingStatus,equityPath,tradingStatusSchema,type TradingStatus} from '@/lib/trading';
 import {R1Panel} from './r1-panel';
+import {W2Panel} from './w2-panel';
 import {CoreMLPanel} from './core-ml-panel';
 import {BPlusPanel} from './bplus-panel';
 import {InteractiveChart} from './interactive-chart';
@@ -36,6 +37,7 @@ export function TradingWorkspace({initial=blockedTradingStatus}:{initial?:Tradin
   <header className="page-heading"><div><h1>MNQ 자동매매 관제센터</h1><p>개발·백테스트·가상 체결 전용 · 증권사 주문 비활성화</p></div>
    <span>{connected?'관제 API 연결':'관제 API 미연결'} · {text(state.status)}</span></header>
   {error&&<p role="alert">{error}</p>}
+  <W2Panel/>
   <R1Panel/>
   <CoreMLPanel/>
   <BPlusPanel/>

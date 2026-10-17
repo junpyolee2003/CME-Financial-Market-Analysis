@@ -19,6 +19,9 @@ on:
       - terminal/**
       - requirements-mnq.txt
       - requirements-programgarden.txt
+      - scripts/validate_w2_programgarden.py
+      - scripts/validate_w2_hybrid.py
+      - deploy/competition2026/w2/**
       - scripts/validate_w1_programgarden.py
       - scripts/validate_r1_programgarden.py
       - scripts/validate_core_ml_programgarden.py
@@ -67,6 +70,9 @@ jobs:
 
       - name: Execute W1 isolated FakeBroker integration
         run: python -m services.trading.bplus.w1 qa --out data/runtime/w1-ci-qa
+
+      - name: Execute W2 durable-storage fault recovery without accounts
+        run: python -m services.trading.bplus.w2.faults --out data/runtime/w2-ci-storage
 
       - name: Execute numeric ML synthetic study without real-data approval
         run: python -m services.trading.bplus.quant.qa --output data/runtime/bplus-numeric-ci
@@ -131,3 +137,5 @@ jobs:
           python scripts/validate_core_ml_programgarden.py
           python scripts/validate_r1_programgarden.py
           python scripts/validate_w1_programgarden.py
+          python scripts/validate_w2_programgarden.py
+          python scripts/validate_w2_hybrid.py

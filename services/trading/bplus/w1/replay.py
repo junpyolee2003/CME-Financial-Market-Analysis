@@ -32,7 +32,7 @@ def percentiles(values):
                 over_45_seconds=sum(x>45 for x in values))
 
 
-def run(study_path, archive_path, out, *, limit=None):
+def run(study_path, archive_path, out, *, limit=None, runtime_factory=None):
     study_path,archive_path,out=map(Path,(study_path,archive_path,out))
     if out.exists() and any(out.iterdir()):raise ValueError('W1_NEW_REPLAY_OUTPUT_REQUIRED')
     out.mkdir(parents=True,exist_ok=True)
@@ -54,7 +54,7 @@ def run(study_path, archive_path, out, *, limit=None):
     plan['plan_hash']=content_hash(plan)
     (out/'plan.json').write_text(json.dumps(plan,indent=2)+'\n')
     first=min(folds,key=timestamp)
-    runtime=W1Runtime(out/'RETROSPECTIVE.sqlite3',role='RETROSPECTIVE',owner='W1-REAL-ARCHIVE',
+    runtime=(runtime_factory or W1Runtime)(out/'RETROSPECTIVE.sqlite3',role='RETROSPECTIVE',owner='W1-REAL-ARCHIVE',
                       now=first,registry=(),lease_seconds=60*86400)
     history=[];previous=None;segment=None;count=0;forecast_count=0;candidate_count=0
     processing=[];inference=[];runtime_times=[];blockers=Counter();family_counts=Counter()
