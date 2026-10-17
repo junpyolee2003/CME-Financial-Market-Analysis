@@ -1,0 +1,49 @@
+{
+  "version": "work9.ls.forward.connector.v1",
+  "base_head": "6af8c59f7d4b0f38295ccf5bd89cf36def6275e7",
+  "base_ci_run": 39060716704,
+  "recorded_at_utc": "2026-10-17T20:00:39.639470+00:00",
+  "local_tests": 900,
+  "new_tests": 48,
+  "CI": "VERIFY_AFTER_COMMIT_PR4_AND_FINAL_HANDOFF",
+  "actual_ls_price_received": 0,
+  "actual_new_forward_observations": 0,
+  "actual_live_source_status": "BLOCKED_EXTERNAL_NO_DEMO_CREDENTIALS",
+  "user_gold_rows_reported": 40,
+  "user_gold_status": "USER_REPORTED_READ_ACCESS_AND_CONNECTED_NOT_NEW_LIVE_NEWS",
+  "user_forward_freeze_kst_reported": "2026-10-18T04:42:00+09:00",
+  "user_policy_hash_reported": "8c5ea2f04b9e579960e9f89aa6aaf7f164f5609af283f1a03c2d2b987f6ed1f7",
+  "user_windows_files_accessed": 0,
+  "user_gold_process_actions": 0,
+  "source_pinned_files_unchanged": 15,
+  "current_acceptance": {
+    "PASS_TESTED": 22,
+    "ACCEPTED_BY_POLICY": 1,
+    "BLOCKED_EXTERNAL": 2,
+    "accepted": 23,
+    "total": 25
+  },
+  "historical_accepted": 18,
+  "new_promotions": 0,
+  "stages": {
+    "S0": 80,
+    "S1": 100,
+    "S2": 100,
+    "S3": 80,
+    "S4": 100,
+    "S5": 20,
+    "S6": 45
+  },
+  "axes": {
+    "Axis1": 80,
+    "Axis2": 85.33333333333333,
+    "Axis3": 45
+  },
+  "account_requests": 0,
+  "external_orders": 0,
+  "paid_deployments": 0,
+  "mandatory_24h_test": false,
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "execution_permitted": false
+}

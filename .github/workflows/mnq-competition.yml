@@ -29,6 +29,7 @@ on:
       - scripts/work8_gold_connect.py
       - scripts/work8_forward.py
       - scripts/work8_paper.py
+      - scripts/work9_ls_forward.py
       - scripts/validate_work8_paper_sdk.py
       - scripts/validate_work7_programgarden.py
       - scripts/build_work7_acceptance.py
