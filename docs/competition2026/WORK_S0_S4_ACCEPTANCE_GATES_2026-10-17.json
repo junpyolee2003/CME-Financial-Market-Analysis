@@ -1,0 +1,84 @@
+{
+  "version": "work.s0s4.acceptance.v1",
+  "asof": "2026-10-17",
+  "target": "S0_S4_EACH_100",
+  "baseline": {
+    "S0": 70,
+    "S1": 80,
+    "S2": 85,
+    "S3": 20,
+    "S4": 80,
+    "S5": 5,
+    "S6": 45,
+    "weighted_pct": 59.5
+  },
+  "checks": [
+    {
+      "stage": "S0",
+      "required": [
+        "LS_NQ_MARKETDATA_ENTITLEMENT_CHECKED",
+        "NQ_CONTRACT_ROLL_SESSION_VERIFIED",
+        "MACRO_RELEASE_RECEIPT_VINTAGES_AUDITED",
+        "ASOF_MODEL_STRATEGY_PROVENANCE_REPRODUCED",
+        "S0_NEGATIVE_CASES_PASS"
+      ]
+    },
+    {
+      "stage": "S1",
+      "required": [
+        "LS_31809_ROW_READONLY_REPLAY",
+        "LS_BAR_TIMEZONE_ENDLABEL_ATTESTED",
+        "DST_SPECIAL_SESSION_ROLLOVER_VALIDATED",
+        "BAR_REVISION_AND_MISSINGNESS_QUARANTINE",
+        "S1_PIT_QA_PASS"
+      ]
+    },
+    {
+      "stage": "S2",
+      "required": [
+        "TRAIN_DEV_EXPOSURE_HASHES_FROZEN",
+        "MODEL_BASELINE_4X3_REPRODUCED",
+        "COST_MULTIPLIER_CALIBRATION_AND_ROBUSTNESS",
+        "SERIALIZED_CODE_NODE_PARITY",
+        "MODEL_NO_APPROVAL_GATE"
+      ]
+    },
+    {
+      "stage": "S3",
+      "required": [
+        "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK",
+        "NEWS_PROVENANCE_CORRECTION_DEDUP_REPLAY",
+        "NUMERIC_EVENT_CLASSIFICATION_REVIEW",
+        "ACTUAL_NEWS_MNQ_REACTION_OR_EXPLICIT_BLOCK",
+        "NEWS_ABSTAIN_SAFETY_PASS"
+      ]
+    },
+    {
+      "stage": "S4",
+      "required": [
+        "COST1X2X4X_SIGNED_PNL",
+        "E0_RISK_SOFT_HARD_AND_STOP_FIRST",
+        "RECOVERY_FENCING_DURABILITY_FAULTS",
+        "MODEL_AND_NEWS_FAIL_CLOSED",
+        "INTEGRATED_CI_ALL_PASS"
+      ]
+    }
+  ],
+  "evidence_per_check": [
+    "artifact_path",
+    "source_revision",
+    "input_sha256",
+    "test_command",
+    "result",
+    "source_class",
+    "status"
+  ],
+  "allowed_status": [
+    "PASS",
+    "BLOCKED_EXTERNAL",
+    "FAIL",
+    "NOT_RUN"
+  ],
+  "execution_permitted": false,
+  "progress_rule": "Report 100 only if all applicable required checks PASS, no external blockers hidden, and full integration validated. Otherwise report tested evidence and actual rate."
+}
