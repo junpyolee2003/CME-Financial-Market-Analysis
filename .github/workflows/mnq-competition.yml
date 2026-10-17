@@ -21,6 +21,12 @@ on:
       - requirements-programgarden.txt
       - scripts/validate_w2_programgarden.py
       - scripts/validate_w2_hybrid.py
+      - scripts/work3_host_acceptance.py
+      - scripts/work4_evidence_inventory.py
+      - scripts/work4_gold_local_browser_export.js
+      - scripts/work4_telegram_alert_export.py
+      - scripts/audit_gold_news_bridge.py
+      - scripts/run_work3_news.py
       - deploy/competition2026/w2/**
       - scripts/validate_w1_programgarden.py
       - scripts/validate_r1_programgarden.py
