@@ -1,0 +1,12 @@
+# Work 3: use completed local LS NQ/MNQ capture; close eight open S0-S4 gates
+
+Priority: new real Windows local evidence is **NQZ26 3600 1-minute rows**, **MNQZ26 360 rows**, **360 shared provider minute labels** from authenticated LS demo o3103. No additional vendor is required. The older Work2 cloud 0-row statement is obsolete as a claim about user PC (cloud environment itself still has 0). Read docs/competition2026/LOCAL_LS_PAGINATED_NQ_MNQ_SUCCESS_2026-10-17.md and docs/competition2026/work2/acceptance_after.json at latest branch axis-s0-s5-evidence-hardening-20261017.
+
+First, ingest USER-APPROVED sanitized JSON evidence bundle (three files: latest nq/sanitized_*.json, mnq/sanitized_*.json, alignment_*.json). Verify NQ raw-byte sha256 e953239c77ddb45fb972345b52b57f3cf4e5d280586b991b02957eb2c24d0f24 and MNQ c0721ca93a8331568b62ab3f59de882a667f510b6d93d7b6b4c0f3531be; alignment hash 7e3f5b0e817b426d8a11a9df99619eb8cfc075458e48986a39be1c9b30f5276a. If exact files not attached/accessible, explicitly request only these safe reviewed exports. Never claim to have inspected the bytes based on GitHub screenshots alone, never request secrets.
+
+Then execute S0->S1->S3->S4 in order, preserving S2 prior 5/5 research engineering:
+S0: validate actual NQ instrument entitlement/raw rows, 360 same-label alignments, official LS clock, NQ month/roll chain and complete CME calendar; pursue macro source vintages first receipt and revisions without backdating.
+S1: existing immutable 31809 MNQ 1-minute rows, resolve official o3103 bar start/end, timezone/timediff=-14 meaning, DST/special sessions/roll from primary evidence. Hypotheses cannot automatically pass official gate.
+S3: obtain specifically authorized real Gold read-only JSONL export; compute actual news corrections, duplicates and MNQ price reactions, never fixtures as real.
+S4: run W3/SQLite crash recovery/fencing on real WSL2 ext4 independent persistent volume; measure actual duration for 24-hour claim, not 180 second overlay as substitute.
+Keep accepted prior 17/25, measure each remaining eight check evidence with hashes and tests before PASS. Commit substantive code+evidence and final CI to Draft PR#4, recalc Stage chart. No repeated 12-model refit. Original repo data unmodified, no account requests/orders/approval changes, execution_permitted=false, G_INT3=BLOCKED. Prepare October18 ProgramGarden handoff. Never create fake missing history, roll, news, or 24h host evidence.
