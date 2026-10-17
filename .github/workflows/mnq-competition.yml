@@ -74,6 +74,9 @@ jobs:
       - name: Execute W2 durable-storage fault recovery without accounts
         run: python -m services.trading.bplus.w2.faults --out data/runtime/w2-ci-storage
 
+      - name: Verify research-only ProgramGarden W3 handoff schema and tamper rejection
+        run: python -m pytest -q tests/trading/bplus/test_w3_pg_handoff.py
+
       - name: Execute W3 spawn-only checkpoint and state recovery
         run: python -m services.trading.bplus.w3.faults --out data/runtime/w3-ci-storage
 
@@ -142,3 +145,4 @@ jobs:
           python scripts/validate_w1_programgarden.py
           python scripts/validate_w2_programgarden.py
           python scripts/validate_w2_hybrid.py
+          python scripts/validate_w3_hybrid.py
