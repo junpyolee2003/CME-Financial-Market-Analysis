@@ -157,7 +157,7 @@ def attach_nq(mnq,nq_frames,*,mode='STRICT_RECEIPT'):
             row[stem+'_available_at_utc']=candidate['feature_available_at_utc'] if candidate else None
             row[stem+'_bar_close_candidate_utc']=candidate['decision_time_utc'] if candidate else None
             observed+=visible
-        row.update(nq_features_present=observed,research_mode=mode,model_approved=False)
+        row.update(nq_features_present=observed,research_mode=mode,model_approved=False,execution_permitted=False)
         result.append(row)
     return pd.DataFrame(result)
 

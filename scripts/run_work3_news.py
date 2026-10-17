@@ -13,6 +13,10 @@ def run(bundle,audit,out,*,asof,events_json=None,bridge_jsonl=None,source_class=
     if events_json and bridge_jsonl:raise ValueError('ONE_AUTHORIZED_NEWS_EXPORT_REQUIRED')
     out=Path(out);out.mkdir(parents=True,exist_ok=False);objects,receipt=read_bundle(bundle,json.loads(Path(audit).read_text()))
     prices=frame(objects['MNQZ26']).to_dict('records');numeric=[];source_hash=None
+    if bridge_jsonl:
+        p=Path(bridge_jsonl)
+        if p.is_symlink() or not p.is_file() or p.stat().st_size>64*1024*1024:raise ValueError('BOUNDED_AUTHORIZED_NEWS_FILE_REQUIRED')
+        source_hash=sha(p.read_bytes())
     if events_json:
         p=Path(events_json)
         if p.is_symlink() or not p.is_file() or p.stat().st_size>64*1024*1024:raise ValueError('BOUNDED_AUTHORIZED_NEWS_FILE_REQUIRED')

@@ -23,3 +23,12 @@ def test_spring_and_fall_zone_arithmetic_does_not_certify_ls():
     rows=chicago_dst_examples()
     assert [r['utc'][11:16] for r in rows]==['22:00','21:00','21:00','22:00']
     assert all(r['role']=='TZDATABASE_COMPUTATION_NOT_LS_TIME_ATTESTATION' for r in rows)
+
+
+def test_join_forces_false_execution_lock_even_if_old_source_field_absent(tmp_path):
+    from tests.trading.bplus.test_work3_market import bundle
+    from services.trading.bplus.evidence.work3_market import read_bundle,frame,completed_frames,attach_nq
+    path,expected=bundle(tmp_path);objects,_=read_bundle(path,expected)
+    mnq=frame(objects['MNQZ26']).drop(columns=['execution_permitted'])
+    joined=attach_nq(mnq,completed_frames(frame(objects['NQZ26'])),mode='EXPLORATORY_RETROSPECTIVE')
+    assert not joined.execution_permitted.any()
