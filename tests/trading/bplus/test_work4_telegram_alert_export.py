@@ -13,7 +13,7 @@ def fake_chat():
         "messages":[
             {"id":5,"type":"message","date_unixtime":"1792314000",
              "text":["🟡 · 80/100\nSYNTHETIC CPI market headline\nNASDAQ\nConfidence 67/100 · 1 sources reporting\n",
-                     {"type":"link","text":"WalterBloomberg: https://t.me/WalterBloomberg/305"}],
+                     {"type":"link","text":"WalterBloomberg: https://t.me/WalterBloomberg/305"}]},
             {"id":6,"type":"service","date_unixtime":"1792314000","text":"some personal metadata"}
         ]
     }

@@ -15,9 +15,9 @@ import re
 MAX_INPUT_BYTES = 64 * 1024 * 1024
 MAX_MESSAGES = 20000
 MAX_TEXT_LENGTH = 16000
-LINK = re.compile(r"https://t\\.me/(WalterBloomberg|FinancialJuice)/([1-9][0-9]*)")
-FIRST_SCORE = re.compile(r"^\\s*[^\\r\\n]*?\\b([0-9]{1,3})/100\\s*$")
-CONFIDENCE = re.compile(r"^Confidence\\s+([0-9]{1,3})/100\\b", re.MULTILINE | re.IGNORECASE)
+LINK = re.compile(r"https://t\.me/(WalterBloomberg|FinancialJuice)/([1-9][0-9]*)")
+FIRST_SCORE = re.compile(r"^\s*[^\r\n]*?\b([0-9]{1,3})/100\s*$")
+CONFIDENCE = re.compile(r"^Confidence\s+([0-9]{1,3})/100\b", re.MULTILINE | re.IGNORECASE)
 
 
 def _utc(value: str) -> datetime:
