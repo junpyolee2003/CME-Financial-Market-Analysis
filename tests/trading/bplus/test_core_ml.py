@@ -209,3 +209,17 @@ def test_s0_aggregated_nq_tracks_latest_receipt_and_availability():
     assert frame[0]['received_at']==base[0]['received_at']
     assert frame[0]['available_at']==base[0]['available_at']
     assert frame[0]['available_at']>frame[0]['close_time_utc']
+
+
+
+def test_retrospective_backfill_is_explicit_and_cannot_hide_future_observation(rows,fitted):
+    from services.trading.bplus.quant.core_ml.portable import research_predict
+    b,_=fitted;f=copy.deepcopy(rows[-1]['features']);at=timestamp(f['decision_time_utc'])
+    p=next(iter(f['provenance'].values()))
+    p.update(received_at=(at+timedelta(days=2)).isoformat(),availability_basis='BACKFILL_CLOSE_TIME_HYPOTHESIS_NOT_HISTORICAL_RECEIPT',status='RETROSPECTIVE_NOT_PIT_VERIFIED')
+    f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
+    with pytest.raises(ValueError,match='FUTURE_FEATURE'):core_predict(b,f)
+    assert research_predict(b,f)['execution_permitted'] is False
+    p['observation_time']=(at+timedelta(minutes=1)).isoformat()
+    f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
+    with pytest.raises(ValueError,match='FUTURE_FEATURE'):research_predict(b,f)

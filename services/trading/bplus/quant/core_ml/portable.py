@@ -27,7 +27,7 @@ def tree_value(node,x,precision):
 def forest_value(head,x):
     return (head['base']+sum(tree_value(t,x,head['precision']) for t in head['trees']))*head.get('output_scale',1.)
 
-def core_predict(bundle,features):
+def core_predict(bundle,features,*,retrospective_backfill=False):
     if bundle.get('scope')!='EXPLORATORY_RETROSPECTIVE' or bundle.get('release_status')!='RESEARCH' or bundle.get('execution_permitted') is not False:
         raise ValueError('ISOLATED_RESEARCH_ONLY')
     if core_digest({k:v for k,v in bundle.items() if k!='model_hash'})!=bundle.get('model_hash'):raise ValueError('MODEL_HASH_MISMATCH')
@@ -37,15 +37,26 @@ def core_predict(bundle,features):
     if features.get('scope')!=bundle['scope'] or features['version']!=bundle['feature_version']:raise ValueError('FEATURE_SCOPE_VERSION_MISMATCH')
     for p in features.get('provenance',{}).values():
         if p['role']!='RETROSPECTIVE_NOT_PIT_VERIFIED':raise ValueError('RESEARCH_PROVENANCE_REQUIRED')
+        # Explicit research replay only: retain the *actual* later backfill
+        # receipt, never relabel it as historical first receipt. Strict/default
+        # inference and the B+ shadow adapter continue to reject it.
+        backfill=(retrospective_backfill is True and
+            p.get('status')=='RETROSPECTIVE_NOT_PIT_VERIFIED' and
+            p.get('availability_basis') in (
+                'BACKFILL_CLOSE_TIME_HYPOTHESIS_NOT_HISTORICAL_RECEIPT',
+                'ALFRED_TRUE_FIRST_RELEASE_DATE_PLUS_1D_NOT_EXACT_RELEASE_OR_RECEIPT',
+                'OFFICIAL_PUBLICATION_PLUS_60S_NOT_MEASURED_RECEIPT',
+                'OBSERVATION_DATE_PLUS_1D_HYPOTHESIS_UNKNOWN_PUBLICATION_AND_RECEIPT',
+                'CFTC_RULE_RELEASE_PLUS_3D_NOT_VERIFIED_HOLIDAY_TIME'))
         observed_times={}
-        for k in ('available_at','published_at','received_at'):
+        for k in ('available_at','observation_time','published_at','received_at'):
             if p.get(k):
                 stamp=datetime.fromisoformat(p[k].replace('Z','+00:00'))
                 if stamp.tzinfo is None:raise ValueError('FEATURE_UTC_CLOCK_REQUIRED')
                 stamp=stamp.astimezone(now.tzinfo)
-                if stamp>now:raise ValueError('FUTURE_FEATURE')
+                if stamp>now and not (k=='received_at' and backfill):raise ValueError('FUTURE_FEATURE')
                 observed_times[k]=stamp
-        if ('received_at' in observed_times and 'available_at' in observed_times
+        if (not backfill and 'received_at' in observed_times and 'available_at' in observed_times
                 and observed_times['available_at']<observed_times['received_at']):
             raise ValueError('FEATURE_RECEIPT_AVAILABILITY_INVERSION')
     tr=bundle['transform'];values=features['values'];x=[]
@@ -74,3 +85,8 @@ def core_predict(bundle,features):
             'scope':bundle['scope'],'release_status':'RESEARCH','pit_certified':False,'validated_real_probability':None,
             'execution_permitted':False}
     return {**result,'prediction_hash':core_digest(result)}
+
+def research_predict(bundle,features):
+    """Exposed retrospective experiment only; outputs remain RESEARCH/non-PIT."""
+    return core_predict(bundle,features,retrospective_backfill=True)
+

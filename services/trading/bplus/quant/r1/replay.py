@@ -3,7 +3,7 @@ import argparse,json,gzip
 from pathlib import Path
 from .research import ensembles_from_predictions,measure
 from ..core_ml.learning import CoreConfig
-from ..core_ml.portable import core_predict,core_digest
+from ..core_ml.portable import research_predict as core_predict,core_digest
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--study',type=Path,required=True);a=p.parse_args()

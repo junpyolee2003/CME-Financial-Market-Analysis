@@ -6,7 +6,7 @@ import pandas as pd
 from .features import augment,NAMES,FEATURE_VERSION
 from .portable import combine
 from ..core_ml.learning import fit,CoreConfig
-from ..core_ml.portable import core_predict,core_digest,forest_value
+from ..core_ml.portable import research_predict as core_predict,core_digest,forest_value
 from ..core_ml.exposure import assert_unexposed,assert_training_archive_only
 from ..core_ml.study import diagnostics
 from ..learning import evaluate,reference_baselines

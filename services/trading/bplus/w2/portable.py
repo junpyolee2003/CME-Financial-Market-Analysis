@@ -6,7 +6,7 @@ runner. These functions do not train, approve, read files or contact a service.
 import math
 from statistics import mean, pstdev
 from datetime import datetime, timedelta
-from ..quant.core_ml.portable import core_predict
+from ..quant.core_ml.portable import research_predict
 from ..quant.r1.portable import combine
 from ..policy import portable_decide
 
@@ -115,7 +115,7 @@ def native_payload(data):
     No selector output is an external order or a production release approval.
     """
     fs=data['features']; models=data['models']
-    forecasts={key:core_predict(bundle,fs) for key,bundle in models.items()}
+    forecasts={key:research_predict(bundle,fs) for key,bundle in models.items()}
     ensembles={str(h):combine([forecasts[str(h)+':'+k] for k in ('ridge','logistic','lightgbm','xgboost')],
                     'SAME_TARGET_EQUAL_MEAN',data['plan_hash']) for h in (5,15,60)}
     p=ensembles['15']; candidates=[]
@@ -135,3 +135,4 @@ def native_payload(data):
             'technical':{**technical_completed(data.get('bars',[]),'5m',5),
                          **technical_completed(data.get('bars15',[]),'15m',15)},
             'execution_permitted':False,'external_orders':0}
+
