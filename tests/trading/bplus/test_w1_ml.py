@@ -6,7 +6,7 @@ from datetime import timedelta
 from pathlib import Path
 import pytest
 from services.trading.bplus.w1.models import forecast_set, strategy_candidates, validate_study, _study
-from services.trading.bplus.w1.research import replay_strategy, _same_path_cost_stress
+from services.trading.bplus.w1.research import replay_strategy, _same_path_cost_stress, directional_net_pnl
 from services.trading.bplus.w1.contracts import timestamp
 from services.trading.bplus.quant.core_ml.portable import core_digest
 from services.trading.bplus.policy import select_candidate
@@ -211,3 +211,41 @@ def test_same_path_cost_stress_does_not_delete_losing_or_small_trades():
     stress = _same_path_cost_stress([result])['multiples']
     assert stress['1']['trade_count'] == stress['2']['trade_count'] == stress['4']['trade_count']
     assert stress['1']['net_pnl_usd'] > stress['2']['net_pnl_usd'] > stress['4']['net_pnl_usd']
+
+
+@pytest.mark.parametrize('sign,entry,exit_price,expected', [
+    (1, 100.25, 109.75, 17.),
+    (-1, 99.75, 90.25, 17.),
+    (-1, 99.75, 110.25, -23.),
+    (1, 101., 109., 8.),
+    (-1, 99., 91., 8.),
+])
+def test_signed_mnq_pnl_and_commission_both_sides(sign, entry, exit_price, expected):
+    cost_multiple = 4 if (entry, exit_price) in ((101., 109.), (99., 91.)) else 1
+    assert directional_net_pnl(entry, exit_price, sign, 1, cost_multiple) == pytest.approx(expected)
+    assert directional_net_pnl(entry, exit_price, sign, 2, cost_multiple) == pytest.approx(expected * 2)
+
+
+def test_short_stop_is_loss_not_profitable_due_to_direction_bug():
+    bars, prepared = _simulation()
+    for entries in prepared.values():
+        for c in entries:
+            c['side'] = 'SHORT'
+            c['technical_signal'] = {'level': 102.}
+    # An adverse short stop is hit on the opening trade bar, together with TP.
+    # Short stops must be losses; pre-v2 research incorrectly omitted sign.
+    bars[2].update(high=120., low=90.)
+    result = replay_strategy(bars, prepared, family='TREND')
+    assert result['trade_count'] >= 1
+    trade = result['trades'][0]
+    assert trade['side'] == 'SHORT'
+    assert trade['reason'] == 'HARD_STOP_STOP_FIRST'
+    assert trade['net_pnl_usd'] < 0
+    assert result['execution_permitted'] is False and result['approved'] is False
+
+
+def test_malformed_pnl_direction_fails_closed():
+    with pytest.raises(ValueError, match='DIRECTION_SIGN'):
+        directional_net_pnl(100., 99., 0, 1, 1)
+    with pytest.raises(ValueError, match='POSITIVE_INTEGER'):
+        directional_net_pnl(100., 99., -1, 0, 1)

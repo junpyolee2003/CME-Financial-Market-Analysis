@@ -26,7 +26,7 @@ from ..signals import observe, ConfirmationPolicy
 from ..quant.retrospective.shadow import risk_params
 from ...core import Bar
 
-VERSION = 'w1.development.strategy.study.v1'
+VERSION = 'w1.development.strategy.study.v2.signed_pnl'
 CONFIRM = {'TREND': 2, 'BREAKOUT': 3, 'PULLBACK': 2, 'MEAN_REVERSION': 1}
 
 
@@ -46,6 +46,20 @@ def metrics(trades, *, mdd=0., ending_equity=100000., counters=None):
             'turnover_contracts': sum(2 * t['quantity'] for t in trades),
             'stop_count': sum('STOP' in t['reason'] for t in trades),
             'blockers': dict(counters or {}), 'execution_permitted': False}
+
+
+def directional_net_pnl(entry_price, exit_price, sign, quantity, cost_multiple):
+    """MNQ USD ($2/point/contract), with execution slippage in fill prices.
+
+    sign=+1 LONG, -1 SHORT. Each commission side costs $1 * multiple;
+    entry/exit prices have already paid their directional tick slippage.
+    This is retrospective research math, never an execution authorization.
+    """
+    if type(sign) is not int or sign not in (-1, 1):
+        raise ValueError('W1_DIRECTION_SIGN_REQUIRED')
+    if type(quantity) is not int or quantity < 1 or cost_multiple not in (1, 2, 4):
+        raise ValueError('W1_POSITIVE_INTEGER_QUANTITY_AND_COST_POLICY_REQUIRED')
+    return sign * (exit_price - entry_price) * 2 * quantity - 2 * cost_multiple * quantity
 
 
 def replay_strategy(bars, prepared, *, family='PORTFOLIO', cost_multiple=1,
@@ -102,7 +116,7 @@ def replay_strategy(bars, prepared, *, family='PORTFOLIO', cost_multiple=1,
         nonlocal cash, position, last_exit, states, peak, mdd
         sign = position['sign']
         exit_price = price - sign * .25 * cost_multiple
-        pnl = (exit_price - position['entry']) * 2 * position['quantity'] - 2 * cost_multiple * position['quantity']
+        pnl = directional_net_pnl(position['entry'], exit_price, sign, position['quantity'], cost_multiple)
         cash += pnl
         peak = max(peak, cash)
         mdd = max(mdd, 1-cash/peak)
