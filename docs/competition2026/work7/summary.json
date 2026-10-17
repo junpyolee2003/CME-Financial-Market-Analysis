@@ -1,0 +1,91 @@
+{
+  "phase_A": "PASS_TESTED_HEAD_AND_EXISTING_CHANGE_REVIEW",
+  "phase_B": "IMPLEMENTED_SCOPED_RESEARCH_DESIGN",
+  "phase_C": "IMPLEMENTED_ENGINE_GOLD_LS_BOUNDED_RECOVERY",
+  "phase_D": "PASS_TESTED_LOCAL",
+  "phase_E": "REMOTE_CI_VERIFIED_AFTER_COMMIT_IN_PR_AND_USER_HANDOFF",
+  "recorded_at_utc": "2026-10-17T18:38:20.701545+00:00",
+  "recorded_at_kst": "2026-10-18T03:38:20.701545+09:00",
+  "base_head": "ecb9efb74b3e01d5d595ae879f0471ad72210f38",
+  "base_ci": 39056266517,
+  "trading_tests_passed": 821,
+  "new_tests_passed": 52,
+  "stage1_tests_passed": 29,
+  "sdk_cases_passed": 5,
+  "actual_ls": {
+    "normalization": {
+      "NQZ26": {
+        "accepted": 3600,
+        "quarantined": 0,
+        "input_hash": "1241d46946b41e927b0dedc64dd0b08383625322bc1d11e3325d76a44544c280",
+        "output_hash": "24a81f1f4286fb2a22f0e10925bdff121f5a6c72699f348b106dade8dc2a89fd"
+      },
+      "MNQZ26": {
+        "accepted": 360,
+        "quarantined": 0,
+        "input_hash": "3cb13d525b3f5ee6fe4b482a5ad5c45ee00df2f01ea933bd97f2da3a61df3245",
+        "output_hash": "c94047ece9bf9f0096bd1e3c79f45f3b1e8b0db9af0035356a27db6f5396de91"
+      }
+    },
+    "five_minute_bars": 72,
+    "price_calculations": 38,
+    "price_hypotheses": 24,
+    "raw_input_unchanged": true
+  },
+  "bounded_recovery": {
+    "status": "PASS_TESTED",
+    "seconds": 14.922252105000098,
+    "w2_crash": 58,
+    "w2_errors": 15,
+    "w3_spawn": 9,
+    "coordinator_tests": 28,
+    "required_long_soak_seconds": 0,
+    "device_specific_storage_verified": false
+  },
+  "legacy_gate_passes": 18,
+  "current_tested": 22,
+  "current_policy_accepted": 1,
+  "current_accepted_total": 23,
+  "remaining_current_gates": 2,
+  "stages": {
+    "S0": 80.0,
+    "S1": 100.0,
+    "S2": 100.0,
+    "S3": 80.0,
+    "S4": 100.0,
+    "S5": 20,
+    "S6": 45
+  },
+  "axes": {
+    "Axis1": 80.0,
+    "Axis2": 85.33333333333333,
+    "Axis3": 45
+  },
+  "engineering_pct": 80.5,
+  "component_states": {
+    "Gold_adapter": "PASS_TESTED_SYNTHETIC_INTEGRATION",
+    "Gold_live_collection_in_this_Work": "IMPLEMENTED_UNVERIFIED",
+    "actual_news_reaction_performance": "BLOCKED_EXTERNAL",
+    "Windows_WSL_bounded_device_test": "IMPLEMENTED_UNVERIFIED",
+    "ProgramGarden_local_SDK": "PASS_TESTED",
+    "ProgramGarden_desktop_executor": "IMPLEMENTED_UNVERIFIED",
+    "independent_forward_OOS": "BLOCKED_EXTERNAL"
+  },
+  "attempt_history": [
+    "Bulk source restoration was interrupted and resumed via bounded file chunks; no user worktree touched.",
+    "Initial new runtime missed datetime serialization; corrected before acceptance.",
+    "Initial bounded CLI invoked __main__ rather than its module name and failed in0.032s; corrected and rerun in new dirs.",
+    "Initial unit run33pass/3fail: invalid Bar fixture, insufficient existing risk budget for a fake contract, string Path fixture; corrected without weakening risk.",
+    "First broad regression801pass/4fail from absent original source files; restored exact repository modules, then full final821pass.",
+    "Final source changes were followed by new bounded, real-LS and full-regression outputs; no failed receipt replaced or claimed passed."
+  ],
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "G_INT3": "BLOCKED",
+  "external_orders": 0,
+  "account_requests": 0,
+  "paid_deployments": 0,
+  "execution_permitted": false,
+  "new_real_model_refits": 0,
+  "old_55800_prediction_replay": 0
+}

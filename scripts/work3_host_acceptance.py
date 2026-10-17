@@ -1,4 +1,8 @@
-"""One-command WSL2 ext4 offline acceptance. Never a cloud deployment."""
+"""Optional historical WSL soak; not a required acceptance gate since Work7.
+
+Current acceptance: services.trading.bplus.evidence.bounded_recovery.
+Long-soak records remain evidence of their actual duration only.
+"""
 import argparse,json,sys,time
 from datetime import datetime,timezone
 from pathlib import Path
@@ -7,7 +11,7 @@ from services.trading.bplus.evidence.durability import target_inventory,soak
 from services.trading.bplus.evidence.asof import digest
 
 
-def run(target,*,seconds=86400,interval=60):
+def run(target,*,seconds=120,interval=60):
     if not 1<=seconds<=172800 or not .05<=interval<=300:raise ValueError('BOUNDED_HOST_SOAK_REQUIRED')
     target=Path(target).resolve();inventory=target_inventory(target)
     base={'version':'work3.host.acceptance.v1','inventory':inventory,'requested_soak_seconds':seconds,
@@ -38,7 +42,7 @@ def run(target,*,seconds=86400,interval=60):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--target',required=True);p.add_argument('--seconds',type=float,default=86400);p.add_argument('--interval',type=float,default=60);p.add_argument('--out',required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--target',required=True);p.add_argument('--seconds',type=float,default=120);p.add_argument('--interval',type=float,default=60);p.add_argument('--out',required=True);a=p.parse_args()
     result=run(a.target,seconds=a.seconds,interval=a.interval)
     with Path(a.out).open('x') as f:json.dump(result,f,indent=2);f.write('\n')
     print(json.dumps(result,indent=2))

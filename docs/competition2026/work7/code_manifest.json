@@ -1,0 +1,23 @@
+{
+  "base_commit": "ecb9efb74b3e01d5d595ae879f0471ad72210f38",
+  "files": {
+    ".github/workflows/mnq-competition.yml": "eaa28f73c1f3b8d0d182dcbd2f41df467fb4c9123430ac7ec3309f1f1d5805f5",
+    "services/trading/bplus/engine.py": "4c964500e6b803cc6f296022c43ba8fbc9ef3936f88e3673b6345e78ec972ffb",
+    "scripts/work3_host_acceptance.py": "93e6961b3ddb537a9013372fa1c76e5712d3f1af9511e2708de8463db6a056a7",
+    "scripts/run_work7_research.py": "532eedc07b2e35224d5cf7b389ac709edd54d17b3a2df2c876dc1dedf768176b",
+    "scripts/validate_work7_programgarden.py": "4d79714d712db403b09bbbab8f29fe6b24271dbcdd8a5216bfb39f267e81ad27",
+    "scripts/build_work7_acceptance.py": "222dbaf0e941b137cea1ae574d6f768e18f5e7ab60838a55da1e8d8be69b4a34",
+    "services/trading/bplus/evidence/bounded_recovery.py": "1676816da097d4978cbf91e415be0e86e0cf28bd67ce64a0acfb15882d0bc4c9",
+    "services/trading/bplus/evidence/policy_acceptance.py": "d7726073b33196c207b2c3eac9d59b845047f94c7737b13efc78667a1e0843bd",
+    "tests/trading/bplus/test_work7_integration.py": "6fac0e979fc977431850dc2daa83554981846702e9e1bf06d6ae76dc083df73d",
+    "tests/trading/bplus/test_work7_policy_recovery.py": "cbc457c2c1665402b5c74b673a1d88bdc02a9473b81154a20e0cb539fd1501b2",
+    "services/trading/bplus/integration/__init__.py": "ebd336e57439a37157e38bb49380f34c7be4367d95c4228cf28965f773c98504",
+    "services/trading/bplus/integration/gold_feed.py": "05f58eb0b4a8f46fe8337c1aace6334adb9e95e73e4e3ee7eae6f70576449330",
+    "services/trading/bplus/integration/ls_research.py": "83e1a2f4937952b36a11d10ca55358222da93e0a17616c61c562ea1e1c21179f",
+    "services/trading/bplus/integration/models.py": "270c93728d17169ac9254e98fc83210d87213c2d25afa02a8831ce0c37575297",
+    "services/trading/bplus/integration/portable.py": "624e9e7c205ca863b978bd4d08b603fd02c2fe7c8cb7158e54a31ff0f0da1be5",
+    "services/trading/bplus/integration/runtime.py": "b811221a99bb590dc22fb54d50650256e9d5dac42cab65697b6988a52bd86f07"
+  },
+  "legacy_acceptance_sha256": "53ca8464b8ce0de94492c3764fba8622c99870bf660171f8747f174ea780cac3",
+  "legacy_progress_sha256": "5c4ad9092d329abe1e320eadbbaa501e19b7b698656dfb50655cdff144810989"
+}

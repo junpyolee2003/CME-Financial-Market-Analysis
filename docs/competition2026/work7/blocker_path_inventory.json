@@ -1,0 +1,138 @@
+{
+  "literal_sites": [
+    {
+      "path": "services/trading/bplus/evidence/macro_receipts.py",
+      "line": 56,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/evidence/news_reactions.py",
+      "line": 56,
+      "domain": "OPTIONAL_NEWS_ANALYSIS"
+    },
+    {
+      "path": "services/trading/bplus/news_bridge/numeric.py",
+      "line": 51,
+      "domain": "OPTIONAL_NEWS_ANALYSIS"
+    },
+    {
+      "path": "services/trading/bplus/policy.py",
+      "line": 9,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/integration.py",
+      "line": 27,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/news_contract.py",
+      "line": 38,
+      "domain": "OPTIONAL_NEWS_ANALYSIS"
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/news_contract.py",
+      "line": 47,
+      "domain": "OPTIONAL_NEWS_ANALYSIS"
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/study.py",
+      "line": 107,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/study.py",
+      "line": 108,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/quant/learning.py",
+      "line": 181,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/quant/learning.py",
+      "line": 184,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/research.py",
+      "line": 133,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/quant/retrospective/study.py",
+      "line": 115,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/w1/research.py",
+      "line": 4,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/w1/research.py",
+      "line": 73,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/w1/research.py",
+      "line": 211,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/w1/research.py",
+      "line": 329,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/w1/research.py",
+      "line": 400,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/w1/research.py",
+      "line": 423,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/w3/pg_handoff.py",
+      "line": 1,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/w3/pg_handoff.py",
+      "line": 51,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/w3/pg_handoff.py",
+      "line": 89,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/bplus/w3/shadow.py",
+      "line": 79,
+      "domain": "LEGACY_FULL_SOURCE_GATE"
+    },
+    {
+      "path": "services/trading/ls_mnq_dataset_release.py",
+      "line": 182,
+      "domain": "STRATEGY_OR_APPROVAL"
+    },
+    {
+      "path": "services/trading/portable.py",
+      "line": 35,
+      "domain": "SERIALIZATION_OR_MODEL_PERMISSION"
+    },
+    {
+      "path": "services/trading/research.py",
+      "line": 192,
+      "domain": "STRATEGY_OR_APPROVAL"
+    }
+  ],
+  "new_route": "BPlusEngine.research_cycle",
+  "legacy_route": "BPlusEngine.cycle / W1Runtime.process, protective exits and risk gates retained",
+  "new_research_route_uses_legacy_global_input_gate": false,
+  "external_execution_unchanged": true
+}

@@ -5,6 +5,8 @@ External execution is impossible in this release, including after opening day.
 from datetime import timedelta
 from dataclasses import asdict
 import json
+import sqlite3
+from pathlib import Path
 from .broker import BPlusFakeBroker
 from .policy import portable_decide
 from .market import data_blockers,FRAMES
@@ -13,6 +15,7 @@ from .signals import observe,ConfirmationPolicy
 from .weekly import governor,WeeklyRule
 from .validation import content_hash
 from ..data import utc
+from threading import RLock
 
 class BPlusEngine:
     def __init__(self,broker,registry,*,fixture=False,risk_fraction=.001,stage1_approved=False,weekly_rule=WeeklyRule()):
@@ -20,10 +23,83 @@ class BPlusEngine:
         if stage1_approved:raise ValueError('STAGE1_APPROVAL_NOT_AVAILABLE_IN_THIS_RELEASE')
         self.broker=broker;self.registry=json.loads(json.dumps(registry));self.fixture=fixture
         self.risk_fraction=risk_fraction;self.stage1_approved=False;self.weekly_rule=weekly_rule
+        self._research_lock=RLock()
         with broker.db() as db:
             defaults={'bplus_strategy_health':{},'bplus_health_seq':0,'bplus_signals':{},'bplus_registry_hash':content_hash(self.registry)}
             for k,v in defaults.items():db.execute('INSERT OR IGNORE INTO paper_state VALUES(?,?)',(k,json.dumps(v)))
             if broker.get(db,'bplus_registry_hash')!=content_hash(self.registry):raise ValueError('PINNED_STRATEGY_REGISTRY_MISMATCH')
+
+    def research_cycle(self, now, history, *, contract='MNQZ26', mode='RESEARCH',
+                       news=None, model=None, offline_submit=False, request_id=None):
+        """Price research continues when optional Gold/model layers are absent.
+
+        External order permission is always false. Explicit OFFLINE_PAPER may
+        use the exact existing FakeBroker sizing, fencing, risk and idempotency.
+        The original multi-layer production/QA cycle is not silently unlocked.
+        """
+        from .integration.runtime import evaluate, ExecutionSafety, bars_payload
+        from .policy import size_contracts
+        from .w2.storage import StorageBlocked
+        now=utc(now);history=tuple(history);b=self.broker
+        if offline_submit and (mode!='OFFLINE_PAPER' or not isinstance(request_id,str) or not 1<=len(request_id)<=128):
+            raise ValueError('EXPLICIT_OFFLINE_PAPER_REQUEST_ID_REQUIRED')
+        input_hash=content_hash({'at':now.isoformat(),'bars':bars_payload(history),
+            'contract':contract,'mode':mode,'news':news,'model':model,'offline_submit':offline_submit})
+        with self._research_lock:
+            safety=ExecutionSafety();storage_error=None
+            try:
+                if not Path(b.path).is_file():raise StorageBlocked('RESEARCH_LEDGER_MISSING_NO_RECREATE')
+                with b.db() as db:
+                    b.check_fence(db,now)
+                    if offline_submit:
+                        db.execute('CREATE TABLE IF NOT EXISTS bplus_research_requests(id TEXT PRIMARY KEY,input_hash TEXT,result TEXT)')
+                        old=db.execute('SELECT input_hash,result FROM bplus_research_requests WHERE id=?',(request_id,)).fetchone()
+                        if old:
+                            if old[0]!=input_hash:raise ValueError('RESEARCH_REQUEST_ID_PAYLOAD_CONFLICT')
+                            return json.loads(old[1])
+                    integrity=[r[0] for r in db.execute('PRAGMA quick_check')]==['ok']
+                snap=b.snapshot();pos=snap['position'];risk=snap['account_risk']
+                safety=ExecutionSafety(ledger_integrity=integrity,owner_fence=True,
+                    orders_known=not any(o['status'] in ('UNKNOWN','PARTIAL','ACKNOWLEDGED') for o in snap['orders']),
+                    position_reconciled=snap['reconciled'] and pos is None,
+                    loss_limit_ok=risk['state'] in ('NORMAL','REDUCED') and not snap['state']['halted'] and not snap['cplus_required_after'],
+                    protection_ok=not pos or all(lot['protective_oco_active'] for lot in pos['lots']))
+            except (OSError,RuntimeError,StorageBlocked,sqlite3.DatabaseError) as exc:
+                storage_error=type(exc).__name__
+            result=evaluate(history,contract=contract,asof=now.isoformat(),mode=mode,news=news,model=model,safety=safety)
+            result['fake_order_status']=None;result['fake_order_quantity']=0;result['storage_error']=storage_error
+            if offline_submit and result['offline_fake_order_eligible']:
+                proposal=result['proposal']
+                with b.db() as db:
+                    b.check_fence(db,now)
+                    params=b.params(db,snap['equity_usd'],self.risk_fraction,proposal['stop_points'],proposal['target_points'])
+                sizing=size_contracts(params)
+                result['sizing']=sizing
+                if sizing['quantity']>0:
+                    result['fake_order_status']=b.submit_bplus(proposal,sizing['quantity'],now,sizing['risk_fraction_applied'])
+                    result['fake_order_quantity']=sizing['quantity'] if result['fake_order_status'] in ('ACKNOWLEDGED','UNKNOWN') else 0
+                    result['offline_fake_order_eligible']=result['fake_order_status']=='ACKNOWLEDGED'
+                else:
+                    result['offline_fake_order_eligible']=False
+                    result['EXECUTION_SAFETY']['new_order_blockers']+=sizing['blockers']
+            # Safety failure isolates this execution path, while preserving the
+            # independently computed research result. No empty DB recreation.
+            result['state_hash']=content_hash({k:v for k,v in result.items() if k!='state_hash'})
+            if storage_error is None:
+                try:
+                    with b.db() as db:
+                        b.check_fence(db,now)
+                        b.event(db,'RESEARCH_STATE_TRANSITION',{'state_hash':result['state_hash'],
+                            'input_hash':input_hash,'data':result['DATA_HEALTH'],
+                            'strategies':result['STRATEGY_READINESS'],
+                            'safety':result['EXECUTION_SAFETY'],'mode':mode},now)
+                        if offline_submit:db.execute('INSERT INTO bplus_research_requests VALUES(?,?,?)',
+                            (request_id,input_hash,json.dumps(result,sort_keys=True,allow_nan=False)))
+                except (OSError,RuntimeError,StorageBlocked,sqlite3.DatabaseError) as exc:
+                    result['storage_error']=type(exc).__name__;result['offline_fake_order_eligible']=False
+            result['external_order_permitted']=False;result['execution_permitted']=False
+            result['state_hash']=content_hash({k:v for k,v in result.items() if k!='state_hash'})
+            return result
     def cycle(self,now,frames,layers,bridge,*,regime,event_reaction='UNCERTAIN',events=(),early_exit_event=None,fill_bar=None,fill_limit=None,behavior='ACKNOWLEDGED',research_candidates=()):
         now=utc(now);b=self.broker;b.renew(now)
         # Process prior positions, hard exits and execution reconciliation FIRST.

@@ -25,6 +25,9 @@ on:
       - scripts/work4_evidence_inventory.py
       - scripts/work4_gold_local_browser_export.js
       - scripts/work4_telegram_alert_export.py
+      - scripts/run_work7_research.py
+      - scripts/validate_work7_programgarden.py
+      - scripts/build_work7_acceptance.py
       - scripts/audit_gold_news_bridge.py
       - scripts/run_work3_news.py
       - deploy/competition2026/w2/**
@@ -86,8 +89,26 @@ jobs:
       - name: Execute W3 spawn-only checkpoint and state recovery
         run: python -m services.trading.bplus.w3.faults --out data/runtime/w3-ci-storage
 
+      - name: Bounded recovery acceptance without mandatory 24h soak
+        run: python -m services.trading.bplus.evidence.bounded_recovery --out data/runtime/work7-bounded --code-commit "${{ github.event.pull_request.head.sha || github.sha }}" --budget-seconds 600
+
       - name: Execute numeric ML synthetic study without real-data approval
         run: python -m services.trading.bplus.quant.qa --output data/runtime/bplus-numeric-ci
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: work7-bounded-recovery-evidence
+          path: |
+            data/runtime/work7-bounded/receipt.json
+            data/runtime/work7-bounded/plan.json
+            data/runtime/work7-bounded/worker-result.json
+            data/runtime/work7-bounded/coordinator.xml
+            data/runtime/work7-bounded/coordinator-tests.log
+            data/runtime/work7-bounded/w2-crash/crash_matrix.json
+            data/runtime/work7-bounded/w2-errors/storage_errors.json
+            data/runtime/work7-bounded/w3-spawn/report.json
+            data/runtime/work7-bounded/audit-check.jsonl
 
   terminal-tests:
     runs-on: ubuntu-latest
@@ -152,3 +173,9 @@ jobs:
           python scripts/validate_w2_programgarden.py
           python scripts/validate_w2_hybrid.py
           python scripts/validate_w3_hybrid.py
+          python scripts/validate_work7_programgarden.py --out data/runtime/work7-scoped-sdk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: work7-scoped-programgarden-evidence
+          path: data/runtime/work7-scoped-sdk/*.json
