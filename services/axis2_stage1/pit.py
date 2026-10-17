@@ -39,8 +39,15 @@ def validate_events(events,registry):
         observed=datetime.strptime(str(r['observed_for']),'%Y-%m-%d').date()
         if observed>published.date():raise ValueError('UNPUBLISHED_OBSERVATION_PERIOD')
         identity=(key,observed,available)
-        if identity in seen and seen[identity]!=value:raise ValueError('CONFLICTING_SIMULTANEOUS_VINTAGE')
-        seen[identity]=value
+        # The same timestamp/value is not sufficient to establish the same
+        # vintage. Otherwise differently signed/changed source files can
+        # silently overwrite a previously seen historical observation.
+        identity_evidence=(value,str(r['vintage_id']),str(r['evidence_sha256']),
+                           str(r['published_at_utc']),str(r['source_id']),
+                           str(r['pit_class']))
+        if identity in seen and seen[identity]!=identity_evidence:
+            raise ValueError('CONFLICTING_SIMULTANEOUS_VINTAGE_PROVENANCE')
+        seen[identity]=identity_evidence
         rows.append({**r,'value':value,'_published':published,'_available':available,'_observed':observed})
     return sorted(rows,key=lambda r:(r['_available'],r['feature_id'],r['_observed'],r['vintage_id']))
 

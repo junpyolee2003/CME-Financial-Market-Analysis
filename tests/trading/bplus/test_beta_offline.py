@@ -255,3 +255,24 @@ def test_health_rejects_old_heartbeat_and_tampered_terminal(tmp_path):
 def test_shadow_limits_never_unbounded(tmp_path,limit):
     with pytest.raises(ValueError):shadow('x','x',tmp_path/'never',max_events=limit)
     assert not (tmp_path/'never').exists()
+
+
+def test_beta_gate_does_not_echo_news_text_or_provider_credentials():
+    vals=valid_inputs()
+    vals['news']['api_token']='PRIVATE_TEST_TOKEN_DO_NOT_LOG'
+    vals['news']['body']='PRIVATE_TEST_ARTICLE_BODY'
+    res=input_gate(vals,T.isoformat())
+    assert 'NEWS_UNKNOWN_INPUT_FIELDS' in res['blockers']
+    rendered=json.dumps(res,sort_keys=True)
+    assert 'PRIVATE_TEST_TOKEN_DO_NOT_LOG' not in rendered
+    assert 'PRIVATE_TEST_ARTICLE_BODY' not in rendered
+    assert 'input_provenance' in res and 'inputs' not in res
+    assert res['execution_permitted'] is False and res['quantity']==0
+
+
+def test_beta_gate_only_reports_bounded_provenance():
+    vals=valid_inputs()
+    vals['nq']['source_id']='A'*300
+    res=input_gate(vals,T.isoformat())
+    assert 'source_id' not in res['input_provenance']['nq']
+    assert res['strategy']=='NO_TRADE'

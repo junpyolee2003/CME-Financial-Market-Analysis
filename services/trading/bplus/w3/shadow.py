@@ -23,6 +23,16 @@ from ..validation import content_hash
 
 REQUIRED = ('macro', 'nq', 'news', 'events')
 
+# Do not log arbitrary upstream JSON fields (e.g. headers, credentials,
+# raw article bodies) in the model/strategy status output.
+ALLOWED_INPUT_FIELDS = frozenset({
+    'observed_at_utc', 'published_at_utc', 'received_at_utc',
+    'available_at_utc', 'pit_verified', 'source_id', 'source_hash',
+    'version', 'event_id', 'instrument_role',
+})
+PROVENANCE_FIELDS = ('source_id', 'source_hash', 'version', 'instrument_role')
+
+
 
 def input_gate(inputs, decision_time_utc, *, max_age_seconds=300):
     """Strict future adapter contract. Missing is unknown, never neutral.
@@ -30,12 +40,18 @@ def input_gate(inputs, decision_time_utc, *, max_age_seconds=300):
     Publication and first receipt remain distinct; restored_at cannot substitute
     for received_at. This function cannot approve a model or unlock G-INT3.
     """
-    now = timestamp(decision_time_utc); blockers = []
+    now = timestamp(decision_time_utc); blockers = []; provenance = {}
     if type(max_age_seconds) not in (int, float) or not math.isfinite(max_age_seconds) or max_age_seconds <= 0:
         raise ValueError('BETA_FINITE_FRESHNESS_LIMIT_REQUIRED')
     for name in REQUIRED:
         v = inputs.get(name) if isinstance(inputs, dict) else None
         if not isinstance(v, dict): blockers.append(name.upper() + '_UNAVAILABLE'); continue
+        unknown = set(v) - ALLOWED_INPUT_FIELDS
+        if unknown:
+            blockers.append(name.upper() + '_UNKNOWN_INPUT_FIELDS')
+            # Preserve only known, bounded identifiers, not actual raw records.
+        provenance[name] = {key: v.get(key) for key in PROVENANCE_FIELDS
+                            if isinstance(v.get(key), str) and len(v[key]) <= 128}
         try:
             observed, published, received, available = [timestamp(v[k]) for k in
                 ('observed_at_utc','published_at_utc','received_at_utc','available_at_utc')]
@@ -54,8 +70,9 @@ def input_gate(inputs, decision_time_utc, *, max_age_seconds=300):
         except (ValueError, TypeError, KeyError): blockers.append(name.upper() + '_INVALID_OR_STALE')
     blockers += ['MODEL_NOT_APPROVED','INDEPENDENT_OOS_MISSING','G_INT3_BLOCKED',
                  'CLOUD_HOSTING_PENDING_COUPON','NO_ACCOUNT_TRANSPORT']
-    return dict(version='beta.input.gate.v1', decision_time_utc=decision_time_utc,
-        inputs=inputs, blockers=blockers, side='FLAT', quantity=0,
+    return dict(version='beta.input.gate.v2', decision_time_utc=decision_time_utc,
+        input_provenance=provenance, input_components=sorted(inputs) if isinstance(inputs, dict) else [],
+        blockers=blockers, side='FLAT', quantity=0,
         strategy='NO_TRADE', execution_permitted=False)
 
 
