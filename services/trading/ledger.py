@@ -5,6 +5,8 @@ new orders can be contemplated. The database never infers a fill from a timeout.
 """
 from __future__ import annotations
 
+from contextlib import closing
+
 from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
@@ -23,7 +25,7 @@ ALLOWED = {
 class OrderLedger:
     def __init__(self, database_path: str | Path):
         self.path = str(database_path)
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("""CREATE TABLE IF NOT EXISTS order_intents (
                 signal_id TEXT PRIMARY KEY, contract TEXT NOT NULL,
                 side TEXT NOT NULL, quantity INTEGER NOT NULL CHECK(quantity > 0),
@@ -37,12 +39,12 @@ class OrderLedger:
         return db
 
     def status(self, signal_id: str) -> str | None:
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             row = db.execute("SELECT status FROM order_intents WHERE signal_id=?", (signal_id,)).fetchone()
             return row[0] if row else None
 
     def outstanding(self) -> list[tuple[str, str]]:
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             return list(db.execute("SELECT signal_id, status FROM order_intents WHERE status NOT IN ('FILLED','REJECTED','CANCELED')"))
 
     def prepare(self, signal_id: str, contract: str, side: Literal["LONG", "SHORT"], quantity: int) -> bool:
@@ -50,7 +52,7 @@ class OrderLedger:
         if not signal_id or not contract.startswith("MNQ") or side not in ("LONG", "SHORT") or quantity != 1:
             raise ValueError("INVALID_MNQ_DRY_RUN_INTENT")
         now = datetime.now(timezone.utc).isoformat()
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             try:
                 if db.execute("SELECT 1 FROM order_intents WHERE signal_id=?", (signal_id,)).fetchone():
@@ -70,7 +72,7 @@ class OrderLedger:
     def transition(self, signal_id: str, status: str, broker_order_id: str | None = None) -> None:
         if status not in ALLOWED:
             raise ValueError("INVALID_ORDER_STATUS")
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             try:
                 row = db.execute("SELECT status, broker_order_id FROM order_intents WHERE signal_id=?", (signal_id,)).fetchone()

@@ -5,6 +5,7 @@ SQLite fencing is a shared-file single-writer guard, not a distributed lease.
 No account, network, secret, registry promotion, or external execution transport.
 """
 from datetime import timedelta
+from contextlib import closing
 from dataclasses import asdict
 from pathlib import Path
 import json
@@ -38,7 +39,7 @@ class W1Runtime:
         # Check identity BEFORE acquiring a new owner/fence or mutating old DB.
         if self.path.exists():
             try:
-                with sqlite3.connect(f'file:{self.path}?mode=ro',uri=True) as db:
+                with closing(sqlite3.connect(f'file:{self.path}?mode=ro',uri=True)) as db:
                     if db.execute('PRAGMA quick_check').fetchall()!=[('ok',)]:
                         raise sqlite3.DatabaseError('QUICK_CHECK_FAILED')
                     tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
