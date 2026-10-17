@@ -1,3 +1,4 @@
+\\set ON_ERROR_STOP on
 -- Run only against an explicitly authorized gold PostgreSQL archive.
 -- Example: psql --no-psqlrc --quiet --tuples-only --no-align --file scripts/export_gold_news_readonly.sql > gold-news.jsonl
 -- Credentials stay in the user's existing local configuration. No alert queries.
