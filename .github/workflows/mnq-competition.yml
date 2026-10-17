@@ -142,3 +142,4 @@ jobs:
           python scripts/validate_w1_programgarden.py
           python scripts/validate_w2_programgarden.py
           python scripts/validate_w2_hybrid.py
+          python scripts/validate_w3_hybrid.py
