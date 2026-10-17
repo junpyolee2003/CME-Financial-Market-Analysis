@@ -1,0 +1,47 @@
+{
+  "version": "work3.actual.provenance.pg.parity.v1",
+  "source_zip_sha256": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be",
+  "sdk_version": "2.6.5",
+  "cases": [
+    {
+      "provider_label": "20261016100100",
+      "output_hash": "dbb8111458d18ab7128ce99db32bfb77c5f639684af0d3fc3c3e3c1864242488",
+      "passed": true,
+      "quantity": 0,
+      "strategy": "NO_TRADE",
+      "exported_workflow": {
+        "file": "work3_locked_gate_0.json",
+        "sha256": "f8d0d636f6f6b0f0c0f41cfe0cd0cca3d80be8da1a1c497643fb0313f4c14d6f"
+      }
+    },
+    {
+      "provider_label": "20261016130100",
+      "output_hash": "7e0768d80ff8d46fabccc9e37a080947d158cf34fd9fcbb7cdfc10d7d59ebad2",
+      "passed": true,
+      "quantity": 0,
+      "strategy": "NO_TRADE",
+      "exported_workflow": {
+        "file": "work3_locked_gate_180.json",
+        "sha256": "364d8fce8dbcb733108e1af5a979e5f5a993609f3f5551af2f1cc6ec0684dc94"
+      }
+    },
+    {
+      "provider_label": "20261016160000",
+      "output_hash": "330f46af2b99ecd050c98503ed15f70e2197216c59a8bf2947062cc03fb927de",
+      "passed": true,
+      "quantity": 0,
+      "strategy": "NO_TRADE",
+      "exported_workflow": {
+        "file": "work3_locked_gate_359.json",
+        "sha256": "59e3d4d87b49fa3296cba9326ee6fa6b972107607a45b00c8fbd52662443747c"
+      }
+    }
+  ],
+  "broker_nodes": 0,
+  "credentials": 0,
+  "actual_desktop_import_verified": false,
+  "cloud_deployed": false,
+  "G_INT3": "BLOCKED",
+  "execution_permitted": false,
+  "receipt_hash": "e68a8f14e9db4bc08a1f64e13ad76532807003bbea4e43879cbc4095c924cec4"
+}

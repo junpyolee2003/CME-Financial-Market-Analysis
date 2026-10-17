@@ -1,0 +1,10 @@
+{
+  "version": "work3.reproduction.identity.v1",
+  "independent_output_runs": 2,
+  "first_directory": "integration-final",
+  "second_directory": "integration-verify",
+  "output_identity_hash": "ce17321ccad7d21be87d1227c806a4f41d3d0ba267c5535d38f0b118f57132a1",
+  "all_output_hashes_equal": true,
+  "strict_nq_visible_cells": 0,
+  "execution_permitted": false
+}

@@ -1,0 +1,113 @@
+{
+  "status": "PASS_TESTED",
+  "sdk_cases_passed": 5,
+  "cases": [
+    {
+      "case": "price_without_news",
+      "status": "PASS_TESTED",
+      "output": {
+        "price_calculation_allowed": true,
+        "news_calculation_allowed": false,
+        "model_calculation_allowed": false,
+        "offline_fake_request_allowed": false,
+        "external_order_permitted": false,
+        "execution_permitted": false
+      },
+      "timing": {
+        "validate_seconds": 0.002180051999857824,
+        "workflow_load_seconds": 0.1180274289999943,
+        "execute_seconds": 0.47855942700016385,
+        "total_seconds": 0.598766908000016,
+        "serialized_workflow_bytes": 1751
+      }
+    },
+    {
+      "case": "price_with_news",
+      "status": "PASS_TESTED",
+      "output": {
+        "price_calculation_allowed": true,
+        "news_calculation_allowed": true,
+        "model_calculation_allowed": false,
+        "offline_fake_request_allowed": false,
+        "external_order_permitted": false,
+        "execution_permitted": false
+      },
+      "timing": {
+        "validate_seconds": 0.001174487999833218,
+        "workflow_load_seconds": 0.002204750000146305,
+        "execute_seconds": 0.01142369899980622,
+        "total_seconds": 0.014802936999785743,
+        "serialized_workflow_bytes": 1750
+      }
+    },
+    {
+      "case": "explicit_fake_only",
+      "status": "PASS_TESTED",
+      "output": {
+        "price_calculation_allowed": true,
+        "news_calculation_allowed": false,
+        "model_calculation_allowed": false,
+        "offline_fake_request_allowed": true,
+        "external_order_permitted": false,
+        "execution_permitted": false
+      },
+      "timing": {
+        "validate_seconds": 0.0010372910001024138,
+        "workflow_load_seconds": 0.0015160729999479372,
+        "execute_seconds": 0.012092281000150251,
+        "total_seconds": 0.014645645000200602,
+        "serialized_workflow_bytes": 1756
+      }
+    },
+    {
+      "case": "unknown_order",
+      "status": "PASS_TESTED",
+      "output": {
+        "price_calculation_allowed": true,
+        "news_calculation_allowed": false,
+        "model_calculation_allowed": false,
+        "offline_fake_request_allowed": false,
+        "external_order_permitted": false,
+        "execution_permitted": false
+      },
+      "timing": {
+        "validate_seconds": 0.00209061700024904,
+        "workflow_load_seconds": 0.001952749999873049,
+        "execute_seconds": 0.012450845999865123,
+        "total_seconds": 0.016494212999987212,
+        "serialized_workflow_bytes": 1757
+      }
+    },
+    {
+      "case": "live_still_locked",
+      "status": "PASS_TESTED",
+      "output": {
+        "price_calculation_allowed": true,
+        "news_calculation_allowed": false,
+        "model_calculation_allowed": false,
+        "offline_fake_request_allowed": false,
+        "external_order_permitted": false,
+        "execution_permitted": false
+      },
+      "timing": {
+        "validate_seconds": 0.001213967999774468,
+        "workflow_load_seconds": 0.10278685299999779,
+        "execute_seconds": 0.010777827000310936,
+        "total_seconds": 0.1147786480000832,
+        "serialized_workflow_bytes": 1747
+      }
+    }
+  ],
+  "recorded_at_utc": "2026-10-17T18:37:41.299034+00:00",
+  "versions": {
+    "programgarden": "2.6.5",
+    "programgarden-core": "2.6.2",
+    "programgarden-finance": "2.0.2"
+  },
+  "hosted_verified": false,
+  "desktop_execution_verified": false,
+  "broker_nodes": 0,
+  "account_requests": 0,
+  "external_orders": 0,
+  "execution_permitted": false
+}

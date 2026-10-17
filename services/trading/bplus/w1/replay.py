@@ -32,7 +32,7 @@ def percentiles(values):
                 over_45_seconds=sum(x>45 for x in values))
 
 
-def run(study_path, archive_path, out, *, limit=None, runtime_factory=None):
+def run(study_path, archive_path, out, *, limit=None, runtime_factory=None, on_progress=None):
     study_path,archive_path,out=map(Path,(study_path,archive_path,out))
     if out.exists() and any(out.iterdir()):raise ValueError('W1_NEW_REPLAY_OUTPUT_REQUIRED')
     out.mkdir(parents=True,exist_ok=True)
@@ -70,6 +70,8 @@ def run(study_path, archive_path, out, *, limit=None, runtime_factory=None):
             previous,segment=at,bar['segment_id']
             if at not in folds:continue
             if limit is not None and count>=limit:break
+            if on_progress:
+                on_progress({'phase':'BEFORE_EVENT','completed':count,'decision_time_utc':at})
             started=perf_counter();row=study['index'][at]
             # Future targets remain inside the frozen archive validator only;
             # not passed to candidate generation, runtime, or the feature envelope.
@@ -111,6 +113,10 @@ def run(study_path, archive_path, out, *, limit=None, runtime_factory=None):
             runtime_times.append(result['timing']['processing_seconds'])
             log.write(json.dumps(core|{'benchmark_processing_seconds':elapsed},sort_keys=True)+'\n')
             count+=1;forecast_count+=len(fs['forecasts']);candidate_count+=len(candidates)
+            if on_progress:
+                on_progress({'phase':'AFTER_EVENT','completed':count,'decision_time_utc':at,
+                             'decision':decision,'forecast_set_hash':fs['forecast_set_hash'],
+                             'candidate_hash':content_hash(candidates)})
     snap=runtime.status()['snapshot']
     report=dict(version='w1.actual_replay.report.v1',role='RETROSPECTIVE',source=source,
         status='ENGINEERING_PASS_RESEARCH_ONLY',plan_hash=plan['plan_hash'],actual_archive_rows_processed=count,
@@ -138,3 +144,4 @@ def main():
 
 
 if __name__=='__main__':main()
+

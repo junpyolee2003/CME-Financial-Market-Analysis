@@ -1,0 +1,28 @@
+{
+  "version": "work3.package.validation.v1",
+  "archive_sha256": "539fdd59feee00bb34e98db4f1add60b659cc0aba427c7a2a44243a286291543",
+  "manifest_entries_verified": 67,
+  "all_manifest_sha256_bytes_match": true,
+  "restored_readonly_sqlite_checks": [
+    {
+      "file": "fake-engine/snapshot.sqlite3",
+      "quick_check": [
+        "ok"
+      ],
+      "integrity_check": [
+        "ok"
+      ]
+    },
+    {
+      "file": "fake-engine/restored.sqlite3",
+      "quick_check": [
+        "ok"
+      ],
+      "integrity_check": [
+        "ok"
+      ]
+    }
+  ],
+  "source_inputs_unchanged": true,
+  "execution_permitted": false
+}

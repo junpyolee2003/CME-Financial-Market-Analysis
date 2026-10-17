@@ -1,0 +1,68 @@
+{
+  "tested_commit": "04e46afbce0b8002abdbe8162bf793a8cd91bffe",
+  "runtime_logic_commit": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+  "run_id": 39037347201,
+  "run_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39037347201",
+  "jobs": [
+    {
+      "id": 117409745564,
+      "name": "isolated-mnq-tests",
+      "conclusion": "success"
+    },
+    {
+      "id": 117409745730,
+      "name": "stage1-pit-offline",
+      "conclusion": "success"
+    },
+    {
+      "id": 117409745766,
+      "name": "programgarden-offline-parity",
+      "conclusion": "success"
+    },
+    {
+      "id": 117409745910,
+      "name": "terminal-tests",
+      "conclusion": "success"
+    }
+  ],
+  "counts": {
+    "trading": 707,
+    "stage1": 29,
+    "backend": 245,
+    "next": 66,
+    "chromium": 8,
+    "programgarden_regression_scripts": 9
+  },
+  "history": [
+    {
+      "commit": "4d7d1d28d854a38a3b199a743c6bd2e55d64640b",
+      "run_id": 39036490329,
+      "result": "SUCCESS_4_OF_4"
+    },
+    {
+      "commit": "d7e5453f1a0844a034eaa7f56f8c7aa48477996a",
+      "run_id": 39036800742,
+      "result": "FAILURE",
+      "cause": "Stop file not checked when initialization exhausted deadline",
+      "fixed_by": "57b01cdc945e8184675a4ac33cac979fc09d927c"
+    },
+    {
+      "commit": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "run_id": 39037069946,
+      "result": "FAILURE",
+      "cause": "Subsecond synthetic HA test lease legitimately expired under CI load",
+      "fixed_by": "04e46afbce0b8002abdbe8162bf793a8cd91bffe"
+    },
+    {
+      "commit": "04e46afbce0b8002abdbe8162bf793a8cd91bffe",
+      "run_id": 39037347201,
+      "result": "SUCCESS_4_OF_4"
+    }
+  ],
+  "production_lease_or_fencing_weakened": false,
+  "windows_host_tested": false,
+  "actual_gold_news_tested": false,
+  "LS_requests_from_work": 0,
+  "G_INT3": "BLOCKED",
+  "execution_permitted": false
+}

@@ -1,0 +1,25 @@
+{
+  "base_head": "6af8c59f7d4b0f38295ccf5bd89cf36def6275e7",
+  "files": {
+    "services/trading/bplus/integration/price_forward.py": "c294faecebd040a6efa698af39de54c1167d55f9b47df14226c83eaf7d2c5f7a",
+    "services/trading/bplus/integration/runtime.py": "b811221a99bb590dc22fb54d50650256e9d5dac42cab65697b6988a52bd86f07",
+    "services/trading/bplus/integration/files.py": "77d806b748066c68f1462f901f0be54e9dd71f4e9d2f15d1bdef398af0b33c5e",
+    "services/trading/bplus/technical.py": "7eb7682d22bec2f1528ecad82dbabd3d3c215ef4eb8d5883b75fa806198a831a",
+    "services/trading/core.py": "4d1729887be7ddbfd5994cdc7c50a3d917e45c25dae37cefdda982125e6e4ed1",
+    "services/trading/bplus/w1/research.py": "28296fa7b0b139490ffcbb32def5d6e2303753080b30504d4ede45dfad372c05",
+    "services/trading/bplus/integration/gold_feed.py": "05f58eb0b4a8f46fe8337c1aace6334adb9e95e73e4e3ee7eae6f70576449330",
+    "services/trading/bplus/validation.py": "676eed2d36022c5cdbb9768a6cfbc2a4e78b742704b0c44bc1310058f1d4d544",
+    "services/trading/bplus/quant/contract.py": "34d445d03c3348003089df8b6bc596198407e140c74823ed8d23e9dbfc995aa3",
+    "services/trading/bplus/news_bridge/gold.py": "7db09fed1d143b8e31332d15b1ff941355155ad23fbbee966ddbf41d3139c688",
+    "services/trading/bplus/news_bridge/numeric.py": "163569d7d4defcff4a84786bf83537a6fde16e34bedcb392641b4b3097fa840c",
+    "services/trading/ls_mnq_ws_probe.py": "3218bd2ad388596c9199e4952d5d6345fb5a51dcf1d214c4dacf4dedbf771920",
+    "services/trading/ls_mnq_history.py": "387141638dd3cdc7514f7555b2faf428b74d147cca5ca68689eb7110eae745f3",
+    "scripts/work8_forward.py": "ba957470a90322572ddbf7cf676d5c4f4f3bb6be261180ee7c3991711928e76f",
+    "scripts/work8_gold_connect.py": "02a7b064ffb50b9bd50850c6062ee64c50cc431696877a0e16068aca9fdae0bf",
+    "docs/competition2026/s04/active_acceptance.json": "55f9443bec57e88601f38e1ce450b1905d5375faf58c1ac880a902a40f54b27d",
+    "docs/competition2026/s04/acceptance_results.json": "53ca8464b8ce0de94492c3764fba8622c99870bf660171f8747f174ea780cac3",
+    "docs/competition2026/work7/policy_acceptance_results.json": "5d4f44b4013b6eeaafd1440acdd2212d7e0348070195958f817534d6dfff00a6"
+  },
+  "user_original_database_opened": false,
+  "policy_modified": false
+}

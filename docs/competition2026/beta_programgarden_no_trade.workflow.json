@@ -1,0 +1,103 @@
+{
+  "id": "beta-offline-evidence-only",
+  "version": "1.0.0",
+  "name": "CME offline NO_TRADE evidence only",
+  "description": "Historical frozen receipt, no feed, no accounts, no order or HTTP nodes.",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "StartNode"
+    },
+    {
+      "id": "evidence",
+      "type": "CodeNode",
+      "code": "import json,hashlib\ndef execute(data,params,context):\n    payload={k:v for k,v in data.items() if k!='handoff_hash'}\n    digest=hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()\n    if digest!=data.get('handoff_hash'):raise ValueError('HANDOFF_HASH_MISMATCH')\n    d=data['decision']\n    if data.get('execution_permitted') is not False or d.get('execution_permitted') is not False:raise ValueError('EXECUTION_LOCK')\n    if d.get('contract')!='MNQZ26' or d.get('mode')!='RESEARCH':raise ValueError('MNQ_RESEARCH_ONLY')\n    if d['signal']['side']!='FLAT' or d['signal']['quantity']!=0:raise ValueError('NO_TRADE_ONLY')\n    if d['strategy']['approved_revision'] or d['risk']['one_time_user_armed']:raise ValueError('UNAPPROVED_ONLY')\n    return d\n",
+      "data": {
+        "account_requests": 0,
+        "audit_record_count": 307041,
+        "broker_nodes": 0,
+        "decision": {
+          "contract": "MNQZ26",
+          "decision_at_utc": "2026-10-17T08:56:41.823559+00:00",
+          "decision_id": "w3-research-e1f18e67e87f92176c78ca69",
+          "execution_permitted": false,
+          "macro_context": {
+            "event_gate_status": "UNKNOWN",
+            "notes": [
+              "Live macro and news PIT evidence unavailable"
+            ],
+            "observed_as_of_utc": null,
+            "pit_verified": false,
+            "regime_label": null,
+            "status": "RESEARCH_ONLY"
+          },
+          "market_data": {
+            "actual_contract": true,
+            "completed_bar": false,
+            "freshness_verified": false,
+            "last_completed_bar_at_utc": null,
+            "provider": "R1_FROZEN_RETROSPECTIVE",
+            "quote_at_utc": null,
+            "source_role": "ACTUAL_CME_CONTRACT_DELAYED_HISTORY"
+          },
+          "mode": "RESEARCH",
+          "provenance": {
+            "backtest_status": "NOT_VALIDATED",
+            "data_revision": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
+            "recorded_at_utc": "2026-10-17T08:56:41.823559+00:00",
+            "repo_commit": "2634a3c9a3f0e2a0c74325ac0685377c42b43355",
+            "workflow_runtime": "SHADOW_PARITY"
+          },
+          "risk": {
+            "blockers": [
+              "G_INT3_BLOCKED",
+              "MODEL_NOT_APPROVED",
+              "INDEPENDENT_OOS_MISSING",
+              "LIVE_DATA_NOT_VERIFIED",
+              "BROKER_RECONCILIATION_NOT_VERIFIED"
+            ],
+            "broker_demo_verified": false,
+            "broker_positions_reconciled": false,
+            "hard_stop_active": false,
+            "one_time_user_armed": false,
+            "protective_exit_capability_verified": false,
+            "single_execution_owner": false,
+            "working_orders_reconciled": false
+          },
+          "schema_version": "1.0.0",
+          "signal": {
+            "quantity": 0,
+            "reason_code": "G_INT3_AND_STRATEGY_APPROVAL_BLOCKED",
+            "side": "FLAT",
+            "stop_price": null,
+            "target_price": null
+          },
+          "strategy": {
+            "approved_revision": false,
+            "candidate_research_only": true,
+            "revision": "w3.research.handoff.v1",
+            "selector_version": "w3.existing.bplus.no_trade",
+            "strategy_id": "NO_TRADE"
+          }
+        },
+        "execution_permitted": false,
+        "external_orders": 0,
+        "full_replay_rows": 2325,
+        "handoff_hash": "276e2709c36c5b925cc37626bd8e34db1bc6f0926dbfb908eaf88291f32f304d",
+        "hosted_programgarden_verified": false,
+        "programgarden_import_verified": false,
+        "source_audit_tail_hash": "619233f9607211c69c7c40a4bd2ed7285ea265d42754a4a509d253cba813b737",
+        "source_logical_state_hash": "13a8e1b72a3a21621496b1ac46268da22eb9e6c392fe2b803487a4583c703397",
+        "source_report_hash": "e1f18e67e87f92176c78ca69791c01f4c5baedd86a2f3ccbee0460cdd9b6879f",
+        "version": "w3.beta.pg.safe.handoff.v1"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "evidence"
+    }
+  ],
+  "credentials": []
+}

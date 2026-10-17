@@ -1,0 +1,15 @@
+{
+  "version": "work8.exposure.inventory.v1",
+  "through_utc": "2026-10-17T14:01:42.979926+00:00",
+  "sources": [
+    "core_ml_a_plan.json: full examined archive through 2026-10-15T05:05:00Z",
+    "published final 966: 2026-10-08T16:15Z to 2026-10-14T21:00Z",
+    "r1_plan.json: six development WFO folds, not independent final",
+    "Work7 actual LS NQ3600/MNQ360 and 72 completed MNQ5m bars"
+  ],
+  "context_role": "EXPOSED_WARMUP_ONLY_NEVER_OOS",
+  "context_bar_count": 72,
+  "source_commit": "5d6c3ad4e5c03f6c891255e6a7843f1773249a61",
+  "independently_audited_complete_exposure_index": false,
+  "execution_permitted": false
+}

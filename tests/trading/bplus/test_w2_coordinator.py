@@ -40,9 +40,12 @@ def race_worker(path,barrier,queue,owner):
     except RuntimeError as exc:queue.put({'owner':owner,'acquired':False,'error':str(exc)})
 
 
+HA_TEST_LEASE_SECONDS=5.
+
+
 def supervise_worker(path,status,owner):
     supervise(path,owner=owner,role='SYNTHETIC_QA',registry=[qa_registry()],
-        seconds=12,lease_seconds=.8,heartbeat_seconds=.1,status_path=status)
+        seconds=30,lease_seconds=HA_TEST_LEASE_SECONDS,heartbeat_seconds=.1,status_path=status)
 
 
 def wait_state(path,state,timeout=8):
@@ -97,14 +100,27 @@ def test_active_sigkill_standby_takeover_and_restart_blocks(tmp_path):
     ctx=mp.get_context('spawn')
     active=ctx.Process(target=supervise_worker,args=(str(r.path),str(tmp_path/'A.json'),'A'))
     standby=ctx.Process(target=supervise_worker,args=(str(r.path),str(tmp_path/'B.json'),'B'))
-    active.start();a=wait_state(tmp_path/'A.json','ACTIVE')
-    standby.start();wait_state(tmp_path/'B.json','STANDBY')
-    os.kill(active.pid,signal.SIGKILL);active.join(5);assert active.exitcode==-signal.SIGKILL
-    b=wait_state(tmp_path/'B.json','ACTIVE');assert b['fence']>a['fence']
-    with pytest.raises(RuntimeError,match='ALREADY_ACTIVE'):
-        runtime(tmp_path,initialize=False,owner='A-restart',now=datetime.now(timezone.utc),lease_seconds=.8)
-    standby.terminate();standby.join(5)
-    assert standby.exitcode==0
+    try:
+        active.start();a=wait_state(tmp_path/'A.json','ACTIVE')
+        standby.start();wait_state(tmp_path/'B.json','STANDBY')
+        os.kill(active.pid,signal.SIGKILL);active.join(5);assert active.exitcode==-signal.SIGKILL
+        b=wait_state(tmp_path/'B.json','ACTIVE');assert b['fence']>a['fence']
+        # This is a SIGKILL/takeover integration test, not a subsecond latency
+        # benchmark. Five seconds allows CI spawn/fsync scheduling; exact
+        # expiry/stale-owner rules remain covered by virtual-clock unit tests.
+        observed_heartbeat=datetime.fromisoformat(b['at_utc'])
+        with pytest.raises(RuntimeError,match='ALREADY_ACTIVE'):
+            runtime(tmp_path,initialize=False,owner='A-restart',now=observed_heartbeat,lease_seconds=HA_TEST_LEASE_SECONDS)
+        standby.terminate();standby.join(5)
+        assert standby.exitcode==0
+    finally:
+        # A failed assertion must not leave finite owner processes competing
+        # for disk/CPU with unrelated tests or retaining a local ledger.
+        for child in (active,standby):
+            if child.pid is not None:
+                if child.is_alive():child.terminate()
+                child.join(5)
+                if child.is_alive():child.kill();child.join(5)
 
 
 @pytest.mark.parametrize('changed', ['source_hash','model_policy_hash','starting_equity','contract'])
@@ -276,3 +292,5 @@ def test_late_rpc_callback_cannot_commit_after_owner_takeover(tmp_path):
     with current.store.transaction() as db:assert db.execute('SELECT status FROM w2_requests WHERE request_id=?',('late-rpc',)).fetchone()[0]=='PENDING'
     assert current.dispatch(request)['payload']['decision'] is None
     with current.store.transaction() as db:assert db.execute('SELECT status FROM w2_requests WHERE request_id=?',('late-rpc',)).fetchone()[0]=='DONE'
+
+

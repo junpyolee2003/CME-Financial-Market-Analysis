@@ -8,7 +8,7 @@ import json
 import math
 from functools import lru_cache
 from pathlib import Path
-from ..quant.core_ml.portable import core_predict, core_digest
+from ..quant.core_ml.portable import research_predict as core_predict, core_digest
 from ..quant.core_ml.exposure import assert_unexposed, assert_training_archive_only
 from ..quant.r1.portable import combine
 from ..technical import library_candidates
@@ -30,6 +30,19 @@ def _hash_checked(obj, field):
     return obj
 
 
+def validate_feature_rows(rows):
+    """Bind actual feature contents, not only their asserted hash strings."""
+    previous = None
+    for row in rows:
+        features = _hash_checked(row['features'], 'feature_vector_hash')
+        at = timestamp(row['decision_time_utc'])
+        if (features['decision_time_utc'] != row['decision_time_utc'] or
+                row.get('contract') != 'MNQZ26' or
+                previous is not None and at <= previous):
+            raise ValueError('W1_UNIQUE_SORTED_MNQ_FEATURE_CLOCK_REQUIRED')
+        previous = at
+
+
 @lru_cache(maxsize=4)
 def _study(path):
     path = Path(path)
@@ -39,6 +52,7 @@ def _study(path):
         raise ValueError('W1_R1_RESEARCH_LINEAGE_REQUIRED')
     with gzip.open(path / 'development_rows.jsonl.gz', 'rt') as f:
         rows = [json.loads(line) for line in f]
+    validate_feature_rows(rows)
     assert_unexposed(rows)
     assert_training_archive_only(rows)
     data_hash = core_digest([{'at': r['decision_time_utc'],
@@ -177,3 +191,4 @@ def strategy_candidates(row, forecasts, history=()):
             'execution_permitted': False}
         result.append(candidate)
     return result
+

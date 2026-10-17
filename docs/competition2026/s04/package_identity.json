@@ -1,0 +1,12 @@
+{
+  "filename": "CME_S0_S4_Offline_Evidence_2026-10-17.zip",
+  "bytes": 45556152,
+  "sha256": "7ab64c28706dba8a5772951bedf05d238a4204764f941f859100a47f082e7c58",
+  "entries": 272,
+  "sqlite_sidecars_preserved": true,
+  "source_code_commit": "61bc43cea088762ca770ba13671ab444e64fa392",
+  "handoff_commit": "ef767883dce1b8e3b96cb549e091477782036ace",
+  "execution_permitted": false,
+  "library_file_id": "libfile_eeed4b85eee081918dd8521f4566eeeb",
+  "chart_library_file_id": "libfile_c4b58df58a64819198a94be256d1059a"
+}

@@ -1,0 +1,104 @@
+{
+  "base_commit": "375ab60a0e8a1850934ac106981cc63cb00808b5",
+  "frozen_forward_pin_files": 11,
+  "preserved_files": {
+    "docs/competition2026/s04/acceptance_results.json": {
+      "base_git_blob_sha": "c94a56d6b854ef7bdf747bcc5e968ca3ab62e476",
+      "sha256": "53ca8464b8ce0de94492c3764fba8622c99870bf660171f8747f174ea780cac3",
+      "unchanged": true
+    },
+    "docs/competition2026/s04/active_acceptance.json": {
+      "base_git_blob_sha": "250a010f92d53ab7fcc718f9332c7ac1e7d2d50f",
+      "sha256": "55f9443bec57e88601f38e1ce450b1905d5375faf58c1ac880a902a40f54b27d",
+      "unchanged": true
+    },
+    "docs/competition2026/work7/policy_acceptance_results.json": {
+      "base_git_blob_sha": "961044aa1d056d65c2f72d2fbac7defc6ecb0d2c",
+      "sha256": "5d4f44b4013b6eeaafd1440acdd2212d7e0348070195958f817534d6dfff00a6",
+      "unchanged": true
+    },
+    "scripts/work8_forward.py": {
+      "base_git_blob_sha": "d2a2a3505cf79af76f2a5cd1abcb093f6b380257",
+      "sha256": "ba957470a90322572ddbf7cf676d5c4f4f3bb6be261180ee7c3991711928e76f",
+      "unchanged": true
+    },
+    "scripts/work8_gold_connect.py": {
+      "base_git_blob_sha": "06a92af8e57d530f7d214eb57ffeba71a95f5163",
+      "sha256": "02a7b064ffb50b9bd50850c6062ee64c50cc431696877a0e16068aca9fdae0bf",
+      "unchanged": true
+    },
+    "scripts/work9_ls_forward.py": {
+      "base_git_blob_sha": "f755f47757b0fb10091449afa639382c9fe02022",
+      "sha256": "5fb668ba56b7f0f2230f0820a4a4004c4d2dd4b41243879d1ca7054d3d131d75",
+      "unchanged": true
+    },
+    "services/trading/bplus/integration/files.py": {
+      "base_git_blob_sha": "e37b54be4d6d0b4b23e03e355bbf2d1124e567d6",
+      "sha256": "77d806b748066c68f1462f901f0be54e9dd71f4e9d2f15d1bdef398af0b33c5e",
+      "unchanged": true
+    },
+    "services/trading/bplus/integration/gold_feed.py": {
+      "base_git_blob_sha": "ae47b4805a3704e81697254ff762c69ed7223f21",
+      "sha256": "05f58eb0b4a8f46fe8337c1aace6334adb9e95e73e4e3ee7eae6f70576449330",
+      "unchanged": true
+    },
+    "services/trading/bplus/integration/price_forward.py": {
+      "base_git_blob_sha": "5798b18495f4ef59d08c07aa6cf790eb72d4b7bd",
+      "sha256": "c294faecebd040a6efa698af39de54c1167d55f9b47df14226c83eaf7d2c5f7a",
+      "unchanged": true
+    },
+    "services/trading/bplus/integration/runtime.py": {
+      "base_git_blob_sha": "2765498d4d83f8a56f229ec7af53c6534d613252",
+      "sha256": "b811221a99bb590dc22fb54d50650256e9d5dac42cab65697b6988a52bd86f07",
+      "unchanged": true
+    },
+    "services/trading/bplus/news_bridge/gold.py": {
+      "base_git_blob_sha": "ac257473512c6c581fd6ed7a445a894b35fd2fbd",
+      "sha256": "7db09fed1d143b8e31332d15b1ff941355155ad23fbbee966ddbf41d3139c688",
+      "unchanged": true
+    },
+    "services/trading/bplus/news_bridge/numeric.py": {
+      "base_git_blob_sha": "dcc9c89d0cf2c2406d7910fd629787aeac88c5c4",
+      "sha256": "163569d7d4defcff4a84786bf83537a6fde16e34bedcb392641b4b3097fa840c",
+      "unchanged": true
+    },
+    "services/trading/bplus/quant/contract.py": {
+      "base_git_blob_sha": "e5ee2f83446162a060b101ba4672f231c57a3260",
+      "sha256": "34d445d03c3348003089df8b6bc596198407e140c74823ed8d23e9dbfc995aa3",
+      "unchanged": true
+    },
+    "services/trading/bplus/technical.py": {
+      "base_git_blob_sha": "eb38116445bd6bc2b9dbb25882cc2a95348a9fcc",
+      "sha256": "7eb7682d22bec2f1528ecad82dbabd3d3c215ef4eb8d5883b75fa806198a831a",
+      "unchanged": true
+    },
+    "services/trading/bplus/validation.py": {
+      "base_git_blob_sha": "6192171c38de5c8abb08548b143ff3bcaa858c3b",
+      "sha256": "676eed2d36022c5cdbb9768a6cfbc2a4e78b742704b0c44bc1310058f1d4d544",
+      "unchanged": true
+    },
+    "services/trading/bplus/w1/research.py": {
+      "base_git_blob_sha": "db66ceadf4b71279a3ecdee847ef58a31219ce31",
+      "sha256": "28296fa7b0b139490ffcbb32def5d6e2303753080b30504d4ede45dfad372c05",
+      "unchanged": true
+    },
+    "services/trading/core.py": {
+      "base_git_blob_sha": "646e163587a41ac1c73775d736f8c720547e9105",
+      "sha256": "4d1729887be7ddbfd5994cdc7c50a3d917e45c25dae37cefdda982125e6e4ed1",
+      "unchanged": true
+    },
+    "services/trading/ls_mnq_history.py": {
+      "base_git_blob_sha": "c48034a5a72d7d1ec33bcbafe973faf14aad14ef",
+      "sha256": "387141638dd3cdc7514f7555b2faf428b74d147cca5ca68689eb7110eae745f3",
+      "unchanged": true
+    },
+    "services/trading/ls_mnq_ws_probe.py": {
+      "base_git_blob_sha": "fdb3c3633c6e29dafc5abeaf1ef43658fe49e11d",
+      "sha256": "3218bd2ad388596c9199e4952d5d6345fb5a51dcf1d214c4dacf4dedbf771920",
+      "unchanged": true
+    }
+  },
+  "all_unchanged": true,
+  "windows_user_files_accessed": false,
+  "user_sqlite_accessed": false
+}

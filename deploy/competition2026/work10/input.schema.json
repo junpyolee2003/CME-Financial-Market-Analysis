@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "completed_bar"
+  ],
+  "properties": {
+    "completed_bar": {
+      "type": "object",
+      "required": [
+        "contract",
+        "close_time",
+        "received_at",
+        "complete",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "properties": {
+        "contract": {
+          "type": "string"
+        },
+        "close_time": {
+          "type": "string"
+        },
+        "received_at": {
+          "type": "string"
+        },
+        "complete": {
+          "const": true
+        },
+        "open": {
+          "type": "number"
+        },
+        "high": {
+          "type": "number"
+        },
+        "low": {
+          "type": "number"
+        },
+        "close": {
+          "type": "number"
+        },
+        "volume": {
+          "type": "number"
+        }
+      }
+    },
+    "news_snapshot": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "state": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "external_features": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

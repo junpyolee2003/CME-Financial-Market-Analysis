@@ -27,6 +27,19 @@ def normalize(row):
     if not re.fullmatch('[a-f0-9]{64}',row['bodyHash']):raise ValueError('BODY_SHA256_REQUIRED')
     for key in ('publishedAt','receivedAt','classifiedAt','storedAt','pushedAt','recoveredAt','correctedAt','exportedAt'):
         if row.get(key) is not None:row={**row,key:timestamp(row[key]).isoformat()}
+    # Source-local clock ordering must be plausible before any news becomes a
+    # research feature. Do not repair inconsistent clocks using export time.
+    pairs = (('publishedAt', 'receivedAt'), ('receivedAt', 'classifiedAt'),
+             ('classifiedAt', 'storedAt'), ('storedAt', 'pushedAt'))
+    for earlier, later in pairs:
+        if row.get(earlier) is not None and row.get(later) is not None:
+            if later == 'pushedAt' and row.get('receivedAt') and timestamp(row[later]) < timestamp(row['receivedAt']):
+                continue  # Previous version push is not proof of this revision's delivery.
+            if timestamp(row[later]) < timestamp(row[earlier]):
+                raise ValueError('NEWS_CLOCK_ORDER_INVALID')
+    if row.get('correctedAt') is not None and row.get('receivedAt') is not None:
+        if timestamp(row['correctedAt']) < timestamp(row['receivedAt']):
+            raise ValueError('NEWS_CORRECTION_CLOCK_INVALID')
     for key in ('importanceScore','confidence','sourceReliability'):
         v=row.get(key)
         if v is not None and (not number(v) or not 0<=v<=100):raise ValueError('EDITORIAL_SCORE_RANGE')

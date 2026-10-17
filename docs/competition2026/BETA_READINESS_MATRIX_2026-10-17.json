@@ -1,0 +1,608 @@
+{
+  "schema_version": "competition2026.pre_pg_beta.v1",
+  "updated_at_date": "2026-10-17",
+  "branch": "beta-offline-20261017-programgarden-handoff",
+  "code_head": "3a1b8b686d25307e2ede11382857dd6a271b264d",
+  "distinction": "PRE_PROGRAMGARDEN_OFFLINE_HANDOFF readiness is NOT full AXIS/STAGE completion or trading approval",
+  "full_stage_percent": {
+    "S0": 70,
+    "S1": 80,
+    "S2": 85,
+    "S3": 20,
+    "S4": 80,
+    "S5": 5,
+    "S6": 45
+  },
+  "weighted_total_percent": 59.5,
+  "gates": {
+    "G_INT3": "BLOCKED",
+    "G_INT4": "BLOCKED_BY_HOST_ACCESS",
+    "G_INT5": "CLOUD_HOSTING_PENDING_COUPON",
+    "independent_oos_rows": 0,
+    "approved_models": 0,
+    "real_order_approval": false,
+    "execution_permitted": false
+  },
+  "tracks": [
+    {
+      "id": "P0",
+      "label": "Frozen baseline and audit",
+      "criteria": [
+        {
+          "name": "Read baseline and identify W2/W3 durability gap",
+          "status": "PASS_REPO_REVIEW",
+          "beta_evidence": [
+            "BETA_ENGINE_WORK_ORDER_2026-10-17.md",
+            "BETA_IMPLEMENTATION_MANIFEST_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json"
+          ]
+        },
+        {
+          "name": "Isolate work on review branch + draft PR",
+          "status": "PASS",
+          "beta_evidence": [
+            "BETA_ENGINE_WORK_ORDER_2026-10-17.md",
+            "BETA_IMPLEMENTATION_MANIFEST_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json"
+          ]
+        },
+        {
+          "name": "Protect D1-D18 and account broker fail-closed locks",
+          "status": "PASS_CODE_POLICY",
+          "beta_evidence": [
+            "BETA_ENGINE_WORK_ORDER_2026-10-17.md",
+            "BETA_IMPLEMENTATION_MANIFEST_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "label": "Long/short research PnL correctness",
+      "criteria": [
+        {
+          "name": "Signed MNQ research PnL formula and declared research revision",
+          "status": "PASS_CODE",
+          "beta_evidence": [
+            "BETA_RESEARCH_V2_RESULTS_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json"
+          ]
+        },
+        {
+          "name": "Regression tests and all relevant GitHub CI gates",
+          "status": "PASS_CI",
+          "beta_evidence": [
+            "BETA_RESEARCH_V2_RESULTS_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json"
+          ]
+        },
+        {
+          "name": "Actual R1 exposed-development research rerun from new output, no frozen receipt overwrite",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_RESEARCH_V2_RESULTS_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json"
+          ]
+        },
+        {
+          "name": "Separate superseded v1 strategy economics and versioned corrected receipt",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_RESEARCH_V2_RESULTS_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "label": "Research input/model/selector/risk parity",
+      "criteria": [
+        {
+          "name": "Saved model + BPlus/RiskGate regression",
+          "status": "PASS_CI",
+          "beta_evidence": [
+            "BETA_PERSISTENT_REPLAY_RECEIPT_2026-10-17.json",
+            "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json",
+            "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py"
+          ]
+        },
+        {
+          "name": "W3 audited local ProgramGarden SDK synthetic hybrid",
+          "status": "PASS_CI",
+          "beta_evidence": [
+            "BETA_PERSISTENT_REPLAY_RECEIPT_2026-10-17.json",
+            "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json",
+            "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py"
+          ]
+        },
+        {
+          "name": "Missing/late/NQ/news/PIT input blocks in full integration",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_PERSISTENT_REPLAY_RECEIPT_2026-10-17.json",
+            "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json",
+            "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py"
+          ]
+        },
+        {
+          "name": "Single versioned NO_TRADE output contract with reproducible end-to-end QA",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_PERSISTENT_REPLAY_RECEIPT_2026-10-17.json",
+            "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json",
+            "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "label": "W3 operational store integration",
+      "criteria": [
+        {
+          "name": "W3 full finite ext4 replay and fault evidence",
+          "status": "PASS_USER_LOCAL_EVIDENCE",
+          "beta_evidence": [
+            "BETA_FAILURE_INJECTION_RESULTS_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py"
+          ]
+        },
+        {
+          "name": "W2 supervisor uses W3 owner/storage with explicit config and close",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_FAILURE_INJECTION_RESULTS_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py"
+          ]
+        },
+        {
+          "name": "No silent migration/repair/fence reset or unsafe restart",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_FAILURE_INJECTION_RESULTS_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py"
+          ]
+        },
+        {
+          "name": "Fresh integrated restart/fault/status QA and CI",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_FAILURE_INJECTION_RESULTS_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "label": "Finite autonomous synthetic shadow runner",
+      "criteria": [
+        {
+          "name": "CLI entrypoint finite research-only lifecycle, private local state",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py",
+            "services/trading/bplus/w3/shadow.py"
+          ]
+        },
+        {
+          "name": "Missing inputs/cloud/broker produce NO_TRADE and safe exit",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py",
+            "services/trading/bplus/w3/shadow.py"
+          ]
+        },
+        {
+          "name": "Atomic status + monitor + checkpoint/audit integrity receipts",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py",
+            "services/trading/bplus/w3/shadow.py"
+          ]
+        },
+        {
+          "name": "Bounded repeat/restart tests and explicit stop/failure semantics",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json",
+            "tests/trading/bplus/test_beta_offline.py",
+            "services/trading/bplus/w3/shadow.py"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "label": "ProgramGarden tomorrow handoff and CI",
+      "criteria": [
+        {
+          "name": "Existing portable decision.schema and W2 PG SDK parity",
+          "status": "PASS_CI",
+          "beta_evidence": [
+            "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+            "BETA_ACTUAL_HANDOFF_SDK_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json",
+            "PROGRAMGARDEN_HANDOFF_2026-10-18.md",
+            "BETA_PACKAGE_2026-10-17.json"
+          ]
+        },
+        {
+          "name": "W3 research-safe handoff generator synthetic tests and CI",
+          "status": "PASS_CI",
+          "beta_evidence": [
+            "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+            "BETA_ACTUAL_HANDOFF_SDK_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json",
+            "PROGRAMGARDEN_HANDOFF_2026-10-18.md",
+            "BETA_PACKAGE_2026-10-17.json"
+          ]
+        },
+        {
+          "name": "Evidence-bound actual R1 W3 handoff export, no account or order transport",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+            "BETA_ACTUAL_HANDOFF_SDK_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json",
+            "PROGRAMGARDEN_HANDOFF_2026-10-18.md",
+            "BETA_PACKAGE_2026-10-17.json"
+          ]
+        },
+        {
+          "name": "Consolidated CI+Work Handoff+package manifest with hashes",
+          "status": "PASS_OFFLINE_VERIFIED",
+          "beta_evidence": [
+            "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+            "BETA_ACTUAL_HANDOFF_SDK_2026-10-17.json",
+            "BETA_TEST_CI_2026-10-17.json",
+            "PROGRAMGARDEN_HANDOFF_2026-10-18.md",
+            "BETA_PACKAGE_2026-10-17.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "by_stage_pre_pg_definition": {
+    "S0": "Existing macro/NQ snapshots deterministic + freshness/PIT absence explicit; offline fallback must block unknown real data",
+    "S1": "Existing MNQ archive input identity, 5m close grid, segments, gaps, unsafe revision fail closed; no live entitlement claim",
+    "S2": "12-model frozen inference reproducibility + hash lineage + unapproved regime decisions NO_TRADE",
+    "S3": "Missing real news triggers unavailable/blocked, no fabricated sentiment, explicit contract for tomorrow",
+    "S4": "W3 persisted B+ RiskGate + fake order, protection, fencing, E0, UNKNOWN, restart, audit and no broker transport",
+    "S5": "Exposed development only accounting corrected and versioned; NO_TRADE on missing independent OOS, never approval",
+    "S6": "Finite shadow service + local PG SDK handoff + operator proof; desktop app/cloud 24h verified only tomorrow/later"
+  },
+  "definitions": {
+    "PASS_CI": "CI in review branch passed; it does not imply end-to-end production readiness",
+    "PENDING": "Not implemented or not evidence-validated; no stage-full 100% until cleared",
+    "PASS_USER_LOCAL_EVIDENCE": "User-run WSL ext4 outputs, not remote CI. G-INT3 BLOCKED",
+    "PASS_OFFLINE_VERIFIED": "Fixed offline acceptance implemented and actually exercised locally + source CI; NOT real source, PIT, independent OOS, hosted, durable-soak or strategy approval."
+  },
+  "by_stage_pre_pg_checks": {
+    "S0": [
+      {
+        "name": "Macro/NQ frozen analytical API and dashboard tests",
+        "status": "PASS_CI_PRIOR",
+        "scope": "Existing Axis1/terminal suites",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "Unknown/stale macro/NQ signal prevents trade eligibility in combined shadow path",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "Versioned handoff documents observed_at and unavailable macro without fabricated PIT",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      }
+    ],
+    "S1": [
+      {
+        "name": "Existing MNQ 5m source hash, segment and archive validation",
+        "status": "PASS_USER_LOCAL_EVIDENCE",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "Stage1 dataset/revision/DST/gap QA GitHub tests",
+        "status": "PASS_CI",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "One authoritative offline input->predictor boundary with blocked late/incomplete bars",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      }
+    ],
+    "S2": [
+      {
+        "name": "Saved model inference and lineage synthetic QA",
+        "status": "PASS_CI",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "72 ProgramGarden SDK representative model parity, previously existing proof",
+        "status": "PASS_CI_PRIOR",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "W3 hybrid actual SDK synthetic QA",
+        "status": "PASS_CI",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "Frozen R1 integrated handoff with missing-feature and approval gate assertions",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      }
+    ],
+    "S3": [
+      {
+        "name": "Unavailable real news is explicitly RESEARCH_ONLY and PIT false in decision schema handoff",
+        "status": "PASS_CI",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "News missing/stale -> no-trade with lifecycle end-to-end QA",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "Versioned adapter/placeholder with strict source and event timestamp requirements",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      }
+    ],
+    "S4": [
+      {
+        "name": "RiskGate E0 stop/TP dedup/fencing and W2 synthetic QA",
+        "status": "PASS_CI",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "W3 storage 9-case spawn fault QA and local ext4 replay",
+        "status": "PASS_USER_LOCAL_EVIDENCE",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "W3 versioned operational supervisor integration",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "Integrated W3 owner restart, stop-first, UNKNOWN, C+ test suite",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "Explicit no real or demo execution path + portable negative tests",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      }
+    ],
+    "S5": [
+      {
+        "name": "Short signed PnL formula and regression CI",
+        "status": "PASS_CI",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "R1 exposed development economic restudy and frozen v1 separation",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "No-approved-model independent OOS zero -> NO_TRADE gate in integrated service",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      }
+    ],
+    "S6": [
+      {
+        "name": "WSL2 ext4 first full W3 replay, QA, normal shutdown/restart",
+        "status": "PASS_USER_LOCAL_EVIDENCE",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "W3 local ProgramGarden SDK hybrid QA",
+        "status": "PASS_CI",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "Versioned finite local W3 shadow runner with safe lifecycle",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "Evidence-bound actual W3 export from new local replay (or explicit blocked)",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      },
+      {
+        "name": "GitHub CI, Work closeout and ProgramGarden tomorrow import contract",
+        "status": "PASS_OFFLINE_VERIFIED",
+        "beta_evidence": [
+          "BETA_ENGINE_CLOSEOUT_2026-10-17.md",
+          "BETA_TEST_CI_2026-10-17.json",
+          "BETA_ACTUAL_HANDOFF_2026-10-17.json",
+          "BETA_FINITE_SHADOW_RECEIPT_2026-10-17.json"
+        ]
+      }
+    ]
+  },
+  "pre_pg_progress_calculation": {
+    "rule": "Count PASS_* statuses in every fixed acceptance array; PENDING/FAILED/BLOCKED count zero. Ratios measure only pre-PG offline-betareadiness, not full stage validity, data coverage, strategy alpha, independent OOS or cloud authorization.",
+    "functions": "stage_percent=100*passing_stage_checks/total_stage_checks; work_percent=100*passing_P0_P5_criteria/total_P0_P5_criteria",
+    "current_stage_passed": {
+      "S0": 3,
+      "S1": 3,
+      "S2": 4,
+      "S3": 3,
+      "S4": 5,
+      "S5": 3,
+      "S6": 5
+    },
+    "stage_total": {
+      "S0": 3,
+      "S1": 3,
+      "S2": 4,
+      "S3": 3,
+      "S4": 5,
+      "S5": 3,
+      "S6": 5
+    },
+    "work_passed": 23,
+    "work_total": 23,
+    "stage_passed_total": 26,
+    "stage_checks_total": 26,
+    "work_percent": 100.0,
+    "stage_checklist_percent": 100.0
+  },
+  "frozen_checklist_identity_sha256": "c8e53a6e562f3227196ccf5b9a9dafc8e08b29454c18bacd5700d7600f9aebb4",
+  "remaining_external_scope": [
+    "G_INT3_FINAL_HOST_DURABILITY_AND_24H",
+    "G_INT4_DESKTOP_IMPORT_AND_HOST_NETWORK",
+    "G_INT5_CLOUD_HOSTING_PENDING_COUPON",
+    "REAL_FORWARD_NEWS_NQ_CONTINUOUS_PIT_AND_INDEPENDENT_OOS",
+    "MODEL_AND_ORDER_APPROVAL_REMAIN_ZERO"
+  ],
+  "latest_ci_run": 39019970270
+}

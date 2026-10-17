@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "required": [
+    "decision",
+    "contract",
+    "bar_time",
+    "version",
+    "model_version",
+    "state_hash",
+    "execution_permitted"
+  ],
+  "properties": {
+    "decision": {
+      "enum": [
+        "LONG",
+        "SHORT",
+        "HOLD"
+      ]
+    },
+    "execution_permitted": {
+      "const": false
+    }
+  }
+}

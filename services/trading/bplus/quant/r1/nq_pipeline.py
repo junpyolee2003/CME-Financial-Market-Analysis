@@ -24,7 +24,14 @@ def run(path,manifest,calendar,roll,mnq=()):
         records=[];segment=0;previous=None
         for r in rs:
             if previous and (r['underlying_contract']!=previous['underlying_contract'] or (name.endswith('m') and timestamp(r['close_time_utc'])-timestamp(previous['close_time_utc'])!=timedelta(minutes=int(name[:-1])))):segment+=1
-            records.append({**r,'segment_id':segment,'decision_time_utc':r['close_time_utc']});previous=r
+            # close_time is an observation label, not proof of availability.
+            # Retrospective indicator rows must never masquerade as online
+            # model inputs when collected after the candle closed.
+            records.append({**r,'segment_id':segment,
+                'decision_time_utc':r['close_time_utc'],
+                'research_scope':'RETROSPECTIVE_NQ_NOT_PIT_APPROVED',
+                'first_usable_at_utc':r['available_at'],
+                'pit_usable_at_close':timestamp(r['available_at'])<=timestamp(r['close_time_utc'])});previous=r
         frame=pd.DataFrame(records)
         for c in ('open','high','low','close','volume'):frame[c]=frame[c].astype(float)
         tables[name]=indicator_frame(frame,'nq.'+name)
@@ -39,7 +46,11 @@ def run(path,manifest,calendar,roll,mnq=()):
             basis=paired_asof(r,m,decision.isoformat(),max_age_seconds=60)
             pairs.append({'at':r['close_time_utc'],**basis,'received_decision_at':decision.isoformat()})
         except ValueError:continue
+    late_source_rows=sum(timestamp(r['available_at'])>timestamp(r['close_time_utc']) for r in rows)
     status={**info,'intraday_rows':{k:len(v) for k,v in frames.items()},'daily_ma200':daily_ma200(daily),
+        'late_at_close_source_rows':late_source_rows,
+        'historical_indicator_scope':'RETROSPECTIVE_NQ_NOT_PIT_APPROVED',
+        'online_nq_feature_promotion_approved':False,
         'calendar_hash':cal.hash,'roll_audit':rollcheck,'paired_measured_asof_rows':len(pairs),'paired_values':pairs,
         'nq_incremental_ml':'REQUIRES_INDEPENDENT_SOURCE_TIME_REVIEW_NOT_AUTO_APPROVED',
         'backadjustment_pit_warning':'LATEST_BACKADJUSTED_HISTORY_WITHOUT_ASOF_VINTAGES_IS_NOT_PIT_SAFE',

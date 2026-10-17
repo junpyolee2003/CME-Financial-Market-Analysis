@@ -1,0 +1,348 @@
+{
+  "source_commit": "d00f7ae2f9607e23056954190142b0470f31d892",
+  "handoff_input_sha256": "c8347a4d61b5d35cced42bf9da7de45a43b03afd593ce1310b3fea4f94579afa",
+  "git_blob_verified_files": [
+    {
+      "path": "docs/competition2026/s04/acceptance_results.json",
+      "sha": "c94a56d6b854ef7bdf747bcc5e968ca3ab62e476",
+      "sha256": "53ca8464b8ce0de94492c3764fba8622c99870bf660171f8747f174ea780cac3"
+    },
+    {
+      "path": "docs/competition2026/s04/progress.json",
+      "sha": "b3663b15e8379b6051bbbef72c346a129e91911f",
+      "sha256": "5c4ad9092d329abe1e320eadbbaa501e19b7b698656dfb50655cdff144810989"
+    },
+    {
+      "path": "docs/competition2026/WORK4_NEXT_EXECUTION_2026-10-18.md",
+      "sha": "aa060a511cb04cf823b79afe84f71d81387d1042",
+      "sha256": "2b37b61c01a7bd735a3b906214e4ab4708f190e380ebf884065eee02a6474b43"
+    },
+    {
+      "path": "docs/competition2026/PROGRAMGARDEN_HANDOFF_2026-10-18.md",
+      "sha": "0c97135fd8a075207e648896736f489e2dfb6882",
+      "sha256": "a131fab9179e506b7daac997c2cc4c44003e9c7f3949652dd1da2c2e02888693"
+    },
+    {
+      "path": "docs/competition2026/WORK5_FINAL_EXECUTION_2026-10-18.md",
+      "sha": "f6fa1036f51d43300504b12f88d81e94508d81f7",
+      "sha256": "fb1ac85f9147fce00ce2d2185d16198eff62f8487c5f6fdbe308a3fbc6e43bbd"
+    },
+    {
+      "path": "docs/competition2026/WORK4_PRIORITY_GOLD_AND_FINAL_BATCH_2026-10-18.md",
+      "sha": "83f08191da2b07e945ee506455d97ce1a6e75448",
+      "sha256": "26f2946b9f7d7c37d9d4e2d315e7b514a06e6ceb32550145bb6fd38cca51cfc4"
+    },
+    {
+      "path": "docs/competition2026/WORK4_GOLD_NEWS_LOCAL_EXPORT_AND_WSL2_PREP_2026-10-18.md",
+      "sha": "8cf37b52f49e58307684e0faa2f6e82e47d0fe27",
+      "sha256": "19dae6ba7bef150b1aeaa299e5ac31b702fbfae711e37eb7fe9fd94cdde1c621"
+    },
+    {
+      "path": "docs/competition2026/WORK3_7_GATE_CLOSEOUT_2026-10-17.md",
+      "sha": "8b4280981146c885893f6f210d0d246899aab019",
+      "sha256": "7630c90242822bb9081a8a4c896687dc6e20ca268b432e3aab2f9bceb903eaa9"
+    },
+    {
+      "path": "docs/competition2026/work3/summary.json",
+      "sha": "4cb363dffd13d0fe0eefb30a2e4b0a300b0d56c2",
+      "sha256": "77c2427903c5e917c7b34aa6287f46435d19cf6261b5535a1f3285817f98abde"
+    },
+    {
+      "path": "scripts/work4_evidence_inventory.py",
+      "sha": "fe1339f0793ae9dd18fbb149679ae81f816ec3a0",
+      "sha256": "23cb02e9cb8b97475578b8d551165d6b380d4e4a3a31b38c01e2c05e3afbd8fe"
+    },
+    {
+      "path": "docs/competition2026/work3/ci_receipt.json",
+      "sha": "35cbfa2cff5481347b11e7e84e87487c9a42669e",
+      "sha256": "db0b849588f28693b0a778fbf69a794d852ad9d29e5261f6849b53049cd27481"
+    },
+    {
+      "path": "docs/competition2026/work3/gold_access_receipt.json",
+      "sha": "8ef5c6c6330b581929e3bcd6080998fea6014aa5",
+      "sha256": "39033319cbaa845e42bd5404c8040b1425956c8165331271d1a5611b03705fe6"
+    },
+    {
+      "path": "docs/competition2026/work3/host_preflight_receipt.json",
+      "sha": "d1bc3826e9f5bc09744639c8aa0f0c876010bbc0",
+      "sha256": "990d365c08625a7f863528128980d5949c876e1dc9d824a146fe0754335c2748"
+    },
+    {
+      "path": "docs/competition2026/work3/macro_vintage_receipt.json",
+      "sha": "e78fd13532761751ca98d350899b46e0a7f41b56",
+      "sha256": "5addfe1c604f4222c37410e8653e8c2171a56bc45b47a5a3e32978d76db10827"
+    },
+    {
+      "path": "docs/competition2026/work3/news_receipt.json",
+      "sha": "2635baeb87ab8c210f25dc1704b32018a44ed12f",
+      "sha256": "b08c5530c1bc99ee38fa6e6c2da506e00c0690677c43719492c46e21a5081d69"
+    },
+    {
+      "path": "docs/competition2026/work3/official_public_receipts.json",
+      "sha": "85043f5ba1d884d438aeb0bd4d4b4aa2843491bc",
+      "sha256": "77beefbdc9f566b7675c8b58b25d23a12a6678427b274ce19b0547473933020b"
+    },
+    {
+      "path": "docs/competition2026/work3/official_session_receipt.json",
+      "sha": "f1a25fea23e7a0e559ceaf536b94e1263514438b",
+      "sha256": "660c669358d769de567daf1e0cc5d2b0571c900f3ff508cd6fbcdf02f2bfe2ee"
+    },
+    {
+      "path": "docs/competition2026/work3/package_identity.json",
+      "sha": "abc841edbc9d07c89f35ba60fe84b5a075893527",
+      "sha256": "2f49cd024741c63a0aac85528906ec31d2eaaaab10743a9aa80abce911fe729c"
+    },
+    {
+      "path": "docs/competition2026/work3/programgarden_receipt.json",
+      "sha": "b4cdae74c13bfeed3ca8b1db398e0a206f3798e0",
+      "sha256": "1eaad0ae2c51c3f4fa79041fd5f254f9d4fd9e26eea745e74ffc29b3a5bbe419"
+    },
+    {
+      "path": "scripts/work3_host_acceptance.py",
+      "sha": "adfae143d91e77a69b5ba12e8c880f2cfde2fa77",
+      "sha256": "d9f2e09fc9e2082b0f4cb1e95b07398c0042c2001bea964b7e8893f697b7c37f"
+    },
+    {
+      "path": "services/trading/bplus/news_bridge/gold.py",
+      "sha": "ac257473512c6c581fd6ed7a445a894b35fd2fbd",
+      "sha256": "7db09fed1d143b8e31332d15b1ff941355155ad23fbbee966ddbf41d3139c688"
+    },
+    {
+      "path": "tests/trading/bplus/test_work4_evidence_adversarial.py",
+      "sha": "a12b79ed374eb2615000a7603f4e8fe378afd86f",
+      "sha256": "1db5e7a7ba1c3390c7f05694feb1d4dd83caf12489d3a397d0b60b258059498c"
+    },
+    {
+      "path": "tests/trading/bplus/test_work4_evidence_inventory.py",
+      "sha": "37ed07a2f51f3ac44af3d55ea83f5e2dad562e2d",
+      "sha256": "03222e79575b8e935b7de6b05eebf1a4f525be44029ed7b1d21b03537690405e"
+    },
+    {
+      "path": "services/trading/bplus/quant/contract.py",
+      "sha": "e5ee2f83446162a060b101ba4672f231c57a3260",
+      "sha256": "34d445d03c3348003089df8b6bc596198407e140c74823ed8d23e9dbfc995aa3"
+    },
+    {
+      "path": "services/trading/bplus/quant/news.py",
+      "sha": "5af22fdcc83874378b5a24d8239f679e21616794",
+      "sha256": "64b8ab7ef7f7fed0051dbd0abeaaaebff84f38fe0fda35d6ea5ed6dcbca7bdee"
+    },
+    {
+      "path": "services/trading/bplus/validation.py",
+      "sha": "6192171c38de5c8abb08548b143ff3bcaa858c3b",
+      "sha256": "676eed2d36022c5cdbb9768a6cfbc2a4e78b742704b0c44bc1310058f1d4d544"
+    },
+    {
+      "path": "services/trading/bplus/evidence/asof.py",
+      "sha": "a25e564971ab1eac6160069cd48cdcfee6dbdc50",
+      "sha256": "02db110e4ac18fa1a98c066769db04ee09f4c477afc76c3a268b17c9921f36c4"
+    },
+    {
+      "path": "services/trading/bplus/evidence/durability.py",
+      "sha": "70881326e4ed55902e221902cfea20f619d34eb4",
+      "sha256": "600520363ff13fc2d5b9f612f5ba558a1549419d67d521cdbb8e81a7f765ab3a"
+    },
+    {
+      "path": "services/trading/bplus/quant/s5_evidence.py",
+      "sha": "abbc928cc6bf123e468dcb80af6425e8f5f9f80d",
+      "sha256": "03f5e5eb2f3e3cd0b2a88905c743a56bdcc722440adec6e06f600c730eb6773d"
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/forward.py",
+      "sha": "d5d09b11163029ef7f874730914b868130fedf21",
+      "sha256": "a3c05180a413d7f2db0004e3993f3faee69b9902a67547048e5aac45f7b1c022"
+    },
+    {
+      "path": "services/trading/research.py",
+      "sha": "f7628f84d6ff24ce56453e5c470d77fc3b6d022d",
+      "sha256": "c12f6f67834f181db801de4200c1a18839889652e975b1f2ad76254d797e41c8"
+    },
+    {
+      "path": "scripts/work4_gold_local_browser_export.js",
+      "sha": "c11e53197a4ab69f3e620055f9e6c40234773b14",
+      "sha256": "ee98d95ffe3511c80d69f0bd1084945774025e03ae49e468cf7fb22fd3001f58"
+    },
+    {
+      "path": "scripts/work4_telegram_alert_export.py",
+      "sha": "61cd813ea36098077e729e4b03ad10338cb9f51a",
+      "sha256": "047a9aebe230be804b2b73d315e8f260d98df813e292c4f49e3f50605ab17e67"
+    },
+    {
+      "path": "services/trading/bplus/news_bridge/numeric.py",
+      "sha": "dcc9c89d0cf2c2406d7910fd629787aeac88c5c4",
+      "sha256": "163569d7d4defcff4a84786bf83537a6fde16e34bedcb392641b4b3097fa840c"
+    },
+    {
+      "path": "services/trading/bplus/news_bridge/telegram_alert_relay.py",
+      "sha": "e8739eef141d0a871bc3543ba01ce199613bf784",
+      "sha256": "2f163c7acb01c6ffd80f202d86ffff5548dfffbfbf071af09afdc5ace3d3307c"
+    },
+    {
+      "path": "tests/trading/bplus/test_gold_news_bridge_audit.py",
+      "sha": "006b90996717ab8ec41c0244d33d048117908c0f",
+      "sha256": "dcc2e7c08f23fb21826029d37a1e22da6fd63cb29b28d640be40ca76092fd859"
+    },
+    {
+      "path": "tests/trading/bplus/test_gold_news_export.py",
+      "sha": "14d2f7df769be150cce6b87fa0a04431cd1fd50d",
+      "sha256": "3e822802b4550d78624b42be62fff13c088b03bbfeda7d4b600fd27830ce76c4"
+    },
+    {
+      "path": "tests/trading/bplus/test_s04_news_numeric.py",
+      "sha": "f6e8a66f08ca2d4279597c72332920e34522306e",
+      "sha256": "a5ce2e39bbab52c6125d5cc46818bb454e1604a390ac2c6a5d1b418219db0c02"
+    },
+    {
+      "path": "tests/trading/bplus/test_s5_evidence.py",
+      "sha": "7a9bfec06fa54f70988456098218501d4a811717",
+      "sha256": "50476f2b0df8458e29c994048127c0d7e12e4fb13b6c8b64cc1954883e67c219"
+    },
+    {
+      "path": "tests/trading/bplus/test_s5_preregister.py",
+      "sha": "51be561cdc34c5bc1d531655584b6af5abf311bb",
+      "sha256": "3a5bcd82676d75873c5b5fc1a66ac9b96dea85349310bf8ff8888f8d3c435104"
+    },
+    {
+      "path": "tests/trading/bplus/test_work4_gold_browser_export.py",
+      "sha": "964b4849c14194a977526fa875d5fa8305baf692",
+      "sha256": "23b5e872804a78a2be0a1b321b74ecae30070569f9f5441000ef809227d63631"
+    },
+    {
+      "path": "tests/trading/bplus/test_work4_telegram_alert_export.py",
+      "sha": "6d18c15ae99f5d539fba6786e69be1ab3c27745d",
+      "sha256": "d5fee76fdc96e09bf5ce085225d5739ce00131475b506fec6018381a028021b2"
+    },
+    {
+      "path": "services/trading/__init__.py",
+      "sha": "959770910ce2a79ae379518c460af89e75e317ab",
+      "sha256": "707b92d73ceeee9a1df2ad42e0b59f53907ebec2fb351b65d4f112b5758fb4a1"
+    },
+    {
+      "path": "services/trading/backtest.py",
+      "sha": "9fdf94d75e683689733a11b857daf33e4cf77068",
+      "sha256": "9a16cde904862c6f8ebfec9275f6e670dd04ec1ae6656d3df14af193e46f5d66"
+    },
+    {
+      "path": "services/trading/controls.py",
+      "sha": "59849e749ff786b7752997be8e1e5a3d0606da0b",
+      "sha256": "392f4b01b1084663230a5aae8607f1f0ac8711b7c7af7dc934ee818d05d6d61c"
+    },
+    {
+      "path": "services/trading/core.py",
+      "sha": "646e163587a41ac1c73775d736f8c720547e9105",
+      "sha256": "4d1729887be7ddbfd5994cdc7c50a3d917e45c25dae37cefdda982125e6e4ed1"
+    },
+    {
+      "path": "services/trading/data.py",
+      "sha": "33d115b8e9fa7da1b9e7538ab19dcdd6075c6c00",
+      "sha256": "3d845bf1fa42e6a87248b1ad0d61eab54d31723ad7d1fafd0fd1c08b64531d1c"
+    },
+    {
+      "path": "services/trading/feed.py",
+      "sha": "f53331acac2711cd48c8249630fe055e58038276",
+      "sha256": "61213dde78e98455ed1367e1641b1b198dd322766684ce56c02059691c6e3ccb"
+    },
+    {
+      "path": "services/trading/ledger.py",
+      "sha": "8c5f4337877060eb379884e91671c605dcbab9a2",
+      "sha256": "1074a0455641435d92390ca5d4111fa49bb291dc2eb5114b523ed92d3d04cde6"
+    },
+    {
+      "path": "services/trading/ls_auth_probe.py",
+      "sha": "29e24d0145a2924923f0e6192974b31b6b5ebcff",
+      "sha256": "ddc445e4115907b6af13c2e4612e271da7dc765d7ed00cd100019b3ec1554bb9"
+    },
+    {
+      "path": "services/trading/ls_bulk_diagnostic.py",
+      "sha": "2fa795b06f1025c3ccd370a2778e1712f27ccf3e",
+      "sha256": "b930255c4855be2a06e60946f326858ffce352d06c68b4b9318bd4aea878f698"
+    },
+    {
+      "path": "services/trading/ls_mnq_audit.py",
+      "sha": "0d9165a7de1454b474f6bab681b21c5d48186e05",
+      "sha256": "a17205ee46d17bdf55142c2e0ae97a06cb6e4311d3d4cedf634e8eca045df1b2"
+    },
+    {
+      "path": "services/trading/ls_mnq_dataset_release.py",
+      "sha": "8f9a662d39b59f316d8dcf54b930e500e99dadc8",
+      "sha256": "4b9b6694cb70c43f51dd266f2b73306ebb349124dd1e4126120048aebe9eb358"
+    },
+    {
+      "path": "services/trading/ls_mnq_final_gate.py",
+      "sha": "f57b8538f0f6806fdaa552c959896d1c419776e8",
+      "sha256": "0e082b8b90167599efc26bcb7b8071ecfb8094be98bf4ddfde8d170832894571"
+    },
+    {
+      "path": "services/trading/ls_mnq_history.py",
+      "sha": "c48034a5a72d7d1ec33bcbafe973faf14aad14ef",
+      "sha256": "387141638dd3cdc7514f7555b2faf428b74d147cca5ca68689eb7110eae745f3"
+    },
+    {
+      "path": "services/trading/ls_mnq_probe.py",
+      "sha": "ead7853ce80c722bfd1653651754f20712618320",
+      "sha256": "30c9333ea075d185e826680419323e1d56482b73dc9870c63a3b3709dc6f6344"
+    },
+    {
+      "path": "services/trading/ls_mnq_quote_probe.py",
+      "sha": "9c7dd0281cba9bb69cbdc14cd51ae9b41fefc323",
+      "sha256": "082a9ce55dca990cf18d577f36537a9f7f4ef829ce6eb66b7c4c0ced15486b99"
+    },
+    {
+      "path": "services/trading/ls_mnq_strict_validation.py",
+      "sha": "737715eeb175ec9eedc8b0909d98c8a57650db69",
+      "sha256": "ee57a75027e72b42583137dc6c69a8b0d65c5b613186befb3499cbfbbad86df0"
+    },
+    {
+      "path": "services/trading/ls_mnq_tick_crosscheck.py",
+      "sha": "65771eace9437d2255f5e7d404363a9c47feddf5",
+      "sha256": "a19c9424caa799c9df6d20b8c90220238346256a24f11f573d3c728dd1dc4849"
+    },
+    {
+      "path": "services/trading/ls_mnq_time_gate.py",
+      "sha": "245713522cde6a6b8a1f81e94c22d5185ffdb3ad",
+      "sha256": "ce2c2f42f38f3e13820323c26dbde5629ed59dda5ddf5a143869bc8940861acf"
+    },
+    {
+      "path": "services/trading/ls_mnq_ws_probe.py",
+      "sha": "fdb3c3633c6e29dafc5abeaf1ef43658fe49e11d",
+      "sha256": "3218bd2ad388596c9199e4952d5d6345fb5a51dcf1d214c4dacf4dedbf771920"
+    },
+    {
+      "path": "services/trading/monitor.py",
+      "sha": "641050cc784272facd0707a77a4aaa281922b153",
+      "sha256": "744605efdfb24fcd12226734b16f22e3de0696903a0900631eefb9601255a61f"
+    },
+    {
+      "path": "services/trading/paper.py",
+      "sha": "6247485feda43259621ca7492af5e402007cca95",
+      "sha256": "250e2646078799ac8fbf95c5ddbd2be1e39836b50b8d36672eb337f0af072b8c"
+    },
+    {
+      "path": "services/trading/portable.py",
+      "sha": "2f1bd589ff7c6a335339c7d3b8eb83217885a6fc",
+      "sha256": "c558d4430ec1f98e08e73d8d2939d9268050200a21a4c14b265246011cc04f64"
+    },
+    {
+      "path": "services/trading/runner.py",
+      "sha": "f08c912427d843af166bc2cc69e2a1e328f4e48c",
+      "sha256": "756287bfb0ccbe418f8efb4108f6d670436468f0c8bd75ee1ece958add61e148"
+    },
+    {
+      "path": "services/trading/selection.py",
+      "sha": "20f621d4f32b519c5f842cd56625f11cb21d3231",
+      "sha256": "2614e475fa70b52b46d195865671c272c82f8660ba1967e9c6392b441dcc7a69"
+    },
+    {
+      "path": "scripts/audit_gold_news_bridge.py",
+      "sha": "7f608f640656047bef067675a0c74c20677ad7e9",
+      "sha256": "e23a401f21ede5c9b61ef9629436657b5b96952c66953ad63b98aac41557d58a"
+    },
+    {
+      "path": "scripts/export_gold_news_to_bridge.py",
+      "sha": "1a3c92f6f8e1af8c7b2274dab30b144110e1bfc9",
+      "sha256": "583fb35888bdb4131a1a4942cc2b37cc41d3a6a82500ee11bd407339a20843f7"
+    }
+  ],
+  "raw_host_receipts_available": false,
+  "raw_authorized_gold_export_available": false
+}

@@ -35,12 +35,20 @@ def session_date(stamp):
 
 
 def aggregate(prices,minutes):
+    if type(minutes) is not int or minutes not in (1,5,10,15,60):
+        raise ValueError('SUPPORTED_COMPLETED_MINUTE_GRID_REQUIRED')
     p=prices.copy();end=pd.to_datetime(p.decision_time_utc,utc=True,format="ISO8601")
+    if end.duplicated().any() or not end.is_monotonic_increasing:
+        raise ValueError('UNIQUE_SORTED_AGGREGATE_INPUT_REQUIRED')
     # All accepted labels are UTC-minute aligned. A UTC-aligned N-minute grid
     # coincides with Chicago grids for 5/15m; DST folds are rejected upstream.
     p['_bucket']=end.dt.ceil(f'{minutes}min')
     records=[]
     for (segment,bucket),g in p.groupby(['segment_id','_bucket'],sort=True):
+        # A segment id supplied by a caller is not a session/contract proof.
+        # Defend aggregation independently against boundary mislabelling.
+        if g.session_date.nunique()!=1:continue
+        if 'contract' in g and g.contract.nunique()!=1:continue
         if len(g)!=minutes:continue
         times=pd.to_datetime(g.decision_time_utc,utc=True,format="ISO8601")
         expected=pd.date_range(bucket-pd.Timedelta(minutes=minutes-1),bucket,freq='min')

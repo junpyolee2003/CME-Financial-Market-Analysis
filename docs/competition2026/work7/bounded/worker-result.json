@@ -1,0 +1,56 @@
+{
+  "w2_crash_passed": 58,
+  "w2_error_passed": 15,
+  "w3_spawn_passed": 9,
+  "scenarios": {
+    "process_termination_restart": "PASS_TESTED",
+    "transaction_rollback": "PASS_TESTED",
+    "checkpoint_restart": "PASS_TESTED",
+    "audit_mismatch": "PASS_TESTED",
+    "corrupt_store_refused": "PASS_TESTED",
+    "concurrent_owner_conflict": "PASS_TESTED",
+    "fencing": "PASS_TESTED",
+    "request_idempotency": "PASS_TESTED",
+    "backup_restore": "PASS_TESTED",
+    "order_position_reconciliation": "PASS_TESTED",
+    "ledger_integrity": "PASS_TESTED",
+    "failed_recovery_blocks_orders": "PASS_TESTED"
+  },
+  "coordinator_tests_passed": 28,
+  "audit_chain": {
+    "version": "w3.audit.verify.v1",
+    "records": 13,
+    "tail_hash": "1520431fce45269a4d33f54c4f59490c8d8e64e86bec8ea9e9f9c60820876f35",
+    "phases": {
+      "OPEN": 1,
+      "TX_BEGIN_REQUEST": 1,
+      "before_sql": 2,
+      "after_sql": 2,
+      "before_commit": 1,
+      "after_commit": 1,
+      "TX_COMMITTED": 1,
+      "CHECKPOINT_BEFORE": 1,
+      "CHECKPOINT_AFTER": 1,
+      "CLOSE_BEFORE_NO_CHECKPOINT": 1,
+      "CLOSE_AFTER": 1
+    },
+    "unclosed_transactions": [],
+    "successful_events": 0,
+    "verified_checkpoints": 1,
+    "main_size_decreases": [],
+    "execution_permitted": false
+  },
+  "audit_tamper_detected": true,
+  "evidence": {
+    "w2-crash/crash_matrix.json": "5f1fce1dee7e435b8428312f58e1287dcc0f32ff4a9cbf27417ef6119c2f32c4",
+    "w2-errors/storage_errors.json": "503b1ae19a0625d0ad2147efe115b27e713090c6cc0dd84a5b7faefc2f9a9238",
+    "w3-spawn/report.json": "664f4febd6e78f7ec562cfb8bad0b0500517065ea5b017cad5d63b07850a0477",
+    "coordinator.xml": "b6a73a48fa9d1015ef80915fbe3171eaae444ce9e4002a7ede594666b0a4943e",
+    "coordinator-tests.log": "713dc22b723c96f9d9640b188dce8364dbc2c298adac93760d41d8b3712b760a",
+    "audit-check.jsonl": "4367897658df426dd38ba129c8b5f6540ad5398bd22200ebfd0bab77f3151cab"
+  },
+  "process_death": "W2_OS_EXIT73_AND_W3_SPAWN_EXIT91_AND_REAL_SUPERVISOR_SIGKILL",
+  "simulation_labels_preserved": true,
+  "external_orders": 0,
+  "execution_permitted": false
+}

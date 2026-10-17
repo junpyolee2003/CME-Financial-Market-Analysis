@@ -1,0 +1,70 @@
+{
+  "version": "work3.ci.receipt.v1",
+  "source_sha": "7b033fe190ec8fe959b3fbb646ba1796148c015c",
+  "source_run_id": 39043622357,
+  "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39043622357",
+  "jobs": [
+    {
+      "name": "stage1-pit-offline",
+      "id": 117427881239,
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-17T15:06:52Z",
+      "completed_at": "2026-10-17T15:07:13Z"
+    },
+    {
+      "name": "isolated-mnq-tests",
+      "id": 117427881394,
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-17T15:06:52Z",
+      "completed_at": "2026-10-17T15:08:52Z"
+    },
+    {
+      "name": "terminal-tests",
+      "id": 117427881444,
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-17T15:06:53Z",
+      "completed_at": "2026-10-17T15:09:37Z"
+    },
+    {
+      "name": "programgarden-offline-parity",
+      "id": 117427881455,
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-17T15:06:53Z",
+      "completed_at": "2026-10-17T15:07:44Z"
+    }
+  ],
+  "all_four_success": true,
+  "prior_source_run": {
+    "id": 39043410450,
+    "source": "4ec3e1287f576ace7d3d683f72ba6f85919d27fe",
+    "all_four_success": true
+  },
+  "test_counts": {
+    "trading": 729,
+    "stage1": 29,
+    "backend": 245,
+    "next": 66,
+    "chromium": 8,
+    "programgarden_regression_scripts": 9
+  },
+  "local_full": {
+    "passed": 758,
+    "failed": 0,
+    "seconds": 51.48
+  },
+  "new_targeted": {
+    "passed": 22,
+    "failed": 0
+  },
+  "existing_faults": {
+    "w2_crash_sites": 58,
+    "w2_error_cases": 15,
+    "w3_cases": 9
+  },
+  "execution_permitted": false,
+  "not_host_or_real_news_certification": true
+}

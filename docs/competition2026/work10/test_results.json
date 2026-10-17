@@ -1,0 +1,25 @@
+{
+  "full_trading": {
+    "tests": "911",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "time": "58.280"
+  },
+  "new_core_and_one_integrated_scenario": {
+    "tests": "11",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "time": "2.186"
+  },
+  "full_junit_sha256": "94ec24a2fbf9b4a7c890b715f25c23bdc405dd2ab95997dc6b5486bb91170f2a",
+  "final_focused_junit_sha256": "9aa299a2a450c8b1d68a9ad0a11e2c1c7171143a82733a84a62a33e60b57c60a",
+  "full_regression_then_final_focused_run": true,
+  "final_exact_commit_ci": "Recorded in Draft PR #4 checks and current Work10 PR description",
+  "commands": [
+    "PYTHONPATH=. python -m pytest -q tests/trading",
+    "PYTHONPATH=. python -m pytest -q tests/trading/bplus/test_work10_strategy.py",
+    "PYTHONPATH=. python -m scripts.validate_work10_strategy --out data/runtime/work10-integrated"
+  ]
+}

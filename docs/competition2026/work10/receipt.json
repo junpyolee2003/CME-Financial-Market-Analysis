@@ -1,0 +1,84 @@
+{
+  "version": "work10.integrated.sdk.scenario.v1",
+  "status": "PASS_TESTED",
+  "scope": "SYNTHETIC_QA_NOT_PERFORMANCE",
+  "steps": 6,
+  "decisions": [
+    "HOLD",
+    "SHORT",
+    "HOLD",
+    "HOLD",
+    "HOLD",
+    "HOLD"
+  ],
+  "phases": [
+    "FLAT",
+    "ENTRY_PENDING",
+    "HOLDING",
+    "HOLDING",
+    "EXIT_PENDING",
+    "FLAT"
+  ],
+  "model_inferences": 6,
+  "model_hash": "404a9435f305af451003af0466fb5bbfc769e698c2cce422cfe2bf7c5d6d1c72",
+  "sample_model_not_selected_as_best": true,
+  "actual_sdk_http_and_codenode": true,
+  "restart_verified": true,
+  "idempotence_verified": true,
+  "versions": {
+    "programgarden": "2.6.5",
+    "programgarden-core": "2.6.2",
+    "programgarden-finance": "2.0.2"
+  },
+  "timings": [
+    {
+      "validate_seconds": 0.002790733999972872,
+      "workflow_load_seconds": 0.11954072300022744,
+      "execute_seconds": 0.6326205949999348,
+      "total_seconds": 0.7549520520001352,
+      "serialized_workflow_bytes": 26396
+    },
+    {
+      "validate_seconds": 0.0010631049999574316,
+      "workflow_load_seconds": 0.004160938000040915,
+      "execute_seconds": 0.045430135000060545,
+      "total_seconds": 0.05065417800005889,
+      "serialized_workflow_bytes": 26395
+    },
+    {
+      "validate_seconds": 0.001176151999970898,
+      "workflow_load_seconds": 0.0024322720000782283,
+      "execute_seconds": 0.035177254999780416,
+      "total_seconds": 0.03878567899982954,
+      "serialized_workflow_bytes": 1547
+    },
+    {
+      "validate_seconds": 0.0012601059997905395,
+      "workflow_load_seconds": 0.001814121000279556,
+      "execute_seconds": 0.037512383999910526,
+      "total_seconds": 0.04058661099998062,
+      "serialized_workflow_bytes": 26379
+    },
+    {
+      "validate_seconds": 0.0012151800001447555,
+      "workflow_load_seconds": 0.0019614389998423576,
+      "execute_seconds": 0.034210791000077734,
+      "total_seconds": 0.03738741000006485,
+      "serialized_workflow_bytes": 1512
+    },
+    {
+      "validate_seconds": 0.0009661230001256627,
+      "workflow_load_seconds": 0.0016875649998837616,
+      "execute_seconds": 0.03525996700000178,
+      "total_seconds": 0.037913655000011204,
+      "serialized_workflow_bytes": 1514
+    }
+  ],
+  "account_requests": 0,
+  "external_orders": 0,
+  "hosted_runtime_verified": false,
+  "desktop_runtime_verified": false,
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "execution_permitted": false
+}

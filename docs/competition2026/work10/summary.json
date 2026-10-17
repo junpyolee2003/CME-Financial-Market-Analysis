@@ -1,0 +1,61 @@
+{
+  "version": "work10.integrated.research.v1",
+  "base_head": "375ab60a0e8a1850934ac106981cc63cb00808b5",
+  "recorded_at_utc": "2026-10-17T20:30:31.994340+00:00",
+  "functional_pretransfer_percent": 100,
+  "functional_scope": "LOCAL_RESEARCH_HYBRID_STRATEGY_AND_TRANSFER_SOFTWARE",
+  "functional_categories_completed": 10,
+  "functional_categories_total": 10,
+  "new_tests": 11,
+  "local_full_trading_tests": 911,
+  "sdk_scenario_steps": 6,
+  "real_model_artifacts_loaded": [
+    "existing synthetic LightGBM JSON",
+    "existing synthetic XGBoost JSON"
+  ],
+  "default_operating_model": null,
+  "model_inferences_sdk": 6,
+  "performance_approved": false,
+  "hosted_runtime_verified": false,
+  "desktop_runtime_verified": false,
+  "actual_ls_new_prices_received_this_work": 0,
+  "actual_forward_observations_created_this_work": 0,
+  "user_sqlite_accessed": false,
+  "current_acceptance": {
+    "PASS_TESTED": 22,
+    "ACCEPTED_BY_POLICY": 1,
+    "BLOCKED_EXTERNAL": 2,
+    "accepted": 23,
+    "total": 25
+  },
+  "historical_accepted": 18,
+  "new_promotions": 0,
+  "stages": {
+    "S0": 80,
+    "S1": 100,
+    "S2": 100,
+    "S3": 80,
+    "S4": 100,
+    "S5": 20,
+    "S6": 45
+  },
+  "axes": {
+    "Axis1": 80,
+    "Axis2": 85.33333333333333,
+    "Axis3": 45
+  },
+  "account_requests": 0,
+  "external_orders": 0,
+  "paid_deployments": 0,
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "execution_permitted": false,
+  "mandatory_24h_test": false,
+  "user_reported_policy_hash": "8c5ea2f04b9e579960e9f89aa6aaf7f164f5609af283f1a03c2d2b987f6ed1f7",
+  "package": {
+    "package_files": 176,
+    "zip_sha256": "4e0d04527b95f2e7d38009c12d14b73b5cf5e4e2cffda23c64797ed7559fd9b8",
+    "zip_bytes": 432957
+  },
+  "ci_location": "Draft PR #4 head checks; current Work10 description records exact SHA and run"
+}

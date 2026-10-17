@@ -1,0 +1,12 @@
+{
+  "version": "beta.package.v1",
+  "file_name": "CME_Beta_Offline_Handoff_2026-10-17.zip",
+  "bytes": 26799273,
+  "sha256": "1fa30720494ee1717f96f524a043a9d39c5e38036b322d45a119438576f4da2c",
+  "zip_entries": 117,
+  "manifest_entries_verified": 116,
+  "source_code_commit": "2634a3c9a3f0e2a0c74325ac0685377c42b43355",
+  "source_input_zip_sha256": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1",
+  "scope": "OFFLINE_RESEARCH_EVIDENCE_NO_ACCOUNT_NO_APPROVAL",
+  "execution_permitted": false
+}

@@ -21,6 +21,22 @@ on:
       - requirements-programgarden.txt
       - scripts/validate_w2_programgarden.py
       - scripts/validate_w2_hybrid.py
+      - scripts/work3_host_acceptance.py
+      - scripts/work4_evidence_inventory.py
+      - scripts/work4_gold_local_browser_export.js
+      - scripts/work4_telegram_alert_export.py
+      - scripts/run_work7_research.py
+      - scripts/work8_gold_connect.py
+      - scripts/work8_forward.py
+      - scripts/work8_paper.py
+      - scripts/work9_ls_forward.py
+      - scripts/work10_strategy.py
+      - scripts/validate_work10_strategy.py
+      - scripts/validate_work8_paper_sdk.py
+      - scripts/validate_work7_programgarden.py
+      - scripts/build_work7_acceptance.py
+      - scripts/audit_gold_news_bridge.py
+      - scripts/run_work3_news.py
       - deploy/competition2026/w2/**
       - scripts/validate_w1_programgarden.py
       - scripts/validate_r1_programgarden.py
@@ -74,11 +90,32 @@ jobs:
       - name: Execute W2 durable-storage fault recovery without accounts
         run: python -m services.trading.bplus.w2.faults --out data/runtime/w2-ci-storage
 
+      - name: Verify research-only ProgramGarden W3 handoff schema and tamper rejection
+        run: python -m pytest -q tests/trading/bplus/test_w3_pg_handoff.py
+
       - name: Execute W3 spawn-only checkpoint and state recovery
         run: python -m services.trading.bplus.w3.faults --out data/runtime/w3-ci-storage
 
+      - name: Bounded recovery acceptance without mandatory 24h soak
+        run: python -m services.trading.bplus.evidence.bounded_recovery --out data/runtime/work7-bounded --code-commit "${{ github.event.pull_request.head.sha || github.sha }}" --budget-seconds 600
+
       - name: Execute numeric ML synthetic study without real-data approval
         run: python -m services.trading.bplus.quant.qa --output data/runtime/bplus-numeric-ci
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: work7-bounded-recovery-evidence
+          path: |
+            data/runtime/work7-bounded/receipt.json
+            data/runtime/work7-bounded/plan.json
+            data/runtime/work7-bounded/worker-result.json
+            data/runtime/work7-bounded/coordinator.xml
+            data/runtime/work7-bounded/coordinator-tests.log
+            data/runtime/work7-bounded/w2-crash/crash_matrix.json
+            data/runtime/work7-bounded/w2-errors/storage_errors.json
+            data/runtime/work7-bounded/w3-spawn/report.json
+            data/runtime/work7-bounded/audit-check.jsonl
 
   terminal-tests:
     runs-on: ubuntu-latest
@@ -142,3 +179,23 @@ jobs:
           python scripts/validate_w1_programgarden.py
           python scripts/validate_w2_programgarden.py
           python scripts/validate_w2_hybrid.py
+          python scripts/validate_w3_hybrid.py
+          python scripts/validate_work7_programgarden.py --out data/runtime/work7-scoped-sdk
+      - name: Execute new local paper status CodeNode and FakeBroker lifecycle
+        env:
+          PYTHONPATH: .
+        run: python -m scripts.validate_work8_paper_sdk --out data/runtime/work8-paper-sdk
+      - name: Execute integrated Work10 model-risk-position strategy through HTTP and CodeNode
+        env:
+          PYTHONPATH: .
+        run: python -m scripts.validate_work10_strategy --out data/runtime/work10-integrated
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: work7-scoped-programgarden-evidence
+          path: |
+            data/runtime/work7-scoped-sdk/*.json
+            data/runtime/work8-paper-sdk/*.json
+            data/runtime/work10-integrated/receipt.json
+            data/runtime/work10-integrated/package_receipt.json
+            data/runtime/work10-integrated/MNQ_Work10_Transfer.zip

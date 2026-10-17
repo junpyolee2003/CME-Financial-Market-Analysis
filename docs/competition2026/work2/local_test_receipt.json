@@ -1,0 +1,54 @@
+{
+  "code_commit": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+  "local_full_python": {
+    "passed": 729,
+    "warnings": 14,
+    "seconds": 48.34,
+    "scope": "MID_WORK_SNAPSHOT_BEFORE_FINAL_5_ADDITIONAL_CASES"
+  },
+  "final_targeted": {
+    "passed": 48,
+    "seconds": 1.46,
+    "command": "pytest -q tests/trading/bplus/test_work2_evidence.py tests/trading/bplus/test_work2_history.py tests/trading/bplus/test_work2_clock.py tests/trading/test_ls_mnq_history.py"
+  },
+  "w2_faults": {
+    "crash_passed": 58,
+    "error_passed": 15,
+    "scope": "SYNTHETIC_QA_WORK_OVERLAY"
+  },
+  "w3_faults": {
+    "passed": 9,
+    "failed": 0,
+    "scope": "SYNTHETIC_QA_WORK_OVERLAY"
+  },
+  "local_programgarden": [
+    "validate_w2_hybrid.py",
+    "validate_w3_hybrid.py"
+  ],
+  "windows_powershell_execution": "NOT_RUN_NO_WINDOWS_OR_PWSH",
+  "execution_permitted": false,
+  "stop_priority_regressions": {
+    "passed": 55,
+    "seconds": 5.34,
+    "command": "pytest tests/trading/bplus/test_work2_stop_priority.py tests/trading/bplus/test_beta_offline.py tests/trading/bplus/test_work2_evidence.py"
+  },
+  "final_full_python": {
+    "passed": 736,
+    "warnings": 14,
+    "seconds": 44.77,
+    "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/trading tests/test_axis2_stage1.py",
+    "tested_commit": "57b01cdc945e8184675a4ac33cac979fc09d927c"
+  },
+  "ha_test_fixture_followup": {
+    "commit": "04e46afbce0b8002abdbe8162bf793a8cd91bffe",
+    "passed": 26,
+    "seconds": 8.29,
+    "production_lease_changed": false,
+    "failed_ci_preserved": 39037069946
+  },
+  "ha_repeat": {
+    "passed": 24,
+    "seconds": 8.05,
+    "independent_test_process": true
+  }
+}

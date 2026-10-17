@@ -6,7 +6,11 @@ Acknowledged-unfilled and uncertain outcomes are modeled without retransmission.
 from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
-import fcntl
+import os
+try:
+    import fcntl
+except ImportError:  # Windows local sidecar; never pretend flock is available.
+    fcntl = None
 import json
 from math import ceil, floor, isfinite
 from pathlib import Path
@@ -19,15 +23,24 @@ class ProcessOwner:
     """Single writer on one shared local/POSIX volume. Not a distributed lease."""
     def __init__(self, path):
         Path(path).parent.mkdir(parents=True,exist_ok=True)
-        self.file=open(path,'a+')
+        self.file=open(path,'a+b')
         try:
-            fcntl.flock(self.file,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        except BlockingIOError:
+            if fcntl is not None:
+                fcntl.flock(self.file,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            else:
+                import msvcrt
+                self.file.seek(0,2)
+                if self.file.tell()==0:self.file.write(b'0');self.file.flush()
+                self.file.seek(0);msvcrt.locking(self.file.fileno(),msvcrt.LK_NBLCK,1)
+        except OSError:
             self.file.close()
             raise RuntimeError('EXECUTION_OWNER_ALREADY_ACTIVE') from None
     def close(self):
         if not self.file.closed:
-            fcntl.flock(self.file,fcntl.LOCK_UN)
+            if fcntl is not None:fcntl.flock(self.file,fcntl.LOCK_UN)
+            else:
+                import msvcrt
+                self.file.seek(0);msvcrt.locking(self.file.fileno(),msvcrt.LK_UNLCK,1)
             self.file.close()
     def __enter__(self): return self
     def __exit__(self,*args): self.close()

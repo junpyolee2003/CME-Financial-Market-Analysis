@@ -1,0 +1,686 @@
+{
+  "status": "PASS_TESTED",
+  "input_bundle_sha256": "539fdd59feee00bb34e98db4f1add60b659cc0aba427c7a2a44243a286291543",
+  "recorded_at_utc": "2026-10-17T18:32:42.213541+00:00",
+  "archive_visible_at_utc": "2026-10-17T14:01:42.979926+00:00",
+  "normalization": {
+    "NQZ26": {
+      "accepted": 3600,
+      "quarantined": 0,
+      "input_hash": "1241d46946b41e927b0dedc64dd0b08383625322bc1d11e3325d76a44544c280",
+      "output_hash": "24a81f1f4286fb2a22f0e10925bdff121f5a6c72699f348b106dade8dc2a89fd"
+    },
+    "MNQZ26": {
+      "accepted": 360,
+      "quarantined": 0,
+      "input_hash": "3cb13d525b3f5ee6fe4b482a5ad5c45ee00df2f01ea933bd97f2da3a61df3245",
+      "output_hash": "c94047ece9bf9f0096bd1e3c79f45f3b1e8b0db9af0035356a27db6f5396de91"
+    }
+  },
+  "five_minute_bars": 72,
+  "price_calculations": 38,
+  "price_hypotheses": 24,
+  "calculations": [
+    {
+      "bar_closed_at_utc": "2026-10-16T15:05:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "004c2ed37cc889ada7df8cd584ef92d2d53152fdeacbc5e7dbde6cbf2892dd7e",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T15:10:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "4dbb6debbf8b4e26f0196e4535075e8797ae84ed365e2160f3e776ed20877f04",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T15:15:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "ad3b207d9340d9ab66917e3c3fb78a894e768290ee45a15ce09d994f0d4ea38a",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T15:20:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "bacd6f2643d50341b2bdf64419468e94ca034708bbcc195c9cdbdeb21f4b7e56",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T15:25:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "cb68b828f6cefdeaf680c115ee83ce0c660d2096234e53ab0c4d1f6ed3674b5f",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T15:30:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "296992303758cd49d28887e493dada143f024b9594cd0b096921c2a7975c7ecf",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T15:35:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "c267f727f7d3fafd29c4ef78768b3b312261bb98389245c7548153105dd9848b",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T15:40:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "001f36b1be7626c3ac570eb46d53417bcf7916f773f08f3a893e45760a001957",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T15:45:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "714cb6cbf9542cd001121400ff2868ce5fd0e200b0cec82df9b892938c1b4d9a",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T15:50:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "c75954e4094c71de56941a4a5a582bd0b9c002bf5a381654efb8db3ea4af6712",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T15:55:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "a49603449e6298ffb5ff7411b28077be61530deecbf29da80ba81bf0066a6891",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:00:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "2522cd4f9138e38d6231d620a1e09371d631f0cce13dd31acdc03be57a995dcd",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:05:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "33d06e868e0958817cd591215145effdec87128f29dd5998926f4ebe5455ded6",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:10:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "faf44ba85bac4147f4b3406bf69e89b910c7bae705f3144ef87d8d04ca7a4edf",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:15:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "a7d68750c047905b0c67e0382051edd3a66336db883810065b4bd20e1ec1b3cf",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:20:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "4316f880712aebc6f05a4ebdde25e6ec88d2138e55f5f98355851c7398dfb3bd",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:25:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "0516e3204e7d2cd03c55902475d8b6ad61fa7660b5e755e266176f1df09c72f8",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:30:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "a1aa742735757d49209cc6e6e10cce2986de146b61c1ef38e8743faf22a4e9c0",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:35:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "109ec738e95049295a0a8ee01c32a96d371ac07f9f1c7444268a2563dbbc2746",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:40:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "c2f8f33df082eb10441b7f7ba5c1643902fe16fe9c75a0544754b1c6b6a4aaab",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:45:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "8a6463c57eff546fcd4caac3272c79d7c293092a7dae174ff0ef54dfe8a3e6f5",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:50:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "0ca574c7cfb43edff100190214da5ca758e5c453d8fef989eba1d4185fceca9a",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T16:55:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "21419ae4efbe217a48a9299aebd2c96e51579396881f19eb44773a3cae171cc5",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:00:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "c0131a8358dae4bb20ef00da2f0ec8d46867f4772e8121b96cc2a20e8dd1fee1",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:05:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "ae9c52b67c314a27ef52309800547d1d97ea3d08094d1e6435ff65aa32a483ad",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:10:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "d8e31062d14ebc6732f0e01799f8a3ad278d40e76f6bddc127c9d1d04a7e61f5",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:15:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "8de1b228c1e1f1e2dc8901c382e781b5b8bdac31d25b4b40da0a8228429fa0f4",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:20:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "a9dc32ce68c729bdd04e74313fead71e951d40529bf2a4f7c9fd6ae0af1d37a4",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:25:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "2ad5f47c6db7069bee9e4cdd9ad42efdcaeb3693259a1875845c6db6e7326ce9",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:30:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "4345aa6d9c88625ecc8ea1713550d6365bf940d0f80266edc2173ca29a88512d",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:35:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "401861b4ddd051ba5fd4238d83228181cd78d9ffa3f856b6052d4cfdb8936313",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:40:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "b382add3936bff92ed3c852c3ca4686849537a3f41a7f4f9fd3732c1e7cdabe7",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:45:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "282b6bb2812f894662474f93e5a02046b58ed61c477a05111b557e269ee6450a",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:50:00+00:00",
+      "data_processed": true,
+      "price_calculated": false,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "9ebef1be5dd8b58026db88dc71cf2e222a0738a3286b42eda8cea843e2c67aa1",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T17:55:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "d6548edb5997ccd560129f9b87de7932d4225c110d2579326153d252cecdce63",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:00:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "21377ab0636a0d7f1481d83dd3bc4583427536a85400f957e231222a459cb616",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:05:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 2,
+      "news_calculated": false,
+      "state_hash": "fa4dc01538980395a10023a74bce9940cad34982b13fecbe769a4053e40a4cbf",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:10:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "f1d66e50bf1183584090f260865f3e44d5ab1eda12e060b9117eab42d10503e1",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:15:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "882ad907c584ccdb3140ef65205d4646f7f6684655d47b395e5118212044df39",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:20:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "81a098a101abb4f036826294cd2dfa2b30c02bae43e92065bb664949e758e15e",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:25:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "a17a6fe7a33e8184d226c8a67bd479ebca5b980ace085a820cbc0cca80a4b853",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:30:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "18eb321c4cffe7b28ba35eb22c2bcfe9c95f653c710ad9ad40fd96e5ad2d14f0",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:35:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "cb39859d0c4d5daaea98357b9f71d48a0a2d3fd68a53cb09dc6fb43b27ac7ca3",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:40:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "35f6c2fa91aa76c51ac6c3b3c85515819ebb73a5a84e849c5e7236e903095a79",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:45:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "b08ea3aa7db687e9fb051939f8e0e3be241d4229c85e36e6012a1ed8d8200c1b",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:50:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "98c7213355e2376250921c83e18662fea75a2bc2a6faf58b97c36d1f3ec1fcdc",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T18:55:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 2,
+      "news_calculated": false,
+      "state_hash": "0d0e10a5fd969aa761ea3dd5fee77d223c17ec3d1392dc1a3c1ebe958c78f96e",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:00:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "04c3e0102b3328b97519d8ea08ee87a48c255e71262547947c4561f4966931f4",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:05:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "92511c72a7c4ba92c300be9110d18f0e72af268720e81739f75ff0b9e36c0a96",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:10:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 2,
+      "news_calculated": false,
+      "state_hash": "74d7d3f69464472dfa24b2e1ba3c7afb50932620c2719e0a4f50730912627fea",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:15:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "c35601ff5c58b528f75e7b977d9a27c08826ebf113bac76b31114afe0c85aaee",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:20:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "b83cd1c1e23e8a97d9b86c0e9cb41fdcc634a023c8bf947b7574d6f69f8f51c1",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:25:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "035f32b15ad0607cd1c569c64de5a372851096ad8319fa9e1af724e8c0483448",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:30:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 2,
+      "news_calculated": false,
+      "state_hash": "e84a90bace027e1ec2e2e0f5321ab76f5ab45fb4bd5555d88bb08811573010bf",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:35:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "afb79a25c8cd81d1a90842b337d75747bd915c290d840d8bfcc7b364a2e8cfa2",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:40:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "ca6e7a35767567dc3cbdec8028848658983cb085e5471d1541ea64bf1e9a6ff5",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:45:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "a9c2290edb2c3505c1f46d42b305df828c3787b5ffa83b1a2ccaa7e59d7d0584",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:50:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "244cbdd2792fb40983eb35f2ca103ea5c3b539f8bfded8aa1c9046395d5610e1",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T19:55:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "2a8d654c9a3794378ea226bc28d265108386d365bd00e7e12e83500e7e993dfc",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:00:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 2,
+      "news_calculated": false,
+      "state_hash": "f27438d507b93b0a5489f471c9a3a35788aeddf8eecde49e97526ce1a257dfdf",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:05:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "af529b42589260bcd861f1cb9e1f6ed6d3b5109c17ef3c491ea3dad764d37224",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:10:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "e9a39a0f055048f9b80cbe4b69dec027bb9bf0947ade96007c58c51e11c8cbd7",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:15:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "11b0a577a28ce122f325dcf6f9366e6b56052352717a7d46fb4408fb121cb6bb",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:20:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 0,
+      "news_calculated": false,
+      "state_hash": "5a206139b314234572a9166e0041b32fbc2276620b494a1d77618f1d3443940d",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:25:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 2,
+      "news_calculated": false,
+      "state_hash": "7ee8106992953b7bb2d10f64d0e3266e6e4c922c46a699326867e217ee1e96ce",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:30:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "6f85d33df9458a4a2b0f51441c8445f4c0abd3b8e21c2be89733b6ac615aa24e",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:35:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "63b3492b286893347dfac13d7aa29ef62188c07ee8a050275aa71fe1fa170efc",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:40:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "c948e9fd27a355176fefd0f44eb066c72a1d288b256aa12698d77e4eb20109ab",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:45:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "09a824c0bc5165d91cb89f3248ef30299fd7677786f85d81bd2521d12d4eaba0",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:50:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "f7c648b315e40de864c97086075915781a117f69625268dbbba4fa1e5295095f",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T20:55:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "bbeeb4933a944cd580235230702872d3e4175303bf124eabea93f6b43f6153ab",
+      "execution_permitted": false
+    },
+    {
+      "bar_closed_at_utc": "2026-10-16T21:00:00+00:00",
+      "data_processed": true,
+      "price_calculated": true,
+      "price_candidate_count": 1,
+      "news_calculated": false,
+      "state_hash": "bb71c58a12615780c6bde35e470382608890926e7037ec73ecf2af7d67345084",
+      "execution_permitted": false
+    }
+  ],
+  "gold_metadata_rows": 0,
+  "news_state": "UNAVAILABLE_OR_STALE",
+  "first_live_receipt_verified": false,
+  "independent_oos_verified": false,
+  "profitability_verified": false,
+  "raw_input_unchanged": true,
+  "fake_orders": 0,
+  "fake_fills": 0,
+  "account_requests": 0,
+  "external_orders": 0,
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "execution_permitted": false
+}

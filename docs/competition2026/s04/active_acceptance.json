@@ -1,0 +1,8 @@
+{
+  "active_version": "work7.policy.acceptance.v2",
+  "current_ledger": "../work7/policy_acceptance_results.json",
+  "current_policy": "../work7/policy_change_history.json",
+  "historical_v1": "acceptance_results.json",
+  "historical_v1_progress": "progress.json",
+  "not_an_execution_gate": true
+}

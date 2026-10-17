@@ -1,0 +1,37 @@
+{
+  "version": "work3.host.acceptance.v1",
+  "inventory": {
+    "kernel": "6.18.55",
+    "target": {
+      "target": "/",
+      "fstype": "overlay",
+      "source": "overlay",
+      "maj:min": "0:27"
+    },
+    "work": {
+      "target": "/",
+      "fstype": "overlay",
+      "source": "overlay",
+      "maj:min": "0:27"
+    },
+    "device": 27,
+    "same_mount_as_work": true,
+    "free_bytes": 28066926592,
+    "free_inodes": 2032976,
+    "wsl_ext4_target_available": false,
+    "host_reboot_durability_verified": false,
+    "execution_permitted": false
+  },
+  "requested_soak_seconds": 86400,
+  "scope": "WINDOWS_WSL2_EXT4_OFFLINE_QA_ONLY",
+  "G_INT3": "BLOCKED",
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "account_requests": 0,
+  "external_orders": 0,
+  "execution_permitted": false,
+  "status": "BLOCKED_TARGET_NOT_AVAILABLE",
+  "database_runs": 0,
+  "actual_elapsed_seconds": 0,
+  "long_soak_24h_pass": false
+}

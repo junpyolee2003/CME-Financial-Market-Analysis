@@ -58,12 +58,25 @@ def daily_ma200(daily):
 
 def audit_rolls(rows,roll_manifest):
     if len(roll_manifest.get('source_sha256',''))!=64 or not roll_manifest.get('policy_id'):raise ValueError('ROLL_EVIDENCE_REQUIRED')
-    known={timestamp(r['effective_at_utc']):r for r in roll_manifest.get('rolls',[])};events=[]
+    declared=roll_manifest.get('rolls',[])
+    if not isinstance(declared,list):raise ValueError('ROLL_MANIFEST_LIST_REQUIRED')
+    known={}
+    for r in declared:
+        at=timestamp(r['effective_at_utc'])
+        if at in known:raise ValueError('DUPLICATE_ROLL_EFFECTIVE_TIME')
+        if r.get('from_contract')==r.get('to_contract') or not r.get('from_contract') or not r.get('to_contract'):
+            raise ValueError('INVALID_ROLL_CONSTITUENT_PAIR')
+        known[at]=r
+    events=[];used=set()
     for a,b in zip(rows,rows[1:]):
         if a['underlying_contract']==b['underlying_contract']:continue
         match=known.get(timestamp(b['close_time_utc']))
         if not match or match['from_contract']!=a['underlying_contract'] or match['to_contract']!=b['underlying_contract']:raise ValueError('UNEXPLAINED_CONSTITUENT_CHANGE')
+        used.add(timestamp(b['close_time_utc']))
         events.append({'at':b['close_time_utc'],'raw_gap_points':float(b['close'])-float(a['close']),
             'volume_before':float(a['volume']),'volume_after':float(b['volume']),'adjustment':match.get('adjustment'),
             'same_time_roll_gap_verified':False,'reason':'ADJACENT_BAR_GAP_INCLUDES_MARKET_MOVE_NEEDS_OVERLAPPING_CONTRACT_QUOTES'})
+    # A declared but unobserved roll must not certify a continuous contract
+    # chain; remove unused declarations rather than silently validating them.
+    if set(known)!=used:raise ValueError('UNOBSERVED_ROLL_DECLARATION')
     return {'changes':events,'policy_id':roll_manifest['policy_id'],'independent_source_verified':False,'execution_permitted':False}

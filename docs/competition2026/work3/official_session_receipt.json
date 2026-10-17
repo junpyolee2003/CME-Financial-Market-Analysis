@@ -1,0 +1,103 @@
+{
+  "version": "work3.official.session.scope.v1",
+  "official_receipts_sha256": "77beefbdc9f566b7675c8b58b25d23a12a6678427b274ce19b0547473933020b",
+  "source_sha256": {
+    "CME_ROLL": "aa49a25976d9c7a37fac573ad27662f69342658d8df9d6df4cd6d72d18ad96fc",
+    "CME_GLOBEX": "3d7dbcb013074181bef1c4236b65f1b47e95e9a71edae93fa9675100c2bbd26b",
+    "CME_MNQ": "918da5143fd8fbbf167c36bc3f9070a2056c38a23d2da262d37230c4501f5900",
+    "CME_NQ": "3eb11a9393fe2bdb45b4d19681772493749c13ea113023955bef1e0ef2833320",
+    "CME_MNQ_KO": "558141a951e8306df07ef41271ea8447c3e5dc58df913f0b839db450a6dcc37d",
+    "CME_OCT12_SETTLEMENT": "9c8b0c9c425becfc39b490d4c1169098714f934caae6549b109a9a68e5dccb20",
+    "LS_O3103": "cc131ae840737e88cd39b51f94177b2e2c60eab33173644555f07f8db42866a4"
+  },
+  "customary_roll_calendar_2026": [
+    {
+      "year": 2026,
+      "contract_month": 3,
+      "expiry_date": "2026-03-20",
+      "customary_roll_date": "2026-03-16",
+      "provider_chain_observed": false,
+      "continuous_nq_verified": false
+    },
+    {
+      "year": 2026,
+      "contract_month": 6,
+      "expiry_date": "2026-06-18",
+      "customary_roll_date": "2026-06-15",
+      "provider_chain_observed": false,
+      "continuous_nq_verified": false
+    },
+    {
+      "year": 2026,
+      "contract_month": 9,
+      "expiry_date": "2026-09-18",
+      "customary_roll_date": "2026-09-14",
+      "provider_chain_observed": false,
+      "continuous_nq_verified": false
+    },
+    {
+      "year": 2026,
+      "contract_month": 12,
+      "expiry_date": "2026-12-18",
+      "customary_roll_date": "2026-12-14",
+      "provider_chain_observed": false,
+      "continuous_nq_verified": false
+    }
+  ],
+  "actual_contracts": [
+    "NQZ26",
+    "MNQZ26"
+  ],
+  "observed_provider_rolls": 0,
+  "continuous_nq_verified": false,
+  "actual_nq_gaps_under_chicago_end_hypothesis": [
+    {
+      "before": "2026-10-14T21:00:00+00:00",
+      "after": "2026-10-14T22:01:00+00:00",
+      "delta_minutes": 61
+    },
+    {
+      "before": "2026-10-15T21:00:00+00:00",
+      "after": "2026-10-15T22:01:00+00:00",
+      "delta_minutes": 61
+    }
+  ],
+  "dst_examples": [
+    {
+      "local_label": "2026-03-06T16:00:00-06:00",
+      "utc": "2026-03-06T22:00:00+00:00",
+      "role": "TZDATABASE_COMPUTATION_NOT_LS_TIME_ATTESTATION"
+    },
+    {
+      "local_label": "2026-03-09T16:00:00-05:00",
+      "utc": "2026-03-09T21:00:00+00:00",
+      "role": "TZDATABASE_COMPUTATION_NOT_LS_TIME_ATTESTATION"
+    },
+    {
+      "local_label": "2026-10-30T16:00:00-05:00",
+      "utc": "2026-10-30T21:00:00+00:00",
+      "role": "TZDATABASE_COMPUTATION_NOT_LS_TIME_ATTESTATION"
+    },
+    {
+      "local_label": "2026-11-02T16:00:00-06:00",
+      "utc": "2026-11-02T22:00:00+00:00",
+      "role": "TZDATABASE_COMPUTATION_NOT_LS_TIME_ATTESTATION"
+    }
+  ],
+  "provider_clock_attested": false,
+  "translated_page_contains_1615_1630_eastern_halt": true,
+  "rules_conflict_resolved": false,
+  "settlement_pdf_certifies_trading_session": false,
+  "brokertec_holiday_certifies_globex": false,
+  "instrument_date_special_sessions_attested": false,
+  "status": "BLOCKED_PROVIDER_CLOCK_AND_DATED_SESSION_CHAIN",
+  "limitations": [
+    "Official customary roll calendar is not the observed LS continuous-chain rule.",
+    "October 12 settlement PDF is not a trading-session closure notice.",
+    "Translated page intraday halt requires reconciliation with current product/date rules; do not silently select a rule.",
+    "Two observed 61-minute gaps match maintenance under the Chicago END hypothesis only.",
+    "UTC/DST examples test zone arithmetic, not official o3103 start/end/timediff semantics."
+  ],
+  "execution_permitted": false,
+  "receipt_hash": "bdd5c62151422819871949f34f3f623fd3401275ef5f07782c4583bc1c13188f"
+}

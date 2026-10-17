@@ -161,3 +161,26 @@ def test_dictionary_distinguishes_value_units_from_provenance():
     assert d['axis1__X__published_at_utc']['unit']=='UTC_ISO8601'
     assert d['axis1__X__age_seconds']['unit']=='SECONDS'
     assert d['axis1__X__missing']['unit']=='BOOLEAN'
+
+
+def test_same_value_different_registered_file_at_same_availability_is_conflict():
+    other='b'*64
+    reg={**REG,'X':{**REG['X'],'evidence_sha256':[HASH,other]}}
+    mutated={**event(), 'evidence_sha256':other}
+    with pytest.raises(ValueError,match='CONFLICTING_SIMULTANEOUS_VINTAGE_PROVENANCE'):
+        validate_events(pd.DataFrame([event(),mutated]),reg)
+
+
+def test_same_value_different_vintage_same_available_time_is_conflict():
+    mutated={**event(), 'vintage_id':'v2'}
+    with pytest.raises(ValueError,match='CONFLICTING_SIMULTANEOUS_VINTAGE_PROVENANCE'):
+        validate_events(pd.DataFrame([event(),mutated]),REG)
+
+
+def test_identical_retransmission_is_not_conflicting_vintage():
+    rows=validate_events(pd.DataFrame([event(),event()]),REG)
+    assert len(rows)==2
+    joined,_=join_frame(prices(['2026-09-11T13:00:00+00:00']),
+                        pd.DataFrame([event(),event()]),REG)
+    assert joined['axis1__X'].iloc[0]==1
+    assert joined['execution_permitted'].iloc[0] == False

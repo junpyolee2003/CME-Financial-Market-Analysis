@@ -1,0 +1,186 @@
+{
+  "report_hash": "7db6ee0f3ac5d330d34b8c8c5ae69301531e645c7c37f8f48f53116e1ebc9930",
+  "saved_models": 72,
+  "comparisons": [
+    {
+      "key": "5:TECHNICAL:ridge",
+      "summary": {
+        "net_usd": -2467.0000000000423,
+        "trades": 1084,
+        "turnover_contracts": 2168,
+        "cost2_usd": -5719.000000000042,
+        "cost4_usd": -12223.000000000042,
+        "max_fold_mdd": 0.01560499999999998,
+        "max_fold_cvar95_usd": 127.60000000000032,
+        "mae": 0.00043512085446409274,
+        "brier": 0.25172022082010975,
+        "evaluated_rows": 2325
+      }
+    },
+    {
+      "key": "5:TECHNICAL:logistic",
+      "summary": {
+        "net_usd": -725.0000000000553,
+        "trades": 609,
+        "turnover_contracts": 1218,
+        "cost2_usd": -2552.0000000000555,
+        "cost4_usd": -6206.0000000000555,
+        "max_fold_mdd": 0.005910289185566131,
+        "max_fold_cvar95_usd": 115.81250000000028,
+        "mae": 0.0004321008745985786,
+        "brier": 0.25198620231829744,
+        "evaluated_rows": 2325
+      }
+    },
+    {
+      "key": "5:TECHNICAL:lightgbm",
+      "summary": {
+        "net_usd": 420.49999999988637,
+        "trades": 562,
+        "turnover_contracts": 1124,
+        "cost2_usd": -1265.5000000001137,
+        "cost4_usd": -4637.500000000114,
+        "max_fold_mdd": 0.007278180454886263,
+        "max_fold_cvar95_usd": 132.00000000000082,
+        "mae": 0.00043154216156356855,
+        "brier": 0.2506757643138357,
+        "evaluated_rows": 2325
+      }
+    },
+    {
+      "key": "5:TECHNICAL:xgboost",
+      "summary": {
+        "net_usd": -594.5000000000169,
+        "trades": 530,
+        "turnover_contracts": 1060,
+        "cost2_usd": -2184.500000000017,
+        "cost4_usd": -5364.500000000017,
+        "max_fold_mdd": 0.008679305655547531,
+        "max_fold_cvar95_usd": 152.3333333333337,
+        "mae": 0.00043222747879759465,
+        "brier": 0.2517647731839582,
+        "evaluated_rows": 2325
+      }
+    },
+    {
+      "key": "15:TECHNICAL:ridge",
+      "summary": {
+        "net_usd": -1508.5000000000073,
+        "trades": 647,
+        "turnover_contracts": 1294,
+        "cost2_usd": -3449.5000000000073,
+        "cost4_usd": -7331.500000000007,
+        "max_fold_mdd": 0.011613676665251371,
+        "max_fold_cvar95_usd": 211.66666666666717,
+        "mae": 0.000751690507946598,
+        "brier": 0.2532253406091744,
+        "evaluated_rows": 2325
+      }
+    },
+    {
+      "key": "15:TECHNICAL:logistic",
+      "summary": {
+        "net_usd": -1563.5000000000628,
+        "trades": 469,
+        "turnover_contracts": 938,
+        "cost2_usd": -2970.5000000000628,
+        "cost4_usd": -5784.500000000063,
+        "max_fold_mdd": 0.01144883738355107,
+        "max_fold_cvar95_usd": 196.62500000000097,
+        "mae": 0.00074141635620936,
+        "brier": 0.2532253406091744,
+        "evaluated_rows": 2325
+      }
+    },
+    {
+      "key": "15:TECHNICAL:lightgbm",
+      "summary": {
+        "net_usd": -2491.0000000000114,
+        "trades": 489,
+        "turnover_contracts": 978,
+        "cost2_usd": -3958.0000000000114,
+        "cost4_usd": -6892.000000000011,
+        "max_fold_mdd": 0.017691596491666406,
+        "max_fold_cvar95_usd": 181.0999999999999,
+        "mae": 0.0007432488442055191,
+        "brier": 0.25256552255511033,
+        "evaluated_rows": 2325
+      }
+    },
+    {
+      "key": "15:TECHNICAL:xgboost",
+      "summary": {
+        "net_usd": -1825.5000000000377,
+        "trades": 479,
+        "turnover_contracts": 958,
+        "cost2_usd": -3262.5000000000377,
+        "cost4_usd": -6136.500000000037,
+        "max_fold_mdd": 0.011646381677558604,
+        "max_fold_cvar95_usd": 204.62500000000065,
+        "mae": 0.0007445205193898591,
+        "brier": 0.25164060930469473,
+        "evaluated_rows": 2325
+      }
+    },
+    {
+      "key": "60:TECHNICAL:ridge",
+      "summary": {
+        "net_usd": -1442.0000000000368,
+        "trades": 199,
+        "turnover_contracts": 398,
+        "cost2_usd": -2039.0000000000368,
+        "cost4_usd": -3233.000000000037,
+        "max_fold_mdd": 0.009294862241298829,
+        "max_fold_cvar95_usd": 407.7499999999965,
+        "mae": 0.0015278543506517786,
+        "brier": 0.2757909855841688,
+        "evaluated_rows": 2325
+      }
+    },
+    {
+      "key": "60:TECHNICAL:logistic",
+      "summary": {
+        "net_usd": 503.9999999999596,
+        "trades": 196,
+        "turnover_contracts": 392,
+        "cost2_usd": -84.00000000004042,
+        "cost4_usd": -1260.0000000000405,
+        "max_fold_mdd": 0.007620053190959486,
+        "max_fold_cvar95_usd": 287.9999999999982,
+        "mae": 0.0014769889135128748,
+        "brier": 0.2757909855841688,
+        "evaluated_rows": 2325
+      }
+    },
+    {
+      "key": "60:TECHNICAL:lightgbm",
+      "summary": {
+        "net_usd": -1423.999999999974,
+        "trades": 194,
+        "turnover_contracts": 388,
+        "cost2_usd": -2005.999999999974,
+        "cost4_usd": -3169.999999999974,
+        "max_fold_mdd": 0.014536175652529959,
+        "max_fold_cvar95_usd": 324.249999999999,
+        "mae": 0.001471785278952368,
+        "brier": 0.27618054951058485,
+        "evaluated_rows": 2325
+      }
+    },
+    {
+      "key": "60:TECHNICAL:xgboost",
+      "summary": {
+        "net_usd": -1812.0000000000493,
+        "trades": 192,
+        "turnover_contracts": 384,
+        "cost2_usd": -2388.0000000000496,
+        "cost4_usd": -3540.000000000049,
+        "max_fold_mdd": 0.010740650036735078,
+        "max_fold_cvar95_usd": 324.249999999999,
+        "mae": 0.0014730599272408174,
+        "brier": 0.2783682759922589,
+        "evaluated_rows": 2325
+      }
+    }
+  ]
+}

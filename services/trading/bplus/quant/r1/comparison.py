@@ -2,7 +2,7 @@
 import argparse,json,gzip
 from pathlib import Path
 from .research import ensembles_from_predictions,KINDS
-from ..core_ml.portable import core_predict,core_digest
+from ..core_ml.portable import research_predict as core_predict,core_digest
 from ..core_ml.learning import CoreConfig
 
 def baseline_ensembles(rows,baseline,plan,c):

@@ -1,0 +1,28 @@
+{
+  "version": "beta.actual.handoff.sdk.v1",
+  "source_handoff_hash": "276e2709c36c5b925cc37626bd8e34db1bc6f0926dbfb908eaf88291f32f304d",
+  "cases": [
+    {
+      "case": "actual_receipt",
+      "passed": true,
+      "node_state": "completed"
+    },
+    {
+      "case": "tampered_hash",
+      "passed": true,
+      "node_state": "failed"
+    },
+    {
+      "case": "forbidden_execution",
+      "passed": true,
+      "node_state": "failed"
+    }
+  ],
+  "passed": 3,
+  "desktop_import_verified": false,
+  "hosted_verified": false,
+  "broker_nodes": 0,
+  "account_requests": 0,
+  "external_orders": 0,
+  "execution_permitted": false
+}

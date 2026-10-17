@@ -1,0 +1,131 @@
+[
+  {
+    "contract": "MNQZ26",
+    "bar_time": "2026-10-20T15:00:00+00:00",
+    "strategy_version": "work10.integrated.research.v1",
+    "model_version": "404a9435f305af451003af0466fb5bbfc769e698c2cce422cfe2bf7c5d6d1c72",
+    "decision": "HOLD",
+    "signal_generated_at": "2026-10-20T15:00:00+00:00",
+    "available_at": "2026-10-20T15:00:00+00:00",
+    "news_used": true,
+    "model_used": true,
+    "risk_blockers": [],
+    "protection": null,
+    "state_hash": "96b768129e1784e366068b179cd0629a59eca6ff4e799d0a89c856e100e23f08",
+    "execution_permitted": false,
+    "transitions": [],
+    "phase": "FLAT",
+    "model_status": "INFERRED"
+  },
+  {
+    "contract": "MNQZ26",
+    "bar_time": "2026-10-20T15:05:00+00:00",
+    "strategy_version": "work10.integrated.research.v1",
+    "model_version": "404a9435f305af451003af0466fb5bbfc769e698c2cce422cfe2bf7c5d6d1c72",
+    "decision": "SHORT",
+    "signal_generated_at": "2026-10-20T15:05:00+00:00",
+    "available_at": "2026-10-20T15:05:00+00:00",
+    "news_used": true,
+    "model_used": true,
+    "risk_blockers": [],
+    "protection": {
+      "quantity": 1,
+      "stop_points": 10.794642857142858,
+      "target_points": 21.589285714285715,
+      "time_exit_minutes": 15
+    },
+    "state_hash": "91c65c638f62ba329f9f872b1127725dbcade8b0623964fa395470fce7072ba8",
+    "execution_permitted": false,
+    "transitions": [
+      "FLAT_TO_ENTRY_PENDING"
+    ],
+    "phase": "ENTRY_PENDING",
+    "model_status": "INFERRED"
+  },
+  {
+    "contract": "MNQZ26",
+    "bar_time": "2026-10-20T15:10:00+00:00",
+    "strategy_version": "work10.integrated.research.v1",
+    "model_version": "404a9435f305af451003af0466fb5bbfc769e698c2cce422cfe2bf7c5d6d1c72",
+    "decision": "HOLD",
+    "signal_generated_at": "2026-10-20T15:10:00+00:00",
+    "available_at": "2026-10-20T15:10:00+00:00",
+    "news_used": false,
+    "model_used": true,
+    "risk_blockers": [
+      "POSITION_ALREADY_HELD"
+    ],
+    "protection": null,
+    "state_hash": "edd6f6ac9a68ce9994a80a9828325abc80a037c4309b05478e65419d268a4a1f",
+    "execution_permitted": false,
+    "transitions": [],
+    "phase": "HOLDING",
+    "model_status": "INFERRED"
+  },
+  {
+    "contract": "MNQZ26",
+    "bar_time": "2026-10-20T15:15:00+00:00",
+    "strategy_version": "work10.integrated.research.v1",
+    "model_version": "404a9435f305af451003af0466fb5bbfc769e698c2cce422cfe2bf7c5d6d1c72",
+    "decision": "HOLD",
+    "signal_generated_at": "2026-10-20T15:15:00+00:00",
+    "available_at": "2026-10-20T15:15:00+00:00",
+    "news_used": true,
+    "model_used": true,
+    "risk_blockers": [
+      "POSITION_ALREADY_HELD"
+    ],
+    "protection": null,
+    "state_hash": "1738d4efb1d988a6b7c35941b6df61b167bb65b8f79d70031c2b693635d9e3e7",
+    "execution_permitted": false,
+    "transitions": [],
+    "phase": "HOLDING",
+    "model_status": "INFERRED"
+  },
+  {
+    "contract": "MNQZ26",
+    "bar_time": "2026-10-20T15:20:00+00:00",
+    "strategy_version": "work10.integrated.research.v1",
+    "model_version": "404a9435f305af451003af0466fb5bbfc769e698c2cce422cfe2bf7c5d6d1c72",
+    "decision": "HOLD",
+    "signal_generated_at": "2026-10-20T15:20:00+00:00",
+    "available_at": "2026-10-20T15:20:00+00:00",
+    "news_used": false,
+    "model_used": true,
+    "risk_blockers": [
+      "EXIT_PENDING",
+      "POSITION_ALREADY_HELD"
+    ],
+    "protection": null,
+    "state_hash": "42ac6210d74be9cbbe564df9a541cbf07e25d0f316ee87d265155daae1fabcf7",
+    "execution_permitted": false,
+    "transitions": [
+      "HOLDING_TO_EXIT_PENDING"
+    ],
+    "phase": "EXIT_PENDING",
+    "model_status": "INFERRED"
+  },
+  {
+    "contract": "MNQZ26",
+    "bar_time": "2026-10-20T15:25:00+00:00",
+    "strategy_version": "work10.integrated.research.v1",
+    "model_version": "404a9435f305af451003af0466fb5bbfc769e698c2cce422cfe2bf7c5d6d1c72",
+    "decision": "HOLD",
+    "signal_generated_at": "2026-10-20T15:25:00+00:00",
+    "available_at": "2026-10-20T15:25:00+00:00",
+    "news_used": false,
+    "model_used": true,
+    "risk_blockers": [
+      "POST_EXIT_REANALYSIS_PENDING",
+      "SAME_BAR_EXIT_NO_REENTRY"
+    ],
+    "protection": null,
+    "state_hash": "8c3892dfc762c9a57b532844e170383d928fb0b4bc54e0710ad129dac6be5b38",
+    "execution_permitted": false,
+    "transitions": [
+      "EXIT_PENDING_TO_FLAT"
+    ],
+    "phase": "FLAT",
+    "model_status": "INFERRED"
+  }
+]

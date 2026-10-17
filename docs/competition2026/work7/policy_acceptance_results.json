@@ -1,0 +1,257 @@
+{
+  "version": "work7.policy.acceptance.v2",
+  "scope": "RESEARCH_ENGINEERING_NOT_ORDER_OR_PROFITABILITY_APPROVAL",
+  "legacy_denominator": 25,
+  "current_denominator": 25,
+  "changed_predicates": 5,
+  "legacy_passed": 18,
+  "counts": {
+    "ACCEPTED_BY_POLICY": 1,
+    "BLOCKED_EXTERNAL": 2,
+    "FAIL": 0,
+    "IMPLEMENTED_UNVERIFIED": 0,
+    "PASS_TESTED": 22
+  },
+  "accepted_total": 23,
+  "checks": [
+    {
+      "stage": "S0",
+      "legacy_id": "LS_NQ_MARKETDATA_ENTITLEMENT_CHECKED",
+      "current_id": "LS_NQ_MARKETDATA_ENTITLEMENT_CHECKED",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S0",
+      "legacy_id": "NQ_CONTRACT_ROLL_SESSION_VERIFIED",
+      "current_id": "LS_SINGLE_CONTRACT_RESEARCH_INGESTION",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "PASS_TESTED",
+      "basis": "LS_RESEARCH"
+    },
+    {
+      "stage": "S0",
+      "legacy_id": "MACRO_RELEASE_RECEIPT_VINTAGES_AUDITED",
+      "current_id": "MACRO_RELEASE_RECEIPT_VINTAGES_AUDITED",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "BLOCKED_EXTERNAL",
+      "basis": "EXTERNAL_INPUT_NOT_REQUIRED_BY_PRICE_ONLY_STRATEGY"
+    },
+    {
+      "stage": "S0",
+      "legacy_id": "ASOF_MODEL_STRATEGY_PROVENANCE_REPRODUCED",
+      "current_id": "ASOF_MODEL_STRATEGY_PROVENANCE_REPRODUCED",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S0",
+      "legacy_id": "S0_NEGATIVE_CASES_PASS",
+      "current_id": "S0_NEGATIVE_CASES_PASS",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S1",
+      "legacy_id": "LS_31809_ROW_READONLY_REPLAY",
+      "current_id": "LS_31809_ROW_READONLY_REPLAY",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S1",
+      "legacy_id": "LS_BAR_TIMEZONE_ENDLABEL_ATTESTED",
+      "current_id": "LS_CHICAGO_END_RESEARCH_CONVENTION",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "ACCEPTED_BY_POLICY",
+      "basis": "USER_20261018"
+    },
+    {
+      "stage": "S1",
+      "legacy_id": "DST_SPECIAL_SESSION_ROLLOVER_VALIDATED",
+      "current_id": "LS_DST_QUARANTINE_AND_COMPLETED_BARS",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "PASS_TESTED",
+      "basis": "INTEGRATION_TESTS"
+    },
+    {
+      "stage": "S1",
+      "legacy_id": "BAR_REVISION_AND_MISSINGNESS_QUARANTINE",
+      "current_id": "BAR_REVISION_AND_MISSINGNESS_QUARANTINE",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S1",
+      "legacy_id": "S1_PIT_QA_PASS",
+      "current_id": "S1_PIT_QA_PASS",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S2",
+      "legacy_id": "TRAIN_DEV_EXPOSURE_HASHES_FROZEN",
+      "current_id": "TRAIN_DEV_EXPOSURE_HASHES_FROZEN",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S2",
+      "legacy_id": "MODEL_BASELINE_4X3_REPRODUCED",
+      "current_id": "MODEL_BASELINE_4X3_REPRODUCED",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S2",
+      "legacy_id": "COST_MULTIPLIER_CALIBRATION_AND_ROBUSTNESS",
+      "current_id": "COST_MULTIPLIER_CALIBRATION_AND_ROBUSTNESS",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S2",
+      "legacy_id": "SERIALIZED_CODE_NODE_PARITY",
+      "current_id": "SERIALIZED_CODE_NODE_PARITY",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S2",
+      "legacy_id": "MODEL_NO_APPROVAL_GATE",
+      "current_id": "MODEL_NO_APPROVAL_GATE",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S3",
+      "legacy_id": "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK",
+      "current_id": "GOLD_TO_MNQ_OPTIONAL_ADAPTER",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "PASS_TESTED",
+      "basis": "INTEGRATION_TESTS"
+    },
+    {
+      "stage": "S3",
+      "legacy_id": "NEWS_PROVENANCE_CORRECTION_DEDUP_REPLAY",
+      "current_id": "NEWS_PROVENANCE_CORRECTION_DEDUP_REPLAY",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S3",
+      "legacy_id": "NUMERIC_EVENT_CLASSIFICATION_REVIEW",
+      "current_id": "NUMERIC_EVENT_CLASSIFICATION_REVIEW",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S3",
+      "legacy_id": "ACTUAL_NEWS_MNQ_REACTION_OR_EXPLICIT_BLOCK",
+      "current_id": "ACTUAL_NEWS_MNQ_REACTION_OR_EXPLICIT_BLOCK",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "BLOCKED_EXTERNAL",
+      "basis": "EXTERNAL_INPUT_NOT_REQUIRED_BY_PRICE_ONLY_STRATEGY"
+    },
+    {
+      "stage": "S3",
+      "legacy_id": "NEWS_ABSTAIN_SAFETY_PASS",
+      "current_id": "NEWS_ABSTAIN_SAFETY_PASS",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S4",
+      "legacy_id": "COST1X2X4X_SIGNED_PNL",
+      "current_id": "COST1X2X4X_SIGNED_PNL",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S4",
+      "legacy_id": "E0_RISK_SOFT_HARD_AND_STOP_FIRST",
+      "current_id": "E0_RISK_SOFT_HARD_AND_STOP_FIRST",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S4",
+      "legacy_id": "RECOVERY_FENCING_DURABILITY_FAULTS",
+      "current_id": "BOUNDED_FAULT_RECOVERY_ACCEPTANCE",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "PASS_TESTED",
+      "basis": "BOUNDED_RECOVERY"
+    },
+    {
+      "stage": "S4",
+      "legacy_id": "MODEL_AND_NEWS_FAIL_CLOSED",
+      "current_id": "MODEL_AND_NEWS_FAIL_CLOSED",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    },
+    {
+      "stage": "S4",
+      "legacy_id": "INTEGRATED_CI_ALL_PASS",
+      "current_id": "INTEGRATED_CI_ALL_PASS",
+      "legacy_status": "PASS",
+      "status": "PASS_TESTED",
+      "basis": "INHERITED_TESTED"
+    }
+  ],
+  "stages": {
+    "S0": 80.0,
+    "S1": 100.0,
+    "S2": 100.0,
+    "S3": 80.0,
+    "S4": 100.0,
+    "S5": 20,
+    "S6": 45
+  },
+  "axis_progress": {
+    "Axis1": 80.0,
+    "Axis2": 85.33333333333333,
+    "Axis3": 45
+  },
+  "weighted_engineering_pct": 80.5,
+  "new_tested_replacements": 4,
+  "policy_acceptances": 1,
+  "retired_mandatory_requirements": [
+    "OFFICIAL_LS_CLOCK_DOCUMENT_BEFORE_RESEARCH",
+    "CONTINUOUS_NQ_CHAIN_BEFORE_SINGLE_CONTRACT_RESEARCH",
+    "ACTUAL_GOLD_NEWS_BEFORE_PRICE_ONLY_RESEARCH",
+    "MANDATORY_86400_SECOND_SOAK",
+    "ACTUAL_ROLL_BEFORE_DST_QUARANTINE_SOFTWARE_ACCEPTANCE"
+  ],
+  "empirical_news_rows": 0,
+  "empirical_news_profitability_verified": false,
+  "device_specific_storage_verified": false,
+  "software_bounded_recovery": {
+    "software_acceptance": "PASS_TESTED",
+    "device_specific_storage_verified": false,
+    "required_long_soak_seconds": 0,
+    "execution_permitted": false,
+    "receipt_hash": "2186e17a7a755f25543d635b8a9a4e4b3ea6c5d25a5fd056dde1c7a1b5f0bd86"
+  },
+  "G_INT3": "BLOCKED",
+  "execution_permitted": false,
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "policy_hash": "9d3516ee86f50bd8297644847fa7f911f7570dc00798be75a6f2cf9ca200d2ef"
+}

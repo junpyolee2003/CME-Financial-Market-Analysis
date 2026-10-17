@@ -1,0 +1,54 @@
+{
+  "authority": "User explicitly approved research data convention, scoped readiness and removal of mandatory24h in attached implementation prompt on2026-10-18KST",
+  "instruction_sha256": "bbdeacb4958a675fde0abaf81703a0a21039adafd70c129d2757e6a4a7015854",
+  "legacy_denominator": 25,
+  "current_denominator": 25,
+  "changed_predicates": 5,
+  "clock_status": "ACCEPTED_BY_POLICY_NOT_PROVIDER_ATTESTATION",
+  "legacy_history_preserved": true,
+  "required_long_soak_seconds": 0,
+  "mandatory_reboot_evidence": false,
+  "external_order_approval_changed": false,
+  "mapping": [
+    {
+      "stage": "S0",
+      "legacy_id": "NQ_CONTRACT_ROLL_SESSION_VERIFIED",
+      "current_id": "LS_SINGLE_CONTRACT_RESEARCH_INGESTION",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "PASS_TESTED",
+      "basis": "LS_RESEARCH"
+    },
+    {
+      "stage": "S1",
+      "legacy_id": "LS_BAR_TIMEZONE_ENDLABEL_ATTESTED",
+      "current_id": "LS_CHICAGO_END_RESEARCH_CONVENTION",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "ACCEPTED_BY_POLICY",
+      "basis": "USER_20261018"
+    },
+    {
+      "stage": "S1",
+      "legacy_id": "DST_SPECIAL_SESSION_ROLLOVER_VALIDATED",
+      "current_id": "LS_DST_QUARANTINE_AND_COMPLETED_BARS",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "PASS_TESTED",
+      "basis": "INTEGRATION_TESTS"
+    },
+    {
+      "stage": "S3",
+      "legacy_id": "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK",
+      "current_id": "GOLD_TO_MNQ_OPTIONAL_ADAPTER",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "PASS_TESTED",
+      "basis": "INTEGRATION_TESTS"
+    },
+    {
+      "stage": "S4",
+      "legacy_id": "RECOVERY_FENCING_DURABILITY_FAULTS",
+      "current_id": "BOUNDED_FAULT_RECOVERY_ACCEPTANCE",
+      "legacy_status": "BLOCKED_EXTERNAL",
+      "status": "PASS_TESTED",
+      "basis": "BOUNDED_RECOVERY"
+    }
+  ]
+}

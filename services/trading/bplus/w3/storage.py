@@ -24,22 +24,42 @@ class Audit:
     def __init__(self,path):
         self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
         self.lock=threading.RLock();self.seq=0;self.previous='0'*64
-        # A damaged audit history is not silently replaced.
-        if self.path.exists():
-            for line in self.path.open():
-                value=json.loads(line);digest=value.pop('hash')
-                if value['previous']!=self.previous or content_hash(value)!=digest:raise StorageBlocked('W3_AUDIT_CHAIN_INVALID')
-                self.seq=value['seq'];self.previous=digest
-        self.stream=self.path.open('a',buffering=1)
+        # Every writer re-reads intervening records under the same local flock.
+        # An expired owner may log its rejection, but cannot fork the hash chain.
+        self.stream=self.path.open('a+',buffering=1);self.offset=0
+        try:
+            fcntl.flock(self.stream,fcntl.LOCK_EX)
+            self._consume()
+        except BaseException:
+            self.stream.close();raise
+        finally:
+            if not self.stream.closed:fcntl.flock(self.stream,fcntl.LOCK_UN)
         os.chmod(self.path,0o600)
+    def _consume(self):
+        self.stream.seek(self.offset)
+        while True:
+            line=self.stream.readline()
+            if not line:break
+            value=json.loads(line);digest=value.pop('hash')
+            if (not line.endswith('\n') or value['seq']!=self.seq+1 or
+                value['previous']!=self.previous or content_hash(value)!=digest):
+                raise StorageBlocked('W3_AUDIT_CHAIN_INVALID')
+            self.seq=value['seq'];self.previous=digest
+        self.offset=self.stream.tell()
     def record(self,phase,**values):
         with self.lock:
-            self.seq+=1
-            value=dict(seq=self.seq,previous=self.previous,phase=phase,pid=os.getpid(),
-                       at_utc=datetime.now(timezone.utc).isoformat(),event=EVENT.get(),**values)
-            digest=content_hash(value);value['hash']=digest
-            self.stream.write(json.dumps(value,sort_keys=True,allow_nan=False)+'\n');self.stream.flush();os.fsync(self.stream.fileno())
-            self.previous=digest
+            fcntl.flock(self.stream,fcntl.LOCK_EX)
+            try:
+                actual=self.path.stat();opened=os.fstat(self.stream.fileno())
+                if (actual.st_dev,actual.st_ino)!=(opened.st_dev,opened.st_ino):
+                    raise StorageBlocked('W3_AUDIT_REPLACED_REVIEW_REQUIRED')
+                self._consume();self.seq+=1
+                value=dict(seq=self.seq,previous=self.previous,phase=phase,pid=os.getpid(),
+                           at_utc=datetime.now(timezone.utc).isoformat(),event=EVENT.get(),**values)
+                digest=content_hash(value);value['hash']=digest
+                self.stream.write(json.dumps(value,sort_keys=True,allow_nan=False)+'\n');self.stream.flush();os.fsync(self.stream.fileno())
+                self.offset=self.stream.tell();self.previous=digest
+            finally:fcntl.flock(self.stream,fcntl.LOCK_UN)
     def close(self):
         with self.lock:
             if not self.stream.closed:self.stream.close()
@@ -144,3 +164,4 @@ class AuditedSQLite(SafeSQLite):
                     self.audit.record('CLOSE_AFTER',files=files(self.path))
             finally:
                 self._closed=True;self.guard.close();self.audit.close()
+

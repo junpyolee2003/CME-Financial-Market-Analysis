@@ -1,0 +1,150 @@
+{
+  "version": "work3.transferred.market.v1",
+  "zip_sha256": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be",
+  "input_sha256": {
+    "zip": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be",
+    "audit": "e8be39f839f9fb96b258851cc25b9ef8f32e08a26abf1c0d8123d4145d000a37",
+    "preserved_mnq": "f3e902f92374f60a2ae5dd496685558c490a3cde76422fda96283b9cacab87c5",
+    "macro_events": "5d3f3b0861dbd7dccfd76560de1f2736ec5fad257002765df97073c2555eca94",
+    "macro_registry": "a82fa6b7c236ae2d1484b9b4b07ce206f7b0ae0c28829186e6d6402cc5aa324e"
+  },
+  "contracts": {
+    "NQZ26": {
+      "symbol": "NQZ26",
+      "rows": 3600,
+      "pages": 21,
+      "gaps": [
+        {
+          "before": "2026-10-14T21:00:00+00:00",
+          "after": "2026-10-14T22:01:00+00:00",
+          "delta_minutes": 61
+        },
+        {
+          "before": "2026-10-15T21:00:00+00:00",
+          "after": "2026-10-15T22:01:00+00:00",
+          "delta_minutes": 61
+        }
+      ],
+      "data_hash": "1241d46946b41e927b0dedc64dd0b08383625322bc1d11e3325d76a44544c280",
+      "source_received_first_utc": "2026-10-17T12:46:27.531311+00:00",
+      "source_received_last_utc": "2026-10-17T14:01:39.703286+00:00",
+      "invalid_rows": 0,
+      "official_clock_attested": false,
+      "execution_permitted": false
+    },
+    "MNQZ26": {
+      "symbol": "MNQZ26",
+      "rows": 360,
+      "pages": 2,
+      "gaps": [],
+      "data_hash": "3cb13d525b3f5ee6fe4b482a5ad5c45ee00df2f01ea933bd97f2da3a61df3245",
+      "source_received_first_utc": "2026-10-17T14:01:41.821670+00:00",
+      "source_received_last_utc": "2026-10-17T14:01:42.979926+00:00",
+      "invalid_rows": 0,
+      "official_clock_attested": false,
+      "execution_permitted": false
+    }
+  },
+  "paired_provider_labels": 360,
+  "alignment_hash": "7e3f5b0e817b426d8a11a9df99619eb8cfc075458e48986a39be1c9b30f5276a",
+  "official_clock_attested": false,
+  "continuous_nq_verified": false,
+  "real_forward_rows": 0,
+  "account_requests": 0,
+  "external_orders": 0,
+  "execution_permitted": false,
+  "outputs": {
+    "mnq_nq_retrospective.csv.gz": {
+      "sha256": "87ffb583546b05d38dbbdab0faab755a4683e8035f5dc356e1b1d0b0da2db623",
+      "rows": 32169
+    },
+    "mnq_nq_strict_receipt.csv.gz": {
+      "sha256": "28868786ba99e4de5ca97841d024d5b0fcba4f35ba68f0626ce713a7c7f89499",
+      "rows": 32169
+    },
+    "nq_completed_1m.csv.gz": {
+      "sha256": "9fa2eb1feb0e721935eba434ded02245a60c9d12291b1e20cd5f3daa8590b6ee",
+      "rows": 3600
+    },
+    "nq_completed_5m.csv.gz": {
+      "sha256": "06682d55e43758b718fbb0a6c3460ef445143c1e4f400199a5206893ef1c386a",
+      "rows": 720
+    },
+    "nq_completed_10m.csv.gz": {
+      "sha256": "21ea202ff4bcb1bc90578213c0d18bd63a9a26a0af0222aacbde317942351d0c",
+      "rows": 360
+    },
+    "nq_completed_15m.csv.gz": {
+      "sha256": "d6cddde1ea81ca83511e383bfd6cf4b9b2030b170ba4e3bc521bdb617186f3d0",
+      "rows": 240
+    },
+    "nq_completed_60m.csv.gz": {
+      "sha256": "22f2b241a52b13d64c550c4524219ee396feff132b342948e892e8038660df71",
+      "rows": 60
+    },
+    "mnq_new_completed_1m.csv.gz": {
+      "sha256": "1dc70a6d91f89355d0375aab7a48cb21c26312e5eb8489b926da3ee9eb0537a7",
+      "rows": 360
+    },
+    "mnq_new_completed_5m.csv.gz": {
+      "sha256": "4e603e303ce080ccccafea91d323b2e0f9b3bbc954be46cca351556b86169d4e",
+      "rows": 72
+    },
+    "mnq_new_completed_10m.csv.gz": {
+      "sha256": "52d3e44f3de8a7ea997d3eb477682764a47f90ad6af6b5a44a9f30043a1f2dba",
+      "rows": 36
+    },
+    "mnq_new_completed_15m.csv.gz": {
+      "sha256": "b9f299e15ac782fed51234dbfdf4e86891662310101f6222ef2cfbf799ea0d31",
+      "rows": 24
+    },
+    "mnq_new_completed_60m.csv.gz": {
+      "sha256": "53bc33b89e2eac2271d2ebd9a71f4d6ddda9349e0712c51bdbd1e5908fc168eb",
+      "rows": 6
+    },
+    "mnq_nq_macro_publication_history.csv.gz": {
+      "sha256": "a9d4367db8c4860db5aae3d4258da9e84625e173a3975b7025b6142723076f6f",
+      "rows": 32169
+    },
+    "new_mnq_shadow_gates.json": {
+      "sha256": "d15d3b5281eaacbaa56cf4b0b656fd5091556090aa33e7abce8d425951e49044",
+      "rows": 360
+    }
+  },
+  "macro": {
+    "status": "PUBLICATION_HISTORY_RESEARCH_ONLY",
+    "event_rows": 18,
+    "features": 2,
+    "joined_nonmissing_cells": 64338,
+    "measured_historical_receipts": 0,
+    "operational_pit_approved": false
+  },
+  "combined_mnq_rows": 32169,
+  "old_mnq_rows": 31809,
+  "new_mnq_rows": 360,
+  "nq_completed_bars": {
+    "1": 3600,
+    "5": 720,
+    "10": 360,
+    "15": 240,
+    "60": 60
+  },
+  "mnq_new_completed_bars": {
+    "1": 360,
+    "5": 72,
+    "10": 36,
+    "15": 24,
+    "60": 6
+  },
+  "retrospective_rows_with_nq": 1694,
+  "retrospective_exact_1m_pairs": 1694,
+  "strict_visible_nq_feature_cells": 0,
+  "shadow_evaluations": 360,
+  "shadow_no_trade": 360,
+  "shadow_hash": "e00ec671debc49b27388ebd24938a2641783a4828eb6afac00651f3b60ce438f",
+  "new_model_fits": 0,
+  "G_INT3": "BLOCKED",
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "output_identity_hash": "ce17321ccad7d21be87d1227c806a4f41d3d0ba267c5535d38f0b118f57132a1"
+}

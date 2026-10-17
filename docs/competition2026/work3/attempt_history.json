@@ -1,0 +1,46 @@
+{
+  "version": "work3.execution.attempts.v1",
+  "failed_runner_attempts": [
+    {
+      "directory": "fake-engine",
+      "error": "KeyError strategy; actual engine schema field is selected_strategy",
+      "orders": 0,
+      "storage_corruption_observed": false
+    },
+    {
+      "directory": "fake-engine-fixed",
+      "error": "Assertion required NO_TRADE string; existing abstain is selected_strategy null, side FLAT",
+      "orders": 0,
+      "storage_corruption_observed": false
+    }
+  ],
+  "successful_final_fake_engine_runs": 1,
+  "actual_price_cycles": 72,
+  "no_trade": 72,
+  "local_collection_error": "Partial current-source materialization omitted services/api/trading.py; restored same-HEAD files, no repository source fix needed",
+  "local_full_test_first_completed_attempt": {
+    "passed": 753,
+    "failed": 1,
+    "reason": "Missing same-HEAD services/calendar and API contracts in partial local copy; restored without changing remote code"
+  },
+  "local_full_test_after_source_restore": {
+    "passed": 757,
+    "failed": 0,
+    "seconds": 49.71
+  },
+  "latest_targeted_tests": {
+    "passed": 22,
+    "failed": 0,
+    "seconds": 2.49
+  },
+  "s2_real_model_fits": 0,
+  "s2_55800_replay_reruns": 0,
+  "new_24h_or_target_host_successes": 0,
+  "execution_permitted": false,
+  "local_final_source_full_tests": {
+    "passed": 758,
+    "failed": 0,
+    "seconds": 51.48,
+    "source_commit": "7b033fe190ec8fe959b3fbb646ba1796148c015c"
+  }
+}

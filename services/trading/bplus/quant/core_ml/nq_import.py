@@ -42,7 +42,9 @@ def aggregate(rows,minutes):
         times=[timestamp(r['close_time_utc']) for r in rs]
         if len(rs)!=minutes or times[-1]!=timestamp(key[0]) or any(b-a!=timedelta(minutes=1) for a,b in zip(times,times[1:])):continue
         out.append({**rs[-1],'open':float(rs[0]['open']),'high':max(float(r['high']) for r in rs),'low':min(float(r['low']) for r in rs),
-            'close':float(rs[-1]['close']),'volume':sum(float(r['volume']) for r in rs),'available_at':max(r['available_at'] for r in rs)})
+            'close':float(rs[-1]['close']),'volume':sum(float(r['volume']) for r in rs),
+            'received_at':max((r['received_at'] for r in rs),key=timestamp),
+            'available_at':max((r['available_at'] for r in rs),key=timestamp)})
     return out
 
 def paired_asof(nq,mnq,decision,*,max_age_seconds=60):
@@ -51,7 +53,16 @@ def paired_asof(nq,mnq,decision,*,max_age_seconds=60):
     if mnq.get('contract')!='M'+str(nq.get('underlying_contract')):raise ValueError('SAME_EXPIRY_PAIR_REQUIRED_NOT_CURVE_CARRY')
     if nq.get('adjustment_policy_id')!='UNADJUSTED':raise ValueError('ADJUSTED_NQ_CANNOT_SET_MNQ_ORDER_LEVEL')
     for r in (nq,mnq):
-        if timestamp(r['available_at'])>now or not 0<=(now-timestamp(r['close_time_utc'])).total_seconds()<=max_age_seconds:raise ValueError('STALE_OR_UNAVAILABLE_PAIR')
+        # A row can carry an apparently valid available_at supplied by an
+        # upstream adapter even when its first receipt happened later.
+        # Pair-level as-of checks must not trust availability alone.
+        observed=timestamp(r['close_time_utc'])
+        received=timestamp(r['received_at'])
+        available=timestamp(r['available_at'])
+        if received < observed or available < received or available > now:
+            raise ValueError('PAIR_RECEIPT_AVAILABILITY_CLOCK_INVALID')
+        if not 0 <= (now-observed).total_seconds() <= max_age_seconds:
+            raise ValueError('STALE_OR_UNAVAILABLE_PAIR')
     if timestamp(nq['close_time_utc'])!=timestamp(mnq['close_time_utc']):raise ValueError('CONTEMPORANEOUS_PAIR_REQUIRED')
     return {'analytical_basis_points':float(mnq['close'])-float(nq['close']),'order_price_mapping_approved':False}
 

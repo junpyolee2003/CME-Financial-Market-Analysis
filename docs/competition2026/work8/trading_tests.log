@@ -1,0 +1,32 @@
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+........................................................................ [ 42%]
+........................................................................ [ 50%]
+........................................................................ [ 59%]
+........................................................................ [ 67%]
+........................................................................ [ 76%]
+........................................................................ [ 84%]
+........................................................................ [ 92%]
+............................................................             [100%]
+=============================== warnings summary ===============================
+../qa-venv/lib/python3.12/site-packages/starlette/testclient.py:51
+  /workspace/scratch/11ee6d50f60e/qa-venv/lib/python3.12/site-packages/starlette/testclient.py:51: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/trading/bplus/test_core_ml.py: 12 warnings
+  /workspace/scratch/11ee6d50f60e/qa-venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2691: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+    warnings.warn(
+
+tests/trading/bplus/test_w1_data.py::test_package_manifest_set_and_duplicate_paths_rejected
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/zipfile/__init__.py:1625: UserWarning: Duplicate name: 'data.json'
+    return self._open_to_write(zinfo, force_zip64=force_zip64)
+
+tests/trading/bplus/test_w2_storage.py: 58 warnings
+  /workspace/scratch/11ee6d50f60e/work7/services/trading/bplus/w2/faults.py:110: DeprecationWarning: This process (pid=5) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid=os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /workspace/scratch/11ee6d50f60e/work8-results/final-trading.xml -
+852 passed, 72 warnings in 53.02s

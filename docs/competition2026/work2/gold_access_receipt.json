@@ -1,0 +1,17 @@
+{
+  "gold_branch": "gold",
+  "head": "63db5c540d0aab64505fc61ce447ce2143c4380a",
+  "macro_terminal_export_or_database_blob_candidates": 0,
+  "authorized_local_export_accessible": false,
+  "library_exact_title_queries": [
+    "nq_o3103",
+    "NewsItem",
+    "gold_news"
+  ],
+  "resolved_raw_exports": 0,
+  "does_not_prove_gold_database_is_empty": true,
+  "actual_news_rows": 0,
+  "reaction_rows": 0,
+  "sessions_or_credentials_accessed": false,
+  "execution_permitted": false
+}

@@ -1,0 +1,52 @@
+{
+  "G_INT3": "BLOCKED",
+  "actual_news_records": 0,
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "automatic_retry": false,
+  "completed": 20,
+  "core_lineage_hash": "82550cbd7b1760133b243e138117c55dba621079dda3334c57b6f392fac63da3",
+  "execution_permitted": false,
+  "external_account_requests": 0,
+  "external_orders": 0,
+  "gate": {
+    "blockers": [
+      "MACRO_UNAVAILABLE",
+      "NQ_UNAVAILABLE",
+      "NEWS_UNAVAILABLE",
+      "EVENTS_UNAVAILABLE",
+      "MODEL_NOT_APPROVED",
+      "INDEPENDENT_OOS_MISSING",
+      "G_INT3_BLOCKED",
+      "CLOUD_HOSTING_PENDING_COUPON",
+      "NO_ACCOUNT_TRANSPORT"
+    ],
+    "decision_time_utc": "2026-10-17T11:47:02.072706+00:00",
+    "execution_permitted": false,
+    "input_components": [],
+    "input_provenance": {},
+    "quantity": 0,
+    "side": "FLAT",
+    "strategy": "NO_TRADE",
+    "version": "beta.input.gate.v2"
+  },
+  "integrity": {
+    "integrity_check": [
+      "ok"
+    ],
+    "journal_mode": "wal",
+    "quick_check": [
+      "ok"
+    ],
+    "synchronous": 2
+  },
+  "max_events": 20,
+  "real_forward_observations": 0,
+  "receipt_hash": "4e69d7bb3ee07e12e49ef1682ba38c291da6831f3654c53238898834bf2bf0a2",
+  "replay_report_hash": "a371bed63aea2b78d0edc735be83814bccd08d86c47335f43ab6c843a0c684f2",
+  "scope": "EXPOSED_RETROSPECTIVE_NOT_FORWARD",
+  "seconds_limit": 180.0,
+  "state": "STOPPED",
+  "timeout_scope": "COOPERATIVE_BETWEEN_EVENTS",
+  "version": "beta.shadow.receipt.v1"
+}

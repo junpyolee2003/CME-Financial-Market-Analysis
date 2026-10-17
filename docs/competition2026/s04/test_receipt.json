@@ -1,0 +1,31 @@
+{
+  "version": "s04.test.receipt.v1",
+  "local_trading_plus_stage1_full_suite": {
+    "passed": 703,
+    "scope": "before two additive Gold-boundary/statistics tests"
+  },
+  "local_final_boundary_tests": 22,
+  "local_final_acceptance_statistics_tests": {
+    "passed": 15
+  },
+  "local_api": {
+    "passed": 243,
+    "git_history_dependent_tests_unavailable": 2,
+    "note": "242 initially passed; Windows source file restored and its one test passed; remote fresh-checkout all245 pass"
+  },
+  "local_next_tests": 66,
+  "local_next_typecheck": "PASS",
+  "local_next_production_build": "PASS_AFTER_REPLACING_EXTERNAL_NODE_MODULES_SYMLINK_WITH_LOCAL_FILES",
+  "local_chromium": "BLOCKED_EXTERNAL_PLAYWRIGHT_DOWNLOAD_ARCHIVES_TRUNCATED",
+  "remote_chromium_passed": 8,
+  "programgarden_existing_regression_scripts_passed": 9,
+  "programgarden_actual_model_cases_passed": 24,
+  "w2_forced_exit_sites_passed": 58,
+  "w2_additional_errors_passed": 15,
+  "w3_fault_cases_passed": 9,
+  "execution_permitted": false,
+  "G_INT3": "BLOCKED",
+  "remote_final_trading_plus_stage1": 705,
+  "remote_final_backend": 245,
+  "remote_final_chromium": 8
+}

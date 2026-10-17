@@ -1,0 +1,21 @@
+{
+  "version": "work3.data.dictionary.v1",
+  "source_role": "REAL_SINGLE_CONTRACT_RETROSPECTIVE_CLOCK_UNATTESTED",
+  "clock_policy": "CHICAGO_END_LABEL_HYPOTHESIS_NOT_OFFICIAL",
+  "NQ_role": "NQZ26_SINGLE_CONTRACT_ANALYSIS_NOT_CONTINUOUS",
+  "MNQ_role": "MNQZ26_ACTUAL_TARGET_REFERENCE",
+  "strict_model_input_columns": [
+    "nq_1m_close",
+    "nq_5m_close",
+    "nq_10m_close",
+    "nq_15m_close",
+    "nq_60m_close"
+  ],
+  "retrospective_ohlcv_role": "TARGET_REFERENCE_OR_AUDIT_NOT_STRICT_RECEIPT_FEATURES",
+  "available_at_rule": "MAX_ALL_CONSTITUENT_SOURCE_RECEIPTS_AND_COMPLETED_BAR_END",
+  "gap_policy": "NO_FILL_NO_CROSS_SEGMENT_AGGREGATES_NO_STALE_CARRY",
+  "macro_role": "EXISTING_TWO_CPI_PUBLICATION_HISTORY_FEATURES_NOT_MEASURED_RECEIPT_PIT",
+  "training_performed": false,
+  "forward_oos": false,
+  "execution_permitted": false
+}

@@ -1,0 +1,29 @@
+{
+  "base_head": "5d6c3ad4e5c03f6c891255e6a7843f1773249a61",
+  "files": {
+    ".github/workflows/mnq-competition.yml": "c40f59225e96169fad4477bf98daf1549ee7fd5d358adee81a38b2fd0853710f",
+    "services/trading/bplus/broker.py": "38d30cdea82c0c15423a3c0f18cabd97a1e514b9b01371d8d6e9436665152a64",
+    "services/trading/bplus/integration/files.py": "77d806b748066c68f1462f901f0be54e9dd71f4e9d2f15d1bdef398af0b33c5e",
+    "services/trading/bplus/integration/local_news.py": "0b3fa1448582f5b667a85116170596e30b0b64884ace41e3a76ab3a36fbf9c4f",
+    "services/trading/bplus/integration/price_forward.py": "c294faecebd040a6efa698af39de54c1167d55f9b47df14226c83eaf7d2c5f7a",
+    "services/trading/bplus/integration/paper_session.py": "3747ffa26a53142b3923e054191a0dc043f7accab4f1979717293b3dd1bc4293",
+    "scripts/work8_gold_connect.py": "02a7b064ffb50b9bd50850c6062ee64c50cc431696877a0e16068aca9fdae0bf",
+    "scripts/work8_forward.py": "ba957470a90322572ddbf7cf676d5c4f4f3bb6be261180ee7c3991711928e76f",
+    "scripts/work8_paper.py": "495ab908be7223934370b9fbab2e90f7144c26aaced2472c9a4e9f780c016a10",
+    "scripts/validate_work8_paper_sdk.py": "7b7cede51083c5fdbcce52246fbe2c837f0beee4c2b2d4c84c5d9e46b0bd4f91",
+    "tests/trading/bplus/test_work8_pipeline.py": "1c7fd8f15c58e887c9b301620fc3e216a029a96d999d09e20e1d02adaa67a853",
+    "docs/competition2026/work8/HANDOFF.md": "c8828a14d73328123b7fb89813ff4a383891427e83980222f94002791f96c86c",
+    "docs/competition2026/work8/LOCAL_RUNBOOK.md": "27e25df70d7793b6e47846476b6a6db1285e8740a8a4e3630f27c69354f50997",
+    "docs/competition2026/work8/acceptance_snapshot.json": "410cf3f920d92af4209b106f0ed4fb92485bcc3cc7f8fdbc2507d259b9c19abc",
+    "docs/competition2026/work8/exposed_context.json": "5c998ae6211c2ef64a27d4e737f4178e41e72ea384ef346335b10fa85977bce6",
+    "docs/competition2026/work8/exposure.json": "9d6f3c756d1b2fc91f8b6ca8148626ab71f8b7a78862ce9152c817b064682420",
+    "docs/competition2026/work8/new_tests.log": "6f9882cd440629491007b1c7f658c5c995a7219d52fcb5ceb8eb7c7b506918e5",
+    "docs/competition2026/work8/new_tests.xml": "4380a619b9a06750e4d1acc3a9354287045f63c105ab2c016072184c621f24ae",
+    "docs/competition2026/work8/paper_observer.workflow.json": "b655ed91c58bbb1cafbe581c77441c152fb1491f4d6ca52beb924ad78dd67f3e",
+    "docs/competition2026/work8/programgarden_paper_sdk.json": "7daeed0e1d6678e301af40ee7a540a056b1a92919492e9fae72986eb766c6eb3",
+    "docs/competition2026/work8/summary.json": "fed82f0feb1b6693d27a3c87c25474a91accb6248d286ffa1579febc2707c48d",
+    "docs/competition2026/work8/trading_tests.log": "c2adfb83a57b1891cc53112d7c641ff76085ea84538aff0b6e805000a2381287",
+    "docs/competition2026/work8/trading_tests.xml": "51cae5a431a8e6b0e9c546f56f24c340242107778de96d56aaeaaed8b7d3748b"
+  },
+  "execution_permitted": false
+}

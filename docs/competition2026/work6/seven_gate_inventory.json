@@ -1,0 +1,48 @@
+{
+  "G_INT3": "BLOCKED",
+  "accepted_trading_models": 0,
+  "accepted_trading_strategies": 0,
+  "account_requests": 0,
+  "actual_25_gate_promotions": 0,
+  "baseline_acceptance_sha256": "53ca8464b8ce0de94492c3764fba8622c99870bf660171f8747f174ea780cac3",
+  "execution_permitted": false,
+  "fixed_acceptance": {
+    "passing": 18,
+    "required": 25,
+    "unchanged": true
+  },
+  "gold_metadata": {
+    "accepted_news_rows": 0,
+    "original_news_first_receipt_attested": false,
+    "state": "NOT_PROVIDED"
+  },
+  "network_requests": 0,
+  "orders": 0,
+  "programgarden_desktop": {
+    "real_desktop_import_verified": false,
+    "state": "NOT_PROVIDED"
+  },
+  "remaining_gate_ids": [
+    "NQ_CONTRACT_ROLL_SESSION_VERIFIED",
+    "MACRO_RELEASE_RECEIPT_VINTAGES_AUDITED",
+    "LS_BAR_TIMEZONE_ENDLABEL_ATTESTED",
+    "DST_SPECIAL_SESSION_ROLLOVER_VALIDATED",
+    "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK",
+    "ACTUAL_NEWS_MNQ_REACTION_OR_EXPLICIT_BLOCK",
+    "RECOVERY_FENCING_DURABILITY_FAULTS"
+  ],
+  "version": "work4.seven_gate.local.inventory.v1",
+  "work3_bundle": {
+    "bytes": 4261011,
+    "file_entries": 68,
+    "sha256": "539fdd59feee00bb34e98db4f1add60b659cc0aba427c7a2a44243a286291543",
+    "sha256_matches_work3": true,
+    "state": "PRESENT_HASH_CHECKED"
+  },
+  "work3_package_identity_sha256": "2f49cd024741c63a0aac85528906ec31d2eaaaab10743a9aa80abce911fe729c",
+  "wsl2_host": {
+    "independently_host_reboot_verified": false,
+    "reported_ext4_24h": false,
+    "state": "NOT_PROVIDED"
+  }
+}

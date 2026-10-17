@@ -1,0 +1,13 @@
+{
+  "version": "s04.forward.preparation.v1",
+  "source_commit": "61bc43cea088762ca770ba13671ab444e64fa392",
+  "exposure_id_count": 54000,
+  "policy_sha256": "8deadf6a5962880192f9b133d523c63526a5fcfc36298ec4b03b56919e58b270",
+  "frozen_at_utc": "2026-10-17T11:51:19.339772Z",
+  "actual_observations": 0,
+  "actual_predictions": 0,
+  "mature_labels": 0,
+  "producer_entitlement": "BLOCKED_EXTERNAL_MISSING_DEMO_MARKETDATA_KEYS",
+  "external_notarization": false,
+  "execution_permitted": false
+}

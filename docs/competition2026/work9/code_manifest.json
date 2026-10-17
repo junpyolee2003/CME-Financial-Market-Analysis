@@ -1,0 +1,19 @@
+{
+  "base_head": "6af8c59f7d4b0f38295ccf5bd89cf36def6275e7",
+  "files": {
+    ".github/workflows/mnq-competition.yml": "56decf06aca3320782b0fc33ef137f3eea036f4dd7fede008be0b8aeec43a0de",
+    "services/trading/bplus/integration/live_bars.py": "6dbd9fa75754d7b3debb6d7ec8bd31c185c4da9544bb507be235e69656bca37d",
+    "services/trading/bplus/integration/live_forward.py": "f1348d0d3beca6145316660765cb191b1bacc2b31eaf082fa868ef3928147304",
+    "scripts/work9_ls_forward.py": "5fb668ba56b7f0f2230f0820a4a4004c4d2dd4b41243879d1ca7054d3d131d75",
+    "tests/trading/bplus/test_work9_live_forward.py": "4801c3912646f41a04873d62ec23fe8b5ab6b432543f5fc0700dcd7f0cad6a00",
+    "docs/competition2026/work9/HANDOFF.md": "61806e48ce6b309ff149e9bffb97af921035bdf34e1fcb60cf928eb2160d4d0c",
+    "docs/competition2026/work9/WINDOWS_RUNBOOK.md": "20676d5561acef124e429bed540b48aa0f99dbcf191f135dca9dbd4179e71eeb",
+    "docs/competition2026/work9/cli_no_auth.json": "518096d852c19089e079c1d7ced9735b899ab42950e450c2b18160bc37a010b7",
+    "docs/competition2026/work9/new_tests.log": "2ed57f3756552975e5d1f32e9c0e177f721bc9790a0c15144f47dd95e7b850fb",
+    "docs/competition2026/work9/new_tests.xml": "e0d6242af64af80e9d174c08c08667aa5f14c3b75fa7fa33f98a39a2044e7500",
+    "docs/competition2026/work9/preserved_files.json": "25fbc91bcf5b1ccd338b803d9d3b0eabb34cf7fcead169620fe29ad3dc9590e9",
+    "docs/competition2026/work9/summary.json": "9d7e0888adc069cf4b0019cbfe998ffc7864d69a2007b58205600641119c95a3",
+    "docs/competition2026/work9/trading_tests.log": "4f4847162b13a3ee8150500b200c8b3782bb7ae5a15d893c314617c521f39826",
+    "docs/competition2026/work9/trading_tests.xml": "3af3d3f8ec8a56249a9505b46a1d110570252d2924501c94c2094c30442fedc7"
+  }
+}

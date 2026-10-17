@@ -200,7 +200,7 @@ def test_source_model_freeze_rejects_mutation_and_receipt_is_immutable(tmp_path,
 def test_legacy_forward_entry_also_rejects_shortened_60m_labels(tmp_path,models):
     rows=copy.deepcopy(synthetic_rows()[0]);f=rows[-1]['features'];at=T+timedelta(minutes=5)
     f.update(scope='EXPLORATORY_RETROSPECTIVE',version=VERSION,decision_time_utc=at.isoformat())
-    for p in f['provenance'].values():p.update(role='RETROSPECTIVE_NOT_PIT_VERIFIED',received_at=at.isoformat(),availability_basis='MEASURED_RECEIPT')
+    for p in f['provenance'].values():p.update(role='RETROSPECTIVE_NOT_PIT_VERIFIED',received_at=at.isoformat(),available_at=at.isoformat(),availability_basis='MEASURED_RECEIPT')
     f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
     l=ForwardLedger(tmp_path/'legacy.sqlite3');l.freeze(models['60'],{'fixture':True},clock=T);l.record(models['60'],f,clock=at)
     bad={'decision_time_utc':at.isoformat(),'labels':{'60':{'label_start_utc':at.isoformat(),'label_end_utc':(at+timedelta(minutes=5)).isoformat()}}}
@@ -223,3 +223,63 @@ def test_source_config_credentials_rejected_before_persistence(tmp_path,models):
     assert not (tmp_path/'secret').exists()
     with pytest.raises(ValueError,match='NO_CREDENTIALS'):Collector(tmp_path/'url',models,SOURCE|{'source_url':'https://user:synthetic@example.test/feed'},CAL,now=T)
     assert not (tmp_path/'url').exists()
+
+
+def test_s0_nq_mnq_pair_rejects_post_decision_receipt_even_if_available_forged():
+    from services.trading.bplus.quant.core_ml.nq_import import paired_asof
+    at=T+timedelta(minutes=1)
+    s=at.isoformat()
+    nq=nqrow(s)
+    mnq={'instrument':'MNQ_CONTRACT','contract':'MNQZ26','close_time_utc':s,
+         'received_at':s,'available_at':s,'close':20000.25}
+    assert paired_asof(nq,mnq,s)['order_price_mapping_approved'] is False
+    future=(at+timedelta(seconds=3)).isoformat()
+    with pytest.raises(ValueError,match='PAIR_RECEIPT_AVAILABILITY_CLOCK_INVALID'):
+        paired_asof(nq|{'received_at':future},mnq,s)
+    with pytest.raises(ValueError,match='PAIR_RECEIPT_AVAILABILITY_CLOCK_INVALID'):
+        paired_asof(nq,mnq|{'received_at':future},s)
+    with pytest.raises(ValueError,match='PAIR_RECEIPT_AVAILABILITY_CLOCK_INVALID'):
+        paired_asof(nq|{'available_at':(at-timedelta(seconds=1)).isoformat()},mnq,s)
+
+
+def test_s0_roll_manifest_rejects_duplicate_and_unobserved_contract_changes():
+    from services.trading.bplus.quant.r1.sessions import audit_rolls
+    now=T+timedelta(minutes=2)
+    a=nqrow((T+timedelta(minutes=1)).isoformat())
+    b=nqrow(now.isoformat(),underlying_contract='NQH27')
+    roll={'policy_id':'QA','source_sha256':'c'*64,
+          'rolls':[{'effective_at_utc':now.isoformat(),
+                    'from_contract':'NQZ26','to_contract':'NQH27'}]}
+    assert len(audit_rolls([a,b],roll)['changes'])==1
+    with pytest.raises(ValueError,match='DUPLICATE_ROLL_EFFECTIVE_TIME'):
+        audit_rolls([a,b],{**roll,'rolls':roll['rolls']*2})
+    with pytest.raises(ValueError,match='UNOBSERVED_ROLL_DECLARATION'):
+        audit_rolls([a],roll)
+    with pytest.raises(ValueError,match='INVALID_ROLL_CONSTITUENT_PAIR'):
+        audit_rolls([a,b],{**roll,'rolls':[roll['rolls'][0]|{'to_contract':'NQZ26'}]})
+
+
+def test_s0_nq_historical_backfill_never_promotes_close_time_as_live_model_input(tmp_path):
+    import csv,hashlib
+    from services.trading.bplus.quant.r1.nq_pipeline import run
+    rows=[]
+    for i in range(15):
+        dt=T+timedelta(minutes=i+1)
+        rows.append(nqrow(dt.isoformat(),roll_policy_id='QA',
+                          received_at=(dt+timedelta(minutes=30)).isoformat(),
+                          available_at=(dt+timedelta(minutes=31)).isoformat()))
+    path=tmp_path/'historical-nq.csv'
+    with path.open('w') as f:
+        w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
+    m={'provider':'SYNTHETIC_FIXTURE','source_url':'https://example.test',
+       'license_reference':'QA','source_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+       'roll_policy_id':'QA','adjustment_policy_id':'UNADJUSTED','bar_label':'UTC_CLOSE',
+       'source_role':'NQ_CONTINUOUS_ANALYTICAL'}
+    cal=copy.deepcopy(CAL)
+    cal['sessions'][0]['intervals_utc']=[[T.isoformat(),(T+timedelta(minutes=15)).isoformat()]]
+    frames,status=run(path,m,cal,{'source_sha256':'c'*64,'policy_id':'QA','rolls':[]})
+    assert status['late_at_close_source_rows']==15
+    assert status['online_nq_feature_promotion_approved'] is False
+    assert (frames['5m']['pit_usable_at_close']==False).all()
+    assert (frames['5m']['research_scope']=='RETROSPECTIVE_NQ_NOT_PIT_APPROVED').all()
+    assert not status['execution_permitted']

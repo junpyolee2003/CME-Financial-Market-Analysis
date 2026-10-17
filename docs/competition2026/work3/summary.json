@@ -1,0 +1,123 @@
+{
+  "version": "work3.final.summary.v1",
+  "asof_task_date": "2026-10-17",
+  "recorded_at_utc": "2026-10-17T15:10:24.346159+00:00",
+  "baseline_head": "0e0e67cb1023c1283de375d54fdb0e10572a2f56",
+  "source_commit": "7b033fe190ec8fe959b3fbb646ba1796148c015c",
+  "formal_gate_passes_before": 18,
+  "formal_gate_passes_after": 18,
+  "formal_gate_delta": 0,
+  "required_gates": 25,
+  "stages": {
+    "S0": 60,
+    "S1": 60,
+    "S2": 100,
+    "S3": 60,
+    "S4": 80,
+    "S5": 20,
+    "S6": 45
+  },
+  "S0_S4_checklist_pct": 72,
+  "S0_S4_weighted_pct": 73.75,
+  "mixed_basis_S0_S6_pct": 65.5,
+  "axis_progress": {
+    "Axis1": 60,
+    "Axis2_weighted_S1_S5": 69.33333333333333,
+    "Axis3_inherited": 45
+  },
+  "actual_source_rows": {
+    "NQZ26_new": 3600,
+    "MNQZ26_new": 360,
+    "MNQZ26_preserved": 31809,
+    "same_provider_label_pairs_new": 360,
+    "research_union": 32169,
+    "nq_matches_under_hypothesis": 1694
+  },
+  "actual_macro_rows": {
+    "existing_cpi_events": 18,
+    "existing_publication_features": 2,
+    "new_official_observation_vintage_facts": 8,
+    "historical_first_live_receipts_verified": 0
+  },
+  "actual_gold_news_rows": 0,
+  "actual_gold_reaction_rows": 0,
+  "actual_forward_rows": 0,
+  "continuous_nq_verified_rows": 0,
+  "finite_input_gate": {
+    "evaluations": 360,
+    "NO_TRADE": 360
+  },
+  "finite_existing_engine": {
+    "cycles": 72,
+    "NO_TRADE": 72,
+    "orders": 0,
+    "fills": 0,
+    "E0": 100000,
+    "snapshot_restore_equal": true
+  },
+  "programgarden": {
+    "sdk": "2.6.5",
+    "actual_provenance_gate_cases": 3,
+    "passed": 3,
+    "existing_local_hybrid_cases": 5,
+    "hybrid_passed": 5,
+    "exported_locked_workflows": 3,
+    "broker_nodes": 0,
+    "credentials": 0,
+    "desktop_import_verified": false
+  },
+  "host": {
+    "actual_WSL_ext4_runs": 0,
+    "actual_target_soak_seconds": 0,
+    "requested_target_soak_seconds": 86400,
+    "actual_24h_PASS": false,
+    "observed_work_storage": "overlay 0:27"
+  },
+  "local_tests": {
+    "full_trading_plus_stage1_passed": 758,
+    "failed": 0,
+    "seconds": 51.48,
+    "new_targeted_passed": 22
+  },
+  "new_s2_real_fits": 0,
+  "prior_55800_reruns": 0,
+  "new_2325_full_replays": 0,
+  "new_model_approvals": 0,
+  "new_strategy_approvals": 0,
+  "G_INT3": "BLOCKED",
+  "execution_permitted": false,
+  "account_requests": 0,
+  "external_orders": 0,
+  "cloud_status": "CLOUD_HOSTING_PENDING_COUPON",
+  "input_zip_sha256": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be",
+  "output_identity_hash": "ce17321ccad7d21be87d1227c806a4f41d3d0ba267c5535d38f0b118f57132a1",
+  "evidence_sha256": {
+    "macro_vintage_receipt.json": "5addfe1c604f4222c37410e8653e8c2171a56bc45b47a5a3e32978d76db10827",
+    "acceptance_delta.json": "193a8dbaa1c277ce7da5f330842893ea60e1841aeb030c1cd0cdb695bc00d9d6",
+    "attempt_history.json": "ae889882a9cebbd59f0d74e84aa6a3d86256748d03062e1fdae2b29afda66d59",
+    "official_session_receipt.json": "660c669358d769de567daf1e0cc5d2b0571c900f3ff508cd6fbcdf02f2bfe2ee",
+    "host_preflight_receipt.json": "990d365c08625a7f863528128980d5949c876e1dc9d824a146fe0754335c2748",
+    "market_integration_receipt.json": "ed1a2013a12ff6ccf7ca8a5ff8a71f8af9dcd25402f3c4b4cf9a96c5bba952ca",
+    "input_immutability.json": "fb75b4c96d8b30f9f6cdbfdae2b10af72e8da9430b5de409d1039f7b980cfa28",
+    "programgarden_receipt.json": "1eaad0ae2c51c3f4fa79041fd5f254f9d4fd9e26eea745e74ffc29b3a5bbe419",
+    "news_receipt.json": "b08c5530c1bc99ee38fa6e6c2da506e00c0690677c43719492c46e21a5081d69",
+    "data_dictionary.json": "cdbab9e874652d52af2d71155c3d71bb9700f06f5652a4cced22ad8752b4cbba",
+    "official_public_receipts.json": "77beefbdc9f566b7675c8b58b25d23a12a6678427b274ce19b0547473933020b",
+    "reproducibility_receipt.json": "c08824443c0aca9807b181d3d2cdd41255f962dba9bb19b7b03e0fd0351e3f3d",
+    "gold_access_receipt.json": "39033319cbaa845e42bd5404c8040b1425956c8165331271d1a5611b03705fe6",
+    "ls_nq_mnq_sanitized_audit_2026-10-17.json": "e8be39f839f9fb96b258851cc25b9ef8f32e08a26abf1c0d8123d4145d000a37",
+    "code_manifest.json": "39676c65d42966d85d3ad4f64f62de8b97fe87bd21e691a0fbf6af8ac782380a",
+    "finite_fake_engine_receipt.json": "290a8ce1f361a71e42d668f87ff5f1b637e54ef8e3bef37f9c23dbbf42fc74e6"
+  },
+  "source_ci": {
+    "run_id": 39043622357,
+    "all_four_success": true,
+    "trading": 729,
+    "stage1": 29,
+    "backend": 245,
+    "next": 66,
+    "chromium": 8,
+    "programgarden_scripts": 9
+  },
+  "package_sha256": "539fdd59feee00bb34e98db4f1add60b659cc0aba427c7a2a44243a286291543"
+}

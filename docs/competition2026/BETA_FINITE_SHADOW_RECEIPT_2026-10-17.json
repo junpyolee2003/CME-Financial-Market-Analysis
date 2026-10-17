@@ -1,0 +1,130 @@
+{
+  "version": "beta.finite.shadow.results.v1",
+  "runs": [
+    {
+      "G_INT3": "BLOCKED",
+      "actual_news_records": 0,
+      "approved_models": 0,
+      "approved_strategies": 0,
+      "automatic_retry": false,
+      "completed": 20,
+      "core_lineage_hash": "82550cbd7b1760133b243e138117c55dba621079dda3334c57b6f392fac63da3",
+      "execution_permitted": false,
+      "external_account_requests": 0,
+      "external_orders": 0,
+      "gate": {
+        "blockers": [
+          "MACRO_UNAVAILABLE",
+          "NQ_UNAVAILABLE",
+          "NEWS_UNAVAILABLE",
+          "EVENTS_UNAVAILABLE",
+          "MODEL_NOT_APPROVED",
+          "INDEPENDENT_OOS_MISSING",
+          "G_INT3_BLOCKED",
+          "CLOUD_HOSTING_PENDING_COUPON",
+          "NO_ACCOUNT_TRANSPORT"
+        ],
+        "decision_time_utc": "2026-10-17T08:54:12.827852+00:00",
+        "execution_permitted": false,
+        "inputs": {},
+        "quantity": 0,
+        "side": "FLAT",
+        "strategy": "NO_TRADE",
+        "version": "beta.input.gate.v1"
+      },
+      "integrity": {
+        "integrity_check": [
+          "ok"
+        ],
+        "journal_mode": "wal",
+        "quick_check": [
+          "ok"
+        ],
+        "synchronous": 2
+      },
+      "max_events": 20,
+      "real_forward_observations": 0,
+      "receipt_hash": "f55c88bad895a84f0fc05bd7491f45052a0ba177a797ca80167bd490823659b2",
+      "replay_report_hash": "b6646cc6958af2e37390b07a210e9b26af426d848ce0eed594f303e8f2ce6aa6",
+      "scope": "EXPOSED_RETROSPECTIVE_NOT_FORWARD",
+      "seconds_limit": 120.0,
+      "state": "STOPPED",
+      "timeout_scope": "COOPERATIVE_BETWEEN_EVENTS",
+      "version": "beta.shadow.receipt.v1"
+    },
+    {
+      "G_INT3": "BLOCKED",
+      "actual_news_records": 0,
+      "approved_models": 0,
+      "approved_strategies": 0,
+      "automatic_retry": false,
+      "completed": 20,
+      "core_lineage_hash": "82550cbd7b1760133b243e138117c55dba621079dda3334c57b6f392fac63da3",
+      "execution_permitted": false,
+      "external_account_requests": 0,
+      "external_orders": 0,
+      "gate": {
+        "blockers": [
+          "MACRO_UNAVAILABLE",
+          "NQ_UNAVAILABLE",
+          "NEWS_UNAVAILABLE",
+          "EVENTS_UNAVAILABLE",
+          "MODEL_NOT_APPROVED",
+          "INDEPENDENT_OOS_MISSING",
+          "G_INT3_BLOCKED",
+          "CLOUD_HOSTING_PENDING_COUPON",
+          "NO_ACCOUNT_TRANSPORT"
+        ],
+        "decision_time_utc": "2026-10-17T08:54:42.815001+00:00",
+        "execution_permitted": false,
+        "inputs": {},
+        "quantity": 0,
+        "side": "FLAT",
+        "strategy": "NO_TRADE",
+        "version": "beta.input.gate.v1"
+      },
+      "integrity": {
+        "integrity_check": [
+          "ok"
+        ],
+        "journal_mode": "wal",
+        "quick_check": [
+          "ok"
+        ],
+        "synchronous": 2
+      },
+      "max_events": 20,
+      "real_forward_observations": 0,
+      "receipt_hash": "a4994beeed868fde1767cbc5318156e23376bef3c2f1064f19a56e74305c194e",
+      "replay_report_hash": "b12f421a167f95102e0908f473f72696b3c4dbd855637358df25831abfb54f15",
+      "scope": "EXPOSED_RETROSPECTIVE_NOT_FORWARD",
+      "seconds_limit": 120.0,
+      "state": "STOPPED",
+      "timeout_scope": "COOPERATIVE_BETWEEN_EVENTS",
+      "version": "beta.shadow.receipt.v1"
+    },
+    {
+      "G_INT3": "BLOCKED",
+      "actual_news_records": 0,
+      "approved_models": 0,
+      "approved_strategies": 0,
+      "automatic_retry": false,
+      "completed": 0,
+      "execution_permitted": false,
+      "external_account_requests": 0,
+      "external_orders": 0,
+      "max_events": 20,
+      "real_forward_observations": 0,
+      "reason": "OPERATOR_STOP",
+      "receipt_hash": "33941e1ffdd2d587fab4448bfaed4191611a4a5acaaedf7f7d090da9ba563118",
+      "scope": "EXPOSED_RETROSPECTIVE_NOT_FORWARD",
+      "seconds_limit": 120.0,
+      "state": "STOPPED_BY_OPERATOR_OR_DEADLINE",
+      "timeout_scope": "COOPERATIVE_BETWEEN_EVENTS",
+      "version": "beta.shadow.receipt.v1"
+    }
+  ],
+  "duplicate_model_lineage_equal": true,
+  "earlier_status_observation": "finite_shadow_2 old heartbeat remained ACTIVE despite completion stdout; retained as evidence. Final version prioritizes immutable hash-checked terminal receipt, rejects stale ACTIVE health.",
+  "execution_permitted": false
+}

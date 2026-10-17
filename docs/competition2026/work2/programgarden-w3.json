@@ -1,0 +1,50 @@
+{
+  "version": "w3.pg.local.hybrid.qa.v1",
+  "scope": "SYNTHETIC_QA_ONLY",
+  "status": "PASS_LOCAL_SDK_ONLY",
+  "cases": [
+    {
+      "operation": "STATUS",
+      "passed": true,
+      "response_hash": "f8f67d3770b6f64c72a39598c555010f88cc7df8e11deca0022db25a2cd289f4"
+    },
+    {
+      "operation": "PROCESS",
+      "passed": true,
+      "response_hash": "ad310c7bcf1c19555d5ff81cea7f21f48926eb615003b5e62953f1991bd7addc"
+    },
+    {
+      "operation": "PROCESS_REPLAY",
+      "passed": true,
+      "response_hash": "ad310c7bcf1c19555d5ff81cea7f21f48926eb615003b5e62953f1991bd7addc"
+    },
+    {
+      "operation": "KILL",
+      "passed": true,
+      "response_hash": "363e24413d964579c9cc541e501e038d85860a2756ad3f08ac9cc76e99da625a"
+    },
+    {
+      "operation": "SNAPSHOT",
+      "passed": true,
+      "response_hash": "6a7ad33a3c1295cd025b9a0f2df8d0c6646fb5728cb2dfa478cf0b2cbfaa625f"
+    }
+  ],
+  "passed": 5,
+  "failed": 0,
+  "w3_integrity": [
+    "ok"
+  ],
+  "w3_audit_records": 251,
+  "w3_transactions_unclosed": 0,
+  "w3_checkpoint_verified": 1,
+  "broker_nodes": 0,
+  "external_account_requests": 0,
+  "external_orders": 0,
+  "model_approvals": 0,
+  "desktop_import_verified": false,
+  "hosted_programgarden_verified": false,
+  "versioned_store_entrypoint": "w3.supervisor.open_runtime",
+  "actual_supervisor_cli_executed": false,
+  "execution_permitted": false,
+  "receipt_hash": "0a9b2265f2b2be6cd19c945a90ebe26904189dbf6570ed5a87733ff9e11e98d2"
+}

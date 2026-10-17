@@ -1,0 +1,379 @@
+{
+  "version": "s04.acceptance.results.v1",
+  "stages": {
+    "S0": {
+      "passed": 2,
+      "required": 5,
+      "verified_pct": 40.0,
+      "status": "CONDITIONAL",
+      "criteria": [
+        "LS_NQ_MARKETDATA_ENTITLEMENT_CHECKED",
+        "NQ_CONTRACT_ROLL_SESSION_VERIFIED",
+        "MACRO_RELEASE_RECEIPT_VINTAGES_AUDITED",
+        "ASOF_MODEL_STRATEGY_PROVENANCE_REPRODUCED",
+        "S0_NEGATIVE_CASES_PASS"
+      ]
+    },
+    "S1": {
+      "passed": 3,
+      "required": 5,
+      "verified_pct": 60.0,
+      "status": "CONDITIONAL",
+      "criteria": [
+        "LS_31809_ROW_READONLY_REPLAY",
+        "LS_BAR_TIMEZONE_ENDLABEL_ATTESTED",
+        "DST_SPECIAL_SESSION_ROLLOVER_VALIDATED",
+        "BAR_REVISION_AND_MISSINGNESS_QUARANTINE",
+        "S1_PIT_QA_PASS"
+      ]
+    },
+    "S2": {
+      "passed": 5,
+      "required": 5,
+      "verified_pct": 100.0,
+      "status": "PASS",
+      "criteria": [
+        "TRAIN_DEV_EXPOSURE_HASHES_FROZEN",
+        "MODEL_BASELINE_4X3_REPRODUCED",
+        "COST_MULTIPLIER_CALIBRATION_AND_ROBUSTNESS",
+        "SERIALIZED_CODE_NODE_PARITY",
+        "MODEL_NO_APPROVAL_GATE"
+      ]
+    },
+    "S3": {
+      "passed": 3,
+      "required": 5,
+      "verified_pct": 60.0,
+      "status": "CONDITIONAL",
+      "criteria": [
+        "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK",
+        "NEWS_PROVENANCE_CORRECTION_DEDUP_REPLAY",
+        "NUMERIC_EVENT_CLASSIFICATION_REVIEW",
+        "ACTUAL_NEWS_MNQ_REACTION_OR_EXPLICIT_BLOCK",
+        "NEWS_ABSTAIN_SAFETY_PASS"
+      ]
+    },
+    "S4": {
+      "passed": 4,
+      "required": 5,
+      "verified_pct": 80.0,
+      "status": "CONDITIONAL",
+      "criteria": [
+        "COST1X2X4X_SIGNED_PNL",
+        "E0_RISK_SOFT_HARD_AND_STOP_FIRST",
+        "RECOVERY_FENCING_DURABILITY_FAULTS",
+        "MODEL_AND_NEWS_FAIL_CLOSED",
+        "INTEGRATED_CI_ALL_PASS"
+      ]
+    }
+  },
+  "checks": {
+    "LS_NQ_MARKETDATA_ENTITLEMENT_CHECKED": {
+      "artifact_path": "docs/competition2026/work2/local_access_receipt.json",
+      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "input_sha256": {
+        "local_access_receipt.json": "3961d49281a0cc9cc32de49d8322ba3d8b436e522d78a96085dfbc0774749fcd"
+      },
+      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
+      "result": "Local NQ/MNQ access and 30 NQZ26 historical bars accepted as real. Formal gate remains pending independent sanitized raw-page/hash examination; PC is not mounted. This is NOT a market-data entitlement denial.",
+      "source_class": "USER_VERIFIED_LOCAL_NQ_ACCESS_RAW_CUSTODY_PENDING",
+      "status": "BLOCKED_EXTERNAL"
+    },
+    "NQ_CONTRACT_ROLL_SESSION_VERIFIED": {
+      "artifact_path": "docs/competition2026/work2/clock_receipt.json",
+      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "input_sha256": {
+        "clock_receipt.json": "a49b5bff904ab665682166a343f5b0545bcb87e4f3184bb5476bf468b84ff1c7"
+      },
+      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
+      "result": "NQZ26 is a single contract. Work has no transferred NQ price rows, matched same-time bars, roll chain or instrument/date-specific session attestation. Local NQ labels Oct16 do not overlap frozen MNQ ending Oct15.",
+      "source_class": "REAL_MNQ_RESEARCH_NQ_RAW_EXPORT_PENDING",
+      "status": "BLOCKED_EXTERNAL"
+    },
+    "MACRO_RELEASE_RECEIPT_VINTAGES_AUDITED": {
+      "artifact_path": "docs/competition2026/work2/macro_receipts.json",
+      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "input_sha256": {
+        "macro_receipts.json": "35aa49c8436317abc6a46e6bf338522fe469eba8e738696d409b197a3b0ddf10"
+      },
+      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
+      "result": "Four official pages HTTP200. CPI and NFP explicit publication/vintage parsed separately from actual Oct17 receipt. No historical first-receipt chain, consensus or complete revisions; FOMC/H15 pages have no single-release vintage. Existing 2 CPI features remain research-only.",
+      "source_class": "REAL_PUBLIC_DOCUMENTS_NEW_RECEIPTS_NOT_HISTORICAL_PIT",
+      "status": "BLOCKED_EXTERNAL"
+    },
+    "ASOF_MODEL_STRATEGY_PROVENANCE_REPRODUCED": {
+      "artifact_path": "docs/competition2026/s04/source_receipt.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+        "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
+        "MNQZ26_stage1_price_only_PIT_candidate(1).csv": "3ec02ad821cc3d453dbc7dab9a3dcf917c871c346a01c1d9771499799b655e18",
+        "MNQZ26_stage1_release_manifest(2).json": "53a614e404b2341059c4b2c4951cada381d96a1c07bc0ae6c10c5a63431ddf16",
+        "axis1_feature_events.csv": "5d3f3b0861dbd7dccfd76560de1f2736ec5fad257002765df97073c2555eca94",
+        "feature_registry.json": "a82fa6b7c236ae2d1484b9b4b07ce206f7b0ae0c28829186e6d6402cc5aa324e"
+      },
+      "test_command": "python scripts/run_s04_source_evidence.py [documented input paths]",
+      "result": "84 frozen research model identities and 4301 feature snapshots bound; six real CSV/gzip hashes reproduced in two independent outputs.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "S0_NEGATIVE_CASES_PASS": {
+      "artifact_path": "docs/competition2026/s04/test_receipt.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+        "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
+        "MNQZ26_stage1_price_only_PIT_candidate(1).csv": "3ec02ad821cc3d453dbc7dab9a3dcf917c871c346a01c1d9771499799b655e18",
+        "MNQZ26_stage1_release_manifest(2).json": "53a614e404b2341059c4b2c4951cada381d96a1c07bc0ae6c10c5a63431ddf16",
+        "axis1_feature_events.csv": "5d3f3b0861dbd7dccfd76560de1f2736ec5fad257002765df97073c2555eca94",
+        "feature_registry.json": "a82fa6b7c236ae2d1484b9b4b07ce206f7b0ae0c28829186e6d6402cc5aa324e"
+      },
+      "test_command": "python scripts/run_s04_source_evidence.py [documented input paths]",
+      "result": "11 initial clock/source/symbol negatives plus final acceptance/hash/aggregation tests PASS.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "LS_31809_ROW_READONLY_REPLAY": {
+      "artifact_path": "docs/competition2026/s04/source_receipt.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+        "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
+        "MNQZ26_stage1_price_only_PIT_candidate(1).csv": "3ec02ad821cc3d453dbc7dab9a3dcf917c871c346a01c1d9771499799b655e18",
+        "MNQZ26_stage1_release_manifest(2).json": "53a614e404b2341059c4b2c4951cada381d96a1c07bc0ae6c10c5a63431ddf16",
+        "axis1_feature_events.csv": "5d3f3b0861dbd7dccfd76560de1f2736ec5fad257002765df97073c2555eca94",
+        "feature_registry.json": "a82fa6b7c236ae2d1484b9b4b07ce206f7b0ae0c28829186e6d6402cc5aa324e"
+      },
+      "test_command": "python -m services.axis2_stage1.runner [documented input paths]; pytest tests/test_axis2_stage1.py",
+      "result": "54000 raw -> 31809 accepted; price-volume mismatches 0; raw SHA unchanged.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "LS_BAR_TIMEZONE_ENDLABEL_ATTESTED": {
+      "artifact_path": "docs/competition2026/work2/clock_spec_receipt.json",
+      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "input_sha256": {
+        "clock_spec_receipt.json": "f9ffccea7f16605b93b2870b8b0eb8241d8b703d4d7ab039c08c228881a1b9f4"
+      },
+      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
+      "result": "TR guide says time=local time and timediff=time difference, TPS=1. It does not define reference timezone, sign or start/end. -14 is not interpreted as UTC offset.",
+      "source_class": "USER_PRESERVED_PROVIDER_GUIDE_NOT_CLOCK_ATTESTATION",
+      "status": "BLOCKED_EXTERNAL"
+    },
+    "DST_SPECIAL_SESSION_ROLLOVER_VALIDATED": {
+      "artifact_path": "docs/competition2026/work2/clock_receipt.json",
+      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "input_sha256": {
+        "clock_receipt.json": "a49b5bff904ab665682166a343f5b0545bcb87e4f3184bb5476bf468b84ff1c7"
+      },
+      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
+      "result": "31809 rows match Chicago END hypothesis,0 clock mismatches/0 future publication-buffer joins; backfill receipt is later in all31809. Synthetic DST ambiguity tests pass. Special sessions/actual roll chain remain unverified.",
+      "source_class": "REAL_MNQ_HYPOTHESIS_QA_NOT_SPECIAL_SESSION_CERTIFICATION",
+      "status": "BLOCKED_EXTERNAL"
+    },
+    "BAR_REVISION_AND_MISSINGNESS_QUARANTINE": {
+      "artifact_path": "docs/competition2026/s04/source_receipt.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+        "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
+        "MNQZ26_stage1_price_only_PIT_candidate(1).csv": "3ec02ad821cc3d453dbc7dab9a3dcf917c871c346a01c1d9771499799b655e18",
+        "MNQZ26_stage1_release_manifest(2).json": "53a614e404b2341059c4b2c4951cada381d96a1c07bc0ae6c10c5a63431ddf16",
+        "axis1_feature_events.csv": "5d3f3b0861dbd7dccfd76560de1f2736ec5fad257002765df97073c2555eca94",
+        "feature_registry.json": "a82fa6b7c236ae2d1484b9b4b07ce206f7b0ae0c28829186e6d6402cc5aa324e"
+      },
+      "test_command": "python -m services.axis2_stage1.runner [documented input paths]; pytest tests/test_axis2_stage1.py",
+      "result": "5 revision conflicts and 1 unfinished candidate isolated; 30 continuity boundaries retained; complete 10m=3175,60m=528.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "S1_PIT_QA_PASS": {
+      "artifact_path": "docs/competition2026/s04/source_receipt.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "ls_mnq_history_staging(2).sqlite3": "ce2abc14dc4abb96b4ed2563f7b4f9973707bdb309757f1da8ad13683287193f",
+        "MNQZ26_1m_conditional_candidate(2).csv": "65b0549f15554d133427f3a8efe19883c5f9d600981ce6eb17bcaef06756aa3b",
+        "MNQZ26_stage1_price_only_PIT_candidate(1).csv": "3ec02ad821cc3d453dbc7dab9a3dcf917c871c346a01c1d9771499799b655e18",
+        "MNQZ26_stage1_release_manifest(2).json": "53a614e404b2341059c4b2c4951cada381d96a1c07bc0ae6c10c5a63431ddf16",
+        "axis1_feature_events.csv": "5d3f3b0861dbd7dccfd76560de1f2736ec5fad257002765df97073c2555eca94",
+        "feature_registry.json": "a82fa6b7c236ae2d1484b9b4b07ce206f7b0ae0c28829186e6d6402cc5aa324e"
+      },
+      "test_command": "python -m services.axis2_stage1.runner [documented input paths]; pytest tests/test_axis2_stage1.py",
+      "result": "63618 CPI feature cells; future joins 0; this is publication-history research, not certified system-receipt PIT.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "TRAIN_DEV_EXPOSURE_HASHES_FROZEN": {
+      "artifact_path": "docs/competition2026/s04/ml_summary.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+      },
+      "test_command": "python scripts/run_s04_ml_evidence.py; replay_s04_technical_baseline.py; summarize_s04_robustness.py; validate_s04_real_programgarden.py",
+      "result": "Frozen plan/data/model hashes, prior966 and target overlap excluded; all2325 WFO timestamps disclosed as already exposed.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "MODEL_BASELINE_4X3_REPRODUCED": {
+      "artifact_path": "docs/competition2026/s04/ml_summary.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+      },
+      "test_command": "python scripts/run_s04_ml_evidence.py; replay_s04_technical_baseline.py; summarize_s04_robustness.py; validate_s04_real_programgarden.py",
+      "result": "12 real refits match all original fold0 hashes; technical+CFA 144 frozen outer models replayed at55800 unique model-times.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "COST_MULTIPLIER_CALIBRATION_AND_ROBUSTNESS": {
+      "artifact_path": "docs/competition2026/s04/ml_summary.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+      },
+      "test_command": "python scripts/run_s04_ml_evidence.py; replay_s04_technical_baseline.py; summarize_s04_robustness.py; validate_s04_real_programgarden.py",
+      "result": "Cost1/2/4, Brier, coverage, MAE, MDD, CVaR, regimes and24-candidate Holm diagnostic recorded;0 corrected rejections.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "SERIALIZED_CODE_NODE_PARITY": {
+      "artifact_path": "docs/competition2026/s04/programgarden_receipt.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+      },
+      "test_command": "python scripts/run_s04_ml_evidence.py; replay_s04_technical_baseline.py; summarize_s04_robustness.py; validate_s04_real_programgarden.py",
+      "result": "24 actual newly fitted/frozen model CodeNode outputs match exactly; nine regression scripts pass.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "MODEL_NO_APPROVAL_GATE": {
+      "artifact_path": "docs/competition2026/s04/ml_summary.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+      },
+      "test_command": "python scripts/run_s04_ml_evidence.py; replay_s04_technical_baseline.py; summarize_s04_robustness.py; validate_s04_real_programgarden.py",
+      "result": "Default core_predict still rejects late receipts; explicit research replay remains non-PIT,unapproved,execution=false.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "GOLD_AUTHORIZED_READONLY_EXPORT_OR_EXPLICIT_BLOCK": {
+      "artifact_path": "docs/competition2026/work2/gold_access_receipt.json",
+      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "input_sha256": {
+        "gold_access_receipt.json": "66932ea2613cc0593ebf7b69a5a4fbd3fa24d1ddb3a9160ec6e20a72b118a784"
+      },
+      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
+      "result": "Gold head unchanged; schema/dedup code available but no actual export in branch, Library or mounted local path. Read-only importer implemented; no Telegram/DB session requested. Actual rows0.",
+      "source_class": "REAL_GOLD_SOURCE_CODE_ONLY_NO_ACTUAL_NEWS_EXPORT",
+      "status": "BLOCKED_EXTERNAL"
+    },
+    "NEWS_PROVENANCE_CORRECTION_DEDUP_REPLAY": {
+      "artifact_path": "docs/competition2026/s04/news_receipt.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+      },
+      "test_command": "pytest tests/trading/bplus/test_s04_news_numeric.py tests/trading/bplus/test_gold_news_export.py tests/trading/bplus/test_gold_news_bridge_audit.py",
+      "result": "Existing Gold correction/as-of/cluster replay and original-text hash/store-time binding PASS on synthetic QA only.",
+      "source_class": "SYNTHETIC_NEWS_QA_REAL_NEWS_UNAVAILABLE",
+      "status": "PASS"
+    },
+    "NUMERIC_EVENT_CLASSIFICATION_REVIEW": {
+      "artifact_path": "docs/competition2026/s04/news_receipt.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+      },
+      "test_command": "pytest tests/trading/bplus/test_s04_news_numeric.py tests/trading/bplus/test_gold_news_export.py tests/trading/bplus/test_gold_news_bridge_audit.py",
+      "result": "Deterministic actual/consensus/unit extraction, ambiguity, head/body conflicts and spans reviewed on synthetic QA. Not a trained financial NLP model.",
+      "source_class": "SYNTHETIC_NEWS_QA_REAL_NEWS_UNAVAILABLE",
+      "status": "PASS"
+    },
+    "ACTUAL_NEWS_MNQ_REACTION_OR_EXPLICIT_BLOCK": {
+      "artifact_path": "docs/competition2026/work2/news_receipt.json",
+      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "input_sha256": {
+        "news_receipt.json": "d118a3dcfc38aba11f8b4712c1090f3c1c9104790c232c6724718437592cd9d4"
+      },
+      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
+      "result": "Outcome adapter reuses Gold as-of/correction/dedup and 1/5/15/30/60 minute price paths.0 actual news/reaction rows; current public releases are not Gold news. Backfilled label receipts cannot be backdated.",
+      "source_class": "NO_ACTUAL_NEWS_SYNTHETIC_ENGINEERING_TESTS_SEPARATE",
+      "status": "BLOCKED_EXTERNAL"
+    },
+    "NEWS_ABSTAIN_SAFETY_PASS": {
+      "artifact_path": "docs/competition2026/s04/news_receipt.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+      },
+      "test_command": "pytest tests/trading/bplus/test_s04_news_numeric.py tests/trading/bplus/test_gold_news_export.py tests/trading/bplus/test_gold_news_bridge_audit.py",
+      "result": "Missing, late, corrected or conflicting news remain NO_TRADE; no directional probability or editorial-score calibration claim.",
+      "source_class": "SYNTHETIC_NEWS_QA_REAL_NEWS_UNAVAILABLE",
+      "status": "PASS"
+    },
+    "COST1X2X4X_SIGNED_PNL": {
+      "artifact_path": "docs/competition2026/s04/strategy_summary.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+      },
+      "test_command": "python -m services.trading.bplus.w1.research; w2.faults; w3.faults; w3.shadow; GitHub CI39030166313",
+      "result": "37 saved-model strategy experiments; fixed55-trade path costs1/2/4=-97/-262/-592USD; SHORT signed PnL and$2/point verified.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "E0_RISK_SOFT_HARD_AND_STOP_FIRST": {
+      "artifact_path": "docs/competition2026/s04/strategy_summary.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+      },
+      "test_command": "python -m services.trading.bplus.w1.research; w2.faults; w3.faults; w3.shadow; GitHub CI39030166313",
+      "result": "E0 -6/-10, stop-first, TP, partial/UNKNOWN, C+ and integer MNQ sizing regressions PASS.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "RECOVERY_FENCING_DURABILITY_FAULTS": {
+      "artifact_path": "docs/competition2026/work2/soak_control_receipt.json",
+      "source_revision": "57b01cdc945e8184675a4ac33cac979fc09d927c",
+      "input_sha256": {
+        "soak_control_receipt.json": "469a5bb42cbb8f2fc2c73626ba9d95e5d844259566d201239e2d20d6e8895a8c"
+      },
+      "test_command": "See WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md; pytest tests/trading/bplus/test_work2_*.py",
+      "result": "W2 58 crash+15 error and W3 9 fault regressions pass. New Work overlay180.016s/12 transactions/checkpoints/backup-restore/audit pass. Windows/WSL ext4 target absent; target preflight blocks before DB creation. No24h or historical-root-cause proof; G_INT3 BLOCKED.",
+      "source_class": "WORK_OVERLAY_CONTROL_NOT_WINDOWS_WSL_DURABILITY",
+      "status": "BLOCKED_EXTERNAL"
+    },
+    "MODEL_AND_NEWS_FAIL_CLOSED": {
+      "artifact_path": "docs/competition2026/s04/finite_receipt.json",
+      "source_revision": "ef767883dce1b8e3b96cb549e091477782036ace",
+      "input_sha256": {
+        "R1_zip": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1"
+      },
+      "test_command": "python -m services.trading.bplus.w1.research; w2.faults; w3.faults; w3.shadow; GitHub CI39030166313",
+      "result": "20 real archived model decision points in W3 finite replay, missing macro/NQ/news/events -> NO_TRADE,0 fake orders/fills,STOPPED.",
+      "source_class": "MIXED_REAL_MNQ_RESEARCH_AND_SYNTHETIC_QA",
+      "status": "PASS"
+    },
+    "INTEGRATED_CI_ALL_PASS": {
+      "artifact_path": "docs/competition2026/work2/ci_receipt.json",
+      "source_revision": "04e46afbce0b8002abdbe8162bf793a8cd91bffe",
+      "input_sha256": {
+        "ci_receipt.json": "f9ec7544ce981eff8304aee456054619c669b605b4123b0ed7f7ed69d432613d"
+      },
+      "test_command": "GitHub MNQ competition safety tests run39037347201",
+      "result": "4/4SUCCESS. trading707+Stage1 29;backend245;Next66/type/build;Chromium8;ProgramGarden9scripts. Prior two failures preserved and fixed;no host/live-data certification.",
+      "source_class": "ACTUAL_GITHUB_CI_PROCESSES_SYNTHETIC_QA_NOT_LIVE_DATA",
+      "status": "PASS"
+    }
+  },
+  "s0_s4_checklist_pct": 68.0,
+  "s0_s4_weighted_pct": 70.0,
+  "actual_news_rows": 0,
+  "G_INT3": "BLOCKED",
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "execution_permitted": false
+}

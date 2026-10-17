@@ -87,7 +87,7 @@ def test_forward_no_backfill_or_postdiction(tmp_path,rows,fitted):
     with pytest.raises(Exception):ledger.freeze(b,{},clock=freeze)
     with pytest.raises(ValueError,match='BACKFILL'):ledger.record(b,rows[-1]['features'],clock=freeze)
     r=copy.deepcopy(rows[-1]);f=r['features'];f['decision_time_utc']='2026-10-16T12:05:00+00:00';r['decision_time_utc']=f['decision_time_utc']
-    for p in f['provenance'].values():p.update(availability_basis='MEASURED_RECEIPT',received_at=f['decision_time_utc'])
+    for p in f['provenance'].values():p.update(availability_basis='MEASURED_RECEIPT',received_at=f['decision_time_utc'], available_at=f['decision_time_utc'])
     f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
     ledger.record(b,f,clock=timestamp(f['decision_time_utc']))
     for h,l in r['labels'].items():l.update(label_start_utc=f['decision_time_utc'],label_end_utc=(timestamp(f['decision_time_utc'])+timedelta(minutes=int(h))).isoformat())
@@ -174,3 +174,52 @@ def test_ohlc_without_prior_bar_abstains_safely(rows,fitted):
     bar={'decision_time_utc':r['decision_time_utc'],'session_date':r['session_date'],'segment_id':0,'open':20000.,'high':20001.,'low':19999.,'close':20000.,'volume':10}
     result=ohlc_replay(b,[r],pd.DataFrame([bar]),r['decision_time_utc'],c,predictor=core_predict)
     assert result['trade_count']==0 and result['execution_permitted'] is False
+
+
+def test_s0_core_model_rejects_future_first_receipt_even_when_availability_is_forged(rows, fitted):
+    b,_=fitted
+    f=copy.deepcopy(rows[-1]['features'])
+    at=timestamp(f['decision_time_utc'])
+    p=next(iter(f['provenance'].values()))
+    p['received_at']=(at+timedelta(seconds=1)).isoformat()
+    f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
+    with pytest.raises(ValueError,match='FUTURE_FEATURE'):
+        core_predict(b,f)
+    p['received_at']=(at-timedelta(seconds=1)).isoformat()
+    p['available_at']=(at-timedelta(seconds=2)).isoformat()
+    f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
+    with pytest.raises(ValueError,match='FEATURE_RECEIPT_AVAILABILITY_INVERSION'):
+        core_predict(b,f)
+
+
+def test_s0_aggregated_nq_tracks_latest_receipt_and_availability():
+    from datetime import datetime,timezone
+    at=datetime(2026,10,15,12,tzinfo=timezone.utc)
+    base=[]
+    for i in range(5):
+        clock=(at+timedelta(minutes=i+1)).isoformat()
+        base.append(dict(close_time_utc=clock,received_at=clock,available_at=clock,
+                         underlying_contract='NQZ26',roll_policy_id='QA',
+                         adjustment_policy_id='UNADJUSTED',open=20000.,high=20001.,
+                         low=19999.,close=20000.,volume=2))
+    base[0]['received_at']=(at+timedelta(minutes=30)).isoformat()
+    base[0]['available_at']=(at+timedelta(minutes=31)).isoformat()
+    frame=aggregate(base,5)
+    assert len(frame)==1
+    assert frame[0]['received_at']==base[0]['received_at']
+    assert frame[0]['available_at']==base[0]['available_at']
+    assert frame[0]['available_at']>frame[0]['close_time_utc']
+
+
+
+def test_retrospective_backfill_is_explicit_and_cannot_hide_future_observation(rows,fitted):
+    from services.trading.bplus.quant.core_ml.portable import research_predict
+    b,_=fitted;f=copy.deepcopy(rows[-1]['features']);at=timestamp(f['decision_time_utc'])
+    p=next(iter(f['provenance'].values()))
+    p.update(received_at=(at+timedelta(days=2)).isoformat(),availability_basis='BACKFILL_CLOSE_TIME_HYPOTHESIS_NOT_HISTORICAL_RECEIPT',status='RETROSPECTIVE_NOT_PIT_VERIFIED')
+    f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
+    with pytest.raises(ValueError,match='FUTURE_FEATURE'):core_predict(b,f)
+    assert research_predict(b,f)['execution_permitted'] is False
+    p['observation_time']=(at+timedelta(minutes=1)).isoformat()
+    f['feature_vector_hash']=core_digest({k:v for k,v in f.items() if k!='feature_vector_hash'})
+    with pytest.raises(ValueError,match='FUTURE_FEATURE'):research_predict(b,f)

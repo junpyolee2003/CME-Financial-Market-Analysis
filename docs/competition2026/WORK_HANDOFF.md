@@ -1,3 +1,47 @@
+## 최신 Work3 — 실제 LS 입력·공식 빈티지·오프라인 이관 (2026-10-17 기준)
+
+[Work3 최종 보고](WORK3_7_GATE_CLOSEOUT_2026-10-17.md) · [체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-17_WORK3.md) · [요약/실제 건수](work3/summary.json) · [CI](work3/ci_receipt.json) · [25개 판정](s04/acceptance_results.json) · [10/18 이관](WORK3_PROGRAMGARDEN_TRANSFER_2026-10-18.md) · [별도 데이터 패키지 해시](work3/package_identity.json).
+
+최종 코드 **7b033fe190ec8fe959b3fbb646ba1796148c015c**, CI39043622357 **4/4 SUCCESS**. 로컬758/0, 새22/0; 원격trading729+Stage1 29,backend245,Next66/type/build,Chromium8,PG9. 실제 첨부ZIP 직접검증 NQ3600/MNQ360/동일표기360쌍, 기존31809보존→연구32169행/가설NQ대응1694, strict0셀. 두독립출력해시일치. 기존엔진72 NO_TRADE/0주문/0체결/E0·복원일치, SDK실제provenance3/3와수출workflow3. 공식롤표·NFP2빈티지/FOMC8사실 확보했으나 과거첫수신·LS공식시계·실제롤체인·날짜별세션은 미인증. Gold실제0, WSLext4target0회/0초/24hfalse. S2재학습/55800재생0.
+
+**18/25 보존→18/25, 증가0; S0~S4=60/60/100/60/80, S5준비20/S6상속45, 혼합전체65.5%.** 구현·실제연결과 외부증거 수용을 구분한다. execution_permitted=false,승인0,G_INT3BLOCKED,계좌/외부주문0,couponpending. 실제PC/desktop/cloud운영완료로 보고하지 않는다. 아래 Work2의 NQ미전달/17개 상태는 과거 기록이며 이번 실제자료 확인으로 대체한다. 원본 Work2 영수증과 동결 모델은 그대로 보존했다.
+
+## 최신 Work2 — 실제 NQ 접근 반영 및8게이트 증거 연결 (2026-10-17)
+
+[Work2 최종 보고](WORK2_8_GATE_CLOSEOUT_2026-10-17.md) · [체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-17_WORK2_8_GATE.md) · [25개 수용](s04/acceptance_results.json) · [새 실행 증거](work2/summary.json) · [CI](work2/ci_receipt.json) · [10/18 PC 실행·이관](WORK2_LOCAL_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md).
+
+브랜치 axis-s0-s5-evidence-hardening-20261017/DraftPR4, 시작73560b0, 코드4d7d1d2→d7e5453→57b01cd→04e46af. **사용자 로컬 NQZ26 실제30봉/o3103·NQ/MNQ quote 성공은 수용된 사실**이다. 아래 이전 기록의 NQ0은 Work미수신/연속선물0으로 읽고 공급자 접근 부정으로 사용하지 않는다. PC원본 JSON은 미전달,Work새NQ원시0/LS요청0. 다중페이지/atomic수신증거·이어받기/수정격리/PC실행기·동일월물가설비교/4실제매크로수신·2BLS공개빈티지·Gold사후반응·측정soak 구현.31,809MNQ/63,618CPI셀 검증,원본불변. W2 58+15/W3 9회귀PASS,새180초overlay대조PASS.실제Windows/WSL2ext4·24h·Gold원본·공식LS시계미확인.정식17/25유지(증가0),S0~4=40/60/100/60/80,S2재학습/55800재생0. G_INT3BLOCKED,executionfalse,승인0,계좌조회/외부주문0,cloudpending. 실제코드/원격CI와 외부차단을 구분한다.
+
+최종 소스04e46af [CI39037347201](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39037347201) **4/4 SUCCESS**: trading707+Stage1 29=736,API245,Next66/type/build,Chromium8,PG9.20개 코드파일 해시·ZIP SHA·전후25게이트·실제NOT_RUN을 새 보고서에 고정했다.
+
+### Work2 CI 수정 이력
+
+HA 시험 보완 **04e46afbce0b8002abdbe8162bf793a8cd91bffe**: CI39037069946의 W2 프로세스 시험에서0.8초 시험용 lease가 부하 중 정상 만료되어 STALE_EXECUTION_FENCE/standby timeout이 발생했다. 운영 fencing·lease·위험정책은 그대로 두고, SIGKILL 인계 QA의 lease만5초로 조정했다. 정확한 만료/이전소유자 차단 단위시험은 유지하고 실패 시 자식 프로세스를 반드시 정리한다. 관련26개 로컬 PASS.57b01cd의 runtime STOP 수정과는 다른 원인이며 두 실패 CI를 이력에 보존한다.
+
+최종 STOP 우선순위 수정 코드 **57b01cdc945e8184675a4ac33cac979fc09d927c**. d7e5453 CI39036800742에서 초기화가 제한시간을 소진하면 기존 STOP을 FINITE_DEADLINE으로 기록하는 경쟁 조건1건이 재현됐다. STOP 확인을 deadline보다 먼저 하되 제한시간/heartbeat/위험한도를 연장하지 않도록 수정했다. 느린 초기화의 STOP/비STOP 양쪽 회귀를 포함한55개 로컬 시험 PASS. 실패 CI를 삭제하거나 통과로 바꾸지 않았으며 최종 CI는 `work2/ci_receipt.json`에 기록한다.
+
+최종 검증 코드 **ef767883dce1b8e3b96cb549e091477782036ace**, [CI39030715904](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39030715904) **4/4 SUCCESS**, trading676+Stage1 29=705, backend245, Next66/type/build, Chromium8, PG9 scripts. 아래 최초 코드61bc43c/CI는 작업 이력이다.
+
+## 최신 S0–S4 Work — 2026-10-17
+
+[S0–S4 최종 수용](WORK_S0_S4_FINAL_ACCEPTANCE_2026-10-17.md) · [체크포인트](CHAT_CONTINUITY_CHECKPOINT_2026-10-17_S0_S4.md) · [고정 25개 게이트](s04/acceptance_results.json) · [진척도](s04/progress.json) · [10/18 이관](S04_REPRODUCTION_AND_PG_TRANSFER_2026-10-18.md). 브랜치 axis-s0-s5-evidence-hardening-20261017 / Draft PR #4, 기본 코드61bc43c / CI39030166313 4/4성공. 실제12refit해시일치, 기술/CFA144outer모델55800예측재현, actual CodeNode24건, 37전략재생, W2 58+15/W3 9장애, 새W3유한20시점NO_TRADE/STOPPED. Stage고정수용40/60/100/60/80, 전체잠정62.5(기준차이명시). **실제NQ/뉴스/독립Forward0, LS공식시계·최종영속호스트미확인. execution_permitted=false, approved0, G_INT3 BLOCKED, coupon pending.** 기존 마일스톤 추정/이전 이관표를 이번 실제 수용률로 오인하지 않는다.
+
+# Latest Beta lease-clock followup — 2026-10-17
+
+Latest runtime source **3a1b8b686d25307e2ede11382857dd6a271b264d**, [CI39019970270](https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39019970270) all4SUCCESS: trading585+Stage1 26=611,API245,Next66/type/build,Chromium8,PG64+W3 RPC5. Local targeted63/Beta39 pass. Prior doc-delivery CI39019690016 had1 existing short-lease assertion failure; test536fe64 anchors it to observed heartbeat, and source3a1b8b6 samples current time after audit preflight. Fencing/risk/approval locks unchanged. Failure details retained, no production timing cause or historical SQLite cause claimed proven.
+
+Frozen real-data package still source2634a3c with original hash; actual replay/storage/model/economics unchanged. [Closeout](BETA_ENGINE_CLOSEOUT_2026-10-17.md), [CI receipt](BETA_TEST_CI_2026-10-17.json), [manifest](BETA_IMPLEMENTATION_MANIFEST_2026-10-17.json), [Oct18 procedure](PROGRAMGARDEN_HANDOFF_2026-10-18.md). Offline acceptance23/23 and26/26; full engineering59.5%. G-INT3BLOCKED,G-INT4host accessBLOCKED,G-INT5coupon pending,approved0,executionfalse,account access0,externalorders0. No auto-enable or merge.
+
+# Latest Beta offline acceptance — 2026-10-17
+
+[Beta closeout](BETA_ENGINE_CLOSEOUT_2026-10-17.md) · [fixed matrix](BETA_READINESS_MATRIX_2026-10-17.json) · [progress](BETA_PROGRESS_2026-10-17.json) · [CI](BETA_TEST_CI_2026-10-17.json) · [Oct18 ProgramGarden procedure](PROGRAMGARDEN_HANDOFF_2026-10-18.md).
+
+Draft PR #3 only, branch beta-offline-20261017-programgarden-handoff; source2634a3c9a3f0e2a0c74325ac0685377c42b43355, CI39019114235 all4SUCCESS. W3 finite supervisor/new-ledger-only lifecycle + shared audit handoff fix + immutable terminal receipt/health + exact existing decision.schema handoff implemented. Actual R1 corrected signed economics37 experiments: fixed55trades costs1/2/4 −97/−262/−592 USD; old W1 strategy profitability summaries SUPERSEDED, archived inputs/receipts unchanged. No new model fits/promotions.
+
+New whole replays2 success/0failure, only1 after final audit writer correction; each2325/27900/11625/allNO_TRADE/0orders/0fills, core+forecast fixed hashes exact,307041 audit/24checks/backup-restore equal. Two final finite20-event shadow runs share lineage and immutable STOPPED proof; operator-stop0event pass. Actual evidence-bound export+SDK CodeNode3 checks, W3 localhost RPC5; no Windows/hosted import claim. CI trading584+Stage1 26=610,API/backend245,Next66/type/build,Chromium8; W2 58crash+15error/W3 9-case regressions pass.
+
+PRE-PG OFFLINE criteria P23/23 and S26/26=100%; full S0~S6 stays70/80/85/20/80/5/45, weighted59.5%. Full Axis aggregates have no separate approved denominator. G-INT3 BLOCKED (historical DB root causes UNDETERMINED, final host+24h unverified), G-INT4 BLOCKED_BY_HOST_ACCESS, G-INT5 CLOUD_HOSTING_PENDING_COUPON. Forward/NQ/news/independentfinal0,approvedmodels/strategies0,execution_permittedfalse,real/DEMO access0,externalorders0. No paid cloud, no Oct19 auto enablement. Next: review final report and perform only separately authorized Oct18 desktop/loopback acceptance. Never delete audit/UNKNOWN/E0 or reset ledger to resume. W2 supervisor/compose remain unchanged; W3 uses a separate versioned offline CLI and Python3.12 candidate, not a deployed service.
+
 # WORK HANDOFF — 2026 CME MNQ autonomous competition agent
 
 ## LATEST W3 STORAGE INVESTIGATION — 2026-10-17
@@ -514,4 +558,7 @@ Work's deliverable **before the tournament** is a thoroughly tested, operational
 실제 MNQ 31,809행에 공식 CPI PIT 특징 2개를 결합했습니다. 5분 6,356행·15분 2,116행, 소스·시리즈 판정 101항목, 실제 출력 2회 해시 재현 완료. LS 시간 정의·특별 세션·무거래/롤오버 한계로 최종 Stage 1은 **BLOCKED**이며 연구·주문 승인은 없습니다. 실데이터는 별도 제공하며 Git에는 코드·검증 메타데이터만 반영합니다.
 
 [최종 판정서](AXIS2_STAGE1_ABC_FINAL_2026-10-15.md) · [재현 실행기](AXIS2_STAGE1_RUNNER.md)
+
+
+
 

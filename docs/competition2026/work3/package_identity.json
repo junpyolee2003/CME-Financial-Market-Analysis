@@ -1,0 +1,20 @@
+{
+  "version": "work3.package.identity.v1",
+  "filename": "CME_Work3_LS_Integration_PG_Offline_2026-10-17.zip",
+  "bytes": 4261011,
+  "sha256": "539fdd59feee00bb34e98db4f1add60b659cc0aba427c7a2a44243a286291543",
+  "manifest_sha256": "afc47572a3fd6391dab72f0c31490a36a09925c3cce700e58c8724a48caef728",
+  "manifest_entries": 67,
+  "source_commit": "7b033fe190ec8fe959b3fbb646ba1796148c015c",
+  "contains_git_source_or_models": false,
+  "contains_user_original_sqlite": false,
+  "contains_sanitized_source_zip": true,
+  "contains_secrets_or_telegram_sessions": false,
+  "contains_cme_full_pages": false,
+  "actual_gold_news_rows": 0,
+  "actual_host_soak_seconds": 0,
+  "execution_permitted": false,
+  "G_INT3": "BLOCKED",
+  "delivery_saved": true,
+  "library_file_id": "libfile_f1801409ed808191a70fd8d863eb28ab"
+}

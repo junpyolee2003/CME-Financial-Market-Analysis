@@ -1,0 +1,17 @@
+{
+  "scripts/audit_work3_macro_vintages.py": "9220b186203a803bf55ddb5818052da3197376ac25bb26c741e0713bd0de831f",
+  "scripts/audit_work3_sessions.py": "2d02992295a7e39dff046f206fae2775d18b2328339932d2b81579e772621cd0",
+  "scripts/capture_work3_official_evidence.py": "9986f1a6e4065058ddb9dfb956137e05754f3700415803585427e1444b21c43f",
+  "scripts/run_work3_data_integration.py": "53b955bafdb905390a9a19c5bb70561f251b8375dd497ee2e6cf4a737fac85b0",
+  "scripts/run_work3_fake_engine.py": "feec2bfd9f44388bc9f30f48e6c29cd999f00c817bbcb6af48db807f7435f2a9",
+  "scripts/run_work3_news.py": "ea913e5c98b9cdfdbf13404515a10ed5ac3c14330cada76c75c4221cb48debb9",
+  "scripts/validate_work3_programgarden.py": "760c38eff5c0e15b6832fc2d1903f3a3993c5d95d59ab938a3dc1507f4e420b8",
+  "scripts/work3_host_acceptance.py": "d9f2e09fc9e2082b0f4cb1e95b07398c0042c2001bea964b7e8893f697b7c37f",
+  "services/trading/bplus/evidence/work3_macro.py": "1b11dd5f5bc4a37372ca89d4093c35a78d0192df36b915969f79bdc5db0a2c4e",
+  "services/trading/bplus/evidence/work3_market.py": "224c3691014715c8771a535c3f4ac55da99dacce53f586b4387d6d37ebf9c30c",
+  "services/trading/bplus/evidence/work3_sessions.py": "446240597f85d80cdd94cb210c19403f11a2792e3dc69f8ac56df70ced48340e",
+  "tests/trading/bplus/test_work3_macro_host.py": "c94ae33a6c9b261de5af5759f4dacf00d1587092b5557f96127b9a1f0bd4cb18",
+  "tests/trading/bplus/test_work3_market.py": "c6920c8f680c8a06765cd16d8f1f91333839fbc4a2cf4a1be8ecf08dd0e2a151",
+  "tests/trading/bplus/test_work3_runtime_news.py": "a413ba144ae848c24ed4ee9c0917444cd63f10e8984ae54b45aa62583618b4ce",
+  "tests/trading/bplus/test_work3_sessions.py": "d30300788401cceee795e6b08c56f604a1df4d96f440a8bd2b3ab5e0564c3c24"
+}

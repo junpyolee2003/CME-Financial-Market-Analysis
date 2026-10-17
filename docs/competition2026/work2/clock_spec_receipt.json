@@ -1,0 +1,16 @@
+{
+  "source_class": "USER_PRESERVED_LS_TR_GUIDE",
+  "source_sha256": "06ffdf77039de90fe904042d66292c1f5134572ade09c360193f0a0a3b65f751",
+  "tr": "o3103",
+  "requests_per_second": 1,
+  "time_description": "현지시간",
+  "timediff_description": "시차",
+  "utc_reference_defined": false,
+  "bar_start_or_end_defined": false,
+  "timediff_minus14_is_utc_offset_attested": false,
+  "official_portal": "https://openapi.ls-sec.co.kr/apiservice",
+  "source_not_independent_current_attestation": true,
+  "instrument_calendar_reference": "https://www.cmegroup.com/trading-hours.html",
+  "calendar_warning": "BrokerTec US repo closure is not proof of MNQ Globex closure.",
+  "execution_permitted": false
+}

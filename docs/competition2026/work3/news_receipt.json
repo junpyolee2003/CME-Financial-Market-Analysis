@@ -1,0 +1,20 @@
+{
+  "version": "work3.gold.real.input.adapter.v1",
+  "status": "BLOCKED_AUTHORIZED_GOLD_EXPORT_NOT_ACCESSIBLE",
+  "raw_export_sha256": null,
+  "source_market_zip_sha256": "9ef7511fcd7c2ae61453dcf6fdc227b03ee646de21e05c4bf20b22f91d0d74be",
+  "price_rows": 360,
+  "numeric_extractions": [],
+  "reaction_audit": {
+    "status": "BLOCKED_AUTHORIZED_GOLD_EXPORT_NOT_ACCESSIBLE",
+    "actual_news_rows": 0,
+    "reaction_rows": 0,
+    "outcomes": [],
+    "source_hash": null,
+    "execution_permitted": false
+  },
+  "raw_article_bodies_exported": false,
+  "news_model_approved": false,
+  "execution_permitted": false,
+  "receipt_hash": "224938cdad4877234e4b4f1a6184a1bb047bb7cebe7ea409f8794bbadc306622"
+}
