@@ -1,0 +1,48 @@
+{
+  "account_requests": 0,
+  "actual_cloud_deployed": false,
+  "actual_sdk_http_calls": 5,
+  "broker_nodes": 0,
+  "case_count": 5,
+  "cases": [
+    {
+      "case": "STATUS",
+      "passed": true,
+      "response_hash": "3103cbd550bea4cdf863ab3f878fbe54b6a9a16d3ec279aaf66b98e88be64118",
+      "transport": "ACTUAL_SDK_HTTPRequestNode_TO_LOOPBACK"
+    },
+    {
+      "case": "PROCESS",
+      "passed": true,
+      "response_hash": "44f8672aedee1fa9384d70d65e7aa585e0a8c207163e139a14e0059da681e465",
+      "transport": "ACTUAL_SDK_HTTPRequestNode_TO_LOOPBACK"
+    },
+    {
+      "case": "PROCESS_DUPLICATE",
+      "passed": true,
+      "response_hash": "44f8672aedee1fa9384d70d65e7aa585e0a8c207163e139a14e0059da681e465",
+      "transport": "ACTUAL_SDK_HTTPRequestNode_TO_LOOPBACK"
+    },
+    {
+      "case": "KILL",
+      "passed": true,
+      "response_hash": "2598a7662cfa15fdd7ed9510375b7e8c86618e2b3ddbf830c7e378e567323a46",
+      "transport": "ACTUAL_SDK_HTTPRequestNode_TO_LOOPBACK"
+    },
+    {
+      "case": "SNAPSHOT",
+      "passed": true,
+      "response_hash": "8dca6e5d6cd8d591f0e37bf2c596ea7e1264817203adb88768ac4175e500a64e",
+      "transport": "ACTUAL_SDK_HTTPRequestNode_TO_LOOPBACK"
+    }
+  ],
+  "cloud_state": "CLOUD_HOSTING_PENDING_COUPON",
+  "execution_permitted": false,
+  "external_market_observations": 0,
+  "hosted_programgarden_verified": false,
+  "local_process_only": true,
+  "passed": true,
+  "receipt_hash": "5ff6d4fd1565dea116a9b037437748a1ecc105224dc29518745e8cbf3137219b",
+  "scope": "SYNTHETIC_QA_ONLY",
+  "version": "w2.hybrid.sdk.receipt.v1"
+}

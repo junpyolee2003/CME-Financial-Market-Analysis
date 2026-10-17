@@ -1,0 +1,87 @@
+{
+  "actual_observations": 0,
+  "cases": [
+    {
+      "case": "sqlite_readonly_uri_actual_error",
+      "pass": true,
+      "sqlite_errorname": "SQLITE_READONLY"
+    },
+    {
+      "case": "sqlite_page_quota_actual_full_not_os_enospc",
+      "os_disk_full_claim": false,
+      "pass": true,
+      "sqlite_errorname": "SQLITE_FULL"
+    },
+    {
+      "case": "failed_owner_review_latch_no_automatic_retry",
+      "pass": true
+    },
+    {
+      "case": "actual_connection_close_detected_no_empty_recreate",
+      "pass": true
+    },
+    {
+      "case": "local_path_loss_no_recreation",
+      "network_partition_claim": false,
+      "pass": true
+    },
+    {
+      "case": "local_path_restored_authoritative_state_preserved",
+      "pass": true
+    },
+    {
+      "case": "sqlite_backup_api_includes_committed_wal",
+      "pass": true,
+      "snapshot_sha256": "5d2b0931d3fd3a207af1aa2635e258a7f21423d27002b220f92779f9cda8f65c",
+      "wal_present_during_backup": true
+    },
+    {
+      "case": "same_snapshot_twenty_restarts",
+      "pass": true,
+      "restarts": 20
+    },
+    {
+      "case": "restore_existing_path_forbidden",
+      "pass": true
+    },
+    {
+      "case": "restore_requires_explicit_offline_qa_review",
+      "pass": true
+    },
+    {
+      "case": "explicit_simulated_write_trigger_rollback",
+      "pass": true,
+      "simulation": true
+    },
+    {
+      "case": "unknown_duplicate_not_resent_and_new_risk_blocked",
+      "orders": 1,
+      "pass": true
+    },
+    {
+      "case": "soft_pause_persists_and_blocks_risk",
+      "initial_equity": 100000.0,
+      "pass": true
+    },
+    {
+      "case": "hard_lockout_persists_and_blocks_risk",
+      "initial_equity": 100000.0,
+      "pass": true
+    },
+    {
+      "case": "hard_exit_cplus_preserved_reentry_blocked",
+      "fills": 2,
+      "pass": true
+    }
+  ],
+  "execution_permitted": false,
+  "external_requests": 0,
+  "failed": 0,
+  "long_soak_24h_pass": false,
+  "network_partition_tested": false,
+  "os_enospc_observed": false,
+  "passed": 15,
+  "report_hash": "5fb8d2f6c49a3d2ff967c9a1fd7e5110a6df5253ac44c170c890846027c3d5f6",
+  "schema_version": "w2.storage.errors.v1",
+  "scope": "SYNTHETIC_QA_ONLY"
+}

@@ -33,7 +33,7 @@
     "G-INT3": "BLOCKED_RECURRENT_SQLITE_CORRUPTION",
     "G-INT4": "BLOCKED_BY_HOST_ACCESS",
     "G-INT5": "BLOCKED_CLOUD_HOSTING_PENDING_COUPON",
-    "G-INT6": "PENDING_CI"
+    "G-INT6": "PASS_CODE_CI_REPRODUCIBLE_DELIVERY"
   },
   "progress": {
     "S0": 70,
@@ -51,5 +51,8 @@
   "failed_full_replay_attempts": 1,
   "failed_w2_ledger_sha256": "f8a8684ff572d00a365c2721902f325cf4baf1edc86381f75dde21d7d8adcb2b",
   "original_corruption_cause_proven": false,
-  "summary_hash": "1117730888e8b1b2c5453f8b9b2a1763fa174c292747931f09105a5910f32b73"
+  "tested_source_commit": "edbb5212eb40c0f9983f5c6f54f9213f50925326",
+  "ci_run_id": 39006848848,
+  "ci_conclusion": "success",
+  "summary_hash": "7bccbebfbd14afc31c4cf3a56a36e78018ad8e63fe0a75d43874d25484a0ffd4"
 }

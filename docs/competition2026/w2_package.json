@@ -1,0 +1,18 @@
+{
+  "filename": "CME_W2_Persistence_PG_Cloud_2026-10-17.zip",
+  "bytes": 5734956,
+  "entries": 40,
+  "sha256": "212e30c4ce817e6b96b2cccb8248cd80a0bd11426324b6732470f5f4586e4244",
+  "tested_source_commit": "edbb5212eb40c0f9983f5c6f54f9213f50925326",
+  "ci_run_id": 39006848848,
+  "all_manifest_entries_verified": true,
+  "contains_quarantined_failed_database": true,
+  "approved_models": 0,
+  "execution_permitted": false,
+  "cloud_status": "CLOUD_HOSTING_PENDING_COUPON",
+  "storage_gate": "BLOCKED_RECURRENT_SQLITE_CORRUPTION",
+  "audit_experiment_scripts_included": true,
+  "repository_checkout_included": false,
+  "account_secrets_included": false,
+  "library_file_id": "libfile_8fce2cf50d9c8191aaff684434f2bd8f"
+}

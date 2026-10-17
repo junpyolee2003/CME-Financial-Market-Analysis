@@ -1,0 +1,370 @@
+{
+  "version": "w2.test.ci.v1",
+  "tested_source_commit": "edbb5212eb40c0f9983f5c6f54f9213f50925326",
+  "branch": "competition-mnq-2026",
+  "run_id": 39006848848,
+  "url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39006848848",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 117320951892,
+      "name": "terminal-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 39006848848,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Validate existing terminal and MNQ monitor",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run backend and production lifecycle regression after frontend build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Install real browser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify Axis 1 in Chromium against production Next and FastAPI",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ]
+    },
+    {
+      "id": 117320951993,
+      "name": "programgarden-offline-parity",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 39006848848,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install isolated ProgramGarden runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Validate native schema and run credential-free CodeNode parity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    },
+    {
+      "id": 117320952040,
+      "name": "isolated-mnq-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 39006848848,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install safety test dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Compile broker-isolated code",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run MNQ safety regression suite without broker credentials",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Execute reproducible BPlus synthetic engineering QA",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Execute W1 isolated FakeBroker integration",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Execute W2 durable-storage fault recovery without accounts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Execute numeric ML synthetic study without real-data approval",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        }
+      ]
+    },
+    {
+      "id": 117320952069,
+      "name": "stage1-pit-offline",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 39006848848,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install isolated historical QA dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Validate PIT, revisions, DST, segment aggregation and temporal splits",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "trading": 516,
+    "stage1": 26,
+    "backend": 245,
+    "next": 66,
+    "chromium": 8,
+    "programgarden_qa": 64,
+    "w2_python_new": 74
+  },
+  "typecheck": "PASS",
+  "production_build": "PASS",
+  "local": {
+    "python_combined": 542,
+    "w2_new": 74,
+    "next": 66,
+    "typecheck": "PASS",
+    "production_build": "PASS",
+    "backend": {
+      "passed": 244,
+      "failed": 1,
+      "reason": "Historical Git object f84de286 absent locally; full checkout remote245 PASS"
+    },
+    "chromium": {
+      "status": "BLOCKED_LOCALLY",
+      "reason": "Missing executable; browser download returned invalid ZIP; remote Chromium8 PASS"
+    }
+  },
+  "initial_ci": {
+    "commit": "c2c6fd4140e819e50366d24912f9ef215afae9a9",
+    "run_id": 39006560291,
+    "conclusion": "failure",
+    "jobs_succeeded": 3,
+    "terminal_backend": 245,
+    "terminal_next": 66,
+    "chromium_passed": 7,
+    "chromium_failed": 1,
+    "reason": "GC heading updated before asynchronous catalog; visibility test could close details before rows arrived",
+    "fix": "Await exact pinned GC href in DOM before checking details visibility; original pinned assertion retained"
+  },
+  "evidence_scope": "CI_SYNTHETIC_ENGINEERING_NOT_ACTUAL_FORWARD_OR_CLOUD_STORAGE_SOAK",
+  "actual_market_receipts_separate": true,
+  "real_market_replay": {
+    "persistent_completed": 1,
+    "persistent_failed": 1,
+    "volatile_tmpfs_control_completed": 1,
+    "success_rows_each": 2325,
+    "failed_logged_decisions": 1066
+  },
+  "storage_gate": "BLOCKED_RECURRENT_SQLITE_CORRUPTION",
+  "cloud_status": "CLOUD_HOSTING_PENDING_COUPON",
+  "paid_resources_created": 0,
+  "account_requests": 0,
+  "external_orders": 0,
+  "approved_models": 0,
+  "execution_permitted": false,
+  "source_files_unchanged": true,
+  "programgarden_case_groups": [
+    9,
+    12,
+    5,
+    8,
+    6,
+    6,
+    13,
+    5
+  ],
+  "receipt_hash": "39af01d8727108c9c4a851002e54660b305b28ceb09be08d428d67a032422f4a"
+}

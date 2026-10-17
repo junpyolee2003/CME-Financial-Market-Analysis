@@ -1,0 +1,20 @@
+{
+  "version": "w2.pg_web_readonly.v1",
+  "requested_url": "https://programgarden.com/boards/f19ba471-8206-4e47-897d-50ebc542bd94",
+  "actual_redirect_url": "https://programgarden.com/",
+  "visible_evidence": [
+    "ProgramGarden public homepage",
+    "로그인 link",
+    "시작하기 link to /login"
+  ],
+  "recorded_at_utc": "2026-10-17T05:28:01.584405+00:00",
+  "status": "BLOCKED_BY_HOST_ACCESS",
+  "authenticated_board_observed": false,
+  "board_edits": 0,
+  "board_executions": 0,
+  "credential_reads": 0,
+  "account_requests": 0,
+  "cloud_status": "CLOUD_HOSTING_PENDING_COUPON",
+  "hosted_verified": false,
+  "execution_permitted": false
+}

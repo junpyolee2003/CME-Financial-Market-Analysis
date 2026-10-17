@@ -1,0 +1,220 @@
+{
+  "scope": "SYNTHETIC_NUMERIC_FIXTURES_NOT_MARKET_EVIDENCE",
+  "cases": [
+    {
+      "name": "synthetic_12_expert_research_locked",
+      "passed": true,
+      "output_hash": "ce1c3230a634bb36940cc541b59154083ce9f0442d786b79a1fae52337ae3ab7",
+      "timing": {
+        "validate_seconds": 0.02939810999941983,
+        "workflow_load_seconds": 0.15444616000058886,
+        "execute_seconds": 0.6529243229997519,
+        "total_seconds": 0.8367685929997606,
+        "serialized_workflow_bytes": 160932
+      }
+    },
+    {
+      "name": "qa_valid_multi_contract",
+      "passed": true,
+      "output_hash": "e28795fec35656278bd5f07c3290563e84123eb367e807f189b1ec8212d76718",
+      "timing": {
+        "validate_seconds": 0.015288747000340663,
+        "workflow_load_seconds": 0.019264349999502883,
+        "execute_seconds": 0.03889759100002266,
+        "total_seconds": 0.0734506879998662,
+        "serialized_workflow_bytes": 24353
+      }
+    },
+    {
+      "name": "qa_no_strategy",
+      "passed": true,
+      "output_hash": "5e63b6d9128e29f4c6ebe6c433fb2454b4ae25054d5622e3c7d732d38d1f5d76",
+      "timing": {
+        "validate_seconds": 0.0142253880003409,
+        "workflow_load_seconds": 0.016699786999197386,
+        "execute_seconds": 0.012484421999943152,
+        "total_seconds": 0.04340959699948144,
+        "serialized_workflow_bytes": 23539
+      }
+    },
+    {
+      "name": "qa_stage1_blocked",
+      "passed": true,
+      "output_hash": "84f33e12b800058410c51b95a847ca377570b03501a02992a685d6c091e54849",
+      "timing": {
+        "validate_seconds": 0.016894946000320488,
+        "workflow_load_seconds": 0.023137395999583532,
+        "execute_seconds": 0.010367009000219696,
+        "total_seconds": 0.050399351000123715,
+        "serialized_workflow_bytes": 24369
+      }
+    },
+    {
+      "name": "qa_conflicting_short",
+      "passed": true,
+      "output_hash": "71011dd2cfc477f676a593c6d80d923462828834ff5e6e7d4e32de03a18a2c5a",
+      "timing": {
+        "validate_seconds": 0.01733644300020387,
+        "workflow_load_seconds": 0.023329655999987153,
+        "execute_seconds": 0.013177874999200867,
+        "total_seconds": 0.05384397399939189,
+        "serialized_workflow_bytes": 25160
+      }
+    },
+    {
+      "name": "qa_negative_edge",
+      "passed": true,
+      "output_hash": "7ad69730a227bbdf5f75bdb787423f72bc0a8412cfe8c5cdda850081cf0ba57d",
+      "timing": {
+        "validate_seconds": 0.02195868899980269,
+        "workflow_load_seconds": 0.019048916999963694,
+        "execute_seconds": 0.010867551999581337,
+        "total_seconds": 0.05187515799934772,
+        "serialized_workflow_bytes": 24354
+      }
+    },
+    {
+      "name": "qa_unapproved",
+      "passed": true,
+      "output_hash": "2dd6e229b207d4bf0d23511f06708c9bc4ebb602424551ceca9cfa33b9c6fd12",
+      "timing": {
+        "validate_seconds": 0.018325750999792945,
+        "workflow_load_seconds": 0.01912962799997331,
+        "execute_seconds": 0.010836475000360224,
+        "total_seconds": 0.04829185400012648,
+        "serialized_workflow_bytes": 24353
+      }
+    },
+    {
+      "name": "qa_unknown_order",
+      "passed": true,
+      "output_hash": "79e306daf559183bb7c8e058d42c82b2438edea9abe3a9cdedc544e395e47938",
+      "timing": {
+        "validate_seconds": 0.019699825999850873,
+        "workflow_load_seconds": 0.017909874999531894,
+        "execute_seconds": 0.010246188000564871,
+        "total_seconds": 0.04785588899994764,
+        "serialized_workflow_bytes": 24354
+      }
+    },
+    {
+      "name": "qa_soft_pause",
+      "passed": true,
+      "output_hash": "3c3ebae707e5a52a67533c3b77db512389c6457078b434e8563b6bfe32426b04",
+      "timing": {
+        "validate_seconds": 0.01716438499988726,
+        "workflow_load_seconds": 0.013220397000623052,
+        "execute_seconds": 0.011734164999325003,
+        "total_seconds": 0.042118946999835316,
+        "serialized_workflow_bytes": 24357
+      }
+    },
+    {
+      "name": "qa_hard_lock",
+      "passed": true,
+      "output_hash": "3c3ebae707e5a52a67533c3b77db512389c6457078b434e8563b6bfe32426b04",
+      "timing": {
+        "validate_seconds": 0.013049530999523995,
+        "workflow_load_seconds": 0.01305273500020121,
+        "execute_seconds": 0.01077936999990925,
+        "total_seconds": 0.036881635999634454,
+        "serialized_workflow_bytes": 24359
+      }
+    },
+    {
+      "name": "qa_margin_zero",
+      "passed": true,
+      "output_hash": "057a2cf0bde52c1856a7bf9c5ad23c6af3941face28f7de49a816662146c2d11",
+      "timing": {
+        "validate_seconds": 0.015915509000478778,
+        "workflow_load_seconds": 0.013151784000001498,
+        "execute_seconds": 0.011796337999840034,
+        "total_seconds": 0.04086363100032031,
+        "serialized_workflow_bytes": 24348
+      }
+    },
+    {
+      "name": "qa_expanded_unapproved",
+      "passed": true,
+      "output_hash": "20fa724b7c9b8ccd2846ef64155a0f14a3f7e1d3d28b1bfadc5745eccd12acf5",
+      "timing": {
+        "validate_seconds": 0.020337703000222973,
+        "workflow_load_seconds": 0.020029700999657507,
+        "execute_seconds": 0.01469377700050245,
+        "total_seconds": 0.05506118100038293,
+        "serialized_workflow_bytes": 24353
+      }
+    },
+    {
+      "name": "qa_zero_risk",
+      "passed": true,
+      "output_hash": "7f36f4818bba2414a6558e584ba01450c5a9c2f36a6bf9537d5700eee4a95dc9",
+      "timing": {
+        "validate_seconds": 0.01523906199963676,
+        "workflow_load_seconds": 0.02664498200010712,
+        "execute_seconds": 0.009937044000253081,
+        "total_seconds": 0.05182108799999696,
+        "serialized_workflow_bytes": 24351
+      }
+    }
+  ],
+  "passed": true,
+  "capabilities": {
+    "imports": {
+      "math": {
+        "accepted": true,
+        "error_code": null
+      },
+      "json": {
+        "accepted": true,
+        "error_code": null
+      },
+      "statistics": {
+        "accepted": true,
+        "error_code": null
+      },
+      "numpy": {
+        "accepted": false,
+        "error_code": "CODE_NODE_FORBIDDEN"
+      },
+      "pandas": {
+        "accepted": false,
+        "error_code": "CODE_NODE_FORBIDDEN"
+      },
+      "lightgbm": {
+        "accepted": false,
+        "error_code": "CODE_NODE_FORBIDDEN"
+      },
+      "xgboost": {
+        "accepted": false,
+        "error_code": "CODE_NODE_FORBIDDEN"
+      },
+      "sqlite3": {
+        "accepted": false,
+        "error_code": "CODE_NODE_FORBIDDEN"
+      },
+      "pathlib": {
+        "accepted": false,
+        "error_code": "CODE_NODE_FORBIDDEN"
+      },
+      "urllib": {
+        "accepted": false,
+        "error_code": "CODE_NODE_FORBIDDEN"
+      }
+    },
+    "file_io_compile_blocked": true,
+    "isolated_worker_verified": true,
+    "exception_error_code": "CODE_NODE_EXEC_ERROR",
+    "timeout_error_code": "CODE_NODE_EXEC_ERROR",
+    "timeout_probe_budget_seconds": 0.05,
+    "timeout_probe_elapsed_seconds": 0.05128561299989087,
+    "post_timeout_recovery_verified": true,
+    "hosted_environment_verified": false,
+    "native_json_tree_arithmetic_required": true,
+    "native_libraries_installed_in_codenode": false,
+    "native_stateful_sqlite_in_codenode": false
+  },
+  "execution_permitted": false,
+  "hosted_verified": false,
+  "broker_nodes": 0
+}

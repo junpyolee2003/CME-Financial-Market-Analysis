@@ -1,0 +1,1695 @@
+{
+  "analyses": [
+    {
+      "bytes": 24223744,
+      "dbstat": {
+        "ok": true,
+        "rows": [
+          [
+            "bplus_consumed",
+            1,
+            4096,
+            13
+          ],
+          [
+            "bplus_fills",
+            1,
+            4096,
+            11
+          ],
+          [
+            "bplus_lease",
+            1,
+            4096,
+            10
+          ],
+          [
+            "paper_equity",
+            98,
+            401408,
+            6010
+          ],
+          [
+            "paper_events",
+            231,
+            946176,
+            6044
+          ],
+          [
+            "paper_orders",
+            1,
+            4096,
+            4
+          ],
+          [
+            "paper_state",
+            3,
+            12288,
+            27
+          ],
+          [
+            "sqlite_autoindex_bplus_consumed_1",
+            1,
+            4096,
+            14
+          ],
+          [
+            "sqlite_autoindex_bplus_fills_1",
+            1,
+            4096,
+            12
+          ],
+          [
+            "sqlite_autoindex_paper_equity_1",
+            18,
+            73728,
+            5865
+          ],
+          [
+            "sqlite_autoindex_paper_orders_1",
+            1,
+            4096,
+            5
+          ],
+          [
+            "sqlite_autoindex_paper_state_1",
+            1,
+            4096,
+            3
+          ],
+          [
+            "sqlite_autoindex_w1_bar_identity_1",
+            19,
+            77824,
+            5927
+          ],
+          [
+            "sqlite_autoindex_w1_inputs_1",
+            38,
+            155648,
+            5963
+          ],
+          [
+            "sqlite_autoindex_w1_minutes_1",
+            1,
+            4096,
+            19
+          ],
+          [
+            "sqlite_autoindex_w1_queue_1",
+            1,
+            4096,
+            24
+          ],
+          [
+            "sqlite_schema",
+            1,
+            4096,
+            1
+          ],
+          [
+            "sqlite_sequence",
+            1,
+            4096,
+            7
+          ],
+          [
+            "w1_audit",
+            179,
+            733184,
+            6034
+          ],
+          [
+            "w1_bar_identity",
+            78,
+            319488,
+            6017
+          ],
+          [
+            "w1_clock",
+            1,
+            4096,
+            20
+          ],
+          [
+            "w1_identity",
+            1,
+            4096,
+            15
+          ],
+          [
+            "w1_inputs",
+            5288,
+            21659648,
+            6054
+          ],
+          [
+            "w1_minutes",
+            1,
+            4096,
+            18
+          ],
+          [
+            "w1_queue",
+            1,
+            4096,
+            23
+          ]
+        ]
+      },
+      "freelist_count": {
+        "ok": true,
+        "rows": [
+          [
+            0
+          ]
+        ]
+      },
+      "header": {
+        "change_counter": 16158,
+        "first_freelist_trunk": 0,
+        "freelist_count": 0,
+        "header_page_count": 5914,
+        "read_version": 1,
+        "schema_cookie": 16,
+        "sqlite_version_number": 3053001,
+        "version_valid_for": 16158,
+        "write_version": 1
+      },
+      "integrity_check": {
+        "error": "database disk image is malformed",
+        "ok": false,
+        "sqlite_errorname": "SQLITE_CORRUPT"
+      },
+      "journal_mode_on_archived_no_wal_copy": {
+        "ok": true,
+        "rows": [
+          [
+            "delete"
+          ]
+        ]
+      },
+      "name": "analysis_0.sqlite3",
+      "out_of_range_btree_references": [
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6054
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5917
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5920
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5923
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5926
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5933
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5936
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5941
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5944
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5950
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5953
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5956
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5959
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5962
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5968
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5971
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5974
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5977
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5980
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5983
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5986
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5989
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5993
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 5996
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6000
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6003
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6006
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6009
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6013
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6016
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6021
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6024
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6027
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6030
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6033
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6037
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6040
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6043
+        },
+        {
+          "from_btree_page": 5524,
+          "outside_file": true,
+          "referenced_page": 6049
+        },
+        {
+          "from_btree_page": 21,
+          "outside_file": true,
+          "referenced_page": 6017
+        },
+        {
+          "from_btree_page": 21,
+          "outside_file": true,
+          "referenced_page": 5937
+        },
+        {
+          "from_btree_page": 25,
+          "outside_file": true,
+          "referenced_page": 6034
+        },
+        {
+          "from_btree_page": 25,
+          "outside_file": true,
+          "referenced_page": 5930
+        },
+        {
+          "from_btree_page": 25,
+          "outside_file": true,
+          "referenced_page": 5964
+        },
+        {
+          "from_btree_page": 25,
+          "outside_file": true,
+          "referenced_page": 5997
+        },
+        {
+          "from_btree_page": 17,
+          "outside_file": true,
+          "referenced_page": 5963
+        },
+        {
+          "from_btree_page": 22,
+          "outside_file": true,
+          "referenced_page": 5927
+        },
+        {
+          "from_btree_page": 6,
+          "outside_file": true,
+          "referenced_page": 6044
+        },
+        {
+          "from_btree_page": 6,
+          "outside_file": true,
+          "referenced_page": 5938
+        },
+        {
+          "from_btree_page": 6,
+          "outside_file": true,
+          "referenced_page": 5965
+        },
+        {
+          "from_btree_page": 6,
+          "outside_file": true,
+          "referenced_page": 5990
+        },
+        {
+          "from_btree_page": 6,
+          "outside_file": true,
+          "referenced_page": 6018
+        },
+        {
+          "from_btree_page": 8,
+          "outside_file": true,
+          "referenced_page": 6010
+        },
+        {
+          "from_btree_page": 8,
+          "outside_file": true,
+          "referenced_page": 5947
+        }
+      ],
+      "page_count": {
+        "ok": true,
+        "rows": [
+          [
+            5914
+          ]
+        ]
+      },
+      "page_size": 4096,
+      "physical_pages": 5914,
+      "quick_check": {
+        "error": "database disk image is malformed",
+        "ok": false,
+        "sqlite_errorname": "SQLITE_CORRUPT"
+      },
+      "reachable_btree_pages_examined": 2327,
+      "root_schema": {
+        "ok": true,
+        "rows": [
+          [
+            "bplus_consumed",
+            "table",
+            13,
+            "CREATE TABLE bplus_consumed(kind TEXT,id TEXT,PRIMARY KEY(kind,id))"
+          ],
+          [
+            "bplus_fills",
+            "table",
+            11,
+            "CREATE TABLE bplus_fills(execution_id TEXT PRIMARY KEY,payload TEXT)"
+          ],
+          [
+            "bplus_lease",
+            "table",
+            10,
+            "CREATE TABLE bplus_lease(id INTEGER PRIMARY KEY CHECK(id=1),owner TEXT,fence INTEGER,expires TEXT)"
+          ],
+          [
+            "paper_equity",
+            "table",
+            8,
+            "CREATE TABLE paper_equity(at_utc TEXT PRIMARY KEY,payload TEXT)"
+          ],
+          [
+            "paper_events",
+            "table",
+            6,
+            "CREATE TABLE paper_events(seq INTEGER PRIMARY KEY AUTOINCREMENT,at_utc TEXT,kind TEXT,payload TEXT)"
+          ],
+          [
+            "paper_orders",
+            "table",
+            4,
+            "CREATE TABLE paper_orders(id TEXT PRIMARY KEY,payload TEXT,status TEXT)"
+          ],
+          [
+            "paper_state",
+            "table",
+            2,
+            "CREATE TABLE paper_state(key TEXT PRIMARY KEY,value TEXT)"
+          ],
+          [
+            "sqlite_autoindex_bplus_consumed_1",
+            "index",
+            14,
+            null
+          ],
+          [
+            "sqlite_autoindex_bplus_fills_1",
+            "index",
+            12,
+            null
+          ],
+          [
+            "sqlite_autoindex_paper_equity_1",
+            "index",
+            9,
+            null
+          ],
+          [
+            "sqlite_autoindex_paper_orders_1",
+            "index",
+            5,
+            null
+          ],
+          [
+            "sqlite_autoindex_paper_state_1",
+            "index",
+            3,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_bar_identity_1",
+            "index",
+            22,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_inputs_1",
+            "index",
+            17,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_minutes_1",
+            "index",
+            19,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_queue_1",
+            "index",
+            24,
+            null
+          ],
+          [
+            "sqlite_sequence",
+            "table",
+            7,
+            "CREATE TABLE sqlite_sequence(name,seq)"
+          ],
+          [
+            "w1_audit",
+            "table",
+            25,
+            "CREATE TABLE w1_audit(seq INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT,payload TEXT)"
+          ],
+          [
+            "w1_bar_identity",
+            "table",
+            21,
+            "CREATE TABLE w1_bar_identity(interval INTEGER,close_at TEXT,bar_hash TEXT,metadata TEXT,PRIMARY KEY(interval,close_at))"
+          ],
+          [
+            "w1_clock",
+            "table",
+            20,
+            "CREATE TABLE w1_clock(id INTEGER PRIMARY KEY CHECK(id=1),decision_at TEXT)"
+          ],
+          [
+            "w1_identity",
+            "table",
+            15,
+            "CREATE TABLE w1_identity(id INTEGER PRIMARY KEY CHECK(id=1),role TEXT,contract TEXT)"
+          ],
+          [
+            "w1_identity_immutable_delete",
+            "trigger",
+            0,
+            "CREATE TRIGGER w1_identity_immutable_delete BEFORE DELETE ON w1_identity BEGIN SELECT RAISE(ABORT,'IMMUTABLE_W1_ROLE'); END"
+          ],
+          [
+            "w1_identity_immutable_update",
+            "trigger",
+            0,
+            "CREATE TRIGGER w1_identity_immutable_update BEFORE UPDATE ON w1_identity BEGIN SELECT RAISE(ABORT,'IMMUTABLE_W1_ROLE'); END"
+          ],
+          [
+            "w1_inputs",
+            "table",
+            16,
+            "CREATE TABLE w1_inputs(identity TEXT PRIMARY KEY,input_hash TEXT,payload TEXT,status TEXT,protection_done INTEGER,result TEXT)"
+          ],
+          [
+            "w1_minutes",
+            "table",
+            18,
+            "CREATE TABLE w1_minutes(close_at TEXT PRIMARY KEY,payload TEXT,source_hash TEXT,metadata TEXT)"
+          ],
+          [
+            "w1_queue",
+            "table",
+            23,
+            "CREATE TABLE w1_queue(identity TEXT PRIMARY KEY,priority INTEGER,payload TEXT,status TEXT)"
+          ]
+        ]
+      },
+      "sha256": "2883d11ecbcd6a3f3f9215365de1d1f268ab35b9ae4b895005f8767fabfa8546",
+      "sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "trailing_bytes": 0,
+      "unchanged_after_analysis": true,
+      "valid_header": true
+    },
+    {
+      "bytes": 32079872,
+      "dbstat": {
+        "ok": true,
+        "rows": [
+          [
+            "bplus_consumed",
+            1,
+            4096,
+            13
+          ],
+          [
+            "bplus_fills",
+            1,
+            4096,
+            11
+          ],
+          [
+            "bplus_lease",
+            1,
+            4096,
+            10
+          ],
+          [
+            "paper_equity",
+            124,
+            507904,
+            7794
+          ],
+          [
+            "paper_events",
+            292,
+            1196032,
+            7818
+          ],
+          [
+            "paper_orders",
+            1,
+            4096,
+            4
+          ],
+          [
+            "paper_state",
+            3,
+            12288,
+            27
+          ],
+          [
+            "sqlite_autoindex_bplus_consumed_1",
+            1,
+            4096,
+            14
+          ],
+          [
+            "sqlite_autoindex_bplus_fills_1",
+            1,
+            4096,
+            12
+          ],
+          [
+            "sqlite_autoindex_paper_equity_1",
+            23,
+            94208,
+            7817
+          ],
+          [
+            "sqlite_autoindex_paper_orders_1",
+            1,
+            4096,
+            5
+          ],
+          [
+            "sqlite_autoindex_paper_state_1",
+            1,
+            4096,
+            3
+          ],
+          [
+            "sqlite_autoindex_w1_bar_identity_1",
+            24,
+            98304,
+            7789
+          ],
+          [
+            "sqlite_autoindex_w1_inputs_1",
+            45,
+            184320,
+            7480
+          ],
+          [
+            "sqlite_autoindex_w1_minutes_1",
+            1,
+            4096,
+            19
+          ],
+          [
+            "sqlite_autoindex_w1_queue_1",
+            1,
+            4096,
+            24
+          ],
+          [
+            "sqlite_schema",
+            1,
+            4096,
+            1
+          ],
+          [
+            "sqlite_sequence",
+            1,
+            4096,
+            7
+          ],
+          [
+            "w1_audit",
+            226,
+            925696,
+            7798
+          ],
+          [
+            "w1_bar_identity",
+            98,
+            401408,
+            7762
+          ],
+          [
+            "w1_clock",
+            1,
+            4096,
+            20
+          ],
+          [
+            "w1_identity",
+            1,
+            4096,
+            15
+          ],
+          [
+            "w1_inputs",
+            6981,
+            28594176,
+            7832
+          ],
+          [
+            "w1_minutes",
+            1,
+            4096,
+            18
+          ],
+          [
+            "w1_queue",
+            1,
+            4096,
+            23
+          ]
+        ]
+      },
+      "freelist_count": {
+        "ok": true,
+        "rows": [
+          [
+            0
+          ]
+        ]
+      },
+      "header": {
+        "change_counter": 20946,
+        "first_freelist_trunk": 0,
+        "freelist_count": 0,
+        "header_page_count": 7832,
+        "read_version": 1,
+        "schema_cookie": 16,
+        "sqlite_version_number": 3053001,
+        "version_valid_for": 20946,
+        "write_version": 1
+      },
+      "integrity_check": {
+        "ok": true,
+        "rows": [
+          [
+            "ok"
+          ]
+        ]
+      },
+      "journal_mode_on_archived_no_wal_copy": {
+        "ok": true,
+        "rows": [
+          [
+            "delete"
+          ]
+        ]
+      },
+      "name": "analysis_1.sqlite3",
+      "out_of_range_btree_references": [],
+      "page_count": {
+        "ok": true,
+        "rows": [
+          [
+            7832
+          ]
+        ]
+      },
+      "page_size": 4096,
+      "physical_pages": 7832,
+      "quick_check": {
+        "ok": true,
+        "rows": [
+          [
+            "ok"
+          ]
+        ]
+      },
+      "reachable_btree_pages_examined": 3181,
+      "root_schema": {
+        "ok": true,
+        "rows": [
+          [
+            "bplus_consumed",
+            "table",
+            13,
+            "CREATE TABLE bplus_consumed(kind TEXT,id TEXT,PRIMARY KEY(kind,id))"
+          ],
+          [
+            "bplus_fills",
+            "table",
+            11,
+            "CREATE TABLE bplus_fills(execution_id TEXT PRIMARY KEY,payload TEXT)"
+          ],
+          [
+            "bplus_lease",
+            "table",
+            10,
+            "CREATE TABLE bplus_lease(id INTEGER PRIMARY KEY CHECK(id=1),owner TEXT,fence INTEGER,expires TEXT)"
+          ],
+          [
+            "paper_equity",
+            "table",
+            8,
+            "CREATE TABLE paper_equity(at_utc TEXT PRIMARY KEY,payload TEXT)"
+          ],
+          [
+            "paper_events",
+            "table",
+            6,
+            "CREATE TABLE paper_events(seq INTEGER PRIMARY KEY AUTOINCREMENT,at_utc TEXT,kind TEXT,payload TEXT)"
+          ],
+          [
+            "paper_orders",
+            "table",
+            4,
+            "CREATE TABLE paper_orders(id TEXT PRIMARY KEY,payload TEXT,status TEXT)"
+          ],
+          [
+            "paper_state",
+            "table",
+            2,
+            "CREATE TABLE paper_state(key TEXT PRIMARY KEY,value TEXT)"
+          ],
+          [
+            "sqlite_autoindex_bplus_consumed_1",
+            "index",
+            14,
+            null
+          ],
+          [
+            "sqlite_autoindex_bplus_fills_1",
+            "index",
+            12,
+            null
+          ],
+          [
+            "sqlite_autoindex_paper_equity_1",
+            "index",
+            9,
+            null
+          ],
+          [
+            "sqlite_autoindex_paper_orders_1",
+            "index",
+            5,
+            null
+          ],
+          [
+            "sqlite_autoindex_paper_state_1",
+            "index",
+            3,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_bar_identity_1",
+            "index",
+            22,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_inputs_1",
+            "index",
+            17,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_minutes_1",
+            "index",
+            19,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_queue_1",
+            "index",
+            24,
+            null
+          ],
+          [
+            "sqlite_sequence",
+            "table",
+            7,
+            "CREATE TABLE sqlite_sequence(name,seq)"
+          ],
+          [
+            "w1_audit",
+            "table",
+            25,
+            "CREATE TABLE w1_audit(seq INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT,payload TEXT)"
+          ],
+          [
+            "w1_bar_identity",
+            "table",
+            21,
+            "CREATE TABLE w1_bar_identity(interval INTEGER,close_at TEXT,bar_hash TEXT,metadata TEXT,PRIMARY KEY(interval,close_at))"
+          ],
+          [
+            "w1_clock",
+            "table",
+            20,
+            "CREATE TABLE w1_clock(id INTEGER PRIMARY KEY CHECK(id=1),decision_at TEXT)"
+          ],
+          [
+            "w1_identity",
+            "table",
+            15,
+            "CREATE TABLE w1_identity(id INTEGER PRIMARY KEY CHECK(id=1),role TEXT,contract TEXT)"
+          ],
+          [
+            "w1_identity_immutable_delete",
+            "trigger",
+            0,
+            "CREATE TRIGGER w1_identity_immutable_delete BEFORE DELETE ON w1_identity BEGIN SELECT RAISE(ABORT,'IMMUTABLE_W1_ROLE'); END"
+          ],
+          [
+            "w1_identity_immutable_update",
+            "trigger",
+            0,
+            "CREATE TRIGGER w1_identity_immutable_update BEFORE UPDATE ON w1_identity BEGIN SELECT RAISE(ABORT,'IMMUTABLE_W1_ROLE'); END"
+          ],
+          [
+            "w1_inputs",
+            "table",
+            16,
+            "CREATE TABLE w1_inputs(identity TEXT PRIMARY KEY,input_hash TEXT,payload TEXT,status TEXT,protection_done INTEGER,result TEXT)"
+          ],
+          [
+            "w1_minutes",
+            "table",
+            18,
+            "CREATE TABLE w1_minutes(close_at TEXT PRIMARY KEY,payload TEXT,source_hash TEXT,metadata TEXT)"
+          ],
+          [
+            "w1_queue",
+            "table",
+            23,
+            "CREATE TABLE w1_queue(identity TEXT PRIMARY KEY,priority INTEGER,payload TEXT,status TEXT)"
+          ]
+        ]
+      },
+      "sha256": "4376ba8d7b7baf71a5053193f538e6c881e6a815890130cbd51d4746a8478e12",
+      "sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "trailing_bytes": 0,
+      "unchanged_after_analysis": true,
+      "valid_header": true
+    },
+    {
+      "bytes": 32079872,
+      "dbstat": {
+        "ok": true,
+        "rows": [
+          [
+            "bplus_consumed",
+            1,
+            4096,
+            13
+          ],
+          [
+            "bplus_fills",
+            1,
+            4096,
+            11
+          ],
+          [
+            "bplus_lease",
+            1,
+            4096,
+            10
+          ],
+          [
+            "paper_equity",
+            124,
+            507904,
+            7794
+          ],
+          [
+            "paper_events",
+            292,
+            1196032,
+            7818
+          ],
+          [
+            "paper_orders",
+            1,
+            4096,
+            4
+          ],
+          [
+            "paper_state",
+            3,
+            12288,
+            27
+          ],
+          [
+            "sqlite_autoindex_bplus_consumed_1",
+            1,
+            4096,
+            14
+          ],
+          [
+            "sqlite_autoindex_bplus_fills_1",
+            1,
+            4096,
+            12
+          ],
+          [
+            "sqlite_autoindex_paper_equity_1",
+            23,
+            94208,
+            7817
+          ],
+          [
+            "sqlite_autoindex_paper_orders_1",
+            1,
+            4096,
+            5
+          ],
+          [
+            "sqlite_autoindex_paper_state_1",
+            1,
+            4096,
+            3
+          ],
+          [
+            "sqlite_autoindex_w1_bar_identity_1",
+            24,
+            98304,
+            7789
+          ],
+          [
+            "sqlite_autoindex_w1_inputs_1",
+            45,
+            184320,
+            7480
+          ],
+          [
+            "sqlite_autoindex_w1_minutes_1",
+            1,
+            4096,
+            19
+          ],
+          [
+            "sqlite_autoindex_w1_queue_1",
+            1,
+            4096,
+            24
+          ],
+          [
+            "sqlite_schema",
+            1,
+            4096,
+            1
+          ],
+          [
+            "sqlite_sequence",
+            1,
+            4096,
+            7
+          ],
+          [
+            "w1_audit",
+            226,
+            925696,
+            7798
+          ],
+          [
+            "w1_bar_identity",
+            98,
+            401408,
+            7762
+          ],
+          [
+            "w1_clock",
+            1,
+            4096,
+            20
+          ],
+          [
+            "w1_identity",
+            1,
+            4096,
+            15
+          ],
+          [
+            "w1_inputs",
+            6981,
+            28594176,
+            7832
+          ],
+          [
+            "w1_minutes",
+            1,
+            4096,
+            18
+          ],
+          [
+            "w1_queue",
+            1,
+            4096,
+            23
+          ]
+        ]
+      },
+      "freelist_count": {
+        "ok": true,
+        "rows": [
+          [
+            0
+          ]
+        ]
+      },
+      "header": {
+        "change_counter": 20946,
+        "first_freelist_trunk": 0,
+        "freelist_count": 0,
+        "header_page_count": 7832,
+        "read_version": 1,
+        "schema_cookie": 16,
+        "sqlite_version_number": 3053001,
+        "version_valid_for": 20946,
+        "write_version": 1
+      },
+      "integrity_check": {
+        "ok": true,
+        "rows": [
+          [
+            "ok"
+          ]
+        ]
+      },
+      "journal_mode_on_archived_no_wal_copy": {
+        "ok": true,
+        "rows": [
+          [
+            "delete"
+          ]
+        ]
+      },
+      "name": "analysis_2.sqlite3",
+      "out_of_range_btree_references": [],
+      "page_count": {
+        "ok": true,
+        "rows": [
+          [
+            7832
+          ]
+        ]
+      },
+      "page_size": 4096,
+      "physical_pages": 7832,
+      "quick_check": {
+        "ok": true,
+        "rows": [
+          [
+            "ok"
+          ]
+        ]
+      },
+      "reachable_btree_pages_examined": 3181,
+      "root_schema": {
+        "ok": true,
+        "rows": [
+          [
+            "bplus_consumed",
+            "table",
+            13,
+            "CREATE TABLE bplus_consumed(kind TEXT,id TEXT,PRIMARY KEY(kind,id))"
+          ],
+          [
+            "bplus_fills",
+            "table",
+            11,
+            "CREATE TABLE bplus_fills(execution_id TEXT PRIMARY KEY,payload TEXT)"
+          ],
+          [
+            "bplus_lease",
+            "table",
+            10,
+            "CREATE TABLE bplus_lease(id INTEGER PRIMARY KEY CHECK(id=1),owner TEXT,fence INTEGER,expires TEXT)"
+          ],
+          [
+            "paper_equity",
+            "table",
+            8,
+            "CREATE TABLE paper_equity(at_utc TEXT PRIMARY KEY,payload TEXT)"
+          ],
+          [
+            "paper_events",
+            "table",
+            6,
+            "CREATE TABLE paper_events(seq INTEGER PRIMARY KEY AUTOINCREMENT,at_utc TEXT,kind TEXT,payload TEXT)"
+          ],
+          [
+            "paper_orders",
+            "table",
+            4,
+            "CREATE TABLE paper_orders(id TEXT PRIMARY KEY,payload TEXT,status TEXT)"
+          ],
+          [
+            "paper_state",
+            "table",
+            2,
+            "CREATE TABLE paper_state(key TEXT PRIMARY KEY,value TEXT)"
+          ],
+          [
+            "sqlite_autoindex_bplus_consumed_1",
+            "index",
+            14,
+            null
+          ],
+          [
+            "sqlite_autoindex_bplus_fills_1",
+            "index",
+            12,
+            null
+          ],
+          [
+            "sqlite_autoindex_paper_equity_1",
+            "index",
+            9,
+            null
+          ],
+          [
+            "sqlite_autoindex_paper_orders_1",
+            "index",
+            5,
+            null
+          ],
+          [
+            "sqlite_autoindex_paper_state_1",
+            "index",
+            3,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_bar_identity_1",
+            "index",
+            22,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_inputs_1",
+            "index",
+            17,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_minutes_1",
+            "index",
+            19,
+            null
+          ],
+          [
+            "sqlite_autoindex_w1_queue_1",
+            "index",
+            24,
+            null
+          ],
+          [
+            "sqlite_sequence",
+            "table",
+            7,
+            "CREATE TABLE sqlite_sequence(name,seq)"
+          ],
+          [
+            "w1_audit",
+            "table",
+            25,
+            "CREATE TABLE w1_audit(seq INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT,payload TEXT)"
+          ],
+          [
+            "w1_bar_identity",
+            "table",
+            21,
+            "CREATE TABLE w1_bar_identity(interval INTEGER,close_at TEXT,bar_hash TEXT,metadata TEXT,PRIMARY KEY(interval,close_at))"
+          ],
+          [
+            "w1_clock",
+            "table",
+            20,
+            "CREATE TABLE w1_clock(id INTEGER PRIMARY KEY CHECK(id=1),decision_at TEXT)"
+          ],
+          [
+            "w1_identity",
+            "table",
+            15,
+            "CREATE TABLE w1_identity(id INTEGER PRIMARY KEY CHECK(id=1),role TEXT,contract TEXT)"
+          ],
+          [
+            "w1_identity_immutable_delete",
+            "trigger",
+            0,
+            "CREATE TRIGGER w1_identity_immutable_delete BEFORE DELETE ON w1_identity BEGIN SELECT RAISE(ABORT,'IMMUTABLE_W1_ROLE'); END"
+          ],
+          [
+            "w1_identity_immutable_update",
+            "trigger",
+            0,
+            "CREATE TRIGGER w1_identity_immutable_update BEFORE UPDATE ON w1_identity BEGIN SELECT RAISE(ABORT,'IMMUTABLE_W1_ROLE'); END"
+          ],
+          [
+            "w1_inputs",
+            "table",
+            16,
+            "CREATE TABLE w1_inputs(identity TEXT PRIMARY KEY,input_hash TEXT,payload TEXT,status TEXT,protection_done INTEGER,result TEXT)"
+          ],
+          [
+            "w1_minutes",
+            "table",
+            18,
+            "CREATE TABLE w1_minutes(close_at TEXT PRIMARY KEY,payload TEXT,source_hash TEXT,metadata TEXT)"
+          ],
+          [
+            "w1_queue",
+            "table",
+            23,
+            "CREATE TABLE w1_queue(identity TEXT PRIMARY KEY,priority INTEGER,payload TEXT,status TEXT)"
+          ]
+        ]
+      },
+      "sha256": "876ca2de4b573f289d8acb3f715c6f6c7396e3c16046243f981ac70f307d0f58",
+      "sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "trailing_bytes": 0,
+      "unchanged_after_analysis": true,
+      "valid_header": true
+    }
+  ],
+  "at_utc": "2026-10-17T05:26:53.219824+00:00",
+  "automatic_repair": false,
+  "available_bytes_observed_now": 26736861184,
+  "causality_limits": [
+    "Out-of-file btree references demonstrate malformed stored bytes, not the process or syscall that produced them.",
+    "No historical WAL, rollback journal, syscall trace, disk-full event, or IO failure log was provided with failed archive.",
+    "Overlay filesystem presence alone does not establish an overlayfs defect.",
+    "Passing later executions and crash-recovery QA do not reproduce or explain this historical failure."
+  ],
+  "code_lifecycle": {
+    "files": [
+      {
+        "connection_lifecycle_calls": [
+          {
+            "call": "self.file.close",
+            "line": 26
+          },
+          {
+            "call": "self.file.close",
+            "line": 31
+          },
+          {
+            "call": "self.close",
+            "line": 33
+          },
+          {
+            "call": "db.executescript",
+            "line": 43
+          },
+          {
+            "call": "sqlite3.connect",
+            "line": 58
+          },
+          {
+            "call": "db.commit",
+            "line": 63
+          },
+          {
+            "call": "db.rollback",
+            "line": 65
+          },
+          {
+            "call": "db.close",
+            "line": 67
+          }
+        ],
+        "path": "services/trading/paper.py",
+        "sha256": "250e2646078799ac8fbf95c5ddbd2be1e39836b50b8d36672eb337f0af072b8c"
+      },
+      {
+        "connection_lifecycle_calls": [
+          {
+            "call": "db.executescript",
+            "line": 23
+          }
+        ],
+        "path": "services/trading/bplus/broker.py",
+        "sha256": "5993ffda6674266803b9c2be687c4c088a7e1ac0677fa2474b4bd76dd718ede7"
+      },
+      {
+        "connection_lifecycle_calls": [
+          {
+            "call": "sqlite3.connect",
+            "line": 41
+          },
+          {
+            "call": "db.executescript",
+            "line": 57
+          }
+        ],
+        "path": "services/trading/bplus/w1/runtime.py",
+        "sha256": "4585f48441318e1190c033343abcab15b8ab55244157e84eaa6dad711aa37db7"
+      },
+      {
+        "connection_lifecycle_calls": [],
+        "path": "services/trading/bplus/w1/replay.py",
+        "sha256": "9bdee81dd90ad6a4c9428e6887b0d64cd64f596370e0587b420e18ea55946f51"
+      },
+      {
+        "connection_lifecycle_calls": [
+          {
+            "call": "sqlite3.connect",
+            "line": 59
+          },
+          {
+            "call": "db.close",
+            "line": 73
+          }
+        ],
+        "path": "services/trading/bplus/w1/package.py",
+        "sha256": "6cb195b767b4e86bc40f777795c593f9bc21d245ed6c60b4d202e1f3c0d52f3c"
+      }
+    ],
+    "findings": [
+      "FakeBroker.db already uses BEGIN IMMEDIATE and explicit close/rollback; no evidence that missing close caused original corruption.",
+      "sqlite3 connection context manager commits/rolls back but does not close; W1 runtime identity and package checks have short scope connections without explicit close.",
+      "executescript implicitly commits; W1 uses scripts during schema initialization, not an atomic trading state transition.",
+      "W2 managed connections reject executescript, use mode=rw, pin FULL/WAL, verify startup integrity, close every connection, and use SQLite backup API.",
+      "Raw main-file copy of an actively WAL-writing database is not a consistent backup. Archived W1 input has no WAL sidecars; its original copying instant cannot be inferred from bytes.",
+      "Original W1 failure was not observed live by this Work. Current process list or filesystem type cannot prove a historical writer/copy race."
+    ]
+  },
+  "compile_options": {
+    "ok": true,
+    "rows": [
+      [
+        "ATOMIC_INTRINSICS=1"
+      ],
+      [
+        "COMPILER=clang-22.1.3"
+      ],
+      [
+        "DEFAULT_AUTOVACUUM"
+      ],
+      [
+        "DEFAULT_CACHE_SIZE=-2000"
+      ],
+      [
+        "DEFAULT_FILE_FORMAT=4"
+      ],
+      [
+        "DEFAULT_JOURNAL_SIZE_LIMIT=-1"
+      ],
+      [
+        "DEFAULT_MMAP_SIZE=0"
+      ],
+      [
+        "DEFAULT_PAGE_SIZE=4096"
+      ],
+      [
+        "DEFAULT_PCACHE_INITSZ=20"
+      ],
+      [
+        "DEFAULT_RECURSIVE_TRIGGERS"
+      ],
+      [
+        "DEFAULT_SECTOR_SIZE=4096"
+      ],
+      [
+        "DEFAULT_SYNCHRONOUS=2"
+      ],
+      [
+        "DEFAULT_WAL_AUTOCHECKPOINT=1000"
+      ],
+      [
+        "DEFAULT_WAL_SYNCHRONOUS=2"
+      ],
+      [
+        "DEFAULT_WORKER_THREADS=0"
+      ],
+      [
+        "DIRECT_OVERFLOW_READ"
+      ],
+      [
+        "ENABLE_DBSTAT_VTAB"
+      ],
+      [
+        "ENABLE_FTS3"
+      ],
+      [
+        "ENABLE_FTS3_PARENTHESIS"
+      ],
+      [
+        "ENABLE_FTS4"
+      ],
+      [
+        "ENABLE_FTS5"
+      ],
+      [
+        "ENABLE_GEOPOLY"
+      ],
+      [
+        "ENABLE_MATH_FUNCTIONS"
+      ],
+      [
+        "ENABLE_PERCENTILE"
+      ],
+      [
+        "ENABLE_RTREE"
+      ],
+      [
+        "MALLOC_SOFT_LIMIT=1024"
+      ],
+      [
+        "MAX_ATTACHED=10"
+      ],
+      [
+        "MAX_COLUMN=2000"
+      ],
+      [
+        "MAX_COMPOUND_SELECT=500"
+      ],
+      [
+        "MAX_DEFAULT_PAGE_SIZE=8192"
+      ],
+      [
+        "MAX_EXPR_DEPTH=1000"
+      ],
+      [
+        "MAX_FUNCTION_ARG=1000"
+      ],
+      [
+        "MAX_LENGTH=1000000000"
+      ],
+      [
+        "MAX_LIKE_PATTERN_LENGTH=50000"
+      ],
+      [
+        "MAX_MMAP_SIZE=0x7fff0000"
+      ],
+      [
+        "MAX_PAGE_COUNT=0xfffffffe"
+      ],
+      [
+        "MAX_PAGE_SIZE=65536"
+      ],
+      [
+        "MAX_SQL_LENGTH=1000000000"
+      ],
+      [
+        "MAX_TRIGGER_DEPTH=1000"
+      ],
+      [
+        "MAX_VARIABLE_NUMBER=32766"
+      ],
+      [
+        "MAX_VDBE_OP=250000000"
+      ],
+      [
+        "MAX_WORKER_THREADS=8"
+      ],
+      [
+        "MUTEX_PTHREADS"
+      ],
+      [
+        "SYSTEM_MALLOC"
+      ],
+      [
+        "TEMP_STORE=1"
+      ],
+      [
+        "THREADSAFE=1"
+      ]
+    ]
+  },
+  "execution_permitted": false,
+  "filesystem_observed_now": {
+    "filesystems": [
+      {
+        "fstype": "overlay",
+        "mount_flags": [
+          "rw",
+          "nosuid",
+          "nodev",
+          "relatime",
+          "index=off",
+          "metacopy=off"
+        ],
+        "target": "/"
+      }
+    ]
+  },
+  "g_int3": "CONDITIONAL",
+  "historical_capacity_or_io_error_proven": false,
+  "original_sha256": {
+    "/workspace/scratch/ea1dc2415dfe/w2_inputs/w1/QUARANTINE/failed_attempt_CORRUPT_DO_NOT_RESTORE.sqlite3": "2883d11ecbcd6a3f3f9215365de1d1f268ab35b9ae4b895005f8767fabfa8546",
+    "/workspace/scratch/ea1dc2415dfe/w2_inputs/w1/RETROSPECTIVE/replay_a/RETROSPECTIVE.sqlite3": "4376ba8d7b7baf71a5053193f538e6c881e6a815890130cbd51d4746a8478e12",
+    "/workspace/scratch/ea1dc2415dfe/w2_inputs/w1/RETROSPECTIVE/replay_b/RETROSPECTIVE.sqlite3": "876ca2de4b573f289d8acb3f715c6f6c7396e3c16046243f981ac70f307d0f58"
+  },
+  "originals_unchanged": true,
+  "root_cause": "UNDETERMINED",
+  "schema_version": "w2.storage.forensics.v1",
+  "scope": "ARCHIVED_EVIDENCE_READ_ONLY_ANALYSIS_COPIES",
+  "sqlite_runtime_version": "3.53.1"
+}

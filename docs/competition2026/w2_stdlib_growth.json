@@ -1,0 +1,537 @@
+{
+  "all_periodic_integrity_checks_pass": true,
+  "application_or_ml_imported": false,
+  "connection_policy": "NEW_CONNECTION_EACH_TRANSACTION_EXPLICIT_COMMIT_CLOSE_WAL_SYNCHRONOUS_FULL",
+  "database_bytes": 26120192,
+  "database_sha256": "db6075ded740da182aa11500da92fa3c143a0d35bab7c754b25cdcab44055621",
+  "elapsed_seconds": 5.374874046000514,
+  "execution_permitted": false,
+  "external_requests": 0,
+  "failure": null,
+  "g_int3": "BLOCKED",
+  "limitations": [
+    "One bounded growth workload, not the whole application transaction pattern.",
+    "A pass neither explains original corruption nor certifies the storage environment.",
+    "No syscall trace obtained because PTRACE_TRACEME and PTRACE_SETOPTIONS returned EPERM; no escalation or bypass attempted."
+  ],
+  "long_soak_24h_pass": false,
+  "payload_bytes_per_row": 8192,
+  "periodic_idle_checks": [
+    {
+      "completed": 100,
+      "idle_bytes": 880640,
+      "idle_header_pages": 215,
+      "idle_physical_pages": 215,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 215,
+      "row_count": 100
+    },
+    {
+      "completed": 200,
+      "idle_bytes": 1748992,
+      "idle_header_pages": 427,
+      "idle_physical_pages": 427,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 427,
+      "row_count": 200
+    },
+    {
+      "completed": 300,
+      "idle_bytes": 2621440,
+      "idle_header_pages": 640,
+      "idle_physical_pages": 640,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 640,
+      "row_count": 300
+    },
+    {
+      "completed": 400,
+      "idle_bytes": 3489792,
+      "idle_header_pages": 852,
+      "idle_physical_pages": 852,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 852,
+      "row_count": 400
+    },
+    {
+      "completed": 500,
+      "idle_bytes": 4362240,
+      "idle_header_pages": 1065,
+      "idle_physical_pages": 1065,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 1065,
+      "row_count": 500
+    },
+    {
+      "completed": 600,
+      "idle_bytes": 5230592,
+      "idle_header_pages": 1277,
+      "idle_physical_pages": 1277,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 1277,
+      "row_count": 600
+    },
+    {
+      "completed": 700,
+      "idle_bytes": 6103040,
+      "idle_header_pages": 1490,
+      "idle_physical_pages": 1490,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 1490,
+      "row_count": 700
+    },
+    {
+      "completed": 800,
+      "idle_bytes": 6971392,
+      "idle_header_pages": 1702,
+      "idle_physical_pages": 1702,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 1702,
+      "row_count": 800
+    },
+    {
+      "completed": 900,
+      "idle_bytes": 7843840,
+      "idle_header_pages": 1915,
+      "idle_physical_pages": 1915,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 1915,
+      "row_count": 900
+    },
+    {
+      "completed": 1000,
+      "idle_bytes": 8712192,
+      "idle_header_pages": 2127,
+      "idle_physical_pages": 2127,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 2127,
+      "row_count": 1000
+    },
+    {
+      "completed": 1100,
+      "idle_bytes": 9584640,
+      "idle_header_pages": 2340,
+      "idle_physical_pages": 2340,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 2340,
+      "row_count": 1100
+    },
+    {
+      "completed": 1200,
+      "idle_bytes": 10452992,
+      "idle_header_pages": 2552,
+      "idle_physical_pages": 2552,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 2552,
+      "row_count": 1200
+    },
+    {
+      "completed": 1300,
+      "idle_bytes": 11325440,
+      "idle_header_pages": 2765,
+      "idle_physical_pages": 2765,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 2765,
+      "row_count": 1300
+    },
+    {
+      "completed": 1400,
+      "idle_bytes": 12193792,
+      "idle_header_pages": 2977,
+      "idle_physical_pages": 2977,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 2977,
+      "row_count": 1400
+    },
+    {
+      "completed": 1500,
+      "idle_bytes": 13066240,
+      "idle_header_pages": 3190,
+      "idle_physical_pages": 3190,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 3190,
+      "row_count": 1500
+    },
+    {
+      "completed": 1600,
+      "idle_bytes": 13934592,
+      "idle_header_pages": 3402,
+      "idle_physical_pages": 3402,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 3402,
+      "row_count": 1600
+    },
+    {
+      "completed": 1700,
+      "idle_bytes": 14807040,
+      "idle_header_pages": 3615,
+      "idle_physical_pages": 3615,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 3615,
+      "row_count": 1700
+    },
+    {
+      "completed": 1800,
+      "idle_bytes": 15675392,
+      "idle_header_pages": 3827,
+      "idle_physical_pages": 3827,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 3827,
+      "row_count": 1800
+    },
+    {
+      "completed": 1900,
+      "idle_bytes": 16547840,
+      "idle_header_pages": 4040,
+      "idle_physical_pages": 4040,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 4040,
+      "row_count": 1900
+    },
+    {
+      "completed": 2000,
+      "idle_bytes": 17416192,
+      "idle_header_pages": 4252,
+      "idle_physical_pages": 4252,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 4252,
+      "row_count": 2000
+    },
+    {
+      "completed": 2100,
+      "idle_bytes": 18288640,
+      "idle_header_pages": 4465,
+      "idle_physical_pages": 4465,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 4465,
+      "row_count": 2100
+    },
+    {
+      "completed": 2200,
+      "idle_bytes": 19156992,
+      "idle_header_pages": 4677,
+      "idle_physical_pages": 4677,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 4677,
+      "row_count": 2200
+    },
+    {
+      "completed": 2300,
+      "idle_bytes": 20029440,
+      "idle_header_pages": 4890,
+      "idle_physical_pages": 4890,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 4890,
+      "row_count": 2300
+    },
+    {
+      "completed": 2400,
+      "idle_bytes": 20897792,
+      "idle_header_pages": 5102,
+      "idle_physical_pages": 5102,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 5102,
+      "row_count": 2400
+    },
+    {
+      "completed": 2500,
+      "idle_bytes": 21770240,
+      "idle_header_pages": 5315,
+      "idle_physical_pages": 5315,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 5315,
+      "row_count": 2500
+    },
+    {
+      "completed": 2600,
+      "idle_bytes": 22638592,
+      "idle_header_pages": 5527,
+      "idle_physical_pages": 5527,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 5527,
+      "row_count": 2600
+    },
+    {
+      "completed": 2700,
+      "idle_bytes": 23511040,
+      "idle_header_pages": 5740,
+      "idle_physical_pages": 5740,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 5740,
+      "row_count": 2700
+    },
+    {
+      "completed": 2800,
+      "idle_bytes": 24379392,
+      "idle_header_pages": 5952,
+      "idle_physical_pages": 5952,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 5952,
+      "row_count": 2800
+    },
+    {
+      "completed": 2900,
+      "idle_bytes": 25251840,
+      "idle_header_pages": 6165,
+      "idle_physical_pages": 6165,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 6165,
+      "row_count": 2900
+    },
+    {
+      "completed": 3000,
+      "idle_bytes": 26120192,
+      "idle_header_pages": 6377,
+      "idle_physical_pages": 6377,
+      "idle_sidecars_present": {
+        "-journal": false,
+        "-shm": false,
+        "-wal": false
+      },
+      "integrity_check": [
+        "ok"
+      ],
+      "journal_mode": "wal",
+      "page_count": 6377,
+      "row_count": 3000
+    }
+  ],
+  "root_cause": "UNDETERMINED",
+  "rows_committed": 3000,
+  "rows_planned": 3000,
+  "scope": "ISOLATED_SYNTHETIC_QA_NOT_MARKET_DATA",
+  "sqlite_version": "3.53.1",
+  "version": "w2.bounded.stdlib.growth.v1"
+}

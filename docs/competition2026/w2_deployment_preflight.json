@@ -1,0 +1,16 @@
+{
+  "actual_cloud_deployed": false,
+  "blockers": [
+    "HOST_ENTITLEMENT_AND_COUPON_NOT_VERIFIED",
+    "CONTAINER_RUNTIME_NOT_EXECUTED",
+    "AUTHORIZED_MARKET_SOURCE_NOT_CONNECTED"
+  ],
+  "cloud_state": "CLOUD_HOSTING_PENDING_COUPON",
+  "coupon_available": false,
+  "deployment_prepared": true,
+  "execution_permitted": false,
+  "host_authorized": false,
+  "multihost_ha_verified": false,
+  "paid_resources_created": 0,
+  "schema_version": "w2.deploy.preflight.v1"
+}

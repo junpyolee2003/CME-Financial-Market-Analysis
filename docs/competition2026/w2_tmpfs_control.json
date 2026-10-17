@@ -1,0 +1,114 @@
+{
+  "scope": "VOLATILE_TMPFS_DIAGNOSTIC_CONTROL_NOT_DURABLE_STORAGE_APPROVAL",
+  "replay": {
+    "version": "w1.actual_replay.report.v1",
+    "role": "RETROSPECTIVE",
+    "source": {
+      "version": "w1.saved_r1.v1",
+      "development_rows": 4301,
+      "final_models_validated": 12,
+      "outer_models_validated": 72,
+      "final_models_inferred_on_training_past": 0,
+      "source_plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+      "source_report_hash": "37458d65d466dc6b68405a668c3d688e50a569e8fcf74ebbf3914cd8af70eef6",
+      "source_data_hash": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
+      "execution_permitted": false
+    },
+    "status": "ENGINEERING_PASS_RESEARCH_ONLY",
+    "plan_hash": "b0c18db4a52a5ddd57b8668bb5fabc5729565f8d36db841396d55b7d4f81a120",
+    "actual_archive_rows_processed": 2325,
+    "saved_model_forecasts": 27900,
+    "same_target_ensemble_forecasts": 6975,
+    "strategy_candidates_evaluated": 11625,
+    "candidate_families": {
+      "TREND": 2325,
+      "BREAKOUT": 2325,
+      "PULLBACK": 2325,
+      "MEAN_REVERSION": 2325,
+      "EVENT": 2325
+    },
+    "no_trade_decisions": 2325,
+    "fake_order_intents": 0,
+    "fake_fills": 0,
+    "core_result_hash": "5205eea4e7981583399cf2fbaacca97b6881b6610243d559691a94bbe594cd57",
+    "forecast_trajectory_hash": "df33ee7150e5f897d74a6a94023cda89a6d7de423941601bbebdcfaf7f0bd1d9",
+    "current_blockers": {
+      "DAILY_MA200_INSUFFICIENT": 2325,
+      "FRAME_IDENTITY_OR_COMPLETION:5m": 2325,
+      "FRAME_MISSING:10m": 2325,
+      "FRAME_MISSING:15m": 2325,
+      "FRAME_MISSING:1d": 2325,
+      "FRAME_MISSING:1h": 2325,
+      "FRAME_MISSING:1m": 2325,
+      "FRAME_MISSING:1w": 2325,
+      "LAYER_MISSING:macro": 2325,
+      "LAYER_MISSING:news": 2325,
+      "LAYER_MISSING:tactical": 2325,
+      "NO_QUALIFIED_STRATEGY": 2325,
+      "PRICE_BRIDGE_MISSING": 2325,
+      "STAGE1_BLOCKED": 2325
+    },
+    "timing_seconds": {
+      "data_inference_strategy_runtime": {
+        "p50": 0.04148057299971697,
+        "p95": 0.0565730833997804,
+        "p99": 0.11160250180044211,
+        "max": 0.17247971100005088,
+        "count": 2325,
+        "over_45_seconds": 0
+      },
+      "model_inference": {
+        "p50": 0.011745781000172428,
+        "p95": 0.015236123400609345,
+        "p99": 0.018744935279901245,
+        "max": 0.037422824999339355,
+        "count": 2325,
+        "over_45_seconds": 0
+      },
+      "runtime": {
+        "p50": 0.03455990600014047,
+        "p95": 0.04704265139971536,
+        "p99": 0.07277297052016211,
+        "max": 0.1619372499999372,
+        "count": 2325,
+        "over_45_seconds": 0
+      }
+    },
+    "latency_scope": "LOCAL_REPLAY_COMPUTATION_BENCHMARK_NOT_LIVE_BAR_CLOSE_TO_RECEIPT_LATENCY",
+    "historical_receipt_latency": null,
+    "live_45_second_sla_verified": false,
+    "real_forward_observations": 0,
+    "real_forward_predictions": 0,
+    "matured_forward_outcomes": 0,
+    "genuine_nq_minute_rows": 0,
+    "actual_news_records": 0,
+    "independent_final_rows": 0,
+    "approved_models": 0,
+    "external_account_requests": 0,
+    "execution_permitted": false,
+    "report_hash": "db8fd1631fd0fad0b17b4ee38b1ddf1ac4fed2cbe2d9ce3c3c0f3c657152dd38"
+  },
+  "snapshot": {
+    "schema_version": "w2.sqlite.snapshot.v1",
+    "sha256": "1818e8026e6524131b1dd911d1af1d39ac7614d713e3c53ae61703f4a2f48a06",
+    "bytes": 32092160,
+    "source_journal_policy": "WAL",
+    "backup_method": "SQLITE_BACKUP_API_COMMITTED_WAL_INCLUDED",
+    "at_utc": "2026-10-17T05:35:19.208071+00:00",
+    "scope": "OFFLINE_QA_RESTORE_ONLY",
+    "execution_permitted": false
+  },
+  "integrity": {
+    "integrity_check": [
+      "ok"
+    ],
+    "quick_check": [
+      "ok"
+    ],
+    "journal_mode": "wal",
+    "synchronous": 2
+  },
+  "execution_permitted": false,
+  "root_cause_proven": false,
+  "volatile_ledger": "/dev/shm/w2-volatile-diagnostic-_dsrqmuy"
+}

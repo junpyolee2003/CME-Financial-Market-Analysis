@@ -1,0 +1,368 @@
+{
+  "distinct_site_count": 58,
+  "execution_permitted": false,
+  "families": [
+    "receiver",
+    "model_result",
+    "intent",
+    "partial_fill",
+    "hard_stop",
+    "take_profit"
+  ],
+  "new_execution_authority_on_reopen": false,
+  "plan_hash": "ea367d431c31613ca728d6972f80de7004b6db7ad1286d1891a6cae6e0c54235",
+  "schema_version": "w2.fault.plan.v1",
+  "scope": "SYNTHETIC_QA_ONLY",
+  "sites": [
+    {
+      "family": "receiver",
+      "phase": "before_sql",
+      "site_index": 0,
+      "sql": "UPDATE bplus_lease SET expires=? WHERE id=1"
+    },
+    {
+      "family": "receiver",
+      "phase": "after_sql",
+      "site_index": 1,
+      "sql": "UPDATE bplus_lease SET expires=? WHERE id=1"
+    },
+    {
+      "family": "receiver",
+      "phase": "before_commit",
+      "site_index": 2,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "receiver",
+      "phase": "after_commit",
+      "site_index": 3,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "receiver",
+      "phase": "before_sql",
+      "site_index": 4,
+      "sql": "INSERT OR IGNORE INTO w1_queue VALUES(?,?,?,?)"
+    },
+    {
+      "family": "receiver",
+      "phase": "after_sql",
+      "site_index": 5,
+      "sql": "INSERT OR IGNORE INTO w1_queue VALUES(?,?,?,?)"
+    },
+    {
+      "family": "receiver",
+      "phase": "before_commit",
+      "site_index": 6,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "receiver",
+      "phase": "after_commit",
+      "site_index": 7,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "model_result",
+      "phase": "before_sql",
+      "site_index": 0,
+      "sql": "UPDATE bplus_lease SET expires=? WHERE id=1"
+    },
+    {
+      "family": "model_result",
+      "phase": "after_commit",
+      "site_index": 3,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "model_result",
+      "phase": "before_sql",
+      "site_index": 6,
+      "sql": "INSERT INTO w1_audit(kind,payload) VALUES(?,?)"
+    },
+    {
+      "family": "model_result",
+      "phase": "before_commit",
+      "site_index": 8,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "model_result",
+      "phase": "after_sql",
+      "site_index": 11,
+      "sql": "INSERT INTO w1_inputs VALUES(?,?,?,?,?,?)"
+    },
+    {
+      "family": "model_result",
+      "phase": "before_sql",
+      "site_index": 14,
+      "sql": "INSERT INTO w1_audit(kind,payload) VALUES(?,?)"
+    },
+    {
+      "family": "model_result",
+      "phase": "after_sql",
+      "site_index": 17,
+      "sql": "UPDATE w1_inputs SET protection_done=1 WHERE identity=?"
+    },
+    {
+      "family": "model_result",
+      "phase": "after_commit",
+      "site_index": 19,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "model_result",
+      "phase": "before_sql",
+      "site_index": 22,
+      "sql": "UPDATE w1_inputs SET status=?,result=? WHERE identity=?"
+    },
+    {
+      "family": "model_result",
+      "phase": "after_commit",
+      "site_index": 25,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "intent",
+      "phase": "before_sql",
+      "site_index": 0,
+      "sql": "INSERT INTO paper_orders VALUES(?,?,?)"
+    },
+    {
+      "family": "intent",
+      "phase": "after_sql",
+      "site_index": 1,
+      "sql": "INSERT INTO paper_orders VALUES(?,?,?)"
+    },
+    {
+      "family": "intent",
+      "phase": "before_sql",
+      "site_index": 2,
+      "sql": "INSERT INTO bplus_consumed VALUES(?,?)"
+    },
+    {
+      "family": "intent",
+      "phase": "after_sql",
+      "site_index": 3,
+      "sql": "INSERT INTO bplus_consumed VALUES(?,?)"
+    },
+    {
+      "family": "intent",
+      "phase": "before_sql",
+      "site_index": 4,
+      "sql": "INSERT INTO bplus_consumed VALUES(?,?)"
+    },
+    {
+      "family": "intent",
+      "phase": "after_sql",
+      "site_index": 5,
+      "sql": "INSERT INTO bplus_consumed VALUES(?,?)"
+    },
+    {
+      "family": "intent",
+      "phase": "before_sql",
+      "site_index": 6,
+      "sql": "INSERT INTO paper_events(at_utc,kind,payload) VALUES(?,?,?)"
+    },
+    {
+      "family": "intent",
+      "phase": "after_sql",
+      "site_index": 7,
+      "sql": "INSERT INTO paper_events(at_utc,kind,payload) VALUES(?,?,?)"
+    },
+    {
+      "family": "intent",
+      "phase": "before_commit",
+      "site_index": 8,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "intent",
+      "phase": "after_commit",
+      "site_index": 9,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "partial_fill",
+      "phase": "before_sql",
+      "site_index": 0,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "partial_fill",
+      "phase": "after_sql",
+      "site_index": 3,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "partial_fill",
+      "phase": "after_sql",
+      "site_index": 7,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "partial_fill",
+      "phase": "before_sql",
+      "site_index": 10,
+      "sql": "INSERT OR REPLACE INTO paper_equity VALUES(?,?)"
+    },
+    {
+      "family": "partial_fill",
+      "phase": "before_sql",
+      "site_index": 14,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "partial_fill",
+      "phase": "after_sql",
+      "site_index": 17,
+      "sql": "UPDATE paper_orders SET payload=?,status=? WHERE id=?"
+    },
+    {
+      "family": "partial_fill",
+      "phase": "after_sql",
+      "site_index": 21,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "partial_fill",
+      "phase": "before_sql",
+      "site_index": 24,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "partial_fill",
+      "phase": "before_sql",
+      "site_index": 28,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "partial_fill",
+      "phase": "after_commit",
+      "site_index": 31,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "hard_stop",
+      "phase": "before_sql",
+      "site_index": 0,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "hard_stop",
+      "phase": "after_sql",
+      "site_index": 3,
+      "sql": "UPDATE paper_orders SET payload=?,status=CASE WHEN status='PARTIAL' THEN 'CANCELED' ELSE status END WHERE id=?"
+    },
+    {
+      "family": "hard_stop",
+      "phase": "before_sql",
+      "site_index": 6,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "hard_stop",
+      "phase": "before_sql",
+      "site_index": 8,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "hard_stop",
+      "phase": "after_sql",
+      "site_index": 11,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "hard_stop",
+      "phase": "before_sql",
+      "site_index": 14,
+      "sql": "INSERT INTO paper_events(at_utc,kind,payload) VALUES(?,?,?)"
+    },
+    {
+      "family": "hard_stop",
+      "phase": "after_sql",
+      "site_index": 17,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "hard_stop",
+      "phase": "after_sql",
+      "site_index": 19,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "hard_stop",
+      "phase": "before_sql",
+      "site_index": 22,
+      "sql": "INSERT OR REPLACE INTO paper_equity VALUES(?,?)"
+    },
+    {
+      "family": "hard_stop",
+      "phase": "after_commit",
+      "site_index": 25,
+      "sql": "COMMIT"
+    },
+    {
+      "family": "take_profit",
+      "phase": "before_sql",
+      "site_index": 0,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "take_profit",
+      "phase": "after_sql",
+      "site_index": 3,
+      "sql": "UPDATE paper_orders SET payload=?,status=CASE WHEN status='PARTIAL' THEN 'CANCELED' ELSE status END WHERE id=?"
+    },
+    {
+      "family": "take_profit",
+      "phase": "before_sql",
+      "site_index": 6,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "take_profit",
+      "phase": "before_sql",
+      "site_index": 8,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "take_profit",
+      "phase": "after_sql",
+      "site_index": 11,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "take_profit",
+      "phase": "before_sql",
+      "site_index": 14,
+      "sql": "INSERT INTO paper_events(at_utc,kind,payload) VALUES(?,?,?)"
+    },
+    {
+      "family": "take_profit",
+      "phase": "after_sql",
+      "site_index": 17,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "take_profit",
+      "phase": "after_sql",
+      "site_index": 19,
+      "sql": "UPDATE paper_state SET value=? WHERE key=?"
+    },
+    {
+      "family": "take_profit",
+      "phase": "before_sql",
+      "site_index": 22,
+      "sql": "INSERT OR REPLACE INTO paper_equity VALUES(?,?)"
+    },
+    {
+      "family": "take_profit",
+      "phase": "after_commit",
+      "site_index": 25,
+      "sql": "COMMIT"
+    }
+  ],
+  "state_compare": "EXACT_AUTHORITATIVE_JSON_EXCLUDING_MEASURED_RESULT_TIMING_AND_LEASE_AUDIT_METADATA",
+  "termination": "CHILD_OS_EXIT_73"
+}

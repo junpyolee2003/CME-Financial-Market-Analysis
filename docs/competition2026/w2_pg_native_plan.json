@@ -1,0 +1,30 @@
+{
+  "tolerances": {
+    "version": "w2.native.preregistered.v1",
+    "prediction_abs": 1e-12,
+    "prediction_relative": 0.0,
+    "cfa_abs": 1e-09,
+    "cfa_relative": 1e-09,
+    "technical_abs": 1e-09,
+    "technical_relative": 1e-09,
+    "discrete_required_fraction": 1.0,
+    "hashes_required_fraction": 1.0,
+    "reason": "Same Python arithmetic uses original snapshots; independently recomputed rolling moments allow rounding only."
+  },
+  "selection": "FIRST_EXISTING_OUTER_EVAL_TIMESTAMP_PER_FOLD",
+  "code_sha256": "0de48f12b43cb82ec3cbd1206b2cbcf354b43c32b27535050bacf810e37b3bfc",
+  "source_study_validation": {
+    "version": "w1.saved_r1.v1",
+    "development_rows": 4301,
+    "final_models_validated": 12,
+    "outer_models_validated": 72,
+    "final_models_inferred_on_training_past": 0,
+    "source_plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+    "source_report_hash": "37458d65d466dc6b68405a668c3d688e50a569e8fcf74ebbf3914cd8af70eef6",
+    "source_data_hash": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
+    "execution_permitted": false
+  },
+  "final_bundle_inference_count": 0,
+  "scope": "PREVIOUSLY_EXPOSED_DEVELOPMENT_WFO_REPLAY_NOT_INDEPENDENT_EVIDENCE",
+  "plan_hash": "21ddaa983f9be51303829d732527b891441885606ff5aa97bf4a46c8da1288fc"
+}

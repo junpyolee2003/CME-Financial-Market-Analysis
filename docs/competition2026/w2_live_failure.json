@@ -1,0 +1,49 @@
+{
+  "absent_bytes_relative_header": 110592,
+  "analyses": [
+    "diagnostics.json",
+    "raw_pages.json"
+  ],
+  "approved_models": 0,
+  "automatic_repair_or_retry_performed": false,
+  "bounded_stdlib_control": "../stdlib_growth/report.json",
+  "code_fix_proven": false,
+  "completed_logged_decisions": 1066,
+  "execution_permitted": false,
+  "external_requests": 0,
+  "failed_database_bytes": 14688256,
+  "failed_database_sha256": "f8a8684ff572d00a365c2721902f325cf4baf1edc86381f75dde21d7d8adcb2b",
+  "g_int3": "BLOCKED",
+  "journal_header_read_version": 2,
+  "journal_header_write_version": 2,
+  "last_completed_logged_decision_utc": "2026-09-30T16:50:00+00:00",
+  "latched_failure": {
+    "at_utc": "2026-10-17T05:31:44.441641+00:00",
+    "execution_permitted": false,
+    "sqlite_errorname": "SQLITE_CORRUPT",
+    "state": "REVIEW_REQUIRED"
+  },
+  "new_failure_proves_wal_full_not_sufficient_in_this_observed_environment": true,
+  "new_failure_source_commit_prefix": "c2c6fd4",
+  "observations": [
+    "New failure database uses WAL header versions 2/2, so historical rollback-journal mode alone does not explain both failures.",
+    "27 missing physical pages versus a consistent newer header are evidence of inconsistent stored bytes; they do not identify which write, truncation, process or filesystem mechanism caused it.",
+    "ManagedRuntime and SafeSQLite raised and persisted the blocking condition; no fallback empty DB, repair, replay retry or source-model changes were performed by this diagnostic task.",
+    "Short synthetic transaction crash tests passed but are insufficient evidence against this actual full replay failure."
+  ],
+  "pending_decision_database_state_not_sql_queryable": true,
+  "physical_page_count": 3586,
+  "raw_header_page_count": 3613,
+  "root_cause": "UNDETERMINED",
+  "same_app_failure_under_new_policy_observed": true,
+  "schema_version": "w2.additional_live_storage_failure.v1",
+  "status": "FAIL_CLOSED_STORAGE_BLOCKED",
+  "synchronous_policy": "FULL",
+  "syscall_trace": {
+    "escalation_or_bypass_attempted": false,
+    "observed_error": "PTRACE_TRACEME/PTRACE_SETOPTIONS Operation not permitted",
+    "status": "BLOCKED_BY_PTRACE_PERMISSION",
+    "tool_present": true,
+    "trace_records": 0
+  }
+}

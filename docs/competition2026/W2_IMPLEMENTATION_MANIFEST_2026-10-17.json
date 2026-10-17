@@ -1,0 +1,143 @@
+{
+  "version": "w2.implementation.manifest.v1",
+  "tested_source_commit": "edbb5212eb40c0f9983f5c6f54f9213f50925326",
+  "initial_code_commit": "c2c6fd4140e819e50366d24912f9ef215afae9a9",
+  "base_head": "d85e627834ac435d603d967d1b4cc32417c21697",
+  "branch": "competition-mnq-2026",
+  "source_files": {
+    ".github/workflows/mnq-competition.yml": {
+      "sha256": "f8fcfbc62eca0c9c0afed7bbd9af76f3648d95fc2dc82a3bcd8128d146a19574",
+      "bytes": 5317
+    },
+    "deploy/competition2026/w2/Dockerfile": {
+      "sha256": "e829a951c711cadc7b21677d353a5a0246dd614fc7808a6214ff34fced8d2fb0",
+      "bytes": 468
+    },
+    "deploy/competition2026/w2/README.md": {
+      "sha256": "805c4a8e94681b7dc60f4d4053bdaa4b1b05f8aa15c466eab55c8010edebcd3c",
+      "bytes": 6104
+    },
+    "deploy/competition2026/w2/compose.yaml": {
+      "sha256": "ea8b367b74cae73ca6b56791aa01ab9425afca9c368baf8780a726cbc411fefe",
+      "bytes": 1584
+    },
+    "deploy/competition2026/w2/preflight.sh": {
+      "sha256": "19092249b4565be2963259d715b55b1124d82712c4348ab6bf9081e3188c6a28",
+      "bytes": 142
+    },
+    "scripts/validate_w2_hybrid.py": {
+      "sha256": "71a39f38802131bc4ec0314a7f004dec7635929763c42f8a166c6b1efd98a8ea",
+      "bytes": 4989
+    },
+    "scripts/validate_w2_programgarden.py": {
+      "sha256": "84bebd675115151cfb9848cfa665966cba2bd211b72ae9d51d0947d026be4b46",
+      "bytes": 3202
+    },
+    "services/api/trading.py": {
+      "sha256": "d4afff92595efcdfc623eb93e436e619224e37a2fea2a6dc0672792bb7312eb0",
+      "bytes": 2222
+    },
+    "services/trading/bplus/w1/replay.py": {
+      "sha256": "9bdee81dd90ad6a4c9428e6887b0d64cd64f596370e0587b420e18ea55946f51",
+      "bytes": 8636
+    },
+    "services/trading/bplus/w2/__init__.py": {
+      "sha256": "7ae90b557998d857a7e244f2f4b61dfb7db99eb55e84f6ac9952aa6292a07b1f",
+      "bytes": 83
+    },
+    "services/trading/bplus/w2/__main__.py": {
+      "sha256": "256d3d321ca70d3d84ce9d2bd9392d34f8c1adce304a004c617270cee101294e",
+      "bytes": 91
+    },
+    "services/trading/bplus/w2/contracts.py": {
+      "sha256": "dbd15dc105bc3a530b618259d3203d879310ccfa02f549c1c8e0d2dd2aa45ef1",
+      "bytes": 2905
+    },
+    "services/trading/bplus/w2/coordinator.py": {
+      "sha256": "c288e475f527549d0b207b616e0893be0cc288ed11781d9603d727d9f2db61a7",
+      "bytes": 10502
+    },
+    "services/trading/bplus/w2/diagnostics.py": {
+      "sha256": "3552ad937e613f103c34e51ae4b29cf962862975e407fc4cfb5b965c399d0594",
+      "bytes": 8711
+    },
+    "services/trading/bplus/w2/faults.py": {
+      "sha256": "f99be58e43b5792dde83eb211f3eeeef9764fd30597d9ed6add7e387fa9a679f",
+      "bytes": 15615
+    },
+    "services/trading/bplus/w2/pg_native.py": {
+      "sha256": "f99d1a4b2c6dc9716410871a8d330b435a563a3a47e321ada3808d7381d02ff9",
+      "bytes": 12358
+    },
+    "services/trading/bplus/w2/portable.py": {
+      "sha256": "95cff58d623f6fa8e14365930ceb792a3e319580cbbe0f236c00799bb0cae490",
+      "bytes": 8251
+    },
+    "services/trading/bplus/w2/replay.py": {
+      "sha256": "c8ca3e18820c66070670123449640f32aedd60fa53fd0ad5be932f73909d5538",
+      "bytes": 2384
+    },
+    "services/trading/bplus/w2/server.py": {
+      "sha256": "9d8bd2db2141814aad7a1c8280c70d3a61bd4bdd2ba287b8757d6a093ae6ab75",
+      "bytes": 4139
+    },
+    "services/trading/bplus/w2/status.py": {
+      "sha256": "a600d63e105082298eb7a153686ce7743dcc734e95f52171009c5f1e04fd9174",
+      "bytes": 1542
+    },
+    "services/trading/bplus/w2/storage.py": {
+      "sha256": "e51d159f9622e4d01177bfd2222689802a63bf656760db1a9173b1416cf93c3d",
+      "bytes": 8515
+    },
+    "services/trading/bplus/w2/supervisor.py": {
+      "sha256": "51f65c3fe65afd886f9effa7e2082a604cefa5284de68b6c800404f1e6a5d418",
+      "bytes": 7840
+    },
+    "terminal/browser-tests/axis1.spec.ts": {
+      "sha256": "584df0f8feda35902ba638467d4db629b05d7076464e766f0e7497575243b4b3",
+      "bytes": 2481
+    },
+    "terminal/browser-tests/w2.spec.ts": {
+      "sha256": "ca95bd184c8f5ad93c7858e078085cb60287e5b0672a2a165845527a57fd732c",
+      "bytes": 651
+    },
+    "terminal/components/trading-workspace.tsx": {
+      "sha256": "230bf3a9b741c963b78ee4dbaa3cfb077a9fa77db2eacc24d5c679ad44f33c4f",
+      "bytes": 6792
+    },
+    "terminal/components/w2-panel.tsx": {
+      "sha256": "bbabf8e65b3fa70d839d13cb693bc6adf9100ca9e49f81421695373fa4bc6f10",
+      "bytes": 1857
+    },
+    "terminal/tests/w2.test.tsx": {
+      "sha256": "2c9d53ac40ace3a1393767ded41baf7deb7f5f682cf53c5f125d3f9720d7447b",
+      "bytes": 1278
+    },
+    "tests/trading/bplus/test_w2_contracts.py": {
+      "sha256": "a0bfa27a35b8fc962a80b4364c4f61bd726a5fb8848907f7239005a911e36511",
+      "bytes": 2129
+    },
+    "tests/trading/bplus/test_w2_coordinator.py": {
+      "sha256": "aa8e200c130a3dcbc365868e9063750cb72fb8684b39d309e68a629f6f4324fd",
+      "bytes": 15359
+    },
+    "tests/trading/bplus/test_w2_pg.py": {
+      "sha256": "f523c0f0ba159018c0ef710bc1fcdba1469b8f6081b2f67a1ccece662ef9e481",
+      "bytes": 4564
+    },
+    "tests/trading/bplus/test_w2_status.py": {
+      "sha256": "bedf73147bb9803a4701e24915002d2316012950a7257a9292cef678c2fcb2bc",
+      "bytes": 992
+    },
+    "tests/trading/bplus/test_w2_storage.py": {
+      "sha256": "21f44eed4a81568fd7d2f5e4223902335cc5a9b1859924b4d6bda8d40b1dffcc",
+      "bytes": 7357
+    }
+  },
+  "source_files_unchanged_after_tested_commit": true,
+  "execution_permitted": false,
+  "approved_models": 0,
+  "durability_gate": "BLOCKED_RECURRENT_SQLITE_CORRUPTION",
+  "cloud_status": "CLOUD_HOSTING_PENDING_COUPON",
+  "manifest_hash": "062abfbce95bff0b7ea96628f78b36114fe5b265843de1128af5dadc47742441"
+}
