@@ -1,0 +1,115 @@
+{
+  "version": "beta.research.corrected.v2",
+  "status": "PASS_ACCOUNTING_NOT_PROFITABILITY",
+  "source_package_sha256": "950474baa0a22c2820aa1afb1daf0240f789e4d45bda90ea5f745a2627e828e1",
+  "manifest_entries_verified": 226,
+  "source_models": {
+    "version": "w1.saved_r1.v1",
+    "development_rows": 4301,
+    "final_models_validated": 12,
+    "outer_models_validated": 72,
+    "final_models_inferred_on_training_past": 0,
+    "source_plan_hash": "1936faa5ad408a9f11784fc68866c416d3c68f325da9fb6e0c58a76658a16572",
+    "source_report_hash": "37458d65d466dc6b68405a668c3d688e50a569e8fcf74ebbf3914cd8af70eef6",
+    "source_data_hash": "55f685e4c1a6bb2e1247e166833ab267af1e27bc983b840b01883df6ceec572c",
+    "execution_permitted": false
+  },
+  "report_hash": "02a5f6005183cdd119667093578860d6e14b1594ef035b0fb24f3ea93f2b67e7",
+  "plan_hash": "5a08d93892c4c836b8ef87ac2c7355efc1b1dc8befd76aaa832ca698fbf51573",
+  "experiments": 37,
+  "rows_per_model": 2325,
+  "fixed_policy_results": [
+    {
+      "family": "TREND",
+      "trades": 49,
+      "net_usd": 132.5,
+      "mdd_fraction": 0.0016000000000000458,
+      "cvar95_loss_usd": 62.833333333333336,
+      "losing_folds": 3,
+      "same_path_costs": {
+        "1": 132.5,
+        "2": -14.5,
+        "4": -308.5
+      }
+    },
+    {
+      "family": "BREAKOUT",
+      "trades": 8,
+      "net_usd": -68.0,
+      "mdd_fraction": 0.0006150000000000322,
+      "cvar95_loss_usd": 60.0,
+      "losing_folds": 3,
+      "same_path_costs": {
+        "1": -68.0,
+        "2": -92.0,
+        "4": -140.0
+      }
+    },
+    {
+      "family": "PULLBACK",
+      "trades": 8,
+      "net_usd": -133.5,
+      "mdd_fraction": 0.0009448629948657361,
+      "cvar95_loss_usd": 64.5,
+      "losing_folds": 4,
+      "same_path_costs": {
+        "1": -133.5,
+        "2": -157.5,
+        "4": -205.5
+      }
+    },
+    {
+      "family": "MEAN_REVERSION",
+      "trades": 4,
+      "net_usd": -123.0,
+      "mdd_fraction": 0.0014099788503172395,
+      "cvar95_loss_usd": 66.5,
+      "losing_folds": 1,
+      "same_path_costs": {
+        "1": -123.0,
+        "2": -135.0,
+        "4": -159.0
+      }
+    },
+    {
+      "family": "NO_TRADE",
+      "trades": 0,
+      "net_usd": 0,
+      "mdd_fraction": 0.0,
+      "cvar95_loss_usd": null,
+      "losing_folds": 0,
+      "same_path_costs": {
+        "1": 0,
+        "2": 0,
+        "4": 0
+      }
+    },
+    {
+      "family": "PORTFOLIO",
+      "trades": 55,
+      "net_usd": -97.0,
+      "mdd_fraction": 0.002054969175462329,
+      "cvar95_loss_usd": 65.0,
+      "losing_folds": 3,
+      "same_path_costs": {
+        "1": -97.0,
+        "2": -262.0,
+        "4": -592.0
+      }
+    }
+  ],
+  "independent_oos_rows": 0,
+  "approved_models": 0,
+  "approved_strategies": 0,
+  "execution_permitted": false,
+  "supersedes": "W1 v1 STRATEGY ECONOMICS ONLY; archived receipts unchanged",
+  "limits": [
+    "ALREADY_EXPOSED_DEVELOPMENT_WFO",
+    "SOURCE_NOT_PIT_CERTIFIED",
+    "RESEARCH_FEE_MARGIN_AND_BAR_FILL_ASSUMPTIONS",
+    "NO_REAL_NEWS_OR_NQ_CONTINUOUS",
+    "NO_FULL_CPLUS_OR_G5_APPROVAL",
+    "ENSEMBLE_PROBABILITY_NOT_SEPARATELY_CALIBRATED",
+    "LCB_NORMAL_APPROXIMATION_NOT_DEPENDENCE_ADJUSTED"
+  ]
+}

@@ -14,6 +14,8 @@ from jsonschema import Draft202012Validator
 from ..validation import content_hash
 from .audit_verify import verify
 from .replay import logical_digest
+from ..w2.replay import EXPECTED_CORE, EXPECTED_FORECAST
+from ..w2.storage import sha256
 
 REPLAY_STATUS = "PASS_FINITE_REPLAY_NOT_G_INT3_APPROVAL"
 SCHEMA = Path(__file__).resolve().parents[4] / "docs/competition2026/decision.schema.json"
@@ -37,6 +39,9 @@ def build_handoff(report, audit, original, snapshot, restored, *, repo_commit, r
              report.get("approved_models") == 0 and report.get("real_forward_rows") == 0,
              "RESEARCH_ONLY_LOCK_REQUIRED")
     replay = report.get("replay", {})
+    _require(replay.get('core_result_hash') == EXPECTED_CORE and
+             replay.get('forecast_trajectory_hash') == EXPECTED_FORECAST,
+             'FROZEN_CORE_FORECAST_HASH_REQUIRED')
     _require(replay.get("actual_archive_rows_processed") == 2325 and
              replay.get("no_trade_decisions") == 2325 and
              replay.get("saved_model_forecasts") == 27900 and
@@ -132,6 +137,14 @@ def create(root, repo_commit):
                 "snapshot.sqlite3", "restored_qa.sqlite3"]
     _require(all((root / name).is_file() for name in required), "COMPLETE_ARTIFACTS_REQUIRED")
     report = json.loads((root / "w3_report.json").read_text())
+    manifest_path = root / 'snapshot.sqlite3.manifest.json'
+    _require(manifest_path.is_file(), 'SNAPSHOT_MANIFEST_REQUIRED')
+    manifest = json.loads(manifest_path.read_text())
+    _require(manifest == report.get('snapshot') and
+             manifest.get('scope') == 'OFFLINE_QA_RESTORE_ONLY' and
+             manifest.get('sha256') == sha256(root / 'snapshot.sqlite3') and
+             manifest.get('bytes') == (root / 'snapshot.sqlite3').stat().st_size,
+             'SNAPSHOT_IDENTITY_MISMATCH')
     audit = verify(root / "transactions.audit.jsonl")  # reverify, don't trust stale receipt
     states = [logical_digest(root / name) for name in
               ("RETROSPECTIVE.sqlite3", "snapshot.sqlite3", "restored_qa.sqlite3")]
@@ -162,3 +175,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

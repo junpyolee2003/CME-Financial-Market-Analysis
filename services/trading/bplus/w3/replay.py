@@ -25,7 +25,7 @@ def logical_digest(path):
     finally:db.close()
 
 
-def run(study,archive,out,*,lifetime=True,limit=None,ledger_root=None,integrity_every=100):
+def run(study,archive,out,*,lifetime=True,limit=None,ledger_root=None,integrity_every=100,on_progress=None):
     out=Path(out);study=Path(study);archive=Path(archive);runtimes=[]
     plan=json.loads((study/'plan.json').read_text())
     ledger_root=Path(ledger_root) if ledger_root else out
@@ -40,7 +40,7 @@ def run(study,archive,out,*,lifetime=True,limit=None,ledger_root=None,integrity_
         runtimes.append(r);return r
     scope='VOLATILE_CONTROL' if str(ledger_root.resolve()).startswith('/dev/shm/') else 'WORKSPACE_MOUNT_LOCAL_REPLAY'
     try:
-        result=replay(study,archive,out,limit=limit,runtime_factory=factory)
+        result=replay(study,archive,out,limit=limit,runtime_factory=factory,on_progress=on_progress)
         runtime=runtimes[0];final=runtime.store.checkpoint()
         if limit is None and (result['actual_archive_rows_processed']!=2325 or result['core_result_hash']!=EXPECTED_CORE or result['forecast_trajectory_hash']!=EXPECTED_FORECAST):raise AssertionError('W3_FROZEN_CORE_OR_FORECAST_MISMATCH')
         before=logical_digest(ledger)
@@ -81,3 +81,4 @@ if __name__=='__main__':
     p.add_argument('--ledger-root');p.add_argument('--integrity-every',type=int,default=100)
     a=p.parse_args();r=run(a.study,a.archive,a.out,lifetime=not a.per_transaction,limit=a.limit,ledger_root=a.ledger_root,integrity_every=a.integrity_every)
     print(json.dumps({k:r[k] for k in ('status','scope','complete_replay','lifetime_connection','report_hash')},indent=2))
+

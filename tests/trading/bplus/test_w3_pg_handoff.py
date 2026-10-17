@@ -7,11 +7,14 @@ from jsonschema import Draft202012Validator
 
 from services.trading.bplus.w3.pg_handoff import build_handoff, SCHEMA
 from services.trading.bplus.validation import content_hash
+from services.trading.bplus.w2.replay import EXPECTED_CORE, EXPECTED_FORECAST
 
 
 def evidence():
     state = {"hash": "1" * 64, "table_rows": {"paper_events": 2325, "paper_orders": 0}}
     replay = {
+        'core_result_hash': EXPECTED_CORE,
+        'forecast_trajectory_hash': EXPECTED_FORECAST,
         "source": {"source_data_hash": "2" * 64},
         "actual_archive_rows_processed": 2325,
         "no_trade_decisions": 2325,
@@ -99,3 +102,14 @@ def test_bad_commit_and_non_utc_clock_rejected():
     with pytest.raises(ValueError, match="UTC_TIMESTAMP"):
         build_handoff(report, audit, state, state, state,
                       repo_commit="4"*40, recorded_at_utc="2026-10-17T17:00:00+09:00")
+
+
+@pytest.mark.parametrize('key', ['core_result_hash', 'forecast_trajectory_hash'])
+def test_recomputed_report_hash_cannot_replace_frozen_trajectory(key):
+    report, audit, state = evidence()
+    report['replay'][key] = '0'*64
+    report['report_hash'] = content_hash({k:v for k,v in report.items() if k!='report_hash'})
+    with pytest.raises(ValueError, match='FROZEN_CORE_FORECAST'):
+        build_handoff(report, audit, state, state, state,
+                      repo_commit='4'*40, recorded_at_utc='2026-10-17T08:00:00Z')
+

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from programgarden import WorkflowExecutor
-from services.trading.bplus.w3.runtime import InstrumentedRuntime
+from services.trading.bplus.w3.supervisor import open_runtime
 from services.trading.bplus.w3.audit_verify import verify
 from services.trading.bplus.w2.server import LoopbackServer, context_to_wire
 from services.trading.bplus.w2.contracts import make_request
@@ -27,7 +27,7 @@ async def main():
     with tempfile.TemporaryDirectory(prefix="w3-pg-hybrid-") as directory:
         path = Path(directory)
         ledger = path / "synthetic_qa.sqlite3"
-        runtime = InstrumentedRuntime(
+        runtime = open_runtime(
             ledger, role="SYNTHETIC_QA", owner="W3-PG-OFFLINE-QA",
             now=T, initialize=True, registry=[qa_registry()],
             lease_seconds=3600, integrity_every=100,
@@ -130,7 +130,8 @@ async def main():
             "broker_nodes": 0, "external_account_requests": 0,
             "external_orders": 0, "model_approvals": 0,
             "desktop_import_verified": False, "hosted_programgarden_verified": False,
-            "w3_operational_supervisor_integrated": False,
+            "versioned_store_entrypoint": "w3.supervisor.open_runtime",
+            "actual_supervisor_cli_executed": False,
             "execution_permitted": False,
         }
         result["receipt_hash"] = content_hash(result)
@@ -139,3 +140,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
