@@ -1,0 +1,48 @@
+"""Offline fail-closed diagnostics tests; no brokerage network."""
+import unittest
+from datetime import datetime,timedelta,timezone
+from services.trading.bplus.minute_diagnostics import MinuteDiagnostics
+from services.trading.bplus.work15.features import validate_observation
+
+UTC=timezone.utc
+def tick(at,price="24000",size="1",cum="1"):
+    k=at.astimezone(__import__("zoneinfo").ZoneInfo("Asia/Seoul"))
+    return {"header":{"tr_cd":"OVC"},"body":{
+        "symbol":"MNQZ26","curpr":price,"kordate":k.strftime("%Y%m%d"),
+        "kortm":k.strftime("%H%M%S"),"ovsdate":"20261019","trdq":size,"totq":cum}}
+
+class MinuteTests(unittest.TestCase):
+    def setUp(self):
+        self.start=datetime(2026,10,19,0,0,tzinfo=UTC)
+        self.d=MinuteDiagnostics("MNQZ26")
+        self.d.connect(self.start)
+    def test_no_partial(self):
+        self.assertEqual(self.d.candidate(self.start+timedelta(minutes=1),self.start+timedelta(seconds=65))["status"],"BLOCKED")
+    def test_offline_candidate_not_certified(self):
+        a=self.start+timedelta(seconds=2)
+        b=self.start+timedelta(minutes=1,seconds=2)
+        self.assertEqual(self.d.add(tick(a),a)["status"],"ACCEPTED")
+        self.assertEqual(self.d.add(tick(b,cum="2"),b)["status"],"ACCEPTED")
+        out=self.d.candidate(self.start+timedelta(minutes=1),b+timedelta(seconds=2))
+        self.assertEqual(out["status"],"UNCERTIFIED_CANDIDATE")
+        self.assertFalse(out["provider_clock_verified"])
+        self.assertFalse(out["execution_permitted"])
+    def test_duplicate(self):
+        a=self.start+timedelta(seconds=2)
+        self.d.add(tick(a),a)
+        self.assertEqual(self.d.add(tick(a),a)["status"],"DUPLICATE")
+    def test_counter_gap(self):
+        a=self.start+timedelta(seconds=2)
+        b=self.start+timedelta(seconds=3)
+        self.d.add(tick(a),a)
+        self.d.add(tick(b,cum="4"),b)
+        self.assertEqual(self.d.candidate(self.start+timedelta(minutes=1),self.start+timedelta(seconds=65))["status"],"BLOCKED")
+    def test_work15_guard(self):
+        observation={"kind":"bar","contract":"MNQZ26","source":"LS_DEMO",
+          "start_at":self.start.isoformat(),"received_at":(self.start+timedelta(minutes=1)).isoformat(),
+          "completed":True,"actual_contract":True,"provider_clock_verified":False,
+          "roll_verified":False,"open":24000,"high":24000,"low":24000,"close":24000,"volume":1}
+        with self.assertRaisesRegex(ValueError,"CLOCK_OR_ROLL_NOT_VERIFIED"):
+            validate_observation(observation,self.start+timedelta(minutes=2))
+if __name__=="__main__":
+    unittest.main()
