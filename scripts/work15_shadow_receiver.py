@@ -10,6 +10,9 @@ import json
 import logging
 import random
 import websockets
+import httpx
+from services.trading.ls_mnq_history import fetch_page
+from services.trading.bplus.work15.minute_chart_bridge import crosscheck
 from services.trading.ls_mnq_ws_probe import read_demo_credentials,read_demo_token,subscription,DEMO_WS_URL
 from services.trading.bplus.minute_diagnostics import MinuteDiagnostics
 
@@ -67,8 +70,19 @@ async def run(contract="MNQZ26"):
                         last_end=end
                         r=d.candidate(end,stamp)
                         print(json.dumps({"event":"MINUTE_DIAGNOSTIC",**r},ensure_ascii=False),flush=True)
-                        # Absolutely no /v1/observations POST until clock/roll and
-                        # independently confirmed OHLCV are implemented and verified.
+                        if r.get("status")=="UNCERTIFIED_CANDIDATE":
+                            try:
+                                def read_chart():
+                                    with httpx.Client(timeout=8,follow_redirects=False,trust_env=False) as client:
+                                        return fetch_page(client,token,contract,None,"",12)
+                                page=await asyncio.to_thread(read_chart)
+                                checked=crosscheck(r,page["rows"],contract=contract,received_at=now())
+                                print(json.dumps({"event":"MINUTE_CHART_CROSSCHECK",**checked}),flush=True)
+                            except (httpx.HTTPError,ValueError,KeyError,TypeError):
+                                print(json.dumps({"event":"MINUTE_CHART_CROSSCHECK","status":"BLOCKED",
+                                    "reason":"CHART_READ_FAILED","execution_permitted":False}),flush=True)
+                        # Do not POST /v1/observations: official clock attestation and
+                        # verified contract roll remain missing, despite matching OHLCV.
                         # Bounded memory: restart each session after 2 hours.
                     if d.connected_at and (stamp-d.connected_at).total_seconds()>7200:
                         raise RuntimeError("BOUNDED_SESSION_RECONNECT")
