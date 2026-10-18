@@ -41,8 +41,12 @@ def crosscheck(candidate, chart_rows, *, contract, received_at):
         if normalized["quarantined"] or len(rows)!=1:
             return blocked("UNRESOLVED_CHART_CLOCK_OR_ROW")
         row=rows[0]
-        if any(Decimal(str(row[k]))!=Decimal(str(candidate[k])) for k in KEYS):
-            return blocked("OVC_CHART_OHLCV_MISMATCH")
+        differences={k: {"ovc":candidate[k],"chart":row[k]} for k in KEYS
+                     if Decimal(str(row[k]))!=Decimal(str(candidate[k]))}
+        if differences:
+            return {"status":"BLOCKED","reason":"OVC_CHART_OHLCV_MISMATCH",
+                    "contract":contract,"bar_close_time_utc":end.isoformat(),
+                    "differences":differences,"execution_permitted":False}
         return {"status":"MATCHED_RESEARCH_ONLY","contract":contract,
                 "bar_close_time_utc":end.isoformat(),
                 "chart_clock_policy":row["clock_policy"],
