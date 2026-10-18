@@ -1,0 +1,25 @@
+[
+  {
+    "status": "fulfilled",
+    "value": {
+      "endpoint": "git/ref/heads/work12-multimodel-benchmark-20261018",
+      "sha": "fcb4ae7244ab25d6eb002ad05cffa12a0e916f87"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "endpoint": "git/ref/heads/work13-integrated-multimodal-research-20261018",
+      "sha": "51a3328c62e30beb534dd9f8b9de1d2af3f863a1"
+    }
+  },
+  {
+    "status": "fulfilled",
+    "value": {
+      "endpoint": "pulls/4",
+      "draft": true,
+      "state": "open",
+      "head": "1071f8bf5bbcd2b33479875764c8b03627403de3"
+    }
+  }
+]

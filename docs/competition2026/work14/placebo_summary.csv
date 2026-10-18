@@ -1,0 +1,4 @@
+candidate_id,repeats,actual_net,random_side_mean,random_side_p025,random_side_p975,monte_carlo_one_sided_p,multiple_search_corrected,independent,diagnostic_only
+linear_PM_h240_meta,200,4306.5,-1340.525,-7881.0875,4898.912500000001,0.05472636815920398,False,False,True
+linear_PM_h60_meta,200,4065.0,-3343.685,-7673.8125,541.0750000000004,0.004975124378109453,False,False,True
+linear_P_h240_net,200,2862.5,620.0,-3239.075,4430.050000000001,0.08955223880597014,False,False,True

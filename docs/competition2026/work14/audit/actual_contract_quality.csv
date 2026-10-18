@@ -1,0 +1,3 @@
+symbol,rows,unique_labels,invalid_ohlcv,invalid_tick,non_one_minute_steps,naive_missing_minutes,label_start,label_end,raw_sha256,hash_matches_prior,provider_clock_verified,roll_chain_verified,first_live_receipt
+NQZ26,3600,3600,0,0,2,120.0,20261014020100,20261016160000,e953239c77ddb45fb972345b52b57f3cf4e5d280586b991b02957eb2c24d0f24,True,False,False,False
+MNQZ26,360,360,0,0,0,0.0,20261016100100,20261016160000,c0721ca93a8331568b62ab3f59de882a667f510b6d93d5f92e7d6b4c0f3531be,True,False,False,False

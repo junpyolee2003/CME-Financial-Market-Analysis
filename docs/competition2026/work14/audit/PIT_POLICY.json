@@ -1,0 +1,27 @@
+{
+  "removed_sources": [
+    "DGS10",
+    "DGS2",
+    "VIXCLS",
+    "DTWEXBGS",
+    "T10YIE",
+    "BAMLH0A0HYM2",
+    "DFF",
+    "WALCL",
+    "VXNCLS",
+    "CFTC_NQ_209742"
+  ],
+  "removed_feature_count": 40,
+  "retained_vintage_series": 11,
+  "retained_feature_count": 44,
+  "date_vintage_known": true,
+  "intraday_first_receipt_verified": false,
+  "latest_snapshot_repair_by_lag_claimed": false,
+  "release_calendar_latest_fields_used": false,
+  "retrospective_regime_labels_used": false,
+  "first_mode": "First releases only, does not falsely insert later revisions",
+  "vintage_mode": "All recorded versions update state only from their recorded vintage day; newest observation remains state even if older observations revised",
+  "availability": "NEXT AMERICA/NEW_YORK MIDNIGHT AFTER VINTAGE DATE; conservative whole-day use, not official publication/receipt clock reconstruction",
+  "price_note": "restricted controls original price features retained for isolation; minute_only and all EV variants also remove15 unverified supplier daily features",
+  "independent_validation": false
+}

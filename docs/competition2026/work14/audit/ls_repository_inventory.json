@@ -1,0 +1,102 @@
+[
+  {
+    "path": "docs/competition2026/LOCAL_LS_NQ_API_EVIDENCE_2026-10-17.md",
+    "sha": "2befe4048b16b02128807ee536cbc48cbf684655",
+    "size": 3684
+  },
+  {
+    "path": "docs/competition2026/LOCAL_LS_PAGINATED_NQ_MNQ_SUCCESS_2026-10-17.md",
+    "sha": "26fb4d9d647ec3f00abc6617bec84bb9a27c1813",
+    "size": 2351
+  },
+  {
+    "path": "docs/competition2026/WORK3_AFTER_LOCAL_LS_CAPTURE_2026-10-17.md",
+    "sha": "e36069008146e4e07c0c4ef5d2e2b468729acf2d",
+    "size": 2551
+  },
+  {
+    "path": "docs/competition2026/s04/ls_mnq_capture.json",
+    "sha": "7dcabf097ad8d762e2b52640a9a60096a647f8e1",
+    "size": 463
+  },
+  {
+    "path": "docs/competition2026/s04/ls_nq_capture.json",
+    "sha": "b1e673cde4f5587f474dfa4a308dd991d7f02238",
+    "size": 456
+  },
+  {
+    "path": "docs/competition2026/work3/ls_nq_mnq_sanitized_audit_2026-10-17.json",
+    "sha": "b81108aa41221224cd4b69961e4edd178b899a78",
+    "size": 3728
+  },
+  {
+    "path": "docs/competition2026/work7/actual_ls_research.json",
+    "sha": "8c89789c958a2f07a4e3a87dc855061fc9cdbbc6",
+    "size": 24321
+  },
+  {
+    "path": "scripts/work9_ls_forward.py",
+    "sha": "f755f47757b0fb10091449afa639382c9fe02022",
+    "size": 13059
+  },
+  {
+    "path": "services/trading/ls_auth_probe.py",
+    "sha": "29e24d0145a2924923f0e6192974b31b6b5ebcff",
+    "size": 4050
+  },
+  {
+    "path": "services/trading/ls_bulk_diagnostic.py",
+    "sha": "2fa795b06f1025c3ccd370a2778e1712f27ccf3e",
+    "size": 11279
+  },
+  {
+    "path": "services/trading/ls_mnq_audit.py",
+    "sha": "0d9165a7de1454b474f6bab681b21c5d48186e05",
+    "size": 14012
+  },
+  {
+    "path": "services/trading/ls_mnq_dataset_release.py",
+    "sha": "8f9a662d39b59f316d8dcf54b930e500e99dadc8",
+    "size": 9888
+  },
+  {
+    "path": "services/trading/ls_mnq_final_gate.py",
+    "sha": "f57b8538f0f6806fdaa552c959896d1c419776e8",
+    "size": 16134
+  },
+  {
+    "path": "services/trading/ls_mnq_history.py",
+    "sha": "c48034a5a72d7d1ec33bcbafe973faf14aad14ef",
+    "size": 26966
+  },
+  {
+    "path": "services/trading/ls_mnq_probe.py",
+    "sha": "ead7853ce80c722bfd1653651754f20712618320",
+    "size": 5671
+  },
+  {
+    "path": "services/trading/ls_mnq_quote_probe.py",
+    "sha": "9c7dd0281cba9bb69cbdc14cd51ae9b41fefc323",
+    "size": 5012
+  },
+  {
+    "path": "services/trading/ls_mnq_strict_validation.py",
+    "sha": "737715eeb175ec9eedc8b0909d98c8a57650db69",
+    "size": 19006
+  },
+  {
+    "path": "services/trading/ls_mnq_tick_crosscheck.py",
+    "sha": "65771eace9437d2255f5e7d404363a9c47feddf5",
+    "size": 9046
+  },
+  {
+    "path": "services/trading/ls_mnq_time_gate.py",
+    "sha": "245713522cde6a6b8a1f81e94c22d5185ffdb3ad",
+    "size": 9205
+  },
+  {
+    "path": "services/trading/ls_mnq_ws_probe.py",
+    "sha": "fdb3c3633c6e29dafc5abeaf1ef43658fe49e11d",
+    "size": 9621
+  }
+]

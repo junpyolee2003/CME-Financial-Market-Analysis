@@ -1,0 +1,29 @@
+{
+  "status": {
+    "IMPLEMENTED": true,
+    "TRAINED": true,
+    "BACKTESTED": true,
+    "REPRODUCED": true,
+    "INDEPENDENT_VALIDATED": false,
+    "APPROVED": false
+  },
+  "policies": 30,
+  "main_cost_scenarios": 90,
+  "new_saved_models": 290,
+  "recorded_estimator_fit_calls": 750,
+  "fresh_training_fit_calls": 9,
+  "fresh_account_scenarios": 3348,
+  "random_side_scenarios": 600,
+  "prediction_reproduction_groups": 135,
+  "full_ledger_reproduction_scenarios": 90,
+  "fresh_window_reproduction_scenarios": 81,
+  "pit_prefix_checks": 55,
+  "approved_strategies": 0,
+  "independently_validated": 0,
+  "orders": 0,
+  "paid_deployments": 0,
+  "competition": "2026-10-19 to 2026-11-13",
+  "weekly_goal": 2,
+  "forced_trades": 0,
+  "2025_holdout": false
+}

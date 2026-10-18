@@ -1,0 +1,9 @@
+{
+  "prediction_groups": 135,
+  "full_ledger_scenarios": 90,
+  "passed": true,
+  "max_prediction_difference": 0.0,
+  "max_ledger_difference": 0.0,
+  "INDEPENDENT_VALIDATED": false,
+  "APPROVED": false
+}

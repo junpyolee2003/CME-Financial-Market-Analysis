@@ -1,0 +1,96 @@
+{
+  "version": "work14.selective.v1",
+  "base_sha": "51a3328c62e30beb534dd9f8b9de1d2af3f863a1",
+  "candidates": [
+    [
+      "linear_PM_h240_meta",
+      "PM",
+      240,
+      "meta"
+    ],
+    [
+      "linear_PM_h60_meta",
+      "PM",
+      60,
+      "meta"
+    ],
+    [
+      "linear_P_h240_net",
+      "P",
+      240,
+      "net"
+    ]
+  ],
+  "variants": [
+    "original",
+    "restricted_first",
+    "restricted_vintage",
+    "minute_only",
+    "top24",
+    "ev_cal",
+    "ev_vol",
+    "ev_target",
+    "ev_half",
+    "selected"
+  ],
+  "competition_weeks": [
+    [
+      "2026-10-19",
+      "2026-10-23"
+    ],
+    [
+      "2026-10-26",
+      "2026-10-30"
+    ],
+    [
+      "2026-11-02",
+      "2026-11-06"
+    ],
+    [
+      "2026-11-09",
+      "2026-11-13"
+    ]
+  ],
+  "weekly_goal": 2,
+  "goal_is_not_forced": true,
+  "frequency_reward": 0,
+  "folds": [
+    [
+      "2023H2",
+      "2023-07-01",
+      "2024-01-01"
+    ],
+    [
+      "2024H1",
+      "2024-01-01",
+      "2024-07-01"
+    ],
+    [
+      "2024H2",
+      "2024-07-01",
+      "2025-01-01"
+    ],
+    [
+      "2025H1",
+      "2025-01-01",
+      "2025-07-01"
+    ],
+    [
+      "2025H2",
+      "2025-07-01",
+      "2025-12-13"
+    ]
+  ],
+  "base_training": "same Work13 55% chronological inner / mature OOF, 90d validation, five WFO folds",
+  "ev_training": "first 60% of OOF mature labels train win-probability and netR; remaining 40% fits Platt calibration and payoff estimates; all before outer cutoff",
+  "macro_policy": "11 ALFRED first-release or all-vintage states only, usable NEXT America/New_York calendar midnight; no snapshot, rule CFTC, latest release-calendar values; daily vintage evidence, NOT verified intraday receipts",
+  "improvement_prices": "minute-derived only: remove ALL supplier d_ price features; restricted macro controls retain original price features for isolation",
+  "selection": "baseline restricted controls use exact Work13 3 gates on base-cost validation; EV alternatives gate [0,.05,.10] netR extra margin beyond 4x modeled cost, maximize validation 4x netUSD-.25*MDD, HOLD if <=0; selected chooses ev_cal/ev_vol/ev_target/ev_half using same validation utility",
+  "feature_selection": "top24 absolute f-stat of longR-shortR in INNER train only, reused for outer; no full-data ranking",
+  "exits": "baseline stop1.5 ATR target3 ATR horizon h; ev_target target2.25 ATR; ev_half h/2; separate executable labels and trained base/meta for alternate exits",
+  "constraints": "1 MNQ $2/point continuous NQ proxy; unchanged Work12 risk and quarterly blocks; costs roundtrip2/4/8 points; no actual orders",
+  "holdout": "2023-2025 all DEVELOPMENT_REUSED; LS October2026 small sample already inspected, data QA only; independent validation impossible with available data",
+  "approved": 0,
+  "execution_permitted": false,
+  "selection_after_test_forbidden": true
+}

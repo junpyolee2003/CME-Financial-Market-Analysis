@@ -1,0 +1,4 @@
+candidate_id,fold,variant,train_rows,prediction_rows,estimator_fit_calls,max_abs_difference,passed
+linear_PM_h240_meta,2025H2,restricted_vintage,38884,128,3,0.0,True
+linear_PM_h60_meta,2025H2,restricted_vintage,38888,128,3,0.0,True
+linear_P_h240_net,2025H2,restricted_vintage,38884,128,3,0.0,True

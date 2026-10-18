@@ -1,0 +1,33 @@
+{
+  "status": "BLOCKED_MISSING_DEMO_CREDENTIALS",
+  "new_authenticated_requests": 0,
+  "orders": 0,
+  "account_requests": 0,
+  "raw_archive_recovered": true,
+  "paired_labels": 360,
+  "spread_min": -1.75,
+  "spread_max": 2.25,
+  "spread_mean": 0.018055555555555554,
+  "spread_median": 0.0,
+  "spread_abs_p95": 1.0,
+  "raw_bid_ask_rows": 0,
+  "actual_fills_rows": 0,
+  "contracts": [
+    "NQZ26",
+    "MNQZ26"
+  ],
+  "multiple_expiries": false,
+  "rollover_verified": false,
+  "clock_policy": "CHICAGO_END_RESEARCH_CONVENTION_ACCEPTED_IN_WORK7_NOT_PROVIDER_ATTESTED",
+  "independent_profit_validation": false,
+  "reason": "Only 360 MNQ minutes, previously used in Work3/7, no multimonth roll or historical bid/ask; cannot validate 2023-25 proxy executions",
+  "api_capabilities": {
+    "o3101": "master",
+    "o3105": "current contract quote",
+    "o3106": "bid ask",
+    "o3103/o3123": "minute charts",
+    "o3116/o3136": "ticks",
+    "OVC": "trade stream"
+  },
+  "execution_permitted": false
+}
