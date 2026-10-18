@@ -32,7 +32,8 @@ def subscription(token: str, contract: str) -> dict:
         raise ValueError("INVALID_OAUTH_TOKEN_OR_CONTRACT")
     return {
         "header": {"token": token, "tr_type": "3"},
-        "body": {"tr_cd": TR_CODE, "tr_key": contract},
+        # LS DEMO OVC requires an 8-character tr_key (right-padded with spaces).
+        "body": {"tr_cd": TR_CODE, "tr_key": contract.ljust(8)},
     }
 
 
