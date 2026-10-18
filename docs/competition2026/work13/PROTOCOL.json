@@ -1,0 +1,54 @@
+{
+  "version": "work13.integrated.v1",
+  "base_sha": "fcb4ae7244ab25d6eb002ad05cffa12a0e916f87",
+  "groups": [
+    "P",
+    "PM",
+    "PN",
+    "PMN",
+    "R",
+    "H"
+  ],
+  "control_group": "PMN_core (11 ALFRED first-release + CFTC rule-date; receipt still unverified)",
+  "algorithms": [
+    "regularized linear",
+    "LightGBM"
+  ],
+  "not_retrained_families": "Original 9 Work12 families restored, directions audited, original results retained. New research retrains 2 selected algorithm families across new structural objectives; no claim of 9 new families.",
+  "horizons_minutes": [
+    30,
+    60,
+    240
+  ],
+  "decision_frequency_minutes": 15,
+  "targets": [
+    "direction",
+    "two executable barrier net-R regressors",
+    "LONG/SHORT/HOLD triple barrier",
+    "OOF meta-label net-positive filter"
+  ],
+  "barriers": "1.5x completed 5m ATR stop, 3x target; same Work12 tick rounding and stop-first",
+  "cost_points_roundtrip": [
+    2,
+    4,
+    8
+  ],
+  "capital_usd": 100000,
+  "contracts": 1,
+  "risk_limits": "Work12 common engine 1000 USD per-entry and per-session cap, 10000 USD hard-loss lock",
+  "validation_selection": "90 days preceding test; best of 3 predeclared gates using net USD minus .25x MDD; HOLD if all <=0",
+  "OOF": "Base trained before 55% chronological cutoff of outer training span; mature OOF labels train meta/hybrid; H secondary chronological split for meta predictions",
+  "outer_training_cutoff": "test start minus 90 days; every head label_end strictly before cutoff",
+  "maximum_signal_horizon_purge": "fixed horizon+1 minute, or later actual gap censor end",
+  "primary_new_strategies": 144,
+  "extra_core_control_strategies": 24,
+  "main_cost_cohort_rows_expected": 1008,
+  "cohorts": "full test and matched both archive prior24h activity; P PM PN PMN use identical calendar decision eligibility; matched tests use same mask for all",
+  "not_pristine_holdout": true,
+  "source_uncertainty": "continuous NQ to MNQ $2/point research proxy, no real MNQ contracts/quotes/roll receipts; latest macro extension not PIT",
+  "approved": 0,
+  "execution_permitted": false,
+  "orders": 0,
+  "paid_deployments": 0,
+  "predeclared_sensitivity": "LightGBM h60: frozen weights/gates, news publication delay 0/15/30min vs main5; macro extra7d vs main; no sensitivity-based model promotion"
+}

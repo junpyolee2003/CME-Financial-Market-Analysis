@@ -1,0 +1,42 @@
+{
+  "requested_sha": "fcb4ae7244ab25d6eb002ad0fcffa12a0e916f87",
+  "actual_sha": "fcb4ae7244ab25d6eb002ad05cffa12a0e916f87",
+  "tree_sha": "8081251fdaedced8520a78fa24245e7d5bb92015",
+  "reason": "one-character typo in user handoff; confirmed exact named Work12 branch head and parent ab33a4296b871b6f0e9fc8d3eee4a9d75be76439; ZIP core Git blob hashes identical",
+  "core_blobs": [
+    {
+      "path": "services/trading/bplus/work12/backtest.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c73a3488dfc18da597abe44c5b05252ac7637cae",
+      "size": 9062,
+      "url": "https://api.github.com/repos/junpyolee2003/CME-Financial-Market-Analysis/git/blobs/c73a3488dfc18da597abe44c5b05252ac7637cae"
+    },
+    {
+      "path": "services/trading/bplus/work12/data.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e9379a4dbb0f81c75adf9f33c4341a08caf3fc4",
+      "size": 16704,
+      "url": "https://api.github.com/repos/junpyolee2003/CME-Financial-Market-Analysis/git/blobs/0e9379a4dbb0f81c75adf9f33c4341a08caf3fc4"
+    },
+    {
+      "path": "services/trading/bplus/work12/models.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "23a85302ead7ce4ff1e67aa5b27168472df1b6b8",
+      "size": 7274,
+      "url": "https://api.github.com/repos/junpyolee2003/CME-Financial-Market-Analysis/git/blobs/23a85302ead7ce4ff1e67aa5b27168472df1b6b8"
+    },
+    {
+      "path": "services/trading/bplus/work12/pipeline.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c6c0529405438f28d41fe29fab1dc2ac367a8ad",
+      "size": 30490,
+      "url": "https://api.github.com/repos/junpyolee2003/CME-Financial-Market-Analysis/git/blobs/8c6c0529405438f28d41fe29fab1dc2ac367a8ad"
+    }
+  ],
+  "protected_pr4_head": "1071f8bf5bbcd2b33479875764c8b03627403de3",
+  "original_uncommitted_changes": "NOT_OBSERVABLE_NOT_ASSUMED_COMPLETE"
+}

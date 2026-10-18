@@ -1,0 +1,57 @@
+{
+  "strategies": 756,
+  "cost_rows": 2268,
+  "all_base_negative": true,
+  "gross_positive_strategies": 221,
+  "pre_cost_after_gap_positive": 120,
+  "median_trades": 292.0,
+  "hard_lock_strategies": 610,
+  "max_identity_error": 0.0,
+  "best": [
+    {
+      "candidate_id": "xgboost_A30_D_e15_s2",
+      "trades": 2344,
+      "gross_usd": 6491.0,
+      "gap_penalty_usd": 489.0,
+      "cost_usd": 9376.0,
+      "net_usd": -3374.0,
+      "pre_cost_after_gap_usd": 6002.0,
+      "mean_gross_usd": 2.76919795221843,
+      "mean_cost_usd": 4.0,
+      "hard_lock_exits": 0,
+      "net_identity_error": 0.0
+    },
+    {
+      "candidate_id": "xgboost_A30_P_e15_s2",
+      "trades": 2325,
+      "gross_usd": 5944.5,
+      "gap_penalty_usd": 643.0,
+      "cost_usd": 9300.0,
+      "net_usd": -3998.5,
+      "pre_cost_after_gap_usd": 5301.5,
+      "mean_gross_usd": 2.556774193548387,
+      "mean_cost_usd": 4.0,
+      "hard_lock_exits": 0,
+      "net_identity_error": 0.0
+    },
+    {
+      "candidate_id": "extratrees_A60_D_e15_s2",
+      "trades": 2381,
+      "gross_usd": 6973.5,
+      "gap_penalty_usd": 1973.0,
+      "cost_usd": 9524.0,
+      "net_usd": -4523.5,
+      "pre_cost_after_gap_usd": 5000.5,
+      "mean_gross_usd": 2.9288114237715246,
+      "mean_cost_usd": 4.0,
+      "hard_lock_exits": 0,
+      "net_identity_error": 0.0
+    }
+  ],
+  "aggregation_warning": "strategies highly overlapping; never sum all strategies into a portfolio",
+  "mean_auc_by_model": {
+    "A": 0.5046151524039426,
+    "B": 0.506993118936909,
+    "C": 0.5307099696062886
+  }
+}
