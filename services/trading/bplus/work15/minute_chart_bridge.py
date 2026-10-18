@@ -21,11 +21,20 @@ def crosscheck(candidate, chart_rows, *, contract, received_at):
         return blocked("NONCONTEMPORANEOUS_CHART")
     if len(chart_rows)>180 or not isinstance(chart_rows,list):
         return blocked("INVALID_CHART")
+    # o3103 may include its in-progress newest candle. Normalize only the
+    # targeted completed minute; never treat a future row as completed.
+    from services.trading.bplus.evidence.clock_alignment import hypothesis_close
     records=[]
     for r in chart_rows:
-        records.append({"symbol":contract,"provider_local_label":r["local_date"]+r["local_time"],
+        label=r["local_date"]+r["local_time"]
+        label_end=hypothesis_close(label,zone="America/Chicago",bar_label="END")
+        if label_end!=end:
+            continue
+        records.append({"symbol":contract,"provider_local_label":label,
                         "source_received_at_utc":received_at.isoformat(),
                         **{k:r[k] for k in KEYS}})
+    if len(records)!=1:
+        return blocked("TARGET_COMPLETED_BAR_MISSING_OR_DUPLICATED")
     try:
         normalized=normalize_ls(records,contract=contract,asof=received_at.isoformat())
         rows=[r for r in normalized["rows"] if r["bar_closed_at_utc"]==end.isoformat()]
