@@ -18,6 +18,7 @@ class MinuteDiagnostics:
         self.seen = {}
         self.faults = set()
         self.last_received = None
+        self.pre_bucket_cumulative = {}
 
     def connect(self, at):
         self.reset()
@@ -59,7 +60,7 @@ class MinuteDiagnostics:
                 self.faults.add(minute(self.previous.event_at))
         if ident:
             self.seen[ident] = payload
-        self.candidates.setdefault(start, []).append(trade)
+        if start not in self.candidates and self.previous is not None:\n            self.pre_bucket_cumulative[start] = (self.previous.cumulative, self.previous.session)\n        self.candidates.setdefault(start, []).append(trade)
         self.previous = trade
         self.last_received = trade.received_at
         if len(self.seen)>100000:
@@ -89,10 +90,10 @@ class MinuteDiagnostics:
         if not trades:
             return blocked("NO_TRADES")
         vals=[Decimal(str(t.price)) for t in trades]
-        return {"status": "UNCERTIFIED_CANDIDATE", "contract": self.contract,
+        baseline, base_session = self.pre_bucket_cumulative.get(start, (None, None))\n        first, last = trades[0], trades[-1]\n        delta = (last.cumulative - baseline\n                 if baseline is not None and last.cumulative is not None\n                 and base_session == last.session and baseline <= last.cumulative else None)\n        return {"status": "UNCERTIFIED_CANDIDATE", "contract": self.contract,
                 "start_at": start.isoformat(), "end_at": end.isoformat(),
                 "open": float(vals[0]), "high": float(max(vals)),
                 "low": float(min(vals)), "close": float(vals[-1]),
-                "volume": sum(t.size for t in trades), "messages": len(trades),
+                "volume": sum(t.size for t in trades), "sum_trdq": sum(t.size for t in trades),\n                "totq_delta": delta, "baseline_totq": baseline,\n                "first_totq": first.cumulative, "last_totq": last.cumulative,\n                "first_trade_price": first.price, "last_trade_price": last.price,\n                "messages": len(trades),
                 "provider_clock_verified": False, "roll_verified": False,
                 "execution_permitted": False}
