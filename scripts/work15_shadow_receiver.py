@@ -21,6 +21,20 @@ log=logging.getLogger("work15.Receiver")
 def now():
     return datetime.now(timezone.utc)
 
+async def delayed_chart_comparison(candidate, contract, token):
+    # Delayed chart may revise its latest bar; compare without blocking tick receiver.
+    await asyncio.sleep(15)
+    def read_chart():
+        with httpx.Client(timeout=8,follow_redirects=False,trust_env=False) as client:
+            return fetch_page(client,token,contract,None,"",12)
+    try:
+        page=await asyncio.to_thread(read_chart)
+        outcome=crosscheck(candidate,page["rows"],contract=contract,received_at=now())
+        print(json.dumps({"event":"MINUTE_CHART_RECHECK","bar_close_time_utc":candidate["end_at"],**outcome}),flush=True)
+    except (httpx.HTTPError,ValueError,KeyError,TypeError):
+        print(json.dumps({"event":"MINUTE_CHART_RECHECK","status":"BLOCKED",
+                          "reason":"CHART_RECHECK_FAILED","execution_permitted":False}),flush=True)
+
 async def run(contract="MNQZ26"):
     d=MinuteDiagnostics(contract)
     retry=2
@@ -34,7 +48,7 @@ async def run(contract="MNQZ26"):
                                            ping_interval=20,ping_timeout=10,max_size=262144,
                                            proxy=None) as ws:
                 await ws.send(json.dumps(subscription(token,contract)))
-                d.connect(now());approved=False;last_end=None;last_received=now()
+                d.connect(now());approved=False;last_end=None;last_received=now();rechecks=set()
                 print(json.dumps({"status":"CONNECTED_UNVERIFIED","contract":contract,"execution_permitted":False}),flush=True)
                 retry=2
                 while True:
@@ -78,6 +92,10 @@ async def run(contract="MNQZ26"):
                                 page=await asyncio.to_thread(read_chart)
                                 checked=crosscheck(r,page["rows"],contract=contract,received_at=now())
                                 print(json.dumps({"event":"MINUTE_CHART_CROSSCHECK",**checked}),flush=True)
+                                rechecks={t for t in rechecks if not t.done()}
+                                if checked.get("reason")=="OVC_CHART_OHLCV_MISMATCH" and len(rechecks)<2:
+                                    task=asyncio.create_task(delayed_chart_comparison(r,contract,token))
+                                    rechecks.add(task)
                             except (httpx.HTTPError,ValueError,KeyError,TypeError):
                                 print(json.dumps({"event":"MINUTE_CHART_CROSSCHECK","status":"BLOCKED",
                                     "reason":"CHART_READ_FAILED","execution_permitted":False}),flush=True)
