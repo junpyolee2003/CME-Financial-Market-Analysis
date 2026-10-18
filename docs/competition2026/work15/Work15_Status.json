@@ -1,0 +1,82 @@
+{
+  "checks": [
+    {
+      "check": "MODEL_LOADING",
+      "status": "PASS",
+      "detail": "1022 frozen model files, including30 duplicated Work14 control copies"
+    },
+    {
+      "check": "STORED_PREDICTION_REPRODUCTION",
+      "status": "PASS",
+      "detail": "360 groups / 23040 rows; max difference 1.7763568394002505e-15"
+    },
+    {
+      "check": "LOCAL_PYTHON_HTTP_SERVICE",
+      "status": "PASS",
+      "detail": "actual authenticated HTTP; actual SDK request flow"
+    },
+    {
+      "check": "PROGRAMGARDEN_SDK_JSON_STRUCTURE",
+      "status": "PASS",
+      "detail": "programgarden2.7.1/core2.7.0; native nodes and CodeNode sandbox"
+    },
+    {
+      "check": "PROGRAMGARDEN_APP_IMPORT",
+      "status": "NOT_TESTED",
+      "detail": "No actual purple canvas import observed; target ID not supplied"
+    },
+    {
+      "check": "PROGRAMGARDEN_AI_NODE_EDIT",
+      "status": "NOT_TESTED",
+      "detail": "No actual app AI mutation performed"
+    },
+    {
+      "check": "REALTIME_MNQ_DELIVERY",
+      "status": "BLOCKED",
+      "detail": "No authenticated live receipt/clock/roll/20day context"
+    },
+    {
+      "check": "NEW_VIRTUAL_JOURNAL_RESTART",
+      "status": "PASS_LOCAL_REPLAY",
+      "detail": "1 replay forward record; restart hash parity and idempotency; SHADOW forward rows0"
+    },
+    {
+      "check": "FAKEBROKER_EXECUTION",
+      "status": "PASS_SYNTHETIC_QA_ONLY",
+      "detail": "unit-test fake fills/restart; no actual MNQ forward profitability claim"
+    },
+    {
+      "check": "PYTHON_PROCESS_INDEPENDENCE",
+      "status": "PASS_SHORT_LOCAL_TEST",
+      "detail": "service answers after SDK run ends; SHADOW background loop ticks without PG"
+    },
+    {
+      "check": "EXTERNAL_PYTHON_DEPLOYMENT",
+      "status": "BLOCKED",
+      "detail": "No authorized hosting environment/TLS public endpoint allocated"
+    },
+    {
+      "check": "PC_OFF_24H_CLOUD_CONTINUITY",
+      "status": "BLOCKED",
+      "detail": "No host, no24h observation or PC-off test"
+    },
+    {
+      "check": "STRATEGY_APPROVAL",
+      "status": "BLOCKED",
+      "detail": "approved0; actual orders0; execution_permitted=false"
+    }
+  ],
+  "IMPLEMENTED": true,
+  "TRAINED": "REUSED_WORK13_WORK14_NO_NEW_FITS",
+  "BACKTESTED": false,
+  "REPRODUCED": true,
+  "INDEPENDENT_VALIDATED": false,
+  "APPROVED": false,
+  "approved_strategies": 0,
+  "real_orders": 0,
+  "execution_permitted": false,
+  "default_migration_route": "JSON_IMPORT",
+  "ProgramGarden_app_version": "NOT_OBSERVED",
+  "external_host_allocated": false,
+  "paid_deployments": 0
+}

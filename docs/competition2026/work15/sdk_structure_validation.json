@@ -1,0 +1,153 @@
+{
+  "status": "PASS_LOCAL_SDK_STRUCTURE",
+  "sdk_validation": {
+    "errors": [],
+    "warnings": [],
+    "static_recommendations": [
+      {
+        "title": "Consider enabling retry for external API nodes",
+        "rationale": "Transient network failures will otherwise propagate as workflow errors. Retry with backoff or a safe fallback usually preserves the run.",
+        "category": "resilience",
+        "location": {
+          "node_id": "health",
+          "node_type": "HTTPRequestNode",
+          "field_path": null,
+          "edge_index": null,
+          "edge_from": null,
+          "edge_to": null,
+          "credential_id": null,
+          "plugin_id": null,
+          "expression": null,
+          "output_port": null
+        },
+        "options": [
+          "Set resilience.retry.enabled=true",
+          "Configure resilience.fallback.mode='skip'",
+          "Configure resilience.fallback.mode='default_value' with a sane default"
+        ],
+        "example_snippet": {
+          "resilience": {
+            "retry": {
+              "enabled": true,
+              "max_retries": 3
+            }
+          }
+        },
+        "rule_id": "REC_EXTERNAL_API_RESILIENCE"
+      },
+      {
+        "title": "Consider enabling retry for external API nodes",
+        "rationale": "Transient network failures will otherwise propagate as workflow errors. Retry with backoff or a safe fallback usually preserves the run.",
+        "category": "resilience",
+        "location": {
+          "node_id": "mnq_context",
+          "node_type": "HTTPRequestNode",
+          "field_path": null,
+          "edge_index": null,
+          "edge_from": null,
+          "edge_to": null,
+          "credential_id": null,
+          "plugin_id": null,
+          "expression": null,
+          "output_port": null
+        },
+        "options": [
+          "Set resilience.retry.enabled=true",
+          "Configure resilience.fallback.mode='skip'",
+          "Configure resilience.fallback.mode='default_value' with a sane default"
+        ],
+        "example_snippet": {
+          "resilience": {
+            "retry": {
+              "enabled": true,
+              "max_retries": 3
+            }
+          }
+        },
+        "rule_id": "REC_EXTERNAL_API_RESILIENCE"
+      },
+      {
+        "title": "Consider enabling retry for external API nodes",
+        "rationale": "Transient network failures will otherwise propagate as workflow errors. Retry with backoff or a safe fallback usually preserves the run.",
+        "category": "resilience",
+        "location": {
+          "node_id": "python_infer",
+          "node_type": "HTTPRequestNode",
+          "field_path": null,
+          "edge_index": null,
+          "edge_from": null,
+          "edge_to": null,
+          "credential_id": null,
+          "plugin_id": null,
+          "expression": null,
+          "output_port": null
+        },
+        "options": [
+          "Set resilience.retry.enabled=true",
+          "Configure resilience.fallback.mode='skip'",
+          "Configure resilience.fallback.mode='default_value' with a sane default"
+        ],
+        "example_snippet": {
+          "resilience": {
+            "retry": {
+              "enabled": true,
+              "max_retries": 3
+            }
+          }
+        },
+        "rule_id": "REC_EXTERNAL_API_RESILIENCE"
+      },
+      {
+        "title": "Consider enabling retry for external API nodes",
+        "rationale": "Transient network failures will otherwise propagate as workflow errors. Retry with backoff or a safe fallback usually preserves the run.",
+        "category": "resilience",
+        "location": {
+          "node_id": "virtual_journal",
+          "node_type": "HTTPRequestNode",
+          "field_path": null,
+          "edge_index": null,
+          "edge_from": null,
+          "edge_to": null,
+          "credential_id": null,
+          "plugin_id": null,
+          "expression": null,
+          "output_port": null
+        },
+        "options": [
+          "Set resilience.retry.enabled=true",
+          "Configure resilience.fallback.mode='skip'",
+          "Configure resilience.fallback.mode='default_value' with a sane default"
+        ],
+        "example_snippet": {
+          "resilience": {
+            "retry": {
+              "enabled": true,
+              "max_retries": 3
+            }
+          }
+        },
+        "rule_id": "REC_EXTERNAL_API_RESILIENCE"
+      }
+    ],
+    "runtime_recommendations": [],
+    "summary": {
+      "is_valid": true,
+      "error_count": 0,
+      "warning_count": 0,
+      "static_recommendation_count": 4,
+      "runtime_recommendation_count": 0,
+      "critical_codes": [],
+      "root_cause_node_ids": [],
+      "next_action_hint": "Workflow is valid. 4 improvement suggestion(s) available.",
+      "truncated": false
+    },
+    "truncated": {}
+  },
+  "nodes": 14,
+  "edges": 13,
+  "order_nodes": 0,
+  "contains_endpoint": false,
+  "contains_secret": false,
+  "app_import": "NOT_TESTED",
+  "execution_permitted": false
+}

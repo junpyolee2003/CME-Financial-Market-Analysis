@@ -1,0 +1,20 @@
+[Unit]
+Description=Work15 research inference only
+After=network-online.target
+
+[Service]
+Type=simple
+User=work15
+WorkingDirectory=/opt/work15/repo
+EnvironmentFile=/etc/work15/service.env
+ExecStart=/opt/work15/venv/bin/python -m services.trading.bplus.work15.service --assets /var/lib/work15/assets --db /var/lib/work15/work15_shadow.sqlite --mode SHADOW --port 8765
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/work15
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

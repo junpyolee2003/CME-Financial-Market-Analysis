@@ -1,0 +1,16 @@
+{
+  "model_files_loaded": 1022,
+  "work13_files": 702,
+  "work14_files": 320,
+  "groups": 360,
+  "prediction_rows": 23040,
+  "max_abs_difference": 1.7763568394002505e-15,
+  "passed": true,
+  "elapsed_seconds": 5.246212237000691,
+  "tolerance": 1e-10,
+  "independent": false,
+  "new_fit_calls": 0,
+  "execution_permitted": false,
+  "extra27_scope": "Work13 all-axis/matched extra models loaded, no extra prediction-context parity claim",
+  "alias_scope": "15 Work14 selected aliases plus345 non-alias groups; 30 Work14 frozen-controls duplicate model files counted separately"
+}

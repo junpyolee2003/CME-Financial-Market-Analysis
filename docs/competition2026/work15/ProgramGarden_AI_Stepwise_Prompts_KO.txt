@@ -1,0 +1,38 @@
+ProgramGarden AI 단계별 지시문 — JSON 가져오기 기본, AI는 검증·정확한 수정
+
+사용법: 먼저 Integration Instructions TXT를 첨부한다. 아래 각 단계를 하나씩 입력하고 결과를 확인한 후 다음 단계로 간다. ZIP/joblib/Python을 AI 채팅으로 설치시키지 않는다. 인증 비밀은 첨부하거나 채팅에 붙이지 않는다. [보라색 ID]는 앱에서 확인한 실제 ID로 바꾼다.
+
+단계 1 — 대상 확인, 변경하지 않기
+현재 선택한 기존 보라색 워크플로의 실제 ID·이름과 노드 ID/타입/연결 목록을 읽어서 보여줘. 이관 대상은 [보라색 ID] 하나다. 파란색 오프라인 검증 워크플로, 동결 Forward 원장, Work12~14 결과는 변경하지 마. 새 프로젝트나 중복 워크플로는 생성하지 마. 승인 전략 0개이며 실제 주문·취소·정정·계좌 변경 금지다. 이 단계에서는 읽기만 하고, 대상 ID를 확인할 수 없으면 BLOCKED_TARGET_ID_UNKNOWN으로 보고해.
+확인: 대상이 기존 보라색인지, 파란색과 구별되는지. 색상만으로 ID를 추정하면 중단.
+
+단계 2 — 가져오기 전 백업과 적용 범위 확인
+최종 적용은 JSON 가져오기가 기본 경로야. 현재 보라색의 기존 구성 백업을 지원하는지 확인해. 가져오기가 현재 보라색 내용을 적용하는지, 새 워크플로를 만드는지, 기존 노드에 추가하는지 실제 UI/지원 기능으로 확인해. 알 수 없으면 BLOCKED_IMPORT_SCOPE_UNKNOWN으로 보고하고 덮어쓰기나 중복 생성을 하지 마. 파일의 id와 현재 보라색 ID가 일치하는지 점검해. 이 단계에서 노드를 새로 생성하지 마.
+사용자 동작: 별도 Python 환경에서 configure 명령으로 JSON id만 실제 보라색 ID로 바꾸고, 보라색 캔버스의 가져오기에서 JSON을 등록한다. 적용 미리보기에서 파란색 변경·새 프로젝트 생성이 보이면 적용하지 않는다.
+
+단계 3 — 가져온 구성 실제 대조
+지금 보라색에 실제로 존재하는 노드와 연결을 다시 읽어줘. Work15 JSON의 14개 노드·13개 엣지와 대조해. 핵심은 start(StartNode) -> health(HTTPRequestNode) -> health_guard(CodeNode)이고, 이어 health_gate -> mnq_context -> data_gate -> python_infer -> response_guard(CodeNode) -> safe_gate -> virtual_journal -> research_output이야. false 분기는 blocked_health/blocked_data/blocked_response로 연결돼야 해. 기존에 들어온 노드를 다시 만들지 마. 각 노드의 존재·타입·설정·연결에 대해 MATCH/MISMATCH/UNSUPPORTED를 보고해. 화면을 실제로 읽지 못하면 NOT_TESTED라고 보고해.
+
+단계 4 — 배포 입력과 인증만 안전하게 연결
+외부 Python 서비스 URL은 하드코딩하지 말고 SDK에서 확인한 {{ input.ai_service_base_url }} 런타임 입력을 사용해. 인증은 credential_id=work15_ai_service의 http_bearer 비밀 저장소 참조를 사용하고 JSON의 token은 비워둬. 실제 토큰은 사용자 인증정보 화면에서만 등록해. CodeNode에는 비밀을 전달하지 마. 클라우드에서 localhost를 사용자 PC 주소로 쓰지 마. 앱이 런타임 입력 또는 인증 참조를 지원하지 않으면 BLOCKED_RUNTIME_BINDING_UNSUPPORTED라고 보고해. GitHub 자동 동기화·패키지 설치·모델 ZIP 설치를 할 수 있다고 추정하지 마.
+확인: 실제 URL 값이나 토큰을 답변에 출력하지 말고 설정 여부만 보고.
+
+단계 5 — CodeNode 검사 기능 대조
+health_guard와 response_guard는 JSON의 응답 검사 코드만 사용해. joblib/LightGBM/HTTP 라이브러리·파일 I/O·패키지 설치를 CodeNode에 추가하지 마. HTTP 실패·30초 응답 만료·잘못된 해시·미래 시각·SHADOW 데이터 120초 초과·execution_permitted가 false가 아닌 경우·실제 수량이 0이 아닌 경우는 HOLD/BLOCKED여야 해. CodeNode가 지원되지 않으면 실제 오류와 노드 ID를 기록하고 BLOCKED_CODE_NODE_UNSUPPORTED로 보고해. 모델을 AI의 임의 LONG/SHORT 판단으로 대체하지 마.
+
+단계 6 — 준비 상태 한 번 검증
+외부 서버가 실제 준비됐을 때만 이 보라색 워크플로를 1회 실행해. 서버는 Work15 Python 서비스이며 승인 전략은 0개야. health 응답, snapshot의 REPLAY/SHADOW 모드, 실제 모델 버전·SHA256, feature_hash, inference_id, 새 원장 receipt를 확인해. REPLAY 결과를 실시간 MNQ로 표시하지 마. 오류·데이터 부족이면 BLOCKED/HOLD를 유지해. 실제 주문·취소·계좌 노드는 만들거나 실행하지 마. 서버 미배포면 BLOCKED_EXTERNAL_SERVICE_NOT_DEPLOYED라고 보고해.
+확인: 응답에 실제 모델 해시가 없거나 원장이 생성되지 않았다면 이관 완료라고 말하지 않기.
+
+단계 7 — 장애·중복·지속 실행 검증 상태 구분
+같은 inference_id 재요청이 중복 원장 행을 만드는지 확인하고, 운영자가 별도 Python 서버를 재시작한 뒤 원장 해시와 상태가 유지되는지 확인해. ProgramGarden 한 번 실행 완료 뒤에도 Python 서버 health가 응답하는지 기록해. 이것만으로 24시간 실행이나 PC 종료 후 지속 실행을 PASS로 바꾸지 마. 실제 외부 호스트·24시간 관측·PC 종료 시험이 없으면 각각 BLOCKED 또는 NOT_TESTED로 남겨. 유료 서버·유료 배포를 생성하지 마.
+
+단계 8 — 최종 상태 표
+다음 9항목을 따로 보고해: 실제 모델 로딩 / 저장 예측 재현 / Python HTTP 서비스 / SDK JSON 구조 / 앱 실제 import / 앱 AI 실제 노드 수정 / 실시간 MNQ 전달 / 새 가상 원장 및 재시작 / PC 종료 후 클라우드 지속 실행. 수행 근거 없는 항목은 PASS 금지. 실행 허용 false, 실제 주문0, 승인0, 파란색·동결 원장 보존 상태도 확인해.
+
+정확한 수정 요청 템플릿 — 오류 시 재생성 금지
+현재 보라색 [보라색 ID]만 수정해. 오류 노드 ID=[오류 ID], 실제 메시지=[오류 메시지]야. 전체 워크플로를 다시 생성하거나 삭제하지 마. 해당 노드의 잘못된 필드/연결과 SDK에서 확인한 올바른 값을 비교해서 그 차이만 수정해. 변경 전/후 값과 연결 목록, 재검증 결과를 보여줘. unsupported이면 임의 노드로 대체하지 말고 BLOCKED로 보고해. 토큰/URL을 답변에 노출하지 마.
+예: URL 바인딩 오류면 inputs.ai_service_base_url이 아니라 input.ai_service_base_url(단수)인지 확인한다. 노드 응답 포트는 HTTPRequestNode.response, CodeNode.result다. 실제 오류 근거가 없으면 이것도 추측해서 변경하지 않는다.
+
+대체 경로 — JSON을 적용하지 않은 경우에만 AI로 기존 보라색 수정
+JSON 가져오기를 중단했고 현재 보라색에 Work15 노드가 없는 것을 확인했다. 새 워크플로 생성 없이 현재 보라색 [보라색 ID]에만 Instructions TXT의 실제 지원 노드를 단계적으로 추가·연결해. 먼저 StartNode/health HTTPRequestNode/health_guard CodeNode 세 노드만 변경 미리보기를 제시하고 적용 결과를 확인해. 그다음 데이터 준비, 실제 Python 추론 HTTP, 응답 검사, 새 가상 원장 HTTP, 표시 노드를 순서대로 구성해. 각 단계 실제 노드 ID와 검증 결과를 확인하고 다음으로 진행해. 지원되지 않으면 BLOCKED로 중단해. JSON 경로가 이미 적용돼 있으면 이 생성 지시를 실행하지 마.

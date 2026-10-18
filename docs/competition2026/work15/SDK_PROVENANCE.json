@@ -1,0 +1,24 @@
+{
+  "source": "Official programgarden packages downloaded from PyPI on2026-10-18",
+  "wheels": [
+    {
+      "file": "programgarden_community-2.3.2-py3-none-any.whl",
+      "sha256": "92f1d0d055c6e2ff2042d78199d6f113cb0b2ebe95c4768d27e6f85be8260212"
+    },
+    {
+      "file": "programgarden_core-2.7.0-py3-none-any.whl",
+      "sha256": "b3223fafc53856e45bd02c9754ce282c5bf34ce7e1f4660506b289cea3986d2d"
+    },
+    {
+      "file": "programgarden-2.7.1-py3-none-any.whl",
+      "sha256": "83ae01e1e06ad67bebd7e448a970c15027016e33451932694ae39a2031f83b42"
+    }
+  ],
+  "docs": [
+    "https://docs.programgarden.com/docs/library",
+    "https://docs.programgarden.com/docs/dashboard/ai-assistant/chat-with-ai",
+    "https://programgarden.com/faq"
+  ],
+  "sdk_local_only": true,
+  "app_import_tested": false
+}

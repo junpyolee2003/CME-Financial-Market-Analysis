@@ -1,0 +1,70 @@
+ProgramGarden Work15 실제 모델 서비스 연결 지침 — 2026-10-18
+
+기본 적용 경로: 캔버스 JSON 가져오기. AI 챗봇은 가져온 보라색 구성의 확인·정확한 수정에 사용한다. JSON 가져오기와 AI의 전체 생성은 대체 경로이며 동시에 반복 적용하지 않는다.
+
+1. 책임과 금지 사항
+Work15 Python 서비스가 Work13/14의 실제 joblib/LightGBM/선형 모델, 특징 계산, 매크로 빈티지, 뉴스 수신 이력, FakeBroker 및 새 가상 Forward 원장을 관리한다. ProgramGarden은 HTTPRequestNode로 서비스에 요청하고 CodeNode로 응답의 시점·해시·주문 차단 정책을 검사한다.
+ProgramGarden AI가 ZIP을 설치하거나 GitHub를 자동 동기화하거나 requirements.txt를 실행하거나 CodeNode에서 joblib/LightGBM을 로딩할 수 있다고 가정하지 않는다. GitHub 체크아웃과 Python 설치는 별도 실행 환경에서 운영자가 수행한다.
+승인 전략 0개. 실제 주문·주문 취소·주문 정정·계좌 변경·실제 잔고 조작 금지. 주문/취소/계좌/Broker 노드 0개. operational_side=HOLD, operational_quantity=0, execution_permitted=false를 유지한다. FakeBroker의 가상 포지션은 실제 주문과 구분한다.
+기존 보라색 워크플로만 이관 대상이다. 파란색 오프라인 검증 워크플로, Work9/10 및 동결 Forward 원장, Work12~14 결과를 수정·삭제하지 않는다. 현재 보라색의 실제 workflow ID는 운영자가 앱에서 확인해야 한다. 색상만으로 ID를 추측하지 않는다.
+
+2. 실제 실행 구조
+사용자 PC 또는 별도 서버의 Python 3.12 환경:
+  동결 모델/해시 목록 + 관측 수신기 -> 시점 검증/특징 계산 -> 실제 모델 추론 -> 연구 신호 -> 새 SQLite 가상 원장/FakeBroker
+ProgramGarden 보라색 캔버스:
+  StartNode -> HTTPRequestNode(health) -> CodeNode(health_guard) -> IfNode
+    -> HTTPRequestNode(mnq_context) -> IfNode
+    -> HTTPRequestNode(python_infer) -> CodeNode(response_guard) -> IfNode
+    -> HTTPRequestNode(virtual_journal) -> SummaryDisplayNode
+  각 IfNode의 false는 별도의 BLOCKED/HOLD SummaryDisplayNode로 연결한다.
+조회·특징·추론·원장이 모두 외부 Python 서비스에 있으며 CodeNode에는 확률을 임의로 산출하는 모델 대체 코드가 없다. Telegram 메시지 발송 노드나 임의 CustomNode를 추가하지 않는다.
+
+3. 확인된 노드와 정확한 기능
+start / StartNode: 수동 1회 시작. 자체 24시간 스케줄러가 아니다.
+health / HTTPRequestNode: 인증 GET /health. 서비스·회로 차단·원장 상태 확인.
+health_guard / CodeNode: HTTP 성공, 준비 상태, 30초 응답 유효기간, execution_permitted=false, 승인 0개 검사. 실패하면 ready=false/HOLD.
+health_gate / IfNode: nodes.health_guard.result.ready == true일 때만 다음으로 진행.
+mnq_context / HTTPRequestNode: 인증 GET /v1/snapshot. 검증된 서버 소유 특징 스냅샷의 event_id 반환.
+data_gate / IfNode: nodes.mnq_context.response.ready == true인 경우에만 추론 호출.
+python_infer / HTTPRequestNode: 인증 POST /v1/infer. body는 event_id 및 execution_permitted=false. 모델 경로나 특징 값을 챗봇이 생성해 전달하지 않는다.
+response_guard / CodeNode: HTTP 성공, 스키마 work15.http.v1, 응답 생성/만료 시각, 모델 SHA256, 특징 해시, 유한 예측 벡터, SHADOW 시장 데이터 신선도, HOLD/수량0/주문금지 필드를 검사. 실패하면 ok=false/BLOCKED/HOLD.
+safe_gate / IfNode: nodes.response_guard.result.ok == true인 경우만 원장 기록.
+virtual_journal / HTTPRequestNode: 인증 POST /v1/journal. body는 inference_id 및 execution_permitted=false. 서버가 자체 저장 추론을 찾아 기록한다.
+research_output / SummaryDisplayNode: 가상 원장 기록 결과 표시. 실제 주문 체결 화면이 아니다.
+blocked_health, blocked_data, blocked_response / SummaryDisplayNode: status=BLOCKED, operational_side=HOLD, 수량0, execution_permitted=false 표시.
+14개 노드, 13개 엣지. 핵심 첫 연결은 StartNode -> HTTPRequestNode -> CodeNode다. 모든 노드 타입은 로컬 SDK 레지스트리에서 확인했다. SDK의 입력 표현식은 input.ai_service_base_url(단수 input)이다. inputs.ai_service_base_url로 바꾸지 않는다.
+
+4. API 연결 및 배포 설정
+최종 JSON에는 실제 서비스 URL과 인증 비밀이 없다. URL 필드는 {{ input.ai_service_base_url }}/... 로 바인딩한다. ai_service_base_url은 필수 런타임 입력이다.
+인증은 credential_id=work15_ai_service, type=http_bearer를 참조한다. JSON의 token 값은 빈 문자열이다. 실제 비밀은 ProgramGarden의 인증정보 저장 화면과 서버 환경변수 WORK15_SERVICE_TOKEN에만 등록한다. 채팅·TXT·CSV·JSON·GitHub에 비밀을 넣지 않는다.
+서비스는 32자 이상의 Bearer 토큰 없이는 시작되지 않는다. 인증 누락/오류는 HTTP 401, 잘못된 요청은 422, 내부 추론 실패는 BLOCKED와 지속 회로 차단으로 처리한다. 주문 URL 자체가 없다.
+기본 HTTP timeout_seconds=10, 재시도 비활성화. 응답 유효기간은 30초. 실패·만료·미지원 기능을 성공 응답으로 바꾸지 않는다. Fallback 및 차단 표시를 보존한다. POST는 inference/event ID로 중복 방지한다.
+같은 PC의 로컬 검증에서는 loopback을 쓸 수 있다. ProgramGarden 클라우드의 localhost는 사용자의 PC가 아니며 배포 주소로 사용할 수 없다. 클라우드 실행은 별도로 확보한 외부 HTTPS 주소, 인증, 접근 가능성, 서버 운영 환경이 필요하다.
+현재 실제 외부 호스트가 확보되지 않아 클라우드 배포 및 PC 종료 후 24시간 지속 실행은 BLOCKED다. 유료 서버나 멤버십을 자동 생성하지 않는다.
+
+5. LS DEMO MNQ 입력
+관측 수신기는 실제 LS DEMO 시세/완성 분봉을 /v1/observations로 보낸다. 이 HTTP 노드는 LS 주문 API를 프록시하지 않는다. 직접 LS 실시간 연결은 현재 제공된 인증 세션이 없어 검증되지 않았다.
+bar 입력은 kind=bar, 실제 MNQ 분기 만기 계약(예 MNQZ26), UTC 분 시작 시각, 실제 received_at, OHLCV, completed=true, source=LS_DEMO, 실제 계약/공급자 시계/롤 검증 근거를 요구한다. 선언 플래그만으로 공급자 증거가 생기는 것은 아니다. 실제 증거가 없으면 수신기를 BLOCKED로 둔다.
+닫히지 않은 봉, 미래 시각, 0.25 tick 불일치, stale>120초, NQ 연속물의 MNQ 위장, 계약/시계/롤 미검증은 차단한다. 공급자 시각을 추측해 검증 완료로 표시하지 않는다. 기존 Work9/10 수집기의 동결 원장 출력 경로를 변경하지 않는다.
+새 SHADOW 특징은 검증된 MNQ 분봉에서만 계산한다. 완성 5분/15분 특징, 과거 ET 날짜별 가격 맥락과 20일 준비 기간이 필요하다. 준비되지 않으면 HOLD/BLOCKED다. Work13 원형의 공급자 일봉·스냅샷 입력은 REPLAY 전용이다. SHADOW는 Work14의 분봉 기반 제한/EV 변형만 허용한다.
+
+6. Telegram 및 매크로 PIT
+Telegram은 승인된 별도 수신기가 실제 published_at/received_at/available_at/edited_at와 message_id, revision을 전달한다. 정정은 별도 버전으로 보존한다. 미래 수신·정정 시각을 과거로 소급하지 않는다. 메시지를 챗봇이 요약해서 모델 특징을 임의 생성하지 않는다. 이번 SHADOW 기본 P 모델은 뉴스 본문을 예측 입력으로 사용하지 않는다. 수신 뉴스의 관측 여부와 모델 입력 사용을 구분한다.
+PM의 허용 매크로는 ALFRED 빈티지 11개다. 최신 스냅샷, 추정 CFTC 발표일, 사후 수정 값은 금지한다. available_at은 빈티지 날짜 다음 ET 자정과 실제 수신 시각 중 늦은 시각보다 빨라서는 안 된다. 관측일·빈티지·revision·수신 시각을 따로 기록한다. 매크로가 없거나 오래되면 PM은 BLOCKED다. 날짜 빈티지와 실제 최초 수신 검증은 다른 항목이다.
+
+7. 새 가상 원장과 장애 차단
+DB 파일명은 work15_로 시작하는 새 경로만 사용한다. REPLAY와 SHADOW를 namespace로 구분하고 원본 Forward에 소급 기록하지 않는다. snapshot/inference/forward ID와 특징·모델 해시를 저장하며 동일 ID 재시도는 중복 삽입하지 않는다. 같은 ID의 다른 내용은 충돌로 차단한다.
+SQLite WAL, synchronous=FULL, append-only 해시 체인 및 시작 시 검증을 사용한다. 추론 장애 시 OPEN 회로 상태를 디스크에 보존한다. 재시작으로 차단을 자동 해제하지 않는다.
+FakeBroker만 가상 진입·청산을 기록할 수 있다. FakeBroker QA는 합성 테스트이며 실제 MNQ Forward 수익 검증이 아니다. 실제 주문·취소·계좌 변경 함수가 없다. 서비스 중단 중의 데이터나 가상 체결을 임의로 보충하지 않는다.
+
+8. 검증 판정
+실제 모델 파일 로딩, 저장 예측 재현, 로컬 인증 HTTP 서비스, 로컬 SDK JSON 구조/실제 실행, 새 원장 기록·재시작은 각각 증거 파일을 확인한다.
+ProgramGarden 앱 import 성공, 앱 AI의 노드 변경 성공, 실시간 MNQ 전달 성공, 외부 클라우드 배포, PC 종료 후 24시간 유지 성공은 아직 확인되지 않았다. 이 항목을 PASS로 바꾸려면 해당 실행 증거가 필요하다. 지원되지 않는 기능은 BLOCKED, 아직 수행하지 않은 앱 동작은 NOT_TESTED다.
+
+9. 적용 경로 선택
+기본: Python 로컬 재현 성공 -> 외부 호스트가 있으면 HTTPS/인증 연결 확인 -> 기존 보라색 백업/ID 확인 -> JSON의 id만 관측한 보라색 ID로 설정 -> 보라색 캔버스 가져오기 -> 적용 범위 확인 -> 비밀 저장소·런타임 URL 설정 -> 한 번 실행 -> 실제 모델 해시/원장 ID 대조.
+외부 호스트가 없으면 로컬 데스크톱 경로까지만 시험하고 클라우드 이전은 BLOCKED로 남긴다.
+대체: JSON import가 실제 앱에서 지원되지 않거나 현재 보라색 범위로 적용할 수 없으면 가져오기를 중지한다. 그때만 별도 단계별 TXT로 AI에게 기존 보라색 노드의 정확한 추가·수정·연결을 요청한다. JSON으로 이미 들어간 노드를 다시 만들지 않는다.
+
+10. 서비스 자체 실행과 준비 판정
+서버 시작 시 선택한 실제 모델을 로딩하고 golden 입력 1행의 저장 예측을 대조한다. 실패하면 시작을 중단한다. SHADOW에서는 별도 관측 루프가 1초마다 검증된 새 자료를 확인해 자체 추론·가상 원장을 처리하므로 ProgramGarden 한 번 실행 종료와 프로세스를 공유하지 않는다. 실제 수신기가 없으면 루프는 BLOCKED이며 가상의 관측 자료를 만들지 않는다. 이 로컬 동작 증거는 외부 배포나 24시간 유지 증거가 아니다.

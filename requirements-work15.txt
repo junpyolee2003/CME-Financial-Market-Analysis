@@ -1,0 +1,9 @@
+-r requirements-work14.txt
+programgarden==2.7.1
+programgarden-core==2.7.0
+programgarden-community==2.3.2
+programgarden-finance==2.0.6
+fastapi==0.143.5
+uvicorn==0.54.0
+pydantic==2.14.0
+httpx==0.28.1

@@ -1,0 +1,15 @@
+node_id,type,method,url_expression,input_contract,output_contract
+start,StartNode,,,{},start
+health,HTTPRequestNode,GET,{{ input.ai_service_base_url }}/health,{},response/status_code/success/error
+health_guard,CodeNode,,,"{""http_success"": ""{{ nodes.health.success }}"", ""response"": ""{{ nodes.health.response }}""}",result
+health_gate,IfNode,,,{},true/false/result
+mnq_context,HTTPRequestNode,GET,{{ input.ai_service_base_url }}/v1/snapshot,{},response/status_code/success/error
+data_gate,IfNode,,,{},true/false/result
+python_infer,HTTPRequestNode,POST,{{ input.ai_service_base_url }}/v1/infer,"{""event_id"": ""{{ nodes.mnq_context.response.event_id }}"", ""execution_permitted"": false}",response/status_code/success/error
+response_guard,CodeNode,,,"{""http_success"": ""{{ nodes.python_infer.success }}"", ""response"": ""{{ nodes.python_infer.response }}""}",result
+safe_gate,IfNode,,,{},true/false/result
+virtual_journal,HTTPRequestNode,POST,{{ input.ai_service_base_url }}/v1/journal,"{""inference_id"": ""{{ nodes.response_guard.result.inference_id }}"", ""execution_permitted"": false}",response/status_code/success/error
+research_output,SummaryDisplayNode,,,"""{{ nodes.virtual_journal.response }}""",rendered
+blocked_health,SummaryDisplayNode,,,"{""status"": ""BLOCKED"", ""operational_side"": ""HOLD"", ""operational_quantity"": 0, ""execution_permitted"": false, ""detail"": ""{{ nodes.health.response }}""}",rendered
+blocked_data,SummaryDisplayNode,,,"{""status"": ""BLOCKED"", ""operational_side"": ""HOLD"", ""operational_quantity"": 0, ""execution_permitted"": false, ""detail"": ""{{ nodes.mnq_context.response }}""}",rendered
+blocked_response,SummaryDisplayNode,,,"{""status"": ""BLOCKED"", ""operational_side"": ""HOLD"", ""operational_quantity"": 0, ""execution_permitted"": false, ""detail"": ""{{ nodes.response_guard.result }}""}",rendered

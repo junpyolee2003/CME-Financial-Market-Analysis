@@ -1,0 +1,84 @@
+"""Causal, receipt-aware SHADOW inputs. Golden REPLAY is a separate route."""
+import re
+import numpy as np,pandas as pd
+from ..work12.data import price_frame,ET
+
+SERIES=('CPIAUCSL','CPILFESL','GDPC1','ICSA','INDPRO','PAYEMS','PCEPI','PCEPILFE','PPIFIS','RSAFS','UNRATE')
+def utc(value):
+    t=pd.Timestamp(value)
+    if t.tzinfo is None:raise ValueError('TIMEZONE_REQUIRED')
+    return t.tz_convert('UTC')
+def validate_observation(row,now):
+    r=dict(row);kind=r.get('kind');received=utc(r['received_at']);now=utc(now)
+    if received>now:raise ValueError('FUTURE_RECEIPT')
+    if kind=='bar':
+        if not re.fullmatch(r'MNQ[HMUZ]\d{2}',r.get('contract','')):raise ValueError('EXACT_MNQ_QUARTER_REQUIRED')
+        start=utc(r['start_at']);end=start+pd.Timedelta(minutes=1)
+        if end>received or end>now or not r.get('completed'):raise ValueError('INCOMPLETE_OR_FUTURE_BAR')
+        if start.second or start.microsecond:raise ValueError('MINUTE_START_REQUIRED')
+        vals=np.array([r[k] for k in ['open','high','low','close','volume']],float)
+        if not np.isfinite(vals).all() or (vals[:4]<=0).any() or vals[4]<0:raise ValueError('INVALID_OHLCV')
+        o,h,l,c,v=vals
+        if h<max(o,c,l) or l>min(o,c,h) or not np.allclose(vals[:4]*4,np.round(vals[:4]*4),atol=1e-9,rtol=0):raise ValueError('INVALID_OHLC_OR_TICK')
+        if r.get('source')!='LS_DEMO' or not r.get('actual_contract'):raise ValueError('ACTUAL_LS_DEMO_MNQ_REQUIRED')
+        if not r.get('provider_clock_verified') or not r.get('roll_verified'):raise ValueError('CLOCK_OR_ROLL_NOT_VERIFIED')
+        return 'bar:'+r['contract']+':'+start.isoformat(),r
+    if kind=='macro':
+        if r.get('series') not in SERIES or r.get('source')!='ALFRED_VINTAGE' or not r.get('vintage_verified'):raise ValueError('UNVERIFIED_MACRO_SOURCE')
+        if not np.isfinite(float(r['value'])):raise ValueError('INVALID_MACRO_VALUE')
+        vintage=pd.Timestamp(r['vintage_date']).normalize()
+        if vintage.tzinfo is not None:raise ValueError('VINTAGE_DATE_ONLY_REQUIRED')
+        floor=(vintage+pd.Timedelta(days=1)).tz_localize(ET).tz_convert('UTC')
+        if utc(r['available_at'])<max(floor,received):raise ValueError('MACRO_AVAILABILITY_BACKDATED')
+        if pd.Timestamp(r['observation_date'])>vintage:raise ValueError('MACRO_OBSERVATION_AFTER_VINTAGE')
+        return 'macro:'+r['series']+':'+r['observation_date']+':'+r['vintage_date']+':'+str(r.get('revision',0)),r
+    if kind=='news':
+        published=utc(r['published_at']);available=utc(r['available_at'])
+        if published>received or available<received or available<published:raise ValueError('NEWS_RECEIPT_OR_EDIT_BACKDATED')
+        if r.get('edited_at') and (utc(r['edited_at'])>received or available<utc(r['edited_at'])):raise ValueError('NEWS_REVISION_BACKDATED')
+        if not r.get('channel') or not r.get('message_id'):raise ValueError('NEWS_PROVENANCE_REQUIRED')
+        return 'news:'+r['channel']+':'+str(r['message_id'])+':'+str(r.get('revision',0)),r
+    raise ValueError('UNSUPPORTED_OBSERVATION_KIND')
+
+def minute_features(z):
+    z=z.copy();z['segment']=(z.index.to_series().diff().dt.total_seconds()!=60).cumsum().to_numpy()
+    dummy=pd.DataFrame({'d_trend20':[np.nan],'d_vol20':[np.nan],'source_date':['UNUSED_SUPPLIER_DAILY']},index=pd.DatetimeIndex([z.index[0]-pd.Timedelta(days=1)]))
+    x=price_frame(z,dummy);day=z.index.tz_convert(ET).tz_localize(None).normalize();ds=z.groupby(day).agg(close=('close','last'),n=('close','size'))
+    ds['own_ret1']=ds.close.pct_change(fill_method=None);ds['own_ret5']=ds.close.pct_change(5,fill_method=None);ds['own_vol20']=ds.close.pct_change(fill_method=None).rolling(20).std();ds['own_trend20']=ds.close/ds.close.rolling(20).mean()-1;ds['own_observed_minutes']=ds.n;ds['at']=(ds.index+pd.Timedelta(days=1)).tz_localize(ET).tz_convert('UTC')
+    own=pd.merge_asof(pd.DataFrame({'at':x.index}),ds[['at']+[k for k in ds if k.startswith('own_')]],on='at',direction='backward',tolerance=pd.Timedelta(days=5))
+    for col in own:
+        if col!='at':x[col]=own[col].to_numpy()
+    return x
+
+def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
+    now=utc(now);bars=[r for r in observations if r['kind']=='bar' and utc(r['received_at'])<=now and utc(r['start_at'])+pd.Timedelta(minutes=1)<=now]
+    if not bars:return None,['NO_ACTUAL_COMPLETED_MNQ_BARS']
+    contract=expected_contract;bars=[r for r in bars if r['contract']==contract]
+    if not bars:return None,['CONFIGURED_ACTUAL_MNQ_CONTRACT_MISSING']
+    bars=sorted(bars,key=lambda r:utc(r['start_at']))
+    last=utc(bars[-1]['start_at'])+pd.Timedelta(minutes=1)
+    if (now-last).total_seconds()>120:return None,['STALE_MNQ_DATA']
+    c=case;v=c.get('effective_variant','')
+    if c['work']!='work14' or v in ['original','restricted_first','restricted_vintage']:return None,['UNVERIFIED_SUPPLIER_DAILY_OR_SNAPSHOT_INPUTS_REPLAY_ONLY']
+    z=pd.DataFrame([{k:r[k] for k in ['open','high','low','close','volume']} for r in bars],index=pd.DatetimeIndex([utc(r['start_at']) for r in bars]))
+    x=minute_features(z)
+    x=x[(x.index.minute%15==0)&x.warm]
+    if not len(x):return None,['COMPLETED_5M_15M_WARMUP_MISSING']
+    x=x.iloc[[-1]].copy()
+    if not np.isfinite(x.own_vol20.iloc[0]) or not np.isfinite(x.own_trend20.iloc[0]):return None,['PRIOR_20DAY_MNQ_CONTEXT_MISSING']
+    if (now-x.index[0]).total_seconds()>120:return None,['NO_FRESH_15M_DECISION']
+    news=[r for r in observations if r['kind']=='news' and utc(r['available_at'])<=x.index[0] and utc(r['available_at'])>x.index[0]-pd.Timedelta(days=1)]
+    x['archive_any']=bool(news);x['document']='';x['regime_id']=((x.own_trend20.abs()>.02).astype(int)+2*(x.own_vol20>.015).astype(int))
+    if c['group']=='PM':
+        for series in SERIES:
+            rs=[r for r in observations if r['kind']=='macro' and r['series']==series and utc(r['available_at'])<=x.index[0]]
+            if not rs:return None,['PIT_MACRO_MISSING:'+series]
+            state={};prev=np.nan;val=np.nan;change=np.nan;pct=np.nan
+            groups={}
+            for r in rs:groups.setdefault(utc(r['available_at']),[]).append(r)
+            for at,items in sorted(groups.items()):
+                for r in sorted(items,key=lambda r:r['observation_date']):state[r['observation_date']]=float(r['value'])
+                val=state[max(state)];change=val-prev;pct=np.clip(val/prev-1,-1,1) if np.isfinite(prev) and prev else np.nan;prev=val
+            if x.index[0]-max(groups)>pd.Timedelta(days=120):return None,['PIT_MACRO_STALE:'+series]
+            for k,value in [('v',val),('change',change),('pct_change',pct),('missing',0.)]:x['safe_vintage_'+series+'_'+k]=value
+    x.attrs['contract']=contract;x.attrs['last_completed_bar_at']=last.isoformat();return x,[]

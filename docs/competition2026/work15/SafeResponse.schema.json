@@ -1,0 +1,56 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "const": "work15.http.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "valid_until": {
+      "format": "date-time",
+      "title": "Valid Until",
+      "type": "string"
+    },
+    "approved_strategies": {
+      "const": 0,
+      "title": "Approved Strategies",
+      "type": "integer"
+    },
+    "execution_permitted": {
+      "const": false,
+      "title": "Execution Permitted",
+      "type": "boolean"
+    },
+    "operational_side": {
+      "const": "HOLD",
+      "title": "Operational Side",
+      "type": "string"
+    },
+    "operational_quantity": {
+      "const": 0,
+      "title": "Operational Quantity",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "generated_at",
+    "valid_until",
+    "approved_strategies",
+    "execution_permitted",
+    "operational_side",
+    "operational_quantity"
+  ],
+  "title": "SafeResponse",
+  "type": "object"
+}

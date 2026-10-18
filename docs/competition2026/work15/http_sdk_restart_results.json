@@ -1,0 +1,67 @@
+{
+  "status": "PASS_LOCAL_HTTP_SDK_RESTART",
+  "checks": [
+    {
+      "check": "actual_authenticated_HTTP_and_SDK",
+      "passed": true,
+      "max_prediction_difference": 2.7755575615628914e-17,
+      "workflow_completed": true,
+      "server_alive_after_workflow": true,
+      "observed_server_uptime_seconds": 2.3008191650005756,
+      "twentyfour_hours_proven": false
+    },
+    {
+      "check": "process_restart_journal_idempotency",
+      "passed": true,
+      "before": {
+        "rows": 3,
+        "tail_hash": "8384beb597f8de93843faa447e92396069068d739f08827f01caa8da80824a29",
+        "valid": true,
+        "execution_permitted": false
+      },
+      "after": {
+        "rows": 3,
+        "tail_hash": "8384beb597f8de93843faa447e92396069068d739f08827f01caa8da80824a29",
+        "valid": true,
+        "execution_permitted": false
+      },
+      "forward_rows": 1
+    },
+    {
+      "check": "no_live_data_cannot_infer",
+      "passed": true,
+      "real_time_MNQ": "BLOCKED_MISSING_AUTHENTICATED_RECEIPTS",
+      "independent_background_ticks": 1,
+      "background_status": "BLOCKED_DATA_OR_CIRCUIT"
+    },
+    {
+      "check": "real_connection_refusal_HOLD_BLOCKED",
+      "passed": true
+    },
+    {
+      "check": "actual_HTTP_timeout_HOLD_BLOCKED",
+      "passed": true,
+      "test_scope": "SYNTHETIC_DELAY_NETWORK_QA_NOT_LIVE_DATA"
+    },
+    {
+      "check": "actual_CodeNode_stale_response_BLOCKED",
+      "passed": true,
+      "result": {
+        "ok": false,
+        "status": "BLOCKED",
+        "operational_side": "HOLD",
+        "operational_quantity": 0,
+        "execution_permitted": false,
+        "approved_strategies": 0,
+        "inference_id": null,
+        "reason": "STALE_OR_FUTURE_RESPONSE"
+      }
+    }
+  ],
+  "external_deployment": "BLOCKED_NO_AUTHORIZED_HOST",
+  "app_import": "NOT_TESTED",
+  "app_AI_edit": "NOT_TESTED",
+  "PC_off_cloud_continuity": "BLOCKED_NO_HOST_NO_24H_OBSERVATION",
+  "execution_permitted": false,
+  "real_orders": 0
+}

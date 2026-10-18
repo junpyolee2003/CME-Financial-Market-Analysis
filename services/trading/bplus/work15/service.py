@@ -1,0 +1,146 @@
+"""Authenticated external Python inference service. No order/account endpoints."""
+from pathlib import Path
+import argparse,os,json,secrets,threading,time,asyncio
+from contextlib import asynccontextmanager,suppress
+import numpy as np,pandas as pd
+from fastapi import FastAPI,Request,HTTPException
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from .inference import FrozenModels
+from .ledger import Ledger,digest
+from .features import utc,validate_observation,shadow_frame
+from .fake_broker import FakeBroker
+from .artifacts import safe_json
+from .contracts import InferRequest,JournalRequest,ObservationBatch,SafeResponse
+
+def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
+    if not token or len(token)<32:raise ValueError('SERVICE_TOKEN_AT_LEAST_32_CHARACTERS_REQUIRED')
+    models=FrozenModels(assets);ledger=Ledger(db);fake=FakeBroker(ledger);lock=threading.RLock();boot=time.monotonic()
+    if mode not in ['SHADOW','REPLAY']:raise ValueError('EXPLICIT_MODE_REQUIRED')
+    case_id=case_id or 'w14_2025H2_linear_P_h240_net_selected'
+    if case_id not in models.cases:raise ValueError('UNKNOWN_CASE_ID')
+    startup_prediction=models.predict(case_id,models.frame_for(case_id,1))
+    startup_error=float(abs(startup_prediction[0]-np.array(models.cases[case_id]['expected'][0])).max())
+    if not np.isfinite(startup_error) or startup_error>=1e-10:raise ValueError('STARTUP_MODEL_SELF_TEST_FAILED')
+    app=FastAPI(title='Work15 frozen model research service',version='1.0.0');app.state.models=models;app.state.ledger=ledger;app.state.auto_ticks=0;app.state.auto_status='NOT_STARTED'
+    def now():return pd.Timestamp.now(tz='UTC')
+    def envelope(payload):
+        t=now();return dict(schema_version='work15.http.v1',generated_at=t.isoformat(),valid_until=(t+pd.Timedelta(seconds=30)).isoformat(),approved_strategies=0,execution_permitted=False,operational_side='HOLD',operational_quantity=0,**payload)
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request,exc):return JSONResponse(envelope(dict(status='BLOCKED',blockers=['INVALID_REQUEST_SCHEMA'])),status_code=422)
+    @app.middleware('http')
+    async def auth(req,call_next):
+        value=req.headers.get('authorization','')
+        if not secrets.compare_digest(value,'Bearer '+token):return JSONResponse(envelope(dict(status='BLOCKED',blockers=['AUTHENTICATION_REQUIRED'])),status_code=401)
+        length=req.headers.get('content-length')
+        if length and int(length)>2_000_000:return JSONResponse(envelope(dict(status='BLOCKED',blockers=['REQUEST_TOO_LARGE'])),status_code=413)
+        try:return await call_next(req)
+        except Exception:
+            ledger.trip('INTERNAL_SERVICE_ERROR');return JSONResponse(envelope(dict(status='BLOCKED',blockers=['INTERNAL_SERVICE_ERROR'])),status_code=503)
+    @app.get('/health',response_model=SafeResponse)
+    def health():return envelope(dict(status='READY' if not ledger.circuit() else 'BLOCKED',ready=not bool(ledger.circuit()),mode=mode,case_id=case_id,uptime_seconds=time.monotonic()-boot,circuit=ledger.circuit(),journal=ledger.verify(),model_manifest_hash=digest(models.manifest),auto_shadow_enabled=mode=='SHADOW',auto_shadow_ticks=app.state.auto_ticks,auto_shadow_status=app.state.auto_status,real_orders=0))
+    @app.post('/v1/observations',response_model=SafeResponse)
+    def observations(body:ObservationBatch):
+        body=body.model_dump()
+        if body.get('execution_permitted') is not False:raise HTTPException(422,'EXECUTION_POLICY_FALSE_REQUIRED')
+        with lock:
+            accepted=[]
+            for row in body.get('observations',[]):
+                try:key,r=validate_observation(row,now())
+                except Exception as e:return envelope(dict(status='BLOCKED',blockers=[str(e)],accepted=accepted))
+                if r['kind']=='bar' and r['contract']!=contract:return envelope(dict(status='BLOCKED',blockers=['CONFIGURED_CONTRACT_MISMATCH'],accepted=accepted))
+                receipt=ledger.append('obs:'+key,'SHADOW_OBSERVATION',r);accepted.append(receipt)
+                if r['kind']=='bar':fake.bar(digest(r),r)
+            return envelope(dict(status='OBSERVATIONS_STORED',accepted=accepted,real_orders=0))
+    def snapshot_payload():
+        if ledger.circuit():return dict(status='BLOCKED',ready=False,blockers=['CIRCUIT_OPEN'],mode=mode,event_id=None)
+        c=models.cases[case_id]
+        if mode=='REPLAY':
+            x=models.frame_for(case_id,1);at=x.index[0].isoformat();source=dict(kind='HISTORICAL_GOLDEN_REPLAY',actual_mnq=False,independent=False)
+        else:
+            x,blockers=shadow_frame(ledger.rows('obs:'),now(),c,contract)
+            if blockers:return dict(status='BLOCKED',ready=False,blockers=blockers,mode=mode,event_id=None)
+            at=x.index[0].isoformat();source=dict(kind='LS_DEMO_SHADOW_RECEIPT',actual_mnq=True,contract=x.attrs['contract'],last_completed_bar_at=x.attrs['last_completed_bar_at'],independent=False)
+        values=safe_json(x.iloc[0].to_dict());event_id=digest(dict(case=case_id,at=at,values=values,mode=mode))
+        payload=dict(event_id=event_id,case_id=case_id,at=at,values=values,source=source,mode=mode)
+        ledger.append('snapshot:'+event_id,mode,payload)
+        return dict(status='DATA_READY',ready=True,event_id=event_id,case_id=case_id,decision_at=at,source=source,mode=mode,feature_hash=digest(values))
+    @app.get('/v1/snapshot',response_model=SafeResponse)
+    def snapshot():
+        with lock:return envelope(snapshot_payload())
+    @app.post('/v1/infer',response_model=SafeResponse)
+    def infer(body:InferRequest):
+        body=body.model_dump()
+        if body.get('execution_permitted') is not False:raise HTTPException(422,'EXECUTION_POLICY_FALSE_REQUIRED')
+        with lock:
+            if ledger.circuit():return envelope(dict(status='BLOCKED',blockers=['CIRCUIT_OPEN'],ready=False))
+            row=ledger.get('snapshot:'+str(body.get('event_id','')))
+            if not row:return envelope(dict(status='BLOCKED',ready=False,blockers=['UNKNOWN_SERVER_SNAPSHOT']))
+            snap=row['payload']
+            if snap['mode']!=mode:return envelope(dict(status='BLOCKED',ready=False,blockers=['MODE_MISMATCH']))
+            if mode=='SHADOW' and (now()-utc(snap['source']['last_completed_bar_at'])).total_seconds()>120:return envelope(dict(status='BLOCKED',ready=False,blockers=['STALE_MNQ_DATA']))
+            event_id=snap['event_id'];key='infer:'+event_id;old=ledger.get(key)
+            if old:return envelope(dict(status='INFERRED',ready=True,inference_id=event_id,result=old['payload'],duplicate=True))
+            try:
+                x=pd.DataFrame([snap['values']],index=pd.DatetimeIndex([utc(snap['at'])]))
+                if 'daily_available_at' in x:x['daily_available_at']=pd.to_datetime(x.daily_available_at,utc=True)
+                p=models.predict(snap['case_id'],x)
+                if not np.isfinite(p).all():raise ValueError('NONFINITE_MODEL_RESPONSE')
+                relevant=[dict(path=k,sha256=models.files[k]['sha256']) for k in models.models if ('/'+models.cases[case_id]['fold']+'/') in k]
+                result=dict(case_id=case_id,decision_at=snap['at'],mode=mode,prediction=p[0].tolist(),research_signal=models.signal(case_id,x,p),source=snap['source'],feature_hash=digest(snap['values']),model_version='Work13/14_FROZEN_WFO',model_hashes=relevant,approved_strategies=0,execution_permitted=False,operational_side='HOLD',operational_quantity=0)
+                ledger.append(key,mode,result)
+                return envelope(dict(status='INFERRED',ready=True,inference_id=event_id,result=result,duplicate=False))
+            except Exception as e:
+                ledger.trip(type(e).__name__);return envelope(dict(status='BLOCKED',ready=False,blockers=['MODEL_INFERENCE_FAILED',type(e).__name__]))
+    @app.post('/v1/journal',response_model=SafeResponse)
+    def journal(body:JournalRequest):
+        body=body.model_dump()
+        if body.get('execution_permitted') is not False:raise HTTPException(422,'EXECUTION_POLICY_FALSE_REQUIRED')
+        with lock:
+            row=ledger.get('infer:'+str(body.get('inference_id','')))
+            if not row:return envelope(dict(status='BLOCKED',blockers=['UNKNOWN_INFERENCE']))
+            if ledger.circuit():return envelope(dict(status='BLOCKED',blockers=['CIRCUIT_OPEN']))
+            r=row['payload']
+            if mode=='SHADOW' and (now()-utc(r['source']['last_completed_bar_at'])).total_seconds()>120:return envelope(dict(status='BLOCKED',blockers=['STALE_MNQ_DATA']))
+            receipt=ledger.append('forward:'+str(body['inference_id']),mode,r)
+            if mode=='SHADOW':fake.signal(body['inference_id'],r['research_signal'],r['source']['contract'],r['decision_at'])
+            return envelope(dict(status='JOURNALED',namespace=mode,receipt=receipt,real_orders=0,fake_broker_state=fake.state()))
+    @app.get('/v1/ledger/status',response_model=SafeResponse)
+    def status():return envelope(dict(status='AUDITED',journal=ledger.verify(),replay_rows=len([r for r in ledger.rows('forward:') if r['mode']=='REPLAY']),shadow_rows=len([r for r in ledger.rows('forward:') if r['mode']=='SHADOW']),fake_broker_state=fake.state(),circuit=ledger.circuit()))
+    raw_openapi=app.openapi
+    def secured_openapi():
+        result=raw_openapi();result.setdefault('components',{}).setdefault('securitySchemes',{})['Work15Bearer']={'type':'http','scheme':'bearer'};result['security']=[{'Work15Bearer':[]}];return result
+    app.openapi=secured_openapi
+    async def auto_shadow_loop():
+        # The server owns the observation/inference/journal cycle; PG may stop.
+        # It still requires a separate authenticated real market-data receiver.
+        while True:
+            await asyncio.sleep(1)
+            if mode!='SHADOW':continue
+            app.state.auto_ticks+=1
+            try:
+                with lock:
+                    s=snapshot_payload()
+                    if not s.get('ready'):app.state.auto_status='BLOCKED_DATA_OR_CIRCUIT';continue
+                    r=infer(InferRequest(event_id=s['event_id'],execution_permitted=False))
+                    if r.get('status')=='INFERRED':
+                        j=journal(JournalRequest(inference_id=r['inference_id'],execution_permitted=False));app.state.auto_status=j['status']
+                    else:app.state.auto_status='BLOCKED_INFERENCE'
+            except Exception:ledger.trip('AUTO_SHADOW_FAILED');app.state.auto_status='BLOCKED_INTERNAL_ERROR'
+    @asynccontextmanager
+    async def lifespan(application):
+        task=asyncio.create_task(auto_shadow_loop())
+        try:yield
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError):await task
+            ledger.close()
+    app.router.lifespan_context=lifespan
+    return app
+
+if __name__=='__main__':
+    a=argparse.ArgumentParser();a.add_argument('--assets',required=True);a.add_argument('--db',required=True);a.add_argument('--mode',choices=['REPLAY','SHADOW'],default='SHADOW');a.add_argument('--case');a.add_argument('--contract',default='MNQZ26');a.add_argument('--port',type=int,default=8765);v=a.parse_args()
+    # Loopback only. Public TLS ingress is an operator-owned deployment concern.
+    import uvicorn
+    app=create_app(v.assets,v.db,os.environ.get('WORK15_SERVICE_TOKEN',''),v.mode,v.case,v.contract)
+    uvicorn.run(app,host='127.0.0.1',port=v.port,access_log=False)

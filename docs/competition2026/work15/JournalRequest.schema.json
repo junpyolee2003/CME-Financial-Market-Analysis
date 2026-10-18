@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "inference_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Inference Id",
+      "type": "string"
+    },
+    "execution_permitted": {
+      "const": false,
+      "title": "Execution Permitted",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "inference_id",
+    "execution_permitted"
+  ],
+  "title": "JournalRequest",
+  "type": "object"
+}

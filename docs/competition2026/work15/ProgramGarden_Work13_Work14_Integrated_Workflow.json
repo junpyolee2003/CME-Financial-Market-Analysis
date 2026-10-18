@@ -1,0 +1,331 @@
+{
+  "id": "work15-purple-external-model-bridge",
+  "version": "1.0.0",
+  "name": "Work15 보라색 외부 Python 모델 연구 연결",
+  "description": "JSON import is the default migration route. SDK validated separately from actual app import. No model install in CodeNode. No orders.",
+  "inputs": {
+    "ai_service_base_url": {
+      "type": "string",
+      "required": true,
+      "description": "실제 배포 HTTPS origin 또는 같은 PC 로컬 SDK 테스트 주소를 런타임에 설정. 비밀/경로/후행 slash 없이. 클라우드에서 localhost 사용 금지."
+    },
+    "execution_permitted": {
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "실제 주문은 항상 금지. 서버와 CodeNode도 false 강제."
+    }
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "type": "StartNode"
+    },
+    {
+      "id": "health",
+      "type": "HTTPRequestNode",
+      "method": "GET",
+      "url": "{{ input.ai_service_base_url }}/health",
+      "credential_id": "work15_ai_service",
+      "auth_required": true,
+      "timeout_seconds": 10,
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "response": {
+              "status": "BLOCKED",
+              "ready": false,
+              "operational_side": "HOLD",
+              "operational_quantity": 0,
+              "execution_permitted": false,
+              "blockers": [
+                "API_UNREACHABLE_OR_TIMEOUT"
+              ]
+            },
+            "success": false,
+            "status_code": 0,
+            "error": "API_UNREACHABLE_OR_TIMEOUT"
+          }
+        }
+      }
+    },
+    {
+      "id": "health_guard",
+      "type": "CodeNode",
+      "code": "from datetime import datetime, timezone\ndef execute(data,params,context):\n    out={\"ready\":False,\"status\":\"BLOCKED\",\"operational_side\":\"HOLD\",\"operational_quantity\":0,\"execution_permitted\":False}\n    if not isinstance(data,dict) or data.get(\"http_success\") is not True:\n        return out\n    r=data.get(\"response\")\n    if not isinstance(r,dict) or r.get(\"ready\") is not True or r.get(\"execution_permitted\") is not False or r.get(\"approved_strategies\") != 0:\n        return out\n    try:\n        at=datetime.fromisoformat(r[\"generated_at\"].replace(\"Z\",\"+00:00\"))\n        end=datetime.fromisoformat(r[\"valid_until\"].replace(\"Z\",\"+00:00\"))\n        now=datetime.now(timezone.utc)\n        if at.tzinfo is None or end.tzinfo is None or at>now or now>end or (now-at).total_seconds()>30:\n            return out\n    except Exception:\n        return out\n    out.update({\"ready\":True,\"status\":\"SERVICE_READY\"})\n    return out\n",
+      "data": {
+        "http_success": "{{ nodes.health.success }}",
+        "response": "{{ nodes.health.response }}"
+      }
+    },
+    {
+      "id": "health_gate",
+      "type": "IfNode",
+      "left": "{{ nodes.health_guard.result.ready }}",
+      "operator": "==",
+      "right": true
+    },
+    {
+      "id": "mnq_context",
+      "type": "HTTPRequestNode",
+      "method": "GET",
+      "url": "{{ input.ai_service_base_url }}/v1/snapshot",
+      "credential_id": "work15_ai_service",
+      "auth_required": true,
+      "timeout_seconds": 10,
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "response": {
+              "status": "BLOCKED",
+              "ready": false,
+              "operational_side": "HOLD",
+              "operational_quantity": 0,
+              "execution_permitted": false,
+              "blockers": [
+                "API_UNREACHABLE_OR_TIMEOUT"
+              ]
+            },
+            "success": false,
+            "status_code": 0,
+            "error": "API_UNREACHABLE_OR_TIMEOUT"
+          }
+        }
+      }
+    },
+    {
+      "id": "data_gate",
+      "type": "IfNode",
+      "left": "{{ nodes.mnq_context.response.ready }}",
+      "operator": "==",
+      "right": true
+    },
+    {
+      "id": "python_infer",
+      "type": "HTTPRequestNode",
+      "method": "POST",
+      "url": "{{ input.ai_service_base_url }}/v1/infer",
+      "credential_id": "work15_ai_service",
+      "auth_required": true,
+      "timeout_seconds": 10,
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "response": {
+              "status": "BLOCKED",
+              "ready": false,
+              "operational_side": "HOLD",
+              "operational_quantity": 0,
+              "execution_permitted": false,
+              "blockers": [
+                "API_UNREACHABLE_OR_TIMEOUT"
+              ]
+            },
+            "success": false,
+            "status_code": 0,
+            "error": "API_UNREACHABLE_OR_TIMEOUT"
+          }
+        }
+      },
+      "body": {
+        "event_id": "{{ nodes.mnq_context.response.event_id }}",
+        "execution_permitted": false
+      }
+    },
+    {
+      "id": "response_guard",
+      "type": "CodeNode",
+      "code": "from datetime import datetime, timezone\n\ndef execute(data, params, context):\n    result = {\"ok\": False, \"status\": \"BLOCKED\", \"operational_side\": \"HOLD\", \"operational_quantity\": 0, \"execution_permitted\": False, \"approved_strategies\": 0, \"inference_id\": None}\n    if not isinstance(data, dict) or data.get(\"http_success\") is not True:\n        result[\"reason\"] = \"HTTP_REQUEST_FAILED\"\n        return result\n    r = data.get(\"response\")\n    if not isinstance(r, dict):\n        result[\"reason\"] = \"RESPONSE_NOT_OBJECT\"\n        return result\n    try:\n        at = datetime.fromisoformat(r[\"generated_at\"].replace(\"Z\", \"+00:00\"))\n        until = datetime.fromisoformat(r[\"valid_until\"].replace(\"Z\", \"+00:00\"))\n        now = datetime.now(timezone.utc)\n        if at.tzinfo is None or until.tzinfo is None or at > now or now > until or (now-at).total_seconds() > 30:\n            result[\"reason\"] = \"STALE_OR_FUTURE_RESPONSE\"\n            return result\n    except Exception:\n        result[\"reason\"] = \"RESPONSE_TIMESTAMP_INVALID\"\n        return result\n    if r.get(\"schema_version\") != \"work15.http.v1\" or r.get(\"execution_permitted\") is not False or r.get(\"approved_strategies\") != 0 or r.get(\"operational_quantity\") != 0 or r.get(\"operational_side\") != \"HOLD\":\n        result[\"reason\"] = \"ORDER_POLICY_OR_SCHEMA_INVALID\"\n        return result\n    inner = r.get(\"result\")\n    if r.get(\"status\") != \"INFERRED\" or r.get(\"ready\") is not True or not isinstance(inner, dict):\n        result[\"reason\"] = \"INFERENCE_BLOCKED\"\n        return result\n    if inner.get(\"execution_permitted\") is not False or inner.get(\"operational_quantity\") != 0 or not inner.get(\"model_hashes\") or not inner.get(\"feature_hash\"):\n        result[\"reason\"] = \"MODEL_PROVENANCE_OR_POLICY_INVALID\"\n        return result\n    pred=inner.get(\"prediction\")\n    if not isinstance(pred,list) or len(pred) not in (7,9) or not all(type(v) in (int,float) and v-v==0 for v in pred):\n        result[\"reason\"]=\"INVALID_PREDICTION_VECTOR\"\n        return result\n    if not all(isinstance(h,dict) and isinstance(h.get(\"sha256\"),str) and len(h[\"sha256\"])==64 and all(c in \"0123456789abcdef\" for c in h[\"sha256\"]) for h in inner[\"model_hashes\"]):\n        result[\"reason\"]=\"INVALID_MODEL_HASH\"\n        return result\n    if inner.get(\"mode\") not in (\"REPLAY\",\"SHADOW\"):\n        result[\"reason\"]=\"MODE_MISSING\"\n        return result\n    if inner.get(\"mode\")==\"SHADOW\":\n        try:\n            end=datetime.fromisoformat(inner[\"source\"][\"last_completed_bar_at\"].replace(\"Z\",\"+00:00\"))\n            decision=datetime.fromisoformat(inner[\"decision_at\"].replace(\"Z\",\"+00:00\"))\n            if end>now or decision>now or (now-end).total_seconds()>120 or (now-decision).total_seconds()>120:\n                result[\"reason\"]=\"STALE_SHADOW_MARKET_DATA\"\n                return result\n        except Exception:\n            result[\"reason\"]=\"SHADOW_DATA_TIMESTAMP_INVALID\"\n            return result\n    result.update({\"ok\": True, \"status\": \"SAFE_RESEARCH_INFERENCE\", \"inference_id\": r[\"inference_id\"], \"research_signal\": inner.get(\"research_signal\"), \"mode\": inner.get(\"mode\"), \"model_hashes\": inner[\"model_hashes\"], \"feature_hash\": inner[\"feature_hash\"]})\n    return result\n",
+      "data": {
+        "http_success": "{{ nodes.python_infer.success }}",
+        "response": "{{ nodes.python_infer.response }}"
+      }
+    },
+    {
+      "id": "safe_gate",
+      "type": "IfNode",
+      "left": "{{ nodes.response_guard.result.ok }}",
+      "operator": "==",
+      "right": true
+    },
+    {
+      "id": "virtual_journal",
+      "type": "HTTPRequestNode",
+      "method": "POST",
+      "url": "{{ input.ai_service_base_url }}/v1/journal",
+      "credential_id": "work15_ai_service",
+      "auth_required": true,
+      "timeout_seconds": 10,
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "response": {
+              "status": "BLOCKED",
+              "ready": false,
+              "operational_side": "HOLD",
+              "operational_quantity": 0,
+              "execution_permitted": false,
+              "blockers": [
+                "API_UNREACHABLE_OR_TIMEOUT"
+              ]
+            },
+            "success": false,
+            "status_code": 0,
+            "error": "API_UNREACHABLE_OR_TIMEOUT"
+          }
+        }
+      },
+      "body": {
+        "inference_id": "{{ nodes.response_guard.result.inference_id }}",
+        "execution_permitted": false
+      }
+    },
+    {
+      "id": "research_output",
+      "type": "SummaryDisplayNode",
+      "data": "{{ nodes.virtual_journal.response }}"
+    },
+    {
+      "id": "blocked_health",
+      "type": "SummaryDisplayNode",
+      "data": {
+        "status": "BLOCKED",
+        "operational_side": "HOLD",
+        "operational_quantity": 0,
+        "execution_permitted": false,
+        "detail": "{{ nodes.health.response }}"
+      }
+    },
+    {
+      "id": "blocked_data",
+      "type": "SummaryDisplayNode",
+      "data": {
+        "status": "BLOCKED",
+        "operational_side": "HOLD",
+        "operational_quantity": 0,
+        "execution_permitted": false,
+        "detail": "{{ nodes.mnq_context.response }}"
+      }
+    },
+    {
+      "id": "blocked_response",
+      "type": "SummaryDisplayNode",
+      "data": {
+        "status": "BLOCKED",
+        "operational_side": "HOLD",
+        "operational_quantity": 0,
+        "execution_permitted": false,
+        "detail": "{{ nodes.response_guard.result }}"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "health"
+    },
+    {
+      "from": "health",
+      "to": "health_guard"
+    },
+    {
+      "from": "health_guard",
+      "to": "health_gate"
+    },
+    {
+      "from": "mnq_context",
+      "to": "data_gate"
+    },
+    {
+      "from": "python_infer",
+      "to": "response_guard"
+    },
+    {
+      "from": "response_guard",
+      "to": "safe_gate"
+    },
+    {
+      "from": "virtual_journal",
+      "to": "research_output"
+    },
+    {
+      "from": "health_gate",
+      "to": "mnq_context",
+      "from_port": "true"
+    },
+    {
+      "from": "health_gate",
+      "to": "blocked_health",
+      "from_port": "false"
+    },
+    {
+      "from": "data_gate",
+      "to": "python_infer",
+      "from_port": "true"
+    },
+    {
+      "from": "data_gate",
+      "to": "blocked_data",
+      "from_port": "false"
+    },
+    {
+      "from": "safe_gate",
+      "to": "virtual_journal",
+      "from_port": "true"
+    },
+    {
+      "from": "safe_gate",
+      "to": "blocked_response",
+      "from_port": "false"
+    }
+  ],
+  "credentials": [
+    {
+      "credential_id": "work15_ai_service",
+      "type": "http_bearer",
+      "name": "Work15 외부 AI 서비스 인증",
+      "data": [
+        {
+          "key": "token",
+          "value": "",
+          "type": "password",
+          "label": "서버 WORK15_SERVICE_TOKEN과 동일한 비밀 저장소 값"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "work15_policy",
+      "content": "execution_permitted=false / approved_strategies=0 / 주문·취소·계좌변경 노드 0개. CodeNode는 응답 검사만 수행. Python 모델과 PIT·FakeBroker·원장은 외부 서비스 책임. 보라색 대상만 가져오기. 파란색/동결 원장 보존. 실제 앱 import NOT_TESTED. 외부 클라우드 배포 BLOCKED.",
+      "color": 4,
+      "width": 520,
+      "height": 260,
+      "position": {
+        "x": 0,
+        "y": -300
+      }
+    }
+  ],
+  "tags": [
+    "Work15",
+    "RESEARCH_ONLY",
+    "NO_ORDERS"
+  ]
+}

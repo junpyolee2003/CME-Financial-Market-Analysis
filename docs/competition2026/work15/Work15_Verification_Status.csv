@@ -1,0 +1,14 @@
+check,status,evidence_or_limitation
+MODEL_LOADING,PASS,"1022 frozen model files, including30 duplicated Work14 control copies"
+STORED_PREDICTION_REPRODUCTION,PASS,360 groups / 23040 rows; max difference 1.7763568394002505e-15
+LOCAL_PYTHON_HTTP_SERVICE,PASS,actual authenticated HTTP; actual SDK request flow
+PROGRAMGARDEN_SDK_JSON_STRUCTURE,PASS,programgarden2.7.1/core2.7.0; native nodes and CodeNode sandbox
+PROGRAMGARDEN_APP_IMPORT,NOT_TESTED,No actual purple canvas import observed; target ID not supplied
+PROGRAMGARDEN_AI_NODE_EDIT,NOT_TESTED,No actual app AI mutation performed
+REALTIME_MNQ_DELIVERY,BLOCKED,No authenticated live receipt/clock/roll/20day context
+NEW_VIRTUAL_JOURNAL_RESTART,PASS_LOCAL_REPLAY,1 replay forward record; restart hash parity and idempotency; SHADOW forward rows0
+FAKEBROKER_EXECUTION,PASS_SYNTHETIC_QA_ONLY,unit-test fake fills/restart; no actual MNQ forward profitability claim
+PYTHON_PROCESS_INDEPENDENCE,PASS_SHORT_LOCAL_TEST,service answers after SDK run ends; SHADOW background loop ticks without PG
+EXTERNAL_PYTHON_DEPLOYMENT,BLOCKED,No authorized hosting environment/TLS public endpoint allocated
+PC_OFF_24H_CLOUD_CONTINUITY,BLOCKED,"No host, no24h observation or PC-off test"
+STRATEGY_APPROVAL,BLOCKED,approved0; actual orders0; execution_permitted=false
