@@ -1,0 +1,14 @@
+# Python3.12; CPU research only. No broker SDK/account credentials.
+numpy==2.3.5
+pandas==2.2.3
+scikit-learn==1.8.0
+scipy==1.17.0
+joblib==1.5.3
+lightgbm==4.7.0
+xgboost==3.4.1
+catboost==1.2.10
+numba==0.68.0
+matplotlib==3.10.8
+tabulate==0.9.0
+markdown2==2.5.5
+pytest==8.4.2
