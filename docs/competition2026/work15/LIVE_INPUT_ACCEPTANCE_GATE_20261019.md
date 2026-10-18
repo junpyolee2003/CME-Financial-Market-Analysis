@@ -22,3 +22,19 @@ LS o3103 response identifies `o3103OutBlock1.time` as '현지시간' (local time
 Work15 REST stability and BarObservation shape converter remain research-only.
 **DO NOT AUTO-SUBMIT; DO NOT PLACE DEMO OR REAL ORDERS.**
 This is not a model-performance or strategy approval.
+
+
+## Additional public-document crosscheck (2026-10-19)
+
+LS official API directory lists `o3103` (overseas futures minute chart), `o3116` (time-by-time tick trades), and `OVC` real-time overseas futures trades. A public structured transcription of the `o3103` interface identifies `o3103OutBlock1.time` as **현지시간**, and `o3103OutBlock.timediff` as **시차**. Neither field description independently specifies minute-bar START versus END semantics. The page is a **secondary transcription**, not proof of official clock attestation. Reference: https://openapi.ls-sec.co.kr/apiservice and https://download.plaud.ai/HgFinance/multi_agent/blob/main/docs/06-integrations/ls-openapi/05-overseas-futures/04-906d2d0a.md
+
+The documented `o3103` request rate limit is 1 request/second. Maintain existing conservative query pacing and never request faster to compensate for OHLCV mismatch.
+
+CME confirms Micro E-mini equity futures expire the third Friday of each quarterly month; its public documentation does not define an LS Securities account-specific default MNQZ26 rollover date. The code's **December 14 customary roll date is a review trigger only**; it is not broker attestation and does not activate an order permission. Reference: https://www.cmegroup.com/education/courses/micro-e-mini-futures/managing-micro-e-mini-futures-expiration
+
+### Broker confirmation still needed
+1. Is o3103 `time` Chicago local time? Is the labeled minute START or END? Does `timediff` affect conversion? How is DST handled?
+2. Does o3103 chart include trades not emitted by OVC DEMO, or are OVC events aggregated/sampled? What explains nonmatching minute OHLCV/volume despite consistent OVC `trdq` and `totq`?
+3. How to determine the official active MNQ quarterly symbol and safe roll schedule for the contest DEMO environment?
+
+**No automated `provider_clock_verified` or `roll_verified` promotion until answers are evidenced and tested.**
