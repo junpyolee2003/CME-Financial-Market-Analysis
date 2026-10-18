@@ -408,7 +408,14 @@ def fetch_page(client: httpx.Client, token: str, symbol: str,
                                    "cts_date": cursor[0] if cursor else "",
                                    "cts_time": cursor[1] if cursor else ""}})
         if response.status_code != 200:
-            raise HistoryError("CHART_HTTP_ERROR")
+            status = response.status_code
+            if status == 429:
+                raise HistoryError("CHART_HTTP_429_RATE_LIMIT")
+            if status in (401, 403):
+                raise HistoryError("CHART_HTTP_AUTH_REJECTED")
+            if 500 <= status <= 599:
+                raise HistoryError("CHART_HTTP_5XX_SERVER")
+            raise HistoryError("CHART_HTTP_OTHER_STATUS")
         parsed = response.json()
         return parse_page(parsed, response.headers, symbol)
     except (httpx.RequestError, ValueError) as exc:
@@ -442,7 +449,15 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
     for page_no in range(max_pages):
         if page_no:
             sleep(pace_seconds)
-        page = fetch_page(client, token, symbol, cursor, header_key, readcnt)
+        # Retry only transient HTTP responses; never retry auth/4xx or data-integrity errors.
+        for attempt in range(3):
+            try:
+                page = fetch_page(client, token, symbol, cursor, header_key, readcnt)
+                break
+            except HistoryError as exc:
+                if str(exc) not in ("CHART_HTTP_429_RATE_LIMIT", "CHART_HTTP_5XX_SERVER") or attempt == 2:
+                    raise
+                sleep(3 * (2 ** attempt))
         rows = page["rows"]
         if not rows:
             stop_reason = "EMPTY_HISTORY_PAGE"
