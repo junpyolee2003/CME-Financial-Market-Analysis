@@ -1,0 +1,19 @@
+{
+  "rows_raw": 1048575,
+  "rows_valid": 1048575,
+  "invalid_time": 0,
+  "duplicate_times_removed": 0,
+  "invalid_ohlcv_or_tick": 0,
+  "start": "2022-12-26 23:01:00+00:00",
+  "end": "2025-12-12 01:52:00+00:00",
+  "years": {
+    "2022": 5517,
+    "2023": 353092,
+    "2024": 354965,
+    "2025": 335001
+  },
+  "minute_segments": 911,
+  "unexpected_gap_starts": 175,
+  "timestamp_policy": "ET START label research assumption; completed at timestamp+1m; decision+1s implies next-minute open, not elapsed open",
+  "contract_policy": "continuous NQ, unverified adjustments/roll IDs; MNQ $2/point proxy only"
+}

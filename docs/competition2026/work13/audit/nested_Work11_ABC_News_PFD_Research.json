@@ -1,0 +1,94 @@
+[
+  {
+    "path": "code/work11_news_experiment.py",
+    "bytes": 9405
+  },
+  {
+    "path": "code/test_work11_news.py",
+    "bytes": 935
+  },
+  {
+    "path": "code/work11_price_models.py",
+    "bytes": 8646
+  },
+  {
+    "path": "code/work11_regime_replay.py",
+    "bytes": 6997
+  },
+  {
+    "path": "code/work11_sequential_backtest.py",
+    "bytes": 7183
+  },
+  {
+    "path": "models/results/A_price_lightgbm.txt",
+    "bytes": 105625
+  },
+  {
+    "path": "models/results/B_price_lightgbm.txt",
+    "bytes": 106928
+  },
+  {
+    "path": "models/results/report.json",
+    "bytes": 4146
+  },
+  {
+    "path": "reports/README_KO.md",
+    "bytes": 2945
+  },
+  {
+    "path": "reports/news_ablation_report.json",
+    "bytes": 17633
+  },
+  {
+    "path": "reports/console_summary.json",
+    "bytes": 1233
+  },
+  {
+    "path": "models/A_news_fitted.json",
+    "bytes": 1056
+  },
+  {
+    "path": "trades/A_P_trades.csv",
+    "bytes": 304548
+  },
+  {
+    "path": "trades/A_F_trades.csv",
+    "bytes": 304548
+  },
+  {
+    "path": "trades/A_D_trades.csv",
+    "bytes": 6496
+  },
+  {
+    "path": "models/B_news_fitted.json",
+    "bytes": 1058
+  },
+  {
+    "path": "trades/B_P_trades.csv",
+    "bytes": 217801
+  },
+  {
+    "path": "trades/B_F_trades.csv",
+    "bytes": 217801
+  },
+  {
+    "path": "trades/B_D_trades.csv",
+    "bytes": 5714
+  },
+  {
+    "path": "models/C_news_fitted.json",
+    "bytes": 1060
+  },
+  {
+    "path": "trades/C_P_trades.csv",
+    "bytes": 245511
+  },
+  {
+    "path": "trades/C_F_trades.csv",
+    "bytes": 245511
+  },
+  {
+    "path": "trades/C_D_trades.csv",
+    "bytes": 5718
+  }
+]

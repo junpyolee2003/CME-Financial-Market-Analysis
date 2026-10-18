@@ -1,0 +1,86 @@
+[
+  {
+    "path": "requirements-work13.txt",
+    "sha256": "ec6a94d0c6363245e24848692eabbc36e88809e82ca16d0b3721bd637e750777"
+  },
+  {
+    "path": "scripts/work13_all_axis.py",
+    "sha256": "fe9393aa69d95e569d0293f6f18e11db10f0e2202bc261118dac6f6b837fcb9a"
+  },
+  {
+    "path": "scripts/work13_parallel.py",
+    "sha256": "2f80a852f230b353a55943291d9643066ccc905c22b6ec4b746eef1d64aa5236"
+  },
+  {
+    "path": "scripts/work13_research.py",
+    "sha256": "c2c2b945afcce108908c24ca6d13e71ff2154380218c3867e8eb256fcbc44600"
+  },
+  {
+    "path": "scripts/work13_verify_parallel.py",
+    "sha256": "46e998a030599d8c666498620e621bed44cfdad03482a7c4cfeb3201888599c8"
+  },
+  {
+    "path": "services/trading/bplus/work13/__init__.py",
+    "sha256": "1d68bbd2533da742397c9f065246f7c71507f1da1f5282ece639fcb6c45347ed"
+  },
+  {
+    "path": "services/trading/bplus/work13/audit.py",
+    "sha256": "ed767f0ee98e456dfcff5fa117d2559113287f538037eda3a1e80990412f7f53"
+  },
+  {
+    "path": "services/trading/bplus/work13/axis_all.py",
+    "sha256": "65730426047e0dc28087301eeb53f7ac933959a4cccf4aa3e01fc9fe291a5fc9"
+  },
+  {
+    "path": "services/trading/bplus/work13/data.py",
+    "sha256": "6d0ad3e3b3a7f3a75cb59be3b54e24e50876a652c9c7a04db97f83f5b09ad728"
+  },
+  {
+    "path": "services/trading/bplus/work13/finish.py",
+    "sha256": "eee8c19395c480282ecda26698139be175fc4d6a8e6bc14e13da438309e5cad5"
+  },
+  {
+    "path": "services/trading/bplus/work13/labels.py",
+    "sha256": "bc84fa9341534b934dbe61daaa01c187fb20392f3c1bb7dfd2439779fffcbd49"
+  },
+  {
+    "path": "services/trading/bplus/work13/matched_training.py",
+    "sha256": "4c9c9c85210117a4f4aeb5412606c4e7a45348fc3410224924c75e0619bebda2"
+  },
+  {
+    "path": "services/trading/bplus/work13/models.py",
+    "sha256": "fc2f21fa4057770c0e49ff581a33a1d97614eb929652bf784bd02fdc89523435"
+  },
+  {
+    "path": "services/trading/bplus/work13/pipeline.py",
+    "sha256": "372da01c48c2e56fb1034c72095758319c086f0c72388587bed86bd88a757012"
+  },
+  {
+    "path": "services/trading/bplus/work13/refit_verify.py",
+    "sha256": "09ec3d5b05032583c214a36c8656d603b2e420f3d043ccce1919875a0aba3620"
+  },
+  {
+    "path": "services/trading/bplus/work13/report.py",
+    "sha256": "e5c8a9fbd578d427f3d70ae5007c0ff43fc47c234f76a3cdebd2bc762f9abe6c"
+  },
+  {
+    "path": "services/trading/bplus/work13/sensitivity.py",
+    "sha256": "6f056854243726e0e6812648b25c1467de72ef5c8711b8d55d80f4e454f1c9d0"
+  },
+  {
+    "path": "services/trading/bplus/work13/usage.py",
+    "sha256": "8ce075760fc54cd9ca96902b4cc949da96a25f60d92e39f7f0b5e9e206895a1a"
+  },
+  {
+    "path": "services/trading/bplus/work13/verify.py",
+    "sha256": "4ccd0e9c1e252d280b38b906d5e7d2479f26190e5748ef68c3e7fc0acfa03ff5"
+  },
+  {
+    "path": "services/trading/bplus/work13/verify_extras.py",
+    "sha256": "53c44fb5e01ad348fca27ef5bf61691b1e9a65f8a55dfc2ce7ba6d8688c0c6e2"
+  },
+  {
+    "path": "tests/trading/bplus/test_work13_research.py",
+    "sha256": "4957b81e2fb26834470fe63b142956bfc448b8043b05556cfa36bfe37b40dab1"
+  }
+]

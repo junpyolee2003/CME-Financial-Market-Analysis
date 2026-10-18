@@ -9,13 +9,13 @@ from .models import meta_features
 from .pipeline import FOLDS,GROUPS,ALGOS,HORIZONS,stats,score_signals
 
 
-def check(data,repo,out):
+def check(data,repo,out,shard=0,shards=1):
     warnings.filterwarnings('ignore');out=Path(out);m,d,x=prepare(data,repo,out)
     f=x[(x.index.minute%15==0)&(x.warm==True)&(x.index>=asutc('2023-01-01'))]
     records=[];metrics=pd.read_csv(out/'forecast_metrics.csv')
     assert (metrics.train_label_end_sec<metrics.train_cutoff_sec).all()
     assert (metrics.inner_label_end_sec<metrics.inner_cutoff_sec).all()
-    for tag,start,end in FOLDS:
+    for tag,start,end in (FOLDS if shard==0 else []):
         for h in HORIZONS:
             for algo in ALGOS:
                 fd=out/'folds'/tag
@@ -38,9 +38,9 @@ def check(data,repo,out):
                     expected=np.load(fd/f'{algo}_{group}_h{h}_repro.npz')['pred'];err=float(np.max(np.abs(pred-expected)))
                     assert err<1e-10,(tag,algo,group,h,err)
                     records.append({'fold':tag,'algorithm':algo,'group':group,'horizon':h,'rows':len(idx),'max_abs_difference':err,'REPRODUCED':True})
-    pd.DataFrame(records).to_csv(out/'prediction_reproduction.csv',index=False)
+    if records:pd.DataFrame(records).to_csv(out/'prediction_reproduction.csv',index=False)
     # Every candidate/cohort/cost is replayed from frozen signals in a fresh process.
-    results=pd.read_csv(out/'backtests.csv');start=asutc(FOLDS[0][1]);end=asutc(FOLDS[-1][2]);mm=m[(m.index>=start)&(m.index<end)]
+    results=pd.read_csv(out/'backtests.csv').iloc[shard::shards];start=asutc(FOLDS[0][1]);end=asutc(FOLDS[-1][2]);mm=m[(m.index>=start)&(m.index<end)]
     replay=[]
     for row in results.itertuples():
         sig=pd.read_pickle(out/'signals'/(row.candidate_id+'.pkl.gz'))
@@ -55,22 +55,24 @@ def check(data,repo,out):
         assert len(tr)==row.trades and abs(met['net_usd']-row.net_usd)<1e-8 and diff<1e-8
         assert abs(met['equity_pnl_identity_error'])<1e-8
         replay.append({'candidate_id':row.candidate_id,'cohort':row.cohort,'cost_multiplier':row.cost_multiplier,'trades':len(tr),'net_difference':met['net_usd']-row.net_usd,'max_trade_field_difference':diff,'REPRODUCED':True})
-    pd.DataFrame(replay).to_csv(out/'backtest_reproduction.csv',index=False)
+    pd.DataFrame(replay).to_csv(out/('backtest_reproduction.csv' if shards==1 else f'backtest_reproduction_shard{shard}.csv'),index=False)
     # Reuse actual saved Work12 signal caches; compare restored base-cost ledger.
     oldproof=[]
-    for cid in ['xgboost_A30_D_e15_s2','ridge_A15_F_e15_s2']:
+    for cid in (['xgboost_A30_D_e15_s2','ridge_A15_F_e15_s2'] if shard==0 else []):
         p=Path(repo)/'signals'/(cid+'.pkl.gz')
         sig=pd.read_pickle(p);tr,eq,ex=simulate(mm,sig,cost=2.)
         old=pd.read_csv(Path(repo)/'trades'/(cid+'.csv.gz'))
         diff=tr.net_usd.sum()-old.net_usd.sum()
         oldproof.append({'candidate_id':cid,'replay_trades':len(tr),'original_trades':len(old),'net_difference_usd':float(diff),'REPRODUCED':bool(len(tr)==len(old) and abs(diff)<1e-8)})
-    dump(out/'audit/work12_signal_reproduction.json',oldproof)
+    if shard==0:dump(out/'audit/work12_signal_reproduction.json',oldproof)
     packages={k:importlib.metadata.version(k) for k in ['numpy','pandas','scipy','scikit-learn','lightgbm','numba','joblib','xgboost','catboost','pytest']}
-    dump(out/'environment.json',packages)
+    if shard==0:dump(out/'environment.json',packages)
+    if shards>1:
+        print('REPRODUCTION_SHARD_DONE',shard,len(records),len(replay),flush=True);return
     summary=json.loads((out/'summary.json').read_text());summary['status']['REPRODUCED']=True;summary['prediction_reproduction_cases']=len(records);summary['backtest_reproduction_cases']=len(replay)
     dump(out/'summary.json',summary);dump(out/'reproduction.json',{'prediction_cases':len(records),'backtest_cases':len(replay),'prediction_max_abs_difference':max(r['max_abs_difference'] for r in records),'backtest_max_abs_difference':max(r['max_trade_field_difference'] for r in replay),'purge_checks_passed':True,'fresh_process':True,'INDEPENDENT_VALIDATED':False,'APPROVED':False})
     print('REPRODUCED',len(records),len(replay),flush=True)
 
 if __name__=='__main__':
     import argparse
-    a=argparse.ArgumentParser();a.add_argument('--data',required=True);a.add_argument('--repo',required=True);a.add_argument('--out',required=True);v=a.parse_args();check(v.data,v.repo,v.out)
+    a=argparse.ArgumentParser();a.add_argument('--data',required=True);a.add_argument('--repo',required=True);a.add_argument('--out',required=True);a.add_argument('--shard',type=int,default=0);a.add_argument('--shards',type=int,default=1);v=a.parse_args();check(v.data,v.repo,v.out,v.shard,v.shards)

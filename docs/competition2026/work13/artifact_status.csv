@@ -1,0 +1,6 @@
+experiment,scenario_rows,IMPLEMENTED,TRAINED,BACKTESTED,REPRODUCED,INDEPENDENT_VALIDATED,APPROVED,note
+MAIN,1008,True,True,True,True,False,False,"168 configurations, same five WFO folds"
+MATCHED_TRAIN,48,True,True,True,True,False,False,"2025H2 only, common training/test rows, $100000 reset"
+ALL_AXIS,24,True,True,True,True,False,False,"LightGBM h60, 875 additional raw-source features, same WFO folds"
+LATENCY_SENSITIVITY,156,True,False,True,True,False,False,Frozen trained artifacts reused; no new fit
+FRESH_TRAIN_REPRODUCTION,0,True,True,False,True,False,False,"Three selected bundles refit; 64-row determinism checks, not new full backtest candidates"

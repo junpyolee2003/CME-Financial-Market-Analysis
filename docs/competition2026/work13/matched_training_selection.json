@@ -1,0 +1,402 @@
+[
+  {
+    "group": "P",
+    "task": "direction",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.03,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.06,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "P",
+    "task": "net",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.05,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.1,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "P",
+    "task": "triple",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.05,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.1,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "P",
+    "task": "meta",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -10688.5,
+        "trades": 916,
+        "net_usd": -8471.0
+      },
+      {
+        "gate": 0.03,
+        "utility": -10791.375,
+        "trades": 886,
+        "net_usd": -8595.5
+      },
+      {
+        "gate": 0.06,
+        "utility": -11295.125,
+        "trades": 856,
+        "net_usd": -8974.0
+      }
+    ]
+  },
+  {
+    "group": "PM",
+    "task": "direction",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.03,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.06,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "PM",
+    "task": "net",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.05,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.1,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "PM",
+    "task": "triple",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.05,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.1,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "PM",
+    "task": "meta",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -10688.5,
+        "trades": 916,
+        "net_usd": -8471.0
+      },
+      {
+        "gate": 0.03,
+        "utility": -10791.375,
+        "trades": 886,
+        "net_usd": -8595.5
+      },
+      {
+        "gate": 0.06,
+        "utility": -11295.125,
+        "trades": 856,
+        "net_usd": -8974.0
+      }
+    ]
+  },
+  {
+    "group": "PN",
+    "task": "direction",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.03,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.06,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "PN",
+    "task": "net",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.05,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.1,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "PN",
+    "task": "triple",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.05,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.1,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "PN",
+    "task": "meta",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -10688.5,
+        "trades": 916,
+        "net_usd": -8471.0
+      },
+      {
+        "gate": 0.03,
+        "utility": -10791.375,
+        "trades": 886,
+        "net_usd": -8595.5
+      },
+      {
+        "gate": 0.06,
+        "utility": -11295.125,
+        "trades": 856,
+        "net_usd": -8974.0
+      }
+    ]
+  },
+  {
+    "group": "PMN",
+    "task": "direction",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.03,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.06,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "PMN",
+    "task": "net",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.05,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.1,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "PMN",
+    "task": "triple",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.05,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      },
+      {
+        "gate": 0.1,
+        "utility": -12938.25,
+        "trades": 1240,
+        "net_usd": -10002.0
+      }
+    ]
+  },
+  {
+    "group": "PMN",
+    "task": "meta",
+    "gate": 1000000.0,
+    "validation_grid": [
+      {
+        "gate": 0.0,
+        "utility": -10688.5,
+        "trades": 916,
+        "net_usd": -8471.0
+      },
+      {
+        "gate": 0.03,
+        "utility": -10791.375,
+        "trades": 886,
+        "net_usd": -8595.5
+      },
+      {
+        "gate": 0.06,
+        "utility": -11295.125,
+        "trades": 856,
+        "net_usd": -8974.0
+      }
+    ]
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "path": "work11/README.md",
+    "bytes": 2685
+  },
+  {
+    "path": "work11/test_work11_price_models.py",
+    "bytes": 1113
+  },
+  {
+    "path": "work11/work11_price_models.py",
+    "bytes": 8646
+  },
+  {
+    "path": "work11/work11_sequential_backtest.py",
+    "bytes": 7183
+  },
+  {
+    "path": "work11/test_sequential_backtest.py",
+    "bytes": 1231
+  },
+  {
+    "path": "work11/sequential_results/validation_B_trades.csv",
+    "bytes": 412053
+  },
+  {
+    "path": "work11/sequential_results/test_seen_2025_C_trades.csv",
+    "bytes": 6107
+  },
+  {
+    "path": "work11/sequential_results/sequential_report.json",
+    "bytes": 3615
+  },
+  {
+    "path": "work11/sequential_results/validation_A_trades.csv",
+    "bytes": 13914
+  },
+  {
+    "path": "work11/sequential_results/test_seen_2025_B_trades.csv",
+    "bytes": 209958
+  },
+  {
+    "path": "work11/sequential_results/validation_C_trades.csv",
+    "bytes": 13914
+  },
+  {
+    "path": "work11/sequential_results/test_seen_2025_A_trades.csv",
+    "bytes": 6107
+  },
+  {
+    "path": "work11/results/features.json",
+    "bytes": 528
+  },
+  {
+    "path": "work11/results/report.json",
+    "bytes": 4146
+  },
+  {
+    "path": "work11/results/B_price_lightgbm.txt",
+    "bytes": 106928
+  },
+  {
+    "path": "work11/results/A_price_lightgbm.txt",
+    "bytes": 105625
+  }
+]

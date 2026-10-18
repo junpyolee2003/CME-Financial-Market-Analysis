@@ -1,0 +1,8 @@
+group,configurations,positive_1x,positive_4x,zero_trades,median_trades,best_with_100_trades_usd
+P,24,5,2,5,222.0,2862.5
+PM,24,3,2,11,124.5,4306.5
+PN,24,2,1,8,202.5,-251.5
+PMN,24,1,0,10,210.5,219.0
+R,24,2,0,14,0.0,1360.5
+H,24,1,1,8,418.0,-1739.0
+PMN_core,24,2,0,12,20.5,580.0

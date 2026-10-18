@@ -1,0 +1,50 @@
+[
+  {
+    "path": "work11_price_models.py",
+    "bytes": 8646
+  },
+  {
+    "path": "work11_sequential_backtest.py",
+    "bytes": 7183
+  },
+  {
+    "path": "work11_regime_replay.py",
+    "bytes": 6997
+  },
+  {
+    "path": "test_regime_replay.py",
+    "bytes": 1682
+  },
+  {
+    "path": "test_sequential_backtest.py",
+    "bytes": 1231
+  },
+  {
+    "path": "test_work11_price_models.py",
+    "bytes": 1113
+  },
+  {
+    "path": "REGIME_STAGE_README.md",
+    "bytes": 1620
+  },
+  {
+    "path": "results/A_price_lightgbm.txt",
+    "bytes": 105625
+  },
+  {
+    "path": "results/B_price_lightgbm.txt",
+    "bytes": 106928
+  },
+  {
+    "path": "results/report.json",
+    "bytes": 4146
+  },
+  {
+    "path": "results/features.json",
+    "bytes": 528
+  },
+  {
+    "path": "regime_results/regime_replay_report.json",
+    "bytes": 3825
+  }
+]

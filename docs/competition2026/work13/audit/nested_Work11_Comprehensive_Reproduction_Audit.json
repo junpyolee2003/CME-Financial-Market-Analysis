@@ -1,0 +1,74 @@
+[
+  {
+    "path": "FULL_REVIEW_KO.md",
+    "bytes": 3455
+  },
+  {
+    "path": "audited_reproduction.json",
+    "bytes": 6150
+  },
+  {
+    "path": "comparison_cost_sensitivity.csv",
+    "bytes": 921
+  },
+  {
+    "path": "build_review.py",
+    "bytes": 5725
+  },
+  {
+    "path": "results/news_ablation_report.json",
+    "bytes": 17633
+  },
+  {
+    "path": "results/A_news_fitted.json",
+    "bytes": 1056
+  },
+  {
+    "path": "results/B_news_fitted.json",
+    "bytes": 1058
+  },
+  {
+    "path": "results/C_news_fitted.json",
+    "bytes": 1060
+  },
+  {
+    "path": "code/work11_news_experiment.py",
+    "bytes": 9405
+  },
+  {
+    "path": "code/work11_price_models.py",
+    "bytes": 8646
+  },
+  {
+    "path": "code/work11_regime_replay.py",
+    "bytes": 6997
+  },
+  {
+    "path": "code/work11_sequential_backtest.py",
+    "bytes": 7183
+  },
+  {
+    "path": "code/test_work11_news.py",
+    "bytes": 935
+  },
+  {
+    "path": "code/test_work11_price_models.py",
+    "bytes": 1113
+  },
+  {
+    "path": "models/A_price_lightgbm.txt",
+    "bytes": 105625
+  },
+  {
+    "path": "models/B_price_lightgbm.txt",
+    "bytes": 106928
+  },
+  {
+    "path": "models/features.json",
+    "bytes": 528
+  },
+  {
+    "path": "models/report.json",
+    "bytes": 4146
+  }
+]

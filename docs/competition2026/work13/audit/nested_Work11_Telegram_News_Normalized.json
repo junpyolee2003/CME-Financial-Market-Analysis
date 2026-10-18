@@ -1,0 +1,18 @@
+[
+  {
+    "path": "work11_news/coverage_report.json",
+    "bytes": 2298
+  },
+  {
+    "path": "work11_news/monthly_coverage.csv",
+    "bytes": 2749
+  },
+  {
+    "path": "work11_news/telegram_news_normalized.csv",
+    "bytes": 24243137
+  },
+  {
+    "path": "build_work11_news.py",
+    "bytes": 3580
+  }
+]

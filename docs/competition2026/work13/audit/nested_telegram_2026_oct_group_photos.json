@@ -1,0 +1,306 @@
+[
+  {
+    "path": "photos/",
+    "bytes": 0
+  },
+  {
+    "path": "photos/photo_10@09-10-2026_01-26-54.jpg",
+    "bytes": 83605
+  },
+  {
+    "path": "photos/photo_11@09-10-2026_02-49-06.jpg",
+    "bytes": 36485
+  },
+  {
+    "path": "photos/photo_12@09-10-2026_03-51-36.jpg",
+    "bytes": 65678
+  },
+  {
+    "path": "photos/photo_13@09-10-2026_05-20-45.jpg",
+    "bytes": 44733
+  },
+  {
+    "path": "photos/photo_14@09-10-2026_20-37-15.jpg",
+    "bytes": 53009
+  },
+  {
+    "path": "photos/photo_15@09-10-2026_21-46-58.jpg",
+    "bytes": 64382
+  },
+  {
+    "path": "photos/photo_16@09-10-2026_23-16-07.jpg",
+    "bytes": 57065
+  },
+  {
+    "path": "photos/photo_17@10-10-2026_00-55-59.jpg",
+    "bytes": 33649
+  },
+  {
+    "path": "photos/photo_18@10-10-2026_01-35-31.jpg",
+    "bytes": 64583
+  },
+  {
+    "path": "photos/photo_19@10-10-2026_03-41-29.jpg",
+    "bytes": 46863
+  },
+  {
+    "path": "photos/photo_1@07-10-2026_22-19-03.jpg",
+    "bytes": 33509
+  },
+  {
+    "path": "photos/photo_20@10-10-2026_03-53-25.jpg",
+    "bytes": 99674
+  },
+  {
+    "path": "photos/photo_21@10-10-2026_04-03-39.jpg",
+    "bytes": 122553
+  },
+  {
+    "path": "photos/photo_22@10-10-2026_05-57-51.jpg",
+    "bytes": 104074
+  },
+  {
+    "path": "photos/photo_23@10-10-2026_21-18-59.jpg",
+    "bytes": 151044
+  },
+  {
+    "path": "photos/photo_24@10-10-2026_22-19-11.jpg",
+    "bytes": 35172
+  },
+  {
+    "path": "photos/photo_25@10-10-2026_23-20-12.jpg",
+    "bytes": 53406
+  },
+  {
+    "path": "photos/photo_26@11-10-2026_00-20-05.jpg",
+    "bytes": 51514
+  },
+  {
+    "path": "photos/photo_27@11-10-2026_01-20-14.jpg",
+    "bytes": 53120
+  },
+  {
+    "path": "photos/photo_28@11-10-2026_03-41-05.jpg",
+    "bytes": 41126
+  },
+  {
+    "path": "photos/photo_29@11-10-2026_23-17-53.jpg",
+    "bytes": 62970
+  },
+  {
+    "path": "photos/photo_30@12-10-2026_02-30-14.jpg",
+    "bytes": 38104
+  },
+  {
+    "path": "photos/photo_31@12-10-2026_04-31-09.jpg",
+    "bytes": 55351
+  },
+  {
+    "path": "photos/photo_32@12-10-2026_06-32-18.jpg",
+    "bytes": 60502
+  },
+  {
+    "path": "photos/photo_33@12-10-2026_22-58-42.jpg",
+    "bytes": 25509
+  },
+  {
+    "path": "photos/photo_34@13-10-2026_01-48-22.jpg",
+    "bytes": 70521
+  },
+  {
+    "path": "photos/photo_35@13-10-2026_04-04-58.jpg",
+    "bytes": 43043
+  },
+  {
+    "path": "photos/photo_36@13-10-2026_05-59-37.jpg",
+    "bytes": 46368
+  },
+  {
+    "path": "photos/photo_37@13-10-2026_07-05-46.jpg",
+    "bytes": 50188
+  },
+  {
+    "path": "photos/photo_38@13-10-2026_09-07-50.jpg",
+    "bytes": 56402
+  },
+  {
+    "path": "photos/photo_39@13-10-2026_10-43-25.jpg",
+    "bytes": 33871
+  },
+  {
+    "path": "photos/photo_3@07-10-2026_23-01-34.jpg",
+    "bytes": 38489
+  },
+  {
+    "path": "photos/photo_40@13-10-2026_11-46-53.jpg",
+    "bytes": 36090
+  },
+  {
+    "path": "photos/photo_41@13-10-2026_21-58-11.jpg",
+    "bytes": 43581
+  },
+  {
+    "path": "photos/photo_42@14-10-2026_01-06-46.jpg",
+    "bytes": 65674
+  },
+  {
+    "path": "photos/photo_43@14-10-2026_02-38-11.jpg",
+    "bytes": 37418
+  },
+  {
+    "path": "photos/photo_44@14-10-2026_04-47-48.jpg",
+    "bytes": 58213
+  },
+  {
+    "path": "photos/photo_45@14-10-2026_14-00-42.jpg",
+    "bytes": 46573
+  },
+  {
+    "path": "photos/photo_46@14-10-2026_16-04-15.jpg",
+    "bytes": 47208
+  },
+  {
+    "path": "photos/photo_47@14-10-2026_21-35-07.jpg",
+    "bytes": 41857
+  },
+  {
+    "path": "photos/photo_48@14-10-2026_21-49-16.jpg",
+    "bytes": 30829
+  },
+  {
+    "path": "photos/photo_49@14-10-2026_22-09-15.jpg",
+    "bytes": 37087
+  },
+  {
+    "path": "photos/photo_4@08-10-2026_02-25-14.jpg",
+    "bytes": 66447
+  },
+  {
+    "path": "photos/photo_50@14-10-2026_22-51-26.jpg",
+    "bytes": 25200
+  },
+  {
+    "path": "photos/photo_51@14-10-2026_23-27-59.jpg",
+    "bytes": 32986
+  },
+  {
+    "path": "photos/photo_52@15-10-2026_00-22-52.jpg",
+    "bytes": 31722
+  },
+  {
+    "path": "photos/photo_53@15-10-2026_01-08-16.jpg",
+    "bytes": 43293
+  },
+  {
+    "path": "photos/photo_54@15-10-2026_01-23-12.jpg",
+    "bytes": 30624
+  },
+  {
+    "path": "photos/photo_55@15-10-2026_01-50-14.jpg",
+    "bytes": 26559
+  },
+  {
+    "path": "photos/photo_56@15-10-2026_02-58-32.jpg",
+    "bytes": 36964
+  },
+  {
+    "path": "photos/photo_57@15-10-2026_04-05-52.jpg",
+    "bytes": 57922
+  },
+  {
+    "path": "photos/photo_58@15-10-2026_05-05-45.jpg",
+    "bytes": 76729
+  },
+  {
+    "path": "photos/photo_59@15-10-2026_08-34-29.jpg",
+    "bytes": 104814
+  },
+  {
+    "path": "photos/photo_5@08-10-2026_04-31-30.jpg",
+    "bytes": 63293
+  },
+  {
+    "path": "photos/photo_60@15-10-2026_10-08-53.jpg",
+    "bytes": 35759
+  },
+  {
+    "path": "photos/photo_61@15-10-2026_19-21-47.jpg",
+    "bytes": 48096
+  },
+  {
+    "path": "photos/photo_62@15-10-2026_22-13-25.jpg",
+    "bytes": 79839
+  },
+  {
+    "path": "photos/photo_63@15-10-2026_23-16-43.jpg",
+    "bytes": 63289
+  },
+  {
+    "path": "photos/photo_64@16-10-2026_00-14-48.jpg",
+    "bytes": 28871
+  },
+  {
+    "path": "photos/photo_65@16-10-2026_07-12-29.jpg",
+    "bytes": 50912
+  },
+  {
+    "path": "photos/photo_66@16-10-2026_08-18-58.jpg",
+    "bytes": 48505
+  },
+  {
+    "path": "photos/photo_67@16-10-2026_09-23-25.jpg",
+    "bytes": 48695
+  },
+  {
+    "path": "photos/photo_68@16-10-2026_22-41-47.jpg",
+    "bytes": 53883
+  },
+  {
+    "path": "photos/photo_69@16-10-2026_22-56-05.jpg",
+    "bytes": 24955
+  },
+  {
+    "path": "photos/photo_6@08-10-2026_11-43-49.jpg",
+    "bytes": 51265
+  },
+  {
+    "path": "photos/photo_70@17-10-2026_00-03-23.jpg",
+    "bytes": 61225
+  },
+  {
+    "path": "photos/photo_71@17-10-2026_01-02-43.jpg",
+    "bytes": 50846
+  },
+  {
+    "path": "photos/photo_72@17-10-2026_02-19-07.jpg",
+    "bytes": 23617
+  },
+  {
+    "path": "photos/photo_73@17-10-2026_03-37-19.jpg",
+    "bytes": 58801
+  },
+  {
+    "path": "photos/photo_74@17-10-2026_04-08-42.jpg",
+    "bytes": 26059
+  },
+  {
+    "path": "photos/photo_75@17-10-2026_04-28-51.jpg",
+    "bytes": 66166
+  },
+  {
+    "path": "photos/photo_76@17-10-2026_05-03-20.jpg",
+    "bytes": 66904
+  },
+  {
+    "path": "photos/photo_7@08-10-2026_21-14-09.jpg",
+    "bytes": 29399
+  },
+  {
+    "path": "photos/photo_8@09-10-2026_01-19-57.jpg",
+    "bytes": 69367
+  },
+  {
+    "path": "photos/photo_9@09-10-2026_01-21-54.jpg",
+    "bytes": 59887
+  }
+]

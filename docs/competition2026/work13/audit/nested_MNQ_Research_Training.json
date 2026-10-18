@@ -1,0 +1,38 @@
+[
+  {
+    "path": "mnq_training/",
+    "bytes": 0
+  },
+  {
+    "path": "mnq_training/news_tfidf_research.joblib",
+    "bytes": 74126
+  },
+  {
+    "path": "mnq_training/daily_2025_holdout_predictions.csv",
+    "bytes": 25879
+  },
+  {
+    "path": "mnq_training/train_daily.py",
+    "bytes": 7871
+  },
+  {
+    "path": "mnq_training/daily_training_report.json",
+    "bytes": 3741
+  },
+  {
+    "path": "mnq_training/feature_list.json",
+    "bytes": 374
+  },
+  {
+    "path": "mnq_training/daily_lgbm_candidate.txt",
+    "bytes": 73045
+  },
+  {
+    "path": "mnq_training/train_news.py",
+    "bytes": 1587
+  },
+  {
+    "path": "mnq_training/news_training_report.json",
+    "bytes": 542
+  }
+]

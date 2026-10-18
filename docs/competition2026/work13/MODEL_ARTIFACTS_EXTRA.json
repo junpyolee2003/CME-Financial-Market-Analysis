@@ -1,0 +1,168 @@
+{
+  "models": [
+    {
+      "path": "all_axis_folds/2023H2/inner.joblib",
+      "bytes": 221041,
+      "sha256": "aff5cc7dce937eb21662b39cbf38e5b767dfc3bfa2205a43fcdde42b03c9f7d2",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "all_axis_folds/2023H2/meta.joblib",
+      "bytes": 1396,
+      "sha256": "f318fe96638eb15976972ac45c0be36e2d71093ea89c8bf2552131269a04cd33",
+      "estimator_fit_calls": 1
+    },
+    {
+      "path": "all_axis_folds/2023H2/outer.joblib",
+      "bytes": 258786,
+      "sha256": "0a074b1b1534adafd221f156d85602482a15df33a773227737487233e2274758",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "all_axis_folds/2024H1/inner.joblib",
+      "bytes": 265475,
+      "sha256": "892b94329148df514200ce9a3d44dff0f9bcda4ed81b5c65a0f9c0bba5a40051",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "all_axis_folds/2024H1/meta.joblib",
+      "bytes": 1405,
+      "sha256": "d5fc07e605c2ca8d0bd26b5704f9385e306ad7b6afc269af07af7885ebcfe56b",
+      "estimator_fit_calls": 1
+    },
+    {
+      "path": "all_axis_folds/2024H1/outer.joblib",
+      "bytes": 269580,
+      "sha256": "8f4dfdfdbd995dc5a2ea187b4ec06b9af7ba8b3934a520aa985157422271f41d",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "all_axis_folds/2024H2/inner.joblib",
+      "bytes": 268571,
+      "sha256": "c2809221f91cf2554809fbfc0f3985c8458718608d2a02a7bc8a770573a5e7a4",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "all_axis_folds/2024H2/meta.joblib",
+      "bytes": 1430,
+      "sha256": "80c1a068df55ebbbb13f4c00b57bbc95ea1adc7e26d525cabda1e3036f78a83d",
+      "estimator_fit_calls": 1
+    },
+    {
+      "path": "all_axis_folds/2024H2/outer.joblib",
+      "bytes": 277563,
+      "sha256": "3d76d6a9a45e72c9e52c9a385899c3d04a95906e563003958ffe2fe49756a860",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "all_axis_folds/2025H1/inner.joblib",
+      "bytes": 270589,
+      "sha256": "1a6ddeb8b46f91b1c307648160fcc6bc4cacf5b33689c15a0fce06e3f8f66b57",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "all_axis_folds/2025H1/meta.joblib",
+      "bytes": 1428,
+      "sha256": "b7a9c1fa3550142346e65a0756909cfd0836199d11428c07806fba5a983f6727",
+      "estimator_fit_calls": 1
+    },
+    {
+      "path": "all_axis_folds/2025H1/outer.joblib",
+      "bytes": 280865,
+      "sha256": "2aedea46deaac916130ac5c41ea83648ee960f3cd94a4017e10ac41cece3bd44",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "all_axis_folds/2025H2/inner.joblib",
+      "bytes": 277904,
+      "sha256": "da0c219afe142d68c9be2bb7d1193da8e37e77cffbb1ba1f54291bc616f49a72",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "all_axis_folds/2025H2/meta.joblib",
+      "bytes": 1427,
+      "sha256": "cd78fd91a22e540fe63c14bfcb98b9faaaf46f4e2956bcaa533bc4230fd5fc22",
+      "estimator_fit_calls": 1
+    },
+    {
+      "path": "all_axis_folds/2025H2/outer.joblib",
+      "bytes": 282587,
+      "sha256": "427fec18d80c3295e7dd8e69957ca6009f964b10628febea6608ecb0cbd56ea4",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "matched_models/PMN_inner.joblib",
+      "bytes": 11691,
+      "sha256": "632e1078b63a98306cd4dc0c181e406ee6bb36309d54514c0b344a7df8f1d511",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "matched_models/PMN_meta.joblib",
+      "bytes": 1274,
+      "sha256": "a45c47318e7798f6df88725d9270360cb473f71db45e29de0457ddd115ea7272",
+      "estimator_fit_calls": 1
+    },
+    {
+      "path": "matched_models/PMN_outer.joblib",
+      "bytes": 12418,
+      "sha256": "4f219e1859ebd154dd2247310131188a0ee30a93de0f34f207a8e64f917ecb46",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "matched_models/PM_inner.joblib",
+      "bytes": 7846,
+      "sha256": "74dbe6a68a4ab234f980fdddd70897ac18d68cf73d707c0dd09750a4c9f96f88",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "matched_models/PM_meta.joblib",
+      "bytes": 1274,
+      "sha256": "a45c47318e7798f6df88725d9270360cb473f71db45e29de0457ddd115ea7272",
+      "estimator_fit_calls": 1
+    },
+    {
+      "path": "matched_models/PM_outer.joblib",
+      "bytes": 8592,
+      "sha256": "85d679c12729e4d2818935f8580e5fc07e1d4e1dab2fd65f033222fc47fcd617",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "matched_models/PN_inner.joblib",
+      "bytes": 9988,
+      "sha256": "ef7af8a4617da7064d8f6d264b94f2e9c59ae16d03389a80693d2092e08f191e",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "matched_models/PN_meta.joblib",
+      "bytes": 1274,
+      "sha256": "a45c47318e7798f6df88725d9270360cb473f71db45e29de0457ddd115ea7272",
+      "estimator_fit_calls": 1
+    },
+    {
+      "path": "matched_models/PN_outer.joblib",
+      "bytes": 9990,
+      "sha256": "6974832c7d816dc2f06d5ff90ccda5e7966ba5a6afa629cb1f9d46e714e3d910",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "matched_models/P_inner.joblib",
+      "bytes": 6088,
+      "sha256": "51dcd2cb236db83b61acd8e3f6c36a388cc5ba475ee05eed9b07dc4ec5ebe1aa",
+      "estimator_fit_calls": 4
+    },
+    {
+      "path": "matched_models/P_meta.joblib",
+      "bytes": 1274,
+      "sha256": "a45c47318e7798f6df88725d9270360cb473f71db45e29de0457ddd115ea7272",
+      "estimator_fit_calls": 1
+    },
+    {
+      "path": "matched_models/P_outer.joblib",
+      "bytes": 6122,
+      "sha256": "a3ea2f7a4a3d860c54866d81fec410cc3c003be63467f57c4bd61614404383e9",
+      "estimator_fit_calls": 4
+    }
+  ],
+  "model_files": 27,
+  "estimator_fit_calls_audited": 81
+}

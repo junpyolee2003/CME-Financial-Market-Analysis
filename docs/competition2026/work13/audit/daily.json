@@ -1,0 +1,10 @@
+{
+  "rows": 6972,
+  "start": "1999-06-22 00:00:00",
+  "end": "2026-10-16 00:00:00",
+  "duplicates_removed": 1776,
+  "conflicting_dates": 0,
+  "invalid_rows": 60,
+  "availability": "NEXT_ET_MIDNIGHT_ASSUMED_NOT_RECEIPT",
+  "daily_forecast_label": "known daily close to future close is forecast target only, never an executable same-close return"
+}

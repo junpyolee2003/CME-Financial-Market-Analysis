@@ -1,0 +1,16 @@
+[
+  {
+    "candidate_id": "xgboost_A30_D_e15_s2",
+    "replay_trades": 2344,
+    "original_trades": 2344,
+    "net_difference_usd": 0.0,
+    "REPRODUCED": true
+  },
+  {
+    "candidate_id": "ridge_A15_F_e15_s2",
+    "replay_trades": 2207,
+    "original_trades": 2207,
+    "net_difference_usd": 0.0,
+    "REPRODUCED": true
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "timestamp": "ET start labels assumed, decision at complete5m+1s; execution next not-yet-started minute open",
+  "daily_source": "unverified continuous NQ adjustment and calendar-day/session alignment; ratios used; no provider absolute ATR order sizing",
+  "MNQ_contracts": "NOT_AVAILABLE",
+  "bid_ask": "NOT_AVAILABLE",
+  "verified_roll_schedule": "NOT_AVAILABLE; same Work12 wide quarterly block",
+  "real_news_receipts_edits_deletions": "NOT_AVAILABLE; archival publication+5m assumption, not as-received replay",
+  "macro": "first-release date not verified clock; latest snapshots are separate assumption-based extension NOT PIT; CFTC rule holiday/shutdown caveat",
+  "outside_supervised_window": [
+    "2026 October Telegram group/photos",
+    "FNSPID not downloaded"
+  ],
+  "2025": "previously inspected NOT independent holdout",
+  "original_uncommitted_work": "not observable in new environment, not presumed complete"
+}

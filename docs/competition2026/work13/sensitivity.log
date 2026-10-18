@@ -1,0 +1,4 @@
+SENSITIVITY news_lag0
+SENSITIVITY news_lag15
+SENSITIVITY news_lag30
+SENSITIVITY macro_extra7d

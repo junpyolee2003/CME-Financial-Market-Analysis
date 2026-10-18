@@ -1,0 +1,8 @@
+{
+  "base_bundle_files": 420,
+  "fit_rows_reconstruction_all_match": true,
+  "largest_fit_rows": 38888,
+  "raw_news_messages": 74702,
+  "supervised_all_raw_messages_claim": false,
+  "note": "Numeric windows include all prior stories in archive, text is only the most recent <=60m 1600-char document. Unique text is not unique original source ID. Counts across overlapping fits must not be added as unique examples."
+}

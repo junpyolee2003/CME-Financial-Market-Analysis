@@ -1,0 +1,10 @@
+{
+  "fold": "2025H2_ONLY",
+  "matched_train_rows": 223,
+  "inner_train_rows": 160,
+  "OOF_rows": 63,
+  "fit_start": "2025-03-06 02:00:00+00:00",
+  "fit_end": "2025-04-01 20:45:00+00:00",
+  "reason_earlier_folds_not_trained": "NO_BOTH_CHANNEL_ARCHIVE_BEFORE_TRAINING_CUTOFF",
+  "not_generalizable": "Only about one month of common archive available before 2025H2 outer training cutoff; account resets to $100000 for controlled H2-only experiment, not part of full account."
+}

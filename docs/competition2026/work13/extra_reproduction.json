@@ -1,0 +1,9 @@
+{
+  "cost_scenarios": 228,
+  "prediction_groups": 5,
+  "max_trade_difference": 0.0,
+  "max_prediction_difference": 0.0,
+  "REPRODUCED": true,
+  "INDEPENDENT_VALIDATED": false,
+  "APPROVED": false
+}

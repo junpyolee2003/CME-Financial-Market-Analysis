@@ -1,0 +1,11 @@
+{
+  "prediction_cases": 210,
+  "backtest_cases": 1008,
+  "prediction_max_abs_difference": 1.7763568394002505e-15,
+  "backtest_max_abs_difference": 0.0,
+  "purge_checks_passed": true,
+  "fresh_process": true,
+  "processes": 3,
+  "INDEPENDENT_VALIDATED": false,
+  "APPROVED": false
+}
