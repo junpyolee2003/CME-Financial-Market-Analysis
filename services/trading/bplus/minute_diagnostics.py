@@ -60,7 +60,9 @@ class MinuteDiagnostics:
                 self.faults.add(minute(self.previous.event_at))
         if ident:
             self.seen[ident] = payload
-        if start not in self.candidates and self.previous is not None:\n            self.pre_bucket_cumulative[start] = (self.previous.cumulative, self.previous.session)\n        self.candidates.setdefault(start, []).append(trade)
+        if start not in self.candidates and self.previous is not None:
+            self.pre_bucket_cumulative[start] = (self.previous.cumulative, self.previous.session)
+        self.candidates.setdefault(start, []).append(trade)
         self.previous = trade
         self.last_received = trade.received_at
         if len(self.seen)>100000:
