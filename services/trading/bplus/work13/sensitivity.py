@@ -46,7 +46,7 @@ def run(data,repo,out):
                 for task in TASKS:
                     it=sel[(f'{algo}_{group}_h{h}_{task}',tag)];sig=score_signals(pred,task,it['gate'],target,h);signals[group+'_'+task].append(sig)
         for key,parts in signals.items():
-            group,task=key.split('_');sig=pd.concat(parts).sort_index();cid=f'{algo}_{group}_h{h}_{task}'
+            group,task=key.split('_');sig=pd.concat(parts).sort_index();cid=f'{algo}_{group}_h{h}_{task}';sig.to_pickle(out/'sensitivity_signals'/f'{cid}_{variant}.pkl.gz')
             for cm in [1,2,4]:
                 tr,eq,ex=simulate(mm,sig,cost=2.*cm);met,dd=stats(tr,eq,ex,mm)
                 name=f'{cid}_{variant}_c{cm}';tr.to_csv(out/'sensitivity_trades'/(name+'.csv.gz'),index=False);dd.to_csv(out/'sensitivity_daily'/(name+'.csv.gz'))
@@ -57,5 +57,5 @@ def run(data,repo,out):
 if __name__=='__main__':
     import argparse
     a=argparse.ArgumentParser();a.add_argument('--data',required=True);a.add_argument('--repo',required=True);a.add_argument('--out',required=True);v=a.parse_args()
-    for n in ['sensitivity_trades','sensitivity_daily']:(Path(v.out)/n).mkdir(exist_ok=True)
+    for n in ['sensitivity_trades','sensitivity_daily','sensitivity_signals']:(Path(v.out)/n).mkdir(exist_ok=True)
     run(v.data,v.repo,v.out)

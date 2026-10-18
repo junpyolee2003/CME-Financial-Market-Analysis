@@ -1,0 +1,32 @@
+[
+  {
+    "source": "data/processed/nq/events/events.csv",
+    "decision": "EXCLUDE_TRAIN",
+    "observed": "2026-10 current scheduled earnings and collected_at 2026-10-02; outside historical price window"
+  },
+  {
+    "source": "data/processed/nq/events/earnings_calendar.csv",
+    "decision": "EXCLUDE_TRAIN",
+    "observed": "CURRENT_ONLY 2026 earnings calendar, not historical as-received 2023-2025"
+  },
+  {
+    "source": "data/processed/nq/fundamentals/sec_fundamentals_long.csv",
+    "decision": "NOT_AVAILABLE_TRAIN",
+    "observed": "Header only; no historical filing rows"
+  },
+  {
+    "source": "data/processed/nq/fundamentals/current_fundamental_features.csv",
+    "decision": "EXCLUDE_TRAIN",
+    "observed": "Current 2026 reporting periods even if row says PIT_SAFE; not as-of 2023-2025 historical universe"
+  },
+  {
+    "source": "analysis/inputs/cpi_consensus.csv",
+    "decision": "NOT_AVAILABLE_TRAIN",
+    "observed": "Header only; no actual-vs-consensus history"
+  },
+  {
+    "source": "analysis/snapshots/frozen_monthly_regimes_2009_2025.csv",
+    "decision": "POST_HOC_DIAGNOSTIC_ONLY",
+    "observed": "Retrospective cluster labels; training-window and public-availability provenance not verified; never used as model input"
+  }
+]

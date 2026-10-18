@@ -63,3 +63,24 @@ def test_snapshot_only_features_are_distinguished_from_first_release(tmp_path):
     ix=pd.date_range('2024-01-04',periods=3,tz='UTC');extension,a=macro_frame(tmp_path,ix,True);core,_=macro_frame(tmp_path,ix,False)
     assert extension.macro_VXNCLS_v.iloc[1]==20 and len(core.columns)==0
     assert a[0]['policy'].endswith('NOT_PIT') and a[0]['snapshot']
+
+def test_empty_archive_does_not_train_a_synthetic_text_signal():
+    x=pd.DataFrame({'a':np.linspace(-1,1,40),'news':np.nan,'document':['']*40})
+    l=pd.DataFrame({'long_R':x.a,'short_R':-x.a,'direction':(x.a>0).astype(int)})
+    price=Bundle('linear',['a']).fit(x,l);news=Bundle('linear',['a','news'],text=True).fit(x,l)
+    assert not news.text_active
+    np.testing.assert_allclose(price.predict(x),news.predict(x),atol=1e-6)
+
+def test_old_reference_period_never_replaces_a_newer_public_period(tmp_path):
+    p=tmp_path/'data/raw/alfred';p.mkdir(parents=True)
+    pd.DataFrame({'date':['2024-01-01','2024-02-01','2023-12-01'],'value':[1,2,999],'realtime_start':['2024-02-10','2024-03-10','2024-04-10']}).to_csv(p/'CPIAUCSL_first_release.csv',index=False)
+    ix=pd.date_range('2024-04-10',periods=3,tz='UTC');a,_=macro_frame(tmp_path,ix,False)
+    assert (a.macro_CPIAUCSL_v==2).all()
+
+def test_all_release_revision_panel_never_uses_a_future_revision():
+    from services.trading.bplus.work13.axis_all import vintage
+    z=pd.DataFrame({'date':['2024-01-01','2024-02-01','2024-01-01'],'value':[1.,2.,999.],'realtime_start':['2024-02-10','2024-03-10','2024-04-10']})
+    a=vintage(z);assert a.level.tolist()==[1.,2.,2.]
+    assert a['at'].iloc[0]==pd.Timestamp('2024-02-11',tz='UTC')
+    assert a.revision_count.tolist()==[0,0,1]
+    pd.testing.assert_frame_equal(vintage(z.iloc[:2]),a.iloc[:2].reset_index(drop=True))

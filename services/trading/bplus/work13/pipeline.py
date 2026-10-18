@@ -44,7 +44,7 @@ def stats(tr,eq,extra,minute):
     # first day's P&L in returns and use lower partial moment for Sortino.
     last=np.flatnonzero(np.r_[minute.session.to_numpy()[1:]!=minute.session.to_numpy()[:-1],True])
     ds=eq.iloc[last];dollars=np.diff(np.r_[100000.,ds.to_numpy()]);r=dollars/np.r_[100000.,ds.to_numpy()[:-1]]
-    sd=np.std(r,ddof=1);down=np.sqrt(np.mean(np.minimum(r,0)**2));p=tr.net_usd.to_numpy() if len(tr) else np.array([])
+    sd=np.std(r,ddof=1) if len(r)>1 else 0.;down=np.sqrt(np.mean(np.minimum(r,0)**2));p=tr.net_usd.to_numpy() if len(tr) else np.array([])
     wins=p[p>0].sum();loss=-p[p<0].sum()
     return {'trades':len(tr),'net_usd':float(p.sum()),'gross_usd':float(tr.gross_points.sum()*2) if len(tr) else 0.,'gap_penalty_usd':float(tr.censor_penalty_points.sum()*2) if len(tr) else 0.,'transaction_cost_usd':float(tr.cost_points.sum()*2) if len(tr) else 0.,'profit_factor':float(wins/loss) if loss>0 else np.nan,'sharpe':float(np.sqrt(252)*r.mean()/sd) if sd>0 else 0.,'sortino':float(np.sqrt(252)*r.mean()/down) if down>0 else 0.,'max_drawdown_pct_initial':float(extra['max_drawdown_usd']/1000),'mean_trade_usd':float(p.mean()) if len(p) else 0.,'win_rate':float((p>0).mean()) if len(p) else 0.,'mean_hold_minutes':float(tr.holding_seconds.mean()/60) if len(p) else 0.,'equity_pnl_identity_error':float(eq.iloc[-1]-100000-p.sum()),**extra},pd.Series(dollars,index=ds.index)
 

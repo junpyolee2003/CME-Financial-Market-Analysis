@@ -1,0 +1,9 @@
+{
+  "extra_columns": 875,
+  "total_macro_columns": 959,
+  "source_csvs_restored": 146,
+  "source_csvs_with_extra_model_columns": 134,
+  "not_PIT_certified": true,
+  "excluded_annotation": "GPR event hindsight annotations and release_calendar latest_value/revision_to_latest NEVER predictors",
+  "missing_daily_ACM": "GitHub connector transport closed for 9.3MB acm_daily.csv; monthly ACM restored and used instead, daily not claimed restored"
+}

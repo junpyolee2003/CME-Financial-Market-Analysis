@@ -50,5 +50,20 @@
   "execution_permitted": false,
   "orders": 0,
   "paid_deployments": 0,
-  "predeclared_sensitivity": "LightGBM h60: frozen weights/gates, news publication delay 0/15/30min vs main5; macro extra7d vs main; no sensitivity-based model promotion"
+  "predeclared_sensitivity": "LightGBM h60: frozen weights/gates, news publication delay 0/15/30min vs main5; macro extra7d vs main; no sensitivity-based model promotion",
+  "additional_all_axis": {
+    "restored_sources": 146,
+    "candidate_raw_sources": 147,
+    "source_model_blocks": 134,
+    "extra_features": 875,
+    "experiment": "same 5 WFO LightGBM h60 4 objectives",
+    "scenario_rows": 24,
+    "failure": "acm_daily.csv transport error; excluded even if present in a full checkout",
+    "snapshot_note": "No time lag repairs retrospective revision/model-estimation leakage; NOT PIT-certified"
+  },
+  "matched_train_only": {
+    "scope": "2025H2 only, identical common archive training rows and test mask",
+    "scenario_rows": 48
+  },
+  "latency_scenario_rows": 156
 }

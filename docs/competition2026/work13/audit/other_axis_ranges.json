@@ -1,0 +1,35 @@
+[
+  {
+    "source": "data/processed/nq/fundamentals/current_fundamental_features.csv",
+    "rows": 100,
+    "latest_report_period_min": "2025-12-31 00:00:00+00:00",
+    "latest_report_period_max": "2026-08-31 00:00:00+00:00",
+    "latest_report_period_2023_2025_rows": 3,
+    "latest_filing_date_min": "2026-02-25 00:00:00+00:00",
+    "latest_filing_date_max": "2026-09-29 00:00:00+00:00",
+    "latest_filing_date_2023_2025_rows": 0
+  },
+  {
+    "source": "data/processed/nq/events/earnings_calendar.csv",
+    "rows": 90,
+    "report_date_min": "2026-10-08 00:00:00+00:00",
+    "report_date_max": "2026-11-24 00:00:00+00:00",
+    "report_date_2023_2025_rows": 0,
+    "retrieved_at_min": "2026-10-02 06:09:37+00:00",
+    "retrieved_at_max": "2026-10-02 06:09:37+00:00",
+    "retrieved_at_2023_2025_rows": 0
+  },
+  {
+    "source": "data/processed/nq/events/events.csv",
+    "rows": 90,
+    "scheduled_date_min": "2026-10-08 00:00:00+00:00",
+    "scheduled_date_max": "2026-11-24 00:00:00+00:00",
+    "scheduled_date_2023_2025_rows": 0,
+    "available_at_min": "2026-10-02 06:09:37+00:00",
+    "available_at_max": "2026-10-02 06:09:37+00:00",
+    "available_at_2023_2025_rows": 0,
+    "collected_at_min": "2026-10-02 06:09:37+00:00",
+    "collected_at_max": "2026-10-02 06:09:37+00:00",
+    "collected_at_2023_2025_rows": 0
+  }
+]

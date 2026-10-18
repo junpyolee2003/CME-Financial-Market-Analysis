@@ -1,0 +1,1031 @@
+[
+  {
+    "path": "data/raw/alfred/CPIAUCSL_all_releases.csv",
+    "github_blob_sha": "9781ce727ab4343c4596a5108ab5c149efd91d6e",
+    "github_size": 158996,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/CPIAUCSL_first_release.csv",
+    "github_blob_sha": "7ca5e466f4c2de7b9a629981fb128268934b8063",
+    "github_size": 28147,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/CPILFESL_all_releases.csv",
+    "github_blob_sha": "8a7daf6abf901ccd5925cddd03b3028b9aeccc33",
+    "github_size": 108284,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/CPILFESL_first_release.csv",
+    "github_blob_sha": "d4b14928fdca9cd4f216a10ef941a3b3d39a806a",
+    "github_size": 24366,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/GDPC1_all_releases.csv",
+    "github_blob_sha": "fb07033c6117afd403ad5a1475b205a38610526a",
+    "github_size": 213725,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/GDPC1_first_release.csv",
+    "github_blob_sha": "49fe380a4e4e5bbfe5ae95766a7c87b21eac82b3",
+    "github_size": 9729,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/ICSA_all_releases.csv",
+    "github_blob_sha": "70d9b40e0e4c847cc353e0db526a082045d837ea",
+    "github_size": 389701,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/ICSA_first_release.csv",
+    "github_blob_sha": "509179d3adc2a47526cc67c7a42c9f3317403947",
+    "github_size": 99732,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/INDPRO_all_releases.csv",
+    "github_blob_sha": "d26ba3007b6976072c830fae7f325e1c485a3e41",
+    "github_size": 1891069,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/INDPRO_first_release.csv",
+    "github_blob_sha": "f538d6a0dcd9e4f8f1c00deb4145bc230d0a8369",
+    "github_size": 38212,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/PAYEMS_all_releases.csv",
+    "github_blob_sha": "df411e3ac82214122151da23b42085c8a9d55a07",
+    "github_size": 677702,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/PAYEMS_first_release.csv",
+    "github_blob_sha": "7c9285a4fccfb3b8e5730158b848ff03e781ff50",
+    "github_size": 33125,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/PCEPILFE_all_releases.csv",
+    "github_blob_sha": "283d22ad001a398aadff0e0ce6da7153e164591f",
+    "github_size": 431514,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/PCEPILFE_first_release.csv",
+    "github_blob_sha": "08cbaee590c56343da266d26f635b0b6184e9b2c",
+    "github_size": 24098,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/PCEPI_all_releases.csv",
+    "github_blob_sha": "3ab047f7c15eaebaa295a71c563bdd91bcb779eb",
+    "github_size": 429521,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/PCEPI_first_release.csv",
+    "github_blob_sha": "ff05ee6849ad41d328b0a3a649ad291cd46948a6",
+    "github_size": 24090,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/PPIFIS_all_releases.csv",
+    "github_blob_sha": "7aa4eb8eeb496c1be7c3a8e0ffbbbce48e04b484",
+    "github_size": 38533,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/PPIFIS_first_release.csv",
+    "github_blob_sha": "3febfc8e9a3f4987cc7b5dc9285708b4ac70f0fd",
+    "github_size": 6001,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/RSAFS_all_releases.csv",
+    "github_blob_sha": "8ad9dad7167212113bcb3abc23e6dd16c9bbb811",
+    "github_size": 271080,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/RSAFS_first_release.csv",
+    "github_blob_sha": "aaaef4ea4060f95a55c3db1d97febedeccfdfd84",
+    "github_size": 13342,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/UNRATE_all_releases.csv",
+    "github_blob_sha": "48c9454580152e937b377f5ead95d4ae28bb441e",
+    "github_size": 98975,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/UNRATE_first_release.csv",
+    "github_blob_sha": "e909cfe031731afd10eb68b94d1ceb22ff9f024f",
+    "github_size": 25508,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/alfred/release_calendar.csv",
+    "github_blob_sha": "070051b94827e0ca74da0d34d9f524fa79db36c2",
+    "github_size": 1265286,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/disaggregated/CL_067651.csv",
+    "github_blob_sha": "0a6c4efdcb99b07279e75d074f3b27b85356a4fc",
+    "github_size": 1299519,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/disaggregated/GC_088691.csv",
+    "github_blob_sha": "1d549770d0e1320b119502f01557f8b1b73c8b27",
+    "github_size": 1254223,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/disaggregated/HG_085692.csv",
+    "github_blob_sha": "dcb26b2c76e0215ae1b8469fe6aa9acc7b995330",
+    "github_size": 1252221,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/disaggregated/NG_023651.csv",
+    "github_blob_sha": "065f843849b4500c1c79a5ef3a05599108a8085c",
+    "github_size": 1282394,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/disaggregated/SI_084691.csv",
+    "github_blob_sha": "c3226d896c270d664a1eefe6a83999c9bba17381",
+    "github_size": 1246430,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/legacy/6E_099741.csv",
+    "github_blob_sha": "a6569d9cc17ef8e44925e07de34086abff208575",
+    "github_size": 1023339,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/legacy/6J_097741.csv",
+    "github_blob_sha": "5f3453c6aee7c05c2a73e99ab2456b411b41acb9",
+    "github_size": 1374031,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/legacy/CL_067651.csv",
+    "github_blob_sha": "b6ff86c2d86d33fcf2cea07c8df15199f6f7c7bc",
+    "github_size": 1449921,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/legacy/ES_13874A.csv",
+    "github_blob_sha": "c137b36dd9bb416ceafd896c4e89df7cf3355748",
+    "github_size": 1104067,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/legacy/GC_088691.csv",
+    "github_blob_sha": "951926a777c50bf9795c78e099092634ff64429d",
+    "github_size": 1383775,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/legacy/HG_085692.csv",
+    "github_blob_sha": "bb319f016b2112f3171af4d07a2fa1fe39db5635",
+    "github_size": 1316853,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/legacy/NG_023651.csv",
+    "github_blob_sha": "57243f08477df2e7fa83196f238ab04246ad2946",
+    "github_size": 1326724,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/legacy/NQ_209742.csv",
+    "github_blob_sha": "315f71408e6e595a937b54aedeb08584e99045f2",
+    "github_size": 1034367,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/legacy/SI_084691.csv",
+    "github_blob_sha": "f17d8125e106bb4e0e46693cc969d9f0c3372138",
+    "github_size": 1374750,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/legacy/ZN_043602.csv",
+    "github_blob_sha": "d730aa0d7e0dfa3e9c0193fee2d35fa01fbd3447",
+    "github_size": 1438741,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/legacy/ZT_042601.csv",
+    "github_blob_sha": "9a07f64567ecfdc6d9f8557b55641861d04762aa",
+    "github_size": 1322999,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/tff/6E_099741.csv",
+    "github_blob_sha": "17dd2e216fc2fb1877a5b2a55e4155554bcd1576",
+    "github_size": 680553,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/tff/6J_097741.csv",
+    "github_blob_sha": "f893caeed3d794ce3bce27e18bbb713eb1ae3107",
+    "github_size": 667903,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/tff/ES_13874A.csv",
+    "github_blob_sha": "0f3e65473ada13c42f67c82379810d2d0338db7c",
+    "github_size": 721543,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/tff/NQ_209742.csv",
+    "github_blob_sha": "07c652990736ca21b17523284c8888479539f936",
+    "github_size": 702167,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/tff/ZN_043602.csv",
+    "github_blob_sha": "9f9aa686af9ba1796290a3dc0caab07c96a72fe4",
+    "github_size": 730074,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/cftc/tff/ZT_042601.csv",
+    "github_blob_sha": "954ae232fe167405fdc018f71dfad3e2835787ff",
+    "github_size": 721029,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/COPRPUS.csv",
+    "github_blob_sha": "0975cf5690ecd82a217eb32eca1228d08835414d",
+    "github_size": 37497,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/NG.N9070US2.M.csv",
+    "github_blob_sha": "6dfbcceb9cd1b2710dfbfec18998ff02ab7616c8",
+    "github_size": 40817,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/NG.N9133US2.M.csv",
+    "github_blob_sha": "274058cd0c5c9cf054ce3e7fd4f3c219f274e12e",
+    "github_size": 47707,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/NG.NW2_EPG0_SWO_R48_BCF.W.csv",
+    "github_blob_sha": "549426ce0c35091d91f3620129fb9f8a6d0f1173",
+    "github_size": 164036,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/NG.RNGC1.D.csv",
+    "github_blob_sha": "fe3957f9d4ed373ad5d61ab4d40351ade694e64e",
+    "github_size": 1122426,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/NG.RNGC2.D.csv",
+    "github_blob_sha": "3473cd201d65c51c38748a8a959a7ad98319edc7",
+    "github_size": 1122574,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/NG.RNGC3.D.csv",
+    "github_blob_sha": "d70e18d42475d29c9291328d4413c33d86337dcb",
+    "github_size": 1121660,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/NG.RNGC4.D.csv",
+    "github_blob_sha": "50e7973e4d54087706c59b480122856b89bdef43",
+    "github_size": 1124344,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/NG.RNGWHHD.D.csv",
+    "github_blob_sha": "e8a0e1aa5306c3537f369aa56019cab50480f840",
+    "github_size": 976808,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/NGHHUUS.csv",
+    "github_blob_sha": "651a1f7aaf1be292d9e7bb04da476448c3dfd6a5",
+    "github_size": 35682,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.RCLC1.D.csv",
+    "github_blob_sha": "7d76dea190bc9cbfaa2f7a2820bac655eaa757ef",
+    "github_size": 1432021,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.RCLC2.D.csv",
+    "github_blob_sha": "7afaec0f8c505f6a9cb6d1dda5560f3361e817f9",
+    "github_size": 1371335,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.RCLC3.D.csv",
+    "github_blob_sha": "d339724b1cfee7093fb2f5aaf1edbe06ca62f575",
+    "github_size": 1432515,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.RCLC4.D.csv",
+    "github_blob_sha": "62e1527b2a8a18295a365d1d637895281a582763",
+    "github_size": 1371236,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.RWTC.D.csv",
+    "github_blob_sha": "58550d1bb6534f9afcdbf95fa937c5661f81d9fa",
+    "github_size": 1352442,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.WCESTUS1.W.csv",
+    "github_blob_sha": "40c20bb068c43986686b54e7c8911b416718cdfe",
+    "github_size": 353383,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.WCRFPUS2.W.csv",
+    "github_blob_sha": "e537ee7ea99203a3456cafd6134f983c6e01bde4",
+    "github_size": 319334,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.WCSSTUS1.W.csv",
+    "github_blob_sha": "54673a501f6340d9ae0319432bfb30fcc3bbb202",
+    "github_size": 314385,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.WDISTUS1.W.csv",
+    "github_blob_sha": "7fa07ae8686676748b8fc991387e305a53131be9",
+    "github_size": 334880,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.WGTSTUS1.W.csv",
+    "github_blob_sha": "b3b41d1ab6094b9d8e23237c11802e09fad0c3b0",
+    "github_size": 260547,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.WPULEUS3.W.csv",
+    "github_blob_sha": "a1bf12d5248f4c23d7cbeb5959b40c3c298cf6ab",
+    "github_size": 294013,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/PET.W_EPC0_SAX_YCUOK_MBBL.W.csv",
+    "github_blob_sha": "778051aaceadbe3900564690cd6ad513024ba32f",
+    "github_size": 205032,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/eia/WTIPUUS.csv",
+    "github_blob_sha": "945a72e98d4888ac82ffa4d9b8603eed743a0d81",
+    "github_size": 40500,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/AHETPI.csv",
+    "github_blob_sha": "6c2d3f443f9d307011cfd9e2b725a1c32d83f046",
+    "github_size": 13163,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/BAA10Y.csv",
+    "github_blob_sha": "eafcc8b50bfceb2c2870557dd0caae1589af8a75",
+    "github_size": 177811,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/BAMLH0A0HYM2.csv",
+    "github_blob_sha": "747e66973c1363c0b40ab9ed0f2b6753eeaca8f1",
+    "github_size": 13453,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/CCSA.csv",
+    "github_blob_sha": "df31b9d068da73d678da2b16f821344393714a78",
+    "github_size": 68546,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/CES0500000003.csv",
+    "github_blob_sha": "921e3a01ea0372dc68c98b19f80d9101b66d913a",
+    "github_size": 4419,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/CFNAI.csv",
+    "github_blob_sha": "103d913896caf00fe2aec079e476f706b58519c3",
+    "github_size": 12401,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/CPIAUCNS.csv",
+    "github_blob_sha": "4d24c7547ef49e158d26f3da1b5ce3c92268dab9",
+    "github_size": 24153,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/CPIAUCSL.csv",
+    "github_blob_sha": "95c219f023bd929a579ea28e5820e8028ba0757d",
+    "github_size": 17448,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/CPILFENS.csv",
+    "github_blob_sha": "6a2d14c1b1aa53d07bc0753ef6365afb9a600428",
+    "github_size": 15185,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/CPILFESL.csv",
+    "github_blob_sha": "c2a005b97185edce18415739c25fe818c41527fb",
+    "github_size": 15176,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/DFF.csv",
+    "github_blob_sha": "3865a6e4175f6d388a744bf998a4a9ffe836c9e4",
+    "github_size": 444648,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/DFII10.csv",
+    "github_blob_sha": "f01312b78f786f234375387fae525541a137f0a5",
+    "github_size": 104544,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/DFII30.csv",
+    "github_blob_sha": "8282ba3c3c8ec598568069547d8d2de0495e71ca",
+    "github_size": 72844,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/DFII5.csv",
+    "github_blob_sha": "1d6a20274a8acad3021860766ce30048591cc156",
+    "github_size": 105399,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/DGS10.csv",
+    "github_blob_sha": "1263c0dfab65f9325e7ee03a88c0f7c20b167004",
+    "github_size": 283956,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/DGS2.csv",
+    "github_blob_sha": "99c0f1f7009725c1f79e77f07c9635c05e1a65b3",
+    "github_size": 220817,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/DGS30.csv",
+    "github_blob_sha": "3195f32877f3a52f0c35c5310a30c20664fb5bf0",
+    "github_size": 218044,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/DGS3MO.csv",
+    "github_blob_sha": "8f9768feefe37c750e0af5adbb5014ce7121178c",
+    "github_size": 197272,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/DGS5.csv",
+    "github_blob_sha": "80689dba208db63a95789a55123ffa3bbd024636",
+    "github_size": 283814,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/DTWEXBGS.csv",
+    "github_blob_sha": "1eda785988c5d7acf4374e5fa918b624f821af46",
+    "github_size": 109142,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/ECBDFR.csv",
+    "github_blob_sha": "a1c2506576c477d40e40f97593fb8b00f3bbade0",
+    "github_size": 167943,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/EXPINF1YR.csv",
+    "github_blob_sha": "a148d4fe15008bfc61bf76046c21d3eb5f7e33ab",
+    "github_size": 11918,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/GDP.csv",
+    "github_blob_sha": "1ee58ca9a3180bfd0c63cb68222b418c73295815",
+    "github_size": 6710,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/GDPC1.csv",
+    "github_blob_sha": "bdd28ced1d59fe47d048c6e2418418003fd03f1d",
+    "github_size": 6793,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/GDPNOW.csv",
+    "github_blob_sha": "84896148020d070c6ccb6485e34b5efff1dbc52b",
+    "github_size": 1168,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/ICSA.csv",
+    "github_blob_sha": "28d07c74587872e7bf08b537d4d50b0ab6e967b5",
+    "github_size": 65450,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/INDPRO.csv",
+    "github_blob_sha": "7a54141d75214f0188ff5c5d9ca66b3f92f10040",
+    "github_size": 25578,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/JTSJOL.csv",
+    "github_blob_sha": "ad6fde63fde5261f298cc7b2129118eff904ee2b",
+    "github_size": 5887,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/JTSQUR.csv",
+    "github_blob_sha": "df2844d802d432e078abe5e258ec7fdb731f5769",
+    "github_size": 4943,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/MEDCPIM158SFRBCLE.csv",
+    "github_blob_sha": "4020aeb30aa13367b737acf8d13404f3fd59dbc6",
+    "github_size": 15152,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/MICH.csv",
+    "github_blob_sha": "30f100f186fff6d6fb24978f1642f9e8c1d7da31",
+    "github_size": 9348,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/NFCI.csv",
+    "github_blob_sha": "a04affe73c4f363df676e1bd96e70f10622e1580",
+    "github_size": 54081,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/PAYEMS.csv",
+    "github_blob_sha": "333d8b94d5d514f679d15e5c632e1e9ae1eef5b3",
+    "github_size": 21534,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/PCEPI.csv",
+    "github_blob_sha": "685bd7272bef51c85f43444fd996c58831e0e48e",
+    "github_size": 15459,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/PCEPILFE.csv",
+    "github_blob_sha": "5fdf2a39143e182678a8eb94764cad8c53cb3af1",
+    "github_size": 15440,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/PCETRIM12M159SFRBDAL.csv",
+    "github_blob_sha": "b21d16308a78c6f52a15160bbf6e2f9505d8bd39",
+    "github_size": 9853,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/PCETRIM1M158SFRBDAL.csv",
+    "github_blob_sha": "32cd5fab0c6bb939698554ee7b7642c8be72547c",
+    "github_size": 10050,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/PPIACO.csv",
+    "github_blob_sha": "737925a1bf08e31badc7c9323d9f95d26ed00fe0",
+    "github_size": 23840,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/PPICOR.csv",
+    "github_blob_sha": "66045349fc5c93db58961291863aeab6622b9733",
+    "github_size": 3676,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/PPIFES.csv",
+    "github_blob_sha": "8ed8c0d74931b88142f52393546ac84535ff21a7",
+    "github_size": 3677,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/PPIFID.csv",
+    "github_blob_sha": "216ac7729a1406cc5c6376998089648e3f273a00",
+    "github_size": 3767,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/PPIFIS.csv",
+    "github_blob_sha": "db7244c34774ad30ca2f06a6bf03aa46d2461966",
+    "github_size": 3771,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/RSAFS.csv",
+    "github_blob_sha": "6c096e2326b8dc49211289508583567731ba679f",
+    "github_size": 8751,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/SOFR.csv",
+    "github_blob_sha": "490ce49280f590f8a695df7fe87d1f35860e1eea",
+    "github_size": 36918,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/STLFSI4.csv",
+    "github_blob_sha": "a0281dd8f0f14369a50a58adcd5cd4ff9a89c471",
+    "github_size": 33342,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/T10Y2Y.csv",
+    "github_blob_sha": "808acb1fefa306aa2d37cfa1361c8d0a09c7a714",
+    "github_size": 221765,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/T10Y3M.csv",
+    "github_blob_sha": "4318e11adbd92d8bf92aec67553d56ceb9596f2e",
+    "github_size": 196547,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/T10YIE.csv",
+    "github_blob_sha": "33c84b66c08a89d542d14e881179fbb345141ef0",
+    "github_size": 103640,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/T5YIE.csv",
+    "github_blob_sha": "6a1381895f7117ed7ba7d03f69c0362d2f4e4b66",
+    "github_size": 103680,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/T5YIFR.csv",
+    "github_blob_sha": "d9c60b08f6ff1a0b99bb478900c0429a8563c626",
+    "github_size": 103601,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/THREEFYTP10.csv",
+    "github_blob_sha": "80109022f8c61a365af4bdaf54e124309e25628e",
+    "github_size": 179589,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/UNRATE.csv",
+    "github_blob_sha": "e2f2ba34e3beb2a1d3839b625bcc6dfaf662a6fe",
+    "github_size": 15131,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/USEPUINDXD.csv",
+    "github_blob_sha": "107baebbc16a1041c7590d7f10219be5f2581a61",
+    "github_size": 279642,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/VIXCLS.csv",
+    "github_blob_sha": "d547130ef429cfe5154a084026b2a1427507b9b1",
+    "github_size": 169949,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/fred/WEI.csv",
+    "github_blob_sha": "c90df41820052f6cab92a565ceffa2b5217869fe",
+    "github_size": 16609,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/nq/RRPONTSYD.csv",
+    "github_blob_sha": "109c3d4a15c3555cd0fbfdbaaaa9155025aa2f70",
+    "github_size": 233095,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/nq/VXNCLS.csv",
+    "github_blob_sha": "b3e18029bbb1f836795ddcb3edc775ddf16bddb2",
+    "github_size": 259961,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/nq/WALCL.csv",
+    "github_blob_sha": "03a3e36c13608b803c0d2bbe54aace1dbcf456de",
+    "github_size": 51389,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/nq/WRBWFRBL.csv",
+    "github_blob_sha": "cfda00eb76d618c43ac4807d0b74b200290ed67c",
+    "github_size": 50898,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/nq/WTREGEN.csv",
+    "github_blob_sha": "97bbddde8cb5d106245cd32a209a7ee1dc92cbae",
+    "github_size": 82212,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/web/acm_daily.csv",
+    "github_blob_sha": "aa44def7ccc1ef01694247eb1d133489e90cbdc2",
+    "github_size": 9311192,
+    "status": "FAILED",
+    "reason": "{\"content\":[{\"type\":\"text\",\"text\":\"tool call error: tool call failed for `codex_apps/github.fetch_blob`\\n\\nCaused by:\\n    Transport closed\"}],\"isError\":true}"
+  },
+  {
+    "path": "data/raw/web/acm_monthly.csv",
+    "github_blob_sha": "e222e4c6899a52737fa07874a7789df94e546ba8",
+    "github_size": 448265,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/web/ebp_monthly.csv",
+    "github_blob_sha": "715bfedce090922d56e49074a9ce3380f8d09e35",
+    "github_size": 46371,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/web/gpr_daily.csv",
+    "github_blob_sha": "d4e040b32002826284cfc5aae5b7cae4aa4b6452",
+    "github_size": 1815989,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/web/gpr_monthly.csv",
+    "github_blob_sha": "6efbe7bdd5e35679b326ef6174c3a88a25ba9481",
+    "github_size": 2207119,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/6E_F_continuous_aux.csv",
+    "github_blob_sha": "108ed97069241d88441b436015b062f9150366d8",
+    "github_size": 730806,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/6J_F_continuous_aux.csv",
+    "github_blob_sha": "5e05dd6f54cee5356c5e17aa08604b0bd67e17be",
+    "github_size": 788707,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/CL_F_continuous_aux.csv",
+    "github_blob_sha": "61ed90cba3966576aa61f356accd9c4736585d14",
+    "github_size": 693690,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/DX-Y.NYB_continuous_aux.csv",
+    "github_blob_sha": "93f59f5319b05c41982768e9d906713d0a017df3",
+    "github_size": 1448793,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/ES_F_continuous_aux.csv",
+    "github_blob_sha": "2165a47b385d4b20bed479193a314a7d8b8c5975",
+    "github_size": 372689,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/GC_F_continuous_aux.csv",
+    "github_blob_sha": "f923b5592168bb62a25c12fd25a7f052b10b322f",
+    "github_size": 605336,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/HG_F_continuous_aux.csv",
+    "github_blob_sha": "97c1712214c50c4a4470bbf969b385c8ca2350e9",
+    "github_size": 706388,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/NG_F_continuous_aux.csv",
+    "github_blob_sha": "10cf36e9f496efd3af566ab2da963f379cd118ef",
+    "github_size": 713903,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/NQ_F_continuous_aux.csv",
+    "github_blob_sha": "133d91f8f348846439dcb616a37d878bf8fe0142",
+    "github_size": 374593,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/RTY_F_continuous_aux.csv",
+    "github_blob_sha": "4bb0be5e0a331c465440e7cb6de01004e3da2abd",
+    "github_size": 226578,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/SI_F_continuous_aux.csv",
+    "github_blob_sha": "2b0f79bceeac1142bb515873851751ca3b7fd7ad",
+    "github_size": 691210,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/VIX_continuous_aux.csv",
+    "github_blob_sha": "0d7a9b3d017b330ffd7f48bfaf1757a82fce938a",
+    "github_size": 967531,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/ZN_F_continuous_aux.csv",
+    "github_blob_sha": "ebe10a47b3ea12e86cafcc688a73cf34a84fa89c",
+    "github_size": 487484,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  },
+  {
+    "path": "data/raw/yfinance/ZT_F_continuous_aux.csv",
+    "github_blob_sha": "caee2898ab24940dcf69447a5a6c97c62e90d3a4",
+    "github_size": 525025,
+    "status": "RESTORED_LF_NORMALIZED",
+    "reason": ""
+  }
+]
