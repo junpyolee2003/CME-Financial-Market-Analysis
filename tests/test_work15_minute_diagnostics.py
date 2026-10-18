@@ -40,8 +40,9 @@ class MinuteTests(unittest.TestCase):
         self.assertEqual(self.d.candidate(self.start+timedelta(minutes=1),self.start+timedelta(seconds=65))["status"],"BLOCKED")
     def test_cumulative_baseline_across_minutes(self):
         # Start observing in a previous minute, then capture a full minute.
-        before=self.start+timedelta(seconds=2)
-        self.d.add(tick(before,cum="100"),before)
+        for cum,sec in zip((97,98,99,100),(2,17,32,47)):
+            before=self.start+timedelta(seconds=sec)
+            self.d.add(tick(before,cum=str(cum)),before)
         for i, sec in enumerate((62,77,92,107,122),start=1):
             at=self.start+timedelta(seconds=sec)
             self.assertEqual(self.d.add(tick(at,cum=str(100+i)),at)["status"],"ACCEPTED")
