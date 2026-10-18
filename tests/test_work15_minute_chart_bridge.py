@@ -28,5 +28,19 @@ class BridgeTests(unittest.TestCase):
         self.assertFalse(result["provider_clock_verified"])
         self.assertFalse(result["roll_verified"])
 
+    def test_mismatch_reports_exact_fields(self):
+        from zoneinfo import ZoneInfo
+        end=datetime(2026,10,19,7,28,tzinfo=timezone.utc)
+        loc=end.astimezone(ZoneInfo("America/Chicago"))
+        row=dict(local_date=loc.strftime("%Y%m%d"),local_time=loc.strftime("%H%M%S"),
+                 open=24000,high=24001,low=23999,close=24000.25,volume=10)
+        candidate=dict(status="UNCERTIFIED_CANDIDATE",contract="MNQZ26",
+            end_at=end.isoformat(),open=24000,high=24001,low=23999,close=24000,volume=12)
+        result=crosscheck(candidate,[row],contract="MNQZ26",
+            received_at=datetime(2026,10,19,7,28,5,tzinfo=timezone.utc))
+        self.assertEqual(result["reason"],"OVC_CHART_OHLCV_MISMATCH")
+        self.assertEqual(set(result["differences"]),{"close","volume"})
+        self.assertFalse(result["execution_permitted"])
+
 if __name__=="__main__":
     unittest.main()
