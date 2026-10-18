@@ -48,11 +48,21 @@ def protocol():
       'selection':'canonical validation sequential mean R then net; min trades, otherwise fixed .53','threshold_grid':THRESHOLDS,
       'configurations':756,'comparison':'retrospective WFO,2025 exposed, no independent approval','execution_permitted':False}
 
-def package(out):
+def package(out,include_all_signals=False):
     out=Path(out);release=out/'release';release.mkdir(exist_ok=True);dest=release/'Work12_MNQ_Research'
     dest.mkdir(exist_ok=False)
-    for name in ('models','predictions','selection','trades','equity','signals','figures'):
+    for name in ('models','predictions','selection','trades','equity','figures'):
         if (out/name).exists():shutil.copytree(out/name,dest/name,ignore=shutil.ignore_patterns('__pycache__'))
+    if (out/'signals').exists():
+        (dest/'signals').mkdir();ids=set()
+        for name in ('top_candidates.csv','top_by_cost4_sharpe.csv','conditional_cohort_candidates.csv'):
+            if (out/name).exists():ids.update(pd.read_csv(out/name).candidate_id)
+        available=list((out/'signals').glob('*.pkl.gz'))
+        chosen=available if include_all_signals else[p for p in available if p.name.removesuffix('.pkl.gz')in ids]
+        for p in chosen:shutil.copyfile(p,dest/'signals'/p.name)
+        dump(dest/'SIGNAL_EXPORT.json',{'all_trade_logs_and_experiments_included':True,'available_signal_caches':len(available),'exported_signal_caches':len(chosen),
+           'scope':'All models/predictions/trades/equity; redundant per-config signal caches exported for top/conditional/stress references by default',
+           'rebuild_all':'run evaluate from the original input with the supplied predictions/selection; or --include-all-signals when packaging'})
     for p in out.iterdir():
         if p.is_file()and p.suffix in ('.csv','.json','.md','.html','.xml','.log')and p.name!='data_manifest_private.json':shutil.copyfile(p,dest/p.name)
     shutil.copytree(ROOT/'services/trading',dest/'services/trading',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
@@ -74,6 +84,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--data-root',required=True);p.add_argument('--out',required=True)
     p.add_argument('--stage',choices=['all','prepare','train','evaluate','extras','report','package'],default='all');p.add_argument('--resume',action='store_true')
     p.add_argument('--workers',type=int,default=2);p.add_argument('--max-fit-rows',type=int,default=20000);p.add_argument('--final-refit',action='store_true')
+    p.add_argument('--include-all-signals',action='store_true')
     a=p.parse_args();out=Path(a.out)
     if out.exists()and not a.resume:raise FileExistsError('USE_NEW_OUTPUT_DIRECTORY_OR_EXPLICIT_RESUME')
     out.mkdir(parents=True,exist_ok=True);data=resolve_data(a.data_root,out)
@@ -92,6 +103,6 @@ def main():
         from services.trading.bplus.work12.analysis import report
         from services.trading.bplus.work12.visuals import build_dashboard
         report(out);build_dashboard(out)
-    if a.stage in ('all','package'):print(json.dumps(package(out),indent=2))
+    if a.stage in ('all','package'):print(json.dumps(package(out,a.include_all_signals),indent=2))
 
 if __name__=='__main__':main()

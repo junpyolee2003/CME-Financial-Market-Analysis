@@ -1,0 +1,164 @@
+[
+  {
+    "family": "ridge",
+    "kind": "A",
+    "horizon": 30,
+    "predictions": 256,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "a54d7489cb1931d7d75ff91436e3996bd1973850107ffc5f24e448ac598cc705"
+  },
+  {
+    "family": "ridge",
+    "kind": "B",
+    "horizon": 5,
+    "predictions": 64,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "226deac34e9406e4c9fdd1f80d5228302da73283f91e2d8a7ee2b1667ec44a9e"
+  },
+  {
+    "family": "logistic",
+    "kind": "A",
+    "horizon": 30,
+    "predictions": 256,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "6f0d6b76b7fded66c28cea8c3d9475f5f2d7b6b91605c50c461347a56d134ca6"
+  },
+  {
+    "family": "logistic",
+    "kind": "B",
+    "horizon": 5,
+    "predictions": 64,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "0e653368d8782668bd5c092bd93a901160da8df2f82586d8fb7d0cc782421130"
+  },
+  {
+    "family": "histgb",
+    "kind": "A",
+    "horizon": 30,
+    "predictions": 256,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "06e79228289f7039adb13ca801210aca139e96cee5f1f70ff8c02467c69739a3"
+  },
+  {
+    "family": "histgb",
+    "kind": "B",
+    "horizon": 5,
+    "predictions": 64,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "1eb07a357bffab4763b93695b8bb40b58b98f63428ff4ee7841f87c52ab13e07"
+  },
+  {
+    "family": "randomforest",
+    "kind": "A",
+    "horizon": 30,
+    "predictions": 256,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "77b673c163b9a490875019ba87070ec5527de4a72786a5ded39ed2b4da53e07d"
+  },
+  {
+    "family": "randomforest",
+    "kind": "B",
+    "horizon": 5,
+    "predictions": 64,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "3128057a0e1ca17db85cdb1b28b89cdfabafd6e5253211c5e9b4424bd8b88d95"
+  },
+  {
+    "family": "extratrees",
+    "kind": "A",
+    "horizon": 30,
+    "predictions": 256,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "0b097a89335f2eb4ef26a32ea3d8561b6b42443eb9f07e0b452a088f58a46fce"
+  },
+  {
+    "family": "extratrees",
+    "kind": "B",
+    "horizon": 5,
+    "predictions": 64,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "577b9af67cc2604e6b9b585c8ad5dd1c2ac615af7f8a02b0fbe101c5d376bf97"
+  },
+  {
+    "family": "lightgbm",
+    "kind": "A",
+    "horizon": 30,
+    "predictions": 256,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "6e8411539f1e76360c68317c6ec8d825cf76e96ad193b25a0db3b7c2673c6546"
+  },
+  {
+    "family": "lightgbm",
+    "kind": "B",
+    "horizon": 5,
+    "predictions": 64,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "9c20053044104e370803af53d643e5c57195f6d4fb8f1262e6033e219fce3949"
+  },
+  {
+    "family": "xgboost",
+    "kind": "A",
+    "horizon": 30,
+    "predictions": 256,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "5d142aa335b2e6c440a68b39765c75f5858b9e3d82bfbc2736d4d64c1db16959"
+  },
+  {
+    "family": "xgboost",
+    "kind": "B",
+    "horizon": 5,
+    "predictions": 64,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "02c6f63b6cbbb81cba5838d6947922c9a81cbe83108d5be4a90c119019afec6d"
+  },
+  {
+    "family": "catboost",
+    "kind": "A",
+    "horizon": 30,
+    "predictions": 256,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "565a51ce20760265dadf84b8a6bfeeb79effcdfe6feb3ab180282a2a37b1f9e4"
+  },
+  {
+    "family": "catboost",
+    "kind": "B",
+    "horizon": 5,
+    "predictions": 64,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "1e56ff81c81dff5b853a919b9e3684e966cddd5599a5acaba34d778da88f3c71"
+  },
+  {
+    "family": "tcn",
+    "kind": "A",
+    "horizon": 30,
+    "predictions": 256,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "8800d73bf5b0edcf5684e8e3b60cfe21a82c0e5cfddaadc7fa0cfcd408d39909"
+  },
+  {
+    "family": "tcn",
+    "kind": "B",
+    "horizon": 5,
+    "predictions": 64,
+    "max_abs_difference": 0.0,
+    "PASS_REPRODUCED": true,
+    "artifact_sha256": "84ab65cb6d1a42800c7be6c5dcdf1bd7444503e2abfbc144505405aa8dbb00d8"
+  }
+]

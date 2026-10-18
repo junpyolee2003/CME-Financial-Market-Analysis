@@ -1,0 +1,21 @@
+{
+  "source_commit": "ab33a4296b871b6f0e9fc8d3eee4a9d75be76439",
+  "run_id": 39105443592,
+  "run_url": "https://github.com/junpyolee2003/CME-Financial-Market-Analysis/actions/runs/39105443592",
+  "jobs": [
+    {
+      "id": 117610163207,
+      "name": "causal-model-execution-tests",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "pytest_passed": 14,
+  "protected_pr4": {
+    "draft": true,
+    "head": "1071f8bf5bbcd2b33479875764c8b03627403de3",
+    "merged": false
+  },
+  "orders": 0,
+  "independent_validated": false
+}

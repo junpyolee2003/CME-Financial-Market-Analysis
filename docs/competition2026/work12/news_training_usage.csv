@@ -1,0 +1,26 @@
+fold,key,supervised_rows,unique_latest_text_articles,articles_contributing_numeric_windows,first_decision,last_decision,text_recipe,availability
+2023H2,A15,0,0,0,,,,
+2023H2,A30,0,0,0,,,,
+2023H2,A60,0,0,0,,,,
+2023H2,B5,0,0,0,,,,
+2023H2,B20,0,0,0,,,,
+2024H1,A15,12,1,1,2023-04-14 12:30:00+00:00,2023-04-14 13:25:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2024H1,A30,12,1,1,2023-04-14 12:30:00+00:00,2023-04-14 13:25:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2024H1,A60,12,1,1,2023-04-14 12:30:00+00:00,2023-04-14 13:25:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2024H1,B5,12,1,1,2023-04-14 12:30:00+00:00,2023-04-14 13:25:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2024H1,B20,12,1,1,2023-04-14 12:30:00+00:00,2023-04-14 13:25:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2024H2,A15,5151,1696,2322,2023-04-14 12:30:00+00:00,2024-04-01 19:25:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2024H2,A30,5090,1688,2310,2023-04-14 12:30:00+00:00,2024-04-01 19:25:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2024H2,A60,4958,1658,2262,2023-04-14 12:30:00+00:00,2024-04-01 19:25:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2024H2,B5,4626,1500,2054,2023-04-14 12:30:00+00:00,2024-03-22 21:00:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2024H2,B20,2911,946,1289,2023-04-14 12:30:00+00:00,2024-03-01 22:00:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2025H1,A15,13926,4151,5822,2023-04-14 12:30:00+00:00,2024-10-02 18:30:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2025H1,A30,13807,4134,5805,2023-04-14 12:30:00+00:00,2024-10-02 18:30:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2025H1,A60,13540,4081,5725,2023-04-14 12:30:00+00:00,2024-10-02 18:30:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2025H1,B5,13585,3986,5528,2023-04-14 12:30:00+00:00,2024-09-25 18:05:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2025H1,B20,12169,3574,4913,2023-04-14 12:30:00+00:00,2024-09-04 20:10:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2025H2,A15,15000,7015,15965,2023-04-14 12:30:00+00:00,2025-04-01 23:40:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2025H2,A30,15000,6984,15891,2023-04-14 12:30:00+00:00,2025-04-01 23:25:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2025H2,A60,15000,6879,15620,2023-04-14 12:30:00+00:00,2025-04-01 22:55:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2025H2,B5,15000,6693,14174,2023-04-14 12:30:00+00:00,2025-03-26 03:55:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption
+2025H2,B20,15000,5834,9858,2023-04-14 12:30:00+00:00,2025-03-05 00:10:00+00:00,latest available headline <=1600 chars; all available prior60m headlines contribute numeric topic/novelty features,historical publication+5min assumption

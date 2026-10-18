@@ -1,0 +1,32 @@
+{
+  "status": "REPRODUCED",
+  "verified_files": 3951,
+  "archive_sha256": "a3a565600e70ce1e0488058385b483c24db16cc4cca01a5e6f7e0e14e8562e1d",
+  "standalone_inference": [
+    {
+      "family": "xgboost",
+      "model": "A",
+      "policy": "D",
+      "decision": "HOLD",
+      "exact_state_hash_match": true
+    },
+    {
+      "family": "lightgbm",
+      "model": "B",
+      "policy": "P",
+      "decision": "HOLD",
+      "exact_state_hash_match": true
+    },
+    {
+      "family": "catboost",
+      "model": "C",
+      "policy": "D",
+      "decision": "HOLD",
+      "exact_state_hash_match": true
+    }
+  ],
+  "fresh_dependency_install_tested": false,
+  "same_installed_python_dependencies": true,
+  "external_orders": 0,
+  "execution_permitted": false
+}

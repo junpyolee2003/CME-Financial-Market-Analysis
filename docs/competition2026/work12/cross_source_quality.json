@@ -1,0 +1,9 @@
+{
+  "matched_dates": 754,
+  "median_close_spread_points": 1513.0100000000002,
+  "p95_absolute_spread": 2651.7625,
+  "minute_session_completeness_filter_for_diagnostic_only": false,
+  "explanation": "Different continuous-source adjustment/session labels are unverified; the spread is NOT proof of a verified roll adjustment.",
+  "daily_weekend_rows": 54,
+  "minute_missing_intervals_are_not_interpolated": true
+}

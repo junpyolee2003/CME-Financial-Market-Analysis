@@ -1,0 +1,8 @@
+{
+  "source_sha": "ab33a4296b871b6f0e9fc8d3eee4a9d75be76439",
+  "source_tree": "05bd673da91b72f06f62fa5d79cfc0ee23ff9ab7",
+  "branch": "work12-multimodel-benchmark-20261018",
+  "protected_pr4_head": "1071f8bf5bbcd2b33479875764c8b03627403de3",
+  "scope": "MODEL_AND_RESEARCH_CORE_SOURCE; exporter has a separate file hash if changed",
+  "exporter_sha256": "286aa62c776883cb9404c86af9371190cb135714ac6fc6835e1afb6cc10bebcc"
+}

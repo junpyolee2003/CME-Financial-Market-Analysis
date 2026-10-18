@@ -1,0 +1,949 @@
+{
+  "base_commit": "c35b85e6fef2ef165d0fc1f2cbf560015c223543",
+  "work10_head": "1071f8bf5bbcd2b33479875764c8b03627403de3",
+  "all_baseline_files_unchanged": true,
+  "checked_files": [
+    {
+      "path": "data/raw/alfred/CPIAUCSL_first_release.csv",
+      "git_blob_sha": "7ca5e466f4c2de7b9a629981fb128268934b8063",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/alfred/CPILFESL_first_release.csv",
+      "git_blob_sha": "d4b14928fdca9cd4f216a10ef941a3b3d39a806a",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/alfred/GDPC1_first_release.csv",
+      "git_blob_sha": "49fe380a4e4e5bbfe5ae95766a7c87b21eac82b3",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/alfred/ICSA_first_release.csv",
+      "git_blob_sha": "509179d3adc2a47526cc67c7a42c9f3317403947",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/alfred/INDPRO_first_release.csv",
+      "git_blob_sha": "f538d6a0dcd9e4f8f1c00deb4145bc230d0a8369",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/alfred/PAYEMS_first_release.csv",
+      "git_blob_sha": "7c9285a4fccfb3b8e5730158b848ff03e781ff50",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/alfred/PCEPILFE_first_release.csv",
+      "git_blob_sha": "08cbaee590c56343da266d26f635b0b6184e9b2c",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/alfred/PCEPI_first_release.csv",
+      "git_blob_sha": "ff05ee6849ad41d328b0a3a649ad291cd46948a6",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/alfred/PPIFIS_first_release.csv",
+      "git_blob_sha": "3febfc8e9a3f4987cc7b5dc9285708b4ac70f0fd",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/alfred/RSAFS_first_release.csv",
+      "git_blob_sha": "aaaef4ea4060f95a55c3db1d97febedeccfdfd84",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/alfred/UNRATE_first_release.csv",
+      "git_blob_sha": "e909cfe031731afd10eb68b94d1ceb22ff9f024f",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/cftc/tff/NQ_209742.csv",
+      "git_blob_sha": "07c652990736ca21b17523284c8888479539f936",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/fred/BAMLH0A0HYM2.csv",
+      "git_blob_sha": "747e66973c1363c0b40ab9ed0f2b6753eeaca8f1",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/fred/DFF.csv",
+      "git_blob_sha": "3865a6e4175f6d388a744bf998a4a9ffe836c9e4",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/fred/DGS10.csv",
+      "git_blob_sha": "1263c0dfab65f9325e7ee03a88c0f7c20b167004",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/fred/DGS2.csv",
+      "git_blob_sha": "99c0f1f7009725c1f79e77f07c9635c05e1a65b3",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/fred/DTWEXBGS.csv",
+      "git_blob_sha": "1eda785988c5d7acf4374e5fa918b624f821af46",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/fred/T10YIE.csv",
+      "git_blob_sha": "33c84b66c08a89d542d14e881179fbb345141ef0",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/fred/VIXCLS.csv",
+      "git_blob_sha": "d547130ef429cfe5154a084026b2a1427507b9b1",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/nq/VXNCLS.csv",
+      "git_blob_sha": "b3e18029bbb1f836795ddcb3edc775ddf16bddb2",
+      "unchanged": true
+    },
+    {
+      "path": "data/raw/nq/WALCL.csv",
+      "git_blob_sha": "03a3e36c13608b803c0d2bbe54aace1dbcf456de",
+      "unchanged": true
+    },
+    {
+      "path": "services/axis2_stage1/__init__.py",
+      "git_blob_sha": "72edc1096b5615357ff300e3c53e2e0f07a4201f",
+      "unchanged": true
+    },
+    {
+      "path": "services/axis2_stage1/market_qa.py",
+      "git_blob_sha": "6cab2bc98811cc0da12726455b1207b08dc09961",
+      "unchanged": true
+    },
+    {
+      "path": "services/axis2_stage1/pit.py",
+      "git_blob_sha": "965d0ee125e9d9fdf1b2b8c4d2f2b839f0e5bf41",
+      "unchanged": true
+    },
+    {
+      "path": "services/axis2_stage1/runner.py",
+      "git_blob_sha": "1dbc4a32a6515ac3fe3630d6fc508ec56bb1d506",
+      "unchanged": true
+    },
+    {
+      "path": "services/axis2_stage1/sources.py",
+      "git_blob_sha": "fb90c49c2738c686669757eedd527dd9ab415e2b",
+      "unchanged": true
+    },
+    {
+      "path": "services/axis2_stage1/verify.py",
+      "git_blob_sha": "af9da7c7ebc120793ee0782b42064d75e5ce0e8f",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/README.md",
+      "git_blob_sha": "3773bc748126b37ceb0dc2ee170d7a3ef69149a9",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/__init__.py",
+      "git_blob_sha": "959770910ce2a79ae379518c460af89e75e317ab",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/backtest.py",
+      "git_blob_sha": "9fdf94d75e683689733a11b857daf33e4cf77068",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/__init__.py",
+      "git_blob_sha": "6b723e65869f6e9b8ba3daf5a9930e6283aa7efe",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/__main__.py",
+      "git_blob_sha": "a56451cfa658af258f10a02697de8ec81f8affbb",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/broker.py",
+      "git_blob_sha": "d0d445cddfa678adb3b9aeb5449e1eece10f186a",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/context.py",
+      "git_blob_sha": "5ee487d3daae21796577e77a57c02f78e4f6f1a1",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/engine.py",
+      "git_blob_sha": "799e886edaf9fbc7c1d1c83c66df05d19e307fc0",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/events.py",
+      "git_blob_sha": "dff5804c08eb52cf3bb568ecffbbb990e6dc51b6",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/__init__.py",
+      "git_blob_sha": "10a8ad34a914b4d10eefdfffac6a397d14fa74c1",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/acceptance.py",
+      "git_blob_sha": "a56cedde5d0e8f2f737569fb5d29c179fdeec79f",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/asof.py",
+      "git_blob_sha": "a25e564971ab1eac6160069cd48cdcfee6dbdc50",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/bounded_recovery.py",
+      "git_blob_sha": "354acf4bcd11675c1b148a949fe1e9de35cfb0c6",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/clock_alignment.py",
+      "git_blob_sha": "350777545dd31aba636d5341601cf889666302fe",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/durability.py",
+      "git_blob_sha": "70881326e4ed55902e221902cfea20f619d34eb4",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/ls_marketdata.py",
+      "git_blob_sha": "4ce76c311aa0cce832af77ecf29185d9eb6397c3",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/macro_receipts.py",
+      "git_blob_sha": "5a259cc4ac42a988441d7e89929c6443be257f00",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/market_history.py",
+      "git_blob_sha": "ea1d4f015a7588979b1a9d45f9d341afe06356f3",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/news_reactions.py",
+      "git_blob_sha": "972da6d77d625a525f835980a139961efad6ed89",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/policy_acceptance.py",
+      "git_blob_sha": "02eaa0c9295254c0697d7756025ebf53374ca865",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/statistics.py",
+      "git_blob_sha": "c2baa3b02c90074f240332ef98bf140250884192",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/work3_macro.py",
+      "git_blob_sha": "7fd7d245e5b704aadc70e57879dee84ca8074df5",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/work3_market.py",
+      "git_blob_sha": "db8ae3c0d31fad31236bf881a94a5ad4ce4ab7c6",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/evidence/work3_sessions.py",
+      "git_blob_sha": "e35c8e6a07d4e8a8e54c3bf6714f93cdd9182793",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/__init__.py",
+      "git_blob_sha": "d7256e22eda3bb8722670fc22c0cf18ca68f3d60",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/files.py",
+      "git_blob_sha": "e37b54be4d6d0b4b23e03e355bbf2d1124e567d6",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/gold_feed.py",
+      "git_blob_sha": "ae47b4805a3704e81697254ff762c69ed7223f21",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/live_bars.py",
+      "git_blob_sha": "5f789bbbdcbaa3a25d8a0d9b678fc63f3e2b4012",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/live_forward.py",
+      "git_blob_sha": "873db40ae63f5fde10b5909da3791c78f1c504b7",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/local_news.py",
+      "git_blob_sha": "8ae63fd1ae0fa4cab8af2d8522d9c9a0576efd5f",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/ls_research.py",
+      "git_blob_sha": "936db4dbc43627f2220915ae62aefdf281f49df1",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/models.py",
+      "git_blob_sha": "b566c3586e33f2501f799ac84f5e26789c866dc6",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/paper_session.py",
+      "git_blob_sha": "64fe6588acea817a355c5d7616a21e9fe56d7449",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/portable.py",
+      "git_blob_sha": "45453eb308ae54eb56163b83f8a59f2c14f55974",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/price_forward.py",
+      "git_blob_sha": "5798b18495f4ef59d08c07aa6cf790eb72d4b7bd",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/integration/runtime.py",
+      "git_blob_sha": "2765498d4d83f8a56f229ec7af53c6534d613252",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/market.py",
+      "git_blob_sha": "ecec24d41fa79417acda5df9c934e28906f57a9e",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/news_bridge/__init__.py",
+      "git_blob_sha": "81670b143d5934a74a2bb89c9468c545f6c13fcd",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/news_bridge/gold.py",
+      "git_blob_sha": "ac257473512c6c581fd6ed7a445a894b35fd2fbd",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/news_bridge/numeric.py",
+      "git_blob_sha": "dcc9c89d0cf2c2406d7910fd629787aeac88c5c4",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/news_bridge/telegram_alert_relay.py",
+      "git_blob_sha": "e8739eef141d0a871bc3543ba01ce199613bf784",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/policy.py",
+      "git_blob_sha": "c489489de80e8996869f875053fc1b990f33f321",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/qa.py",
+      "git_blob_sha": "ebbc7df07daf126b67dcc234e291470a31d2fd0f",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/__init__.py",
+      "git_blob_sha": "ac846493a487824f77aaf98c6c7d490c5e4471de",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/__main__.py",
+      "git_blob_sha": "2f13f1c3cd0ef0d2b2e490de463e86552aa65b89",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/contract.py",
+      "git_blob_sha": "e5ee2f83446162a060b101ba4672f231c57a3260",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/__init__.py",
+      "git_blob_sha": "057ccb89a665812ac4fd46e200a38fcc0f341c3f",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/__main__.py",
+      "git_blob_sha": "2f05babea2f87029090c19b45922ae31e8e6ae01",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/exposure.py",
+      "git_blob_sha": "8a7e4208e81eebf3a75af3912241baa4dad2ea14",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/forward.py",
+      "git_blob_sha": "d5d09b11163029ef7f874730914b868130fedf21",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/integration.py",
+      "git_blob_sha": "543c0a5fa6977f2ba080d55580ab3ffe8514a0fd",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/learning.py",
+      "git_blob_sha": "3828bf25cb212a2bb5a27cae4acaefa6052b4c77",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/news_contract.py",
+      "git_blob_sha": "00e33d2b1521472d1335fb34a5dc93be4201c4bf",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/nq_import.py",
+      "git_blob_sha": "a143b36a62cbe18ea1b8ea428859f9ec6d4665d2",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/portable.py",
+      "git_blob_sha": "864ea53f7673e130178037e4136023f4c420fd90",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/postprocess.py",
+      "git_blob_sha": "3f1698ac05a7becbfe76af4b4df098fefd01eb6c",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/replay.py",
+      "git_blob_sha": "dda23c8f75041c50a7e1241d3276b678dd1a922f",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/status.py",
+      "git_blob_sha": "015f15a27aec223eb3f54b7820d21f4e3602ec34",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/core_ml/study.py",
+      "git_blob_sha": "b6115fcf518bf6608041da9be941796bd9fc20e5",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/dataset.py",
+      "git_blob_sha": "68a484f15cb70be669d6a8c4575f0d23d1fa083e",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/features.py",
+      "git_blob_sha": "0e782dc49803a1630d9ad5ccd5e707fb542bb5cf",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/learning.py",
+      "git_blob_sha": "19ddf8541b5a11854e4cde63f01d0fb476ec2d22",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/news.py",
+      "git_blob_sha": "5af22fdcc83874378b5a24d8239f679e21616794",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/pipeline.py",
+      "git_blob_sha": "295becdf2a19b48a4c0adfc1d4a98fc80d2d03af",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/portable.py",
+      "git_blob_sha": "71a8cb05994e73d6bab312493a2f75501afb33a3",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/qa.py",
+      "git_blob_sha": "488e4135c0058be66a72acef47a3dd9482a85ca1",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/__init__.py",
+      "git_blob_sha": "2d037f9954366c4fbfd2c7007500ca9532d219e7",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/__main__.py",
+      "git_blob_sha": "a926537d19a23590f1e67ed036a9f7692a1b3185",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/collector.py",
+      "git_blob_sha": "15b7824282eeab34a2d501b3f58b4feaf9c82eaa",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/comparison.py",
+      "git_blob_sha": "63e23193baef0c47c0149aab66a2dd640ad9add2",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/features.py",
+      "git_blob_sha": "5cbd1d82b47d7ddbe4e2e3dcccdc4f716593be45",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/nq_pipeline.py",
+      "git_blob_sha": "69b69b0f2d85478f35e7e7848af29fe0c5c5f252",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/portable.py",
+      "git_blob_sha": "fdef889453bb7d913922e4723f92e915cb9c7aa4",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/replay.py",
+      "git_blob_sha": "fdd7a7de7586f0a415403cfa4477721fb95f04c1",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/research.py",
+      "git_blob_sha": "cfceacfe73ffc6791a15697cf8c9592213f951dc",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/sessions.py",
+      "git_blob_sha": "66edc70f23cc11d87d2b65bd7c8d72ab3848ec47",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/signatures.py",
+      "git_blob_sha": "6fcdd2808bbc481fc343e284b6d512177027aaee",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/r1/status.py",
+      "git_blob_sha": "ecedb70b3d007e142b1ecb3f31f77a9a3b3c078f",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/registry.py",
+      "git_blob_sha": "5699299b8361578448ce17408fe518a9bde920a5",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/retrospective/__init__.py",
+      "git_blob_sha": "af56f842d8f7fe9f5a67db98447661750c725e2a",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/retrospective/features.py",
+      "git_blob_sha": "48d08c8bc3dd12d729a2d5bac5c54817c81b0adf",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/retrospective/importer.py",
+      "git_blob_sha": "8d458f1fa753f6a356d55fab24bbe13f9052410c",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/retrospective/inference.py",
+      "git_blob_sha": "6bd211d88ff8efdf7974ae283de54641169a653a",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/retrospective/runner.py",
+      "git_blob_sha": "6a0fbd7e7fd533bfd3d62bd33f03b05eb3f6c7d6",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/retrospective/shadow.py",
+      "git_blob_sha": "1aea85ad263f778cc39fad81fe69e2eae87cddc8",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/retrospective/sources.py",
+      "git_blob_sha": "937a338f8db71ef8fa7b3c806d83b5a0f886271f",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/retrospective/status.py",
+      "git_blob_sha": "9cc65b80f8de58da69b7261390e5ebf072019698",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/retrospective/study.py",
+      "git_blob_sha": "d2393017733b505fe697abe73b37e21201604f3f",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/quant/s5_evidence.py",
+      "git_blob_sha": "abbc928cc6bf123e468dcb80af6425e8f5f9f80d",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/risk.py",
+      "git_blob_sha": "d5040a7edcbb10f46b83b11574b6caf3e40ef752",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/schema.py",
+      "git_blob_sha": "1ff7cc43f4b025c4b38d2dd0c78a33004120c6f7",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/signals.py",
+      "git_blob_sha": "e702c6f1d0ad1d3a93d36c09e31354b9e268c0a9",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/strategy/__init__.py",
+      "git_blob_sha": "40ea1e9b771cd717f943d900e4ee713523709f1a",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/strategy/engine.py",
+      "git_blob_sha": "58a6d931f3f8fd7a0bc0ce7058385fe09c2c4550",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/strategy/handoff.py",
+      "git_blob_sha": "278b311a8239ad553b573d07f2c62d76c9672b85",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/strategy/models.py",
+      "git_blob_sha": "e14b2f0906bc811dddbc2c38020d4ab1ec41e888",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/strategy/ports.py",
+      "git_blob_sha": "84e18487171052bc1512c0c0c41934dbe34a1246",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/strategy/server.py",
+      "git_blob_sha": "f5859eaffafa7060274c1279346333100dd424fa",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/study.py",
+      "git_blob_sha": "ae116cd49bcb4f3b3c7cb951b355c32fa3d87560",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/technical.py",
+      "git_blob_sha": "eb38116445bd6bc2b9dbb25882cc2a95348a9fcc",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/telemetry.py",
+      "git_blob_sha": "0799aac8a51028aa3dc699783ba7a6f24703a232",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/validation.py",
+      "git_blob_sha": "6192171c38de5c8abb08548b143ff3bcaa858c3b",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w1/__init__.py",
+      "git_blob_sha": "007268356934b757b1ec8536f0cd2c23ac9cf50d",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w1/__main__.py",
+      "git_blob_sha": "09a5fa4f0a182218d9477aaec77974dfbe94d34f",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w1/contracts.py",
+      "git_blob_sha": "4c865c20e8b3d59f3acdf900aa98e7ce4eba7d35",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w1/data.py",
+      "git_blob_sha": "4e4f919fb6acda22a37de0c47261c4818e19f3ea",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w1/models.py",
+      "git_blob_sha": "b871416e48c0a8d630d40700330404d1ff21571a",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w1/package.py",
+      "git_blob_sha": "73b7e324ac53feb7518c208f41901b13159e8f5f",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w1/qa.py",
+      "git_blob_sha": "16849950151b3824732dbce088ade9c4a0da31ba",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w1/replay.py",
+      "git_blob_sha": "7fd080f607347e2e49e7d62cffc51383b326f385",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w1/research.py",
+      "git_blob_sha": "db66ceadf4b71279a3ecdee847ef58a31219ce31",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w1/runtime.py",
+      "git_blob_sha": "ba2c4cb637dd1960c18f7208a5d11abd748469c6",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w1/status.py",
+      "git_blob_sha": "3d5e0363b7808015152ce8a6779352333a43e7ac",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/__init__.py",
+      "git_blob_sha": "5d6a11fd9fa9baa16f3b70ce16da86a8258a71f9",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/__main__.py",
+      "git_blob_sha": "41935c9529e6289487e49e58f5ce0ec25b8566b2",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/contracts.py",
+      "git_blob_sha": "b471ca0f5461f2192c9102c36627b8f2cab19205",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/coordinator.py",
+      "git_blob_sha": "eb18e2e13cafdac93122c9127be3e1e776e0217c",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/diagnostics.py",
+      "git_blob_sha": "95cdfa4cf65429c7b508310fb7a60845a9b94a2b",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/faults.py",
+      "git_blob_sha": "88fa329d9fd4d89649fb6fdbb00f2909485bb516",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/pg_native.py",
+      "git_blob_sha": "782113cf11dd2605a3e24dd54f5177c0e842f9c6",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/portable.py",
+      "git_blob_sha": "ae41a9c05902bce5bff7b487f81df27ab3de8d4a",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/replay.py",
+      "git_blob_sha": "de0d3f1d9ba7eb033f879aefb46dbf00ffb66068",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/server.py",
+      "git_blob_sha": "0f139f23d156fbc249e385a628cd40a8c4d4daa6",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/status.py",
+      "git_blob_sha": "65729e69806b65413cf4fc22465307897c1c69db",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/storage.py",
+      "git_blob_sha": "9b16455c280260d812fc472318a46ad2b8ec294e",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w2/supervisor.py",
+      "git_blob_sha": "60db7e246b4524d779a538b7ff21521a23599b57",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w3/__init__.py",
+      "git_blob_sha": "7a741859ce0d05f7b43281170a927fac9c0f5a9e",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w3/audit_verify.py",
+      "git_blob_sha": "261c55e35f4ddbe02846ebe822796579b51d2e9a",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w3/faults.py",
+      "git_blob_sha": "721719c97e015875005a81d1ce819dd75c9ee806",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w3/inventory.py",
+      "git_blob_sha": "52ce20b00de502af0ec2bcfdfb5387d68f552274",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w3/pg_handoff.py",
+      "git_blob_sha": "d20b6576f49b5eb85c5b3a8fa88539cdbf57f2d9",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w3/probe.py",
+      "git_blob_sha": "192c10defcba0b3034c5f0f1b5044f4f4b9cabd0",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w3/replay.py",
+      "git_blob_sha": "d41d3acb9a986b9b9e5b8d88877a3911317c0765",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w3/runtime.py",
+      "git_blob_sha": "11faf7dfe80a41fb496085defe81691e9edb82b1",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w3/shadow.py",
+      "git_blob_sha": "409e5f1a3bc8db6c407e935b4349d44759f532ec",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w3/storage.py",
+      "git_blob_sha": "4933fc7792ab80dc95e6756d0ab850b5e13a9111",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/w3/supervisor.py",
+      "git_blob_sha": "878915b5bc2e2116933f463a1c75bda578c95992",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/bplus/weekly.py",
+      "git_blob_sha": "8d548f6ea9939f14dd7edd51a44886c1f05d9493",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/controls.py",
+      "git_blob_sha": "59849e749ff786b7752997be8e1e5a3d0606da0b",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/core.py",
+      "git_blob_sha": "646e163587a41ac1c73775d736f8c720547e9105",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/data.py",
+      "git_blob_sha": "33d115b8e9fa7da1b9e7538ab19dcdd6075c6c00",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/feed.py",
+      "git_blob_sha": "f53331acac2711cd48c8249630fe055e58038276",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ledger.py",
+      "git_blob_sha": "8c5f4337877060eb379884e91671c605dcbab9a2",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_auth_probe.py",
+      "git_blob_sha": "29e24d0145a2924923f0e6192974b31b6b5ebcff",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_bulk_diagnostic.py",
+      "git_blob_sha": "2fa795b06f1025c3ccd370a2778e1712f27ccf3e",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_mnq_audit.py",
+      "git_blob_sha": "0d9165a7de1454b474f6bab681b21c5d48186e05",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_mnq_dataset_release.py",
+      "git_blob_sha": "8f9a662d39b59f316d8dcf54b930e500e99dadc8",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_mnq_final_gate.py",
+      "git_blob_sha": "f57b8538f0f6806fdaa552c959896d1c419776e8",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_mnq_history.py",
+      "git_blob_sha": "c48034a5a72d7d1ec33bcbafe973faf14aad14ef",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_mnq_probe.py",
+      "git_blob_sha": "ead7853ce80c722bfd1653651754f20712618320",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_mnq_quote_probe.py",
+      "git_blob_sha": "9c7dd0281cba9bb69cbdc14cd51ae9b41fefc323",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_mnq_strict_validation.py",
+      "git_blob_sha": "737715eeb175ec9eedc8b0909d98c8a57650db69",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_mnq_tick_crosscheck.py",
+      "git_blob_sha": "65771eace9437d2255f5e7d404363a9c47feddf5",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_mnq_time_gate.py",
+      "git_blob_sha": "245713522cde6a6b8a1f81e94c22d5185ffdb3ad",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/ls_mnq_ws_probe.py",
+      "git_blob_sha": "fdb3c3633c6e29dafc5abeaf1ef43658fe49e11d",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/monitor.py",
+      "git_blob_sha": "641050cc784272facd0707a77a4aaa281922b153",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/paper.py",
+      "git_blob_sha": "5e382d7092d1544aee85f0da676ffa8b254cf723",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/portable.py",
+      "git_blob_sha": "2f1bd589ff7c6a335339c7d3b8eb83217885a6fc",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/research.py",
+      "git_blob_sha": "f7628f84d6ff24ce56453e5c470d77fc3b6d022d",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/runner.py",
+      "git_blob_sha": "f08c912427d843af166bc2cc69e2a1e328f4e48c",
+      "unchanged": true
+    },
+    {
+      "path": "services/trading/selection.py",
+      "git_blob_sha": "20f621d4f32b519c5f842cd56625f11cb21d3231",
+      "unchanged": true
+    }
+  ],
+  "original_user_windows_gold_sqlite_accessed": false,
+  "official_progress_modified": false
+}

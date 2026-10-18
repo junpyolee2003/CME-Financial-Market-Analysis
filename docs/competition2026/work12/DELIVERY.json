@@ -1,0 +1,45 @@
+{
+  "source_commit": "ab33a4296b871b6f0e9fc8d3eee4a9d75be76439",
+  "artifacts": [
+    {
+      "file_name": "Work12_MNQ_Trained_Models_Backtests_2026-10-18.zip",
+      "library_file_id": "libfile_f4713eeea6188191b345d65d2226879b",
+      "current_version_number": 0,
+      "bytes": 178315103,
+      "sha256": "a3a565600e70ce1e0488058385b483c24db16cc4cca01a5e6f7e0e14e8562e1d",
+      "download_url": "https://chatgpt.com/api/library/files/libfile_f4713eeea6188191b345d65d2226879b/download"
+    },
+    {
+      "file_name": "Work12_MNQ_Results_2026-10-18.html",
+      "library_file_id": "libfile_4ea74fb5fe208191b9e94484f33848fc",
+      "current_version_number": 0,
+      "bytes": 3008683,
+      "sha256": "449930b66d517977c916530c30f9fb1ee070ddac6ba361777fd02386e7cd70bd",
+      "download_url": "https://chatgpt.com/api/library/files/libfile_4ea74fb5fe208191b9e94484f33848fc/download"
+    },
+    {
+      "file_name": "Work12_REPORT_KO_2026-10-18.md",
+      "library_file_id": "libfile_fcc09e4a7d048191903986bfa05fee5e",
+      "current_version_number": 0,
+      "bytes": 8868,
+      "sha256": "bfb64c0b7932b28676a1dd6368f9c5b8c87254b345a1a83d5e8dd17c216ac4ee",
+      "download_url": "https://chatgpt.com/api/library/files/libfile_fcc09e4a7d048191903986bfa05fee5e/download"
+    },
+    {
+      "file_name": "Work12_All_Candidates_2026-10-18.csv",
+      "library_file_id": "libfile_51233761a63c8191ae8ec50902ad2cfc",
+      "current_version_number": 0,
+      "bytes": 369380,
+      "sha256": "2125f1c5736026b072ed4588bddd0f6f3bfa819a337f0e9ee8db7eb1dcb3e078",
+      "download_url": "https://chatgpt.com/api/library/files/libfile_51233761a63c8191ae8ec50902ad2cfc/download"
+    },
+    {
+      "file_name": "Work12_Conditional_Cohort_Costs_2026-10-18.csv",
+      "library_file_id": "libfile_ce0dc188e6cc81919388247f06443a6e",
+      "current_version_number": 0,
+      "bytes": 6410,
+      "sha256": "d9e5f807515ac2b4e5cf8288bee12b53ec0b577149deb3ee7d286e8973cae9c2",
+      "download_url": "https://chatgpt.com/api/library/files/libfile_ce0dc188e6cc81919388247f06443a6e/download"
+    }
+  ]
+}
