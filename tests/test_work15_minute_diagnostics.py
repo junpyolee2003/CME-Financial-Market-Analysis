@@ -19,10 +19,11 @@ class MinuteTests(unittest.TestCase):
     def test_no_partial(self):
         self.assertEqual(self.d.candidate(self.start+timedelta(minutes=1),self.start+timedelta(seconds=65))["status"],"BLOCKED")
     def test_offline_candidate_not_certified(self):
-        a=self.start+timedelta(seconds=2)
-        b=self.start+timedelta(minutes=1,seconds=2)
-        self.assertEqual(self.d.add(tick(a),a)["status"],"ACCEPTED")
-        self.assertEqual(self.d.add(tick(b,cum="2"),b)["status"],"ACCEPTED")
+        # Sustained 15-second arrivals avoid triggering the intentional >20s gap guard.
+        for i, seconds in enumerate((2,17,32,47,62), start=1):
+            at=self.start+timedelta(seconds=seconds)
+            self.assertEqual(self.d.add(tick(at,cum=str(i)),at)["status"],"ACCEPTED")
+        b=self.start+timedelta(seconds=62)
         out=self.d.candidate(self.start+timedelta(minutes=1),b+timedelta(seconds=2))
         self.assertEqual(out["status"],"UNCERTIFIED_CANDIDATE")
         self.assertFalse(out["provider_clock_verified"])
