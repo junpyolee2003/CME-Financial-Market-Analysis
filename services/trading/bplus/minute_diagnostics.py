@@ -92,10 +92,19 @@ class MinuteDiagnostics:
         if not trades:
             return blocked("NO_TRADES")
         vals=[Decimal(str(t.price)) for t in trades]
-        baseline, base_session = self.pre_bucket_cumulative.get(start, (None, None))\n        first, last = trades[0], trades[-1]\n        delta = (last.cumulative - baseline\n                 if baseline is not None and last.cumulative is not None\n                 and base_session == last.session and baseline <= last.cumulative else None)\n        return {"status": "UNCERTIFIED_CANDIDATE", "contract": self.contract,
+        baseline, base_session = self.pre_bucket_cumulative.get(start, (None, None))
+        first, last = trades[0], trades[-1]
+        delta = (last.cumulative - baseline
+                 if baseline is not None and last.cumulative is not None
+                 and base_session == last.session and baseline <= last.cumulative else None)
+        return {"status": "UNCERTIFIED_CANDIDATE", "contract": self.contract,
                 "start_at": start.isoformat(), "end_at": end.isoformat(),
                 "open": float(vals[0]), "high": float(max(vals)),
                 "low": float(min(vals)), "close": float(vals[-1]),
-                "volume": sum(t.size for t in trades), "sum_trdq": sum(t.size for t in trades),\n                "totq_delta": delta, "baseline_totq": baseline,\n                "first_totq": first.cumulative, "last_totq": last.cumulative,\n                "first_trade_price": first.price, "last_trade_price": last.price,\n                "messages": len(trades),
+                "volume": sum(t.size for t in trades), "sum_trdq": sum(t.size for t in trades),
+                "totq_delta": delta, "baseline_totq": baseline,
+                "first_totq": first.cumulative, "last_totq": last.cumulative,
+                "first_trade_price": first.price, "last_trade_price": last.price,
+                "messages": len(trades),
                 "provider_clock_verified": False, "roll_verified": False,
                 "execution_permitted": False}
