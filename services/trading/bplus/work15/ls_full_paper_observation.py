@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from services.trading.bplus.work15.ls_broker_read_adapter import summarize_broker_read
 from services.trading.bplus.work15.ls_demo_sdk_adapter import LSDEMOAdapter
 from services.trading.bplus.work15.ls_broker_command_journal import BrokerCommandJournal
+from services.trading.bplus.work15.ls_p1_private_authority import analyze
 
 TRS=("CIDBQ01500","CIDBQ03000","CIDBQ01800","CIDBQ02400")
 def account_blocks(contract,date):
@@ -28,12 +29,14 @@ async def gather(session,contract,date,seconds,journal,block_factory=account_blo
     adapter=LSDEMOAdapter(journal,session)
     tc_task=asyncio.create_task(adapter.observe_tc(seconds=seconds))
     results={}
+    private_reads={}
     for tr in TRS:
         try:
             req=getattr(session.overseas_futureoption().accno(),tr)(b[tr])
             reply=await asyncio.wait_for(req.req_async(),timeout=65)
             raw=reply.model_dump(mode="python") if hasattr(reply,"model_dump") else reply
             results[tr]=summarize_broker_read(tr,raw)
+            private_reads[tr]=raw
         except Exception as exc:
             results[tr]={"tr":tr,"status":"READ_FAILED","error_class":type(exc).__name__,
                          "broker_specific_read_verified":False}
@@ -42,9 +45,11 @@ async def gather(session,contract,date,seconds,journal,block_factory=account_blo
     except Exception as exc:
         tc={"status":"TC_OBSERVATION_FAILED","error_class":type(exc).__name__,
             "counts":{"TC1":0,"TC2":0,"TC3":0}}
+    evidence=analyze(private_reads,journal)
     unknown=journal.state()["unknown_count"]
     return {"status":"WORK15_P1_P2_REAL_READ_ONLY_BATCH",
             "tr_results":results,"tc":tc,"unknown_command_count":unknown,
+            "broker_evidence_analysis":evidence,
             "broker_account_reconciled":False,
             "reason":"BROKER_IDENTITY_PAGINATION_AND_AUTHORITATIVE_EVIDENCE_NOT_YET_ATTESTED",
             "recovery_state":"MANUAL_BROKER_RECONCILIATION_REQUIRED" if unknown else "NO_UNCERTAIN_COMMAND_IN_THIS_JOURNAL",
