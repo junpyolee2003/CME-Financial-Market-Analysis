@@ -199,7 +199,8 @@ def main():
         publish(report,a.report)
         print(json.dumps({k:report.get(k) for k in (
             "status","reason","overlap_checked","overlap_conflicted","first_conflicts",
-            "research_prediction","stable_reread_bars",
+            "research_prediction","prediction_diagnostics","latest_feature_time",
+            "candidate_cases","compatible_cases","stable_reread_bars",
             "observed_at_utc","execution_permitted")},ensure_ascii=False),flush=True)
         if not a.loop:
             return 0 if report.get("status")=="MODEL_INPUT_COMPATIBILITY_AUDITED" else 1
