@@ -71,7 +71,12 @@ class OfflineExecution:
     def submit(self,client_id,contract,side,quantity):
         if self.kill:raise SimulationBlocked("KILL_LATCHED")
         if not isinstance(client_id,str) or len(client_id)<16:raise SimulationBlocked("INVALID_IDEMPOTENCY_KEY")
-        if client_id in self.orders:return self.orders[client_id]
+        if client_id in self.orders:
+            previous=self.orders[client_id]
+            if (previous.contract,previous.side,previous.quantity)!=(contract,side,quantity):
+                self.kill=True
+                raise SimulationBlocked("IDEMPOTENCY_KEY_PAYLOAD_CONFLICT")
+            return previous
         if contract not in ("MNQZ26","MNQH27","MNQM27","MNQU27") or side not in ("BUY","SELL") or type(quantity) is not int or quantity!=1:
             raise SimulationBlocked("INVALID_DRY_RUN_CONTRACT_OR_SIZE")
         o=OfflineOrder(client_id,contract,side,quantity)
@@ -84,12 +89,14 @@ class OfflineExecution:
         return o.state
     def fill(self,client_id,fill_id,quantity):
         o=self.orders[client_id]
+        if not isinstance(fill_id,str) or not fill_id:
+            raise SimulationBlocked("INVALID_FILL_ID")
         if fill_id in self.fill_ids:return o.filled
-        if o.state not in ("OPEN","PARTIAL") or type(quantity) is not int or not 0<quantity<=o.remaining():
+        if o.state not in ("OPEN","PARTIAL","CANCEL_PENDING") or type(quantity) is not int or not 0<quantity<=o.remaining():
             raise SimulationBlocked("FILL_NOT_ADMISSIBLE")
         self.fill_ids.add(fill_id)
         o.filled+=quantity
-        o.state="FILLED" if o.remaining()==0 else "PARTIAL"
+        o.state="FILLED" if o.remaining()==0 else ("CANCEL_PENDING" if o.state=="CANCEL_PENDING" else "PARTIAL")
         self.positions[o.contract]=self.positions.get(o.contract,0)+(quantity if o.side=="BUY" else -quantity)
         self._record(client_id+fill_id,"FILL")
         return o.filled
