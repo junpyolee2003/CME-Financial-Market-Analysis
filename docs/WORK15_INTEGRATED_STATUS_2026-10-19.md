@@ -75,3 +75,11 @@ At 06:18 UTC four services were active but SHADOW report was BLOCKED with missin
 - P0 last confirmed SHADOW 33/35; first inference NOT confirmed. P1 broker inquiry returned 00707 (technical reconciliation blocker only, not revocation of previously user-attested competition entitlement). P3 partial; P4 order transmission blocked; P5 PIT not certified.
 - Fixed six-gate scoreboard still **3/6 = 50%**. Distinguish offline P2 implementation from real DEMO broker adapter, still missing.
 - One SSH command only after integrated work: `git pull --ff-only ... && bash scripts/work15_p2_integrated_acceptance.sh`.
+
+## Integrated batch update — 2026-10-19 (P0/P1/P2)
+- **P2** persist AccountRisk E0, hard/soft latches and stop counters into owner-only atomic simulator checkpoint; old checkpoints without risk evidence fail closed; competing owner detects changed disk checkpoint; duplicate arm disallowed. No external LS transport.
+- **P1** broker reconciliation rejects duplicate client order IDs, fill IDs and position-contract rows rather than overwriting silently. Does not promote unverified `00707` to verified no-position.
+- **P0** bounded fixed-shape HistoryError code is emitted in future research-cycle reports and read-only diagnostic; does not reveal raw broker messages. Existing running systemd service will continue running old imported code until a separately approved operational restart; **no restart requested in this batch**. Old reports cannot be retroactively classified.
+- Consolidated `scripts/work15_p2_integrated_acceptance.sh` now runs P0/P1/P2 tests in one SSH command and reads existing P0 status. Newly added tests await VM verification; do not infer PASS without actual test output.
+- SHADOW latest user-observed at 2026-10-19 06:53 UTC: BLOCKED/HistoryError, first inference not verified. Existing source shows earlier 33/35 bars; no evidence of current count.
+- Broker order endpoint is still unimplemented, demo orders sent=0, `execution_permitted=False`. Legacy fixed-gate score **3/6=50%**, unchanged.
