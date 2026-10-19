@@ -67,3 +67,11 @@ At 06:18 UTC four services were active but SHADOW report was BLOCKED with missin
 
 ## Reporting template
 `[asof UTC] | Gate pass 3/6 (50%, unchanged/changed + evidence) | GitHub: ... | Cloud: ... | ProgramGarden: ... | First inference: ... | Broker: ... | Orders: 0 | Blocker: ... | Next batch: ...`
+
+## Progress addendum — 2026-10-19 P2 consolidated batch
+- Added `ls_durable_offline_engine.py` independent durable DRY-RUN state with atomic owner-only file, POSIX file locking, SHA256 checkpoint, restart lockout, emergency stop, AccountRisk soft/hard thresholds, loss latch, and no LS SDK/order transport.
+- Added integration failure tests and `scripts/work15_p2_integrated_acceptance.sh` single batch runner. GitHub committed; Google Cloud acceptance **not yet executed**, not approved.
+- Source-of-truth last VM P2 tests: 20/20 PASS before this batch. New acceptance unverified.
+- P0 last confirmed SHADOW 33/35; first inference NOT confirmed. P1 broker inquiry returned 00707 (technical reconciliation blocker only, not revocation of previously user-attested competition entitlement). P3 partial; P4 order transmission blocked; P5 PIT not certified.
+- Fixed six-gate scoreboard still **3/6 = 50%**. Distinguish offline P2 implementation from real DEMO broker adapter, still missing.
+- One SSH command only after integrated work: `git pull --ff-only ... && bash scripts/work15_p2_integrated_acceptance.sh`.
