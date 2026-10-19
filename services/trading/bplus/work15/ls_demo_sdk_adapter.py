@@ -17,15 +17,19 @@ ORDER_TRS={"NEW":"CIDBT00100","AMEND":"CIDBT00900","CANCEL":"CIDBT01000"}
 TC_CHANNELS=("TC1","TC2","TC3")
 
 class LSDEMOAdapter:
-    def __init__(self,journal:BrokerCommandJournal,session=None,event_sink=None):
+    def __init__(self,journal:BrokerCommandJournal,session=None,event_sink=None,operational_admission=None):
         self.journal=journal
         self.session=session
         self.events_seen=[]
         self.event_sink=event_sink
+        self.operational_admission=operational_admission
         self.event_failures=0
     async def _order(self,op,client_id,block):
         tr=ORDER_TRS[op]
-        # The journal write is allowed, but SDK dispatch is not.
+        if self.operational_admission is not None:
+            return await self.execute_with_attested_gate(
+                op,client_id,block,gate=self.operational_admission)
+        # Default research/SHADOW calls never transmit.
         self.journal.stage(client_id,tr,block.model_dump(mode="json") if hasattr(block,"model_dump") else {})
         raise DemoDisabled("BROKER_ORDER_TRANSPORT_FAIL_CLOSED")
     async def submit(self,client_id,block):return await self._order("NEW",client_id,block)
