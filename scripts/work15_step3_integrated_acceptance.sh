@@ -38,47 +38,64 @@ else
   echo '[step3] deployment not requested; existing service remains unchanged'
 fi
 printf '[step3] unit-after=%s\n' "$(systemctl is-active "$unit" || true)"
-echo '[step3] loopback service response (headers excluded)'
-"$python_bin" - "$port" <<'PY'
-import json,os,sys,urllib.error,urllib.request
-port=int(sys.argv[1])
-base=f'http://127.0.0.1:{port}'
-token=os.environ.get('WORK15_SERVICE_TOKEN','')
-def request(path, method='GET', data=None):
-    headers={}
-    if token:headers['Authorization']='Bearer '+token
-    if data is not None:headers['Content-Type']='application/json'
-    req=urllib.request.Request(base+path,method=method,headers=headers,
-        data=json.dumps(data).encode() if data is not None else None)
-    try:
-        with urllib.request.urlopen(req,timeout=10) as f:
-            return f.status,json.loads(f.read(500000))
-    except urllib.error.HTTPError as e:
-        try:payload=json.loads(e.read(500000))
-        except Exception:payload={}
-        return e.code,payload
-    except Exception as e:
-        print('BLOCKED: LOOPBACK_UNREACHABLE',type(e).__name__)
-        sys.exit(5)
-code,body=request('/v1/control/status')
-print('[step3] control-status HTTP',code)
-if not token:
-    if code==401:
-        print('BLOCKED: token is not exported in SSH shell, so authenticated route verification not possible. Do not print or copy a token here.')
-    else:
-        print('BLOCKED: unexpected unauthenticated response',code)
-    sys.exit(4)
-if code!=200 or body.get('status')!='CONTROL_STATUS':
-    print('BLOCKED: control route missing or not returning expected contract',
-        code,body.get('status'),body.get('blockers'))
-    sys.exit(6)
-control=body.get('control',{})
-print('[step3] control-status:',control.get('status'),
-      'generation:',control.get('generation'),
-      'broker-enabled:',control.get('broker_execution_permitted'))
-print('[step3] PROGRAMGARDEN_CONTROL_GET_VERIFIED')
-# Never POST start in acceptance: it would change a real ProgramGarden lease
-# and could conflict with the saved v3 workflow.
+echo '[step3] service process and listening sockets (no environment secrets)'
+systemctl show "$unit" --property=MainPID --property=ActiveState --property=SubState --no-pager
+main_pid="$(systemctl show "$unit" --value --property=MainPID)"
+if [ "$main_pid" = 0 ] || [ -z "$main_pid" ]; then
+ echo 'BLOCKED: service has no running main PID'
+ journalctl -u "$unit" -n 12 --no-pager -o cat | sed -E 's/(Bearer +)[A-Za-z0-9._~-]+/\1[REDACTED]/g' | tail -12
+ exit 7
+fi
+# Do not print ExecStart, Environment, full process args, or raw journal: they may contain secrets.
+echo '[step3] checking configured loopback ports without assuming 8765'
+export WORK15_MAIN_PID="$main_pid"
+"$python_bin" <<'PY'
+import os,socket
+pid=os.environ['WORK15_MAIN_PID']
+try:
+    with open('/proc/'+pid+'/net/tcp') as f:
+        rows=f.readlines()[1:]
+    ports=set()
+    for row in rows:
+        parts=row.split()
+        if parts[3]=='0A':
+            addr,port=parts[1].split(':')
+            if addr in ('0100007F','00000000'):
+                ports.add(int(port,16))
+    print('[step3] listening TCP ports visible in service namespace:',sorted(ports))
+except (OSError,ValueError):
+    print('[step3] listening port discovery unavailable')
 PY
-echo '[step3] no POST start/stop, no broker order, no account calls'
-echo 'WORK15_STEP3_INTEGRATED_ACCEPTANCE_DONE'
+echo '[step3] bounded reachability checks, including auth-only HTTP 401'
+"$python_bin" - "$port" <<'PY'
+import os,sys,time,urllib.error,urllib.request
+port=int(sys.argv[1])
+ports=list(dict.fromkeys([port,8000,8080,8765]))
+for attempt in range(5):
+    results=[]
+    for p in ports:
+        try:
+            req=urllib.request.Request(f'http://127.0.0.1:{p}/v1/control/status')
+            with urllib.request.urlopen(req,timeout=2) as r:
+                results.append((p,r.status))
+        except urllib.error.HTTPError as e:
+            results.append((p,e.code))
+        except Exception as e:
+            results.append((p,type(e).__name__))
+    if any(status in (200,401,404) for p,status in results):
+        break
+    time.sleep(2)
+for p,status in results:
+    print('[step3] local',p,'=>',status)
+if any(status==401 for p,status in results):
+    print('[step3] SERVICE_REACHABLE_AUTH_REQUIRED; token not displayed')
+elif any(status==200 for p,status in results):
+    print('[step3] ROUTE_REACHABLE; inspect access policy')
+elif any(status==404 for p,status in results):
+    print('[step3] SERVICE_REACHABLE_CONTROL_ROUTE_ABSENT_OR_WRONG_APP')
+else:
+    print('[step3] BLOCKED: no HTTP response from candidate ports; inspect deployment port/bind/startup log as one issue')
+    sys.exit(5)
+PY
+echo '[step3] no broker order, no account/OAuth calls'
+echo 'WORK15_STEP3_DIAGNOSTIC_BATCH_DONE'
