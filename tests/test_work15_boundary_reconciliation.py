@@ -15,6 +15,13 @@ class TestBoundary(unittest.TestCase):
  def test_changed_second_read(self):
   with self.assertRaisesRegex(ValueError,"REVISED"):
    verified_boundary([bar()],[bar("24000.5")],terminal_label=LABEL,asof=END+timedelta(minutes=3))
+ def test_nonterminal_label_is_not_eligible(self):
+  with self.assertRaisesRegex(ValueError,"NOT_DOUBLE_READ"):
+   verified_boundary([bar()],[bar()],terminal_label="20261018180000",asof=END+timedelta(minutes=3))
+ def test_nonfinite_bar_denied(self):
+  wrong=bar();wrong["close"]="nan"
+  with self.assertRaises(ValueError):
+   verified_boundary([wrong],[wrong],terminal_label=LABEL,asof=END+timedelta(minutes=3))
  def test_unavailable_terminal(self):
   with self.assertRaisesRegex(ValueError,"NOT_DOUBLE_READ"):
    verified_boundary([bar()],[],terminal_label=LABEL,asof=END+timedelta(minutes=3))
