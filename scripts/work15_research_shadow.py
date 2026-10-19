@@ -5,6 +5,7 @@ model fitting or staging/ledger mutations. Output is a separate local JSON.
 """
 import argparse
 import json
+import sqlite3
 import os
 from pathlib import Path
 import tempfile
@@ -104,5 +105,4 @@ def main():
             return 0 if report.get("status")=="MODEL_INPUT_COMPATIBILITY_AUDITED" else 1
         time.sleep(max(1,60-(time.monotonic()-begun)))
 if __name__=="__main__":
-    import sqlite3
     raise SystemExit(main())
