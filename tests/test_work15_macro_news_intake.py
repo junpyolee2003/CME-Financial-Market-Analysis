@@ -12,7 +12,7 @@ class Tests(unittest.TestCase):
    mac.write_text("")
    news.write_text(json.dumps({"kind":"news","channel":"test","message_id":"m1",
      "published_at":"2026-10-19T00:00:00Z","received_at":"2026-10-19T00:01:00Z",
-     "available_at":"2026-10-19T00:01:00Z"})+"\\n")
+     "available_at":"2026-10-19T00:01:00Z"})+"\n")
    r=intake(mac,news,"2026-10-19T01:00:00Z")
    self.assertEqual(r["news_count"],1)
    self.assertEqual(r["status"],"WAITING_FOR_VERIFIED_MACRO_NEWS")
@@ -21,6 +21,6 @@ class Tests(unittest.TestCase):
    n=Path(d)/"n";m=Path(d)/"m";m.write_text("")
    n.write_text(json.dumps({"kind":"news","channel":"t","message_id":"m1",
    "published_at":"2026-10-20T00:00:00Z","received_at":"2026-10-20T00:00:00Z",
-   "available_at":"2026-10-20T00:00:00Z"})+"\\n")
+   "available_at":"2026-10-20T00:00:00Z"})+"\n")
    self.assertEqual(intake(m,n,"2026-10-19T01:00:00Z")["status"],"BLOCKED")
 if __name__=="__main__":unittest.main()
