@@ -12,10 +12,12 @@ from .features import utc,validate_observation,shadow_frame
 from .fake_broker import FakeBroker
 from .artifacts import safe_json
 from .contracts import InferRequest,JournalRequest,ObservationBatch,SafeResponse
+from .pg_control_lease import ProgramGardenControl,ControlRejected
 
 def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     if not token or len(token)<32:raise ValueError('SERVICE_TOKEN_AT_LEAST_32_CHARACTERS_REQUIRED')
     models=FrozenModels(assets);ledger=Ledger(db);fake=FakeBroker(ledger);lock=threading.RLock();boot=time.monotonic()
+    control=ProgramGardenControl(Path(db).parent/'work15_pg_control.sqlite')
     if mode not in ['SHADOW','REPLAY']:raise ValueError('EXPLICIT_MODE_REQUIRED')
     case_id=case_id or 'w14_2025H2_linear_P_h240_net_selected'
     if case_id not in models.cases:raise ValueError('UNKNOWN_CASE_ID')
@@ -39,6 +41,40 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             ledger.trip('INTERNAL_SERVICE_ERROR');return JSONResponse(envelope(dict(status='BLOCKED',blockers=['INTERNAL_SERVICE_ERROR'])),status_code=503)
     @app.get('/health',response_model=SafeResponse)
     def health():return envelope(dict(status='READY' if not ledger.circuit() else 'BLOCKED',ready=not bool(ledger.circuit()),mode=mode,case_id=case_id,uptime_seconds=time.monotonic()-boot,circuit=ledger.circuit(),journal=ledger.verify(),model_manifest_hash=digest(models.manifest),auto_shadow_enabled=mode=='SHADOW',auto_shadow_ticks=app.state.auto_ticks,auto_shadow_status=app.state.auto_status,real_orders=0))
+    @app.get('/v1/control/status')
+    def control_status():
+        return envelope(dict(status='CONTROL_STATUS', control=control.status(), real_orders=0))
+    @app.post('/v1/control/start')
+    async def control_start(request:Request):
+        # Explicit authenticated ProgramGarden call; NO broker enabling here.
+        try:
+            body=await request.json()
+            if not isinstance(body,dict) or set(body)!={'workflow_id'}:
+                raise ControlRejected('CONTROL_START_FIELDS_INVALID')
+            state=control.start_or_renew(body['workflow_id'])
+            return envelope(dict(status='CONTROL_LEASE_CREATED',control=state,real_orders=0))
+        except (ControlRejected,TypeError,ValueError):
+            return JSONResponse(envelope(dict(status='BLOCKED',blockers=['CONTROL_START_REJECTED'])),status_code=409)
+    @app.post('/v1/control/heartbeat')
+    async def control_heartbeat(request:Request):
+        try:
+            body=await request.json()
+            if not isinstance(body,dict) or set(body)!={'workflow_id','generation'}:
+                raise ControlRejected('CONTROL_HEARTBEAT_FIELDS_INVALID')
+            state=control.start_or_renew(body['workflow_id'],body['generation'])
+            return envelope(dict(status='CONTROL_LEASE_RENEWED',control=state,real_orders=0))
+        except (ControlRejected,TypeError,ValueError):
+            return JSONResponse(envelope(dict(status='BLOCKED',blockers=['CONTROL_HEARTBEAT_REJECTED'])),status_code=409)
+    @app.post('/v1/control/stop')
+    async def control_stop(request:Request):
+        try:
+            body=await request.json()
+            if not isinstance(body,dict) or set(body)!={'workflow_id','generation'}:
+                raise ControlRejected('CONTROL_STOP_FIELDS_INVALID')
+            state=control.stop(body['workflow_id'],body['generation'])
+            return envelope(dict(status='CONTROL_STOPPED',control=state,real_orders=0))
+        except (ControlRejected,TypeError,ValueError):
+            return JSONResponse(envelope(dict(status='BLOCKED',blockers=['CONTROL_STOP_REJECTED'])),status_code=409)
     @app.post('/v1/observations',response_model=SafeResponse)
     def observations(body:ObservationBatch):
         body=body.model_dump()
@@ -134,6 +170,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         finally:
             task.cancel()
             with suppress(asyncio.CancelledError):await task
+            control.close()
             ledger.close()
     app.router.lifespan_context=lifespan
     return app
