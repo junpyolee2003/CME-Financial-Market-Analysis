@@ -11,14 +11,25 @@ TRS=("CIDBQ01500","CIDBQ03000")
 def summarize(reply,tr):
     raw=reply.model_dump(mode="python") if hasattr(reply,"model_dump") else reply
     if not isinstance(raw,dict):
-        return {"tr":tr,"status":"RESPONSE_NOT_OBJECT","verified":False}
-    code=raw.get("rsp_cd")
-    if code is None and isinstance(raw.get("response"),dict):code=raw["response"].get("rsp_cd")
-    # No account amounts, account identifiers, fill IDs, passwords or full response.
-    return {"tr":tr,"status":"RESPONSE_RECEIVED",
+        return {"tr":tr,"status":"UNVERIFIED_NONOBJECT","account_read_verified":False}
+    head=raw.get("response") if isinstance(raw.get("response"),dict) else raw
+    code=head.get("rsp_cd",raw.get("rsp_cd"))
+    # Never report account values, free-text messages, full payload or identifiers.
+    blocks={}
+    for k,v in raw.items():
+        if "outblock" not in k.lower():continue
+        if isinstance(v,list):blocks[k]={"present":True,"rows":len(v)}
+        elif isinstance(v,dict):blocks[k]={"present":True,"field_count":len(v)}
+        elif v is None:blocks[k]={"present":False}
+        else:blocks[k]={"present":True,"type":type(v).__name__}
+    # Some vendor TRs use valid non-zero response codes. Data structure alone
+    # cannot prove authorization; keep verification false without TR-specific evidence.
+    return {"tr":tr,"status":"RESPONSE_RECEIVED_UNVERIFIED",
             "broker_rsp_cd":str(code)[:16] if code is not None else "NOT_EXPOSED",
-            "account_read_verified":str(code).strip() in ("0","0000","00000"),
-            "response_type":type(reply).__name__}
+            "response_type":type(reply).__name__,
+            "response_keys":sorted(k for k in raw if k.lower().endswith("outblock") or "outblock" in k.lower()),
+            "data_blocks":blocks,"account_read_verified":False,
+            "needs_tr_specific_code_attestation":True}
 
 def load_block(tr):
     mod=importlib.import_module(f"programgarden_finance.ls.overseas_futureoption.accno.{tr}.blocks")
