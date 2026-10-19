@@ -9,6 +9,7 @@ from services.trading.bplus.work15.cloud_order_loop import (
 from services.trading.bplus.work15.pg_control_lease import ProgramGardenControl
 from services.trading.bplus.work15.ls_demo_sdk_adapter import LSDEMOAdapter
 from services.trading.bplus.work15.ls_live_admission import LiveAdmission
+from services.trading.bplus.work15.protective_supervision import BrokerProtectionSnapshot
 from services.trading.bplus.work15.research_order_bridge import OrderCandidate
 
 
@@ -66,6 +67,29 @@ class CloudLoopTests(unittest.TestCase):
         evidence=BrokerExecutionInputs(sdk_order_block=None,side_codes={},admission=LiveAdmission())
         import asyncio
         with self.assertRaisesRegex(TradingLoopBlocked,"PAPER_OPERATOR_RELEASE_REQUIRED"):
+            asyncio.run(self.loop.execute(candidate,generation=gen,evidence=evidence))
+
+
+    def test_active_lease_and_paper_scope_still_block_without_broker_flat_proof(self):
+        gen=self.control.start_or_renew("work15-primary")["generation"]
+        candidate=OrderCandidate("a"*64,"b"*64,"MNQZ26","BUY",1,10.,20.,240,"c"*64)
+        evidence=BrokerExecutionInputs(
+            sdk_order_block=None,side_codes={"BUY":"2","SELL":"1"},
+            admission=LiveAdmission(scope="LS_PAPER_ONLY",expected_contract="MNQZ26"))
+        import asyncio
+        with self.assertRaisesRegex(TradingLoopBlocked,"BROKER_PROTECTION_SNAPSHOT_REQUIRED"):
+            asyncio.run(self.loop.execute(candidate,generation=gen,evidence=evidence))
+
+    def test_unattested_zero_position_cannot_unlock_orders(self):
+        gen=self.control.start_or_renew("work15-primary")["generation"]
+        candidate=OrderCandidate("a"*64,"b"*64,"MNQZ26","BUY",1,10.,20.,240,"c"*64)
+        evidence=BrokerExecutionInputs(
+            sdk_order_block=None,side_codes={"BUY":"2","SELL":"1"},
+            admission=LiveAdmission(scope="LS_PAPER_ONLY",expected_contract="MNQZ26"),
+            protective_snapshot=BrokerProtectionSnapshot(pending_order_count=0,open_position_count=0,
+                                                         unresolved_remote_commands=0))
+        import asyncio
+        with self.assertRaisesRegex(TradingLoopBlocked,"FLAT_POSITION_AND_ORDERS_NOT_ATTESTED"):
             asyncio.run(self.loop.execute(candidate,generation=gen,evidence=evidence))
 
 if __name__=="__main__": unittest.main()
