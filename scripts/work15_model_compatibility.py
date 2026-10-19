@@ -32,7 +32,14 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
         from services.trading.bplus.work15.rest_stability import normalize
         if asof is None or asof.tzinfo is None:
             return {**base,"status":"BLOCKED","reason":"FRESH_RECEIPT_REQUIRED"}
-        normalized=normalize(fresh_rows)
+        if not isinstance(fresh_rows,list) or len(fresh_rows)>2160:
+            return {**base,"status":"BLOCKED","reason":"FRESH_HISTORY_TOO_LARGE"}
+        normalized={}
+        for i in range(0,len(fresh_rows),180):
+            segment=normalize(fresh_rows[i:i+180])
+            if set(normalized).intersection(segment):
+                return {**base,"status":"BLOCKED","reason":"DUPLICATE_BRIDGED_BAR"}
+            normalized.update(segment)
         latest_saved=data[-1][0]+data[-1][1]
         archive_values={(d+t):tuple(float(v) for v in nums) for d,t,*nums in data}
         overlap=0
