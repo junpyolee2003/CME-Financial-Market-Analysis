@@ -25,7 +25,7 @@ class BrokerCommandJournal:
     def stage(self,key,tr,payload):
         if not isinstance(key,str) or len(key)<16 or tr not in ("CIDBT00100","CIDBT00900","CIDBT01000"):
             raise JournalBlocked("INVALID_COMMAND")
-        digest=hashlib.sha256(json.dumps(payload,sort_keys=True,default=str).encode()).hexdigest()
+        digest=hashlib.sha256(json.dumps([tr,payload],sort_keys=True,default=str).encode()).hexdigest()
         with self.db:
             prev=self.db.execute("SELECT digest,state FROM command WHERE id=?",(key,)).fetchone()
             if prev:
