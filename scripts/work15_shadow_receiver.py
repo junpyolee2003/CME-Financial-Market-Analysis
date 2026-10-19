@@ -13,6 +13,7 @@ import websockets
 import httpx
 from services.trading.ls_mnq_history import fetch_page
 from services.trading.bplus.work15.minute_chart_bridge import crosscheck
+from services.trading.bplus.work15.market_evidence_bridge import stage_market_match
 from services.trading.ls_mnq_ws_probe import read_demo_credentials,read_demo_token,subscription,DEMO_WS_URL
 from services.trading.bplus.minute_diagnostics import MinuteDiagnostics
 
@@ -92,6 +93,11 @@ async def run(contract="MNQZ26"):
                                 page=await asyncio.to_thread(read_chart)
                                 checked=crosscheck(r,page["rows"],contract=contract,received_at=now())
                                 print(json.dumps({"event":"MINUTE_CHART_CROSSCHECK",**checked}),flush=True)
+                                if checked.get("status")=="MATCHED_RESEARCH_ONLY":
+                                    # Independently persisted evidence for review,
+                                    # never an executable Work15 bar.
+                                    staged=stage_market_match(r,checked)
+                                    print(json.dumps({"event":"MARKET_EVIDENCE_STAGED",**staged}),flush=True)
                                 rechecks={t for t in rechecks if not t.done()}
                                 if checked.get("reason")=="OVC_CHART_OHLCV_MISMATCH" and len(rechecks)<2:
                                     task=asyncio.create_task(delayed_chart_comparison(r,contract,token))
