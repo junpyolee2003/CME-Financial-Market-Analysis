@@ -1,18 +1,59 @@
 #!/usr/bin/env bash
-# One consolidated Step4 code check. No network, no broker request, no service restart.
+# FINAL one-shot Work15 Step4 integrated acceptance.
+# Read-only runtime inspections; NO LS order/account requests and NO restarts.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-python_bin="${WORK15_PYTHON:-.venv-work15/bin/python}"
-echo "STEP4_BRANCH=$(git branch --show-current) HEAD=$(git rev-parse --short HEAD)"
-"$python_bin" -m compileall -q services/trading/bplus/work15/cloud_order_loop.py services/trading/bplus/work15/protective_supervision.py tests/test_work15_cloud_order_loop.py tests/test_work15_protective_supervision.py
-"$python_bin" -m unittest -v tests.test_work15_cloud_order_loop tests.test_work15_pg_control_lease tests.test_work15_research_order_bridge tests.test_work15_tc_position_projection tests.test_work15_protective_supervision
-"$python_bin" - <<'PY'
-import ast
+PY="${WORK15_PYTHON:-.venv-work15/bin/python}"
+EXPECTED="work15-programgarden-model-inference-20261018"
+echo "==== WORK15 STEP4 FINAL BATCH ===="
+echo "BRANCH=$(git branch --show-current) HEAD=$(git rev-parse --short HEAD)"
+if [ "$(git branch --show-current)" != "$EXPECTED" ]; then echo "BLOCKED_WRONG_BRANCH"; exit 2; fi
+echo "SECTION 1: SOURCE COMPILE AND ALL RELEVANT UNIT SUITES"
+"$PY" -m compileall -q services/trading/bplus/work15
+"$PY" -m unittest -v \
+ tests.test_work15_pg_control_lease \
+ tests.test_work15_research_order_bridge \
+ tests.test_work15_tc_position_projection \
+ tests.test_work15_cloud_order_loop \
+ tests.test_work15_protective_supervision
+echo "SECTION 2: SINGLE CLOUD SERVICE SNAPSHOT"
+for unit in work15-ai.service work15-shadow-receiver.service work15-research-shadow.service work15-research-readonly.service; do
+ printf '%s: %s / %s\n' "$unit" "$(systemctl is-active "$unit" 2>/dev/null || true)" "$(systemctl is-enabled "$unit" 2>/dev/null || true)"
+done
+echo "SECTION 3: LOCAL WORK15 SERVER REACHABILITY (no secrets)"
+"$PY" - <<'PY'
+import json, urllib.request,urllib.error
 from pathlib import Path
-p=Path('services/trading/bplus/work15/cloud_order_loop.py')
-t=ast.parse(p.read_text())
-imports=[n for n in ast.walk(t) if isinstance(n,(ast.Import,ast.ImportFrom))]
-print("WORK15_STEP4_CODE_COMPILED_AND_TESTED")
-print("NO_DEMO_ORDER_OR_ACCOUNT_REQUEST_SENT")
-print("REQUIRES_RUNTIME_BROKER_EVIDENCE_AND_PROTECTIVE_EXIT_INTEGRATION")
+import ast
+code=ast.parse(Path('services/trading/bplus/work15/service.py').read_text())
+txt=Path('services/trading/bplus/work15/service.py').read_text()
+for p in ('/v1/control/start','/v1/control/heartbeat','/v1/control/stop','/v1/control/status'):
+ assert p in txt
+print('CODE_CONTROL_ROUTES=4_PRESENT')
+for port in (8765,8000):
+ try:
+  with urllib.request.urlopen(f'http://127.0.0.1:{port}/v1/control/status',timeout=3) as response:
+   print('HTTP_PORT',port,'STATUS',response.status)
+ except urllib.error.HTTPError as ex:
+  print('HTTP_PORT',port,'STATUS',ex.code,'AUTH_REQUIRED' if ex.code==401 else 'NOT_CONFIRMED')
+ except Exception as ex:
+  print('HTTP_PORT',port,'TRANSPORT',type(ex).__name__)
 PY
+echo "SECTION 4: ORDER TRANSMISSION / OPERATIONAL RELEASE AUDIT"
+"$PY" - <<'PY'
+from pathlib import Path
+source=Path('services/trading/bplus/work15/service.py').read_text()
+assert 'execution_permitted=False' in source
+assert 'operational_side=\'HOLD\'' in source
+loop=Path('services/trading/bplus/work15/cloud_order_loop.py').read_text()
+assert 'submit_candidate(' in loop
+assert 'self._assert_active(generation)' in loop
+print('RESEARCH_API_FAIL_CLOSED=YES')
+print('ORDER_LOOP_MODULE_PRESENT=YES')
+print('ORDER_LOOP_IN_RUNNING_SERVICE=NOT_ATTESTED')
+print('BROKER_ACCOUNT_POSITION_EVIDENCE=NOT_ATTESTED')
+print('PROTECTIVE_EXIT_EXECUTOR=NOT_ATTESTED')
+print('LS_DEMO_ORDER_FILL_EXIT=NOT_TESTED')
+PY
+echo "NO_ORDER_CALLS_NO_OAUTH_NO_SERVICE_RESTART"
+echo "WORK15_STEP4_FINAL_BATCH_COMPLETED_OFFLINE_AND_READONLY"
