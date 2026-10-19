@@ -45,6 +45,10 @@ def run(archive=DEFAULT_ARCHIVE,root=None):
     if not candidates:
         return {**base,"status":"BLOCKED","reason":"NO_SUPPORTED_WORK14_P_CASE",
                 "case_count":len(m.cases)}
+    # Base predictions may require these existing Work15-derived meta inputs.
+    x["archive_any"]=False
+    x["document"]=""
+    x["regime_id"]=((x.own_trend20.abs()>.02).astype(int)+2*(x.own_vol20>.015).astype(int))
     checks=[]
     for cid,c in candidates:
         rel="work14/models/{}/{}_outer.joblib".format(c["fold"],c["base_model_key"])
@@ -52,11 +56,16 @@ def run(archive=DEFAULT_ARCHIVE,root=None):
             checks.append({"case_id":cid,"status":"MODEL_NOT_IN_MANIFEST"})
             continue
         estimator=m.load(rel)  # Each file is SHA256 verified by FrozenModels.
-        required=getattr(estimator,"feature_names_in_",None)
+        required=getattr(estimator,"columns",None)
+        if required is None:
+            required=getattr(estimator,"feature_names_in_",None)
         if required is None:
             checks.append({"case_id":cid,"status":"MODEL_SCHEMA_UNAVAILABLE"})
             continue
         required=list(required)
+        if not required or any(not isinstance(v,str) for v in required):
+            checks.append({"case_id":cid,"status":"MODEL_SCHEMA_UNAVAILABLE"})
+            continue
         missing=[v for v in required if v not in x.columns]
         sample=x.iloc[[-1]][required] if not missing else None
         invalid=[] if sample is None else [v for v in required if not
