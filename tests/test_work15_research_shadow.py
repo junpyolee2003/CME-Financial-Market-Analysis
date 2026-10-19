@@ -1,10 +1,11 @@
 import unittest
 import json
+import sqlite3
 import tempfile
 from pathlib import Path
 from datetime import datetime,timedelta,timezone
 from zoneinfo import ZoneInfo
-from scripts.work15_research_shadow import closed_unchanged,publish
+from scripts.work15_research_shadow import closed_unchanged,publish,bridge_to_archive
 END=datetime(2026,10,19,0,10,tzinfo=timezone.utc)
 def row(at=END,close="24000.25"):
     t=at.astimezone(ZoneInfo("America/Chicago"))
@@ -18,6 +19,38 @@ class TestReadOnlyReread(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"UNSTABLE"):
             closed_unchanged([row()],[row(close="24000.5")],
                 END+timedelta(seconds=30),END+timedelta(seconds=46))
+    def test_memory_bridge_overlap(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"staged.db"
+            with sqlite3.connect(p) as db:
+                db.execute("CREATE TABLE raw_bars(contract TEXT,interval_minutes INTEGER,local_date TEXT,local_time TEXT)")
+                db.execute("INSERT INTO raw_bars VALUES(?,?,?,?)",("MNQZ26",1,"20261018","191000"))
+            class Client:
+                def __init__(self):self.calls=0
+            client=Client()
+            first=dict(rows=[dict(local_date="20261018",local_time="191200")],
+                       next_cursor=("20261018","191100"),header_key="")
+            # Last page overlaps 19:10; no database mutation.
+            def original_fetch(*args,**kwargs):
+                return dict(rows=[dict(local_date="20261018",local_time="191100"),
+                                  dict(local_date="20261018",local_time="191000")],
+                            next_cursor=None,header_key="")
+            from unittest.mock import patch
+            with patch("scripts.work15_research_shadow.fetch_page",side_effect=original_fetch):
+                result=bridge_to_archive(client,"token",first,p,sleep=lambda _:None)
+            self.assertEqual(len(result),3)
+            with sqlite3.connect(p) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM raw_bars").fetchone()[0],1)
+    def test_bridge_exhaustion_blocks(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"staged.db"
+            with sqlite3.connect(p) as db:
+                db.execute("CREATE TABLE raw_bars(contract TEXT,interval_minutes INTEGER,local_date TEXT,local_time TEXT)")
+                db.execute("INSERT INTO raw_bars VALUES(?,?,?,?)",("MNQZ26",1,"20261018","191000"))
+            page=dict(rows=[dict(local_date="20261018",local_time="191200")],
+                      next_cursor=None,header_key="")
+            with self.assertRaisesRegex(ValueError,"CURSOR"):
+                bridge_to_archive(None,"token",page,p,sleep=lambda _:None)
     def test_private_atomic_report(self):
         with tempfile.TemporaryDirectory() as d:
             out=Path(d)/"report.json"
