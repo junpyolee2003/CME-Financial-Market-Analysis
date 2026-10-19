@@ -29,6 +29,7 @@ def safe_report(path):
                 values[k+"_type"]=type(value).__name__
                 if k=="m15_warmup" and isinstance(value,dict):
                     values[k+"_keys"]=sorted(value)[:20]
+                    values[k+"_safe_counts"]={n:value[n] for n in ("continuous_complete_m15_bars","required_complete_m15_bars","additional_complete_m15_bars","minimum_contiguous_minutes_remaining","last_complete_m15_at","status") if n in value and isinstance(value[n],(int,float,str,type(None)))}
                 del values[k]
         values["path"]=str(path)
         values["modified_utc"]=datetime.fromtimestamp(s.st_mtime,timezone.utc).isoformat()
