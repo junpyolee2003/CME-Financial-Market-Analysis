@@ -126,3 +126,10 @@ At 06:18 UTC four services were active but SHADOW report was BLOCKED with missin
 - NEW `tests/test_work15_p1_p2_integrated_broker.py`, `scripts/work15_p1_p2_broker_integration_acceptance.sh`: integration smoke, crash restart unknown state, SDK fake wiring, TC no-session lockout, and reconciliation safety. NO Google Cloud test result yet for new batch.
 - LIMITATION: Real CIDBT00100/00900/01000 external order sending remains disabled, real TC messages remain unreceived, genuine broker identity/positions/outstanding/fills reconciliation not verified, restart unknown outcomes cannot be resolved without authoritative real reads. This batch is connected implementation scaffolding not completed paper trading.
 - P3 deployed ProgramGarden UI unverified; P4 trading gated; P5 full PIT not complete. Fixed six-gate score 3/6=50%; no real or demo orders sent by this work.
+
+## P1/P2 completion push: actual DEMO readonly observation (2026-10-19)
+- New `scripts/work15_p1_p2_live_readonly_probe.py` performs ONE authenticated paper SDK session, readonly CIDBQ01800/CIDBQ02400 queries and concurrent TC1/TC2/TC3 websocket subscription (bounded 25 sec). No order-TR invocation. Sanitized metadata ONLY. No account/order/user identifiers or raw messages printed.
+- Corrected `ls_demo_sdk_adapter.py` TC event dedup: event identity includes order state / timing / fill rather than collapsing all TC1/TC2 frames with one order number.
+- Added one synthetic mocked SDK integration test and `scripts/work15_p1_p2_live_observation_batch.sh` as single acceptance command. GitHub committed, CLOUD NOT YET RUN.
+- Actual P1 positions/cash authoritative broker snapshot verification, full-pagination/cross-day reconciliation, raw real TC frame reception, automatic unknown-order lookup, confirmed broker order send/amend/cancel, and kill-switch exit actions remain unverified/unimplemented. No fake claim of 100% P1/P2.
+- Historical `00707` remains just a technical account-read issue, not a dispute over user-confirmed contest eligibility. Orders remain disabled. Fixed overall gates 3/6=50%.
