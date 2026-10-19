@@ -41,9 +41,10 @@ def parse_tc(channel,response):
        str(getattr(body,"ordr_ccd","") or ""),
        str(getattr(body,"cnfr_q","") or ""),
        str(getattr(body,"rfsl_cd","") or "")]
-    event_key=":".join(key_components)
+    event_key=":".join([channel,order_no,fill_no] if channel=="TC3" else key_components)
     digest=hashlib.sha256(json.dumps(
-        [event_key,qty,str(getattr(body,"ccls_prc","") or "")],
+        [event_key,qty,time,str(getattr(body,"ccls_prc","") or ""),
+         str(getattr(body,"ordr_q","") or "")],
         separators=(",",":")).encode()).hexdigest()
     return TCReceipt(channel,order_no,contract,event_key,fill_no,qty,time,digest)
 
@@ -81,8 +82,11 @@ class TCReceiptStore:
     def reconcile_fill_ids(self,broker_fill_rows,*,broker_read_verified=False):
         if broker_read_verified is not True or not isinstance(broker_fill_rows,list):
             return {"status":"BLOCKED","reason":"BROKER_FILL_AUTHORITY_REQUIRED"}
-        ours={r[0]:r[1] for r in self.db.execute(
-              "SELECT fill_no,fill_qty FROM work15_tc_receipts WHERE channel='TC3'")}
+        stored=list(self.db.execute(
+              "SELECT fill_no,fill_qty FROM work15_tc_receipts WHERE channel='TC3'"))
+        if any(not a for a,b in stored) or len({a for a,b in stored})!=len(stored):
+            return {"status":"BLOCKED","reason":"DUPLICATE_TC_FILL_IDS"}
+        ours=dict(stored)
         remote={}
         for item in broker_fill_rows:
             if hasattr(item,"model_dump"):item=item.model_dump(mode="python")
