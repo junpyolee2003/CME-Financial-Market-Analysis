@@ -1,0 +1,20 @@
+[Unit]
+Description=Work15 Read-only Research M15 Warmup and SHADOW Snapshot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=junpyo_lee2003
+WorkingDirectory=/home/junpyo_lee2003/CME-Financial-Market-Analysis
+ExecStart=/home/junpyo_lee2003/CME-Financial-Market-Analysis/.venv-work15/bin/python -m scripts.work15_research_shadow --model-root /home/junpyo_lee2003/MNQ_Work15_Artifacts/assets --loop
+Restart=on-failure
+RestartSec=60
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/junpyo_lee2003/CME-Financial-Market-Analysis/data/runtime/competition2026
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
