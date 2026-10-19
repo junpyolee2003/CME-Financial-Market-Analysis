@@ -96,3 +96,10 @@ At 06:18 UTC four services were active but SHADOW report was BLOCKED with missin
 - Acceptance not yet run on Google Cloud for this batch. Do not report as completed until VM results. Broker query codes 00707 remain a P1 reconciliation issue, not a claim that contest API permission is absent.
 - Actual CIDBT00100/00900/01000 SDK order transport **not yet implemented**; real demo order flow remains unverified. ProgramGarden deployed run UI and P5 multisource PIT still pending.
 - Fixed six-gate count unchanged **3/6=50%**; code and research inference progress are reported separately.
+
+## P1/P2 LS paper adapter contract batch (2026-10-19)
+- User-attested MNQ contest auto trading permission ACCEPTED. No re-query of entitlement. Actual account reads and reconciliation remain technically unverified.
+- Added offline SDK inventory of CIDBT00100 (NEW), CIDBT00900 (AMEND), CIDBT01000 (CANCEL). Field names and requiredness printed, no orders; namespace may be absent and must report unavailable without guessed payloads.
+- Added explicit LS paper transport interface and tests: stage/inspect only, mutating new/amend/cancel methods raise TransportBlocked unconditionally; a completion of this batch does NOT constitute actual LS adapter implementation.
+- Added one acceptance script `scripts/work15_p1_p2_broker_adapter_batch.sh`; new tests awaiting VM result. Never claim test PASS without user output.
+- P0 first price SHADOW inference 37/35, cases 35/35; P1 authoritative snapshots missing; P2 offline guard and durable simulator working based on prior results, transport missing; P3 ProgramGarden UI unverified; P4 no order; P5 PIT pending. Legacy 3/6=50%.
