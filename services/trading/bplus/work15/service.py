@@ -147,14 +147,22 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         # Read-only truthful runtime report; no credentials, LS account calls,
         # broker orders or implicit promotion of research to executable data.
         with lock:
-            last_observation=ledger.last('obs:')
-            data_present=last_observation is not None
+            last_bars=[x for x in ledger.rows('obs:') if x.get('kind')=='bar' and x.get('contract')==contract]
+            latest_bar=last_bars[-1] if last_bars else None
+            data_present=latest_bar is not None
+            latest_bar_age_seconds=None
+            if latest_bar is not None:
+                try:latest_bar_age_seconds=(now()-utc(latest_bar['start_at']+'' )).total_seconds()-60
+                except Exception:latest_bar_age_seconds=None
+            data_fresh=latest_bar_age_seconds is not None and 0<=latest_bar_age_seconds<=120
             control_state=control.status()
             blockers=[]
             if not control_state['workflow_active']:
                 blockers.append('PG_LEASE_INACTIVE')
             if not data_present:
-                blockers.append('NO_ACCEPTED_PRODUCTION_OBSERVATIONS')
+                blockers.append('NO_ACCEPTED_PRODUCTION_MNQ_BARS')
+            elif not data_fresh:
+                blockers.append('ACCEPTED_MNQ_BARS_STALE')
             if ledger.circuit():
                 blockers.append('RESEARCH_CIRCUIT_OPEN')
             # These are not optional: the deployed work15-ai module contains
@@ -167,9 +175,10 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 control=control_state,
                 research_pipeline=app.state.auto_status,
                 order_pipeline=app.state.order_pipeline_status,
-                candidate_command_id=app.state.order_pipeline_candidate_id,
+                candidate_command_id=(app.state.order_pipeline_candidate_id if control_state['workflow_active'] and data_fresh else None),
                 candidate_checks=app.state.order_pipeline_ticks,
                 accepted_production_observations_present=data_present,
+                accepted_mnq_bars_fresh=data_fresh,
                 broker_evidence_provider='NOT_CONNECTED',
                 protective_exit_executor='NOT_CONNECTED',
                 automatic_broker_execution=False,real_orders=0))
@@ -213,8 +222,15 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                                 app.state.order_pipeline_candidate_id=None
                                 app.state.order_pipeline_status='BLOCKED_'+str(exc)
                         j=journal(JournalRequest(inference_id=r['inference_id'],execution_permitted=False));app.state.auto_status=j['status']
-                    else:app.state.auto_status='BLOCKED_INFERENCE'
-            except Exception:ledger.trip('AUTO_SHADOW_FAILED');app.state.auto_status='BLOCKED_INTERNAL_ERROR'
+                    else:
+                        app.state.auto_status='BLOCKED_INFERENCE'
+                        app.state.order_pipeline_status='BLOCKED_INFERENCE'
+                        app.state.order_pipeline_candidate_id=None
+            except Exception:
+                ledger.trip('AUTO_SHADOW_FAILED')
+                app.state.auto_status='BLOCKED_INTERNAL_ERROR'
+                app.state.order_pipeline_status='BLOCKED_INTERNAL_ERROR'
+                app.state.order_pipeline_candidate_id=None
     @asynccontextmanager
     async def lifespan(application):
         task=asyncio.create_task(auto_shadow_loop())
