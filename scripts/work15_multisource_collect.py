@@ -26,7 +26,7 @@ def short_status(frame):
             for row in frame.to_dict("records")]
 
 def run(root=ROOT, *,now=None, run_alfred=True,run_market=True,run_news=True,
-        alfred_refresh=None,market_refresh=None,news_collect=None):
+        alfred_refresh=None,market_refresh=None,news_collect=None,progress=None):
     root=Path(root).resolve()
     now=datetime.now(timezone.utc) if now is None else now
     if now.tzinfo is None:raise ValueError("UTC_CLOCK_REQUIRED")
@@ -59,6 +59,7 @@ def run(root=ROOT, *,now=None, run_alfred=True,run_market=True,run_news=True,
        "frozen_models_modified":False}
     try:
         if run_alfred:
+            if progress:progress("ALFRED: reading 11 vintage series into isolated snapshot")
             if not os.environ.get("FRED_API_KEY","").strip():
                 report["providers"]["ALFRED"]={"status":"BLOCKED","reason":"FRED_API_KEY_MISSING"}
             else:
@@ -74,6 +75,7 @@ def run(root=ROOT, *,now=None, run_alfred=True,run_market=True,run_news=True,
         else:
             report["providers"]["ALFRED"]={"status":"SKIPPED"}
         if run_market:
+            if progress:progress("MARKET: FRED, Yahoo, Cboe, EODHD recent window")
             if not (os.environ.get("FRED_API_KEY","").strip() and os.environ.get("EODHD_API_KEY","").strip()):
                 report["providers"]["MARKET"]={"status":"BLOCKED","reason":"FRED_OR_EODHD_KEY_MISSING"}
             else:
@@ -94,6 +96,7 @@ def run(root=ROOT, *,now=None, run_alfred=True,run_market=True,run_news=True,
         else:
             report["providers"]["MARKET"]={"status":"SKIPPED"}
         if run_news:
+            if progress:progress("OFFICIAL_RSS: Fed and BLS first-seen receipts")
             try:
                 news,feeds=news_collect()
                 # Exclusive create in an isolated new snapshot; never touch any
@@ -135,7 +138,8 @@ def main():
     a=p.parse_args()
     try:
         result=run(a.root,run_alfred=not a.skip_alfred,
-                   run_market=not a.skip_market,run_news=not a.skip_news)
+                   run_market=not a.skip_market,run_news=not a.skip_news,
+                   progress=lambda message: print("Work15 "+message,flush=True))
     except Exception as exc:
         result={"status":"FAILED_SAFE","reason_class":type(exc).__name__,
                 "execution_permitted":False,"production_ready":False}
