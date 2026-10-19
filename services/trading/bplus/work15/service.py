@@ -202,8 +202,6 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                     source.get('contract')!=contract or
                     (now()-utc(source['last_completed_bar_at'])).total_seconds()>120):
                     return envelope(dict(blocked,reason='STALE_OR_WRONG_MARKET_DATA'))
-                last_id=digest(dict(case=latest['case_id'],at=latest['decision_at'],
-                                    values=None,mode=mode))
                 # The immutable inference row is keyed by its snapshot event ID.
                 # Resolve that ID through the most recent stored snapshot.
                 snap=ledger.last('snapshot:')
