@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 from xml.etree import ElementTree as ET
 
 FEEDS={
@@ -100,7 +101,9 @@ def collect(feeds=None,fetch=get_feed,clock=None):
                              "records":len(rows),"invalid_or_undated":skipped})
         except Exception as exc:
             # Never echo exception text, request URLs, or any credentials.
-            statuses.append({"channel":channel,"status":"FAILED","reason_class":type(exc).__name__})
+            status={"channel":channel,"status":"FAILED","reason_class":type(exc).__name__}
+            if isinstance(exc,HTTPError):status["http_status"]=int(exc.code)
+            statuses.append(status)
     news=sorted(records.values(),key=lambda x:(x["available_at"],x["channel"],x["message_id"]))
     return news,statuses
 
