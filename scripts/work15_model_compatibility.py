@@ -139,6 +139,11 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
                        "required_columns":len(required),"missing_columns":missing[:20],
                        "invalid_columns":invalid[:20]})
     compatible=[v for v in checks if v["status"]=="FEATURE_COLUMNS_READY"]
+    invalid_feature_frequency={}
+    for item in checks:
+        for col in item.get("invalid_columns",[]):
+            invalid_feature_frequency[col]=invalid_feature_frequency.get(col,0)+1
+    invalid_feature_summary=sorted(invalid_feature_frequency.items(),key=lambda kv:(-kv[1],kv[0]))[:25]
     prediction=None
     prediction_diagnostics={"eligible_minute_only":0,"missing_meta_columns":[],
                             "invalid_meta_columns":[],"model_runtime_error_class":None}
@@ -173,6 +178,8 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
             "terminal_research_corrections":corrections if fresh_rows is not None else [],
             "staged_bars":len(z),"feature_rows":len(x),"latest_feature_time":x.index[-1].isoformat(),
             "candidate_cases":len(candidates),"compatible_cases":len(compatible),
+            "invalid_feature_frequency":dict(invalid_feature_summary),
+            "case_status_counts":{v:sum(c["status"]==v for c in checks) for v in sorted(set(c["status"] for c in checks))},
             "checks":checks[:16],
             "research_prediction":prediction,
             "prediction_diagnostics":prediction_diagnostics,
