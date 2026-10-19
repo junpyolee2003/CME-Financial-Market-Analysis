@@ -1,0 +1,95 @@
+"""Work15 step 4: one Cloud-side order orchestration boundary.
+
+ProgramGarden does not own or transmit broker orders. The Cloud caller supplies
+fresh server inference and broker-attested inputs. The sole SDK transmission
+entry point is research_order_bridge.submit_candidate. No risk evidence,
+quotes, broker enum values, or operator authorization are manufactured here.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Mapping
+
+from .pg_control_lease import ProgramGardenControl
+from .research_order_bridge import (
+    OrderCandidate, ResearchSignalBlocked, candidate_from_inference, submit_candidate,
+)
+from .ls_demo_sdk_adapter import LSDEMOAdapter
+from .ls_live_admission import LiveAdmission
+
+
+class TradingLoopBlocked(PermissionError):
+    pass
+
+
+@dataclass(frozen=True)
+class BrokerExecutionInputs:
+    """Evidence is created by an authorized broker adapter, never from AI output."""
+    sdk_order_block: Any
+    side_codes: Mapping[str, str]
+    admission: LiveAdmission
+
+
+class Work15CloudOrderLoop:
+    """Integrates steps 1-3 but remains dormant until evidence is supplied."""
+
+    def __init__(self, *, control: ProgramGardenControl, adapter: LSDEMOAdapter,
+                 expected_contract: str):
+        if not isinstance(control, ProgramGardenControl):
+            raise TypeError("CONTROL_REQUIRED")
+        if not isinstance(adapter, LSDEMOAdapter):
+            raise TypeError("LS_ADAPTER_REQUIRED")
+        self.control = control
+        self.adapter = adapter
+        self.expected_contract = expected_contract
+
+    def _assert_active(self, generation: int):
+        if type(generation) is not int or generation < 1:
+            raise TradingLoopBlocked("CONTROL_GENERATION_INVALID")
+        state = self.control.status()
+        if not state["workflow_active"] or state["generation"] != generation:
+            raise TradingLoopBlocked("PG_CONTROL_STOPPED_EXPIRED_OR_STALE")
+
+    def prepare(self, inference: Mapping[str, Any], *, generation: int) -> OrderCandidate | None:
+        """No market-data access or broker orders; returns one provenance-bound candidate."""
+        self._assert_active(generation)
+        candidate = candidate_from_inference(inference, expected_contract=self.expected_contract)
+        self._assert_active(generation)
+        return candidate
+
+    async def execute(self, candidate: OrderCandidate, *, generation: int,
+                      evidence: BrokerExecutionInputs):
+        """Stop is checked immediately before the SDK boundary.
+
+        An in-flight broker request cannot be revoked by a concurrent stop;
+        on uncertain acknowledgement the durable broker journal and recovery
+        logic remain authoritative. Protective exits must be managed separately.
+        """
+        self._assert_active(generation)
+        if not isinstance(candidate, OrderCandidate):
+            raise TradingLoopBlocked("CANDIDATE_REQUIRED")
+        if not isinstance(evidence, BrokerExecutionInputs):
+            raise TradingLoopBlocked("BROKER_EVIDENCE_REQUIRED")
+        if not isinstance(evidence.admission, LiveAdmission) or evidence.admission.scope != "LS_PAPER_ONLY":
+            raise TradingLoopBlocked("PAPER_OPERATOR_RELEASE_REQUIRED")
+        if evidence.admission.expected_contract != self.expected_contract:
+            raise TradingLoopBlocked("BROKER_CONTRACT_MISMATCH")
+        self._assert_active(generation)
+        return await submit_candidate(
+            candidate,
+            sdk_block=evidence.sdk_order_block,
+            attested_side_codes=evidence.side_codes,
+            adapter=self.adapter,
+            admission=evidence.admission,
+        )
+
+    def status(self):
+        c = self.control.status()
+        j = self.adapter.journal.state()
+        return dict(
+            control=c,
+            broker_journal_kill=j["kill"],
+            unknown_broker_commands=j["unknown_count"],
+            automatic_broker_admission=False,
+            stage4_runtime_wiring="REQUIRES_BROKER_EVIDENCE_PROVIDER_AND_PROTECTIVE_MANAGER",
+        )
