@@ -44,18 +44,53 @@ def closed_unchanged(first,second,first_at,second_at):
     if not included:raise ValueError("NO_STABLE_COMPLETED_CHART")
     return included
 
+def bridge_to_archive(client,token,first_page,archive,*,sleep=time.sleep,max_pages=12):
+    """Read-only bounded historical paging, ending at a stored label."""
+    with sqlite3.connect(Path(archive).resolve().as_uri()+"?mode=ro",uri=True) as db:
+        last=db.execute("SELECT local_date||local_time FROM raw_bars WHERE contract=? AND interval_minutes=1 ORDER BY local_date DESC,local_time DESC LIMIT 1",("MNQZ26",)).fetchone()
+    if not last:raise ValueError("EMPTY_RESEARCH_ARCHIVE")
+    last_label=last[0]
+    records={}
+    seen=set()
+    page=first_page
+    for i in range(max_pages):
+        for r in page["rows"]:
+            label=r["local_date"]+r["local_time"]
+            if label in records and records[label]!=r:
+                raise ValueError("CONFLICTING_REST_PAGES")
+            records[label]=r
+        if any(k<=last_label for k in records):
+            return [records[k] for k in sorted(records)]
+        cursor=page["next_cursor"]
+        if not cursor or cursor in seen:
+            raise ValueError("RESEARCH_HISTORY_CURSOR_EXHAUSTED_OR_REPEAT")
+        seen.add(cursor)
+        sleep(1.1)
+        page=fetch_page(client,token,"MNQZ26",cursor,page["header_key"],180)
+        if not page["rows"]:raise ValueError("EMPTY_RESEARCH_HISTORY_PAGE")
+    raise ValueError("RESEARCH_BRIDGE_PAGE_LIMIT")
+
+
 def research_cycle(token,root,archive=DEFAULT_ARCHIVE,*,client_factory=httpx.Client,
                    sleep=time.sleep,clock=utcnow):
     with client_factory(timeout=15,follow_redirects=False,trust_env=False) as client:
-        first=fetch_page(client,token,"MNQZ26",None,"",180)["rows"]
+        first_page=fetch_page(client,token,"MNQZ26",None,"",180)
+        first=first_page["rows"]
         first_at=clock()
         sleep(15)
         second=fetch_page(client,token,"MNQZ26",None,"",180)["rows"]
         second_at=clock()
-    fresh=closed_unchanged(first,second,first_at,second_at)
-    out=predict(archive,root,predict_research=True,fresh_rows=fresh,asof=second_at)
+        checked=closed_unchanged(first,second,first_at,second_at)
+        history=bridge_to_archive(client,token,first_page,archive,sleep=sleep)
+    by_label={r["local_date"]+r["local_time"]:r for r in history}
+    for r in checked:
+        by_label[r["local_date"]+r["local_time"]]=r
+    combined=[by_label[k] for k in sorted(by_label)]
+    mature=[r for r in combined if (second_at-chart_time(r)).total_seconds()>=20]
+    out=predict(archive,root,predict_research=True,fresh_rows=mature,asof=second_at)
     out["observed_at_utc"]=second_at.isoformat()
-    out["stable_reread_bars"]=len(fresh)
+    out["stable_reread_bars"]=len(checked)
+    out["in_memory_bridge_bars"]=len(mature)
     out["research_only"]=True
     out["execution_permitted"]=False
     out["production_ready"]=False
