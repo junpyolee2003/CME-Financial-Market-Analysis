@@ -29,6 +29,49 @@ class LSDEMOAdapter:
     async def submit(self,client_id,block):return await self._order("NEW",client_id,block)
     async def amend(self,client_id,block):return await self._order("AMEND",client_id,block)
     async def cancel(self,client_id,block):return await self._order("CANCEL",client_id,block)
+
+    async def execute_with_attested_gate(self,op,client_id,block,*,gate,timeout=25):
+        """SDK transmission boundary: never used by research/SHADOW or read-only probes.
+
+        Exact same SDK call as the official examples, but explicit multi-source
+        proof is mandatory. An uncertain remote result is persisted BEFORE the
+        network request and NEVER retried automatically.
+        """
+        from .ls_live_admission import verify_live_admission
+        verify_live_admission(gate,op,block,self.journal)
+        if self.session is None:
+            raise DemoDisabled("DEMO_SDK_SESSION_MISSING")
+        if not isinstance(client_id,str) or len(client_id)<16:
+            raise DemoDisabled("MISSING_UNIQUE_COMMAND_ID")
+        if type(timeout) not in (int,float) or not 1<=timeout<=45:
+            raise DemoDisabled("INVALID_BOUNDED_TIMEOUT")
+        tr=ORDER_TRS[op]
+        if not hasattr(block,"model_dump"):
+            raise DemoDisabled("SDK_INPUT_MODEL_REQUIRED")
+        data=block.model_dump(mode="python")
+        prev=self.journal.stage(client_id,tr,data)
+        if prev!="STAGED_NOT_SENT":
+            raise DemoDisabled("DUPLICATE_REMOTE_COMMAND_NEVER_RETRY")
+        request=self.build_sdk_request(op,block)
+        # Durable write happens before any potentially transmitting await.
+        self.journal.mark_uncertain(client_id)
+        try:
+            response=await asyncio.wait_for(request.req_async(),timeout=timeout)
+            code=str(getattr(response,"rsp_cd",""))
+            status=getattr(response,"status_code",None)
+            block2=getattr(response,"block2",None)
+            broker_no=str(getattr(block2,"OvrsFutsOrdNo","") or "")
+            if status==200 and code=="00000" and broker_no:
+                self.journal.record_reply(client_id,broker_no)
+                state="BROKER_ACK_NOT_FILL"
+            else:
+                state="UNKNOWN_RECONCILIATION_REQUIRED"
+        except Exception:
+            state="UNKNOWN_RECONCILIATION_REQUIRED"
+        return {"status":state,"transport_attempted":True,
+                "broker_reconciliation_required":True,
+                "execution_permitted":False}
+
     def build_sdk_request(self,op,block):
         if op not in ORDER_TRS or self.session is None:raise DemoDisabled("SDK_ORDER_SESSION_MISSING")
         # Build only: exact SDK dispatch signature confirmed from official examples.
