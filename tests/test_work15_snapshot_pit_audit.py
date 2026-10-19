@@ -12,10 +12,10 @@ class Tests(unittest.TestCase):
   market=[]
   for s in SERIES:
    alfred.append({"series_id":s,"status":"ok"})
-   (base/"alfred/raw"/(s+"_all_releases.csv")).write_text("a,b\n1,2\n3,4\n5,6\n")
+   (base/"alfred/raw"/(s+"_all_releases.csv")).write_text("a,b\n"+"1,2\n"*40)
   for s in ("DGS20","ZW","SKEW","MOVE"):
    market.append({"series_id":s,"status":"ok"})
-   (base/"market_inputs/raw"/(s+".csv")).write_text("a,b\n1,2\n3,4\n5,6\n")
+   (base/"market_inputs/raw"/(s+".csv")).write_text("a,b\n"+"1,2\n"*40)
   for fn,rows in ((base/"alfred/_status.csv",alfred),(base/"market_inputs/_status.csv",market)):
    with fn.open("w",newline="") as f:
     w=csv.DictWriter(f,fieldnames=["series_id","status"]);w.writeheader();w.writerows(rows)
