@@ -13,6 +13,7 @@ from services.trading.bplus.work15.ls_demo_sdk_adapter import LSDEMOAdapter
 from services.trading.bplus.work15.ls_broker_command_journal import BrokerCommandJournal
 from services.trading.bplus.work15.ls_broker_tc_recovery import TCReceiptStore
 from services.trading.bplus.work15.ls_p1_private_authority import analyze
+from services.trading.bplus.work15.ls_tc_position_projection import inspect_execution_link
 
 TRS=("CIDBQ01500","CIDBQ03000","CIDBQ01800","CIDBQ02400")
 def account_blocks(contract,date):
@@ -51,11 +52,18 @@ async def gather(session,contract,date,seconds,journal,block_factory=account_blo
     fills=private_reads.get("CIDBQ02400",{}).get("block2",[])
     tc_fill_reconcile=tc_store.reconcile_fill_ids(fills,
        broker_read_verified=bool(results.get("CIDBQ02400",{}).get("broker_specific_read_verified")))
+    projection=inspect_execution_link(
+        journal, fills,
+        fill_pages_attested=False,
+        positions_attested=False,
+        position_equality_attested=False,
+    )
     unknown=journal.state()["unknown_count"]
     return {"status":"WORK15_P1_P2_REAL_READ_ONLY_BATCH",
             "tr_results":results,"tc":tc,"unknown_command_count":unknown,
             "tc_durable_evidence":tc_store.summary(),
             "tc_broker_fill_reconciliation":tc_fill_reconcile,
+            "tc_order_position_projection":projection,
             "broker_evidence_analysis":evidence,
             "broker_account_reconciled":False,
             "reason":"BROKER_IDENTITY_PAGINATION_AND_AUTHORITATIVE_EVIDENCE_NOT_YET_ATTESTED",
