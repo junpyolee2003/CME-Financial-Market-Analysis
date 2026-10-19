@@ -45,6 +45,13 @@ class LSDEMOAdapter:
         """
         from .ls_live_admission import verify_live_admission
         verify_live_admission(gate,op,block,self.journal)
+        return await self._transmit_once(op,client_id,block,timeout=timeout)
+
+    async def _transmit_once(self,op,client_id,block,*,timeout=25):
+        # Internal shared transport only. The public entry method above must
+        # attest LiveAdmission; the exit-only supervisor independently checks
+        # pinned signed protection consent and fresh reducing-position facts.
+        if op not in ORDER_TRS:raise DemoDisabled('ORDER_OPERATION_UNSUPPORTED')
         if self.session is None:
             raise DemoDisabled("DEMO_SDK_SESSION_MISSING")
         if not isinstance(client_id,str) or len(client_id)<16:
@@ -117,3 +124,4 @@ class LSDEMOAdapter:
                 "event_failure_count":self.event_failures,
                 "counts":{n:self.events_seen.count(n) for n in TC_CHANNELS},
                 "account_reconciled":False,"orders_sent":0,"execution_permitted":False}
+

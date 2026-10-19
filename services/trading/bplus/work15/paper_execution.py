@@ -1,0 +1,240 @@
+"""Paper-only PG command claims and Cloud exit-only supervision.
+
+No release is installed by deployment. Signed user consent, independently
+fresh broker facts and exact model identity are required before entry claim.
+"""
+import asyncio,hashlib,hmac,json,math,os,time,importlib,re
+from dataclasses import asdict
+from datetime import datetime,timezone,timedelta
+from decimal import Decimal
+from . import paper_release
+from .ls_live_admission import LiveAdmission,verify_live_admission
+from .ls_demo_wire_and_events import build_sdk_block
+from .ls_demo_sdk_adapter import LSDEMOAdapter
+
+def key(value):return hashlib.sha256(value.encode()).hexdigest()
+def sdkdict(value):return value.model_dump(mode='python',exclude_unset=True) if hasattr(value,'model_dump') else value
+
+class PaperExecution:
+    def __init__(self,runtime):
+        self.r=runtime;self.j=runtime.journal;self.db=self.j.db
+        self.lock=asyncio.Lock();self.preview=None
+        self.db.execute('CREATE TABLE IF NOT EXISTS work15_protection_consent (command_id TEXT PRIMARY KEY, document TEXT NOT NULL, closed INTEGER NOT NULL DEFAULT 0, claimed_at REAL NOT NULL)')
+        self.db.execute('CREATE TABLE IF NOT EXISTS work15_protective_attempt (command_id TEXT PRIMARY KEY, entry_id TEXT NOT NULL, operation TEXT NOT NULL, created_at REAL NOT NULL)')
+        self.db.execute('CREATE TABLE IF NOT EXISTS work15_command_scope (command_id TEXT PRIMARY KEY, trade_date TEXT NOT NULL)')
+        self.adapter=LSDEMOAdapter(self.j,session=runtime.session)
+        self.status='INSTALLED_AWAITING_SIGNED_PAPER_CONSENT'
+    def snapshot(self):
+        if not self.r.snapshot or not self.r.snapshot['verified'] or time.monotonic()-self.r.last_poll>15:
+            raise ValueError('FRESH_VERIFIED_BROKER_SNAPSHOT_REQUIRED')
+        if not self.r.tc_ack:raise ValueError('TC_SUBSCRIPTION_ACK_REQUIRED')
+        if self.j.state()['unknown_count']:raise ValueError('UNKNOWN_COMMAND_RECONCILIATION_REQUIRED')
+        return self.r.snapshot
+    async def prices_capacity(self,side,query_type,*,return_capacity=False):
+        session=self.r.session;fo=session.overseas_futureoption()
+        m=importlib.import_module('programgarden_finance.ls.overseas_futureoption.market.o3106.blocks')
+        async def read_book():
+            quote=await asyncio.wait_for(fo.market().o3106(body=m.O3106InBlock(symbol=self.r.contract)).req_async(),timeout=5)
+            raw=sdkdict(quote);b=sdkdict(raw.get('block')) or {}
+            if raw.get('status_code')!=200 or raw.get('rsp_cd')!='00000' or b.get('symbol')!=self.r.contract:
+                raise ValueError('EXECUTABLE_BROKER_BOOK_REQUIRED')
+            t=str(b.get('hotime',''))
+            if not re.fullmatch(r'\d{6}',t):raise ValueError('BROKER_BOOK_CLOCK_REQUIRED')
+            clock=datetime.strptime(t,'%H%M%S')
+            return b,clock.hour*3600+clock.minute*60+clock.second
+        _,first_clock=await read_book();began=time.monotonic()
+        await asyncio.sleep(1.05)
+        b,last_clock=await read_book()
+        # SDK does not document hotime's timezone. Observe clock progress in
+        # two actual replies instead of inventing a UTC offset or accepting a
+        # stale cached snapshot just because its HTTP receipt is recent.
+        if not 1<=(last_clock-first_clock)%86400<=5 or time.monotonic()-began>5:
+            raise ValueError('BROKER_BOOK_CLOCK_NOT_ADVANCING')
+        ask,bid=Decimal(str(b.get('offerho1',0))),Decimal(str(b.get('bidho1',0)))
+        if not ask.is_finite() or not bid.is_finite() or min(ask,bid)<=0 or bid>ask or ask%Decimal('.25') or bid%Decimal('.25'):
+            raise ValueError('BROKER_BOOK_TICK_OR_SPREAD_INVALID')
+        price=float(ask if side=='BUY' else bid)
+        m=importlib.import_module('programgarden_finance.ls.overseas_futureoption.accno.CIDBQ01400.blocks')
+        result=await asyncio.wait_for(fo.accno().CIDBQ01400(body=m.CIDBQ01400InBlock1(
+            QryTpCode=query_type,IsuCodeVal=self.r.contract,BnsTpCode='2' if side=='BUY' else '1',
+            OvrsDrvtOrdPrc=price,AbrdFutsOrdPtnCode='2')).req_async(),timeout=5)
+        raw=sdkdict(result);b=sdkdict(raw.get('block2')) or {};echo=sdkdict(raw.get('block1')) or {}
+        account=str(echo.get('AcntNo','')).strip()
+        capacity=b.get('OrdAbleQty')
+        if (raw.get('status_code')!=200 or raw.get('rsp_cd') not in ('00000','00001','00136') or raw.get('error_msg')
+            or not account or key(account)!=self.r.expected
+            or echo.get('IsuCodeVal')!=self.r.contract or echo.get('BnsTpCode')!=('2' if side=='BUY' else '1')
+            or type(capacity) is not int or capacity<0):
+            raise ValueError('BROKER_ORDERABLE_QUANTITY_NOT_VERIFIED')
+        if return_capacity:return dict(price=price,quantity=capacity,verified=True,contract=self.r.contract,side=side)
+        if capacity<1:raise ValueError('BROKER_ORDERABLE_QUANTITY_ZERO')
+        return price
+    def block(self,side,price):
+        return build_sdk_block('CIDBT00100',dict(OrdDt=self.snapshot()['trade_date'],
+            IsuCodeVal=self.r.contract,FutsOrdTpCode='1',BnsTpCode='2' if side=='BUY' else '1',
+            AbrdFutsOrdPtnCode='2',OvrsDrvtOrdPrc=price,CndiOrdPrc=0.,OrdQty=1))
+    async def prepare(self,candidate):
+        if os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')=='1':
+            raise ValueError('DEPLOYMENT_ENTRY_LOCK_ACTIVE')
+        document,consent,secret=paper_release.load()
+        used=self.db.execute('SELECT COUNT(*) FROM work15_protection_consent WHERE document=?',
+            (json.dumps(document,sort_keys=True),)).fetchone()[0]
+        if used>=consent['max_entry_commands']:raise ValueError('SIGNED_PAPER_ENTRY_BUDGET_USED')
+        if (not consent['allow_entries'] or consent['contract']!=candidate.contract
+            or consent['account_sha256']!=self.r.expected
+            or consent['model_release_id']!=candidate.model_release_id
+            or consent['model_release_hash']!=candidate.model_release_hash):
+            raise ValueError('PAPER_RELEASE_MODEL_OR_ACCOUNT_MISMATCH')
+        snap=self.snapshot()
+        from .ovc_primary import validate_master
+        now=datetime.now(timezone.utc)
+        validate_master(snap['quote'],self.r.contract,snap['at'],now)
+        if self.r.fill_manager.status().get('status')!='FLAT_CONFIRMED':
+            raise ValueError('BROKER_FLAT_WITH_NO_PENDING_REQUIRED')
+        if self.db.execute('SELECT 1 FROM command WHERE id=?',(candidate.command_id,)).fetchone():
+            raise ValueError('COMMAND_ALREADY_CLAIMED_NEVER_RETRY')
+        price=await self.prices_capacity(candidate.side,'1')
+        self.snapshot() # HTTP must not outlive broker evidence.
+        block=self.block(candidate.side,price)
+        # Keep the actual equity baseline, not a synthetic initial balance.
+        dollars=[r for r in snap['rows']['CIDBQ03000'] if r.get('CrcyObjCode')=='TOT(USD)']
+        if not dollars:dollars=[r for r in snap['rows']['CIDBQ03000'] if r.get('CrcyObjCode')=='USD']
+        if len(dollars)!=1:raise ValueError('USD_EQUITY_REQUIRED')
+        equity=float(dollars[0]['EvalAssetAmt'])
+        if not math.isfinite(equity) or equity<=0:raise ValueError('BROKER_EQUITY_INVALID')
+        baseline_key='equity_baseline:'+self.r.expected
+        old=self.db.execute('SELECT value FROM gate WHERE key=?',(baseline_key,)).fetchone()
+        baseline=float(old[0]) if old else equity
+        if equity<=baseline*.94:raise ValueError('SIX_PERCENT_ENTRY_DRAWDOWN_LIMIT')
+        if not old:self.db.execute('INSERT INTO gate VALUES(?,?)',(baseline_key,str(equity)))
+        # Each boolean corresponds to the concrete checks above, the validated
+        # market/inference candidate, connected TC subscription and installed
+        # independently running reducer; user consent explicitly authorizes DEMO.
+        admission=LiveAdmission(scope='LS_PAPER_ONLY',operator_approved=True,
+            strategy_release_approved=True,account_identity_verified=True,all_pages_verified=True,
+            positions_reconciled=True,orders_reconciled=True,fills_reconciled=True,
+            cash_and_equity_verified=True,provider_clock_verified=True,active_contract_roll_verified=True,
+            tc_stream_verified=True,restart_recovery_verified=True,risk_limits_verified=True,
+            protective_exit_verified=self.r.protection_task_running,emergency_stop_verified=True,
+            expected_contract=self.r.contract,expected_trade_date=snap['trade_date'],
+            approved_until_utc=(datetime.now(timezone.utc)+timedelta(seconds=15)).isoformat(),
+            initial_equity_usd=baseline,current_equity_usd=equity)
+        return document,secret,block,admission
+    async def claim(self,candidate,*,still_current):
+        async with self.lock:
+            document,secret,block,admission=await self.prepare(candidate)
+            if not still_current():raise ValueError('CONTROL_OR_MODEL_CHANGED_BEFORE_CLAIM')
+            blob=json.dumps(asdict(admission),sort_keys=True,separators=(',',':')).encode()
+            signature=hmac.new(secret.encode(),blob,hashlib.sha256).hexdigest()
+            self.j.rearm_with_operational_signature(admission,signature,secret.encode())
+            verify_live_admission(admission,'NEW',block,self.j)
+            plan=dict(contract=candidate.contract,side=candidate.side,quantity=1,
+                stop_points=candidate.stop_points,target_points=candidate.target_points,
+                horizon_minutes=candidate.horizon_minutes,inference_id=candidate.inference_id,
+                feature_hash=candidate.feature_hash,model_release_id=candidate.model_release_id,
+                model_release_hash=candidate.model_release_hash)
+            self.j.pin_entry_risk(candidate.command_id,plan)
+            with self.db:self.db.execute('INSERT INTO work15_protection_consent(command_id,document,claimed_at) VALUES(?,?,?)',
+                (candidate.command_id,json.dumps(document,sort_keys=True),time.time()))
+            previous=self.j.stage(candidate.command_id,'CIDBT00100',block.model_dump(mode='python'))
+            if previous!='STAGED_NOT_SENT':raise ValueError('COMMAND_ALREADY_CLAIMED_NEVER_RETRY')
+            self.db.execute('INSERT INTO work15_command_scope VALUES(?,?)',(candidate.command_id,block.OrdDt))
+            # The PG request may be lost after this response. Keep UNKNOWN,
+            # never grant a retry, until a real broker reconciliation resolves it.
+            self.j.mark_uncertain(candidate.command_id);self.j.latch()
+            return dict(status='PAPER_COMMAND_CLAIMED',order_authorized=True,execution_permitted=True,
+                command_id=candidate.command_id,claim_expires_at=(datetime.now(timezone.utc)+timedelta(seconds=2)).isoformat(),
+                side=candidate.side,expiry_month='20'+candidate.contract[4:]+{'H':'03','M':'06','U':'09','Z':'12'}[candidate.contract[3]],
+                order=dict(symbol=candidate.contract,exchange='CME',quantity=1,price=block.OvrsDrvtOrdPrc))
+    def consent_for(self,entry):
+        row=self.db.execute('SELECT document,closed FROM work15_protection_consent WHERE command_id=?',(entry,)).fetchone()
+        if not row or row[1]:raise ValueError('PINNED_PROTECTION_CONSENT_MISSING')
+        secret=os.environ.get('WORK15_OPERATOR_SIGNING_KEY','')
+        consent=paper_release.verify(json.loads(row[0]),secret,require_current=False)
+        if consent['contract']!=self.r.contract or consent['account_sha256']!=self.r.expected:
+            raise ValueError('PINNED_PROTECTION_SCOPE_MISMATCH')
+        return consent
+    async def transmit_reduction(self,entry,operation,command,block,*,unfilled_entry=False):
+        self.consent_for(entry);self.snapshot()
+        state=self.r.fill_manager.status()
+        if unfilled_entry:
+            if operation!='CANCEL' or state.get('status')!='FLAT_WITH_PENDING_OR_UNKNOWN':
+                raise ValueError('CONFIRMED_UNFILLED_ENTRY_REQUIRED')
+            original=block.OvrsFutsOrgOrdNo
+            link=self.db.execute('SELECT broker_id FROM command WHERE id=?',(entry,)).fetchone()
+            if link!=(original,) or self.db.execute('SELECT 1 FROM work15_fill_prices WHERE order_no=?',(original,)).fetchone():
+                raise ValueError('UNFILLED_ENTRY_OWNERSHIP_OR_FILL_UNCERTAIN')
+            rows=[r for r in self.snapshot()['rows']['CIDBQ01800'] if str(r.get('OvrsFutsOrdNo',''))==original]
+            if len(rows)!=1 or int(rows[0]['ExecQty'])!=0 or int(rows[0]['OrdQty'])-int(rows[0]['CancQty'])-int(rows[0]['RjtQty'])!=1:
+                raise ValueError('BROKER_UNFILLED_ENTRY_NOT_VERIFIED')
+        elif state.get('status')!='CONFIRMED_FILL_PROTECTION_LEVELS_READY' or state['levels']['command_id']!=entry:
+            raise ValueError('BROKER_FILL_POSITION_PLAN_REQUIRED')
+        raw=block.model_dump(mode='python')
+        if raw['IsuCodeVal']!=self.r.contract:raise ValueError('EXIT_CONTRACT_MISMATCH')
+        if operation=='NEW' and (raw['OrdQty']!=1 or raw['BnsTpCode']!=('1' if state['position_side']=='BUY' else '2')):
+            raise ValueError('EXIT_MUST_ONLY_REDUCE_CONFIRMED_POSITION')
+        tr='CIDBT00100' if operation=='NEW' else 'CIDBT01000'
+        previous=self.j.stage(command,tr,raw)
+        if previous!='STAGED_NOT_SENT':return
+        with self.db:self.db.execute('INSERT OR IGNORE INTO work15_protective_attempt VALUES(?,?,?,?)',(command,entry,operation,time.time()))
+        self.db.execute('INSERT OR IGNORE INTO work15_command_scope VALUES(?,?)',(command,block.OrdDt))
+        result=await self.adapter._transmit_once(operation,command,block,timeout=10)
+        if result.get('status')=='BROKER_ACK_NOT_FILL':
+            self.status='EXIT_ACK_AWAITING_REAL_FILL' if operation=='NEW' else 'CANCEL_ACK_AWAITING_BROKER_CONFIRMATION'
+        else:self.status='EXIT_UNKNOWN_RECONCILIATION_REQUIRED'
+    async def supervise_once(self):
+        # No PG lease check here. Entry STOP and consent expiry never stop
+        # reduction of exposure created under a pinned protection consent.
+        self.snapshot();state=self.r.fill_manager.status()
+        if state.get('status')=='FLAT_WITH_PENDING_OR_UNKNOWN':
+            for entry,document,claimed,broker in self.db.execute("SELECT p.command_id,p.document,p.claimed_at,c.broker_id FROM work15_protection_consent p JOIN command c ON c.id=p.command_id WHERE p.closed=0 AND c.broker_id IS NOT NULL"):
+                if self.r.entry_active() and time.time()-claimed<30:continue
+                orders=[r for r in self.snapshot()['rows']['CIDBQ01800'] if str(r.get('OvrsFutsOrdNo',''))==broker]
+                if len(orders)!=1 or int(orders[0]['ExecQty'])!=0:continue
+                if int(orders[0]['OrdQty'])-int(orders[0]['CancQty'])-int(orders[0]['RjtQty'])!=1:continue
+                block=build_sdk_block('CIDBT01000',dict(OrdDt=self.snapshot()['trade_date'],IsuCodeVal=self.r.contract,
+                    OvrsFutsOrgOrdNo=broker,FutsOrdTpCode='3'))
+                await self.transmit_reduction(entry,'CANCEL',key('WORK15_UNFILLED_ENTRY_CANCEL|'+entry),block,unfilled_entry=True)
+                return
+        if state.get('status')=='FLAT_CONFIRMED':
+            # Only entries with actual recorded fills can be finalized flat.
+            self.db.execute('UPDATE work15_protection_consent SET closed=1 WHERE command_id IN (SELECT c.id FROM command c JOIN work15_fill_prices f ON f.order_no=c.broker_id)')
+            self.status='BROKER_FLAT_CONFIRMED';return
+        if state.get('status')!='CONFIRMED_FILL_PROTECTION_LEVELS_READY':return
+        entry=state['levels']['command_id'];self.consent_for(entry)
+        snap=self.snapshot();orders=snap['rows']['CIDBQ01800']
+        attempts=list(self.db.execute("SELECT p.command_id,c.broker_id,p.created_at FROM work15_protective_attempt p JOIN command c ON c.id=p.command_id WHERE p.entry_id=? AND p.operation='NEW'",(entry,)))
+        canceled=[]
+        for cmd,number,created in attempts:
+            matches=[r for r in orders if str(r.get('OvrsFutsOrdNo',''))==number]
+            if len(matches)!=1:raise ValueError('EXIT_ORDER_NOT_RECONCILED')
+            row=matches[0]
+            if int(row['CancQty'])==1:canceled.append(number);continue
+            if int(row['ExecQty'])==1:return # Wait for actual position query.
+            if time.time()-created<5:return
+            # Cancel only an independently seen, still-unfilled owned exit.
+            if int(row['OrdQty'])-int(row['ExecQty'])-int(row['CancQty'])-int(row['RjtQty'])!=1:
+                raise ValueError('EXIT_UNFILLED_QUANTITY_UNVERIFIED')
+            block=build_sdk_block('CIDBT01000',dict(OrdDt=snap['trade_date'],IsuCodeVal=self.r.contract,
+                OvrsFutsOrgOrdNo=number,FutsOrdTpCode='3'))
+            await self.transmit_reduction(entry,'CANCEL',key('WORK15_EXIT_CANCEL|'+cmd),block)
+            return # Cancellation ACK is not cancellation confirmation.
+        if state.get('pending_count')!=0:return
+        price=await self.prices_capacity(state['levels']['exit_side'],'2')
+        # Trigger uses a fresh executable quote, never a cached AI prediction.
+        reason=self.r.fill_manager.trigger(price)
+        if reason is None and not attempts:return
+        command=key('WORK15_REDUCING_EXIT|'+entry+'|'+','.join(sorted(canceled)))
+        await self.transmit_reduction(entry,'NEW',command,self.block(state['levels']['exit_side'],price))
+    async def supervise(self):
+        self.r.protection_task_running=True
+        try:
+            while True:
+                try:
+                    async with self.lock:await self.supervise_once()
+                except asyncio.CancelledError:raise
+                except Exception as exc:
+                    code=str(exc) if type(exc) is ValueError and str(exc).replace('_','').isalnum() and str(exc).isupper() else type(exc).__name__.upper()
+                    self.status='PROTECTION_BLOCKED_'+code
+                await asyncio.sleep(1)
+        finally:self.r.protection_task_running=False

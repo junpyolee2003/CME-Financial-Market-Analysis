@@ -1,0 +1,97 @@
+"""Durable real-fill protection state, independent of PG entry lease/model swaps.
+
+It never treats an ACK, synthetic price, or empty error response as a position.
+Remote exit transmission still uses ProtectiveExecutor and an attested gate.
+"""
+import hashlib,json,math,re,time
+from decimal import Decimal
+from .pinned_protection import levels_for_confirmed_fill
+
+class FillProtection:
+    def __init__(self,journal,contract):
+        self.journal=journal;self.db=journal.db;self.contract=contract
+        self.db.execute('CREATE TABLE IF NOT EXISTS work15_fill_prices (id TEXT PRIMARY KEY, order_no TEXT NOT NULL, contract TEXT NOT NULL, quantity INTEGER NOT NULL, price TEXT NOT NULL, side TEXT NOT NULL, order_date TEXT NOT NULL, digest TEXT NOT NULL)')
+        self.db.execute('CREATE TABLE IF NOT EXISTS work15_protection_started (command_id TEXT PRIMARY KEY, confirmed_at REAL NOT NULL, position_id TEXT NOT NULL)')
+        self.last={'status':'AWAITING_AUTHORITATIVE_RECONCILIATION','exit_transport_ready':False}
+    def capture_tc3(self,body):
+        if body.get('svc_id')!='CH01':raise ValueError('POSITIVE_TC3_EXECUTION_REQUIRED')
+        required=('ordr_no','ordr_dt','ccls_no','ccls_dt','is_cd','s_b_ccd','ccls_q','ccls_prc')
+        if any(not str(body.get(k,'')).strip() for k in required):raise ValueError('FILL_FIELDS_MISSING')
+        if body['is_cd'].strip()!=self.contract or body['s_b_ccd'] not in ('1','2'):
+            raise ValueError('FILL_SCOPE_INVALID')
+        if not all(re.fullmatch(r'\d{8}',body[k]) for k in ('ccls_dt','ordr_dt')):raise ValueError('FILL_DATE_REQUIRED')
+        q=Decimal(str(body['ccls_q']));p=Decimal(str(body['ccls_prc']))
+        if q!=1 or not p.is_finite() or p<=0 or p%Decimal('.25'):
+            raise ValueError('FILL_QUANTITY_OR_PRICE_INVALID')
+        key=':'.join(str(body[k]) for k in ('ccls_dt','ordr_no','ccls_no'))
+        side='BUY' if body['s_b_ccd']=='2' else 'SELL'
+        values=(str(body['ordr_no']),self.contract,1,str(p),side,body['ordr_dt'])
+        digest=hashlib.sha256(json.dumps(values).encode()).hexdigest()
+        old=self.db.execute('SELECT digest FROM work15_fill_prices WHERE id=?',(key,)).fetchone()
+        if old and old[0]!=digest:
+            self.journal.latch();raise ValueError('FILL_REPLAY_CONFLICT')
+        if not old:
+            with self.db:self.db.execute('INSERT INTO work15_fill_prices VALUES(?,?,?,?,?,?,?,?)',(key,*values,digest))
+        return not bool(old)
+    def reconcile(self,positions,orders,fills):
+        # Caller supplies ONLY complete same-account SDK-success pages.
+        positions=[r for r in positions if r.get('IsuCodeVal')==self.contract and Decimal(str(r.get('BalQty',0)))!=0]
+        active=[]
+        for r in orders:
+            if r.get('IsuCodeVal')!=self.contract:continue
+            remaining=int(r['OrdQty'])-int(r['ExecQty'])-int(r['CancQty'])-int(r['RjtQty'])
+            if remaining<0:raise ValueError('BROKER_ORDER_QUANTITY_INCONSISTENT')
+            if remaining:active.append(r)
+        unknown=self.journal.state()['unknown_count']
+        if not positions:
+            self.last={'status':'FLAT_CONFIRMED' if not active and not unknown else 'FLAT_WITH_PENDING_OR_UNKNOWN',
+                       'pending_count':len(active),'exit_transport_ready':False}
+            return self.last
+        if len(positions)!=1 or Decimal(str(positions[0]['BalQty']))!=1:
+            raise ValueError('POSITION_SCOPE_OR_QUANTITY_REQUIRES_MANUAL_RECONCILIATION')
+        position=positions[0];side='BUY' if position['BnsTpCode']=='2' else 'SELL' if position['BnsTpCode']=='1' else None
+        if side is None:raise ValueError('POSITION_SIDE_UNKNOWN')
+        matches=[]
+        for cmd,broker in self.db.execute("SELECT id,broker_id FROM command WHERE tr='CIDBT00100' AND broker_id IS NOT NULL"):
+            if self.db.execute("SELECT 1 FROM sqlite_master WHERE name='work15_protection_consent'").fetchone():
+                active_consent=self.db.execute('SELECT closed FROM work15_protection_consent WHERE command_id=?',(cmd,)).fetchone()
+                if active_consent is None or active_consent[0]:continue
+            try:plan=self.journal.entry_risk(cmd)
+            except Exception:continue
+            if plan['side']!=side or plan['contract']!=self.contract:continue
+            date=None
+            if self.db.execute("SELECT 1 FROM sqlite_master WHERE name='work15_command_scope'").fetchone():
+                scope=self.db.execute('SELECT trade_date FROM work15_command_scope WHERE command_id=?',(cmd,)).fetchone()
+                if not scope:continue
+                date=scope[0]
+            prices=list(self.db.execute('SELECT quantity,price,side FROM work15_fill_prices WHERE order_no=? AND contract=?'+(' AND order_date=?' if date else ''),(broker,self.contract,*([date] if date else []))))
+            remote=[r for r in fills if str(r.get('OvrsFutsOrdNo',''))==broker and r.get('IsuCodeVal')==self.contract and (date is None or r.get('OrdDt')==date)]
+            if (sum(q for q,p,s in prices)!=1 or any(s!=side for q,p,s in prices)
+                or sum(int(r.get('ExecQty',0)) for r in remote)!=1):continue
+            price=sum(Decimal(str(p))*q for q,p,s in prices)
+            if any(Decimal(str(r.get('AbrdFutsExecPrc',0)))!=price for r in remote):continue
+            if Decimal(str(position['PchsPrc']))!=price:continue
+            matches.append((cmd,price))
+        if len(matches)!=1:
+            self.last={'status':'POSITION_FILL_PLAN_NOT_UNIQUELY_RECONCILED','exit_transport_ready':False}
+            return self.last
+        cmd,price=matches[0]
+        levels=levels_for_confirmed_fill(self.journal,cmd,confirmed_fill_price=float(price),broker_fill_confirmed=True)
+        position_id=str(position.get('PosNo',''))
+        if not position_id:raise ValueError('BROKER_POSITION_ID_REQUIRED')
+        with self.db:self.db.execute('INSERT OR IGNORE INTO work15_protection_started VALUES(?,?,?)',(cmd,time.time(),position_id))
+        self.last={'status':'CONFIRMED_FILL_PROTECTION_LEVELS_READY','levels':levels,
+                   'position_id':str(position.get('PosNo','')),'position_side':side,
+                   'pending_count':len(active),'exit_transport_ready':False}
+        return self.last
+    def trigger(self,last_price):
+        if self.last.get('status')!='CONFIRMED_FILL_PROTECTION_LEVELS_READY':return None
+        if type(last_price) not in (int,float) or not math.isfinite(last_price) or last_price<=0:
+            raise ValueError('FRESH_PRICE_REQUIRED')
+        x=self.last['levels'];side=self.last['position_side']
+        if (side=='BUY' and last_price<=x['stop_price']) or (side=='SELL' and last_price>=x['stop_price']):return 'STOP'
+        if (side=='BUY' and last_price>=x['target_price']) or (side=='SELL' and last_price<=x['target_price']):return 'TARGET'
+        start=self.db.execute('SELECT confirmed_at FROM work15_protection_started WHERE command_id=?',(x['command_id'],)).fetchone()
+        if start and time.time()-start[0]>=x['horizon_minutes']*60:return 'HORIZON_FROM_CONFIRMED_RECEIPT'
+        return None
+    def status(self):return dict(self.last)

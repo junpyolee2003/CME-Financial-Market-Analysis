@@ -42,6 +42,8 @@ def parse_tc(channel,response):
        str(getattr(body,"cnfr_q","") or ""),
        str(getattr(body,"rfsl_cd","") or "")]
     event_key=":".join([channel,order_no,fill_no] if channel=="TC3" else key_components)
+    date=str(getattr(body,'ccls_dt' if channel=='TC3' else 'ordr_dt','') or '')
+    if re.fullmatch(r'\d{8}',date):event_key=date+':'+event_key
     digest=hashlib.sha256(json.dumps(
         [event_key,qty,time,str(getattr(body,"ccls_prc","") or ""),
          str(getattr(body,"ordr_q","") or "")],
@@ -107,3 +109,4 @@ class TCReceiptStore:
         return {"status":"TC_BROKER_FILLS_AGREE_RESEARCH_ONLY" if ours==remote else "BLOCKED",
                 "reason":None if ours==remote else "TC_FILL_AND_BROKER_FILL_MISMATCH",
                 "orders_sent_by_store":0,"execution_permitted":False}
+

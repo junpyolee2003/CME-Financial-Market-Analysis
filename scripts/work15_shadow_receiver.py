@@ -9,6 +9,8 @@ from datetime import datetime,timezone,timedelta
 import json
 import logging
 import random
+import os
+from pathlib import Path
 import websockets
 import httpx
 from services.trading.ls_mnq_history import fetch_page
@@ -16,8 +18,68 @@ from services.trading.bplus.work15.minute_chart_bridge import crosscheck
 from services.trading.bplus.work15.market_evidence_bridge import stage_market_match
 from services.trading.ls_mnq_ws_probe import read_demo_credentials,read_demo_token,subscription,DEMO_WS_URL
 from services.trading.bplus.minute_diagnostics import MinuteDiagnostics
+from services.trading.bplus.work15.ovc_primary import observation,ObservationOutbox
+from services.trading.bplus.work15.shared_demo_token import publish
 
 log=logging.getLogger("work15.Receiver")
+ROOT=Path(__file__).resolve().parents[1]
+TOKEN_PATH=ROOT/'data/runtime/competition2026/work15_demo_token.json'
+
+async def primary_observation(candidate,contract,token):
+    """Runs outside the WS receive loop: HTTP must never delay tick receipt."""
+    if os.environ.get('WORK15_OVC_PRIMARY')!='1':return
+    outbox=None
+    try:
+        async with httpx.AsyncClient(timeout=8,follow_redirects=False,trust_env=False) as client:
+            reply=await client.post('https://openapi.ls-sec.co.kr:8080/overseas-futureoption/market-data',
+                headers={'authorization':'Bearer '+token,'content-type':'application/json; charset=UTF-8',
+                         'tr_cd':'o3105','tr_cont':'N','tr_cont_key':''},
+                json={'o3105InBlock':{'symbol':contract}})
+            meta_received=now();data=reply.json()
+            if reply.status_code!=200 or str(data.get('rsp_cd','')) not in ('0','0000','00000'):
+                raise ValueError('MNQ_MASTER_READ_FAILED')
+            row=observation(candidate,data['o3105OutBlock'],master_received_at=meta_received,now=now())
+            outbox=ObservationOutbox(ROOT/'data/runtime/competition2026/work15_ovc_outbox.sqlite')
+            outbox.stage(row)
+            api_token=os.environ.get('WORK15_SERVICE_TOKEN','')
+            if len(api_token)<32:raise ValueError('AI_RECEIVER_AUTH_NOT_CONFIGURED')
+            for key,pending in outbox.pending():
+                result=await client.post('http://127.0.0.1:8765/v1/observations',
+                    headers={'Authorization':'Bearer '+api_token},
+                    json={'observations':[pending],'execution_permitted':False})
+                body=result.json()
+                if result.status_code!=200 or body.get('status')!='OBSERVATIONS_STORED':
+                    print(json.dumps({'event':'OVC_PRIMARY_INGEST','status':'BLOCKED',
+                        'http_status':result.status_code,'blockers':body.get('blockers',[]),
+                        'execution_permitted':False}),flush=True)
+                    break
+                outbox.delivered(key)
+                print(json.dumps({'event':'OVC_PRIMARY_INGEST','status':'OBSERVATIONS_STORED',
+                    'contract':contract,'start_at':pending['start_at'],'execution_permitted':False}),flush=True)
+    except Exception as exc:
+        # ValueError messages originate only from our fixed-code validation.
+        reason=str(exc) if type(exc) is ValueError and str(exc).isupper() else 'PRIMARY_RECEIVER_FAILED'
+        print(json.dumps({'event':'OVC_PRIMARY_INGEST','status':'BLOCKED','reason':reason,
+                          'error_class':type(exc).__name__,'execution_permitted':False}),flush=True)
+    finally:
+        if outbox:outbox.close()
+
+async def compare_candidate(candidate,contract,token):
+    # Retain exact OHLCV crosscheck as diagnostics, independent of the OVC
+    # source policy. Never accept a mismatching chart as an OVC observation.
+    try:
+        def read_chart():
+            with httpx.Client(timeout=8,follow_redirects=False,trust_env=False) as client:
+                return fetch_page(client,token,contract,None,'',12)
+        page=await asyncio.to_thread(read_chart)
+        checked=crosscheck(candidate,page['rows'],contract=contract,received_at=now())
+        print(json.dumps({'event':'MINUTE_CHART_CROSSCHECK',**checked}),flush=True)
+        if checked.get('status')=='MATCHED_RESEARCH_ONLY':stage_market_match(candidate,checked)
+        if checked.get('reason')=='OVC_CHART_OHLCV_MISMATCH':
+            await delayed_chart_comparison(candidate,contract,token)
+    except Exception as exc:
+        print(json.dumps({'event':'MINUTE_CHART_CROSSCHECK','status':'BLOCKED',
+            'reason':'CHART_READ_FAILED','error_class':type(exc).__name__,'execution_permitted':False}),flush=True)
 
 def now():
     return datetime.now(timezone.utc)
@@ -32,24 +94,26 @@ async def delayed_chart_comparison(candidate, contract, token):
         page=await asyncio.to_thread(read_chart)
         outcome=crosscheck(candidate,page["rows"],contract=contract,received_at=now())
         print(json.dumps({"event":"MINUTE_CHART_RECHECK","bar_close_time_utc":candidate["end_at"],**outcome}),flush=True)
+        if outcome.get('status')=='MATCHED_RESEARCH_ONLY':stage_market_match(candidate,outcome)
     except (httpx.HTTPError,ValueError,KeyError,TypeError):
         print(json.dumps({"event":"MINUTE_CHART_RECHECK","status":"BLOCKED",
                           "reason":"CHART_RECHECK_FAILED","execution_permitted":False}),flush=True)
 
 async def run(contract="MNQZ26"):
-    d=MinuteDiagnostics(contract)
+    d=MinuteDiagnostics(contract,strict_clock=os.environ.get('WORK15_OVC_PRIMARY')=='1')
     retry=2
     while True:
         try:
             key,secret=read_demo_credentials()
-            token=await asyncio.to_thread(read_demo_token,key,secret)
+            token=await asyncio.to_thread(read_demo_token,key,secret,
+                on_token=lambda value,expiry:publish(TOKEN_PATH,value,expiry))
             if not token:
                 raise RuntimeError("DEMO_TOKEN_UNAVAILABLE")
             async with websockets.connect(DEMO_WS_URL,open_timeout=15,close_timeout=3,
                                            ping_interval=20,ping_timeout=10,max_size=262144,
                                            proxy=None) as ws:
                 await ws.send(json.dumps(subscription(token,contract)))
-                d.connect(now());approved=False;last_end=None;last_received=now();rechecks=set()
+                d.connect(now());approved=False;last_end=None;last_received=now();rechecks=set();last_rejection_log=0.
                 print(json.dumps({"status":"CONNECTED_UNVERIFIED","contract":contract,"execution_permitted":False}),flush=True)
                 retry=2
                 while True:
@@ -72,8 +136,9 @@ async def run(contract="MNQZ26"):
                             body=frame.get("body")
                             if head.get("tr_cd")=="OVC" and isinstance(body,dict) and "curpr" in body:
                                 outcome=d.add(frame,stamp);last_received=stamp
-                                if outcome["status"]=="REJECTED":
+                                if outcome["status"]=="REJECTED" and stamp.timestamp()-last_rejection_log>=10:
                                     log.warning("trade quarantined: %s",outcome["reason"])
+                                    last_rejection_log=stamp.timestamp()
                             # Unrecognized feed frames are never certified
                     except asyncio.TimeoutError:
                         pass
@@ -86,27 +151,10 @@ async def run(contract="MNQZ26"):
                         r=d.candidate(end,stamp)
                         print(json.dumps({"event":"MINUTE_DIAGNOSTIC",**r},ensure_ascii=False),flush=True)
                         if r.get("status")=="UNCERTIFIED_CANDIDATE":
-                            try:
-                                def read_chart():
-                                    with httpx.Client(timeout=8,follow_redirects=False,trust_env=False) as client:
-                                        return fetch_page(client,token,contract,None,"",12)
-                                page=await asyncio.to_thread(read_chart)
-                                checked=crosscheck(r,page["rows"],contract=contract,received_at=now())
-                                print(json.dumps({"event":"MINUTE_CHART_CROSSCHECK",**checked}),flush=True)
-                                if checked.get("status")=="MATCHED_RESEARCH_ONLY":
-                                    # Independently persisted evidence for review,
-                                    # never an executable Work15 bar.
-                                    staged=stage_market_match(r,checked)
-                                    print(json.dumps({"event":"MARKET_EVIDENCE_STAGED",**staged}),flush=True)
-                                rechecks={t for t in rechecks if not t.done()}
-                                if checked.get("reason")=="OVC_CHART_OHLCV_MISMATCH" and len(rechecks)<2:
-                                    task=asyncio.create_task(delayed_chart_comparison(r,contract,token))
-                                    rechecks.add(task)
-                            except (httpx.HTTPError,ValueError,KeyError,TypeError):
-                                print(json.dumps({"event":"MINUTE_CHART_CROSSCHECK","status":"BLOCKED",
-                                    "reason":"CHART_READ_FAILED","execution_permitted":False}),flush=True)
-                        # Do not POST /v1/observations: official clock attestation and
-                        # verified contract roll remain missing, despite matching OHLCV.
+                            rechecks={t for t in rechecks if not t.done()}
+                            if len(rechecks)<4:
+                                rechecks.add(asyncio.create_task(primary_observation(r,contract,token)))
+                                rechecks.add(asyncio.create_task(compare_candidate(r,contract,token)))
                         # Bounded memory: restart each session after 2 hours.
                     if d.connected_at and (stamp-d.connected_at).total_seconds()>7200:
                         raise RuntimeError("BOUNDED_SESSION_RECONNECT")
@@ -128,3 +176,4 @@ def main():
 
 if __name__=="__main__":
     main()
+

@@ -16,6 +16,8 @@ from .pg_control_lease import ProgramGardenControl,ControlRejected
 from .research_order_bridge import candidate_from_inference,ResearchSignalBlocked
 from .signal_contract import hold_signal,candidate_signal
 from .model_releases import ModelReleaseRegistry
+from .ls_broker_command_journal import JournalBlocked
+from .ls_live_admission import LiveAdmissionBlocked
 
 def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     if not token or len(token)<32:raise ValueError('SERVICE_TOKEN_AT_LEAST_32_CHARACTERS_REQUIRED')
@@ -34,6 +36,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     if not np.isfinite(startup_error) or startup_error>=1e-10:raise ValueError('STARTUP_MODEL_SELF_TEST_FAILED')
     app=FastAPI(title='Work15 frozen model research service',version='1.0.0');app.state.models=models;app.state.ledger=ledger;app.state.auto_ticks=0;app.state.auto_status='NOT_STARTED';app.state.order_pipeline_status='NOT_STARTED';app.state.order_pipeline_candidate_id=None;app.state.order_pipeline_ticks=0
     app.state.model_release_id=release_id;app.state.model_release_status='ACTIVE'
+    app.state.broker_runtime=None;app.state.last_shadow_blockers=[];app.state.configured_contract=contract
     def refresh_model_release():
         # Called only under the existing inference lock. No SDK, PG edits,
         # journal reset or protection reset is involved in a model swap.
@@ -206,8 +209,16 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 blockers.append('RESEARCH_CIRCUIT_OPEN')
             # These are not optional: the deployed work15-ai module contains
             # no live broker SDK session, authority provider or exit manager.
-            blockers.extend(('BROKER_EVIDENCE_PROVIDER_NOT_CONNECTED',
-                             'PROTECTIVE_EXIT_EXECUTOR_NOT_CONNECTED'))
+            runtime=app.state.broker_runtime
+            broker=runtime.status() if runtime else {'status':'NOT_CONNECTED','blockers':[]}
+            if broker['status']!='BROKER_EVIDENCE_VERIFIED':
+                blockers.append('BROKER_EVIDENCE_PROVIDER_NOT_CONNECTED' if not runtime else 'BROKER_EVIDENCE_NOT_VERIFIED')
+            protection=broker.get('protection',{})
+            if not broker.get('protective_supervisor_running'):
+                blockers.append('PROTECTIVE_EXIT_EXECUTOR_NOT_CONNECTED')
+            elif broker['status']!='BROKER_EVIDENCE_VERIFIED':
+                blockers.append('PROTECTIVE_EXIT_AWAITING_BROKER_EVIDENCE')
+            if os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')=='1':blockers.append('ENTRY_DEPLOY_LOCK_ACTIVE')
             return envelope(dict(
                 status='OPERATIONAL_PIPELINE_BLOCKED',
                 blockers=blockers,
@@ -218,9 +229,11 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 candidate_checks=app.state.order_pipeline_ticks,
                 accepted_production_observations_present=data_present,
                 accepted_mnq_bars_fresh=data_fresh,
-                broker_evidence_provider='NOT_CONNECTED',
-                protective_exit_executor='NOT_CONNECTED',
-                automatic_broker_execution=False,real_orders=0))
+                broker_evidence_provider=broker['status'],
+                broker_runtime=broker,
+                protective_exit_executor=broker.get('protective_dispatch','NOT_CONNECTED'),
+                automatic_broker_execution=False,
+                real_orders=(broker.get('broker_confirmed_managed_order_count') if runtime else 0)))
     @app.get('/v1/programgarden/diagnostics')
     def programgarden_diagnostics():
         from .market_evidence_status import report
@@ -237,12 +250,146 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 model_release_id=release_id,
                 model_release_status=app.state.model_release_status,
                 circuit_state=ledger.circuit(),
+                model_release_hash=release_hash,
+                inference_blockers=app.state.last_shadow_blockers,
                 operational_bar_count=len(bars),
                 inference_present=latest is not None,
                 broker_orders_enabled=False,real_orders=0))
 
+    @app.get('/v1/broker/status')
+    async def broker_status():
+        runtime=app.state.broker_runtime
+        return envelope(dict(status='BROKER_RUNTIME_STATUS',
+            broker=runtime.status() if runtime else {'status':'NOT_CONNECTED'},
+            entry_execution_owner='PROGRAMGARDEN',real_orders=0))
+
+    @app.get('/v1/broker/orderable')
+    async def broker_orderable(contract:str,side:str):
+        runtime=app.state.broker_runtime
+        if contract!=app.state.configured_contract or side not in ('BUY','SELL') or runtime is None or runtime.paper is None:
+            return envelope(dict(status='BLOCKED',verified=False,quantity=None,blockers=['BROKER_CAPACITY_NOT_AVAILABLE']))
+        try:
+            runtime.paper.snapshot()
+            result=await runtime.paper.prices_capacity(side,'1',return_capacity=True)
+            runtime.paper.snapshot()
+            return envelope(dict(status='BROKER_CAPACITY_OBSERVED',**result))
+        except Exception as exc:
+            reason=str(exc) if type(exc) is ValueError and str(exc).replace('_','').isalnum() else 'BROKER_CAPACITY_NOT_VERIFIED'
+            return envelope(dict(status='BLOCKED',verified=False,quantity=None,blockers=[reason]))
+
+    @app.post('/v1/operations/recover-known-internal-error')
+    async def recover_known_error(body:dict):
+        runtime=app.state.broker_runtime
+        if body!={'expected_reason':'INTERNAL_SERVICE_ERROR'}:
+            return envelope(dict(status='BLOCKED',blockers=['EXPLICIT_KNOWN_FAULT_REQUIRED']))
+        with lock:
+            bars=[r for r in ledger.rows('obs:') if r.get('kind')=='bar' and r.get('contract')==contract]
+            fresh=bool(bars) and 0<=(now()-utc(bars[-1]['start_at'])).total_seconds()-60<=120
+            broker=runtime.status() if runtime else {}
+            if (not fresh or broker.get('status')!='BROKER_EVIDENCE_VERIFIED'
+                or broker.get('protection',{}).get('status')!='FLAT_CONFIRMED'
+                or broker.get('unknown_commands',1)!=0):
+                return envelope(dict(status='BLOCKED',blockers=['VERIFIED_BROKER_FLAT_AND_FRESH_MNQ_REQUIRED']))
+            try:
+                ledger.verify()
+                ledger.recover_known_internal_error(dict(at=now().isoformat(),
+                    cause='DUPLICATE_POLICY_KWARGS_FIXED',broker_observed_at=broker['observed_at'],
+                    model_release_id=release_id,orders_sent=0))
+                return envelope(dict(status='KNOWN_INTERNAL_ERROR_RECOVERED',real_orders=0))
+            except ValueError:
+                return envelope(dict(status='BLOCKED',blockers=['KNOWN_FAULT_COMPARE_AND_SWAP_REJECTED']))
+
+    @app.post('/v1/programgarden/entry/claim')
+    async def pg_entry_claim(body:dict):
+        # A research candidate is never an order release. The actual broker
+        # transport remains locked pending the separate user-approved release.
+        if set(body)!={'command_id','generation'} or type(body.get('generation')) is not int or body['generation']<1:
+            return JSONResponse(envelope(dict(status='BLOCKED',blockers=['CLAIM_FIELDS_INVALID'])),status_code=422)
+        runtime=app.state.broker_runtime
+        reasons=[]
+        state=control.status()
+        if not state['workflow_active'] or body.get('generation')!=state['generation']:
+            reasons.append('PG_LEASE_INACTIVE_OR_STALE')
+        if ledger.circuit():reasons.append('RESEARCH_CIRCUIT_OPEN')
+        if not runtime or runtime.status()['status']!='BROKER_EVIDENCE_VERIFIED':
+            reasons.append('BROKER_EVIDENCE_NOT_VERIFIED')
+        if reasons:return envelope(dict(status='BLOCKED',blockers=reasons,order_authorized=False,real_orders=0))
+        signal=await signal_payload(check_paper=False)
+        if (signal.get('status')!='RESEARCH_SIGNAL' or signal.get('command_id')!=body.get('command_id')):
+            return envelope(dict(status='BLOCKED',blockers=[signal.get('paper_blocker','NO_ORDER_AUTHORIZED_SIGNAL')],order_authorized=False,real_orders=0))
+        try:
+            with lock:
+                latest=ledger.last('infer:');snap=ledger.last('snapshot:')
+                candidate=candidate_from_inference(envelope(dict(status='INFERRED',ready=True,
+                    inference_id=snap['event_id'],result=latest)),expected_contract=contract)
+            if candidate is None or candidate.command_id!=body['command_id']:raise ValueError('CANDIDATE_CHANGED')
+            def still_current():
+                c=control.status()
+                return (c['workflow_active'] and c['generation']==body['generation'] and not ledger.circuit()
+                    and ledger.last('infer:')==latest and app.state.model_release_id==candidate.model_release_id)
+            claim=await runtime.paper.claim(candidate,still_current=still_current)
+            out=envelope(claim)
+            # Permission comes from the single durable, signed paper claim.
+            # Research/status/control endpoints retain their false policy.
+            out.update(execution_permitted=claim['execution_permitted'],order_authorized=claim['order_authorized'])
+            return out
+        except (ValueError,ResearchSignalBlocked,JournalBlocked,LiveAdmissionBlocked) as exc:
+            reason=str(exc) if str(exc).replace('_','').isalnum() else 'ENTRY_CLAIM_REJECTED'
+            return envelope(dict(status='BLOCKED',blockers=[reason],order_authorized=False,real_orders=0))
+
+    @app.post('/v1/programgarden/order-result')
+    async def pg_order_result(body:dict):
+        runtime=app.state.broker_runtime
+        if set(body)!={'command_id','result'} or runtime is None:
+            return JSONResponse(envelope(dict(status='BLOCKED',blockers=['BROKER_ORDER_RESULT_UNAVAILABLE'])),status_code=409)
+        try:return envelope(runtime.record_pg_ack(body['command_id'],body['result']))
+        except Exception:
+            return JSONResponse(envelope(dict(status='BLOCKED',blockers=['ORDER_RECONCILIATION_REQUIRED'])),status_code=409)
+
+    @app.post('/v1/programgarden/broker-event')
+    async def pg_broker_event(body:dict):
+        runtime=app.state.broker_runtime
+        if (runtime is None or runtime.journal is None or set(body)!={'channel','event'}
+            or body['channel'] not in ('accepted','filled','modified','cancelled','rejected')):
+            return envelope(dict(status='BLOCKED',blockers=['PG_BROKER_EVENT_OWNER_UNAVAILABLE']))
+        events=body['event'] if isinstance(body['event'],list) else [body['event']]
+        if len(events)>20 or any(not isinstance(e,dict) for e in events):
+            return envelope(dict(status='BLOCKED',blockers=['PG_BROKER_EVENT_INVALID']))
+        kept=('order_id','symbol','side','quantity','filled_quantity','filled_price',
+              'status','tr_cd','svc_id','order_date','fill_no','fill_time')
+        added=0
+        for event in events:
+            safe={k:event[k] for k in kept if k in event}
+            fingerprint=digest(dict(channel=body['channel'],event=safe))
+            added+=int(runtime.journal.event('PG:'+fingerprint,fingerprint))
+        return envelope(dict(status='PG_EVENT_AUDITED_NOT_POSITION_PROOF',new_events=added,
+                             broker_position_reconciliation_required=True,real_orders=0))
+
+    @app.post('/v1/programgarden/broker-events')
+    async def pg_broker_events(body:dict):
+        if set(body)!={'events'} or not isinstance(body['events'],list) or not 1<=len(body['events'])<=20:
+            return envelope(dict(status='BLOCKED',blockers=['PG_EVENT_BATCH_INVALID']))
+        added=0
+        for item in body['events']:
+            if not isinstance(item,dict):return envelope(dict(status='BLOCKED',blockers=['PG_EVENT_BATCH_INVALID']))
+            if item.get('channel')=='order_result':
+                payload=item.get('event')
+                if not isinstance(payload,dict):return envelope(dict(status='BLOCKED',blockers=['PG_EVENT_BATCH_INVALID']))
+                result=await pg_order_result(payload)
+                if not isinstance(result,dict) or result.get('status')!='BROKER_ACK_NOT_FILL':
+                    return envelope(dict(status='BLOCKED',blockers=['PG_ACK_BATCH_NOT_RECONCILED']))
+            else:
+                result=await pg_broker_event(item)
+                if result.get('status')!='PG_EVENT_AUDITED_NOT_POSITION_PROOF':return result
+                added+=result['new_events']
+        return envelope(dict(status='PG_EVENTS_AUDITED',new_events=added,
+                             broker_position_reconciliation_required=True,real_orders=0))
+
     @app.get('/v1/programgarden/signal')
-    def programgarden_signal():
+    async def programgarden_signal():
+        return await signal_payload()
+
+    async def signal_payload(check_paper=True):
         # A read-only research candidate. Broker order admission is separate.
         with lock:
             state=control.status()
@@ -277,7 +424,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 candidate=candidate_from_inference(response,expected_contract=contract)
                 if candidate is None:
                     return envelope(dict(blocked,reason='MODEL_HOLD'))
-                return envelope(dict(candidate_signal(candidate),status='RESEARCH_SIGNAL',
+                result=envelope(dict(candidate_signal(candidate),status='RESEARCH_SIGNAL',
                     side=candidate.side,inference_id=candidate.inference_id,
                     feature_hash=candidate.feature_hash,stop_points=candidate.stop_points,
                     target_points=candidate.target_points,horizon_minutes=candidate.horizon_minutes,
@@ -285,6 +432,20 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                     execution_permitted=False))
             except (KeyError,TypeError,ValueError,ResearchSignalBlocked):
                 return envelope(dict(blocked,reason='INFERENCE_NOT_ELIGIBLE'))
+        runtime=app.state.broker_runtime
+        if check_paper and runtime and runtime.paper:
+            try:
+                # Preview does not reserve or transmit an order. The subsequent
+                # atomic claim repeats broker, release and duplicate checks.
+                await runtime.paper.prepare(candidate)
+                state=control.status()
+                if not state['workflow_active'] or state['generation']!=result['pg_generation'] or ledger.circuit():
+                    return envelope(dict(blocked,reason='CONTROL_CHANGED_DURING_PREFLIGHT'))
+                result.update(status='PAPER_ENTRY_READY',order_authorized=True,execution_permitted=True)
+            except Exception as exc:
+                code=str(exc)
+                result['paper_blocker']=code if code.isupper() and code.replace('_','').isalnum() else 'PAPER_PREFLIGHT_BLOCKED'
+        return result
 
     @app.get('/v1/ledger/status',response_model=SafeResponse)
     def status():return envelope(dict(status='AUDITED',journal=ledger.verify(),replay_rows=len([r for r in ledger.rows('forward:') if r['mode']=='REPLAY']),shadow_rows=len([r for r in ledger.rows('forward:') if r['mode']=='SHADOW']),fake_broker_state=fake.state(),circuit=ledger.circuit()))
@@ -302,6 +463,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             try:
                 with lock:
                     s=snapshot_payload()
+                    app.state.last_shadow_blockers=list(s.get('blockers',[]))
                     if not s.get('ready'):
                         app.state.auto_status='BLOCKED_DATA_OR_CIRCUIT'
                         app.state.order_pipeline_status='BLOCKED_DATA_OR_CIRCUIT'
@@ -338,10 +500,19 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     @asynccontextmanager
     async def lifespan(application):
         task=asyncio.create_task(auto_shadow_loop())
+        broker_task=None
+        if mode=='SHADOW' and os.environ.get('WORK15_BROKER_READ_RUNTIME')=='1':
+            from .sdk_broker_runtime import SDKBrokerRuntime
+            app.state.broker_runtime=SDKBrokerRuntime(Path(__file__).resolve().parents[4],contract,
+                entry_active=lambda:control.status()['workflow_active'])
+            broker_task=asyncio.create_task(app.state.broker_runtime.run())
         try:yield
         finally:
             task.cancel()
             with suppress(asyncio.CancelledError):await task
+            if broker_task:
+                broker_task.cancel()
+                with suppress(asyncio.CancelledError):await broker_task
             control.close()
             ledger.close()
     app.router.lifespan_context=lifespan

@@ -34,7 +34,7 @@ class ProtectiveTests(unittest.TestCase):
         self.admission=LiveAdmission(scope="LS_PAPER_ONLY",expected_contract="MNQZ26")
     def test_exit_reverses_held_buy(self):
         a=action()
-        block=Block(dict(IsuCodeVal="MNQZ26",BnsTpCode="2",OrdQty=1))
+        block=Block(dict(IsuCodeVal="MNQZ26",BnsTpCode="1",OrdQty=1))
         result=asyncio.run(self.executor.dispatch(a,sdk_block=block,admission=self.admission))
         self.assertEqual(result["status"],"BROKER_ACK_NOT_FILL")
         self.adapter.execute_with_attested_gate.assert_awaited_once()
@@ -52,10 +52,11 @@ class ProtectiveTests(unittest.TestCase):
         self.adapter.execute_with_attested_gate.assert_not_awaited()
     def test_wrong_exit_side_blocks(self):
         with self.assertRaises(ProtectiveExecutionBlocked):
-            asyncio.run(self.executor.dispatch(action(),sdk_block=Block(dict(IsuCodeVal="MNQZ26",BnsTpCode="1",OrdQty=1)),admission=self.admission))
+            asyncio.run(self.executor.dispatch(action(),sdk_block=Block(dict(IsuCodeVal="MNQZ26",BnsTpCode="2",OrdQty=1)),admission=self.admission))
         self.adapter.execute_with_attested_gate.assert_not_awaited()
     def test_missing_admission_blocks(self):
         with self.assertRaises(ProtectiveExecutionBlocked):
             asyncio.run(self.executor.dispatch(action(),sdk_block=Block(dict(IsuCodeVal="MNQZ26")),admission=None))
         self.adapter.execute_with_attested_gate.assert_not_awaited()
 if __name__=="__main__":unittest.main()
+

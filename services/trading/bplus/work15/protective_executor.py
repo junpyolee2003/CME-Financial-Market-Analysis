@@ -39,7 +39,7 @@ class ProtectiveAction:
 def command_key(action: ProtectiveAction) -> str:
     raw="|".join((action.kind,action.contract,action.broker_order_no,
                   action.broker_position_id,action.position_side,
-                  str(action.quantity),action.reconciliation_id))
+                  str(action.quantity)))
     return hashlib.sha256(("WORK15_PROTECT_V1|"+raw).encode()).hexdigest()
 
 class ProtectiveExecutor:
@@ -75,7 +75,8 @@ class ProtectiveExecutor:
         else:
             if not action.broker_position_id or action.position_side not in ("BUY","SELL"):
                 raise ProtectiveExecutionBlocked("POSITION_ID_AND_SIDE_REQUIRED")
-            if block.get("BnsTpCode")!=("2" if action.position_side=="BUY" else "1"):
+            # LS: 1=SELL, 2=BUY. Closing a long must SELL, never add a long.
+            if block.get("BnsTpCode")!=("1" if action.position_side=="BUY" else "2"):
                 raise ProtectiveExecutionBlocked("EXIT_MUST_REVERSE_HELD_SIDE")
             if block.get("OrdQty")!=action.quantity:
                 raise ProtectiveExecutionBlocked("EXIT_QUANTITY_MISMATCH")
@@ -87,3 +88,4 @@ class ProtectiveExecutor:
         # checks and halts after each attempted remote command.
         return await self.adapter.execute_with_attested_gate(
             operation, command_key(action), sdk_block, gate=admission)
+

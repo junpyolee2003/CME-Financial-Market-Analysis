@@ -47,4 +47,18 @@ class Ledger:
         r=self.db.execute("SELECT value FROM state WHERE key='circuit'").fetchone();return json.loads(r[0]) if r else None
     def trip(self,reason):
         with self.lock:self.db.execute("INSERT INTO state(key,value) VALUES('circuit',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(canonical(dict(status='OPEN',reason=reason)),))
+    def recover_known_internal_error(self,evidence):
+        # Caller must verify live broker-flat, accepted fresh bars, and the
+        # repaired service in this process. Never clear a different fault.
+        with self.lock:
+            self.db.execute('BEGIN IMMEDIATE')
+            try:
+                row=self.db.execute("SELECT value FROM state WHERE key='circuit'").fetchone()
+                if not row or json.loads(row[0])!={'status':'OPEN','reason':'INTERNAL_SERVICE_ERROR'}:
+                    raise ValueError('ONLY_KNOWN_INTERNAL_SERVICE_ERROR_RECOVERABLE')
+                self.db.execute("INSERT INTO state(key,value) VALUES('last_internal_error_recovery',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(canonical(evidence),))
+                self.db.execute("DELETE FROM state WHERE key='circuit' AND value=?",(row[0],))
+                self.db.execute('COMMIT')
+            except Exception:self.db.execute('ROLLBACK');raise
     def close(self):self.db.close()
+

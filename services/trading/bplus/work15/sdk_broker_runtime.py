@@ -1,0 +1,244 @@
+"""One SDK consumer inside work15-ai; PG remains the only NEW-entry owner.
+
+Reuses the receiver's actual DEMO token through SDK 2.0.6's supported provider.
+No login/secret refresh, extra systemd service or competing entry dispatcher.
+Private raw account/password blocks are never persisted or returned by HTTP.
+"""
+from __future__ import annotations
+import asyncio, hashlib, importlib, json, os, time, math
+from datetime import datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+from .ls_broker_command_journal import BrokerCommandJournal
+from .ls_broker_tc_recovery import TCReceiptStore
+from .shared_demo_token import consume
+from .fill_protection import FillProtection
+
+TRS=('CIDBQ01500','CIDBQ03000','CIDBQ01800','CIDBQ02400')
+
+def asdict(value):
+    return value.model_dump(mode='python',exclude_unset=True) if hasattr(value,'model_dump') else value
+
+def page_evidence(pages, *, expected_account_hash):
+    """Unknown/no-data codes are never proof of a flat account."""
+    rows=[];accounts=[];errors=[]
+    if not isinstance(pages,list) or not pages:raise ValueError('SDK_PAGES_MISSING')
+    for page in pages:
+        p=asdict(page)
+        if not isinstance(p,dict):raise ValueError('SDK_PAGE_SHAPE_INVALID')
+        h=asdict(p.get('header')) or {};b=asdict(p.get('block1')) or {}
+        if (p.get('status_code')!=200 or str(p.get('rsp_cd','')) not in ('00000','00001','00136')
+            or p.get('error_msg') or not isinstance(p.get('block2'),list)):
+            errors.append('BROKER_RESPONSE_NOT_AUTHORITATIVE')
+        account=str(b.get('AcntNo','')).strip()
+        if not account:errors.append('BROKER_ACCOUNT_ECHO_MISSING')
+        else:accounts.append(hashlib.sha256(account.encode()).hexdigest())
+        rows.extend(asdict(r) for r in p.get('block2',[]) if isinstance(asdict(r),dict))
+    last=asdict(pages[-1]);header=asdict(last.get('header')) or {}
+    # SDK occurs_complete alone accepts some no-data patterns. Demand success,
+    # an actual terminal header, and explicit matching account independently.
+    if str(header.get('tr_cont','')).upper()!='N':errors.append('BROKER_PAGES_NOT_TERMINAL')
+    if not expected_account_hash:errors.append('EXPECTED_ACCOUNT_HASH_NOT_CONFIGURED')
+    if len(accounts)!=len(pages) or any(a!=expected_account_hash for a in accounts):
+        errors.append('BROKER_ACCOUNT_SCOPE_UNVERIFIED')
+    return rows,sorted(set(errors))
+
+def blocks(contract,date):
+    def model(tr,**values):
+        m=importlib.import_module(f'programgarden_finance.ls.overseas_futureoption.accno.{tr}.blocks')
+        return getattr(m,tr+'InBlock1')(**values)
+    filters=dict(IsuCodeVal=contract,OrdStatCode='0',BnsTpCode='0',QryTpCode='1',
+                 OrdPtnCode='00',OvrsDrvtFnoTpCode='F')
+    return {'CIDBQ01500':model('CIDBQ01500',QryDt='',BalTpCode='2'),
+            'CIDBQ03000':model('CIDBQ03000',TrdDt=''),
+            'CIDBQ01800':model('CIDBQ01800',OrdDt=date,**filters),
+            'CIDBQ02400':model('CIDBQ02400',QrySrtDt=date,QryEndDt=date,ThdayTpCode='0',**filters)}
+
+class SDKBrokerRuntime:
+    def __init__(self,root,contract='MNQZ26',*,session_factory=None,entry_active=lambda:False):
+        self.root=Path(root);self.contract=contract;self.factory=session_factory
+        self.entry_active=entry_active
+        self.token_path=self.root/'data/runtime/competition2026/work15_demo_token.json'
+        self.journal=None;self.session=None;self.real=None;self.fill_manager=None
+        self.snapshot=None;self.tc_counts={k:0 for k in ('TC1','TC2','TC3')};self.tc_ack=False
+        self.integrity_fault=False;self.protection_task_running=False;self.paper=None;self.protection_task=None
+        self.report={'status':'NOT_CONNECTED','blockers':['BROKER_RUNTIME_NOT_STARTED']}
+        self.last_poll=0.;self.expected=os.environ.get('WORK15_EXPECTED_ACCOUNT_SHA256','')
+        self.shared_token_hash=None
+    def status(self):
+        result=dict(self.report)
+        result['tc_counts']=dict(self.tc_counts)
+        result['entry_execution_owner']='PROGRAMGARDEN'
+        result['cloud_entry_order_transport']=False
+        result['tc_subscription_acknowledged']=self.tc_ack
+        result['protective_supervisor_running']=self.protection_task_running
+        result['protective_dispatch']=self.paper.status if self.paper else 'NOT_CONNECTED'
+        result['execution_permitted']=False
+        if self.last_poll and time.monotonic()-self.last_poll>30:
+            result.update(status='STALE',blockers=['BROKER_EVIDENCE_STALE'])
+        return result
+    async def connect(self):
+        # Verify a usable receiver token before acquiring the journal owner.
+        self.shared_token_hash=hashlib.sha256(consume(self.token_path)[0].encode()).hexdigest()
+        if self.journal is None:
+            self.journal=BrokerCommandJournal(self.root/'data/runtime/competition2026/work15_broker_command.sqlite')
+            self.fill_manager=FillProtection(self.journal,self.contract)
+            self.tc_store=TCReceiptStore(self.journal)
+        if self.factory is None:
+            from programgarden_finance import LS
+            self.factory=LS
+        self.session=self.factory()
+        self.session.set_token_provider(provider=lambda **kwargs:consume(self.token_path))
+        # Provider branch consumes an existing token; no keys and no OAuth issuance.
+        ok=await asyncio.wait_for(self.session.async_login(
+            appkey=None,appsecretkey=None,paper_trading=True),timeout=10)
+        if ok is not True:raise ValueError('SHARED_DEMO_SDK_SESSION_FAILED')
+        self.real=self.session.overseas_futureoption().real()
+        await asyncio.wait_for(self.real.connect(),timeout=15)
+        for channel in self.tc_counts:
+            async def receive(response,name=channel):
+                try:
+                    body=asdict(getattr(response,'body',None)) or {}
+                    if not body:
+                        if str(getattr(response,'rsp_cd','')) in ('0','0000','00000'):
+                            self.tc_ack=True
+                        else:raise ValueError('TC_SUBSCRIPTION_NOT_ACKNOWLEDGED')
+                        return
+                    # Other instruments are not silently reclassified as MNQ.
+                    if str(body.get('is_cd','')).strip()!=self.contract:return
+                    if name=='TC3' and body.get('svc_id')!='CH01':return
+                    fresh=self.tc_store.capture(name,response)
+                    if fresh:self.tc_counts[name]+=1
+                    if name=='TC3':self.fill_manager.capture_tc3(body)
+                except Exception:
+                    self.journal.latch()
+                    self.integrity_fault=True
+                    self.report={'status':'BLOCKED','blockers':['BROKER_TC_INTEGRITY_FAILED']}
+            getattr(getattr(self.real,channel)(),'on_'+channel.lower()+'_message')(receive)
+        from .paper_execution import PaperExecution
+        self.paper=PaperExecution(self)
+        self.protection_task=asyncio.create_task(self.paper.supervise())
+        self.report={'status':'CONNECTED_READ_ONLY','blockers':['BROKER_INITIAL_RECONCILIATION_PENDING']}
+    async def poll(self):
+        if self.snapshot:self.snapshot['verified']=False
+        shared_hash=hashlib.sha256(consume(self.token_path)[0].encode()).hexdigest()
+        if shared_hash!=self.shared_token_hash:
+            if await self.session.async_ensure_token(force_refresh=True) is not True:
+                raise ValueError('SHARED_DEMO_SDK_TOKEN_REFRESH_FAILED')
+            self.shared_token_hash=shared_hash
+        # Only an already signed operator release may supply account scope.
+        # Otherwise require existing local expected-account configuration.
+        if not self.expected:
+            try:
+                from .paper_release import load
+                self.expected=load()[1]['account_sha256']
+            except (ValueError,OSError):pass
+        # Broker trade date comes from the actual quote, not the PC calendar.
+        market=self.session.overseas_futureoption().market()
+        m=importlib.import_module('programgarden_finance.ls.overseas_futureoption.market.o3105.blocks')
+        quote=await asyncio.wait_for(market.o3105(m.O3105InBlock(symbol=self.contract)).req_async(),timeout=10)
+        raw=asdict(quote)
+        if raw.get('status_code')!=200 or raw.get('rsp_cd')!='00000':raise ValueError('BROKER_QUOTE_FAILED')
+        quote=asdict(raw.get('block')) or {}
+        from .ovc_primary import validate_master
+        now=datetime.now(timezone.utc)
+        validate_master(quote,self.contract,now,now,require_entry_window=False)
+        date=str(quote.get('DlDt',''))
+        datetime.strptime(date,'%Y%m%d')
+        active_dates={date}
+        if self.paper:
+            active_dates.update(r[0] for r in self.journal.db.execute('SELECT DISTINCT s.trade_date FROM work15_command_scope s JOIN work15_protection_consent p ON p.command_id=s.command_id WHERE p.closed=0'))
+        if len(active_dates)>2:raise ValueError('ACTIVE_BROKER_DATE_SCOPE_REQUIRES_REVIEW')
+        calls=blocks(self.contract,date);all_rows={};errors=[];summaries={}
+        calls['CIDBQ02400'].QrySrtDt=min(active_dates)
+        for tr in TRS:
+            requests=[blocks(self.contract,d)[tr] for d in sorted(active_dates)] if tr=='CIDBQ01800' else [calls[tr]]
+            rows=[];reasons=[];pages=[]
+            for body in requests:
+                request=getattr(self.session.overseas_futureoption().accno(),tr)(body=body)
+                replies=await asyncio.wait_for(request.occurs_req_async(delay=1,max_pages=10),timeout=25)
+                part,issues=page_evidence(replies,expected_account_hash=self.expected)
+                rows.extend(part);reasons.extend(issues);pages.extend(replies)
+                await asyncio.sleep(1.05)
+            ident={'CIDBQ01500':'PosNo','CIDBQ01800':'OvrsFutsOrdNo','CIDBQ02400':'OvrsFutsExecNo'}.get(tr)
+            required={
+                'CIDBQ01500':{'IsuCodeVal','BnsTpCode','BalQty','PchsPrc','PosNo'},
+                'CIDBQ03000':{'CrcyObjCode','EvalAssetAmt'},
+                'CIDBQ01800':{'OvrsFutsOrdNo','IsuCodeVal','OrdDt','OrdQty','ExecQty','CancQty','RjtQty'},
+                'CIDBQ02400':{'OvrsFutsOrdNo','IsuCodeVal','OrdDt','ExecQty'},
+            }[tr]
+            if any(not required<=set(r) for r in rows):reasons.append('BROKER_REQUIRED_ROW_FIELDS_NOT_REPORTED')
+            if tr=='CIDBQ02400':
+                # The all-status detail query can include unfilled orders.
+                # They are not executions; zero must actually be reported.
+                rows=[r for r in rows if 'ExecQty' in r and r['ExecQty']>0]
+                if any('AbrdFutsExecPrc' not in r for r in rows):reasons.append('BROKER_FILL_PRICE_NOT_REPORTED')
+            if ident and (any(not str(r.get(ident,'')).strip() for r in rows)
+                or len({(str(r.get('OrdDt',r.get('BaseDt',''))),str(r[ident])) for r in rows})!=len(rows)):
+                reasons.append('BROKER_ROW_IDENTITIES_NOT_UNIQUE')
+            all_rows[tr]=rows;errors.extend(tr+':'+e for e in reasons)
+            summaries[tr]={'pages':len(pages),'rows':len(rows),
+                'http_status':getattr(pages[-1],'status_code',None) if pages else None,
+                'response_code':str(getattr(pages[-1],'rsp_cd',''))[:12] if pages else '',
+                'verified':not reasons}
+        elapsed=(datetime.now(timezone.utc)-now).total_seconds()
+        cash=[r for r in all_rows['CIDBQ03000'] if r.get('CrcyObjCode')=='TOT(USD)']
+        if not cash:cash=[r for r in all_rows['CIDBQ03000'] if r.get('CrcyObjCode')=='USD']
+        if len(cash)!=1 or not math.isfinite(float(cash[0].get('EvalAssetAmt',0))) or float(cash[0].get('EvalAssetAmt',0))<=0:
+            errors.append('BROKER_POSITIVE_USD_EQUITY_NOT_REPORTED')
+        if elapsed>15:errors.append('BROKER_COLLECTION_WINDOW_TOO_WIDE')
+        if not await self.real.is_connected():
+            self.tc_ack=False;errors.append('BROKER_TC_SOCKET_DISCONNECTED')
+        if not self.tc_ack:errors.append('BROKER_TC_SUBSCRIPTION_ACK_MISSING')
+        if self.integrity_fault:errors.append('BROKER_TC_INTEGRITY_FAULT_LATCHED')
+        remote_orders={(str(r.get('OrdDt','')),str(r.get('OvrsFutsOrdNo',''))) for r in all_rows['CIDBQ01800']}
+        for number,scope in self.journal.db.execute("SELECT c.broker_id,s.trade_date FROM command c LEFT JOIN work15_command_scope s ON s.command_id=c.id WHERE c.state='ACK_NOT_FILL' AND c.broker_id IS NOT NULL"):
+            if scope is None:errors.append('LEGACY_ACK_DATE_SCOPE_UNKNOWN')
+            elif scope in active_dates and (scope,number) not in remote_orders:
+                errors.append('ACK_ORDER_NOT_PRESENT_IN_BROKER_HISTORY')
+        # Preserve actual private facts in memory only. No account/password echoes.
+        self.snapshot={'at':datetime.now(timezone.utc).isoformat(),'trade_date':date,
+                       'rows':all_rows,'quote':quote,'verified':False}
+        self.last_poll=time.monotonic()
+        if not errors:
+            self.fill_manager.reconcile(all_rows['CIDBQ01500'],all_rows['CIDBQ01800'],all_rows['CIDBQ02400'])
+            self.snapshot['verified']=True
+        self.report={'status':'BROKER_EVIDENCE_VERIFIED' if not errors else 'CONNECTED_EVIDENCE_BLOCKED',
+            'blockers':sorted(set(errors)),'tr_results':summaries,'observed_at':self.snapshot['at'],
+            'protection':self.fill_manager.status(),
+            'broker_confirmed_managed_order_count':len([1 for number,scope in self.journal.db.execute("SELECT c.broker_id,s.trade_date FROM command c JOIN work15_command_scope s ON s.command_id=c.id WHERE c.state='ACK_NOT_FILL'") if (scope,number) in remote_orders]) if not errors else None,
+            'unknown_commands':self.journal.state()['unknown_count']}
+    async def run(self):
+        try:
+            while True:
+                try:
+                    if self.session is None:await self.connect()
+                    await self.poll()
+                except asyncio.CancelledError:raise
+                except Exception as exc:
+                    code=str(exc) if type(exc) is ValueError and str(exc).replace('_','').isalnum() and str(exc).isupper() else type(exc).__name__.upper()
+                    self.report={'status':'BLOCKED','blockers':['BROKER_RUNTIME_'+code]}
+                    # Never refresh OAuth, transmit orders, or reset a circuit on a read failure.
+                await asyncio.sleep(5)
+        finally:
+            if self.protection_task:
+                self.protection_task.cancel()
+                try:await self.protection_task
+                except asyncio.CancelledError:pass
+            if self.real is not None:await self.real.close()
+            if self.journal is not None:self.journal.close()
+
+    def record_pg_ack(self,command_id,result):
+        if self.journal is None:raise ValueError('BROKER_OWNER_NOT_CONNECTED')
+        rows=result if isinstance(result,list) else [result]
+        if len(rows)!=1 or not isinstance(rows[0],dict):raise ValueError('SINGLE_ORDER_RESULT_REQUIRED')
+        row=rows[0]
+        if row.get('status') not in ('accepted','submitted') or not row.get('order_id'):
+            self.journal.latch();raise ValueError('PG_ORDER_OUTCOME_RECONCILIATION_REQUIRED')
+        old=self.journal.db.execute('SELECT state,broker_id FROM command WHERE id=?',(command_id,)).fetchone()
+        if old==('ACK_NOT_FILL',str(row['order_id'])):
+            return {'status':'BROKER_ACK_NOT_FILL','duplicate':True,'execution_permitted':False}
+        if old and old[0]=='ACK_NOT_FILL':
+            self.journal.latch();raise ValueError('PG_ORDER_ID_CONFLICT')
+        self.journal.record_reply(command_id,str(row['order_id']))
+        return {'status':'BROKER_ACK_NOT_FILL','execution_permitted':False}

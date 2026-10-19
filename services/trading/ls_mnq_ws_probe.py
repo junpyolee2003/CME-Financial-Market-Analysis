@@ -77,7 +77,7 @@ def parse_ovc(message: object, contract: str, now: datetime | None = None) -> di
     }
 
 
-def read_demo_token(key: str, secret: str, client: httpx.Client | None = None) -> str | None:
+def read_demo_token(key: str, secret: str, client: httpx.Client | None = None, *, on_token=None) -> str | None:
     """Request token without ever returning/logging it in script output."""
     if not key or not secret:
         return None
@@ -94,6 +94,12 @@ def read_demo_token(key: str, secret: str, client: httpx.Client | None = None) -
             return None
         data = response.json()
         token = data.get("access_token") if isinstance(data, dict) else None
+        if isinstance(token,str) and token and on_token is not None:
+            import time
+            seconds=data.get('expires_in')
+            if isinstance(seconds,str) and seconds.isascii() and seconds.isdigit():seconds=int(seconds)
+            if type(seconds) is not int or seconds<=300:return None
+            on_token(token,time.time()+seconds)
         return token if isinstance(token, str) and token else None
     except (httpx.HTTPError, ValueError):
         return None
@@ -229,3 +235,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
