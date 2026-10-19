@@ -6,7 +6,11 @@ cd "$(dirname "$0")/.."
  tests.test_work15_ls_durable_offline_engine \
  tests.test_work15_ls_restart_risk \
  tests.test_work15_ls_offline_execution \
- tests.test_work15_ls_order_boundary -v
+ tests.test_work15_ls_order_boundary \
+ tests.test_work15_shadow_safe_failure \
+ tests.test_work15_shadow_p0_diagnostic \
+ tests.test_work15_ls_broker_read_adapter \
+ tests.test_work15_readonly_orders_fills -v
 echo '=== P0 latest read-only snapshot (not part of P2 approval) ==='
 .venv-work15/bin/python -m scripts.work15_shadow_p0_diagnostic
 echo '=== P2 transport remains blocked ==='
