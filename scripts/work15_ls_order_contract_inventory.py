@@ -9,7 +9,15 @@ TRS=("CIDBT00100","CIDBT00900","CIDBT01000")
 def contract_for(tr,importer=importlib.import_module):
     if tr not in TRS:raise ValueError("ORDER_TR_NOT_ALLOWLISTED")
     try:
-        module=importer(f"programgarden_finance.ls.overseas_futureoption.order.{tr}.blocks")
+        module=None
+        for namespace in ("order","ord","trade","accno"):
+            try:
+                module=importer(f"programgarden_finance.ls.overseas_futureoption.{namespace}.{tr}.blocks")
+                break
+            except ImportError:
+                continue
+        if module is None:
+            raise ImportError("ORDER_MODEL_NAMESPACE_NOT_FOUND")
         classes={n:obj for n,obj in vars(module).items()
                  if n.startswith(tr) and hasattr(obj,"model_fields")}
         return {"tr":tr,"available":bool(classes),
