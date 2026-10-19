@@ -28,6 +28,28 @@ class Tests(unittest.TestCase):
   with self.assertRaises(ReconciliationBlocked):attest_read_snapshot(s)
  def test_reconcile_mismatch_fail_closed(self):
   with self.assertRaises(ReconciliationBlocked):reconcile(snap(pending=[{"client_id":"x","leaves_qty":1}]),{"pending":{},"positions":{}})
+ def test_duplicate_id_with_different_payload_locks_execution(self):
+  e=OfflineExecution()
+  e.submit("signal-0000000010","MNQZ26","BUY",1)
+  with self.assertRaises(SimulationBlocked):
+   e.submit("signal-0000000010","MNQZ26","SELL",1)
+  self.assertTrue(e.kill)
+ def test_fill_arriving_after_cancel_request(self):
+  e=OfflineExecution()
+  key="signal-0000000011"
+  e.submit(key,"MNQZ26","BUY",1)
+  e.acknowledge(key)
+  self.assertEqual(e.cancel(key),"CANCEL_PENDING")
+  self.assertEqual(e.fill(key,"late-fill-1",1),1)
+  self.assertEqual(e.orders[key].state,"FILLED")
+  self.assertEqual(e.cancel_ack(key),"FILLED")
+ def test_invalid_fill_id_cannot_mutate(self):
+  e=OfflineExecution()
+  key="signal-0000000012"
+  e.submit(key,"MNQZ26","BUY",1)
+  e.acknowledge(key)
+  with self.assertRaises(SimulationBlocked):e.fill(key,"",1)
+  self.assertEqual(e.orders[key].filled,0)
  def test_reconcile_verified_empty_snapshot(self):
   self.assertEqual(reconcile(snap(),{"pending":{},"positions":{}})["status"],"SNAPSHOT_RECONCILED")
 if __name__=="__main__":unittest.main()
