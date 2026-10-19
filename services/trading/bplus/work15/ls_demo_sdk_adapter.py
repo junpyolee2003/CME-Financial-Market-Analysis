@@ -17,10 +17,12 @@ ORDER_TRS={"NEW":"CIDBT00100","AMEND":"CIDBT00900","CANCEL":"CIDBT01000"}
 TC_CHANNELS=("TC1","TC2","TC3")
 
 class LSDEMOAdapter:
-    def __init__(self,journal:BrokerCommandJournal,session=None):
+    def __init__(self,journal:BrokerCommandJournal,session=None,event_sink=None):
         self.journal=journal
         self.session=session
         self.events_seen=[]
+        self.event_sink=event_sink
+        self.event_failures=0
     async def _order(self,op,client_id,block):
         tr=ORDER_TRS[op]
         # The journal write is allowed, but SDK dispatch is not.
@@ -91,14 +93,19 @@ class LSDEMOAdapter:
                 identity=[name]+[str(getattr(body,k,"") or "") for k in safe_fields]
                 digest=hashlib.sha256(json.dumps(identity,separators=(",",":")).encode()).hexdigest()
                 try:
+                    if self.event_sink is not None:
+                        self.event_sink(name,resp)
                     fresh=self.journal.event(name+":"+digest,digest)
                     if fresh:self.events_seen.append(name)
                     if fresh and callback:callback(name,resp)
-                except JournalBlocked:
+                except Exception:
                     self.journal.latch()
+                    self.event_failures+=1
             return receive
         for channel in TC_CHANNELS:
             getattr(getattr(real,channel)(),"on_"+channel.lower()+"_message")(wrapper(channel))
         await asyncio.sleep(seconds)
-        return {"status":"TC_READONLY_OBSERVATION_COMPLETE","counts":{n:self.events_seen.count(n) for n in TC_CHANNELS},
+        return {"status":"TC_READONLY_OBSERVATION_COMPLETE" if not self.event_failures else "TC_RECEIPT_INTEGRITY_BLOCKED",
+                "event_failure_count":self.event_failures,
+                "counts":{n:self.events_seen.count(n) for n in TC_CHANNELS},
                 "account_reconciled":False,"orders_sent":0,"execution_permitted":False}
