@@ -53,3 +53,17 @@ Frozen-model catalog: 360 case definitions; **85 Work14 base estimators** examin
 3. Independently attest MNQ broker time labels, actual completed bars, active contract/roll and 15-minute decision boundaries. Preserve the immutable staging archive.
 
 No re-training, no order execution, no service changes, no re-fetch of the historical snapshot in this closeout.
+
+## Parallel pre-warmup work (fixed scope; no refetch)
+
+A new read-only `scripts/work15_remaining_gates_audit.py` gathers current systemd service states and the already published SHADOW report without restarting any services. It independently checks that the token-protected loopback read-only route is *implemented in source*; this does NOT prove that the running service has `--serve-loopback`, that port 8771 is listening, or that ProgramGarden is connected.
+
+A test-only checker cannot resolve the three external stage-4 prerequisites: authentic intraday macro receive timestamps, equivalent FinancialJuice/Webull news coverage, and LS/CME chart clock plus current MNQ contract roll verification. Inference on the combined inputs remains blocked. Stage count remains **3/6** until actual runtime acceptance criteria pass. Existing price-only Work14 SHADOW remains automatic while awaiting the full 35 continuous 15-minute bars.
+
+One-time VM-only check (no refresh, no retrain):
+```bash
+cd ~/CME-Financial-Market-Analysis &&
+git pull --ff-only origin work15-programgarden-model-inference-20261018 &&
+.venv-work15/bin/python -m unittest tests.test_work15_remaining_gates_audit -v &&
+.venv-work15/bin/python -m scripts.work15_remaining_gates_audit
+```
