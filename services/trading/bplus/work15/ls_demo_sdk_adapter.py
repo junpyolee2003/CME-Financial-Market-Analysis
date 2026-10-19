@@ -43,7 +43,10 @@ class LSDEMOAdapter:
                 # No raw frames, account IDs, user IDs, or client keys printed.
                 body=getattr(resp,"body",None)
                 order_no=str(getattr(body,"ordr_no","") or "")
-                digest=hashlib.sha256((name+"|"+order_no+"|"+str(getattr(body,"ccls_no",""))).encode()).hexdigest()
+                safe_fields=("ordr_no","orgn_ordr_no","is_cd","ordr_tm","ordr_ccd",
+                             "ordr_q","cnfr_q","rfsl_cd","ccls_no","ccls_tm","ccls_q","ccls_prc")
+                identity=[name]+[str(getattr(body,k,"") or "") for k in safe_fields]
+                digest=hashlib.sha256(json.dumps(identity,separators=(",",":")).encode()).hexdigest()
                 try:
                     fresh=self.journal.event(name+":"+digest,digest)
                     if fresh:self.events_seen.append(name)
