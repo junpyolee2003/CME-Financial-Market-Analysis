@@ -55,7 +55,7 @@ class LSDEMOAdapter:
                     self.journal.latch()
             return receive
         for channel in TC_CHANNELS:
-            getattr(real,channel)().__getattribute__("on_"+channel.lower()+"_message")(wrapper(channel))
+            getattr(getattr(real,channel)(),"on_"+channel.lower()+"_message")(wrapper(channel))
         await asyncio.sleep(seconds)
         return {"status":"TC_READONLY_OBSERVATION_COMPLETE","counts":{n:self.events_seen.count(n) for n in TC_CHANNELS},
                 "account_reconciled":False,"orders_sent":0,"execution_permitted":False}
