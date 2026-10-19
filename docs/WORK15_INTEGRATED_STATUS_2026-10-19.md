@@ -1,0 +1,69 @@
+# Work15 integrated status and completion plan
+As-of: 2026-10-19. Scope: Github branch `work15-programgarden-model-inference-20261018`, Google VM `mnq-ai-forward` user-provided outputs, ProgramGarden SDK/workflow code and prior HTTP receipt. Not a live Cloud or ProgramGarden UI inspection.
+
+## Immutable reporting contract
+- Every subsequent Work15 report MUST contain: last evidence timestamp, GitHub/Cloud/ProgramGarden separate implementation vs live-verification status, six fixed-gate completions, one current blocker, next batch, and changes since last report.
+- Fixed legacy gate count: **3/6=50% (gates 1-3 complete; gates 4-6 incomplete)**. This is gate-passage fraction **not** lines-of-code or trading-readiness percentage. Never increase without dated new evidence.
+- Execution authorization: **FALSE**; real/demo orders **zero** in all observed probes. Order boundary is non-transmitting and NOT a broker adapter.
+- Never edit frozen models/ledger. Never expose keys, cash, order IDs or account numbers in logs.
+- Never promote healthy systemd into model inference success or ProgramGarden UI attestation.
+
+## GitHub confirmed by source fetch, 2026-10-19
+- `services/trading/bplus/work15/service.py`: FastAPI research inference with frozen model initialization and ledger; no order/account endpoints. Guarded to zero operational quantity.
+- `services/trading/bplus/work15/workflow.py`: SDK research-flow guard, validates time, schema, provenance and always outputs HOLD/zero quantity.
+- `services/trading/bplus/work15/ls_order_boundary.py`: stub refusing send/amend/cancel with PermissionError; even forged all-true evidence cannot enable transport. Tests included. **NOT an execution adapter**.
+- `scripts/work15_broker_readiness_audit.py`: read-only systemd+static-string checks and SHADOW JSON snapshot; booleans for missing live features are conservative defaults, not actual live broker interrogation.
+- `scripts/work15_remaining_gates_audit.py`: offline gate 4/5/6 check; explicit unsupported PIT.
+- SDK catalog and schemas: CIDBQ01500, CIDBQ03000, CIDBQ01800, CIDBQ02400; actual calls only first two. CIDBT00100/00900/01000 are identified but no transport implemented.
+- Tests: 12 passed on VM 2026-10-19 06:18 UTC. These are focused offline unit tests, NOT integration proof.
+
+## Google Cloud observed by user VM output 2026-10-19 06:18 UTC
+- Systemd **active**: work15-research-shadow, work15-shadow-receiver, work15-ai, work15-research-readonly.
+- Latest audited SHADOW file: `status=BLOCKED`; timestamp absent; `model_inference_executed=false`; `m15_warmup={}`. Prior separate warmup snapshot was 26/35; **not evidence of current 35/35**. Diagnose reporter path/schema/runtime logs in one batch rather than assume model warmed.
+- OAuth demo token was observed; o3101 success with 597 symbols including MNQZ26, MNQH27, MNQM27, MNQU27. Listing does not establish correct active tradable roll.
+- CIDBQ03000: HTTP200 rsp_cd 00136, 5 rows; SDK explicitly accommodates 00136, but full header+account attestation not completed.
+- CIDBQ01500: HTTP200 rsp_cd 00707, 0 rows; absence of holdings NOT established.
+- No real/demo order call attempted. No known reliable authoritative order/fill/position reconciliation or cancel/kill verification.
+- Prior TLS 401 unauthenticated/200 authenticated and API journal HTTP200 were user-observed, **not** interactive ProgramGarden UI execution evidence.
+- Running services do not establish workload freshness, uptime SLA or journal integrity.
+
+## ProgramGarden
+- Repo workflow is research-only. Current expected guard: HOLD / operational_quantity 0 / execution_permitted false.
+- HTTP receipt supports endpoint integration; interactive ProgramGarden browser UI, workflow graph deployed version, saved node credentials, run history, and end-to-end node execution are NOT independently inspected this session.
+- Do NOT claim completed ProgramGarden automation/real trading.
+
+## Fixed six-gate scoreboard
+| Gate | Name | State | Required evidence to pass |
+|---|---|---|---|
+| 1 | Cloud environment and secrets | PASS | Prior VM and secret-handling probes |
+| 2 | Dependencies / runtime recoveries | PASS | Prior environment fixes and execution |
+| 3 | Macro, market, official news ingestion | PASS_WITH_DOCUMENTED_EXCEPTIONS | ALFRED 11, market DGS20/ZW/SKEW/MOVE and 35 official Fed RSS; BLS 403 and source differences recorded |
+| 4 | Point-in-time receipt and broker clock/roll | BLOCKED | Original intraday release receipts, frozen-source news equivalence, provider clock and active contract independently established |
+| 5 | Frozen-model feature parity, first live SHADOW inference | BLOCKED | Last-complete 15m bar, 35/35+ bars as required, inference=TRUE with matching feature/model hashes; multi-source PIT separate |
+| 6 | Production-equivalent integration | PARTIAL/BLOCKED | Live ProgramGarden workflow evidence, broker entitlement, order/fill/position reconciliation, broker adapter and risk/cancel/kill test |
+
+## Prioritized execution batches (no tiny repetitive SSH loops)
+**Batch A: Evidence snapshot + SHADOW unblock + ProgramGarden HTTP status (read-only).**
+Capture git commit, four service health and restart loops, latest SHADOW JSON and journal messages with tokens/account data redacted, research endpoint authenticated metadata only and selected model hashes, PG workflow run proof from ProgramGarden UI or exported run history. Clarify stale/wrong-path status before assuming warmup failed.
+Acceptance: first frozen price-only SHADOW inference observed with provenance; where blocked, dated cause recorded. No write to frozen assets.
+
+**Batch B: Demo broker read reconciliation and clock/roll (read-only).**
+Use SDK-authorized exact contracts, dates and defaults; no guessed request values. Check CIDBQ01500 empty-data semantics via safe local classifier, CIDBQ03000 response header; CIDBQ01800 and CIDBQ02400 orders/fills, pagination, consistent quantity/IDs with masking; verify LS provider clock, market calendar, actual near/next contract and roll.
+Acceptance: authoritative position, cash, pending orders and fills attested or documented hard blocker.
+
+**Batch C: Build testable LS simulator adapter, not direct LIVE enablement.**
+Build broker transport behind disabled-by-default feature gate. Deterministic dry-run simulator for new/amend/cancel, idempotency/replay, partial fill, cancel race, reconnect/reconcile, risk daily drawdown, position sizing, timeouts, kill-switch, emergency flat, append-only masked journal. Test comprehensive failure scenarios without actual orders. Never write token/order secrets to git.
+Acceptance: simulator passes offline integration and code review; `execution_permitted=False` stays.
+
+**Batch D: Approved paper trading handshake and final acceptance.**
+After confirmed contest API permission and user explicit approval of an order test, run bounded one-order paper smoke if safe; test acknowledgement, fill and cancel/exit controls; compare broker vs local ledger; ensure PG sends only validated approval signals. No real money and no bypass of gate.
+Acceptance: objectively demonstrated workflow end-to-end on approved demo account, fail-closed on all unsafe states.
+
+**Batch E: Multi-source historical fidelity (separate from price-only demo).**
+Resolve intraday vintage receipt evidence, source-equivalent FinancialJuice/Webull news, historical price/feature equivalence; do NOT refit frozen models. This is not implied by a successful price-only demo smoke.
+
+## Most urgent issue
+At 06:18 UTC four services were active but SHADOW report was BLOCKED with missing observation timestamp. Diagnose this and first inference before any claim the research loop is producing fresh decisions.
+
+## Reporting template
+`[asof UTC] | Gate pass 3/6 (50%, unchanged/changed + evidence) | GitHub: ... | Cloud: ... | ProgramGarden: ... | First inference: ... | Broker: ... | Orders: 0 | Blocker: ... | Next batch: ...`
