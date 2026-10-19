@@ -67,3 +67,24 @@ git pull --ff-only origin work15-programgarden-model-inference-20261018 &&
 .venv-work15/bin/python -m unittest tests.test_work15_remaining_gates_audit -v &&
 .venv-work15/bin/python -m scripts.work15_remaining_gates_audit
 ```
+
+## 2026-10-19 — ProgramGarden research-only proof via server-side logs
+
+The isolated 8771 GET handler logs `WORK15_RESEARCH_HTTP status=... route=summary safe_report=true|false` to its own systemd journal. No credentials, headers, JSON response bodies or client IPs logged. Existing 8765 and the active price-only SHADOW remain unchanged. Exact third-party client identity cannot be proven from these entries alone; a 200 entry occurring immediately after a manually triggered **research-only** workflow is evidence of an authorized request but not a substitute for ProgramGarden's own execution history.
+
+First deploy the already committed code and restart ONLY the new read-only service:
+```bash
+cd ~/CME-Financial-Market-Analysis &&
+git pull --ff-only origin work15-programgarden-model-inference-20261018 &&
+.venv-work15/bin/python -m unittest tests.test_work15_readonly_api -v &&
+sudo systemctl restart work15-research-readonly.service &&
+sudo systemctl is-active work15-research-readonly.service &&
+date -u +'%Y-%m-%dT%H:%M:%SZ'
+```
+
+Then manually execute only saved `Work15 Research Monitor` (never the trading workflow) once. After it finishes, read:
+```bash
+sudo journalctl -u work15-research-readonly.service --since '5 minutes ago' --no-pager -o short-iso | grep WORK15_RESEARCH_HTTP
+```
+
+The desired result is `status=200 route=summary safe_report=true`. A 200 confirms the backend served authenticated JSON; it does not prove the frontend transformation/display without its own execution output. If there is no 200, check the request node's credential, HTTP outcome and whether ProgramGarden actually ran. Do not echo secrets or repeat provider fetches.
