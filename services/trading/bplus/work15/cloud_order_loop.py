@@ -16,6 +16,7 @@ from .research_order_bridge import (
 )
 from .ls_demo_sdk_adapter import LSDEMOAdapter
 from .ls_live_admission import LiveAdmission
+from .protective_supervision import BrokerProtectionSnapshot, protective_disposition
 
 
 class TradingLoopBlocked(PermissionError):
@@ -28,6 +29,7 @@ class BrokerExecutionInputs:
     sdk_order_block: Any
     side_codes: Mapping[str, str]
     admission: LiveAdmission
+    protective_snapshot: BrokerProtectionSnapshot | None = None
 
 
 class Work15CloudOrderLoop:
@@ -74,6 +76,14 @@ class Work15CloudOrderLoop:
             raise TradingLoopBlocked("PAPER_OPERATOR_RELEASE_REQUIRED")
         if evidence.admission.expected_contract != self.expected_contract:
             raise TradingLoopBlocked("BROKER_CONTRACT_MISMATCH")
+        # NEW entries must not fire with any unverified or existing exposure.
+        if evidence.protective_snapshot is None:
+            raise TradingLoopBlocked("BROKER_PROTECTION_SNAPSHOT_REQUIRED")
+        supervision = protective_disposition(control_active=True, evidence=evidence.protective_snapshot)
+        if not supervision["confirmed_flat"]:
+            raise TradingLoopBlocked("FLAT_POSITION_AND_ORDERS_NOT_ATTESTED")
+        if self.adapter.journal.state()["kill"] is not False or self.adapter.journal.state()["unknown_count"]:
+            raise TradingLoopBlocked("BROKER_COMMAND_JOURNAL_BLOCKED")
         self._assert_active(generation)
         return await submit_candidate(
             candidate,
