@@ -94,7 +94,7 @@ def research_cycle(token,root,archive=DEFAULT_ARCHIVE,*,client_factory=httpx.Cli
     b={r["local_date"]+r["local_time"]:r for r in history_second}
     # Still-forming head bars can change between reads. Older data cannot.
     mature_a={k:v for k,v in a.items() if (first_at-chart_time(v)).total_seconds()>=120}
-    mature_b={k:v for k,v in b.items() if (second_at-chart_time(v)).total_seconds()>=120}
+    mature_b={k:v for k,v in b.items() if (first_at-chart_time(v)).total_seconds()>=120}
     if set(mature_a)!=set(mature_b):
         raise ValueError("HISTORICAL_REST_MATURE_PAGE_SET_CHANGED")
     for label in mature_a:
@@ -201,10 +201,10 @@ def main():
             "status","reason","overlap_checked","overlap_conflicted","first_conflicts",
             "research_prediction","prediction_diagnostics","latest_feature_time",
             "candidate_cases","compatible_cases","invalid_feature_frequency",
-            "case_status_counts","stable_reread_bars",
+            "case_status_counts","m15_warmup","stable_reread_bars",
             "observed_at_utc","execution_permitted")},ensure_ascii=False),flush=True)
         if not a.loop:
-            return 0 if report.get("status")=="MODEL_INPUT_COMPATIBILITY_AUDITED" else 1
-        time.sleep(max(1,60-(time.monotonic()-begun)))
+            return 0 if report.get("status") in ("MODEL_INPUT_COMPATIBILITY_AUDITED","WAITING_FOR_M15_WARMUP") else 1
+        time.sleep(max(1,(900 if report.get("status")=="WAITING_FOR_M15_WARMUP" else 60)-(time.monotonic()-begun)))
 if __name__=="__main__":
     raise SystemExit(main())
