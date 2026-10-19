@@ -1,7 +1,8 @@
-"""Read-only, always-on LS DEMO OVC diagnostic receiver. Never calls Work15 observations/order endpoints.
+"""Existing LS DEMO OVC receiver and fail-closed completed-minute ingestion.
 
-On restart all partial bars are discarded. Output is metadata/candidate only;
-a candidate is NOT an independently certified completed MNQ observation.
+The existing receiver is the sole OAuth issuer. o3103 remains a diagnostic
+comparison; OVC admission requires explicit clock/contract/continuity checks.
+No order endpoint is called by this process.
 """
 import argparse
 import asyncio
@@ -13,17 +14,17 @@ import os
 from pathlib import Path
 import websockets
 import httpx
-from services.trading.ls_mnq_history import fetch_page
+from services.trading.ls_mnq_history import fetch_page,HistoryError
 from services.trading.bplus.work15.minute_chart_bridge import crosscheck
 from services.trading.bplus.work15.market_evidence_bridge import stage_market_match
 from services.trading.ls_mnq_ws_probe import read_demo_credentials,read_demo_token,subscription,DEMO_WS_URL
 from services.trading.bplus.minute_diagnostics import MinuteDiagnostics
 from services.trading.bplus.work15.ovc_primary import observation,ObservationOutbox
-from services.trading.bplus.work15.shared_demo_token import publish
+from services.trading.bplus.work15.shared_demo_token import publish,token_path,consume
 
 log=logging.getLogger("work15.Receiver")
 ROOT=Path(__file__).resolve().parents[1]
-TOKEN_PATH=ROOT/'data/runtime/competition2026/work15_demo_token.json'
+TOKEN_PATH=token_path(ROOT)
 
 async def primary_observation(candidate,contract,token):
     """Runs outside the WS receive loop: HTTP must never delay tick receipt."""
@@ -39,7 +40,7 @@ async def primary_observation(candidate,contract,token):
             if reply.status_code!=200 or str(data.get('rsp_cd','')) not in ('0','0000','00000'):
                 raise ValueError('MNQ_MASTER_READ_FAILED')
             row=observation(candidate,data['o3105OutBlock'],master_received_at=meta_received,now=now())
-            outbox=ObservationOutbox(ROOT/'data/runtime/competition2026/work15_ovc_outbox.sqlite')
+            outbox=ObservationOutbox(TOKEN_PATH.parent/'work15_ovc_outbox.sqlite')
             outbox.stage(row)
             api_token=os.environ.get('WORK15_SERVICE_TOKEN','')
             if len(api_token)<32:raise ValueError('AI_RECEIVER_AUTH_NOT_CONFIGURED')
@@ -79,7 +80,7 @@ async def compare_candidate(candidate,contract,token):
             await delayed_chart_comparison(candidate,contract,token)
     except Exception as exc:
         print(json.dumps({'event':'MINUTE_CHART_CROSSCHECK','status':'BLOCKED',
-            'reason':'CHART_READ_FAILED','error_class':type(exc).__name__,'execution_permitted':False}),flush=True)
+            'reason':str(exc) if isinstance(exc,HistoryError) else 'CHART_READ_FAILED','error_class':type(exc).__name__,'execution_permitted':False}),flush=True)
 
 def now():
     return datetime.now(timezone.utc)
@@ -101,12 +102,26 @@ async def delayed_chart_comparison(candidate, contract, token):
 
 async def run(contract="MNQZ26"):
     d=MinuteDiagnostics(contract,strict_clock=os.environ.get('WORK15_OVC_PRIMARY')=='1')
+    print(json.dumps({'event':'RECEIVER_RUNTIME','source':str(Path(__file__).resolve()),
+        'shared_token_file':str(TOKEN_PATH),'ovc_primary_enabled':d.strict_clock,
+        'execution_permitted':False}),flush=True)
     retry=2
     while True:
         try:
+            # Check the actual service mount namespace before OAuth issuance.
+            # Never loop issuing tokens when the shared token cannot be written.
+            import tempfile
+            TOKEN_PATH.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+            fd,probe=tempfile.mkstemp(dir=TOKEN_PATH.parent,prefix='.write_probe_')
+            os.close(fd);os.unlink(probe)
             key,secret=read_demo_credentials()
-            token=await asyncio.to_thread(read_demo_token,key,secret,
-                on_token=lambda value,expiry:publish(TOKEN_PATH,value,expiry))
+            try:
+                token,expiry=consume(TOKEN_PATH)
+            except ValueError as exc:
+                if str(exc) not in ('SHARED_DEMO_TOKEN_FILE_MISSING','SHARED_DEMO_TOKEN_EXPIRED'):raise
+                token=await asyncio.to_thread(read_demo_token,key,secret,
+                    on_token=lambda value,expiry:publish(TOKEN_PATH,value,expiry))
+                if token:token,expiry=consume(TOKEN_PATH)
             if not token:
                 raise RuntimeError("DEMO_TOKEN_UNAVAILABLE")
             async with websockets.connect(DEMO_WS_URL,open_timeout=15,close_timeout=3,
@@ -143,6 +158,8 @@ async def run(contract="MNQZ26"):
                     except asyncio.TimeoutError:
                         pass
                     stamp=now()
+                    if stamp.timestamp()>=expiry-300:
+                        raise RuntimeError("SHARED_TOKEN_REFRESH_DUE")
                     if approved and (stamp-last_received).total_seconds()>30:
                         raise RuntimeError("FEED_SILENCE_RECONNECT")
                     end=stamp.replace(second=0,microsecond=0)
@@ -162,7 +179,13 @@ async def run(contract="MNQZ26"):
             raise
         except (Exception,) as exc:
             # Only fixed classifications; never print credentials, raw frames or exception content.
+            failed_path=getattr(exc,'filename',None)
+            token_file_error=(isinstance(exc,OSError) and failed_path is not None
+                              and Path(failed_path).parent==TOKEN_PATH.parent)
             print(json.dumps({"status":"DISCONNECTED_FAIL_CLOSED","error_class":type(exc).__name__,
+                              "file_role":"SHARED_DEMO_TOKEN" if token_file_error else None,
+                              "file_path":str(TOKEN_PATH) if token_file_error else None,
+                              "errno":exc.errno if isinstance(exc,OSError) else None,
                               "execution_permitted":False}),flush=True)
         d.reset()
         await asyncio.sleep(min(retry,60))

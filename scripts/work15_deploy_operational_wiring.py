@@ -3,7 +3,8 @@
 Never creates/activates a paper release, generates a signing key or sends an
 order. A known-error recovery request itself verifies live broker-flat first.
 """
-import getpass,hashlib,json,os,pathlib,re,subprocess,time,urllib.request,urllib.error
+import sys
+import getpass,hashlib,json,os,pathlib,re,subprocess,time,urllib.request,urllib.error,pwd
 from importlib.metadata import version
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
@@ -24,6 +25,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def main():
     os.chdir(ROOT)
+    sys.path.insert(0,str(ROOT))
     if os.geteuid()!=0:raise RuntimeError('LOCAL_SYSTEMD_ACCESS_REQUIRED')
     if version('programgarden-finance')!='2.0.6':raise RuntimeError('EXPECTED_FINANCE_SDK_2_0_6')
     for unit in UNITS:
@@ -43,8 +45,13 @@ def main():
     # Never restart an already-running protector over unknown/open exposure.
     # The original deployed source explicitly reported NOT_CONNECTED. For
     # subsequent applications require independently verified flat/no pending.
-    if before.get('protective_exit_executor')!='NOT_CONNECTED':
-        broker=before.get('broker_runtime',{})
+    broker=before.get('broker_runtime',{})
+    never_started=(broker.get('protective_supervisor_running') is False
+                   and broker.get('protective_dispatch')=='NOT_CONNECTED'
+                   and set(broker.get('blockers',[])) <= {
+                       'BROKER_RUNTIME_FILENOTFOUNDERROR','BROKER_RUNTIME_SHARED_DEMO_TOKEN_FILE_MISSING'}
+                   and bool(broker.get('blockers')))
+    if before.get('protective_exit_executor')!='NOT_CONNECTED' and not never_started:
         if (broker.get('status')!='BROKER_EVIDENCE_VERIFIED'
             or broker.get('protection',{}).get('status')!='FLAT_CONFIRMED'
             or broker.get('unknown_commands',1)!=0):
@@ -59,6 +66,18 @@ def main():
             expected=hashlib.sha256(account.encode()).hexdigest()
         del account
     runtime_dir=ROOT/'data/runtime/competition2026';runtime_dir.mkdir(parents=True,exist_ok=True)
+    # The old receiver unit has ProtectHome=read-only / ProtectSystem=strict.
+    # Permit only its dedicated token+outbox directory, not the repository.
+    receiver_dir=runtime_dir/'work15_receiver'
+    if receiver_dir.is_symlink():raise RuntimeError('RECEIVER_DIRECTORY_SYMLINK_REFUSED')
+    receiver_dir.mkdir(mode=0o700,exist_ok=True)
+    username=shell('systemctl','show','work15-shadow-receiver','--property=User','--value')
+    identity=pwd.getpwnam(username or 'root')
+    os.chown(receiver_dir,identity.pw_uid,identity.pw_gid);receiver_dir.chmod(0o700)
+    shared_token=receiver_dir/'work15_demo_token.json'
+    shared_setting='Environment="WORK15_SHARED_DEMO_TOKEN_FILE='+str(shared_token)+'"\n'
+    started=time.strftime('%Y-%m-%d %H:%M:%S UTC',time.gmtime())
+
     envfile=runtime_dir/'work15_receiver_ingest.env'
     if envfile.is_symlink():raise RuntimeError('ENV_FILE_SYMLINK_REFUSED')
     fd=os.open(envfile,os.O_WRONLY|os.O_CREAT|os.O_TRUNC|os.O_NOFOLLOW,0o600)
@@ -70,13 +89,30 @@ def main():
         p=parent/'work15-operational-wiring.conf'
         if p.is_symlink():raise RuntimeError('DROPIN_SYMLINK_REFUSED')
         p.write_text('[Service]\n'+content);p.chmod(0o644)
-    dropin('work15-shadow-receiver','EnvironmentFile="'+str(envfile)+'"\nEnvironment="WORK15_OVC_PRIMARY=1"\n')
+    dropin('work15-shadow-receiver','EnvironmentFile="'+str(envfile)+'"\nEnvironment="WORK15_OVC_PRIMARY=1"\n'
+        +shared_setting+'ReadWritePaths="'+str(receiver_dir)+'"\n')
     extra='Environment="WORK15_BROKER_READ_RUNTIME=1" "WORK15_ENTRY_DEPLOY_LOCK=1"\n'
     if expected:extra+='Environment="WORK15_EXPECTED_ACCOUNT_SHA256='+expected+'"\n'
-    dropin('work15-ai',extra)
+    dropin('work15-ai',extra+shared_setting+'ReadWritePaths="'+str(runtime_dir)+'"\n')
     shell('systemctl','daemon-reload')
     shell('systemctl','restart','work15-shadow-receiver')
     shell('systemctl','restart','work15-ai')
+    # Verify the restarted producer really uses the new environment, then
+    # wait for its publication rather than misclassifying HTTP health as SDK readiness.
+    running=environment('work15-shadow-receiver')
+    if (running.get('WORK15_OVC_PRIMARY')!='1'
+        or running.get('WORK15_SHARED_DEMO_TOKEN_FILE')!=str(shared_token)):
+        raise RuntimeError('RECEIVER_EFFECTIVE_ENVIRONMENT_MISMATCH')
+    for n in range(30):
+        if shared_token.exists():
+            # Validate privately; token values never reach stdout.
+            from services.trading.bplus.work15.shared_demo_token import consume
+            try:consume(shared_token)
+            except ValueError:time.sleep(1);continue
+            print('SHARED_DEMO_TOKEN_READY',str(shared_token),flush=True)
+            break
+        time.sleep(1)
+    else:print('SHARED_DEMO_TOKEN_NOT_PUBLISHED',str(shared_token),flush=True)
     # Wait once for startup then one complete receiver minute. No repeated
     # broker probes, training/model archive tests or other-service restarts.
     for n in range(30):
@@ -89,7 +125,9 @@ def main():
         time.sleep(1)
         if n%5==0:
             _,diag=request('/v1/programgarden/diagnostics')
-            if diag.get('operational_bar_count',0)>0:break
+            if diag.get('operational_bar_count',0)>0:
+                _,broker_state=request('/v1/broker/status')
+                if broker_state.get('broker',{}).get('status')=='BROKER_EVIDENCE_VERIFIED':break
     code,recovery=request('/v1/operations/recover-known-internal-error',{'expected_reason':'INTERNAL_SERVICE_ERROR'})
     print('KNOWN_ERROR_RECOVERY',code,json.dumps({k:recovery[k] for k in ('status','blockers') if k in recovery}),flush=True)
     for unit in UNITS:print('SERVICE',unit,shell('systemctl','is-active',unit))
@@ -97,12 +135,13 @@ def main():
         code,data=request(route)
         keep=('status','signal','reason','blockers','operational_bar_count','inference_present','inference_blockers','circuit_state','paper_blocker','execution_permitted','order_authorized','broker_runtime','broker','research_pipeline','control')
         print('RUNTIME',route,'HTTP',code,json.dumps({k:data[k] for k in keep if k in data},ensure_ascii=False),flush=True)
-    raw=shell('journalctl','-u','work15-shadow-receiver','-n','80','-o','cat','--no-pager')
+    raw=shell('journalctl','-u','work15-shadow-receiver','--since',started,'-n','100','-o','cat','--no-pager')
     for line in raw.splitlines():
         try:r=json.loads(line)
         except ValueError:continue
-        if not isinstance(r,dict) or r.get('event') not in ('OVC_PRIMARY_INGEST','MINUTE_DIAGNOSTIC','MINUTE_CHART_CROSSCHECK','MINUTE_CHART_RECHECK'):continue
-        keep=('event','status','reason','contract','start_at','end_at','messages','dual_clock_checked_messages','sum_trdq','totq_delta','differences','blockers','http_status','stream_fault_reasons')
+        if not isinstance(r,dict):continue
+        if r.get('event') not in ('RECEIVER_RUNTIME','OVC_PRIMARY_INGEST','MINUTE_DIAGNOSTIC','MINUTE_CHART_CROSSCHECK','MINUTE_CHART_RECHECK') and r.get('status')!='DISCONNECTED_FAIL_CLOSED':continue
+        keep=('event','status','reason','contract','start_at','end_at','messages','dual_clock_checked_messages','sum_trdq','totq_delta','differences','blockers','http_status','stream_fault_reasons','source','shared_token_file','ovc_primary_enabled','error_class','file_role','file_path','errno')
         print('RECEIVER',json.dumps({k:r[k] for k in keep if k in r}),flush=True)
     print('ORDERS_SENT_BY_DEPLOYMENT=0; EXISTING_RESEARCH_SERVICES_AND_CONTEST_LINK_PRESERVED')
 

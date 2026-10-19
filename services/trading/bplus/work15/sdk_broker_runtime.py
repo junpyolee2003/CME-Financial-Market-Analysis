@@ -11,7 +11,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from .ls_broker_command_journal import BrokerCommandJournal
 from .ls_broker_tc_recovery import TCReceiptStore
-from .shared_demo_token import consume
+from .shared_demo_token import consume,token_path
 from .fill_protection import FillProtection
 
 TRS=('CIDBQ01500','CIDBQ03000','CIDBQ01800','CIDBQ02400')
@@ -58,13 +58,13 @@ class SDKBrokerRuntime:
     def __init__(self,root,contract='MNQZ26',*,session_factory=None,entry_active=lambda:False):
         self.root=Path(root);self.contract=contract;self.factory=session_factory
         self.entry_active=entry_active
-        self.token_path=self.root/'data/runtime/competition2026/work15_demo_token.json'
+        self.token_path=token_path(self.root)
         self.journal=None;self.session=None;self.real=None;self.fill_manager=None
         self.snapshot=None;self.tc_counts={k:0 for k in ('TC1','TC2','TC3')};self.tc_ack=False
         self.integrity_fault=False;self.protection_task_running=False;self.paper=None;self.protection_task=None
         self.report={'status':'NOT_CONNECTED','blockers':['BROKER_RUNTIME_NOT_STARTED']}
         self.last_poll=0.;self.expected=os.environ.get('WORK15_EXPECTED_ACCOUNT_SHA256','')
-        self.shared_token_hash=None
+        self.shared_token_hash=None;self.connected=False
     def status(self):
         result=dict(self.report)
         result['tc_counts']=dict(self.tc_counts)
@@ -74,6 +74,7 @@ class SDKBrokerRuntime:
         result['protective_supervisor_running']=self.protection_task_running
         result['protective_dispatch']=self.paper.status if self.paper else 'NOT_CONNECTED'
         result['execution_permitted']=False
+        result['shared_token_file']=str(self.token_path)
         if self.last_poll and time.monotonic()-self.last_poll>30:
             result.update(status='STALE',blockers=['BROKER_EVIDENCE_STALE'])
         return result
@@ -93,6 +94,14 @@ class SDKBrokerRuntime:
         ok=await asyncio.wait_for(self.session.async_login(
             appkey=None,appsecretkey=None,paper_trading=True),timeout=10)
         if ok is not True:raise ValueError('SHARED_DEMO_SDK_SESSION_FAILED')
+        await self.connect_tc()
+        from .paper_execution import PaperExecution
+        self.paper=PaperExecution(self)
+        self.protection_task=asyncio.create_task(self.paper.supervise())
+        self.connected=True
+        self.report={'status':'CONNECTED_READ_ONLY','blockers':['BROKER_INITIAL_RECONCILIATION_PENDING']}
+    async def connect_tc(self):
+        self.tc_ack=False
         self.real=self.session.overseas_futureoption().real()
         await asyncio.wait_for(self.real.connect(),timeout=15)
         for channel in self.tc_counts:
@@ -115,16 +124,17 @@ class SDKBrokerRuntime:
                     self.integrity_fault=True
                     self.report={'status':'BLOCKED','blockers':['BROKER_TC_INTEGRITY_FAILED']}
             getattr(getattr(self.real,channel)(),'on_'+channel.lower()+'_message')(receive)
-        from .paper_execution import PaperExecution
-        self.paper=PaperExecution(self)
-        self.protection_task=asyncio.create_task(self.paper.supervise())
-        self.report={'status':'CONNECTED_READ_ONLY','blockers':['BROKER_INITIAL_RECONCILIATION_PENDING']}
     async def poll(self):
         if self.snapshot:self.snapshot['verified']=False
         shared_hash=hashlib.sha256(consume(self.token_path)[0].encode()).hexdigest()
         if shared_hash!=self.shared_token_hash:
             if await self.session.async_ensure_token(force_refresh=True) is not True:
                 raise ValueError('SHARED_DEMO_SDK_TOKEN_REFRESH_FAILED')
+            # Existing protector stays alive but cannot dispatch against an
+            # unverified snapshot while TC is rebound to the refreshed token.
+            self.tc_ack=False
+            if self.real is not None:await self.real.close()
+            await self.connect_tc()
             self.shared_token_hash=shared_hash
         # Only an already signed operator release may supply account scope.
         # Otherwise require existing local expected-account configuration.
@@ -212,12 +222,19 @@ class SDKBrokerRuntime:
         try:
             while True:
                 try:
-                    if self.session is None:await self.connect()
+                    if not self.connected:await self.connect()
                     await self.poll()
                 except asyncio.CancelledError:raise
                 except Exception as exc:
                     code=str(exc) if type(exc) is ValueError and str(exc).replace('_','').isalnum() and str(exc).isupper() else type(exc).__name__.upper()
                     self.report={'status':'BLOCKED','blockers':['BROKER_RUNTIME_'+code]}
+                    if not self.connected:
+                        # A failed login/socket subscription must not leave a
+                        # half-initialized session that subsequent polls reuse.
+                        if self.real is not None:
+                            try:await self.real.close()
+                            except Exception:pass
+                        self.real=None;self.session=None;self.tc_ack=False
                     # Never refresh OAuth, transmit orders, or reset a circuit on a read failure.
                 await asyncio.sleep(5)
         finally:

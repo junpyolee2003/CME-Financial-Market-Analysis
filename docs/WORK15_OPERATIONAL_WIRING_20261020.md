@@ -97,3 +97,42 @@ ProgramGarden 동일 저장 버전 `a81f5ce1-8b24-4b59-b3e9-43df8e465d78`에서
 주문·체결·청산은 아직 확인되지 않았다. 배포의 주문 전송은 0건이어야 한다.
 원래 모델의 20일 자체 가격 문맥·5/15분 warmup 조건은 유지한다. 실제 과거 문맥이
 부족하면 HOLD한다. 저장된 연구 예측을 현재 운영 신호로 복사하지 않는다.
+
+## Shared-token deployment repair (after 1f59ef09f24b)
+
+The operator confirmed the original `data/runtime/competition2026/work15_demo_token.json`
+is absent. `SDKBrokerRuntime.connect()` consumes that file before constructing the
+SDK session/journal; this explains why a missing shared token blocks TC and protector
+startup. The tracked receiver systemd unit also has `ProtectHome=read-only` and
+`ProtectSystem=strict`; the previous drop-in did not grant writes for token publication
+or the OVC outbox. Effective VM behavior still requires the deployment result.
+
+The repair uses one explicit absolute `WORK15_SHARED_DEMO_TOKEN_FILE` for both
+existing services, under `data/runtime/competition2026/work15_receiver/`. Only this
+private receiver directory gets receiver `ReadWritePaths`; the AI service gets its
+existing competition runtime directory for the broker journal. Models/research files
+are not rewritten. Both services keep their existing Linux user. The token is produced
+only by the existing receiver's real OAuth callback, atomically mode 0600; no token,
+app key, app secret or invented runtime credential is committed or printed. A usable
+shared token is reused on reconnect. Expiry triggers the existing issuer, and the
+existing SDK consumer refreshes/rebinds TC without a second entry worker or protector.
+A failed partial SDK connection is closed before retry rather than reused as connected.
+
+The receiver first tests write access inside its actual systemd mount namespace,
+before issuing OAuth. Its startup event identifies the source path, shared-file path
+and strict OVC policy. A missing token now has the specific
+`SHARED_DEMO_TOKEN_FILE_MISSING` code and a non-secret path in broker status.
+The deployer validates the effective shared path/policy and actual private token file,
+then observes both OVC admission and broker reconciliation. Journal output is scoped
+to this deployment, so old `CHART_READ_FAILED` records do not prove a current failure.
+New chart failures retain fixed `HistoryError` classifications; chart disagreement
+remains diagnostic and cannot waive OVC clock/contract/volume/continuity checks.
+
+The existing PG project (76 nodes/77 edges), contest/account association, fixed signal
+API and frozen model releases are unchanged. `ENTRY_DEPLOY_LOCK=1` and signed paper
+consent requirements remain. Known INTERNAL_SERVICE_ERROR recovery still requires
+fresh admitted MNQ observations and independently verified flat/no-unknown broker
+state. HTTP 200, a TC subscription ACK and a running supervisor do not prove a fill
+or successful protective exit. These remain NOT_TESTED until a separately authorized
+DEMO order and real execution/exit evidence exist. PG lease expiry and model warmup
+are separate blockers; this repair does not manufacture heartbeats or historical bars.
