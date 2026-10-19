@@ -100,7 +100,7 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False):
             "checks":checks[:16],
             "research_prediction":prediction,
             "model_inference_executed":bool(prediction and prediction.get("status")=="HISTORICAL_RESEARCH_PREDICTION_UNATTESTED"),
-            "reason":"FULL_PREDICTION_NOT_EXECUTED_REQUIRES_EXPLICIT_MODEL_FEATURE_AND_PROVENANCE_REVIEW"}
+            "reason":("UNATTESTED_HISTORICAL_RESEARCH_ONLY_NO_TRADING" if prediction and prediction.get("status")=="HISTORICAL_RESEARCH_PREDICTION_UNATTESTED" else "FULL_PREDICTION_NOT_EXECUTED_OR_BLOCKED")}
 
 def main():
     parser=argparse.ArgumentParser()
