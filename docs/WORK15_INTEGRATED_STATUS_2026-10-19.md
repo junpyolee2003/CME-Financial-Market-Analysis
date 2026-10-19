@@ -111,3 +111,9 @@ At 06:18 UTC four services were active but SHADOW report was BLOCKED with missin
 - NEW 10 focused tests plus `scripts/work15_p1_p2_wire_event_acceptance.sh` single VM batch. GitHub code committed; new acceptance result not yet observed. Previously verified P2 durable safety remains intact.
 - Next remaining P1/P2 *real* blockers: exact LS enum and price/date semantics and raw TC event wire schema; authoritative broker account/order/fill snapshots and positions; streaming reconnect reconciliation; production-quality LS DEMO order transport, protective exit & cancel behavior. All remain blocked; never infer them from the simulator.
 - P3 ProgramGarden actual deployed UI/run history not attested, P4 gated; P5 multi-source PIT pending. Fixed six-gate count 3/6=50%, execution_permitted false.
+
+## P1/P2 order command outcome state — 2026-10-19
+- Latest reported Google Cloud acceptance: 28/28 OFFLINE PASS for wire and normalized TC event blocks. No actual SDK order dispatch, broker reconciliation, or real TC streaming.
+- New `ls_demo_command_coordinator.py` and tests: mock-executor-only order command state; record UNKNOWN *before* fake call, never automatically retry timeout/unknown outcome, distinguish fake acknowledgment from fill, conflicting idempotency ID latches stop, complete read snapshot never enables trading. This is NOT a DEMO order executor or durable transactional outbox.
+- New one-shot test script `scripts/work15_command_coordinator_acceptance.sh` awaits Google Cloud run. Do not describe new tests as passed until VM output.
+- P0 first shadow inference observed, P1 authoritative broker reconciliation still missing, P2 actual SDK submission/cancel/amend and raw TC stream still missing, P3 deployed ProgramGarden UI unverified, P4 trading blocked, P5 PIT incomplete. Fixed 3/6=50%, orders sent 0.
