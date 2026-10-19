@@ -7,7 +7,39 @@ from __future__ import annotations
 import argparse
 from http.server import ThreadingHTTPServer
 from pathlib import Path
-from scripts.work15_research_shadow import make_report_handler
+import hmac
+from http.server import BaseHTTPRequestHandler
+
+def make_report_handler(report_path,token):
+    """Self-contained GET-only endpoint, no imports from model or broker code."""
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self,format,*args):
+            return
+        def do_GET(self):
+            if self.path!="/v1/research/summary":
+                self.send_error(404)
+                return
+            expected=("Bearer "+token).encode()
+            provided=self.headers.get("Authorization","").encode()
+            if not hmac.compare_digest(provided,expected):
+                self.send_response(401)
+                self.send_header("Cache-Control","no-store")
+                self.end_headers()
+                return
+            try:
+                body=Path(report_path).read_bytes()
+                if len(body)>262144:raise ValueError("OVERSIZED_REPORT")
+            except (OSError,ValueError):
+                self.send_response(503)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type","application/json; charset=utf-8")
+            self.send_header("Cache-Control","no-store")
+            self.send_header("Content-Length",str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+    return Handler
 
 def main():
     p=argparse.ArgumentParser()
