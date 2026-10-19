@@ -8,7 +8,7 @@
 | Gate | Fixed outcome | Evidence required | As of 2026-10-19 11:46 KST |
 |---|---|---|---|
 | 1 | Existing environment, keys and safety checks | 15/15 tests; FRED reachable; FRED/EODHD configured; execution disabled | DONE |
-| 2 | Explain and fix ALFRED/MARKET ImportErrors; classify BLS 403 | Parquet engine check, safe HTTP status, one fresh collect | IN_PROGRESS |
+| 2 | Explain and fix ALFRED/MARKET ImportErrors; classify BLS HTTPError status | Parquet engine check, safe HTTP status, one fresh collect | IN_PROGRESS |
 | 3 | Collect 11 macro + 4 daily-market sources and supported first-seen news | Per-series statuses, provider count, raw snapshots, failed feeds explicitly listed | PENDING |
 | 4 | Causal point-in-time join with historical MNQ feature frame | Exact source receipts, no future releases, required macro coverage, correct news schema; otherwise BLOCKED | PENDING |
 | 5 | Work13/14 frozen multi-input schema + research-only inference | Model hashes untouched, schema and data matched; don't label OFFICIAL_RSS as FJ/Webull | PENDING |
