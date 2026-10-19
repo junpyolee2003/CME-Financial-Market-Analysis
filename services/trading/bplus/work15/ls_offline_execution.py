@@ -41,11 +41,20 @@ def attest_read_snapshot(snapshot:Mapping)->dict:
 
 def reconcile(snapshot:Mapping, simulated:Mapping)->dict:
     info=attest_read_snapshot(snapshot)
-    broker_pending={x["client_id"]:_qty(x["leaves_qty"]) for x in snapshot["outstanding_orders"]["rows"]}
+    orders=snapshot["outstanding_orders"]["rows"]
+    positions=snapshot["positions"]["rows"]
+    fills=snapshot["fills"]["rows"]
+    if len({x["client_id"] for x in orders})!=len(orders):
+        raise ReconciliationBlocked("DUPLICATE_BROKER_PENDING_ID")
+    if len({x["contract"] for x in positions})!=len(positions):
+        raise ReconciliationBlocked("DUPLICATE_BROKER_POSITION_CONTRACT")
+    if len({x["fill_id"] for x in fills})!=len(fills):
+        raise ReconciliationBlocked("DUPLICATE_BROKER_FILL_ID")
+    broker_pending={x["client_id"]:_qty(x["leaves_qty"]) for x in orders}
     local_pending=simulated.get("pending")
     if not isinstance(local_pending,dict):raise ReconciliationBlocked("LOCAL_PENDING_MISSING")
     if broker_pending!=local_pending:raise ReconciliationBlocked("PENDING_MISMATCH")
-    broker_positions={x["contract"]:_qty(x["quantity"]) for x in snapshot["positions"]["rows"]}
+    broker_positions={x["contract"]:_qty(x["quantity"]) for x in positions}
     if broker_positions!=simulated.get("positions"):raise ReconciliationBlocked("POSITION_MISMATCH")
     return {**info,"status":"SNAPSHOT_RECONCILED","execution_permitted":False}
 
