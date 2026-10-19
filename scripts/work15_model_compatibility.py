@@ -43,19 +43,30 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
         latest_saved=data[-1][0]+data[-1][1]
         archive_values={(d+t):tuple(float(v) for v in nums) for d,t,*nums in data}
         overlap=0
+        conflicts=[]
         overlay=[]
         for at,values in sorted(normalized.items()):
             label=at.astimezone(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%Y%m%d%H%M%S")
             if label in archive_values:
                 overlap+=1
-                if archive_values[label]!=tuple(float(v) for v in values):
-                    return {**base,"status":"BLOCKED","reason":"HISTORIC_REST_OVERLAP_CONFLICT"}
+                reference=archive_values[label]
+                comparison=tuple(float(v) for v in values)
+                if reference!=comparison:
+                    conflicts.append({
+                        "local_label":label,
+                        "different_fields":[name for name,a,b in zip(
+                            ("open","high","low","close","volume"),reference,comparison) if a!=b]
+                    })
                 continue
             if label <= latest_saved:
                 return {**base,"status":"BLOCKED","reason":"HISTORIC_REST_UNEXPECTED_ORDER"}
             if not 20 <= (asof.astimezone(__import__("datetime").timezone.utc)-at).total_seconds():
                 return {**base,"status":"BLOCKED","reason":"FRESH_BAR_NOT_MATURE"}
             overlay.append((label[:8],label[8:],*[str(v) for v in values]))
+        if conflicts:
+            return {**base,"status":"BLOCKED","reason":"HISTORIC_REST_OVERLAP_CONFLICT",
+                    "overlap_checked":overlap,"overlap_conflicted":len(conflicts),
+                    "first_conflicts":conflicts[:8],"staging_preserved":True}
         if not overlap:
             return {**base,"status":"BLOCKED","reason":"NO_ARCHIVE_REST_OVERLAP"}
         data.extend(overlay)
