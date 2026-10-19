@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from datetime import datetime, timezone
 from dataclasses import dataclass
 from typing import Any, Mapping
 
@@ -50,12 +51,29 @@ def candidate_from_inference(response: Mapping[str, Any], *, expected_contract: 
         raise ResearchSignalBlocked("RESEARCH_ENVELOPE_INVALID")
     if response.get("approved_strategies") != 0 or response.get("operational_quantity") != 0:
         raise ResearchSignalBlocked("RESEARCH_POLICY_INVALID")
+    try:
+        now = datetime.now(timezone.utc)
+        generated = datetime.fromisoformat(response["generated_at"].replace("Z", "+00:00"))
+        expires = datetime.fromisoformat(response["valid_until"].replace("Z", "+00:00"))
+        if generated.tzinfo is None or expires.tzinfo is None or not (0 <= (now-generated).total_seconds() <= 30 and now <= expires):
+            raise ValueError("stale")
+    except (ValueError, TypeError, KeyError, AttributeError):
+        raise ResearchSignalBlocked("STALE_OR_UNDATED_INFERENCE") from None
     result = response.get("result")
     if not isinstance(result, Mapping) or result.get("mode") != "SHADOW" or result.get("execution_permitted") is not False:
         raise ResearchSignalBlocked("SHADOW_ONLY")
     source = result.get("source")
     if not isinstance(source, Mapping) or source.get("contract") != expected_contract or source.get("kind") != "LS_DEMO_SHADOW_RECEIPT":
         raise ResearchSignalBlocked("CONTRACT_OR_SOURCE_MISMATCH")
+    try:
+        bar_end = datetime.fromisoformat(source["last_completed_bar_at"].replace("Z", "+00:00"))
+        decision = datetime.fromisoformat(result["decision_at"].replace("Z", "+00:00"))
+        if bar_end.tzinfo is None or decision.tzinfo is None or not (
+            0 <= (now-bar_end).total_seconds() <= 120 and 0 <= (now-decision).total_seconds() <= 120
+        ):
+            raise ValueError("stale")
+    except (ValueError, TypeError, KeyError, AttributeError):
+        raise ResearchSignalBlocked("STALE_OR_UNDATED_MARKET_DATA") from None
     inference_id = response.get("inference_id")
     feature_hash = result.get("feature_hash")
     hashes = result.get("model_hashes")
@@ -87,6 +105,7 @@ async def submit_candidate(
     candidate: OrderCandidate,
     *,
     sdk_block: Any,
+    attested_side_codes: Mapping[str, str],
     adapter: LSDEMOAdapter,
     admission: LiveAdmission,
 ) -> dict[str, Any]:
@@ -106,7 +125,12 @@ async def submit_candidate(
     block = sdk_block.model_dump(mode="python")
     if block.get("IsuCodeVal") != candidate.contract or block.get("FutsOrdTpCode") != "1":
         raise ResearchSignalBlocked("WRONG_ORDER_TYPE_OR_CONTRACT")
-    if block.get("BnsTpCode") != ("1" if candidate.side == "BUY" else "2"):
+    if not isinstance(attested_side_codes, Mapping) or set(attested_side_codes) != {"BUY", "SELL"} or (
+        not all(isinstance(v, str) and v for v in attested_side_codes.values())
+        or attested_side_codes["BUY"] == attested_side_codes["SELL"]
+    ):
+        raise ResearchSignalBlocked("ATTESTED_SIDE_ENUM_MAP_REQUIRED")
+    if block.get("BnsTpCode") != attested_side_codes[candidate.side]:
         raise ResearchSignalBlocked("SIGNAL_SIDE_MISMATCH")
     if block.get("OrdQty") != candidate.quantity:
         raise ResearchSignalBlocked("ORDER_QUANTITY_MISMATCH")
