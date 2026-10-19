@@ -140,31 +140,42 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
                        "invalid_columns":invalid[:20]})
     compatible=[v for v in checks if v["status"]=="FEATURE_COLUMNS_READY"]
     prediction=None
+    prediction_diagnostics={"eligible_minute_only":0,"missing_meta_columns":[],
+                            "invalid_meta_columns":[],"model_runtime_error_class":None}
     if predict_research:
-        # Research-only, historical price-feature P case. Never derive trade signals.
-        eligible=[c for c in checks if c["status"]=="FEATURE_COLUMNS_READY"
-                  and m.cases[c["case_id"]].get("effective_variant")=="minute_only"]
-        if eligible:
+        # Historical research-only; do not substitute stale timestamps or fill missing features.
+        eligible=[v for v in checks if v["status"]=="FEATURE_COLUMNS_READY"
+                  and m.cases[v["case_id"]].get("effective_variant")=="minute_only"]
+        prediction_diagnostics["eligible_minute_only"]=len(eligible)
+        meta_cols=["atr","ret3","vol12","ma_distance","own_trend20","own_vol20","rth","archive_any"]
+        prediction_diagnostics["missing_meta_columns"]=[k for k in meta_cols if k not in x.columns]
+        if not prediction_diagnostics["missing_meta_columns"]:
+            prediction_diagnostics["invalid_meta_columns"]=[k for k in meta_cols if
+                not np.isfinite(pd.to_numeric(x[k].iloc[-1],errors="coerce"))]
+        if eligible and not prediction_diagnostics["missing_meta_columns"] and not prediction_diagnostics["invalid_meta_columns"]:
             cid=eligible[0]["case_id"]
-            meta_cols=["atr","ret3","vol12","ma_distance","own_trend20","own_vol20","rth","archive_any"]
-            if all(k in x.columns and np.isfinite(pd.to_numeric(x[k].iloc[-1],errors="coerce")) for k in meta_cols):
-                try:
-                    values=np.asarray(m.predict(cid,x.iloc[[-1]].copy()),dtype=float)
-                    if values.shape[0]==1 and np.isfinite(values).all():
-                        prediction={"status":"HISTORICAL_RESEARCH_PREDICTION_UNATTESTED",
-                                    "case_id":cid,"historical_at":x.index[-1].isoformat(),
-                                    "raw_model_values":[float(v) for v in values[0]],
-                                    "not_live_decision":True,"execution_permitted":False}
-                except (ValueError,TypeError,KeyError,AttributeError,IndexError):
-                    prediction={"status":"RESEARCH_PREDICTION_BLOCKED","reason":"MODEL_PREDICT_INPUT_OR_RUNTIME_ERROR"}
+            try:
+                values=np.asarray(m.predict(cid,x.iloc[[-1]].copy()),dtype=float)
+                if values.shape[0]==1 and np.isfinite(values).all():
+                    prediction={"status":"HISTORICAL_RESEARCH_PREDICTION_UNATTESTED",
+                                "case_id":cid,"historical_at":x.index[-1].isoformat(),
+                                "raw_model_values":[float(v) for v in values[0]],
+                                "not_live_decision":True,"execution_permitted":False}
+                else:
+                    prediction={"status":"RESEARCH_PREDICTION_BLOCKED","reason":"INVALID_MODEL_OUTPUT"}
+            except (ValueError,TypeError,KeyError,AttributeError,IndexError) as exc:
+                prediction_diagnostics["model_runtime_error_class"]=type(exc).__name__
+                prediction={"status":"RESEARCH_PREDICTION_BLOCKED","reason":"MODEL_PREDICT_INPUT_OR_RUNTIME_ERROR"}
         if prediction is None:
-            prediction={"status":"RESEARCH_PREDICTION_BLOCKED","reason":"NO_VALID_MINUTE_ONLY_CASE_OR_META_FEATURES"}
+            prediction={"status":"RESEARCH_PREDICTION_BLOCKED",
+                        "reason":"NO_VALID_MINUTE_ONLY_CASE_OR_META_FEATURES"}
     return {**base,"status":"MODEL_INPUT_COMPATIBILITY_AUDITED",
             "terminal_research_corrections":corrections if fresh_rows is not None else [],
             "staged_bars":len(z),"feature_rows":len(x),"latest_feature_time":x.index[-1].isoformat(),
             "candidate_cases":len(candidates),"compatible_cases":len(compatible),
             "checks":checks[:16],
             "research_prediction":prediction,
+            "prediction_diagnostics":prediction_diagnostics,
             "model_inference_executed":bool(prediction and prediction.get("status")=="HISTORICAL_RESEARCH_PREDICTION_UNATTESTED"),
             "reason":("UNATTESTED_HISTORICAL_RESEARCH_ONLY_NO_TRADING" if prediction and prediction.get("status")=="HISTORICAL_RESEARCH_PREDICTION_UNATTESTED" else "FULL_PREDICTION_NOT_EXECUTED_OR_BLOCKED")}
 
