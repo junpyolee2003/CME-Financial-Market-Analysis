@@ -10,7 +10,7 @@ from services.trading.ls_mnq_history import DEFAULT_ARCHIVE
 from services.trading.bplus.work15.features import minute_features
 from services.trading.bplus.work15.inference import FrozenModels
 
-def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False):
+def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None,asof=None):
     base=dict(execution_permitted=False,production_ready=False,provider_clock_verified=False,
               roll_verified=False,mode="RESEARCH_ONLY_UNATTESTED",model_inference_executed=False)
     if root is None:
@@ -26,6 +26,23 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False):
           WHERE contract='MNQZ26' AND interval_minutes=1""").fetchone()[0]
     if conflicts or not data:
         return {**base,"status":"BLOCKED","reason":"STAGING_REVISIONS_OR_EMPTY"}
+    if fresh_rows is not None:
+        # A caller must supply ONLY independently reread, closed and unchanged
+        # o3103 research rows; this path never writes to the staging database.
+        from services.trading.bplus.work15.rest_stability import normalize
+        if asof is None or asof.tzinfo is None:
+            return {**base,"status":"BLOCKED","reason":"FRESH_RECEIPT_REQUIRED"}
+        normalized=normalize(fresh_rows)
+        latest_saved=data[-1][0]+data[-1][1]
+        overlay=[]
+        for at,values in sorted(normalized.items()):
+            label=at.astimezone(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%Y%m%d%H%M%S")
+            if label <= latest_saved:
+                continue
+            if not 20 <= (asof.astimezone(__import__("datetime").timezone.utc)-at).total_seconds():
+                return {**base,"status":"BLOCKED","reason":"FRESH_BAR_NOT_MATURE"}
+            overlay.append((label[:8],label[8:],*[str(v) for v in values]))
+        data.extend(overlay)
     idx=pd.to_datetime([a+b for a,b,*_ in data],format="%Y%m%d%H%M%S").tz_localize(
         "America/Chicago",ambiguous="NaT",nonexistent="NaT").tz_convert("UTC")
     if idx.isna().any() or idx.has_duplicates:
@@ -36,6 +53,14 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False):
     x=minute_features(z)
     x=x[(x.index.minute%15==0)&x.warm]
     x=x[np.isfinite(x["own_vol20"])&np.isfinite(x["own_trend20"])]
+    if fresh_rows is not None:
+        # A stale decision must not be presented as live research.
+        if asof is None or not len(x):
+            return {**base,"status":"BLOCKED","reason":"NO_FRESH_RESEARCH_DECISION"}
+        age=(pd.Timestamp(asof).tz_convert("UTC")-x.index[-1]).total_seconds()
+        if age < 0 or age > 1200:
+            return {**base,"status":"BLOCKED","reason":"STALE_RESEARCH_DECISION",
+                    "decision_age_seconds":age}
     if not len(x):
         return {**base,"status":"BLOCKED","reason":"NO_20DAY_15M_FEATURE_ROW"}
     m=FrozenModels(root)
