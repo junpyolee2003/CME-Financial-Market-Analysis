@@ -144,16 +144,35 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             return envelope(dict(status='JOURNALED',namespace=mode,receipt=receipt,real_orders=0,fake_broker_state=fake.state()))
     @app.get('/v1/operations/status')
     def operational_pipeline_status():
-        # Read-only report: no LS API and no permission to trade.
-        return envelope(dict(status='OPERATIONAL_PIPELINE_STATUS',
-            control=control.status(),
-            research_pipeline=app.state.auto_status,
-            order_pipeline=app.state.order_pipeline_status,
-            candidate_command_id=app.state.order_pipeline_candidate_id,
-            candidate_checks=app.state.order_pipeline_ticks,
-            broker_evidence_provider='NOT_CONNECTED',
-            protective_exit_executor='NOT_CONNECTED',
-            automatic_broker_execution=False,real_orders=0))
+        # Read-only truthful runtime report; no credentials, LS account calls,
+        # broker orders or implicit promotion of research to executable data.
+        with lock:
+            last_observation=ledger.last('obs:')
+            data_present=last_observation is not None
+            control_state=control.status()
+            blockers=[]
+            if not control_state['workflow_active']:
+                blockers.append('PG_LEASE_INACTIVE')
+            if not data_present:
+                blockers.append('NO_ACCEPTED_PRODUCTION_OBSERVATIONS')
+            if ledger.circuit():
+                blockers.append('RESEARCH_CIRCUIT_OPEN')
+            # These are not optional: the deployed work15-ai module contains
+            # no live broker SDK session, authority provider or exit manager.
+            blockers.extend(('BROKER_EVIDENCE_PROVIDER_NOT_CONNECTED',
+                             'PROTECTIVE_EXIT_EXECUTOR_NOT_CONNECTED'))
+            return envelope(dict(
+                status='OPERATIONAL_PIPELINE_BLOCKED',
+                blockers=blockers,
+                control=control_state,
+                research_pipeline=app.state.auto_status,
+                order_pipeline=app.state.order_pipeline_status,
+                candidate_command_id=app.state.order_pipeline_candidate_id,
+                candidate_checks=app.state.order_pipeline_ticks,
+                accepted_production_observations_present=data_present,
+                broker_evidence_provider='NOT_CONNECTED',
+                protective_exit_executor='NOT_CONNECTED',
+                automatic_broker_execution=False,real_orders=0))
     @app.get('/v1/ledger/status',response_model=SafeResponse)
     def status():return envelope(dict(status='AUDITED',journal=ledger.verify(),replay_rows=len([r for r in ledger.rows('forward:') if r['mode']=='REPLAY']),shadow_rows=len([r for r in ledger.rows('forward:') if r['mode']=='SHADOW']),fake_broker_state=fake.state(),circuit=ledger.circuit()))
     raw_openapi=app.openapi
