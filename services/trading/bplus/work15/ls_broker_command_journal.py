@@ -77,7 +77,9 @@ class BrokerCommandJournal:
     def latch(self):
         self.db.execute("INSERT OR REPLACE INTO gate VALUES ('kill','1')")
     def state(self):
-        return {"kill":self.db.execute("SELECT value FROM gate WHERE key='kill'").fetchone()!=("0",),"unknown_count":self.db.execute("SELECT COUNT(*) FROM command WHERE state='UNKNOWN_RECONCILE_REQUIRED'").fetchone()[0],
+        digest=self.db.execute("SELECT value FROM gate WHERE key='release_digest'").fetchone()
+        return {"kill":self.db.execute("SELECT value FROM gate WHERE key='kill'").fetchone()!=("0",),
+                "approved_evidence_digest":digest[0] if digest else None,"unknown_count":self.db.execute("SELECT COUNT(*) FROM command WHERE state='UNKNOWN_RECONCILE_REQUIRED'").fetchone()[0],
                 "orders_sent_by_journal":0,"execution_permitted":False}
 
     def rearm_with_operational_signature(self,admission,signature,signing_key):
@@ -107,5 +109,7 @@ class BrokerCommandJournal:
         with self.db:
             if self.db.execute("SELECT COUNT(*) FROM command WHERE state='UNKNOWN_RECONCILE_REQUIRED'").fetchone()[0]:
                 raise JournalBlocked("UNRESOLVED_UNKNOWN_ORDER")
+            self.db.execute("INSERT OR REPLACE INTO gate VALUES('release_digest',?)",
+                            (hashlib.sha256(blob).hexdigest(),))
             self.db.execute("INSERT OR REPLACE INTO gate VALUES('kill','0')")
         return {"paper_only":True,"rearm":True}
