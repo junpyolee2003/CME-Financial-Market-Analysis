@@ -37,7 +37,7 @@ class TestFullBatch(unittest.TestCase):
              block_factory=lambda c,d:{tr:object() for tr in TRS}))
    j.close()
   self.assertEqual(set(out["tr_results"]),set(TRS))
-  self.assertEqual(out["tc"]["status"],"TC_READONLY_OBSERVATION_COMPLETE")
+  self.assertEqual(out["tc"]["status"],"TC_READONLY_OBSERVATION_COMPLETE",out["tc"])
   self.assertEqual(out["unknown_command_count"],1)
   self.assertFalse(out["broker_account_reconciled"])
   self.assertEqual(out["orders_sent"],0)
