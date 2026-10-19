@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 python_bin="${WORK15_PYTHON:-.venv-work15/bin/python}"
 echo "STEP4_BRANCH=$(git branch --show-current) HEAD=$(git rev-parse --short HEAD)"
-"$python_bin" -m compileall -q services/trading/bplus/work15/cloud_order_loop.py tests/test_work15_cloud_order_loop.py
-"$python_bin" -m unittest -v tests.test_work15_cloud_order_loop tests.test_work15_pg_control_lease tests.test_work15_research_order_bridge tests.test_work15_tc_position_projection
+"$python_bin" -m compileall -q services/trading/bplus/work15/cloud_order_loop.py services/trading/bplus/work15/protective_supervision.py tests/test_work15_cloud_order_loop.py tests/test_work15_protective_supervision.py
+"$python_bin" -m unittest -v tests.test_work15_cloud_order_loop tests.test_work15_pg_control_lease tests.test_work15_research_order_bridge tests.test_work15_tc_position_projection tests.test_work15_protective_supervision
 "$python_bin" - <<'PY'
 import ast
 from pathlib import Path
