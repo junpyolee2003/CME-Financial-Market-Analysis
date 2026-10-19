@@ -10,7 +10,7 @@ from services.trading.ls_mnq_history import DEFAULT_ARCHIVE
 from services.trading.bplus.work15.features import minute_features
 from services.trading.bplus.work15.inference import FrozenModels
 
-def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None,asof=None):
+def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None,asof=None,verified_terminal=None):
     base=dict(execution_permitted=False,production_ready=False,provider_clock_verified=False,
               roll_verified=False,mode="RESEARCH_ONLY_UNATTESTED",model_inference_executed=False)
     if root is None:
@@ -44,6 +44,7 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
         archive_values={(d+t):tuple(float(v) for v in nums) for d,t,*nums in data}
         overlap=0
         conflicts=[]
+        corrections=[]
         overlay=[]
         for at,values in sorted(normalized.items()):
             label=at.astimezone(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%Y%m%d%H%M%S")
@@ -51,7 +52,12 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
                 overlap+=1
                 reference=archive_values[label]
                 comparison=tuple(float(v) for v in values)
-                if reference!=comparison:
+                if reference!=comparison and label==latest_saved and verified_terminal is not None and label in verified_terminal and tuple(float(v) for v in verified_terminal[label])==comparison:
+                    corrections.append({"local_label":label,
+                      "different_fields":[name for name,a,b in zip(("open","high","low","close","volume"),reference,comparison) if a!=b],
+                      "original_immutable":True,"replacement":"DOUBLE_READ_REST_RESEARCH_ONLY"})
+                    archive_values[label]=comparison
+                elif reference!=comparison:
                     conflicts.append({
                         "local_label":label,
                         "different_fields":[name for name,a,b in zip(
@@ -69,6 +75,9 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
                     "first_conflicts":conflicts[:8],"staging_preserved":True}
         if not overlap:
             return {**base,"status":"BLOCKED","reason":"NO_ARCHIVE_REST_OVERLAP"}
+        if corrections:
+            terminal=latest_saved
+            data[-1]=(terminal[:8],terminal[8:],*[str(v) for v in archive_values[terminal]])
         data.extend(overlay)
         # Never bridge an arbitrary missing active-session interval with invented data.
         all_labels=pd.to_datetime([a+b for a,b,*_ in data],format="%Y%m%d%H%M%S")
@@ -151,6 +160,7 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
         if prediction is None:
             prediction={"status":"RESEARCH_PREDICTION_BLOCKED","reason":"NO_VALID_MINUTE_ONLY_CASE_OR_META_FEATURES"}
     return {**base,"status":"MODEL_INPUT_COMPATIBILITY_AUDITED",
+            "terminal_research_corrections":corrections if fresh_rows is not None else [],
             "staged_bars":len(z),"feature_rows":len(x),"latest_feature_time":x.index[-1].isoformat(),
             "candidate_cases":len(candidates),"compatible_cases":len(compatible),
             "checks":checks[:16],
