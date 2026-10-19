@@ -62,4 +62,12 @@ class Tests(unittest.TestCase):
    e.fill("signal-0000000021","same-fill-id",1)
   self.assertTrue(e.kill)
   self.assertEqual(e.orders["signal-0000000021"].filled,0)
+ def test_duplicate_broker_order_ids_block_reconciliation(self):
+  p=[{"client_id":"x","leaves_qty":1},{"client_id":"x","leaves_qty":1}]
+  with self.assertRaisesRegex(ReconciliationBlocked,"DUPLICATE_BROKER_PENDING_ID"):
+   reconcile(snap(pending=p),{"pending":{"x":1},"positions":{}})
+ def test_duplicate_broker_position_contracts_block(self):
+  p=[{"contract":"MNQZ26","quantity":1},{"contract":"MNQZ26","quantity":1}]
+  with self.assertRaisesRegex(ReconciliationBlocked,"DUPLICATE_BROKER_POSITION_CONTRACT"):
+   reconcile(snap(positions=p),{"pending":{},"positions":{"MNQZ26":1}})
 if __name__=="__main__":unittest.main()
