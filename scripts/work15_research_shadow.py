@@ -10,6 +10,7 @@ from threading import Thread
 import json
 import sqlite3
 import os
+import re
 from pathlib import Path
 import tempfile
 import time
@@ -120,6 +121,15 @@ def research_cycle(token,root,archive=DEFAULT_ARCHIVE,*,client_factory=httpx.Cli
     out["roll_verified"]=False
     return out
 
+def safe_failure_reason(exc):
+    """Only report fixed allowlisted parser codes; no broker text or credentials."""
+    if not isinstance(exc,HistoryError):
+        return "NON_HISTORY_FAILURE"
+    code=str(exc).strip()
+    if re.fullmatch(r"[A-Z][A-Z0-9_]{2,80}",code):
+        return code
+    return "UNCLASSIFIED_HISTORY_ERROR"
+
 def publish(report,path):
     """Atomic, owner-only independent snapshot; never touch Work15 ledger."""
     path=Path(path)
@@ -198,7 +208,9 @@ def main():
             report=research_cycle(token,a.model_root,a.archive)
         except (HistoryError,httpx.HTTPError,ValueError,KeyError,TypeError,sqlite3.DatabaseError) as exc:
             report={"status":"BLOCKED","reason":"RESEARCH_CYCLE_FAILED",
-                    "error_class":type(exc).__name__,"execution_permitted":False,
+                    "error_class":type(exc).__name__,
+                    "history_failure_code":safe_failure_reason(exc),
+                    "execution_permitted":False,
                     "model_inference_executed":False,"production_ready":False}
         publish(report,a.report)
         print(json.dumps({k:report.get(k) for k in (
@@ -206,7 +218,7 @@ def main():
             "research_prediction","prediction_diagnostics","latest_feature_time",
             "candidate_cases","compatible_cases","invalid_feature_frequency",
             "case_status_counts","m15_warmup","stable_reread_bars",
-            "observed_at_utc","execution_permitted")},ensure_ascii=False),flush=True)
+            "observed_at_utc","execution_permitted","history_failure_code","error_class")},ensure_ascii=False),flush=True)
         if not a.loop:
             return 0 if report.get("status") in ("MODEL_INPUT_COMPATIBILITY_AUDITED","WAITING_FOR_M15_WARMUP") else 1
         time.sleep(max(1,900-(time.monotonic()-begun)))
