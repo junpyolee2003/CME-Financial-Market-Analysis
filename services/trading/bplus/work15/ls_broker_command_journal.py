@@ -4,7 +4,7 @@ A separate sqlite journal; never changes frozen research models or ledgers.
 Remote dispatch is not authorized by this journal. UNKNOWN outcome can only
 be reconciled, not retransmitted. No raw account numbers or credentials stored.
 """
-import hashlib,json,os,sqlite3
+import hashlib,json,os,sqlite3,fcntl
 from pathlib import Path
 
 class JournalBlocked(RuntimeError):pass
@@ -13,6 +13,12 @@ class BrokerCommandJournal:
     def __init__(self,path):
         self.path=Path(path)
         self.path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+        if self.path.is_symlink():raise JournalBlocked("BROKER_JOURNAL_SYMLINK_REFUSED")
+        self.lock_fd=os.open(str(self.path)+".lock",os.O_CREAT|os.O_RDWR,0o600)
+        try:fcntl.flock(self.lock_fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            os.close(self.lock_fd)
+            raise JournalBlocked("BROKER_JOURNAL_ALREADY_HAS_OWNER") from None
         self.db=sqlite3.connect(str(self.path),isolation_level=None,timeout=20)
         os.chmod(self.path,0o600)
         self.db.execute("PRAGMA journal_mode=WAL")
@@ -21,7 +27,10 @@ class BrokerCommandJournal:
         self.db.execute("CREATE TABLE IF NOT EXISTS event (id TEXT PRIMARY KEY,digest TEXT NOT NULL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS gate (key TEXT PRIMARY KEY,value TEXT NOT NULL)")
         self.db.execute("INSERT OR REPLACE INTO gate VALUES ('kill','1')")
-    def close(self):self.db.close()
+    def close(self):
+        self.db.close()
+        fcntl.flock(self.lock_fd,fcntl.LOCK_UN)
+        os.close(self.lock_fd)
     def stage(self,key,tr,payload):
         if not isinstance(key,str) or len(key)<16 or tr not in ("CIDBT00100","CIDBT00900","CIDBT01000"):
             raise JournalBlocked("INVALID_COMMAND")
