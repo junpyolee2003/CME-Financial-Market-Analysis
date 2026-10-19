@@ -7,7 +7,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 UNIT="work15-research-shadow.service"
 REL="data/runtime/competition2026/work15_research_shadow.json"
-ALLOWED=("status","reason","error_class","observed_at_utc","model_inference_executed",
+ALLOWED=("status","reason","error_class","history_failure_code","observed_at_utc","model_inference_executed",
  "m15_warmup","research_prediction","prediction_diagnostics","latest_feature_time",
  "candidate_cases","compatible_cases","case_status_counts","stable_reread_bars",
  "in_memory_bridge_bars","terminal_recheck_verified","execution_permitted")
@@ -44,7 +44,7 @@ def analyze_logs(raw):
             message=json.loads(line).get("MESSAGE","")
             data=json.loads(message)
             if not isinstance(data,dict):continue
-            entry={k:data[k] for k in ("status","reason","error_class","observed_at_utc") if k in data and isinstance(data[k],(str,int,bool,type(None)))}
+            entry={k:data[k] for k in ("status","reason","error_class","history_failure_code","observed_at_utc") if k in data and isinstance(data[k],(str,int,bool,type(None)))}
             if entry:out.append(entry)
         except (ValueError,TypeError,AttributeError):continue
     return out[-8:]
