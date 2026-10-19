@@ -13,6 +13,7 @@ from .fake_broker import FakeBroker
 from .artifacts import safe_json
 from .contracts import InferRequest,JournalRequest,ObservationBatch,SafeResponse
 from .pg_control_lease import ProgramGardenControl,ControlRejected
+from .research_order_bridge import candidate_from_inference,ResearchSignalBlocked
 
 def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     if not token or len(token)<32:raise ValueError('SERVICE_TOKEN_AT_LEAST_32_CHARACTERS_REQUIRED')
@@ -24,7 +25,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     startup_prediction=models.predict(case_id,models.frame_for(case_id,1))
     startup_error=float(abs(startup_prediction[0]-np.array(models.cases[case_id]['expected'][0])).max())
     if not np.isfinite(startup_error) or startup_error>=1e-10:raise ValueError('STARTUP_MODEL_SELF_TEST_FAILED')
-    app=FastAPI(title='Work15 frozen model research service',version='1.0.0');app.state.models=models;app.state.ledger=ledger;app.state.auto_ticks=0;app.state.auto_status='NOT_STARTED'
+    app=FastAPI(title='Work15 frozen model research service',version='1.0.0');app.state.models=models;app.state.ledger=ledger;app.state.auto_ticks=0;app.state.auto_status='NOT_STARTED';app.state.order_pipeline_status='NOT_STARTED';app.state.order_pipeline_candidate_id=None;app.state.order_pipeline_ticks=0
     def now():return pd.Timestamp.now(tz='UTC')
     def envelope(payload):
         t=now();return dict(schema_version='work15.http.v1',generated_at=t.isoformat(),valid_until=(t+pd.Timedelta(seconds=30)).isoformat(),approved_strategies=0,execution_permitted=False,operational_side='HOLD',operational_quantity=0,**payload)
@@ -141,6 +142,18 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             receipt=ledger.append('forward:'+str(body['inference_id']),mode,r)
             if mode=='SHADOW':fake.signal(body['inference_id'],r['research_signal'],r['source']['contract'],r['decision_at'])
             return envelope(dict(status='JOURNALED',namespace=mode,receipt=receipt,real_orders=0,fake_broker_state=fake.state()))
+    @app.get('/v1/operations/status')
+    def operational_pipeline_status():
+        # Read-only report: no LS API and no permission to trade.
+        return envelope(dict(status='OPERATIONAL_PIPELINE_STATUS',
+            control=control.status(),
+            research_pipeline=app.state.auto_status,
+            order_pipeline=app.state.order_pipeline_status,
+            candidate_command_id=app.state.order_pipeline_candidate_id,
+            candidate_checks=app.state.order_pipeline_ticks,
+            broker_evidence_provider='NOT_CONNECTED',
+            protective_exit_executor='NOT_CONNECTED',
+            automatic_broker_execution=False,real_orders=0))
     @app.get('/v1/ledger/status',response_model=SafeResponse)
     def status():return envelope(dict(status='AUDITED',journal=ledger.verify(),replay_rows=len([r for r in ledger.rows('forward:') if r['mode']=='REPLAY']),shadow_rows=len([r for r in ledger.rows('forward:') if r['mode']=='SHADOW']),fake_broker_state=fake.state(),circuit=ledger.circuit()))
     raw_openapi=app.openapi
@@ -157,9 +170,29 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             try:
                 with lock:
                     s=snapshot_payload()
-                    if not s.get('ready'):app.state.auto_status='BLOCKED_DATA_OR_CIRCUIT';continue
+                    if not s.get('ready'):
+                        app.state.auto_status='BLOCKED_DATA_OR_CIRCUIT'
+                        app.state.order_pipeline_status='BLOCKED_DATA_OR_CIRCUIT'
+                        app.state.order_pipeline_candidate_id=None
+                        continue
                     r=infer(InferRequest(event_id=s['event_id'],execution_permitted=False))
                     if r.get('status')=='INFERRED':
+                        # Read the actual frozen SHADOW inference and the shared PG
+                        # control lease. This is a live runtime integration of the
+                        # research->candidate boundary, never an order release.
+                        app.state.order_pipeline_ticks+=1
+                        cstate=control.status()
+                        if not cstate['workflow_active']:
+                            app.state.order_pipeline_status='BLOCKED_PG_STOPPED_OR_EXPIRED'
+                            app.state.order_pipeline_candidate_id=None
+                        else:
+                            try:
+                                candidate=candidate_from_inference(r,expected_contract=contract)
+                                app.state.order_pipeline_candidate_id=(candidate.command_id if candidate else None)
+                                app.state.order_pipeline_status=('RESEARCH_CANDIDATE_AWAITING_BROKER_EVIDENCE' if candidate else 'RESEARCH_HOLD')
+                            except ResearchSignalBlocked as exc:
+                                app.state.order_pipeline_candidate_id=None
+                                app.state.order_pipeline_status='BLOCKED_'+str(exc)
                         j=journal(JournalRequest(inference_id=r['inference_id'],execution_permitted=False));app.state.auto_status=j['status']
                     else:app.state.auto_status='BLOCKED_INFERENCE'
             except Exception:ledger.trip('AUTO_SHADOW_FAILED');app.state.auto_status='BLOCKED_INTERNAL_ERROR'
