@@ -92,12 +92,15 @@ def research_cycle(token,root,archive=DEFAULT_ARCHIVE,*,client_factory=httpx.Cli
     # Both historical page walks must agree for all completed shared bars.
     a={r["local_date"]+r["local_time"]:r for r in history}
     b={r["local_date"]+r["local_time"]:r for r in history_second}
-    if set(a)!=set(b):
-        raise ValueError("HISTORICAL_REST_PAGE_SET_CHANGED")
-    for label in a:
-        if normalize([a[label]]) != normalize([b[label]]):
+    # Still-forming head bars can change between reads. Older data cannot.
+    mature_a={k:v for k,v in a.items() if (second_at-chart_time(v)).total_seconds()>=120}
+    mature_b={k:v for k,v in b.items() if (second_at-chart_time(v)).total_seconds()>=120}
+    if set(mature_a)!=set(mature_b):
+        raise ValueError("HISTORICAL_REST_MATURE_PAGE_SET_CHANGED")
+    for label in mature_a:
+        if normalize([mature_a[label]]) != normalize([mature_b[label]]):
             raise ValueError("HISTORICAL_REST_RECHECK_DIFFERENCE")
-    by_label=dict(a)
+    by_label=dict(mature_a)
     for r in checked:
         label=r["local_date"]+r["local_time"]
         if label in by_label and normalize([by_label[label]])!=normalize([r]):
