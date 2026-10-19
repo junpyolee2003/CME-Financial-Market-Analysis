@@ -34,15 +34,28 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
             return {**base,"status":"BLOCKED","reason":"FRESH_RECEIPT_REQUIRED"}
         normalized=normalize(fresh_rows)
         latest_saved=data[-1][0]+data[-1][1]
+        archive_values={(d+t):tuple(float(v) for v in nums) for d,t,*nums in data}
+        overlap=0
         overlay=[]
         for at,values in sorted(normalized.items()):
             label=at.astimezone(__import__("zoneinfo").ZoneInfo("America/Chicago")).strftime("%Y%m%d%H%M%S")
-            if label <= latest_saved:
+            if label in archive_values:
+                overlap+=1
+                if archive_values[label]!=tuple(float(v) for v in values):
+                    return {**base,"status":"BLOCKED","reason":"HISTORIC_REST_OVERLAP_CONFLICT"}
                 continue
+            if label <= latest_saved:
+                return {**base,"status":"BLOCKED","reason":"HISTORIC_REST_UNEXPECTED_ORDER"}
             if not 20 <= (asof.astimezone(__import__("datetime").timezone.utc)-at).total_seconds():
                 return {**base,"status":"BLOCKED","reason":"FRESH_BAR_NOT_MATURE"}
             overlay.append((label[:8],label[8:],*[str(v) for v in values]))
+        if not overlap:
+            return {**base,"status":"BLOCKED","reason":"NO_ARCHIVE_REST_OVERLAP"}
         data.extend(overlay)
+        # Never bridge an arbitrary missing active-session interval with invented data.
+        all_labels=pd.to_datetime([a+b for a,b,*_ in data],format="%Y%m%d%H%M%S")
+        if all_labels.has_duplicates or not all_labels.is_monotonic_increasing:
+            return {**base,"status":"BLOCKED","reason":"RESEARCH_BAR_ORDER_OR_DUPLICATE"}
     idx=pd.to_datetime([a+b for a,b,*_ in data],format="%Y%m%d%H%M%S").tz_localize(
         "America/Chicago",ambiguous="NaT",nonexistent="NaT").tz_convert("UTC")
     if idx.isna().any() or idx.has_duplicates:
