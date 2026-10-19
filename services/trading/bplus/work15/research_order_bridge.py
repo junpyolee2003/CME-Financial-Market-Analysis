@@ -1,0 +1,117 @@
+"""Work15 step 1: frozen research signal -> existing LS paper order adapter.
+
+The research service remains unchanged and non-transmitting. This boundary
+does not infer a quote, account, approval, or SDK request from model output.
+Only an operator-provided, broker-validated SDK block and live admission can
+invoke the existing signed transport path. One prediction cannot issue twice.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from dataclasses import dataclass
+from typing import Any, Mapping
+
+from .ls_demo_sdk_adapter import LSDEMOAdapter
+from .ls_live_admission import LiveAdmission, LiveAdmissionBlocked
+
+
+class ResearchSignalBlocked(PermissionError):
+    pass
+
+
+@dataclass(frozen=True)
+class OrderCandidate:
+    command_id: str
+    inference_id: str
+    contract: str
+    side: str
+    quantity: int
+    stop_points: float
+    target_points: float
+    horizon_minutes: int
+    feature_hash: str
+
+
+def _sha(value: Any) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def candidate_from_inference(response: Mapping[str, Any], *, expected_contract: str) -> OrderCandidate | None:
+    """Admit only a fresh, provenance-bearing SHADOW research observation.
+
+    No price or order type is fabricated. HOLD intentionally generates no
+    candidate. A candidate is NOT an authorization to transmit.
+    """
+    if not isinstance(response, Mapping) or response.get("status") != "INFERRED" or response.get("ready") is not True:
+        raise ResearchSignalBlocked("INFERENCE_NOT_READY")
+    if response.get("schema_version") != "work15.http.v1" or response.get("execution_permitted") is not False:
+        raise ResearchSignalBlocked("RESEARCH_ENVELOPE_INVALID")
+    if response.get("approved_strategies") != 0 or response.get("operational_quantity") != 0:
+        raise ResearchSignalBlocked("RESEARCH_POLICY_INVALID")
+    result = response.get("result")
+    if not isinstance(result, Mapping) or result.get("mode") != "SHADOW" or result.get("execution_permitted") is not False:
+        raise ResearchSignalBlocked("SHADOW_ONLY")
+    source = result.get("source")
+    if not isinstance(source, Mapping) or source.get("contract") != expected_contract or source.get("kind") != "LS_DEMO_SHADOW_RECEIPT":
+        raise ResearchSignalBlocked("CONTRACT_OR_SOURCE_MISMATCH")
+    inference_id = response.get("inference_id")
+    feature_hash = result.get("feature_hash")
+    hashes = result.get("model_hashes")
+    if not isinstance(inference_id, str) or len(inference_id) < 16:
+        raise ResearchSignalBlocked("INFERENCE_ID_MISSING")
+    if not isinstance(feature_hash, str) or len(feature_hash) != 64 or any(c not in "0123456789abcdef" for c in feature_hash):
+        raise ResearchSignalBlocked("FEATURE_PROVENANCE_INVALID")
+    if not isinstance(hashes, list) or not hashes or any(not isinstance(h, Mapping) or not isinstance(h.get("sha256"), str) or len(h["sha256"]) != 64 for h in hashes):
+        raise ResearchSignalBlocked("MODEL_PROVENANCE_INVALID")
+    signal = result.get("research_signal")
+    if not isinstance(signal, Mapping):
+        raise ResearchSignalBlocked("SIGNAL_MISSING")
+    side = signal.get("side")
+    if side == "HOLD":
+        return None
+    if side not in ("LONG", "SHORT"):
+        raise ResearchSignalBlocked("SIDE_INVALID")
+    measures = (signal.get("stop_points"), signal.get("target_points"))
+    if any(type(v) not in (int, float) or not math.isfinite(v) or v <= 0 for v in measures):
+        raise ResearchSignalBlocked("PROTECTIVE_LEVELS_INVALID")
+    horizon = signal.get("horizon_minutes")
+    if type(horizon) is not int or horizon <= 0:
+        raise ResearchSignalBlocked("HORIZON_INVALID")
+    command_id = _sha(["WORK15_ORDER_V1", inference_id, feature_hash, expected_contract, side])
+    return OrderCandidate(command_id, inference_id, expected_contract, "BUY" if side == "LONG" else "SELL", 1, float(measures[0]), float(measures[1]), horizon, feature_hash)
+
+
+async def submit_candidate(
+    candidate: OrderCandidate,
+    *,
+    sdk_block: Any,
+    adapter: LSDEMOAdapter,
+    admission: LiveAdmission,
+) -> dict[str, Any]:
+    """Only an externally attested broker-side order block may be submitted.
+
+    The current research output is insufficient on its own to create a
+    limit price, broker date, position-safe side or operating authority.
+    """
+    if not isinstance(candidate, OrderCandidate) or not isinstance(adapter, LSDEMOAdapter):
+        raise ResearchSignalBlocked("INVALID_EXECUTION_BOUNDARY")
+    if not isinstance(admission, LiveAdmission) or admission.scope != "LS_PAPER_ONLY":
+        raise ResearchSignalBlocked("SIGNED_PAPER_ADMISSION_REQUIRED")
+    if admission.expected_contract != candidate.contract:
+        raise ResearchSignalBlocked("CONTRACT_MISMATCH")
+    if not hasattr(sdk_block, "model_dump"):
+        raise ResearchSignalBlocked("SDK_BLOCK_REQUIRED")
+    block = sdk_block.model_dump(mode="python")
+    if block.get("IsuCodeVal") != candidate.contract or block.get("FutsOrdTpCode") != "1":
+        raise ResearchSignalBlocked("WRONG_ORDER_TYPE_OR_CONTRACT")
+    if block.get("BnsTpCode") != ("1" if candidate.side == "BUY" else "2"):
+        raise ResearchSignalBlocked("SIGNAL_SIDE_MISMATCH")
+    if block.get("OrdQty") != candidate.quantity:
+        raise ResearchSignalBlocked("ORDER_QUANTITY_MISMATCH")
+    # Existing adapter validates all 15 gates, signed journal release,
+    # limits, tick-size, date, and no pending unknown commands.
+    return await adapter.execute_with_attested_gate(
+        "NEW", candidate.command_id, sdk_block, gate=admission
+    )
