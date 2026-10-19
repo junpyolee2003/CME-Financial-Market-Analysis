@@ -22,6 +22,7 @@ class DurableOfflineEngine:
         self.engine=OfflineExecution()
         self._opened=False
         self._reopened=False
+        self._armed_once=False
 
     def _lock_path(self):
         return self.path.with_name(self.path.name+".lock")
@@ -92,9 +93,10 @@ class DurableOfflineEngine:
             if self.risk.hard_latched or self.risk.soft_latched:
                 raise SimulationBlocked("RISK_LATCHED")
             # Opening an existing checkpoint is intentionally not a way to rearm.
-            if getattr(self,"_reopened",False):
+            if self._reopened or self._armed_once:
                 raise SimulationBlocked("RESTART_RECONCILIATION_REQUIRED")
             self.engine.kill=False
+            self._armed_once=True
             return {"status":"OFFLINE_SIMULATION_ONLY","execution_permitted":False}
         return self._guarded(action)
 
