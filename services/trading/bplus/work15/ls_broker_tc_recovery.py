@@ -58,20 +58,25 @@ class TCReceiptStore:
             fill_no TEXT NOT NULL,fill_qty INTEGER NOT NULL,event_time TEXT NOT NULL)""")
     def capture(self,channel,response):
         receipt=parse_tc(channel,response)
-        with self.db:
-            old=self.db.execute(
-              "SELECT digest FROM work15_tc_receipts WHERE event_key=?",
-              (receipt.event_key,)).fetchone()
-            if old:
-                if old[0]!=receipt.digest:
-                    self.journal.latch()
-                    raise TCReceiptBlocked("TC_REPLAY_CONFLICT_KILL")
-                return False
-            self.db.execute("INSERT INTO work15_tc_receipts VALUES(?,?,?,?,?,?,?,?)",
-                (receipt.event_key,receipt.digest,receipt.channel,
-                 receipt.order_no,receipt.contract,receipt.fill_no,
-                 receipt.fill_qty,receipt.event_time))
-            return True
+        old=self.db.execute(
+            "SELECT digest FROM work15_tc_receipts WHERE event_key=?",
+            (receipt.event_key,)).fetchone()
+        if old:
+            if old[0]!=receipt.digest:
+                # Persist kill outside any transaction that could be rolled back.
+                self.journal.latch()
+                raise TCReceiptBlocked("TC_REPLAY_CONFLICT_KILL")
+            return False
+        try:
+            with self.db:
+                self.db.execute("INSERT INTO work15_tc_receipts VALUES(?,?,?,?,?,?,?,?)",
+                    (receipt.event_key,receipt.digest,receipt.channel,
+                     receipt.order_no,receipt.contract,receipt.fill_no,
+                     receipt.fill_qty,receipt.event_time))
+        except Exception:
+            self.journal.latch()
+            raise TCReceiptBlocked("TC_RECEIPT_WRITE_CONFLICT") from None
+        return True
     def summary(self):
         counts=dict(self.db.execute(
             "SELECT channel,COUNT(*) FROM work15_tc_receipts GROUP BY channel"))
