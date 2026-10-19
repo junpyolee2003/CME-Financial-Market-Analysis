@@ -15,7 +15,8 @@ echo "SECTION 1: SOURCE COMPILE AND ALL RELEVANT UNIT SUITES"
  tests.test_work15_research_order_bridge \
  tests.test_work15_tc_position_projection \
  tests.test_work15_cloud_order_loop \
- tests.test_work15_protective_supervision
+ tests.test_work15_protective_supervision \
+ tests.test_work15_runtime_pipeline_wiring
 echo "SECTION 2: SINGLE CLOUD SERVICE SNAPSHOT"
 for unit in work15-ai.service work15-shadow-receiver.service work15-research-shadow.service work15-research-readonly.service; do
  printf '%s: %s / %s\n' "$unit" "$(systemctl is-active "$unit" 2>/dev/null || true)" "$(systemctl is-enabled "$unit" 2>/dev/null || true)"
@@ -55,5 +56,14 @@ print('BROKER_ACCOUNT_POSITION_EVIDENCE=NOT_ATTESTED')
 print('PROTECTIVE_EXIT_EXECUTOR=NOT_ATTESTED')
 print('LS_DEMO_ORDER_FILL_EXIT=NOT_TESTED')
 PY
-echo "NO_ORDER_CALLS_NO_OAUTH_NO_SERVICE_RESTART"
-echo "WORK15_STEP4_FINAL_BATCH_COMPLETED_OFFLINE_AND_READONLY"
+echo "SECTION 5: OPTIONAL ONE-TIME WORK15-AI DEPLOYMENT"
+if [ "${WORK15_APPLY_AI_RESTART:-0}" = 1 ]; then
+  sudo -n systemctl restart work15-ai.service
+  sleep 3
+  systemctl is-active --quiet work15-ai.service || { echo "BLOCKED_AI_RESTART"; exit 7; }
+  echo "WORK15_AI_RESTARTED_ONCE"
+else
+  echo "DEPLOYMENT_NOT_REQUESTED"
+fi
+echo "NO_LS_ORDER_OR_OAUTH_CALLS"
+echo "WORK15_STEP4_FINAL_BATCH_COMPLETED"
