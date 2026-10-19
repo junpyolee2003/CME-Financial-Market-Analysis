@@ -13,7 +13,7 @@ from typing import Callable
 
 from services.trading.bplus.risk import AccountRisk
 from .ls_offline_execution import OfflineExecution, SimulationBlocked
-from .ls_restart_risk import checkpoint, restore, risk_admission
+from .ls_restart_risk import checkpoint, restore, restore_risk, risk_admission
 
 class DurableOfflineEngine:
     def __init__(self, path: str | Path, initial_equity: float):
@@ -29,7 +29,7 @@ class DurableOfflineEngine:
 
     def _write_under_lock(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        data=checkpoint(self.engine).encode("utf-8")
+        data=checkpoint(self.engine,self.risk).encode("utf-8")
         fd,name=tempfile.mkstemp(prefix=".work15-p2-",dir=self.path.parent)
         try:
             os.fchmod(fd,0o600)
@@ -53,7 +53,7 @@ class DurableOfflineEngine:
             try:
                 if self.path.exists():
                     disk=self.path.read_text(encoding="utf-8")
-                    current=checkpoint(self.engine)
+                    current=checkpoint(self.engine,self.risk)
                     if disk!=current:
                         self.engine.kill=True
                         raise SimulationBlocked("CONCURRENT_OR_EXTERNAL_CHECKPOINT_CHANGE")
@@ -76,7 +76,9 @@ class DurableOfflineEngine:
             try:
                 if self.path.exists():
                     self._reopened=True
-                    self.engine=restore(self.path.read_text(encoding="utf-8"))
+                    snapshot=self.path.read_text(encoding="utf-8")
+                    self.engine=restore(snapshot)
+                    self.risk=restore_risk(snapshot,self.risk.initial_equity)
                 else:
                     self.engine=OfflineExecution()
                     self.engine.kill=True  # even fresh process must be explicitly initialized by operator
@@ -88,6 +90,8 @@ class DurableOfflineEngine:
     def start_new_simulation(self):
         """Only on a fresh checkpoint; never reset an existing hard stop."""
         def action():
+            if self.engine.kill is False:
+                raise SimulationBlocked("SIMULATION_ALREADY_ARMED")
             if self.engine.orders or self.engine.fill_ids or self.engine.positions:
                 raise SimulationBlocked("CANNOT_RESET_EXISTING_TRADE_STATE")
             if self.risk.hard_latched or self.risk.soft_latched:
