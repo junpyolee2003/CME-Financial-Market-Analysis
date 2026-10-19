@@ -219,8 +219,16 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             elif broker['status']!='BROKER_EVIDENCE_VERIFIED':
                 blockers.append('PROTECTIVE_EXIT_AWAITING_BROKER_EVIDENCE')
             if os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')=='1':blockers.append('ENTRY_DEPLOY_LOCK_ACTIVE')
+            if runtime:
+                try:
+                    from .paper_release import load as load_paper_release
+                    consent=load_paper_release()[1]
+                    if (not consent['allow_entries'] or consent['model_release_id']!=release_id
+                        or consent['model_release_hash']!=release_hash or consent['contract']!=contract):
+                        blockers.append('PAPER_OPERATOR_RELEASE_SCOPE_MISMATCH')
+                except Exception:blockers.append('PAPER_OPERATOR_RELEASE_REQUIRED')
             return envelope(dict(
-                status='OPERATIONAL_PIPELINE_BLOCKED',
+                status='OPERATIONAL_PIPELINE_BLOCKED' if blockers else 'PAPER_MONITORING_READY',
                 blockers=blockers,
                 control=control_state,
                 research_pipeline=app.state.auto_status,
