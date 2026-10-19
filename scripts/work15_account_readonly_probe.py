@@ -4,10 +4,26 @@ No order facades, no trading operations, no account data in stdout.
 Stops when SDK/schema or demo login is unsupported; max two account read TRs.
 """
 from __future__ import annotations
-import argparse,asyncio,importlib,json,inspect
+import argparse,asyncio,importlib,json,inspect,re
 from services.trading.ls_auth_probe import read_demo_credentials
 
 TRS=("CIDBQ01500","CIDBQ03000")
+def safe_message(message):
+    """Return a conservative diagnostic category, not arbitrary broker text."""
+    if not isinstance(message,str) or not message.strip():
+        return "EMPTY"
+    normalized=message.lower()
+    patterns=(
+      ("ACCOUNT_REQUIRED",r"계좌|account|acnt"),
+      ("PASSWORD_OR_CREDENTIAL",r"비밀번호|암호|password|비밀|자격|credential"),
+      ("ENTITLEMENT_OR_PERMISSION",r"권한|신청|서비스|permission|entitle|사용불가|등록"),
+      ("NO_POSITION_OR_BALANCE",r"미결제|잔고|내역없|자료없|조회내역|no data|no position"),
+      ("INVALID_PARAMETER",r"입력|오류|필수|파라미터|parameter|invalid"),
+      ("DEMO_OR_MARKET_RESTRICTION",r"모의|해외|선물|거래소|시장|demo|simulation"),
+    )
+    matches=[label for label,pattern in patterns if re.search(pattern,normalized)]
+    return matches[:3] if matches else ["OTHER_UNCLASSIFIED"]
+
 def summarize(reply,tr):
     raw=reply.model_dump(mode="python") if hasattr(reply,"model_dump") else reply
     if not isinstance(raw,dict):
@@ -27,6 +43,8 @@ def summarize(reply,tr):
       "block2_row_count":len(block2) if isinstance(block2,list) else None,
       "broker_message_present":bool(raw.get("rsp_msg")),
       "sdk_error_present":bool(raw.get("error_msg")),
+      "broker_message_categories":safe_message(raw.get("rsp_msg")),
+      "sdk_error_categories":safe_message(raw.get("error_msg")),
       "account_read_verified":False,
       "needs_tr_specific_code_attestation":True
     }
