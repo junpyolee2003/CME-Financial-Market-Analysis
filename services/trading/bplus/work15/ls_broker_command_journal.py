@@ -26,6 +26,7 @@ class BrokerCommandJournal:
         self.db.execute("CREATE TABLE IF NOT EXISTS command (id TEXT PRIMARY KEY,tr TEXT NOT NULL, digest TEXT NOT NULL,state TEXT NOT NULL,broker_id TEXT, attempts INTEGER NOT NULL DEFAULT 0)")
         self.db.execute("CREATE TABLE IF NOT EXISTS event (id TEXT PRIMARY KEY,digest TEXT NOT NULL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS gate (key TEXT PRIMARY KEY,value TEXT NOT NULL)")
+        self.db.execute("CREATE TABLE IF NOT EXISTS entry_risk (command_id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
         self.db.execute("INSERT OR REPLACE INTO gate VALUES ('kill','1')")
     def close(self):
         self.db.close()
@@ -76,6 +77,37 @@ class BrokerCommandJournal:
         return True
     def latch(self):
         self.db.execute("INSERT OR REPLACE INTO gate VALUES ('kill','1')")
+    def pin_entry_risk(self,command_id,plan):
+        import math,re
+        required={'contract','side','quantity','stop_points','target_points',
+                  'horizon_minutes','inference_id','feature_hash',
+                  'model_release_id','model_release_hash'}
+        if (not isinstance(command_id,str) or not re.fullmatch('[0-9a-f]{64}',command_id)
+            or not isinstance(plan,dict) or set(plan)!=required
+            or not re.fullmatch(r'MNQ[HMUZ][0-9]{2}',str(plan['contract']))
+            or plan['side'] not in ('BUY','SELL')
+            or type(plan['quantity']) is not int or plan['quantity']!=1
+            or type(plan['horizon_minutes']) is not int or plan['horizon_minutes']<=0
+            or not isinstance(plan['inference_id'],str) or len(plan['inference_id'])<16
+            or not isinstance(plan['feature_hash'],str) or not re.fullmatch('[0-9a-f]{64}',plan['feature_hash'])
+            or not isinstance(plan['model_release_id'],str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,79}',plan['model_release_id'])
+            or not isinstance(plan['model_release_hash'],str)
+            or (plan['model_release_hash']!='' and not re.fullmatch('[0-9a-f]{64}',plan['model_release_hash']))
+            or (plan['model_release_id']!='legacy' and not plan['model_release_hash'])
+            or any(type(plan[k]) not in (int,float) or not math.isfinite(plan[k]) or plan[k]<=0
+                   for k in ('stop_points','target_points'))):
+            raise JournalBlocked('INVALID_ENTRY_RISK_PLAN')
+        payload=json.dumps(plan,sort_keys=True,separators=(',',':'),allow_nan=False)
+        self.db.execute('INSERT OR IGNORE INTO entry_risk VALUES(?,?)',(command_id,payload))
+        old=self.db.execute('SELECT payload FROM entry_risk WHERE command_id=?',(command_id,)).fetchone()
+        if old!=(payload,):
+            self.latch()
+            raise JournalBlocked('ENTRY_RISK_PLAN_IMMUTABLE')
+        return json.loads(payload)
+    def entry_risk(self,command_id):
+        row=self.db.execute('SELECT payload FROM entry_risk WHERE command_id=?',(command_id,)).fetchone()
+        if row is None:raise JournalBlocked('ENTRY_RISK_PLAN_MISSING')
+        return json.loads(row[0])
     def state(self):
         digest=self.db.execute("SELECT value FROM gate WHERE key='release_digest'").fetchone()
         return {"kill":self.db.execute("SELECT value FROM gate WHERE key='kill'").fetchone()!=("0",),
@@ -113,3 +145,4 @@ class BrokerCommandJournal:
                             (hashlib.sha256(blob).hexdigest(),))
             self.db.execute("INSERT OR REPLACE INTO gate VALUES('kill','0')")
         return {"paper_only":True,"rearm":True}
+

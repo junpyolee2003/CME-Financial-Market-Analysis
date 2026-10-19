@@ -7,7 +7,10 @@ from __future__ import annotations
 import hashlib,json,os,sqlite3
 from pathlib import Path
 
-DEFAULT_PATH=Path("data/runtime/competition2026/work15_mnq_market_evidence.sqlite")
+# Receiver and API must resolve the same location, even with different cwd or
+# inference ledger paths. An explicit shared deployment setting may override it.
+DEFAULT_PATH=Path(os.environ.get("WORK15_MARKET_EVIDENCE_DB",str(
+    Path(__file__).resolve().parents[4]/"data/runtime/competition2026/work15_mnq_market_evidence.sqlite")))
 
 def stage_market_match(candidate,checked,*,path=DEFAULT_PATH):
     if (not isinstance(candidate,dict) or not isinstance(checked,dict)
@@ -40,3 +43,4 @@ def stage_market_match(candidate,checked,*,path=DEFAULT_PATH):
                 "execution_permitted":False}
     finally:
         db.close()
+

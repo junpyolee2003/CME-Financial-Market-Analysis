@@ -14,21 +14,57 @@ from .artifacts import safe_json
 from .contracts import InferRequest,JournalRequest,ObservationBatch,SafeResponse
 from .pg_control_lease import ProgramGardenControl,ControlRejected
 from .research_order_bridge import candidate_from_inference,ResearchSignalBlocked
+from .signal_contract import hold_signal,candidate_signal
+from .model_releases import ModelReleaseRegistry
 
 def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     if not token or len(token)<32:raise ValueError('SERVICE_TOKEN_AT_LEAST_32_CHARACTERS_REQUIRED')
-    models=FrozenModels(assets);ledger=Ledger(db);fake=FakeBroker(ledger);lock=threading.RLock();boot=time.monotonic()
+    registry_path=os.environ.get('WORK15_MODEL_RELEASE_REGISTRY')
+    registry=ModelReleaseRegistry(registry_path) if registry_path else None
+    release=registry.current() if registry else None
+    models=FrozenModels(release.assets if release else assets);ledger=Ledger(db);fake=FakeBroker(ledger);lock=threading.RLock();boot=time.monotonic()
     control=ProgramGardenControl(Path(db).parent/'work15_pg_control.sqlite')
     if mode not in ['SHADOW','REPLAY']:raise ValueError('EXPLICIT_MODE_REQUIRED')
-    case_id=case_id or 'w14_2025H2_linear_P_h240_net_selected'
+    case_id=release.case_id if release else (case_id or 'w14_2025H2_linear_P_h240_net_selected')
+    release_id=release.release_id if release else 'legacy'
+    release_hash=release.manifest_sha256 if release else digest(models.manifest)
     if case_id not in models.cases:raise ValueError('UNKNOWN_CASE_ID')
     startup_prediction=models.predict(case_id,models.frame_for(case_id,1))
     startup_error=float(abs(startup_prediction[0]-np.array(models.cases[case_id]['expected'][0])).max())
     if not np.isfinite(startup_error) or startup_error>=1e-10:raise ValueError('STARTUP_MODEL_SELF_TEST_FAILED')
     app=FastAPI(title='Work15 frozen model research service',version='1.0.0');app.state.models=models;app.state.ledger=ledger;app.state.auto_ticks=0;app.state.auto_status='NOT_STARTED';app.state.order_pipeline_status='NOT_STARTED';app.state.order_pipeline_candidate_id=None;app.state.order_pipeline_ticks=0
+    app.state.model_release_id=release_id;app.state.model_release_status='ACTIVE'
+    def refresh_model_release():
+        # Called only under the existing inference lock. No SDK, PG edits,
+        # journal reset or protection reset is involved in a model swap.
+        nonlocal models,case_id,release_id,release_hash
+        if registry is None:return True
+        try:
+            ref=registry.current()
+            if ref is None:
+                if release_id!='legacy':raise ValueError('ACTIVE_RELEASE_MISSING')
+                return True
+            if ref.release_id==release_id and ref.manifest_sha256==release_hash:
+                app.state.model_release_status='ACTIVE';return True
+            trial=FrozenModels(ref.assets)
+            if ref.case_id not in trial.cases:raise ValueError('RELEASE_CASE_MISSING')
+            prediction=trial.predict(ref.case_id,trial.frame_for(ref.case_id,1))
+            error=float(abs(prediction[0]-np.array(trial.cases[ref.case_id]['expected'][0])).max())
+            if not np.isfinite(error) or error>=1e-10:raise ValueError('RELEASE_SELF_TEST_FAILED')
+            models,case_id,release_id,release_hash=trial,ref.case_id,ref.release_id,ref.manifest_sha256
+            app.state.models=models;app.state.model_release_id=release_id
+            app.state.model_release_status='ACTIVE';return True
+        except Exception:
+            # Keep the old object available for inspection, but publish no
+            # new inference/candidate until a valid release is restored.
+            app.state.model_release_status='REJECTED_HOLD';return False
     def now():return pd.Timestamp.now(tz='UTC')
     def envelope(payload):
-        t=now();return dict(schema_version='work15.http.v1',generated_at=t.isoformat(),valid_until=(t+pd.Timedelta(seconds=30)).isoformat(),approved_strategies=0,execution_permitted=False,operational_side='HOLD',operational_quantity=0,**payload)
+        # Policy keys can occur in HOLD payloads. Merge first, then enforce
+        # server-owned policy; duplicate kwargs must never trip the journal.
+        t=now();out=dict(payload)
+        out.update(schema_version='work15.http.v1',generated_at=t.isoformat(),valid_until=(t+pd.Timedelta(seconds=30)).isoformat(),approved_strategies=0,execution_permitted=False,operational_side='HOLD',operational_quantity=0)
+        return out
     @app.exception_handler(RequestValidationError)
     async def validation_error(request,exc):return JSONResponse(envelope(dict(status='BLOCKED',blockers=['INVALID_REQUEST_SCHEMA'])),status_code=422)
     @app.middleware('http')
@@ -90,6 +126,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 if r['kind']=='bar':fake.bar(digest(r),r)
             return envelope(dict(status='OBSERVATIONS_STORED',accepted=accepted,real_orders=0))
     def snapshot_payload():
+        if not refresh_model_release():return dict(status='BLOCKED',ready=False,blockers=['MODEL_RELEASE_REJECTED'],mode=mode,event_id=None)
         if ledger.circuit():return dict(status='BLOCKED',ready=False,blockers=['CIRCUIT_OPEN'],mode=mode,event_id=None)
         c=models.cases[case_id]
         if mode=='REPLAY':
@@ -98,8 +135,8 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             x,blockers=shadow_frame(ledger.rows('obs:'),now(),c,contract)
             if blockers:return dict(status='BLOCKED',ready=False,blockers=blockers,mode=mode,event_id=None)
             at=x.index[0].isoformat();source=dict(kind='LS_DEMO_SHADOW_RECEIPT',actual_mnq=True,contract=x.attrs['contract'],last_completed_bar_at=x.attrs['last_completed_bar_at'],independent=False)
-        values=safe_json(x.iloc[0].to_dict());event_id=digest(dict(case=case_id,at=at,values=values,mode=mode))
-        payload=dict(event_id=event_id,case_id=case_id,at=at,values=values,source=source,mode=mode)
+        values=safe_json(x.iloc[0].to_dict());event_id=digest(dict(case=case_id,at=at,values=values,mode=mode,model_release_id=release_id,model_release_hash=release_hash))
+        payload=dict(event_id=event_id,case_id=case_id,at=at,values=values,source=source,mode=mode,model_release_id=release_id,model_release_hash=release_hash)
         ledger.append('snapshot:'+event_id,mode,payload)
         return dict(status='DATA_READY',ready=True,event_id=event_id,case_id=case_id,decision_at=at,source=source,mode=mode,feature_hash=digest(values))
     @app.get('/v1/snapshot',response_model=SafeResponse)
@@ -110,10 +147,12 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         body=body.model_dump()
         if body.get('execution_permitted') is not False:raise HTTPException(422,'EXECUTION_POLICY_FALSE_REQUIRED')
         with lock:
+            if not refresh_model_release():return envelope(dict(status='BLOCKED',ready=False,blockers=['MODEL_RELEASE_REJECTED']))
             if ledger.circuit():return envelope(dict(status='BLOCKED',blockers=['CIRCUIT_OPEN'],ready=False))
             row=ledger.get('snapshot:'+str(body.get('event_id','')))
             if not row:return envelope(dict(status='BLOCKED',ready=False,blockers=['UNKNOWN_SERVER_SNAPSHOT']))
             snap=row['payload']
+            if snap.get('model_release_id')!=release_id or snap.get('model_release_hash')!=release_hash:return envelope(dict(status='BLOCKED',ready=False,blockers=['MODEL_RELEASE_CHANGED_BEFORE_INFER']))
             if snap['mode']!=mode:return envelope(dict(status='BLOCKED',ready=False,blockers=['MODE_MISMATCH']))
             if mode=='SHADOW' and (now()-utc(snap['source']['last_completed_bar_at'])).total_seconds()>120:return envelope(dict(status='BLOCKED',ready=False,blockers=['STALE_MNQ_DATA']))
             event_id=snap['event_id'];key='infer:'+event_id;old=ledger.get(key)
@@ -124,7 +163,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 p=models.predict(snap['case_id'],x)
                 if not np.isfinite(p).all():raise ValueError('NONFINITE_MODEL_RESPONSE')
                 relevant=[dict(path=k,sha256=models.files[k]['sha256']) for k in models.models if ('/'+models.cases[case_id]['fold']+'/') in k]
-                result=dict(case_id=case_id,decision_at=snap['at'],mode=mode,prediction=p[0].tolist(),research_signal=models.signal(case_id,x,p),source=snap['source'],feature_hash=digest(snap['values']),model_version='Work13/14_FROZEN_WFO',model_hashes=relevant,approved_strategies=0,execution_permitted=False,operational_side='HOLD',operational_quantity=0)
+                result=dict(case_id=case_id,decision_at=snap['at'],mode=mode,prediction=p[0].tolist(),research_signal=models.signal(case_id,x,p),source=snap['source'],feature_hash=digest(snap['values']),model_version='Work13/14_FROZEN_WFO',model_release_id=release_id,model_release_hash=release_hash,model_hashes=relevant,approved_strategies=0,execution_permitted=False,operational_side='HOLD',operational_quantity=0)
                 ledger.append(key,mode,result)
                 return envelope(dict(status='INFERRED',ready=True,inference_id=event_id,result=result,duplicate=False))
             except Exception as e:
@@ -186,14 +225,18 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     def programgarden_diagnostics():
         from .market_evidence_status import report
         with lock:
-            market=report(Path(db).parent/'work15_mnq_market_evidence.sqlite',
-                          contract=contract)
+            # The receiver stages to the shared evidence location, which is
+            # independent of the inference ledger's parent directory.
+            market=report(contract=contract)
             state=control.status()
             bars=[r for r in ledger.rows('obs:') if r.get('kind')=='bar' and r.get('contract')==contract]
             latest=ledger.last('infer:')
             return envelope(dict(status='RESEARCH_RUNTIME_DIAGNOSTICS',
                 control_active=state['workflow_active'],
                 matched_market=market,
+                model_release_id=release_id,
+                model_release_status=app.state.model_release_status,
+                circuit_state=ledger.circuit(),
                 operational_bar_count=len(bars),
                 inference_present=latest is not None,
                 broker_orders_enabled=False,real_orders=0))
@@ -203,15 +246,17 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         # A read-only research candidate. Broker order admission is separate.
         with lock:
             state=control.status()
-            blocked=dict(status='HOLD',signal='HOLD',side='HOLD',
-                         quantity=0,contract=contract,command_id=None,
-                         stop_points=None,target_points=None,
+            blocked=dict(hold_signal(contract),status='HOLD',side='HOLD',
                          order_authorized=False,execution_permitted=False)
+            if not refresh_model_release():
+                return envelope(dict(blocked,reason='MODEL_RELEASE_REJECTED'))
             if mode!='SHADOW' or ledger.circuit() or not state['workflow_active']:
                 return envelope(dict(blocked,reason='CONTROL_OR_RESEARCH_INACTIVE'))
             latest=ledger.last('infer:')
             if not latest:
                 return envelope(dict(blocked,reason='NO_LIVE_INFERENCE'))
+            if latest.get('model_release_id')!=release_id or latest.get('model_release_hash')!=release_hash:
+                return envelope(dict(blocked,reason='INFERENCE_FROM_PREVIOUS_MODEL_RELEASE'))
             try:
                 source=latest['source']
                 if (latest.get('mode')!='SHADOW' or
@@ -221,18 +266,19 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 # The immutable inference row is keyed by its snapshot event ID.
                 # Resolve that ID through the most recent stored snapshot.
                 snap=ledger.last('snapshot:')
-                if not snap or snap.get('feature_hash') is None:
+                if not snap or not isinstance(snap.get('values'),dict):
                     return envelope(dict(blocked,reason='SNAPSHOT_NOT_AVAILABLE'))
                 event=snap['event_id']
-                if ledger.get('infer:'+event) is None or latest['feature_hash']!=snap['feature_hash']:
+                stored=ledger.get('infer:'+event)
+                if (stored is None or stored['payload']!=latest or
+                    latest['feature_hash']!=digest(snap['values'])):
                     return envelope(dict(blocked,reason='INFERENCE_SNAPSHOT_MISMATCH'))
                 response=envelope(dict(status='INFERRED',ready=True,inference_id=event,result=latest))
                 candidate=candidate_from_inference(response,expected_contract=contract)
                 if candidate is None:
                     return envelope(dict(blocked,reason='MODEL_HOLD'))
-                return envelope(dict(status='RESEARCH_SIGNAL',signal=candidate.side,
-                    side=candidate.side,quantity=candidate.quantity,contract=candidate.contract,
-                    command_id=candidate.command_id,inference_id=candidate.inference_id,
+                return envelope(dict(candidate_signal(candidate),status='RESEARCH_SIGNAL',
+                    side=candidate.side,inference_id=candidate.inference_id,
                     feature_hash=candidate.feature_hash,stop_points=candidate.stop_points,
                     target_points=candidate.target_points,horizon_minutes=candidate.horizon_minutes,
                     pg_generation=state['generation'],order_authorized=False,
@@ -307,3 +353,4 @@ if __name__=='__main__':
     import uvicorn
     app=create_app(v.assets,v.db,os.environ.get('WORK15_SERVICE_TOKEN',''),v.mode,v.case,v.contract)
     uvicorn.run(app,host='127.0.0.1',port=v.port,access_log=False)
+

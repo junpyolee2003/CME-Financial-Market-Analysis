@@ -33,6 +33,8 @@ class OrderCandidate:
     target_points: float
     horizon_minutes: int
     feature_hash: str
+    model_release_id: str = 'legacy'
+    model_release_hash: str = ''
 
 
 def _aware_datetime(value: Any) -> datetime:
@@ -107,7 +109,13 @@ def candidate_from_inference(response: Mapping[str, Any], *, expected_contract: 
     if type(horizon) is not int or horizon <= 0:
         raise ResearchSignalBlocked("HORIZON_INVALID")
     command_id = _sha(["WORK15_ORDER_V1", inference_id, feature_hash, expected_contract, side])
-    return OrderCandidate(command_id, inference_id, expected_contract, "BUY" if side == "LONG" else "SELL", 1, float(measures[0]), float(measures[1]), horizon, feature_hash)
+    release_id=result.get('model_release_id','legacy')
+    release_hash=result.get('model_release_hash','')
+    if (not isinstance(release_id,str) or not 1<=len(release_id)<=80 or
+        not isinstance(release_hash,str) or (release_hash and
+        (len(release_hash)!=64 or any(c not in '0123456789abcdef' for c in release_hash)))):
+        raise ResearchSignalBlocked('MODEL_RELEASE_PROVENANCE_INVALID')
+    return OrderCandidate(command_id, inference_id, expected_contract, "BUY" if side == "LONG" else "SELL", 1, float(measures[0]), float(measures[1]), horizon, feature_hash,release_id,release_hash)
 
 
 async def submit_candidate(
@@ -143,8 +151,19 @@ async def submit_candidate(
         raise ResearchSignalBlocked("SIGNAL_SIDE_MISMATCH")
     if block.get("OrdQty") != candidate.quantity:
         raise ResearchSignalBlocked("ORDER_QUANTITY_MISMATCH")
+    # Persist the entry's own risk plan before any SDK transmission. Later
+    # model activation/rollback must never overwrite this command's plan.
+    if adapter.journal is None:
+        raise ResearchSignalBlocked('PRIVATE_BROKER_JOURNAL_REQUIRED')
+    adapter.journal.pin_entry_risk(candidate.command_id,dict(
+        contract=candidate.contract,side=candidate.side,quantity=candidate.quantity,
+        stop_points=candidate.stop_points,target_points=candidate.target_points,
+        horizon_minutes=candidate.horizon_minutes,inference_id=candidate.inference_id,
+        feature_hash=candidate.feature_hash,model_release_id=candidate.model_release_id,
+        model_release_hash=candidate.model_release_hash))
     # Existing adapter validates all 15 gates, signed journal release,
     # limits, tick-size, date, and no pending unknown commands.
     return await adapter.execute_with_attested_gate(
         "NEW", candidate.command_id, sdk_block, gate=admission
     )
+
