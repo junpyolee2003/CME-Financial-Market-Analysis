@@ -22,7 +22,8 @@ def activate(restart=False, runner=invoke):
     before_pid=int(pid) if pid.isdigit() else 0
     execstart=runner(["systemctl","show",UNIT,"--property=ExecStart","--value"]).stdout
     # Read only the service unit command; never print it (may contain secrets).
-    if str(expected) not in execstart and "scripts.work15_research_shadow" not in execstart:
+    if ("scripts/work15_research_shadow.py" not in execstart
+            and "scripts.work15_research_shadow" not in execstart):
         return {"status":"BLOCKED_UNMATCHED_SERVICE_CODE","restart_attempted":False}
     if not restart:
         return {"status":"RESTART_READY_OPERATOR_CONFIRMATION_REQUIRED",
