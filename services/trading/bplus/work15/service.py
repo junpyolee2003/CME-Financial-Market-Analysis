@@ -152,7 +152,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             data_present=latest_bar is not None
             latest_bar_age_seconds=None
             if latest_bar is not None:
-                try:latest_bar_age_seconds=(now()-utc(latest_bar['start_at']+'' )).total_seconds()-60
+                try:latest_bar_age_seconds=(now()-utc(latest_bar['start_at'])).total_seconds()-60
                 except Exception:latest_bar_age_seconds=None
             data_fresh=latest_bar_age_seconds is not None and 0<=latest_bar_age_seconds<=120
             control_state=control.status()
