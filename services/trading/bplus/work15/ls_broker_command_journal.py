@@ -20,7 +20,7 @@ class BrokerCommandJournal:
         self.db.execute("CREATE TABLE IF NOT EXISTS command (id TEXT PRIMARY KEY,tr TEXT NOT NULL, digest TEXT NOT NULL,state TEXT NOT NULL,broker_id TEXT, attempts INTEGER NOT NULL DEFAULT 0)")
         self.db.execute("CREATE TABLE IF NOT EXISTS event (id TEXT PRIMARY KEY,digest TEXT NOT NULL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS gate (key TEXT PRIMARY KEY,value TEXT NOT NULL)")
-        self.db.execute("INSERT OR IGNORE INTO gate VALUES ('kill','1')")
+        self.db.execute("INSERT OR REPLACE INTO gate VALUES ('kill','1')")
     def close(self):self.db.close()
     def stage(self,key,tr,payload):
         if not isinstance(key,str) or len(key)<16 or tr not in ("CIDBT00100","CIDBT00900","CIDBT01000"):
@@ -59,5 +59,35 @@ class BrokerCommandJournal:
     def latch(self):
         self.db.execute("INSERT OR REPLACE INTO gate VALUES ('kill','1')")
     def state(self):
-        return {"kill":True,"unknown_count":self.db.execute("SELECT COUNT(*) FROM command WHERE state='UNKNOWN_RECONCILE_REQUIRED'").fetchone()[0],
+        return {"kill":self.db.execute("SELECT value FROM gate WHERE key='kill'").fetchone()!=("0",),"unknown_count":self.db.execute("SELECT COUNT(*) FROM command WHERE state='UNKNOWN_RECONCILE_REQUIRED'").fetchone()[0],
                 "orders_sent_by_journal":0,"execution_permitted":False}
+
+    def rearm_with_operational_signature(self,admission,signature,signing_key):
+        """Fresh signed operator authority required on every process restart."""
+        import hmac
+        from dataclasses import asdict
+        from datetime import datetime,timezone
+        from .ls_live_admission import LiveAdmission,FLAGS,CONTRACTS
+        if not isinstance(admission,LiveAdmission):
+            raise JournalBlocked("OPERATIONAL_PROOF_REQUIRED")
+        if (admission.scope!="LS_PAPER_ONLY" or
+            admission.expected_contract not in CONTRACTS or
+            not all(getattr(admission,k) is True for k in FLAGS)):
+            raise JournalBlocked("OPERATIONAL_GATES_MISSING")
+        try:
+            expiry=datetime.fromisoformat(admission.approved_until_utc.replace("Z","+00:00"))
+        except (ValueError,AttributeError) as exc:
+            raise JournalBlocked("INVALID_APPROVAL_TIME") from exc
+        if expiry.tzinfo is None or not 0<(expiry-datetime.now(timezone.utc)).total_seconds()<=60:
+            raise JournalBlocked("APPROVAL_EXPIRED")
+        if not isinstance(signing_key,bytes) or len(signing_key)<32:
+            raise JournalBlocked("OPERATOR_SIGNING_KEY_REQUIRED")
+        blob=json.dumps(asdict(admission),sort_keys=True,separators=(",",":")).encode()
+        expected=hmac.new(signing_key,blob,hashlib.sha256).hexdigest()
+        if not isinstance(signature,str) or not hmac.compare_digest(expected,signature):
+            raise JournalBlocked("OPERATOR_SIGNATURE_INVALID")
+        with self.db:
+            if self.db.execute("SELECT COUNT(*) FROM command WHERE state='UNKNOWN_RECONCILE_REQUIRED'").fetchone()[0]:
+                raise JournalBlocked("UNRESOLVED_UNKNOWN_ORDER")
+            self.db.execute("INSERT OR REPLACE INTO gate VALUES('kill','0')")
+        return {"paper_only":True,"rearm":True}
