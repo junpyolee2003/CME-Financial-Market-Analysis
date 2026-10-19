@@ -12,6 +12,20 @@ from services.trading.bplus.work15.ls_broker_read_adapter import summarize_broke
 
 ALLOWED=("CIDBQ01800","CIDBQ02400")
 
+def classify_no_data(tr, raw):
+    """Reuse SDK's own classifier; do not print message or silently certify flat."""
+    from programgarden_finance.ls.overseas_futureoption.extension.tracker import is_no_data_response
+    if not isinstance(raw,dict):
+        return {"sdk_no_data_pattern_match":False,"classification":"INVALID_RESPONSE"}
+    code=raw.get("rsp_cd")
+    msg=raw.get("rsp_msg")
+    matches=bool(is_no_data_response(code if isinstance(code,str) else "",
+                                     msg if isinstance(msg,str) else ""))
+    return {"sdk_no_data_pattern_match":matches,
+            "classification":"SDK_MESSAGE_MATCH_ONLY_NOT_ACCOUNT_ATTESTED" if matches
+            else "UNRESOLVED_00707_OR_OTHER_CODE"}
+
+
 def blocks(contract, query_date):
     if not re.fullmatch(r"MNQ[HMUZ][0-9]{2}",contract):
         raise ValueError("INVALID_MNQ_CONTRACT")
@@ -42,7 +56,9 @@ async def read(contract,query_date):
         try:
             r=await asyncio.wait_for(getattr(session.overseas_futureoption().accno(),tr)(bs[tr]).req_async(),timeout=65)
             d=r.model_dump(mode="python") if hasattr(r,"model_dump") else r
-            out.append(summarize_broker_read(tr,d))
+            summary=summarize_broker_read(tr,d)
+            summary.update(classify_no_data(tr,d))
+            out.append(summary)
         except Exception as e:
             out.append({"tr":tr,"status":"READ_FAILED","error_class":type(e).__name__,
                         "broker_specific_read_verified":False})
