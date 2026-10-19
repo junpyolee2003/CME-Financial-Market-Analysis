@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch,Mock
-from scripts.work15_readonly_orders_fills import blocks,ALLOWED
+from scripts.work15_readonly_orders_fills import blocks,ALLOWED,classify_no_data
 class Tests(unittest.TestCase):
  def test_only_account_read_trs(self):
   self.assertEqual(ALLOWED,("CIDBQ01800","CIDBQ02400"))
@@ -16,4 +16,14 @@ class Tests(unittest.TestCase):
   self.assertEqual(r["CIDBQ01800"].data["OrdDt"],"20261019")
   self.assertEqual(r["CIDBQ02400"].data["ThdayTpCode"],"0")
   self.assertEqual(r["CIDBQ02400"].data["OvrsDrvtFnoTpCode"],"F")
+ def test_code_00707_remains_unverified_even_if_pattern_matches(self):
+  with patch("programgarden_finance.ls.overseas_futureoption.extension.tracker.is_no_data_response",return_value=True):
+   r=classify_no_data("CIDBQ01800",{"rsp_cd":"00707","rsp_msg":"account private 123"})
+  self.assertTrue(r["sdk_no_data_pattern_match"])
+  self.assertNotIn("private",str(r))
+  self.assertIn("NOT_ACCOUNT_ATTESTED",r["classification"])
+ def test_code_not_matching_stays_unresolved(self):
+  with patch("programgarden_finance.ls.overseas_futureoption.extension.tracker.is_no_data_response",return_value=False):
+   r=classify_no_data("CIDBQ01800",{"rsp_cd":"00707","rsp_msg":"some reply"})
+  self.assertFalse(r["sdk_no_data_pattern_match"])
 if __name__=="__main__":unittest.main()
