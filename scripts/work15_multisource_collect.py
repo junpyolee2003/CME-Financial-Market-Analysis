@@ -10,11 +10,23 @@ import argparse
 from dataclasses import replace
 from datetime import datetime,timedelta,timezone
 import json,os
+import importlib.util
 from pathlib import Path
 import tempfile
 from zoneinfo import ZoneInfo
 
 from scripts.work15_official_rss import collect as collect_rss,write_jsonl
+
+def safe_failure(exc):
+    """Redact provider secrets while revealing actionable dependency failures."""
+    result={"status":"FAILED","reason_class":type(exc).__name__}
+    if isinstance(exc,ImportError):
+        # Both legacy collectors use pandas.to_parquet; pandas raises ImportError
+        # without pyarrow or fastparquet. Module presence does not guarantee ABI health.
+        result["pyarrow_module_found"]=importlib.util.find_spec("pyarrow") is not None
+        result["fastparquet_module_found"]=importlib.util.find_spec("fastparquet") is not None
+        result["action"]="CHECK_PARQUET_ENGINE_IN_WORK15_VENV"
+    return result
 
 ROOT=Path(__file__).resolve().parents[1]
 BASE_REL=Path("data/runtime/competition2026/work15_multisource")
