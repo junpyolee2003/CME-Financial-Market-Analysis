@@ -1,0 +1,85 @@
+"""Offline LS DEMO research-only Work14 compatibility and guarded frozen-model prediction.
+
+No HTTP posts, broker orders, ledger writes, model fitting or fake features.
+"""
+import argparse,json,sqlite3
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from services.trading.ls_mnq_history import DEFAULT_ARCHIVE
+from services.trading.bplus.work15.features import minute_features
+from services.trading.bplus.work15.inference import FrozenModels
+
+def run(archive=DEFAULT_ARCHIVE,root=None):
+    base=dict(execution_permitted=False,production_ready=False,provider_clock_verified=False,
+              roll_verified=False,mode="RESEARCH_ONLY_UNATTESTED",model_inference_executed=False)
+    if root is None:
+        return {**base,"status":"BLOCKED","reason":"MODEL_ROOT_REQUIRED"}
+    p=Path(archive)
+    if not p.is_file():
+        return {**base,"status":"BLOCKED","reason":"STAGING_NOT_FOUND"}
+    with sqlite3.connect(p.resolve().as_uri()+"?mode=ro",uri=True) as db:
+        data=db.execute("""SELECT local_date,local_time,o,h,l,c,volume
+          FROM raw_bars WHERE contract='MNQZ26' AND interval_minutes=1
+          ORDER BY local_date,local_time""").fetchall()
+        conflicts=db.execute("""SELECT count(*) FROM bar_revisions
+          WHERE contract='MNQZ26' AND interval_minutes=1""").fetchone()[0]
+    if conflicts or not data:
+        return {**base,"status":"BLOCKED","reason":"STAGING_REVISIONS_OR_EMPTY"}
+    idx=pd.to_datetime([a+b for a,b,*_ in data],format="%Y%m%d%H%M%S").tz_localize(
+        "America/Chicago",ambiguous="NaT",nonexistent="NaT").tz_convert("UTC")
+    if idx.isna().any() or idx.has_duplicates:
+        return {**base,"status":"BLOCKED","reason":"AMBIGUOUS_CHART_CLOCK"}
+    z=pd.DataFrame(np.asarray([r[2:] for r in data],dtype=float),
+                   index=idx-pd.Timedelta(minutes=1),
+                   columns=["open","high","low","close","volume"])
+    x=minute_features(z)
+    x=x[(x.index.minute%15==0)&x.warm]
+    x=x[np.isfinite(x["own_vol20"])&np.isfinite(x["own_trend20"])]
+    if not len(x):
+        return {**base,"status":"BLOCKED","reason":"NO_20DAY_15M_FEATURE_ROW"}
+    m=FrozenModels(root)
+    candidates=[(cid,c) for cid,c in m.cases.items()
+                if c.get("work")=="work14" and c.get("group")=="P"
+                and c.get("effective_variant") not in ("original","restricted_first","restricted_vintage")]
+    if not candidates:
+        return {**base,"status":"BLOCKED","reason":"NO_SUPPORTED_WORK14_P_CASE",
+                "case_count":len(m.cases)}
+    checks=[]
+    for cid,c in candidates:
+        rel="work14/models/{}/{}_outer.joblib".format(c["fold"],c["base_model_key"])
+        if rel not in m.files:
+            checks.append({"case_id":cid,"status":"MODEL_NOT_IN_MANIFEST"})
+            continue
+        estimator=m.load(rel)  # Each file is SHA256 verified by FrozenModels.
+        required=getattr(estimator,"feature_names_in_",None)
+        if required is None:
+            checks.append({"case_id":cid,"status":"MODEL_SCHEMA_UNAVAILABLE"})
+            continue
+        required=list(required)
+        missing=[v for v in required if v not in x.columns]
+        sample=x.iloc[[-1]][required] if not missing else None
+        invalid=[] if sample is None else [v for v in required if not
+                   np.isfinite(pd.to_numeric(sample[v],errors="coerce").to_numpy(dtype=float)).all()]
+        checks.append({"case_id":cid,"status":"FEATURE_COLUMNS_READY" if not missing and not invalid else "INCOMPATIBLE",
+                       "required_columns":len(required),"missing_columns":missing[:20],
+                       "invalid_columns":invalid[:20]})
+    compatible=[v for v in checks if v["status"]=="FEATURE_COLUMNS_READY"]
+    return {**base,"status":"MODEL_INPUT_COMPATIBILITY_AUDITED",
+            "staged_bars":len(z),"feature_rows":len(x),"latest_feature_time":x.index[-1].isoformat(),
+            "candidate_cases":len(candidates),"compatible_cases":len(compatible),
+            "checks":checks[:16],
+            "reason":"FULL_PREDICTION_NOT_EXECUTED_REQUIRES_EXPLICIT_MODEL_FEATURE_AND_PROVENANCE_REVIEW"}
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--archive",default=str(DEFAULT_ARCHIVE))
+    parser.add_argument("--model-root",required=True)
+    a=parser.parse_args()
+    try: result=run(a.archive,a.model_root)
+    except Exception as exc:
+        result={"status":"BLOCKED","reason":"MODEL_COMPATIBILITY_CHECK_FAILED",
+                "error_class":type(exc).__name__,"execution_permitted":False,
+                "model_inference_executed":False}
+    print(json.dumps(result,ensure_ascii=False,indent=2))
+if __name__=="__main__":main()
