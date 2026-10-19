@@ -19,7 +19,8 @@ def account_blocks(contract,date):
     from scripts.work15_readonly_orders_fills import blocks
     from datetime import datetime as dt
     dt.strptime(date,"%Y%m%d")
-    if not contract.startswith("MNQ") or len(contract)!=6:raise ValueError("INVALID_CONTRACT")
+    import re
+    if not re.fullmatch(r"MNQ[HMUZ][0-9]{2}",contract):raise ValueError("INVALID_CONTRACT")
     return {"CIDBQ01500":CIDBQ01500InBlock1(QryDt=date),
             "CIDBQ03000":CIDBQ03000InBlock1(TrdDt=date),**blocks(contract,date)}
 async def gather(session,contract,date,seconds,journal,block_factory=account_blocks):
