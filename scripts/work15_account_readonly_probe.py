@@ -12,24 +12,25 @@ def summarize(reply,tr):
     raw=reply.model_dump(mode="python") if hasattr(reply,"model_dump") else reply
     if not isinstance(raw,dict):
         return {"tr":tr,"status":"UNVERIFIED_NONOBJECT","account_read_verified":False}
-    head=raw.get("response") if isinstance(raw.get("response"),dict) else raw
-    code=head.get("rsp_cd",raw.get("rsp_cd"))
-    # Never report account values, free-text messages, full payload or identifiers.
-    blocks={}
-    for k,v in raw.items():
-        if "outblock" not in k.lower():continue
-        if isinstance(v,list):blocks[k]={"present":True,"rows":len(v)}
-        elif isinstance(v,dict):blocks[k]={"present":True,"field_count":len(v)}
-        elif v is None:blocks[k]={"present":False}
-        else:blocks[k]={"present":True,"type":type(v).__name__}
-    # Some vendor TRs use valid non-zero response codes. Data structure alone
-    # cannot prove authorization; keep verification false without TR-specific evidence.
-    return {"tr":tr,"status":"RESPONSE_RECEIVED_UNVERIFIED",
-            "broker_rsp_cd":str(code)[:16] if code is not None else "NOT_EXPOSED",
-            "response_type":type(reply).__name__,
-            "response_keys":sorted(k for k in raw if k.lower().endswith("outblock") or "outblock" in k.lower()),
-            "data_blocks":blocks,"account_read_verified":False,
-            "needs_tr_specific_code_attestation":True}
+    code=raw.get("rsp_cd")
+    block1=raw.get("block1")
+    block2=raw.get("block2")
+    http_status=raw.get("status_code")
+    # Only metadata; never output account numbers, balances or arbitrary error text.
+    result={
+      "tr":tr,"status":"RESPONSE_RECEIVED_UNVERIFIED",
+      "http_status":http_status if type(http_status) is int else None,
+      "broker_rsp_cd":str(code)[:16] if code is not None else "NOT_EXPOSED",
+      "block1_present":block1 is not None,
+      "block1_field_count":len(block1) if isinstance(block1,dict) else None,
+      "block2_type":type(block2).__name__,
+      "block2_row_count":len(block2) if isinstance(block2,list) else None,
+      "broker_message_present":bool(raw.get("rsp_msg")),
+      "sdk_error_present":bool(raw.get("error_msg")),
+      "account_read_verified":False,
+      "needs_tr_specific_code_attestation":True
+    }
+    return result
 
 def load_block(tr):
     mod=importlib.import_module(f"programgarden_finance.ls.overseas_futureoption.accno.{tr}.blocks")
