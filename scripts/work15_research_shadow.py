@@ -93,7 +93,7 @@ def research_cycle(token,root,archive=DEFAULT_ARCHIVE,*,client_factory=httpx.Cli
     a={r["local_date"]+r["local_time"]:r for r in history}
     b={r["local_date"]+r["local_time"]:r for r in history_second}
     # Still-forming head bars can change between reads. Older data cannot.
-    mature_a={k:v for k,v in a.items() if (second_at-chart_time(v)).total_seconds()>=120}
+    mature_a={k:v for k,v in a.items() if (first_at-chart_time(v)).total_seconds()>=120}
     mature_b={k:v for k,v in b.items() if (second_at-chart_time(v)).total_seconds()>=120}
     if set(mature_a)!=set(mature_b):
         raise ValueError("HISTORICAL_REST_MATURE_PAGE_SET_CHANGED")
