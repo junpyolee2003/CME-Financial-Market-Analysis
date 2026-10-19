@@ -83,3 +83,9 @@ At 06:18 UTC four services were active but SHADOW report was BLOCKED with missin
 - Consolidated `scripts/work15_p2_integrated_acceptance.sh` now runs P0/P1/P2 tests in one SSH command and reads existing P0 status. Newly added tests await VM verification; do not infer PASS without actual test output.
 - SHADOW latest user-observed at 2026-10-19 06:53 UTC: BLOCKED/HistoryError, first inference not verified. Existing source shows earlier 33/35 bars; no evidence of current count.
 - Broker order endpoint is still unimplemented, demo orders sent=0, `execution_permitted=False`. Legacy fixed-gate score **3/6=50%**, unchanged.
+
+## Integrated P0 deployment batch — 2026-10-19
+- VM acceptance evidence: 46/46 P0/P1/P2 offline tests PASS, at GitHub aed987b. P0 latest report BLOCKED/HistoryError at 07:08 UTC; old process did not yet emit sub-code. P1 read-only query had 00707; previously user-confirmed competition permissions are accepted and not re-litigated.
+- Added `scripts/work15_p0_activate_diagnostics.py` with explicit service allowlist and `--restart-shadow` for a single operator-invoked SHADOW service restart; does not modify assets, archives, ledger or other units. Restarts change running process and may interrupt one read cycle; the subsequent report is not immediately evidence of new cycle.
+- `scripts/work15_next_integrated_batch.sh` combines scoped P0 tests, single-service restart attempt, status read and P1/P2 nontransmitting assertion. If sudo -n unavailable or unit command unrecognized, fails closed and reports blocker; no privilege changes. GitHub changes unverified on VM until next output.
+- P0 root HistoryError subtype and actual successful first model inference remain unknown pending a new post-restart 15-minute cycle. P2 remains an offline engine, not an actual LS order transport. Fixed gate 3/6 = 50%.
