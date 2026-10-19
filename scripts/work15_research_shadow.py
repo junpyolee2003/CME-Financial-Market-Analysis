@@ -19,6 +19,7 @@ from services.trading.ls_mnq_history import fetch_page,HistoryError,DEFAULT_ARCH
 from services.trading.ls_mnq_ws_probe import read_demo_credentials,read_demo_token
 from services.trading.bplus.work15.rest_stability import chart_time,normalize
 from scripts.work15_model_compatibility import run as predict
+from services.trading.bplus.work15.boundary_reconciliation import verified_boundary
 
 DEFAULT_REPORT=Path("data/runtime/competition2026/work15_research_shadow.json")
 def utcnow():
@@ -82,15 +83,33 @@ def research_cycle(token,root,archive=DEFAULT_ARCHIVE,*,client_factory=httpx.Cli
         second_at=clock()
         checked=closed_unchanged(first,second,first_at,second_at)
         history=bridge_to_archive(client,token,first_page,archive,sleep=sleep)
-    by_label={r["local_date"]+r["local_time"]:r for r in history}
+        # Re-observe the archive junction independently, not merely the newest page.
+        second_history_page=fetch_page(client,token,"MNQZ26",None,"",180)
+        history_second=bridge_to_archive(client,token,second_history_page,archive,sleep=sleep)
+    with sqlite3.connect(Path(archive).resolve().as_uri()+"?mode=ro",uri=True) as db:
+        terminal=db.execute("SELECT local_date||local_time FROM raw_bars WHERE contract=? AND interval_minutes=1 ORDER BY local_date DESC,local_time DESC LIMIT 1",("MNQZ26",)).fetchone()[0]
+    corrections=verified_boundary(history,history_second,terminal_label=terminal,asof=second_at)
+    # Both historical page walks must agree for all completed shared bars.
+    a={r["local_date"]+r["local_time"]:r for r in history}
+    b={r["local_date"]+r["local_time"]:r for r in history_second}
+    if set(a)!=set(b):
+        raise ValueError("HISTORICAL_REST_PAGE_SET_CHANGED")
+    for label in a:
+        if normalize([a[label]]) != normalize([b[label]]):
+            raise ValueError("HISTORICAL_REST_RECHECK_DIFFERENCE")
+    by_label=dict(a)
     for r in checked:
-        by_label[r["local_date"]+r["local_time"]]=r
+        label=r["local_date"]+r["local_time"]
+        if label in by_label and normalize([by_label[label]])!=normalize([r]):
+            raise ValueError("RECENT_AND_HISTORY_REST_CONFLICT")
+        by_label[label]=r
     combined=[by_label[k] for k in sorted(by_label)]
     mature=[r for r in combined if (second_at-chart_time(r)).total_seconds()>=20]
-    out=predict(archive,root,predict_research=True,fresh_rows=mature,asof=second_at)
+    out=predict(archive,root,predict_research=True,fresh_rows=mature,asof=second_at,verified_terminal=corrections)
     out["observed_at_utc"]=second_at.isoformat()
     out["stable_reread_bars"]=len(checked)
     out["in_memory_bridge_bars"]=len(mature)
+    out["terminal_recheck_verified"]=True
     out["research_only"]=True
     out["execution_permitted"]=False
     out["production_ready"]=False
