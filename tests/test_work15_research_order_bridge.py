@@ -41,6 +41,15 @@ class TestResearchOrderBridge(unittest.TestCase):
         self.assertEqual(a.quantity, 1)
         self.assertEqual(a.side, "BUY")
 
+
+    def test_internal_datetime_envelope(self):
+        from datetime import datetime, timezone, timedelta
+        response=sample()
+        response["generated_at"]=datetime.now(timezone.utc)
+        response["valid_until"]=response["generated_at"]+timedelta(seconds=30)
+        candidate=candidate_from_inference(response, expected_contract="MNQZ26")
+        self.assertEqual(candidate.quantity,1)
+
     def test_hold_makes_no_order(self):
         self.assertIsNone(candidate_from_inference(sample("HOLD"), expected_contract="MNQZ26"))
 
