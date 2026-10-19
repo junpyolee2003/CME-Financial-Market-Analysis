@@ -63,6 +63,7 @@ class OfflineExecution:
     def __init__(self):
         self.orders={}
         self.fill_ids=set()
+        self.fill_ownership={}
         self.kill=False
         self.events=[]
         self.positions={}
@@ -91,10 +92,15 @@ class OfflineExecution:
         o=self.orders[client_id]
         if not isinstance(fill_id,str) or not fill_id:
             raise SimulationBlocked("INVALID_FILL_ID")
-        if fill_id in self.fill_ids:return o.filled
+        if fill_id in self.fill_ids:
+            if self.fill_ownership.get(fill_id)!=(client_id,quantity):
+                self.kill=True
+                raise SimulationBlocked("FILL_ID_REUSE_OR_QUANTITY_CONFLICT")
+            return o.filled
         if o.state not in ("OPEN","PARTIAL","CANCEL_PENDING") or type(quantity) is not int or not 0<quantity<=o.remaining():
             raise SimulationBlocked("FILL_NOT_ADMISSIBLE")
         self.fill_ids.add(fill_id)
+        self.fill_ownership[fill_id]=(client_id,quantity)
         o.filled+=quantity
         o.state="FILLED" if o.remaining()==0 else ("CANCEL_PENDING" if o.state=="CANCEL_PENDING" else "PARTIAL")
         self.positions[o.contract]=self.positions.get(o.contract,0)+(quantity if o.side=="BUY" else -quantity)
