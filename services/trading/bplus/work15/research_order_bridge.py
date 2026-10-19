@@ -35,6 +35,15 @@ class OrderCandidate:
     feature_hash: str
 
 
+def _aware_datetime(value: Any) -> datetime:
+    """Both HTTP JSON ISO strings and the in-process pd.Timestamp envelope work."""
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str):
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    raise TypeError("TIMESTAMP_TYPE_INVALID")
+
+
 def _sha(value: Any) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -53,8 +62,8 @@ def candidate_from_inference(response: Mapping[str, Any], *, expected_contract: 
         raise ResearchSignalBlocked("RESEARCH_POLICY_INVALID")
     try:
         now = datetime.now(timezone.utc)
-        generated = datetime.fromisoformat(response["generated_at"].replace("Z", "+00:00"))
-        expires = datetime.fromisoformat(response["valid_until"].replace("Z", "+00:00"))
+        generated = _aware_datetime(response["generated_at"])
+        expires = _aware_datetime(response["valid_until"])
         if generated.tzinfo is None or expires.tzinfo is None or not (0 <= (now-generated).total_seconds() <= 30 and now <= expires):
             raise ValueError("stale")
     except (ValueError, TypeError, KeyError, AttributeError):
