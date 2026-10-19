@@ -83,7 +83,7 @@ def run(root=ROOT, *,now=None, run_alfred=True,run_market=True,run_news=True,
                     report["providers"]["ALFRED"]={"status":"FETCHED" if all(x["status"]=="ok" for x in items) else "PARTIAL_OR_FAILED",
                       "series":items,"date_only_vintage_not_verified_intraday":True}
                 except Exception as exc:
-                    report["providers"]["ALFRED"]={"status":"FAILED","reason_class":type(exc).__name__}
+                    report["providers"]["ALFRED"]=safe_failure(exc)
         else:
             report["providers"]["ALFRED"]={"status":"SKIPPED"}
         if run_market:
@@ -104,7 +104,7 @@ def run(root=ROOT, *,now=None, run_alfred=True,run_market=True,run_news=True,
                       "series":items,"source_window_calendar_days":90,
                       "daily_close_is_not_intraday_news_or_macro":True}
                 except Exception as exc:
-                    report["providers"]["MARKET"]={"status":"FAILED","reason_class":type(exc).__name__}
+                    report["providers"]["MARKET"]=safe_failure(exc)
         else:
             report["providers"]["MARKET"]={"status":"SKIPPED"}
         if run_news:
@@ -122,7 +122,7 @@ def run(root=ROOT, *,now=None, run_alfred=True,run_market=True,run_news=True,
                     "receipt_time_is_first_observation_not_historical_publication":True,
                     "not_the_historical_financialjuice_webull_feed":True}
             except Exception as exc:
-                report["providers"]["OFFICIAL_RSS"]={"status":"FAILED","reason_class":type(exc).__name__}
+                report["providers"]["OFFICIAL_RSS"]=safe_failure(exc)
         else:
             report["providers"]["OFFICIAL_RSS"]={"status":"SKIPPED"}
         statuses=[v["status"] for v in report["providers"].values()]
