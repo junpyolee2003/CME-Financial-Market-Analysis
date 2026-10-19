@@ -191,6 +191,10 @@ def main():
     while True:
         begun=time.monotonic()
         try:
+            if a.loop:
+                key,secret=read_demo_credentials()
+                token=read_demo_token(key,secret)
+                if not token:raise ValueError("DEMO_TOKEN_RENEWAL_FAILED")
             report=research_cycle(token,a.model_root,a.archive)
         except (HistoryError,httpx.HTTPError,ValueError,KeyError,TypeError,sqlite3.DatabaseError) as exc:
             report={"status":"BLOCKED","reason":"RESEARCH_CYCLE_FAILED",
@@ -205,6 +209,6 @@ def main():
             "observed_at_utc","execution_permitted")},ensure_ascii=False),flush=True)
         if not a.loop:
             return 0 if report.get("status") in ("MODEL_INPUT_COMPATIBILITY_AUDITED","WAITING_FOR_M15_WARMUP") else 1
-        time.sleep(max(1,(900 if report.get("status")=="WAITING_FOR_M15_WARMUP" else 60)-(time.monotonic()-begun)))
+        time.sleep(max(1,900-(time.monotonic()-begun)))
 if __name__=="__main__":
     raise SystemExit(main())
