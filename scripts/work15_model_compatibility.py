@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from services.trading.ls_mnq_history import DEFAULT_ARCHIVE
 from services.trading.bplus.work15.features import minute_features
+from services.trading.bplus.work15.m15_warmup import diagnose_m15
 from services.trading.bplus.work15.inference import FrozenModels
 
 def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None,asof=None,verified_terminal=None):
@@ -103,6 +104,13 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
                     "decision_age_seconds":age}
     if not len(x):
         return {**base,"status":"BLOCKED","reason":"NO_20DAY_15M_FEATURE_ROW"}
+    warmup=diagnose_m15(z,x.index[-1])
+    if fresh_rows is not None and warmup["status"]!="M15_WARMUP_READY":
+        return {**base,"status":"WAITING_FOR_M15_WARMUP",
+                "reason":"INSUFFICIENT_M15_WARMUP",
+                "m15_warmup":warmup,
+                "latest_feature_time":x.index[-1].isoformat(),
+                "staged_bars":len(z)}
     m=FrozenModels(root)
     candidates=[(cid,c) for cid,c in m.cases.items()
                 if c.get("work")=="work14" and c.get("group")=="P"
@@ -176,7 +184,8 @@ def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False,fresh_rows=None
                         "reason":"NO_VALID_MINUTE_ONLY_CASE_OR_META_FEATURES"}
     return {**base,"status":"MODEL_INPUT_COMPATIBILITY_AUDITED",
             "terminal_research_corrections":corrections if fresh_rows is not None else [],
-            "staged_bars":len(z),"feature_rows":len(x),"latest_feature_time":x.index[-1].isoformat(),
+            "staged_bars":len(z),"feature_rows":len(x),
+            "m15_warmup":warmup,"latest_feature_time":x.index[-1].isoformat(),
             "candidate_cases":len(candidates),"compatible_cases":len(compatible),
             "invalid_feature_frequency":dict(invalid_feature_summary),
             "case_status_counts":{v:sum(c["status"]==v for c in checks) for v in sorted(set(c["status"] for c in checks))},
