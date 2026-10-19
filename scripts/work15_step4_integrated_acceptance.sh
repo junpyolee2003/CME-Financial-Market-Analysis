@@ -66,5 +66,23 @@ if [ "${WORK15_APPLY_AI_RESTART:-0}" = 1 ]; then
 else
   echo "DEPLOYMENT_NOT_REQUESTED"
 fi
+echo "SECTION 6: RUNTIME DEPENDENCY VERDICT"
+"$PY" - <<'PY'
+from pathlib import Path
+src=Path("services/trading/bplus/work15/service.py").read_text()
+receiver=Path("scripts/work15_shadow_receiver.py").read_text()
+assert "candidate_from_inference(r,expected_contract=contract)" in src
+assert "NO_ACCEPTED_PRODUCTION_MNQ_BARS" in src
+assert "ACCEPTED_MNQ_BARS_STALE" in src
+assert "BROKER_EVIDENCE_PROVIDER_NOT_CONNECTED" in src
+assert "PROTECTIVE_EXIT_EXECUTOR_NOT_CONNECTED" in src
+assert "Do not POST /v1/observations" in receiver
+print("RESEARCH_TO_CANDIDATE_RUNTIME_SOURCE=CONNECTED")
+print("CERTIFIED_MARKET_DATA_PUBLISHER=NOT_CONNECTED")
+print("BROKER_EVIDENCE_PROVIDER=NOT_CONNECTED")
+print("AUTOMATED_PROTECTIVE_EXIT=NOT_CONNECTED")
+print("REAL_DEMO_ORDER_FILL_EXIT=NOT_VERIFIED")
+print("FINAL_OPERATIONAL_TRADING_STATUS=BLOCKED")
+PY
 echo "NO_LS_ORDER_OR_OAUTH_CALLS"
 echo "WORK15_STEP4_FINAL_BATCH_COMPLETED"
