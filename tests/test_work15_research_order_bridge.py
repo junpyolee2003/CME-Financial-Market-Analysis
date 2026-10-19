@@ -1,6 +1,7 @@
 """Work15 first integration boundary tests: no real API or SSH required."""
 import asyncio
 import unittest
+from datetime import datetime, timezone, timedelta
 from unittest.mock import AsyncMock
 
 from services.trading.bplus.work15.research_order_bridge import (
@@ -11,13 +12,16 @@ from services.trading.bplus.work15.ls_live_admission import LiveAdmission
 
 
 def sample(side="LONG"):
+    now = datetime.now(timezone.utc)
     return {
+        "generated_at": now.isoformat(),
+        "valid_until": (now + timedelta(seconds=30)).isoformat(),
         "status": "INFERRED", "ready": True, "schema_version": "work15.http.v1",
         "execution_permitted": False, "approved_strategies": 0,
         "operational_quantity": 0, "inference_id": "inference-id-long-enough",
         "result": {
-            "mode": "SHADOW", "execution_permitted": False,
-            "source": {"kind": "LS_DEMO_SHADOW_RECEIPT", "contract": "MNQZ26"},
+            "mode": "SHADOW", "execution_permitted": False, "decision_at": now.isoformat(),
+            "source": {"kind": "LS_DEMO_SHADOW_RECEIPT", "contract": "MNQZ26", "last_completed_bar_at": now.isoformat()},
             "feature_hash": "a"*64, "model_hashes": [{"sha256": "b"*64}],
             "research_signal": {"side": side, "stop_points": 10.0, "target_points": 20.0, "horizon_minutes": 240},
         },
@@ -58,7 +62,7 @@ class TestResearchOrderBridge(unittest.TestCase):
         adapter = LSDEMOAdapter(journal=None)
         adapter.execute_with_attested_gate = AsyncMock()
         with self.assertRaises(ResearchSignalBlocked):
-            asyncio.run(submit_candidate(candidate, sdk_block=FakeBlock(), adapter=adapter, admission=LiveAdmission()))
+            asyncio.run(submit_candidate(candidate, sdk_block=FakeBlock(), attested_side_codes={"BUY":"1","SELL":"2"}, adapter=adapter, admission=LiveAdmission()))
         adapter.execute_with_attested_gate.assert_not_awaited()
 
     def test_wrong_side_cannot_dispatch(self):
@@ -66,7 +70,7 @@ class TestResearchOrderBridge(unittest.TestCase):
         adapter = LSDEMOAdapter(journal=None)
         adapter.execute_with_attested_gate = AsyncMock()
         with self.assertRaises(ResearchSignalBlocked):
-            asyncio.run(submit_candidate(candidate, sdk_block=FakeBlock(), adapter=adapter, admission=LiveAdmission(scope="LS_PAPER_ONLY",expected_contract="MNQZ26")))
+            asyncio.run(submit_candidate(candidate, sdk_block=FakeBlock(), attested_side_codes={"BUY":"1","SELL":"2"}, adapter=adapter, admission=LiveAdmission(scope="LS_PAPER_ONLY",expected_contract="MNQZ26")))
         adapter.execute_with_attested_gate.assert_not_awaited()
 
 
