@@ -17,7 +17,8 @@ echo "SECTION 1: SOURCE COMPILE AND ALL RELEVANT UNIT SUITES"
  tests.test_work15_cloud_order_loop \
  tests.test_work15_protective_supervision \
  tests.test_work15_runtime_pipeline_wiring \
- tests.test_work15_execution_coordinator
+ tests.test_work15_execution_coordinator \
+ tests.test_work15_protective_executor
 echo "SECTION 2: SINGLE CLOUD SERVICE SNAPSHOT"
 for unit in work15-ai.service work15-shadow-receiver.service work15-research-shadow.service work15-research-readonly.service; do
  printf '%s: %s / %s\n' "$unit" "$(systemctl is-active "$unit" 2>/dev/null || true)" "$(systemctl is-enabled "$unit" 2>/dev/null || true)"
