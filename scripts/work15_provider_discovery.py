@@ -53,5 +53,8 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--root",default=".")
     args=ap.parse_args()
-    print(json.dumps(probe(Path(args.root).resolve()),ensure_ascii=False,indent=2))
+    root=Path(args.root).resolve()
+    from src.operations.market_inputs import load_env_file
+    if (root/".env").is_file():load_env_file(root/".env")
+    print(json.dumps(probe(root),ensure_ascii=False,indent=2))
 if __name__=="__main__":main()
