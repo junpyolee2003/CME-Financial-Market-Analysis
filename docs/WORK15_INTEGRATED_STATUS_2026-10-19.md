@@ -89,3 +89,10 @@ At 06:18 UTC four services were active but SHADOW report was BLOCKED with missin
 - Added `scripts/work15_p0_activate_diagnostics.py` with explicit service allowlist and `--restart-shadow` for a single operator-invoked SHADOW service restart; does not modify assets, archives, ledger or other units. Restarts change running process and may interrupt one read cycle; the subsequent report is not immediately evidence of new cycle.
 - `scripts/work15_next_integrated_batch.sh` combines scoped P0 tests, single-service restart attempt, status read and P1/P2 nontransmitting assertion. If sudo -n unavailable or unit command unrecognized, fails closed and reports blocker; no privilege changes. GitHub changes unverified on VM until next output.
 - P0 root HistoryError subtype and actual successful first model inference remain unknown pending a new post-restart 15-minute cycle. P2 remains an offline engine, not an actual LS order transport. Fixed gate 3/6 = 50%.
+
+## P1/P2 integration batch — 2026-10-19
+- P0 PRICE SHADOW first inference now user-verified at 2026-10-19T07:23:45Z: 37/35 continuous M15, 35/35 compatible cases, `model_inference_executed=true`, research-only. Broader gate 5 PIT not satisfied.
+- New `ls_demo_integration_boundary.py`: validated unique research intent draft, conflicts cause kill latch; joins already-existing metadata preflight and authoritative snapshot reconciliation; all send/amend/cancel unconditionally rejected, no LS SDK included. Test file and `scripts/work15_p1_p2_integrated_acceptance.sh` added.
+- Acceptance not yet run on Google Cloud for this batch. Do not report as completed until VM results. Broker query codes 00707 remain a P1 reconciliation issue, not a claim that contest API permission is absent.
+- Actual CIDBT00100/00900/01000 SDK order transport **not yet implemented**; real demo order flow remains unverified. ProgramGarden deployed run UI and P5 multisource PIT still pending.
+- Fixed six-gate count unchanged **3/6=50%**; code and research inference progress are reported separately.
