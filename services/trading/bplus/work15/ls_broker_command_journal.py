@@ -26,15 +26,20 @@ class BrokerCommandJournal:
         if not isinstance(key,str) or len(key)<16 or tr not in ("CIDBT00100","CIDBT00900","CIDBT01000"):
             raise JournalBlocked("INVALID_COMMAND")
         digest=hashlib.sha256(json.dumps([tr,payload],sort_keys=True,default=str).encode()).hexdigest()
-        with self.db:
-            prev=self.db.execute("SELECT digest,state FROM command WHERE id=?",(key,)).fetchone()
-            if prev:
-                if prev[0]!=digest:
-                    self.latch()
-                    raise JournalBlocked("CONFLICTING_IDEMPOTENCY_KEY")
-                return prev[1]
-            self.db.execute("INSERT INTO command VALUES (?,?,?,'STAGED_NOT_SENT',NULL,0)",(key,tr,digest))
-            return "STAGED_NOT_SENT"
+        prev=self.db.execute("SELECT digest,state FROM command WHERE id=?",(key,)).fetchone()
+        if prev:
+            if prev[0]!=digest:
+                self.latch()
+                raise JournalBlocked("CONFLICTING_IDEMPOTENCY_KEY")
+            return prev[1]
+        try:
+            with self.db:
+                self.db.execute("INSERT INTO command VALUES (?,?,?,'STAGED_NOT_SENT',NULL,0)",(key,tr,digest))
+        except sqlite3.IntegrityError:
+            # A simultaneous process cannot silently acquire the same key.
+            self.latch()
+            raise JournalBlocked("CONCURRENT_ORDER_KEY_CONFLICT") from None
+        return "STAGED_NOT_SENT"
     def mark_uncertain(self,key):
         with self.db:
             cur=self.db.execute("UPDATE command SET state='UNKNOWN_RECONCILE_REQUIRED',attempts=attempts+1 WHERE id=? AND state='STAGED_NOT_SENT'",(key,))
@@ -47,15 +52,19 @@ class BrokerCommandJournal:
             if cur.rowcount!=1:raise JournalBlocked("NO_UNCERTAIN_COMMAND")
     def event(self,event_id,digest):
         if not event_id or not digest:raise JournalBlocked("INVALID_EVENT")
-        with self.db:
-            row=self.db.execute("SELECT digest FROM event WHERE id=?",(event_id,)).fetchone()
-            if row:
-                if row[0]!=digest:
-                    self.latch()
-                    raise JournalBlocked("EVENT_PAYLOAD_CONFLICT")
-                return False
-            self.db.execute("INSERT INTO event VALUES (?,?)",(event_id,digest))
-            return True
+        old=self.db.execute("SELECT digest FROM event WHERE id=?",(event_id,)).fetchone()
+        if old:
+            if old[0]!=digest:
+                self.latch()
+                raise JournalBlocked("EVENT_PAYLOAD_CONFLICT")
+            return False
+        try:
+            with self.db:
+                self.db.execute("INSERT INTO event VALUES (?,?)",(event_id,digest))
+        except sqlite3.IntegrityError:
+            self.latch()
+            raise JournalBlocked("CONCURRENT_EVENT_ID_COLLISION") from None
+        return True
     def latch(self):
         self.db.execute("INSERT OR REPLACE INTO gate VALUES ('kill','1')")
     def state(self):
