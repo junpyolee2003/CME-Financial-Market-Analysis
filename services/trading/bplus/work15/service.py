@@ -182,6 +182,50 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 broker_evidence_provider='NOT_CONNECTED',
                 protective_exit_executor='NOT_CONNECTED',
                 automatic_broker_execution=False,real_orders=0))
+    @app.get('/v1/programgarden/signal')
+    def programgarden_signal():
+        # A read-only research candidate. Broker order admission is separate.
+        with lock:
+            state=control.status()
+            blocked=dict(status='HOLD',signal='HOLD',side='HOLD',
+                         quantity=0,contract=contract,command_id=None,
+                         stop_points=None,target_points=None,
+                         order_authorized=False,execution_permitted=False)
+            if mode!='SHADOW' or ledger.circuit() or not state['workflow_active']:
+                return envelope(dict(blocked,reason='CONTROL_OR_RESEARCH_INACTIVE'))
+            latest=ledger.last('infer:')
+            if not latest:
+                return envelope(dict(blocked,reason='NO_LIVE_INFERENCE'))
+            try:
+                source=latest['source']
+                if (latest.get('mode')!='SHADOW' or
+                    source.get('contract')!=contract or
+                    (now()-utc(source['last_completed_bar_at'])).total_seconds()>120):
+                    return envelope(dict(blocked,reason='STALE_OR_WRONG_MARKET_DATA'))
+                last_id=digest(dict(case=latest['case_id'],at=latest['decision_at'],
+                                    values=None,mode=mode))
+                # The immutable inference row is keyed by its snapshot event ID.
+                # Resolve that ID through the most recent stored snapshot.
+                snap=ledger.last('snapshot:')
+                if not snap or snap.get('feature_hash') is None:
+                    return envelope(dict(blocked,reason='SNAPSHOT_NOT_AVAILABLE'))
+                event=snap['event_id']
+                if ledger.get('infer:'+event) is None or latest['feature_hash']!=snap['feature_hash']:
+                    return envelope(dict(blocked,reason='INFERENCE_SNAPSHOT_MISMATCH'))
+                response=envelope(dict(status='INFERRED',ready=True,inference_id=event,result=latest))
+                candidate=candidate_from_inference(response,expected_contract=contract)
+                if candidate is None:
+                    return envelope(dict(blocked,reason='MODEL_HOLD'))
+                return envelope(dict(status='RESEARCH_SIGNAL',signal=candidate.side,
+                    side=candidate.side,quantity=candidate.quantity,contract=candidate.contract,
+                    command_id=candidate.command_id,inference_id=candidate.inference_id,
+                    feature_hash=candidate.feature_hash,stop_points=candidate.stop_points,
+                    target_points=candidate.target_points,horizon_minutes=candidate.horizon_minutes,
+                    pg_generation=state['generation'],order_authorized=False,
+                    execution_permitted=False))
+            except (KeyError,TypeError,ValueError,ResearchSignalBlocked):
+                return envelope(dict(blocked,reason='INFERENCE_NOT_ELIGIBLE'))
+
     @app.get('/v1/ledger/status',response_model=SafeResponse)
     def status():return envelope(dict(status='AUDITED',journal=ledger.verify(),replay_rows=len([r for r in ledger.rows('forward:') if r['mode']=='REPLAY']),shadow_rows=len([r for r in ledger.rows('forward:') if r['mode']=='SHADOW']),fake_broker_state=fake.state(),circuit=ledger.circuit()))
     raw_openapi=app.openapi
