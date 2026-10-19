@@ -14,7 +14,7 @@ class RuntimeWiringTests(unittest.TestCase):
         self.assertIn("BLOCKED_PG_STOPPED_OR_EXPIRED",src)
         self.assertIn("@app.get('/v1/operations/status')",src)
         self.assertIn("automatic_broker_execution=False",src)
-        self.assertIn("NO_ACCEPTED_PRODUCTION_OBSERVATIONS",src)
+        self.assertIn("NO_ACCEPTED_PRODUCTION_MNQ_BARS",src)
         self.assertIn("BROKER_EVIDENCE_PROVIDER_NOT_CONNECTED",src)
         self.assertIn("PROTECTIVE_EXIT_EXECUTOR_NOT_CONNECTED",src)
         self.assertNotIn("execute_with_attested_gate(",src)
