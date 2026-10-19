@@ -52,4 +52,14 @@ class Tests(unittest.TestCase):
   self.assertEqual(e.orders[key].filled,0)
  def test_reconcile_verified_empty_snapshot(self):
   self.assertEqual(reconcile(snap(),{"pending":{},"positions":{}})["status"],"SNAPSHOT_RECONCILED")
+ def test_fill_id_reused_on_another_order_latches_kill(self):
+  e=OfflineExecution()
+  for id in ("signal-0000000020","signal-0000000021"):
+   e.submit(id,"MNQZ26","BUY",1)
+   e.acknowledge(id)
+  e.fill("signal-0000000020","same-fill-id",1)
+  with self.assertRaises(SimulationBlocked):
+   e.fill("signal-0000000021","same-fill-id",1)
+  self.assertTrue(e.kill)
+  self.assertEqual(e.orders["signal-0000000021"].filled,0)
 if __name__=="__main__":unittest.main()
