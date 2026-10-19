@@ -47,3 +47,27 @@ def summarize_evidence_bundle(responses:Mapping)->dict:
     return {"status":"BROKER_READS_UNATTESTED",
             "parts":parts,"authoritative_reconciliation_ready":False,
             "orders_sent":0,"execution_permitted":False}
+
+def reconciliation_preflight(responses:Mapping)->dict:
+    """Join metadata-only four-TR results to a bounded diagnostic verdict.
+
+    This is deliberately not the authoritative row-by-row reconcile() step:
+    the SDK raw response and identities must be privately attested first.
+    """
+    bundle=summarize_evidence_bundle(responses)
+    missing=[name for name,part in bundle["parts"].items() if part.get("status")=="MISSING_READ"]
+    errors=[name for name,part in bundle["parts"].items()
+            if part.get("status")!="MISSING_READ" and
+            (not part.get("http_ok") or part.get("sdk_error_present") or not part.get("rows_present"))]
+    broker_codes={part["tr"]:part["response_code"] for part in bundle["parts"].values() if "tr" in part}
+    blockers=[]
+    if missing:blockers.append("REQUIRED_READS_MISSING")
+    if errors:blockers.append("READ_HTTP_SDK_OR_ROWS_INVALID")
+    if any(part.get("empty_positions_unverified") for part in bundle["parts"].values()):
+        blockers.append("POSITION_00707_NOT_ATTESTED")
+    if any(not part.get("broker_specific_read_verified",False) for part in bundle["parts"].values()):
+        blockers.append("BROKER_SPECIFIC_RESULT_NOT_ATTESTED")
+    return {"status":"RECONCILIATION_BLOCKED","missing_part_names":missing,
+       "invalid_part_names":errors,"response_codes":broker_codes,
+       "blockers":blockers,"ready_for_authoritative_reconciliation":False,
+       "orders_sent":0,"execution_permitted":False}
