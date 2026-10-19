@@ -88,3 +88,20 @@ sudo journalctl -u work15-research-readonly.service --since '5 minutes ago' --no
 ```
 
 The desired result is `status=200 route=summary safe_report=true`. A 200 confirms the backend served authenticated JSON; it does not prove the frontend transformation/display without its own execution output. If there is no 200, check the request node's credential, HTTP outcome and whether ProgramGarden actually ran. Do not echo secrets or repeat provider fetches.
+
+## Final pre-warmup batch — overseas futures broker readiness
+
+2026-10-19: Official LS OpenAPI catalog provides overseas futures `CIDBT00100` new, `CIDBT00900` amend, `CIDBT01000` cancel, account TR `CIDBQ01800` order list, `CIDBQ02400` order/fill detail, `CIDBQ01500` positions, `CIDBQ03000` balances, and realtime `TC1/TC2/TC3` order notifications; see `https://openapi.ls-sec.co.kr/apiservice`. **This is documentation of transport availability, not evidence that a particular demo account is entitled.** Do not confuse stock/domestic futures sandbox examples with overseas MNQ.
+
+Source-level inspection: `services/trading/bplus/broker.py` inherits a local FakeBroker, `services/trading/bplus/work15/fake_broker.py` has no external transport, and `services/trading/bplus/work15/service.py` has no order/account endpoint. The isolated `work15-research-readonly.service` is GET-only. The existing `ls_mnq_probe.py` only requests OAuth + read-only `o3101`, so no demo order permission is attested. Research risk and clock hypothesis modules are not live-broker evidence.
+
+Run once on VM:
+```bash
+cd ~/CME-Financial-Market-Analysis &&
+git pull --ff-only origin work15-programgarden-model-inference-20261018 &&
+.venv-work15/bin/python -m unittest tests.test_work15_broker_readiness_audit -v &&
+.venv-work15/bin/python -m scripts.work15_broker_readiness_audit
+```
+One-shot snapshot of status and mandatory missing evidence; **no HTTP calls, no broker account/order access or model fitting**. Existing SHADOW remains active.
+
+Do NOT enable even DEMO transport before independent account-specific permission verification, actual contract/roll and clock attestation, order submission/idempotency/reconcile/kill-switch contract tests, and research signal safety acceptance. Frozen multiprovider model still cannot be used as execution input. Existing six gate progress remains 3/6 until observed signoffs.
