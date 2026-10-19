@@ -182,6 +182,22 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 broker_evidence_provider='NOT_CONNECTED',
                 protective_exit_executor='NOT_CONNECTED',
                 automatic_broker_execution=False,real_orders=0))
+    @app.get('/v1/programgarden/diagnostics')
+    def programgarden_diagnostics():
+        from .market_evidence_status import report
+        with lock:
+            market=report(Path(db).parent/'work15_mnq_market_evidence.sqlite',
+                          contract=contract)
+            state=control.status()
+            bars=[r for r in ledger.rows('obs:') if r.get('kind')=='bar' and r.get('contract')==contract]
+            latest=ledger.last('infer:')
+            return envelope(dict(status='RESEARCH_RUNTIME_DIAGNOSTICS',
+                control_active=state['workflow_active'],
+                matched_market=market,
+                operational_bar_count=len(bars),
+                inference_present=latest is not None,
+                broker_orders_enabled=False,real_orders=0))
+
     @app.get('/v1/programgarden/signal')
     def programgarden_signal():
         # A read-only research candidate. Broker order admission is separate.
