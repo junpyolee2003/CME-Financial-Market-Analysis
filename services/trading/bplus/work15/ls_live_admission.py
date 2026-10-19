@@ -5,7 +5,8 @@ needed for safe orders. Caller must use authenticated broker observations, not
 self-declared ProgramGarden flags. Read-only Work15 never calls this entry.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass,asdict
+import hashlib,json
 from datetime import datetime,timezone
 from decimal import Decimal,InvalidOperation
 import re
@@ -77,4 +78,8 @@ def verify_live_admission(evidence,op,block,journal,*,now=None):
     state=journal.state()
     if state.get("kill") is not False or state.get("unknown_count")!=0:
         raise LiveAdmissionBlocked("BROKER_JOURNAL_HALTED_OR_UNRECONCILED")
+    raw=json.dumps(asdict(evidence),sort_keys=True,separators=(",",":")).encode()
+    expected=hashlib.sha256(raw).hexdigest()
+    if state.get("approved_evidence_digest")!=expected:
+        raise LiveAdmissionBlocked("SIGNED_OPERATOR_PROOF_DOES_NOT_MATCH_THIS_ORDER")
     return True
