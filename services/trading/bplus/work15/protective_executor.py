@@ -58,7 +58,7 @@ class ProtectiveExecutor:
                    ("account_verified","position_verified","orders_verified",
                     "fills_verified","pages_verified","exit_limits_verified")):
             raise ProtectiveExecutionBlocked("BROKER_PROTECTION_FACTS_REQUIRED")
-        if (action.quantity!=1 or action.contract!=admission.expected_contract
+        if (not isinstance(admission, LiveAdmission) or action.quantity!=1 or action.contract!=admission.expected_contract
             or admission.scope!="LS_PAPER_ONLY"
             or not isinstance(action.reconciliation_id,str)
             or len(action.reconciliation_id)<16):
