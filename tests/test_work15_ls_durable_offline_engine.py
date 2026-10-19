@@ -64,4 +64,34 @@ class TestP2DurableOffline(unittest.TestCase):
   self.assertTrue(s.status()["kill"])
   t=self.make_engine();t.open()
   self.assertTrue(t.status()["kill"])
+ def test_hard_risk_survives_restart(self):
+  s=self.make_engine();s.open();s.start_new_simulation()
+  with self.assertRaises(SimulationBlocked):
+   s.submit("signal-0000000031","MNQZ26","BUY",1,89999)
+  t=self.make_engine();t.open()
+  self.assertEqual(t.status()["risk_state"],"HARD_LOCKOUT")
+  self.assertTrue(t.risk.hard_latched)
+ def test_second_instance_fences_stale_owner(self):
+  a=self.make_engine();a.open();a.start_new_simulation()
+  b=self.make_engine();b.open()
+  with self.assertRaises(SimulationBlocked):
+   a.submit("signal-0000000032","MNQZ26","BUY",1,100000)
+  self.assertTrue(a.status()["kill"])
+ def test_reopen_never_clears_soft_pause(self):
+  a=self.make_engine();a.open();a.start_new_simulation()
+  with self.assertRaises(SimulationBlocked):
+   a.submit("signal-0000000033","MNQZ26","BUY",1,93999)
+  b=self.make_engine();b.open()
+  self.assertEqual(b.status()["risk_state"],"SOFT_PAUSE")
+  self.assertTrue(b.risk.soft_latched)
+ def test_legacy_checkpoint_without_risk_fails_closed(self):
+  from services.trading.bplus.work15.ls_restart_risk import checkpoint
+  from services.trading.bplus.work15.ls_offline_execution import OfflineExecution
+  self.path.parent.mkdir(parents=True,exist_ok=True)
+  self.path.write_text(checkpoint(OfflineExecution()))
+  with self.assertRaises(SimulationBlocked):
+   self.make_engine().open()
+ def test_repeated_start_disallowed_even_after_kill(self):
+  a=self.make_engine();a.open();a.start_new_simulation();a.kill_switch()
+  with self.assertRaises(SimulationBlocked):a.start_new_simulation()
 if __name__=="__main__":unittest.main()
