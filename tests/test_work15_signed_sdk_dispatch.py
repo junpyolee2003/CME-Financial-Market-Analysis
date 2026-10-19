@@ -44,6 +44,7 @@ class TestIntegratedTransport(unittest.IsolatedAsyncioTestCase):
         kwargs={k:True for k in FLAGS}
         return LiveAdmission(scope="LS_PAPER_ONLY",expected_contract="MNQZ26",
              expected_trade_date="20261019",
+             initial_equity_usd=100000.0,current_equity_usd=100000.0,
              approved_until_utc=(datetime.now(timezone.utc)+timedelta(seconds=40)).isoformat(),
              **kwargs)
 
