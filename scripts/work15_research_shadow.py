@@ -4,6 +4,9 @@ No Work15 production observations, ProgramGarden writes, brokerage orders,
 model fitting or staging/ledger mutations. Output is a separate local JSON.
 """
 import argparse
+import hmac
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from threading import Thread
 import json
 import sqlite3
 import os
@@ -75,13 +78,52 @@ def publish(report,path):
     finally:
         if os.path.exists(name):os.unlink(name)
 
+def make_report_handler(report_path,token):
+    # Explicitly separate this read-only endpoint from Work15 production API.
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self,format,*args):
+            return  # Do not log bearer tokens, paths or request headers.
+        def do_GET(self):
+            if self.path!="/v1/research/summary":
+                self.send_error(404)
+                return
+            header=self.headers.get("Authorization","")
+            expected="Bearer "+token
+            if not hmac.compare_digest(header.encode(),expected.encode()):
+                self.send_response(401)
+                self.send_header("Cache-Control","no-store")
+                self.end_headers()
+                return
+            try:
+                body=Path(report_path).read_bytes()
+                if len(body)>262144:raise ValueError("OVERSIZED_REPORT")
+            except (OSError,ValueError):
+                self.send_response(503)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type","application/json; charset=utf-8")
+            self.send_header("Cache-Control","no-store")
+            self.send_header("Content-Length",str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+    return Handler
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--model-root",required=True)
     p.add_argument("--archive",default=str(DEFAULT_ARCHIVE))
     p.add_argument("--report",default=str(DEFAULT_REPORT))
     p.add_argument("--loop",action="store_true")
+    p.add_argument("--serve-loopback",action="store_true",help="local-only authenticated research summary API")
     a=p.parse_args()
+    if a.serve_loopback:
+        token=os.environ.get("WORK15_RESEARCH_READ_TOKEN","")
+        if len(token)<32 or not a.loop:
+            print(json.dumps({"status":"BLOCKED","reason":"LOCAL_API_TOKEN_OR_LOOP_REQUIRED","execution_permitted":False}))
+            return 1
+        server=ThreadingHTTPServer(("127.0.0.1",8771),make_report_handler(a.report,token))
+        Thread(target=server.serve_forever,daemon=True).start()
     try:
         key,secret=read_demo_credentials()
         token=read_demo_token(key,secret)
