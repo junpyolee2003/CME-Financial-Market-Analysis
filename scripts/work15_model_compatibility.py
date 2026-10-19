@@ -10,7 +10,7 @@ from services.trading.ls_mnq_history import DEFAULT_ARCHIVE
 from services.trading.bplus.work15.features import minute_features
 from services.trading.bplus.work15.inference import FrozenModels
 
-def run(archive=DEFAULT_ARCHIVE,root=None):
+def run(archive=DEFAULT_ARCHIVE,root=None,predict_research=False):
     base=dict(execution_permitted=False,production_ready=False,provider_clock_verified=False,
               roll_verified=False,mode="RESEARCH_ONLY_UNATTESTED",model_inference_executed=False)
     if root is None:
@@ -74,18 +74,41 @@ def run(archive=DEFAULT_ARCHIVE,root=None):
                        "required_columns":len(required),"missing_columns":missing[:20],
                        "invalid_columns":invalid[:20]})
     compatible=[v for v in checks if v["status"]=="FEATURE_COLUMNS_READY"]
+    prediction=None
+    if predict_research:
+        # Research-only, historical price-feature P case. Never derive trade signals.
+        eligible=[c for c in checks if c["status"]=="FEATURE_COLUMNS_READY"
+                  and m.cases[c["case_id"]].get("effective_variant")=="minute_only"]
+        if eligible:
+            cid=eligible[0]["case_id"]
+            meta_cols=["atr","ret3","vol12","ma_distance","own_trend20","own_vol20","rth","archive_any"]
+            if all(k in x.columns and np.isfinite(pd.to_numeric(x[k].iloc[-1],errors="coerce")) for k in meta_cols):
+                try:
+                    values=np.asarray(m.predict(cid,x.iloc[[-1]].copy()),dtype=float)
+                    if values.shape[0]==1 and np.isfinite(values).all():
+                        prediction={"status":"HISTORICAL_RESEARCH_PREDICTION_UNATTESTED",
+                                    "case_id":cid,"historical_at":x.index[-1].isoformat(),
+                                    "raw_model_values":[float(v) for v in values[0]],
+                                    "not_live_decision":True,"execution_permitted":False}
+                except (ValueError,TypeError,KeyError,AttributeError,IndexError):
+                    prediction={"status":"RESEARCH_PREDICTION_BLOCKED","reason":"MODEL_PREDICT_INPUT_OR_RUNTIME_ERROR"}
+        if prediction is None:
+            prediction={"status":"RESEARCH_PREDICTION_BLOCKED","reason":"NO_VALID_MINUTE_ONLY_CASE_OR_META_FEATURES"}
     return {**base,"status":"MODEL_INPUT_COMPATIBILITY_AUDITED",
             "staged_bars":len(z),"feature_rows":len(x),"latest_feature_time":x.index[-1].isoformat(),
             "candidate_cases":len(candidates),"compatible_cases":len(compatible),
             "checks":checks[:16],
+            "research_prediction":prediction,
+            "model_inference_executed":bool(prediction and prediction.get("status")=="HISTORICAL_RESEARCH_PREDICTION_UNATTESTED"),
             "reason":"FULL_PREDICTION_NOT_EXECUTED_REQUIRES_EXPLICIT_MODEL_FEATURE_AND_PROVENANCE_REVIEW"}
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--archive",default=str(DEFAULT_ARCHIVE))
     parser.add_argument("--model-root",required=True)
+    parser.add_argument("--predict-research",action="store_true",help="Historical, unverified, no-signal offline model prediction")
     a=parser.parse_args()
-    try: result=run(a.archive,a.model_root)
+    try: result=run(a.archive,a.model_root,predict_research=a.predict_research)
     except Exception as exc:
         result={"status":"BLOCKED","reason":"MODEL_COMPATIBILITY_CHECK_FAILED",
                 "error_class":type(exc).__name__,"execution_permitted":False,
