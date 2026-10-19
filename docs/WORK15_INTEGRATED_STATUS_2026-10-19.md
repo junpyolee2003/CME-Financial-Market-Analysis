@@ -103,3 +103,11 @@ At 06:18 UTC four services were active but SHADOW report was BLOCKED with missin
 - Added explicit LS paper transport interface and tests: stage/inspect only, mutating new/amend/cancel methods raise TransportBlocked unconditionally; a completion of this batch does NOT constitute actual LS adapter implementation.
 - Added one acceptance script `scripts/work15_p1_p2_broker_adapter_batch.sh`; new tests awaiting VM result. Never claim test PASS without user output.
 - P0 first price SHADOW inference 37/35, cases 35/35; P1 authoritative snapshots missing; P2 offline guard and durable simulator working based on prior results, transport missing; P3 ProgramGarden UI unverified; P4 no order; P5 PIT pending. Legacy 3/6=50%.
+
+## P1/P2 SDK wire and TC event integration batch — 2026-10-19
+- Last verified VM output (prior batch): 18/18 PASS; SDK CIDBT00100, CIDBT00900, CIDBT01000 models present; zero order calls. P0 first price SHADOW inference verified (37/35), not full PIT.
+- NEW `ls_demo_wire_and_events.py` uses explicit caller-supplied fields to construct only SDK InBlock1 models; missing/extra/empty fields and invalid MNQ/date/qty are blocked. It does NOT know all official enum and tick rules, create a session, invoke req_async, or send orders.
+- NEW offline TC1/TC2/TC3 event projection accepts only explicitly attested normalized events with broker order ID mapping, fill dedup, replay collision lockout. It is NOT a raw LS websocket parser or subscription.
+- NEW 10 focused tests plus `scripts/work15_p1_p2_wire_event_acceptance.sh` single VM batch. GitHub code committed; new acceptance result not yet observed. Previously verified P2 durable safety remains intact.
+- Next remaining P1/P2 *real* blockers: exact LS enum and price/date semantics and raw TC event wire schema; authoritative broker account/order/fill snapshots and positions; streaming reconnect reconciliation; production-quality LS DEMO order transport, protective exit & cancel behavior. All remain blocked; never infer them from the simulator.
+- P3 ProgramGarden actual deployed UI/run history not attested, P4 gated; P5 multi-source PIT pending. Fixed six-gate count 3/6=50%, execution_permitted false.
