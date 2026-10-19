@@ -5,12 +5,12 @@
 
 **Progress accounting:** Gates are worth 1 point each; never count untested GitHub changes as completed. Publish `n/6` after each VM-verified gate. Status may be DONE, IN_PROGRESS, BLOCKED, PENDING. No unplanned infrastructure or re-training work.
 
-| Gate | Fixed outcome | Evidence required | As of 2026-10-19 11:56 KST verified VM logs |
+| Gate | Fixed outcome | Evidence required | As of 2026-10-19 12:04 KST verified VM logs |
 |---|---|---|---|
 | 1 | Existing environment, keys and safety checks | 15/15 tests; FRED reachable; FRED/EODHD configured; execution disabled | DONE |
 | 2 | Explain and fix ALFRED/MARKET ImportErrors; classify BLS HTTPError status | Parquet engine READY; 17/17 tests; ALFRED and MARKET FETCHED; BLS 403 classified | DONE |
-| 3 | Collect 11 macro + 4 daily-market sources and supported first-seen news | VM reported ALFRED 11/11; MARKET 4/4; Fed 35 headlines; BLS 403; snapshot file consistency audit pending | IN_PROGRESS |
-| 4 | Causal point-in-time join with historical MNQ feature frame | Offline conservative vintage/news boundary + frozen feature schema inventory; original macro release/receipt, FJ/Webull and price clock unverified | BLOCKED_IN_PROGRESS |
+| 3 | Collect 11 macro + 4 daily-market sources and supported first-seen news | VM snapshot file consistency PASS: ALFRED 11/11, MARKET 4/4, 35 Fed first-seen receipts; BLS HTTP 403 explicitly excluded | DONE_WITH_RSS_EXCEPTION |
+| 4 | Causal point-in-time join with historical MNQ feature frame | VM read-only audit PASS for conservative date-floor method; 97,775 vintages; 0 verified macro intraday receipts; 0 news receipts before archived decision; clock/roll and source-universe mismatch | BLOCKED_EXTERNAL_ATTESTATION |
 | 5 | Work13/14 frozen multi-input schema + research-only inference | Model hashes untouched, schema and data matched; don't label OFFICIAL_RSS as FJ/Webull | PENDING |
 | 6 | VM report/service health and ProgramGarden research read-only route | Existing services healthy, no orders, authenticated research endpoint only if independently validated | PENDING |
 
@@ -38,3 +38,18 @@ Use `scripts/work15_snapshot_pit_audit.py --snapshot data/runtime/competition202
 
 ## Gate 4 current action
 Use existing snapshot only. New read-only auditor `scripts/work15_gate4_causal_audit.py` counts ALFRED vintage and original RSS first-seen boundaries and inventories hash-pinned frozen estimator column prefixes. Run it with `--snapshot data/runtime/competition2026/work15_multisource/snapshot-41wws_0m --model-root /home/junpyo_lee2003/MNQ_Work15_Artifacts/assets`. No data collection or inference. Does not authorize gate 5 or new ProgramGarden routing.
+
+## 2026-10-19 12:04 KST — confirmed gate-4 audit, no refetch
+
+Actual VM run at commit `aaa0450`: 1/1 new causal audit tests PASS; `GATE4_CAUSAL_BOUNDARIES_AUDITED_NOT_ATTESTED` and `gate4_passed=false`. Existing immutable snapshot is `snapshot-41wws_0m`; 97,775 ALFRED vintage rows examined. All 11 series have date-floor research candidates, but **ZERO original intraday macro receipts** have been established. Of 35 official Fed RSS first-seen receipts, **ZERO** precede the price archive's assumed decision `2026-10-16T21:00:00+00:00`; 35 occurred afterward. Do not backdate.
+
+Frozen-model catalog: 360 case definitions; **85 Work14 base estimators** examined under hash pinning, `safe_vintage_` column-prefix occurrences 1,864 across inspected estimators (occurrences, not unique columns or cases). Model files untouched. Schema inventory is **not** a runnable multi-source Work13/14 frame. Frozen FinancialJuice/Webull historical news, broker chart clock and active roll validation are still missing.
+
+**Progress stays 3/6 (50%)**. Gate 4 has completed diagnostics but not passed the required PIT provenance acceptance criterion, so Gates 5 and 6 do not become DONE. The safe nonblocking next observation is a read-only check of the already-running *price-only* SHADOW report/service health. It may prove the existing P path runs, but **does not** advance Gate 5's multi-source acceptance criterion. Actual multi-source inference must wait for authentic source receipts and model-compatible features.
+
+### Exact external conditions to unblock multi-source work
+1. Record release/collection receipts for **future** FRED/ALFRED announcements on the VM, with source provenance and UTC receive timestamps; retrospective ALFRED vintages do not prove intraday collection.
+2. Obtain a lawful, schema-compatible feed for FinancialJuice/Webull news or explicitly re-scope to a new model after separate approval. Public Fed RSS does not reproduce the historical news feature universe; BLS 403 is not to be bypassed.
+3. Independently attest MNQ broker time labels, actual completed bars, active contract/roll and 15-minute decision boundaries. Preserve the immutable staging archive.
+
+No re-training, no order execution, no service changes, no re-fetch of the historical snapshot in this closeout.
