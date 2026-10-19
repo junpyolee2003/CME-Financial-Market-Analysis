@@ -1,8 +1,8 @@
 """Work15 P1/P2 LS DEMO transport wiring.
 
-Order methods are implemented against official ProgramGarden SDK but stay
-unconditionally DISABLED. No code path can submit until a separate audited
-activation implementation is explicitly developed after broker reconciliation.
+Order methods are implemented against official ProgramGarden SDK and are
+DISABLED by default. A short-lived signed operating release plus the complete
+broker/risk gates are required before even one SDK transmission.
 TC websocket can be used read-only with paper_trading=True.
 """
 from __future__ import annotations
@@ -74,6 +74,10 @@ class LSDEMOAdapter:
                 state="UNKNOWN_RECONCILIATION_REQUIRED"
         except Exception:
             state="UNKNOWN_RECONCILIATION_REQUIRED"
+        finally:
+            # Every transmission (including ACK and timeout) requires a fresh
+            # broker reconciliation and a NEW operator release before another.
+            self.journal.latch()
         return {"status":state,"transport_attempted":True,
                 "broker_reconciliation_required":True,
                 "execution_permitted":False}
