@@ -9,7 +9,7 @@ from dataclasses import dataclass,asdict
 import hashlib,json
 from datetime import datetime,timezone
 from decimal import Decimal,InvalidOperation
-import re
+import re,math
 
 class LiveAdmissionBlocked(PermissionError):pass
 
@@ -34,6 +34,8 @@ class LiveAdmission:
     expected_contract:str=""
     expected_trade_date:str=""
     approved_until_utc:str=""
+    initial_equity_usd:float=0.0
+    current_equity_usd:float=0.0
 
 FLAGS=("operator_approved","strategy_release_approved","account_identity_verified",
        "all_pages_verified","positions_reconciled","orders_reconciled",
@@ -48,6 +50,11 @@ def verify_live_admission(evidence,op,block,journal,*,now=None):
         raise LiveAdmissionBlocked("MISSING_OPERATIONAL_ATTESTATION")
     if evidence.scope!="LS_PAPER_ONLY" or any(getattr(evidence,k) is not True for k in FLAGS):
         raise LiveAdmissionBlocked("PAPER_OPERATING_GATES_INCOMPLETE")
+    e0,e=evidence.initial_equity_usd,evidence.current_equity_usd
+    if (type(e0) not in (int,float) or type(e) not in (int,float)
+        or not math.isfinite(e0) or not math.isfinite(e)
+        or e0<=0 or e<=0 or e<=e0*0.94):
+        raise LiveAdmissionBlocked("SIX_PERCENT_SOFT_DRAWDOWN_OR_INVALID_EQUITY")
     if evidence.expected_contract not in CONTRACTS or not re.fullmatch(r"20[0-9]{6}",evidence.expected_trade_date):
         raise LiveAdmissionBlocked("BROKER_CONTRACT_OR_DATE_UNVERIFIED")
     now=now or datetime.now(timezone.utc)
