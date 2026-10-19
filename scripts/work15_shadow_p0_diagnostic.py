@@ -43,7 +43,7 @@ def analyze_logs(raw):
             message=json.loads(line).get("MESSAGE","")
             data=json.loads(message)
             if not isinstance(data,dict):continue
-            entry={k:data[k] for k in ("status","reason","error_class","observed_at_utc") if isinstance(data.get(k),(str,int,bool,type(None)))}
+            entry={k:data[k] for k in ("status","reason","error_class","observed_at_utc") if k in data and isinstance(data[k],(str,int,bool,type(None)))}
             if entry:out.append(entry)
         except (ValueError,TypeError,AttributeError):continue
     return out[-8:]
