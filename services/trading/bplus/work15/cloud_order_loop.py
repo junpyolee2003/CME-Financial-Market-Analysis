@@ -71,6 +71,18 @@ class Work15CloudOrderLoop:
         candidate=self.prepare(inference,generation=generation)
         if candidate is None:
             return None
+        # The sized candidate must use the very same stop risk as the
+        # operator-approved policy, not merely pass this check at dispatch.
+        if not isinstance(risk_limits, StrategyRiskLimits):
+            raise TradingLoopBlocked('DYNAMIC_RISK_POLICY_REQUIRED')
+        try:
+            signal_stop=Decimal(str(candidate.stop_points))
+            approved_stop=Decimal(str(risk_limits.stop_distance_points))
+        except (ValueError, InvalidOperation, TypeError):
+            raise TradingLoopBlocked('CANDIDATE_STOP_DISTANCE_INVALID') from None
+        if (not signal_stop.is_finite() or signal_stop<=0 or
+                signal_stop!=approved_stop):
+            raise TradingLoopBlocked('CANDIDATE_STOP_RISK_POLICY_MISMATCH')
         try:
             qty=calculate_mnq_quantity(sizing_facts,risk_limits)['quantity']
         except SizingBlocked as exc:
