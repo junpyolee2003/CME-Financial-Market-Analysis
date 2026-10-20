@@ -303,6 +303,11 @@ class SDKBrokerRuntime:
             rest_fills,broker_read_verified=not any(
                 e.startswith('CIDBQ02400:') for e in errors))
         if self.rest_tc_crosscheck.get('status')=='BLOCKED':
+            # A REST-observed fill missing from TC is an integrity incident:
+            # latch and stop any new entry immediately. Exit attempts remain
+            # governed by the existing independent protection consent gate.
+            self.integrity_fault=True
+            self.journal.latch()
             errors.append('BROKER_REST_TC_FILL_RECONCILIATION_FAILED')
         elif not rest_fills and self.tc_counts['TC3']==0:
             self.rest_tc_crosscheck={
@@ -328,6 +333,17 @@ class SDKBrokerRuntime:
         if not self.tc_ack and not ackless_rest_observation:
             errors.append('BROKER_TC_SUBSCRIPTION_ACK_MISSING')
         if self.integrity_fault:errors.append('BROKER_TC_INTEGRITY_FAULT_LATCHED')
+        # A broker position not represented by a recorded, authorized entry
+        # cannot safely be managed as our fill. Fail closed, preserve broker
+        # rows for operator recovery and forbid new entries.
+        unexpected_position=bool(all_rows['CIDBQ01500']) and (
+            self.journal.state()['unknown_count']>0 or
+            not any(row[0] for row in self.journal.db.execute(
+                "SELECT broker_id FROM command WHERE tr='CIDBT00100' AND broker_id IS NOT NULL")))
+        if unexpected_position:
+            self.integrity_fault=True
+            self.journal.latch()
+            errors.append('BROKER_POSITION_WITHOUT_TRACKED_ENTRY')
         remote_orders={(str(r.get('OrdDt','')),str(r.get('OvrsFutsOrdNo',''))) for r in all_rows['CIDBQ01800']}
         for number,scope in self.journal.db.execute("SELECT c.broker_id,s.trade_date FROM command c LEFT JOIN work15_command_scope s ON s.command_id=c.id WHERE c.state='ACK_NOT_FILL' AND c.broker_id IS NOT NULL"):
             if scope is None:errors.append('LEGACY_ACK_DATE_SCOPE_UNKNOWN')
