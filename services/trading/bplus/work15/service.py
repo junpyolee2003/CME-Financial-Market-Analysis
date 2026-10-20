@@ -18,7 +18,7 @@ from .signal_contract import hold_signal,candidate_signal
 from .model_releases import ModelReleaseRegistry
 from .ls_broker_command_journal import JournalBlocked
 from .ls_live_admission import LiveAdmissionBlocked
-from .cloud_order_loop import Work15CloudOrderLoop, TradingLoopBlocked
+from .cloud_order_loop import TradingLoopBlocked
 
 def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     if not token or len(token)<32:raise ValueError('SERVICE_TOKEN_AT_LEAST_32_CHARACTERS_REQUIRED')
