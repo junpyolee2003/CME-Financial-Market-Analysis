@@ -23,7 +23,8 @@ def audit(root='.',manifest='docs/competition2026/work12/data_manifest.json'):
             if not candidate.is_file():continue
             if candidate.stat().st_size!=spec['bytes']:
                 errors.append('SIZE_MISMATCH:'+str(candidate));continue
-            digest=hashlib.file_digest(candidate.open('rb'),'sha256').hexdigest()
+            with candidate.open('rb') as stream:
+                digest=hashlib.file_digest(stream,'sha256').hexdigest()
             if digest==spec['sha256']:
                 found=str(candidate);break
             errors.append('HASH_MISMATCH:'+str(candidate))
