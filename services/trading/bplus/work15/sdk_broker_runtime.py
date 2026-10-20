@@ -115,6 +115,21 @@ class SDKBrokerRuntime:
         result['protective_supervisor_running']=self.protection_task_running
         result['protective_dispatch']=self.paper.status if self.paper else 'NOT_CONNECTED'
         result['execution_permitted']=False
+        # Human-readable readiness facts; never an implicit permission grant.
+        protection=self.fill_manager.status() if self.fill_manager else {}
+        result['operational_readiness']={
+            'broker_event_transport_observed_historically':bool(
+                self.tc_store.summary()['counts']['TC3']) if hasattr(self,'tc_store') else False,
+            'current_tc_ack':self.tc_ack,
+            'current_broker_snapshot_verified':bool(
+                self.snapshot and self.snapshot.get('verified')),
+            'no_pending_orders_reported':protection.get('status')=='FLAT_CONFIRMED',
+            'protection_dispatch_attested':protection.get('exit_transport_ready') is True,
+            'signed_operator_release_loaded':False,
+            'model_entry_approval_attested':False,
+            'entry_deploy_lock_active':os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')=='1',
+            'journal_kill_latched':self.journal.state()['kill'] if self.journal else True,
+            'execution_permitted':False}
         result['shared_token_file']=str(self.token_path)
         if self.last_poll and time.monotonic()-self.last_poll>30:
             result.update(status='STALE',blockers=['BROKER_EVIDENCE_STALE'])
