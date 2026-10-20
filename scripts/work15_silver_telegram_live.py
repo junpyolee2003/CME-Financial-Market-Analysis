@@ -27,7 +27,9 @@ def store(db,row):
         db.execute('INSERT OR IGNORE INTO queue(channel,msg_id,payload,sent) VALUES(?,?,?,0)',
           (row['channel'],row['message_id'],json.dumps(row,ensure_ascii=False)))
 
-def deliver(db,token):
+def deliver(dbpath,token):
+    # Independent connection: Telegram event callbacks keep their own loop-thread connection.
+    db=sqlite3.connect(dbpath,timeout=10)
     pending=db.execute('SELECT channel,msg_id,payload FROM queue WHERE sent=0 ORDER BY rowid LIMIT 100').fetchall()
     for channel,msgid,payload in pending:
         row=json.loads(payload)
@@ -40,6 +42,7 @@ def deliver(db,token):
         if reply.get('status')!='OBSERVATIONS_STORED' or len(reply.get('accepted',[]))!=1:
             raise RuntimeError('WORK15_NEWS_NOT_ACCEPTED')
         with db:db.execute('UPDATE queue SET sent=1 WHERE channel=? AND msg_id=?',(channel,msgid))
+    db.close()
     return len(pending)
 
 async def main(args):
@@ -92,7 +95,7 @@ async def main(args):
     try:
         while True:
             try:
-                n=await asyncio.to_thread(deliver,db,token)
+                n=await asyncio.to_thread(deliver,dbpath,token)
                 if n:print(json.dumps({'event':'NEWS_DELIVERY_ATTEMPTED','count':n}))
             except Exception as exc:
                 print(json.dumps({'event':'NEWS_DELIVERY_RETRY','error_type':type(exc).__name__}))
