@@ -65,6 +65,7 @@ class FillProtection:
                 raise ValueError('BROKER_CANCEL_DOUBLE_COUNT_RISK')
             applied[identity]=applied.get(identity,0)+canceled
         active=[]
+        effective_remaining={}
         for row in scoped:
             identity=(str(row.get('OrdDt','')).strip(),
                       str(row.get('OvrsFutsOrdNo','')).strip())
@@ -72,6 +73,7 @@ class FillProtection:
                        -int(row['CancQty'])-int(row['RjtQty'])
                        -applied.get(identity,0))
             if remaining<0:raise ValueError('BROKER_ORDER_QUANTITY_INCONSISTENT')
+            effective_remaining[identity]=remaining
             if remaining:active.append(row)
         unknown=self.journal.state()['unknown_count']
         if not positions:
@@ -81,7 +83,7 @@ class FillProtection:
                            'order_id_sha256':hashlib.sha256(str(row.get('OvrsFutsOrdNo','')).encode()).hexdigest()[:12],
                            'ord_qty':int(row['OrdQty']),'exec_qty':int(row['ExecQty']),
                            'cancel_qty':int(row['CancQty']),'reject_qty':int(row['RjtQty']),
-                           'remaining':int(row['OrdQty'])-int(row['ExecQty'])-int(row['CancQty'])-int(row['RjtQty']),
+                           'remaining':effective_remaining[(str(row['OrdDt']).strip(),str(row['OvrsFutsOrdNo']).strip())],
                            'order_type':str(row.get('OrdPtnCode',''))[:12],
                            'order_status':str(row.get('OrdStatCode',''))[:12]
                        } for row in active[:5]],
