@@ -93,10 +93,11 @@ class PaperExecution:
         if return_capacity:return dict(price=price,quantity=capacity,verified=True,contract=self.r.contract,side=side)
         if capacity<1:raise ValueError('BROKER_ORDERABLE_QUANTITY_ZERO')
         return price
-    def block(self,side,price):
+    def block(self,side,price,quantity):
+        if type(quantity) is not int or quantity<1:raise ValueError('POSITIVE_ORDER_QUANTITY_REQUIRED')
         return build_sdk_block('CIDBT00100',dict(OrdDt=self.snapshot()['trade_date'],
             IsuCodeVal=self.r.contract,FutsOrdTpCode='1',BnsTpCode='2' if side=='BUY' else '1',
-            AbrdFutsOrdPtnCode='2',OvrsDrvtOrdPrc=price,CndiOrdPrc=0.,OrdQty=1))
+            AbrdFutsOrdPtnCode='2',OvrsDrvtOrdPrc=price,CndiOrdPrc=0.,OrdQty=quantity))
     async def prepare(self,candidate):
         if os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')=='1':
             raise ValueError('DEPLOYMENT_ENTRY_LOCK_ACTIVE')
@@ -109,6 +110,8 @@ class PaperExecution:
             or consent['model_release_id']!=candidate.model_release_id
             or consent['model_release_hash']!=candidate.model_release_hash):
             raise ValueError('PAPER_RELEASE_MODEL_OR_ACCOUNT_MISMATCH')
+        if type(candidate.quantity) is not int or not 1<=candidate.quantity<=consent['max_quantity']:
+            raise ValueError('CANDIDATE_EXCEEDS_SIGNED_QUANTITY_LIMIT')
         snap=self.snapshot()
         from .ovc_primary import validate_master
         now=datetime.now(timezone.utc)
@@ -117,9 +120,12 @@ class PaperExecution:
             raise ValueError('BROKER_FLAT_WITH_NO_PENDING_REQUIRED')
         if self.db.execute('SELECT 1 FROM command WHERE id=?',(candidate.command_id,)).fetchone():
             raise ValueError('COMMAND_ALREADY_CLAIMED_NEVER_RETRY')
-        price=await self.prices_capacity(candidate.side,'1')
+        capacity=await self.prices_capacity(candidate.side,'1',return_capacity=True)
+        if capacity.get('verified') is not True or capacity.get('quantity',0)<candidate.quantity:
+            raise ValueError('BROKER_ORDERABLE_QUANTITY_BELOW_CANDIDATE')
+        price=capacity['price']
         self.snapshot() # HTTP must not outlive broker evidence.
-        block=self.block(candidate.side,price)
+        block=self.block(candidate.side,price,candidate.quantity)
         # Keep the actual equity baseline, not a synthetic initial balance.
         dollars=[r for r in snap['rows']['CIDBQ03000'] if r.get('CrcyObjCode')=='TOT(USD)']
         if not dollars:dollars=[r for r in snap['rows']['CIDBQ03000'] if r.get('CrcyObjCode')=='USD']
@@ -154,7 +160,7 @@ class PaperExecution:
             signature=hmac.new(secret.encode(),blob,hashlib.sha256).hexdigest()
             self.j.rearm_with_operational_signature(admission,signature,secret.encode())
             verify_live_admission(admission,'NEW',block,self.j)
-            plan=dict(contract=candidate.contract,side=candidate.side,quantity=1,
+            plan=dict(contract=candidate.contract,side=candidate.side,quantity=candidate.quantity,
                 stop_points=candidate.stop_points,target_points=candidate.target_points,
                 horizon_minutes=candidate.horizon_minutes,inference_id=candidate.inference_id,
                 feature_hash=candidate.feature_hash,model_release_id=candidate.model_release_id,
@@ -171,7 +177,7 @@ class PaperExecution:
             return dict(status='PAPER_COMMAND_CLAIMED',order_authorized=True,execution_permitted=True,
                 command_id=candidate.command_id,claim_expires_at=(datetime.now(timezone.utc)+timedelta(seconds=2)).isoformat(),
                 side=candidate.side,expiry_month='20'+candidate.contract[4:]+{'H':'03','M':'06','U':'09','Z':'12'}[candidate.contract[3]],
-                order=dict(symbol=candidate.contract,exchange='CME',quantity=1,price=block.OvrsDrvtOrdPrc))
+                order=dict(symbol=candidate.contract,exchange='CME',quantity=candidate.quantity,price=block.OvrsDrvtOrdPrc))
     def consent_for(self,entry):
         row=self.db.execute('SELECT document,closed FROM work15_protection_consent WHERE command_id=?',(entry,)).fetchone()
         if not row or row[1]:raise ValueError('PINNED_PROTECTION_CONSENT_MISSING')
@@ -269,7 +275,7 @@ class PaperExecution:
         reason=self.r.fill_manager.trigger(price)
         if reason is None and not attempts:return
         command=key('WORK15_REDUCING_EXIT|'+entry+'|'+','.join(sorted(canceled)))
-        await self.transmit_reduction(entry,'NEW',command,self.block(state['levels']['exit_side'],price))
+        await self.transmit_reduction(entry,'NEW',command,self.block(state['levels']['exit_side'],price,1))
     async def supervise(self):
         self.r.protection_task_running=True
         try:
