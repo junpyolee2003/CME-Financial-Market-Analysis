@@ -64,6 +64,35 @@ class FillProtection:
             if int(parent['CancQty'])>0:
                 raise ValueError('BROKER_CANCEL_DOUBLE_COUNT_RISK')
             applied[identity]=applied.get(identity,0)+canceled
+        # The observed LS DEMO cancel event also appears in reverse form:
+        # an unfilled original row points to the distinct cancel-order ID.
+        # Only reconcile a unique same-date, same-side cancellation with
+        # positive canceled quantity and no ambiguous competing linkage.
+        for row in scoped:
+            date=str(row.get('OrdDt','')).strip()
+            own=str(row.get('OvrsFutsOrdNo','')).strip()
+            linked=str(row.get('OvrsFutsOrgOrdNo','')).strip()
+            identity=(date,own)
+            if not linked or linked==own or (date,linked) not in indexed:
+                continue
+            target=indexed[(date,linked)]
+            if int(row['CancQty']) or int(row['ExecQty']) or int(row['RjtQty']):
+                continue
+            cancel_qty=int(target['CancQty'])
+            if (cancel_qty<=0 or int(target['ExecQty'])!=0
+                or int(target['RjtQty'])!=0
+                or int(row['OrdQty'])-int(row['ExecQty'])<=0):
+                continue
+            if row.get('BnsTpCode')!=target.get('BnsTpCode'):
+                raise ValueError('BROKER_CANCEL_SIDE_MISMATCH')
+            # The standalone cancel record must not also point to another
+            # existing original, or the same quantity could be applied twice.
+            other=str(target.get('OvrsFutsOrgOrdNo','')).strip()
+            if other and other!=linked and (date,other) in indexed:
+                raise ValueError('BROKER_CANCEL_LINK_AMBIGUOUS')
+            if applied.get(identity):
+                raise ValueError('BROKER_CANCEL_LINK_AMBIGUOUS')
+            applied[identity]=cancel_qty
         active=[]
         effective_remaining={}
         for row in scoped:
