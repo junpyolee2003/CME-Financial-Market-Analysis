@@ -84,6 +84,20 @@ class SDKBrokerRuntime:
         result['entry_execution_owner']='PROGRAMGARDEN'
         result['cloud_entry_order_transport']=False
         result['tc_subscription_acknowledged']=self.tc_ack
+        # These counters reflect persisted contract-filtered broker events, not
+        # an SDK subscription ACK and not a verified execution/exit path.
+        result['tc_order_stream_evidence']={
+            'contract':self.contract,
+            'tc1_persisted':self.tc_counts['TC1'],
+            'tc2_persisted':self.tc_counts['TC2'],
+            'tc3_persisted':self.tc_counts['TC3'],
+            'order_event_delivery_observed':bool(
+                self.tc_counts['TC1'] or self.tc_counts['TC2']),
+            'both_order_channels_observed':bool(
+                self.tc_counts['TC1'] and self.tc_counts['TC2']),
+            'fill_event_delivery_observed':bool(self.tc_counts['TC3']),
+            'automatic_entry_approved':False,
+            'automatic_exit_proven':False}
         # Observer-only ACK-less scenario. SDK flag is an intent, not broker
         # authorization; never change snapshot.verified or execution gates.
         blockers=result.get('blockers',[])
