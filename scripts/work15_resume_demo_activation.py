@@ -14,9 +14,10 @@ import time
 import urllib.error
 import urllib.request
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 from scripts import work15_deploy_operational_wiring as deploy
 
-ROOT = Path(__file__).resolve().parents[1]
 WAIT_SECONDS = 240
 
 
