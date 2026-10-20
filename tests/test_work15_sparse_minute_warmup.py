@@ -1,0 +1,22 @@
+"""Sparse real MNQ observations must wait, not trip AUTO_SHADOW_FAILED."""
+import unittest
+import pandas as pd
+from services.trading.bplus.work15.features import shadow_frame
+
+CASE={'work':'work14','effective_variant':'selected','group':'P'}
+
+class SparseMinuteWarmupTests(unittest.TestCase):
+    def test_sparse_minutes_return_explicit_blocker(self):
+        now=pd.Timestamp.now(tz='UTC').floor('min')
+        rows=[]
+        for i in range(1,12,2):
+            start=now-pd.Timedelta(minutes=i)
+            rows.append(dict(kind='bar',contract='MNQZ26',start_at=start.isoformat(),
+                             received_at=(start+pd.Timedelta(minutes=1)).isoformat(),
+                             open=100.,high=100.,low=100.,close=100.,volume=1))
+        result, blockers=shadow_frame(rows,now,CASE)
+        self.assertIsNone(result)
+        self.assertEqual(blockers,['COMPLETED_5M_15M_WARMUP_MISSING'])
+
+if __name__=='__main__':
+    unittest.main()
