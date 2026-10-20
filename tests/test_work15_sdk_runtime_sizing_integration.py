@@ -47,3 +47,22 @@ def test_unknown_broker_command_blocks():
 
 def test_no_funds_attestation():
     with pytest.raises(SizingBlocked,match='ATTESTATION'):sizing(make_runtime(),funds_verified=False)
+
+def test_runtime_balance_field_drives_private_sizing():
+    r=make_runtime()
+    r.snapshot['rows']['CIDBQ03000']=[
+        {'CrcyObjCode':'TOT(USD)','AbrdFutsOrdAbleAmt':'12750',
+         'EvalAssetAmt':'999999'}]
+    facts=r.sizing_facts_from_ls_balance(
+        initial_margin_per_contract_usd='2000',margin_verified=True)
+    assert str(facts.available_funds_usd)=='12750'
+    assert facts.existing_position_contracts==3
+    assert facts.pending_entry_contracts==3
+
+def test_runtime_balance_cannot_bypass_margin_attestation():
+    r=make_runtime()
+    r.snapshot['rows']['CIDBQ03000']=[
+        {'CrcyObjCode':'TOT(USD)','AbrdFutsOrdAbleAmt':'12750'}]
+    with pytest.raises(SizingBlocked,match='ATTESTATION'):
+        r.sizing_facts_from_ls_balance(
+            initial_margin_per_contract_usd='2000')
