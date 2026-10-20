@@ -68,6 +68,9 @@ class SDKBrokerRuntime:
         self.token_path=token_path(self.root)
         self.journal=None;self.session=None;self.real=None;self.fill_manager=None
         self.snapshot=None;self.tc_counts={k:0 for k in ('TC1','TC2','TC3')};self.tc_ack=False
+        self.tc_diagnostic={'callback_count':0,'ack_candidate_count':0,'last_response_code':None,
+                            'last_header_tr_type':None,'last_header_tr_cd':None,'last_body_present':None,
+                            'sdk_registration_requested':False,'listener_channels':[]}
         self.integrity_fault=False;self.protection_task_running=False;self.paper=None;self.protection_task=None
         self.report={'status':'NOT_CONNECTED','blockers':['BROKER_RUNTIME_NOT_STARTED']}
         self.last_poll=0.;self.expected=os.environ.get('WORK15_EXPECTED_ACCOUNT_SHA256','')
@@ -75,6 +78,7 @@ class SDKBrokerRuntime:
     def status(self):
         result=dict(self.report)
         result['tc_counts']=dict(self.tc_counts)
+        result['tc_diagnostic']=dict(self.tc_diagnostic)
         result['entry_execution_owner']='PROGRAMGARDEN'
         result['cloud_entry_order_transport']=False
         result['tc_subscription_acknowledged']=self.tc_ack
@@ -117,6 +121,9 @@ class SDKBrokerRuntime:
         self.report={'status':'CONNECTED_READ_ONLY','blockers':['BROKER_INITIAL_RECONCILIATION_PENDING']}
     async def connect_tc(self):
         self.tc_ack=False
+        self.tc_diagnostic.update(callback_count=0,ack_candidate_count=0,last_response_code=None,
+                                  last_header_tr_type=None,last_header_tr_cd=None,last_body_present=None,
+                                  sdk_registration_requested=False,listener_channels=[])
         self.failure_stage='TC_SESSION_CREATE'
         self.real=self.session.overseas_futureoption().real()
         self.failure_stage='TC_SOCKET_CONNECT'
@@ -131,8 +138,15 @@ class SDKBrokerRuntime:
             async def receive(response,name=channel):
                 try:
                     body=asdict(getattr(response,'body',None)) or {}
+                    header=asdict(getattr(response,'header',None)) or {}
+                    self.tc_diagnostic['callback_count']+=1
+                    self.tc_diagnostic['last_response_code']=str(getattr(response,'rsp_cd',''))[:16]
+                    self.tc_diagnostic['last_header_tr_type']=str(header.get('tr_type',''))[:12]
+                    self.tc_diagnostic['last_header_tr_cd']=str(header.get('tr_cd',''))[:12]
+                    self.tc_diagnostic['last_body_present']=bool(body)
                     if not body:
                         if str(getattr(response,'rsp_cd','')) in ('0','0000','00000'):
+                            self.tc_diagnostic['ack_candidate_count']+=1
                             self.tc_ack=True
                         else:raise ValueError('TC_SUBSCRIPTION_NOT_ACKNOWLEDGED')
                         return
@@ -147,6 +161,11 @@ class SDKBrokerRuntime:
                     self.integrity_fault=True
                     self.report={'status':'BLOCKED','blockers':['BROKER_TC_INTEGRITY_FAILED']}
             getattr(getattr(self.real,channel)(),'on_'+channel.lower()+'_message')(receive)
+            self.tc_diagnostic['listener_channels'].append(channel)
+        # SDK flag means registration *requested*, not broker ACK. Expose
+        # separately; never turn this into tc_ack or trade permission.
+        self.tc_diagnostic['sdk_registration_requested']=bool(
+            getattr(self.real,'_tc123_connect',False))
     async def poll(self):
         self.failure_stage='POLL_TOKEN_CHECK'
         if self.snapshot:self.snapshot['verified']=False
