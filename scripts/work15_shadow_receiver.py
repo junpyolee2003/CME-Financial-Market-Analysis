@@ -116,7 +116,7 @@ async def delayed_chart_comparison(candidate, contract, token):
             return fetch_page(client,token,contract,None,"",12)
     try:
         page=await asyncio.to_thread(read_chart)
-        outcome=crosscheck(candidate,page["rows"],contract=contract,received_at=now())
+        outcome=crosscheck(candidate,page["rows"],contract=contract,received_at=now(),max_age_seconds=120)
         print(json.dumps({"event":"MINUTE_CHART_RECHECK","bar_close_time_utc":candidate["end_at"],**outcome}),flush=True)
         if outcome.get('status')=='MATCHED_RESEARCH_ONLY':stage_market_match(candidate,outcome)
     except (httpx.HTTPError,ValueError,KeyError,TypeError):
