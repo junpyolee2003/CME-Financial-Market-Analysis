@@ -372,9 +372,13 @@ class SDKBrokerRuntime:
         self.snapshot={'at':datetime.now(timezone.utc).isoformat(),'trade_date':date,
                        'rows':all_rows,'quote':quote,'verified':False}
         self.last_poll=time.monotonic()
-        if not errors and not ackless_rest_observation:
+        # Maintain independently observed position/order protection state even
+        # without a subscription ACK. This is READ-ONLY reconciliation; it
+        # must never make snapshot verified or permit an exit/entry dispatch.
+        if not errors:
             self.fill_manager.reconcile(all_rows['CIDBQ01500'],all_rows['CIDBQ01800'],all_rows['CIDBQ02400'])
-            self.snapshot['verified']=True
+            if not ackless_rest_observation:
+                self.snapshot['verified']=True
         self.failure_stage='BROKER_POLL_COMPLETE'
         self.report={'status':('REST_ONLY_ACKLESS_OBSERVING' if ackless_rest_observation
                                else 'BROKER_EVIDENCE_VERIFIED' if not errors
