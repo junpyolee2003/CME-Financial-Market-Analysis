@@ -441,7 +441,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             reasons.append('BROKER_EVIDENCE_NOT_VERIFIED')
         if reasons:return envelope(dict(status='BLOCKED',blockers=reasons,order_authorized=False,real_orders=0))
         signal=await signal_payload(check_paper=False)
-        if (signal.get('status')!='RESEARCH_SIGNAL' or signal.get('command_id')!=body.get('command_id')):
+        if signal.get('status')!='RESEARCH_SIGNAL':
             return envelope(dict(status='BLOCKED',blockers=[signal.get('paper_blocker','NO_ORDER_AUTHORIZED_SIGNAL')],order_authorized=False,real_orders=0))
         try:
             with lock:
