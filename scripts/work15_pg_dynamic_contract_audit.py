@@ -19,7 +19,10 @@ def audit(root=ROOT):
         source=(Path(root)/path).read_text(encoding="utf-8")
         pinned[key]={"file":path,"single_contract_literal_present":needle in source}
     dynamic=(Path(root)/"services/trading/bplus/work15/cloud_order_loop.py").read_text(encoding="utf-8")
-    support=("prepare_from_sdk_runtime" in dynamic and "calculate_mnq_quantity" in dynamic)
+    canonical=(Path(root)/"services/trading/bplus/work15/canonical_trading_policy.py").read_text(encoding="utf-8")
+    support=("prepare_from_sdk_runtime" in dynamic
+             and "sized_candidate_facts" in dynamic
+             and "calculate_mnq_quantity" in canonical)
     blockers=[key for key,item in pinned.items() if item["single_contract_literal_present"]]
     if not support: blockers.append("CLOUD_DYNAMIC_SIZING_NOT_FOUND")
     protection=(Path(root)/"services/trading/bplus/work15/fill_protection.py").read_text(encoding="utf-8")
