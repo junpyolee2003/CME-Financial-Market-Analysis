@@ -16,6 +16,7 @@ import websockets
 import httpx
 from services.trading.ls_mnq_history import fetch_page,HistoryError
 from services.trading.bplus.work15.minute_chart_bridge import crosscheck
+from services.trading.bplus.work15.chart_source import stage_chart_page
 from services.trading.bplus.work15.market_evidence_bridge import stage_market_match
 from services.trading.ls_mnq_ws_probe import read_demo_credentials,read_demo_token,subscription,DEMO_WS_URL
 from services.trading.bplus.minute_diagnostics import MinuteDiagnostics
@@ -96,6 +97,10 @@ async def compare_candidate(candidate,contract,token):
             with httpx.Client(timeout=8,follow_redirects=False,trust_env=False) as client:
                 return fetch_page(client,token,contract,None,'',12)
         page=await asyncio.to_thread(read_chart)
+        # o3103 is a separate research chart source, not a replacement for
+        # the OVC tick observation and never an authority to place orders.
+        staged=stage_chart_page(page['rows'],contract,now())
+        print(json.dumps({'event':'O3103_CHART_SOURCE',**staged}),flush=True)
         checked=crosscheck(candidate,page['rows'],contract=contract,received_at=now())
         print(json.dumps({'event':'MINUTE_CHART_CROSSCHECK',**checked}),flush=True)
         if checked.get('status')=='MATCHED_RESEARCH_ONLY':stage_market_match(candidate,checked)
