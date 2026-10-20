@@ -71,6 +71,19 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     z['segment']=(z.index.to_series().diff().dt.total_seconds()!=60).cumsum().to_numpy()
     if resample_complete(z,5).empty or resample_complete(z,15).empty:
         return None,['COMPLETED_5M_15M_WARMUP_MISSING']
+    # Both Work12 technical branches require 35 consecutive completed
+    # 5m/15m candles. A single complete candle is NOT feature warmup.
+    # Reject incomplete windows before running price_frame and never fill gaps.
+    completed15=resample_complete(z,15)
+    seg15=(completed15.index.to_series().diff()!=pd.Timedelta(minutes=15)).cumsum()
+    if (seg15.groupby(seg15).size().max() if len(seg15) else 0)<35:
+        return None,['COMPLETED_5M_15M_WARMUP_MISSING']
+    # own_vol20 is the std of twenty DAILY returns: 21 daily closes.
+    # These must be actual received observations, not prior golden replay
+    # frames or unverified staged o3103 minute history.
+    et_days=z.index.tz_convert(ET).normalize()
+    if len(et_days.unique())<21:
+        return None,['PRIOR_20DAY_MNQ_CONTEXT_MISSING']
     x=minute_features(z)
     x=x[(x.index.minute%15==0)&x.warm]
     if not len(x):return None,['COMPLETED_5M_15M_WARMUP_MISSING']
