@@ -95,6 +95,7 @@ def crosscheck(candidate, chart_rows, *, contract, received_at, max_age_seconds=
                     "comparison_class":classification,
                     "neighbor_chart_alignment":adjacency,
                     "stream_integrity":stream_integrity,
+                    "boundary_trade_distribution":candidate.get('boundary_trade_distribution'),
                     "volume_delta_chart_minus_ovc":str(chart_volume-ovc_volume),
                     "diagnostic_window_seconds":max_age_seconds,
                     "execution_permitted":False}
