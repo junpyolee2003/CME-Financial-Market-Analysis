@@ -32,6 +32,27 @@ class SparseMinuteWarmupTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(blockers,['PRIOR_20DAY_MNQ_CONTEXT_MISSING'])
 
+    def test_old_warm_segment_cannot_authorize_new_cold_segment(self):
+        now=pd.Timestamp('2026-10-20T12:16:00+00:00')
+        rows=[]
+        old_start=pd.Timestamp('2026-10-01T00:00:00+00:00')
+        for i in range(525):
+            t=old_start+pd.Timedelta(minutes=i)
+            rows.append(dict(kind='bar',contract='MNQZ26',
+                start_at=t.isoformat(),
+                received_at=(t+pd.Timedelta(minutes=1)).isoformat(),
+                open=100.,high=100.,low=100.,close=100.,volume=1))
+        recent_start=now-pd.Timedelta(minutes=16)
+        for i in range(15):
+            t=recent_start+pd.Timedelta(minutes=i)
+            rows.append(dict(kind='bar',contract='MNQZ26',
+                start_at=t.isoformat(),
+                received_at=(t+pd.Timedelta(minutes=1)).isoformat(),
+                open=100.,high=100.,low=100.,close=100.,volume=1))
+        frame,blockers=shadow_frame(rows,now,CASE)
+        self.assertIsNone(frame)
+        self.assertEqual(blockers,['COMPLETED_5M_15M_WARMUP_MISSING'])
+
     def test_sparse_minutes_return_explicit_blocker(self):
         now=pd.Timestamp.now(tz='UTC').floor('min')
         rows=[]
