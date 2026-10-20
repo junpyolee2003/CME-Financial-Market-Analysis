@@ -31,3 +31,23 @@ def test_changed_stop_is_blocked_before_sdk_transmission(monkeypatch):
     with pytest.raises(TradingLoopBlocked,match="CANDIDATE_STOP_RISK_POLICY_MISMATCH"):
         asyncio.run(loop.execute(candidate,generation=1,evidence=evidence))
     assert called==[]
+
+def test_preparation_rejects_signal_stop_different_from_sizing_policy(monkeypatch):
+    loop=Work15CloudOrderLoop.__new__(Work15CloudOrderLoop)
+    loop.expected_contract="MNQZ26"
+    candidate=OrderCandidate("a"*64,"b"*64,"MNQZ26","BUY",1,30.0,50.0,120,"c"*64)
+    monkeypatch.setattr(loop,"prepare",lambda inference,*,generation: candidate)
+    facts=BrokerSizingFacts("10000","2000",0,0,True,True,True,True)
+    limits=StrategyRiskLimits("100","20","2","0","0",10,True)
+    with pytest.raises(TradingLoopBlocked,match="CANDIDATE_STOP_RISK_POLICY_MISMATCH"):
+        loop.prepare_sized({},generation=1,sizing_facts=facts,risk_limits=limits)
+
+def test_preparation_preserves_signal_protection_with_approved_stop(monkeypatch):
+    loop=Work15CloudOrderLoop.__new__(Work15CloudOrderLoop)
+    candidate=OrderCandidate("a"*64,"b"*64,"MNQZ26","SELL",1,20.0,50.0,120,"c"*64)
+    monkeypatch.setattr(loop,"prepare",lambda inference,*,generation: candidate)
+    facts=BrokerSizingFacts("10000","2000",0,0,True,True,True,True)
+    limits=StrategyRiskLimits("100","20","2","0","0",10,True)
+    sized=loop.prepare_sized({},generation=1,sizing_facts=facts,risk_limits=limits)
+    assert sized.quantity==2 and sized.stop_points==20.0
+    assert sized.target_points==50.0 and sized.side=="SELL"
