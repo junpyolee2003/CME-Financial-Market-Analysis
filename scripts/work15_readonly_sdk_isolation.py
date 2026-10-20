@@ -15,9 +15,13 @@ async def main():
     sdk = LS()
     sdk.set_token_provider(provider=lambda **kw: ('TEST_ONLY_NOT_A_REAL_TOKEN', 4102444800.0))
     try:
-        # The SDK may call its provider; any attempted network must not occur here.
+        # Block common HTTP/network entry points. Provider mode should only
+        # consult the synthetic callback and must not issue OAuth.
         import unittest.mock as mock
-        with mock.patch('programgarden_finance.ls.auth.GenerateToken', side_effect=AssertionError('UNEXPECTED_OAUTH_ISSUE')):
+        import socket
+        with mock.patch.object(socket.socket,'connect',side_effect=RuntimeError('NETWORK_PROHIBITED')), \
+             mock.patch.object(socket.socket,'connect_ex',side_effect=RuntimeError('NETWORK_PROHIBITED')), \
+             mock.patch('asyncio.open_connection',side_effect=RuntimeError('NETWORK_PROHIBITED')):
             result=await sdk.async_login(appkey=None,appsecretkey=None,paper_trading=True)
         print('SDK_PROVIDER_LOGIN', 'PASS' if result is True else 'RETURNED_FALSE')
     except Exception as exc:
