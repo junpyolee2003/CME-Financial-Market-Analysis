@@ -71,6 +71,20 @@ class PendingEvidenceTests(unittest.TestCase):
                             OrdDt='20261021')
         self.assertEqual(self.p.reconcile([],[original,cancellation],[])['pending_count'],1)
 
+    def test_partial_cancel_reports_effective_remainder(self):
+        original=self.order(ord=2)
+        original.update(OvrsFutsOrdNo='original')
+        cancellation=self.order(canc=1)
+        cancellation.update(OvrsFutsOrdNo='cancel',OvrsFutsOrgOrdNo='original')
+        state=self.p.reconcile([],[original,cancellation],[])
+        self.assertEqual(state['pending_count'],1)
+        self.assertEqual(state['active_order_evidence'][0]['remaining'],1)
+        self.assertEqual(state['status'],'FLAT_WITH_PENDING_OR_UNKNOWN')
+
+    def test_duplicate_broker_order_id_refused(self):
+        with self.assertRaisesRegex(ValueError,'BROKER_ORDER_IDENTITY_MISSING_OR_DUPLICATED'):
+            self.p.reconcile([],[self.order(),self.order()],[])
+
     def test_invalid_negative_remainder_is_blocked(self):
         with self.assertRaisesRegex(ValueError,'BROKER_ORDER_QUANTITY_INCONSISTENT'):
             self.p.reconcile([],[self.order(canc=2)],[])
