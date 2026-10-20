@@ -3,7 +3,7 @@ import argparse,json,os,tempfile
 from pathlib import Path
 from scripts.work15_o3103_four_family_research import run
 from scripts.work15_four_family_pg_research_handoff import handoff
-DEFAULT=Path('data/runtime/competition2026/work15_four_family_research_latest.json')
+DEFAULT=Path('/var/lib/work15/four_family_research_latest.json')
 def publish(assets,output,timeout=180):
  result=run(assets,timeout)
  payload=handoff(result)
@@ -17,7 +17,7 @@ def publish(assets,output,timeout=180):
  fd,tmp=tempfile.mkstemp(prefix='.work15_four_family_',suffix='.json',dir=path.parent)
  try:
   with os.fdopen(fd,'w',encoding='utf-8') as f:
-   os.fchmod(f.fileno(),0o600)
+   os.fchmod(f.fileno(),0o644)
    json.dump(doc,f,ensure_ascii=False,allow_nan=False)
    f.write('\n');f.flush();os.fsync(f.fileno())
   os.replace(tmp,path)
