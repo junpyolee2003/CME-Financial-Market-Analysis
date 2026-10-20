@@ -332,8 +332,17 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             from .features import shadow_frame
             try:
                 frame,blockers=shadow_frame(observations,now(),models.cases[case_id],contract)
-            except Exception:
-                return envelope(dict(status='BLOCKED',blockers=['SNAPSHOT_FAILURE_STILL_PRESENT']))
+            except Exception as exc:
+                # No raw exception text, observations, credentials or stack locals.
+                import traceback
+                origin=traceback.extract_tb(exc.__traceback__)[-1]
+                allowed={'features.py','data.py','concat.py','reshape.py','merge.py','frame.py','generic.py'}
+                filename=Path(origin.filename).name
+                return envelope(dict(status='BLOCKED',
+                    blockers=['SNAPSHOT_FAILURE_STILL_PRESENT'],
+                    failure_class=type(exc).__name__,
+                    failure_file=filename if filename in allowed else 'OTHER',
+                    failure_line=origin.lineno if filename in allowed else None))
             expected=['COMPLETED_5M_15M_WARMUP_MISSING']
             if frame is not None or blockers!=expected:
                 return envelope(dict(status='BLOCKED',blockers=['SPECIFIC_SPARSE_WARMUP_NOT_REPRODUCED']))
