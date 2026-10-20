@@ -31,6 +31,10 @@ class BridgeTests(unittest.TestCase):
                 cb=real.channels['TC1'].callback
                 self.assertIsNotNone(cb)
                 self.assertIsNone(cb(SimpleNamespace(body=None,rsp_cd='00000')))
+                tasks=tuple(runtime._tc_tasks)
+                self.assertEqual(len(tasks),1)
+                await asyncio.gather(*tasks)
+                # asyncio done callbacks run on the next event-loop turn.
                 await asyncio.sleep(0)
                 self.assertTrue(runtime.tc_ack)
                 self.assertEqual(runtime.tc_counts,{'TC1':0,'TC2':0,'TC3':0})
