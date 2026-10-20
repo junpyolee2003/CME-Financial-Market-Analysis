@@ -144,13 +144,14 @@ class FillProtection:
             # exit. Use only broker orders tied to this pinned command and
             # require the position to equal confirmed entry minus confirmed
             # reducing fills. Unowned fills never reduce the expectation.
-            attempts=list(self.db.execute(
-                "SELECT c.broker_id FROM work15_protective_attempt a "
-                "JOIN command c ON c.id=a.command_id "
-                "WHERE a.entry_id=? AND a.operation='NEW'",(cmd,)))
-                if self.db.execute(
-                    "SELECT 1 FROM sqlite_master WHERE name='work15_protective_attempt'"
-                ).fetchone() else []
+            attempts=[]
+            if self.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='work15_protective_attempt'"
+            ).fetchone():
+                attempts=list(self.db.execute(
+                    "SELECT c.broker_id FROM work15_protective_attempt a "
+                    "JOIN command c ON c.id=a.command_id "
+                    "WHERE a.entry_id=? AND a.operation='NEW'",(cmd,)))
             exit_orders=[]
             for (exit_no,) in attempts:
                 if not exit_no:continue
