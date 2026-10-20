@@ -221,6 +221,16 @@ class SDKBrokerRuntime:
             summaries[tr]={'pages':len(pages),'rows':len(rows),
                 'http_status':getattr(pages[-1],'status_code',None) if pages else None,
                 'response_code':str(getattr(pages[-1],'rsp_cd',''))[:12] if pages else '',
+                # Raw broker messages may contain private identifiers. Expose
+                # only a digest and a narrowly allowlisted no-records phrase;
+                # neither is sufficient to prove flat or authorize orders.
+                'response_message_sha256':hashlib.sha256(
+                    str(getattr(pages[-1],'rsp_msg','')).encode()).hexdigest() if pages else None,
+                'response_message_length':len(str(getattr(pages[-1],'rsp_msg',''))) if pages else None,
+                'response_message_no_records_phrase':(
+                    any(k in str(getattr(pages[-1],'rsp_msg','')) for k in
+                        ('조회된 내역이 없습니다','조회 내역이 없습니다','조회내역이 없습니다','조회된 자료가 없습니다'))
+                    if pages else False),
                 'verified':not reasons}
         self.failure_stage='BROKER_EVIDENCE_RECONCILE'
         elapsed=(datetime.now(timezone.utc)-now).total_seconds()
