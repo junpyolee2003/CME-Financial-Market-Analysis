@@ -31,6 +31,21 @@ def main():
         print('FACTORY',channel)
         try:print('\n'.join(inspect.getsource(fn).splitlines()[:65]))
         except (OSError,TypeError):print('SOURCE_UNAVAILABLE')
+    # SDK package classes can be read without connecting or creating channels.
+    import programgarden_finance.ls.overseas_futureoption.real as real_module
+    for channel in ('TC1','TC2','TC3'):
+        cls=getattr(real_module,'Real'+channel,None)
+        if cls is None:
+            print('CHANNEL_CLASS_NOT_EXPORTED',channel)
+            continue
+        print('CHANNEL_CLASS',channel)
+        for name in sorted(n for n in dir(cls) if not n.startswith('_') and ('subscribe' in n.lower() or 'message' in n.lower() or 'request' in n.lower() or 'register' in n.lower())):
+            fn=getattr(cls,name)
+            try:signature=str(inspect.signature(fn))
+            except (TypeError,ValueError):signature='UNKNOWN'
+            print('CHANNEL_METHOD',channel,name,signature)
+            try:print('\\n'.join(inspect.getsource(fn).splitlines()[:30]))
+            except (OSError,TypeError):pass
     print('SDK_REAL_CLASS_MODULE',type(real).__module__)
     print('INSPECTION_ONLY; CONNECTIONS=0; ORDERS=0')
 
