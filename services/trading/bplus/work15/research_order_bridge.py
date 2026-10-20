@@ -149,6 +149,13 @@ async def submit_candidate(
         raise ResearchSignalBlocked("ATTESTED_SIDE_ENUM_MAP_REQUIRED")
     if block.get("BnsTpCode") != attested_side_codes[candidate.side]:
         raise ResearchSignalBlocked("SIGNAL_SIDE_MISMATCH")
+    # Execution must not persist a malformed risk plan or transmit a candidate
+    # whose protective levels were altered after inference.
+    if (type(candidate.quantity) is not int or candidate.quantity < 1 or
+        type(candidate.horizon_minutes) is not int or candidate.horizon_minutes < 1 or
+        any(type(v) not in (int, float) or not math.isfinite(v) or v <= 0
+            for v in (candidate.stop_points, candidate.target_points))):
+        raise ResearchSignalBlocked("CANDIDATE_PROTECTION_INVALID")
     if block.get("OrdQty") != candidate.quantity:
         raise ResearchSignalBlocked("ORDER_QUANTITY_MISMATCH")
     # Persist the entry's own risk plan before any SDK transmission. Later
