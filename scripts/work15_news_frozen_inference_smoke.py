@@ -6,6 +6,7 @@ A successful result DOES NOT prove live price/macro feed integration or executio
 """
 import argparse,json
 import numpy as np
+import pandas as pd
 from services.trading.bplus.work15.inference import FrozenModels
 from services.trading.bplus.work15.news_live_features import make_news_features
 
@@ -42,6 +43,5 @@ def main(assets):
             'live_data_verified':False,'execution_permitted':False,
             'golden_historical_price_macro_used':True}
 if __name__=='__main__':
-    import pandas as pd
     p=argparse.ArgumentParser();p.add_argument('--assets',required=True)
     a=p.parse_args();print(json.dumps(main(a.assets),indent=2))
