@@ -12,8 +12,14 @@ from services.trading.bplus.work13.data import prepare
 from services.trading.bplus.work14.research import prepare as prepare14
 from services.trading.bplus.work15.inference import FrozenModels
 ROOT=Path(__file__).resolve().parents[1]
+from services.trading.bplus.work12.pipeline import FOLDS
 
-def run(assets,out,start,days=28):
+def fold_for_window(start,end):
+    matches=[tag for tag,a,b in FOLDS if start>=pd.Timestamp(a,tz='UTC') and end<=pd.Timestamp(b,tz='UTC')]
+    if len(matches)!=1:raise ValueError('28DAY_WINDOW_OUTSIDE_SINGLE_TRAINED_TEST_FOLD')
+    return matches[0]
+
+def run(assets,out,start,days=28,features_root=None):
     if days!=28:raise ValueError('FOUR_WEEK_WINDOW_REQUIRED')
     dest=Path(out).expanduser().resolve()
     if dest==ROOT or ROOT in dest.parents:raise ValueError('OUTPUT_OUTSIDE_REPO_REQUIRED')
@@ -23,9 +29,17 @@ def run(assets,out,start,days=28):
     frozen=FrozenModels(assets)
     start=pd.Timestamp(start,tz='UTC')
     end=start+pd.Timedelta(days=28)
+    fold=fold_for_window(start,end)
     dest.mkdir(parents=True,exist_ok=True)
-    print('WORK13_FEATURE_PREPARATION_START',flush=True)
-    m,d,x=prepare(ROOT/'data/work12',ROOT,dest/'features')
+    if features_root:
+        external=Path(features_root).expanduser().resolve()
+        if not (external/'cache/focused.pkl').is_file() or not (external/'cache/minute.pkl').is_file():
+            raise FileNotFoundError('COMPLETE_SHARED_FEATURE_CACHE_REQUIRED')
+        (dest/'features').symlink_to(external,target_is_directory=True)
+        print('REUSING_EXISTING_SHARED_FEATURE_CACHE',str(external),flush=True)
+    else:
+        print('WORK13_FEATURE_PREPARATION_START',flush=True)
+        m,d,x=prepare(ROOT/'data/work12',ROOT,dest/'features')
     # Both Work13 and Work14 fitted on completed 15-minute, warm rows.
     # Focused Work14 frame restores safe_first_/safe_vintage_ PIT columns.
     focused=dest/'features/cache/focused.pkl'
@@ -41,8 +55,8 @@ def run(assets,out,start,days=28):
     rows=[];failures=[]
     for j,(case_id,case) in enumerate(sorted(frozen.cases.items())):
         try:
-            # Only 2025H2 fold is comparable with the specified retrospective window.
-            if case.get('fold')!='2025H2':continue
+            # Use each fold's historically trained model; never apply future-fold weights.
+            if case.get('fold')!=fold:continue
             predictions=frozen.predict(case_id,subset)
             from services.trading.bplus.work13.pipeline import score_signals
             from services.trading.bplus.work14.research import make_signal
@@ -72,12 +86,12 @@ def run(assets,out,start,days=28):
     signals.to_csv(dest/'model_signal_matrix.csv',index=False)
     report={'status':'WORK13_WORK14_28DAY_SIGNALS_EXPORTED','window_start':str(start),
         'window_end':str(end),'initial_equity_usd_for_followup':100000,
-        'original_frozen_models':True,'retrained':False,'case_count_total':len(frozen.cases),
+        'original_frozen_models':True,'retrained':False,'fold_used':fold,'case_count_total':len(frozen.cases),
         'case_count_signaling':int(signals.case_id.nunique()),
         'signal_rows':len(signals),'work_signal_counts':signals.work.value_counts().to_dict(),
         'failed_cases':len(failures),'failures_preview':failures[:20],
         'backtest_executed':False,'dynamic_sizing_executed':False,'execution_permitted':False,
-        'warnings':['EXPOSED_2025_DATA_NOT_INDEPENDENT','SIGNALS_ONLY_NOT_TRADING_PNL',
+        'warnings':['HISTORICAL_RESEARCH_FOLDS_NOT_INDEPENDENT_APPROVAL','SIGNALS_ONLY_NOT_TRADING_PNL',
                     'ARCHIVE_NEWS_AND_MACRO_AVAILABILITY_NOT_BROKER_PIT',
                     'CONTINUOUS_NQ_ROLL_UNVERIFIED']}
     (dest/'signal_matrix_report.json').write_text(json.dumps(report,indent=2))
@@ -85,5 +99,6 @@ def run(assets,out,start,days=28):
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--assets',required=True)
     p.add_argument('--out',required=True);p.add_argument('--start',default='2025-07-07')
+    p.add_argument('--features-root',default=None)
     a=p.parse_args()
-    print(json.dumps(run(a.assets,a.out,a.start),indent=2))
+    print(json.dumps(run(a.assets,a.out,a.start,features_root=a.features_root),indent=2))
