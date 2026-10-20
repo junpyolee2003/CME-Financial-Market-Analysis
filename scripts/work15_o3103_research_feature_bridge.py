@@ -11,6 +11,7 @@ import numpy as np
 from services.trading.ls_mnq_history import DEFAULT_ARCHIVE
 from services.trading.bplus.work15.chart_source import DEFAULT_CHART_DB
 from services.trading.bplus.work15.features import minute_features
+from services.trading.bplus.work12.data import resample_complete
 
 FIELDS=('open','high','low','close','volume')
 
@@ -67,9 +68,30 @@ def examine(history=DEFAULT_ARCHIVE,chart=DEFAULT_CHART_DB):
         return {**result,**meta,'reason':'FEATURE_CALCULATION_FAILED','error_class':type(exc).__name__}
     warm=x[(x.index.minute%15==0)&x.warm]
     daily=warm.own_vol20.notna()&warm.own_trend20.notna()
+    # Do not confuse a historical warm frame with a usable current decision.
+    # Count only the trailing complete 15-minute sequence, never the max.
+    minute=z.copy()
+    minute['segment']=(minute.index.to_series().diff().dt.total_seconds()!=60).cumsum().to_numpy()
+    m15=resample_complete(minute,15)
+    if len(m15):
+        segments=(m15.index.to_series().diff()!=pd.Timedelta(minutes=15)).cumsum()
+        trailing=int((segments==segments.iloc[-1]).sum())
+        last_end=m15.index[-1]
+    else:
+        trailing=0;last_end=None
+    latest=warm.iloc[[-1]] if len(warm) else warm
+    fresh_feature_daily=bool(len(latest) and np.isfinite(latest.own_vol20.iloc[0])
+                             and np.isfinite(latest.own_trend20.iloc[0]))
+    # A research-only computation does not supply a verified real-time clock.
     return {**result,**meta,'status':'RESEARCH_FEATURE_BRIDGE_COMPUTED',
        'warm_decisions':len(warm),'daily_context_decisions':int(daily.sum()),
        'last_warm_decision':warm.index[-1].isoformat() if len(warm) else None,
+       'latest_complete_m15_end':last_end.isoformat() if last_end is not None else None,
+       'trailing_complete_m15':trailing,
+       'latest_m15_warmup_candidate':trailing>=35,
+       'latest_research_daily_features_finite':fresh_feature_daily,
+       'research_feature_row_available':bool(len(warm)),
+       'operational_model_inference_performed':False,
        'blockers':['UNATTESTED_O3103_CLOCK','UNVERIFIED_CHART_AGGREGATION',
                    'UNVERIFIED_HISTORY_ROLL_AND_PROVENANCE','NO_LIVE_ORDER_PROMOTION']}
 
