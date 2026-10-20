@@ -48,6 +48,11 @@ def run(history,chart,journal,assets,cache):
    return {**base,**meta,'reason':'INVALID_MACRO_PERIOD_PROXY'}
   row[name+'v']=record['value'];row[name+'change']=change
   row[name+'pct_change']=float(np.clip(pct,-1,1));row[name+'missing']=0.
+  # Work13 PMN uses macro_* rather than Work14 safe_vintage_*.
+  # The aliases below are EXPERIMENTAL PERIOD PROXIES, not certified vintages.
+  legacy='macro_'+record['series']+'_'
+  for field in ('v','change','pct_change','missing'):
+   row[legacy+field]=row[name+field]
  # News is read-only and available-at bounded.
  with sqlite3.connect('file:'+str(Path(journal).resolve())+'?mode=ro',uri=True) as db:
   news=[json.loads(v) for (v,) in db.execute("SELECT payload FROM entries WHERE key LIKE 'obs:news:%'")]
@@ -79,14 +84,16 @@ def run(history,chart,journal,assets,cache):
    names=getattr(model,'columns',getattr(model,'feature_names_in_',None))
    if names is None:continue
    missing=[n for n in names if n not in row.columns]
-   if missing:
-    fails.append({'case_id':cid,'missing':missing[:8]});continue
+   invalid=[n for n in names if n in row.columns and pd.api.types.is_numeric_dtype(row[n]) and not np.isfinite(row[n].to_numpy(dtype=float)).all()]
+   if missing or invalid:
+    fails.append({'case_id':cid,'missing':missing[:8],'invalid':invalid[:8]});continue
    try:
     prediction=np.asarray(models.predict(cid,row),dtype=float)
     if prediction.shape[0]!=1 or not np.isfinite(prediction).all():raise ValueError('INVALID_PREDICTION')
     results[family]={'status':'EXPERIMENTAL_PROXY_PREDICTION','case_id':cid,
      'raw_model_values':prediction[0].tolist(),'model_inference_executed':True,
-     'not_validated':'MODEL_TRAINED_ON_OTHER_MACRO_SEMANTICS'}
+     'not_validated':'MODEL_TRAINED_ON_OTHER_MACRO_SEMANTICS',
+     'macro_alias_provenance':'ALFRED_CURRENT_QUERY_PERIOD_DELTA_NOT_WORK13_RELEASE_UPDATE'}
     break
    except (ValueError,KeyError,TypeError,AttributeError,IndexError) as ex:
     fails.append({'case_id':cid,'error_type':type(ex).__name__})
