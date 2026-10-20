@@ -4,7 +4,7 @@ o3103 is a comparison series, not a second definition of an OVC minute.
 No price/volume tolerance, synthetic history, clock override or order release.
 """
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
 import json, os, re, sqlite3
 from pathlib import Path
@@ -43,13 +43,25 @@ def validate_master(block, contract, received_at, now, *, require_entry_window=T
     if not re.fullmatch(r'MNQ[HMUZ]\d{2}',contract):raise ValueError('EXACT_MNQ_REQUIRED')
     if str(block.get('Symbol','')).strip()!=contract or block.get('ExchCd')!='CME':
         raise ValueError('MNQ_CME_MASTER_MISMATCH')
-    if Decimal(str(block.get('UntPrc','0')))!=Decimal('.25'):
+    try:
+        tick=Decimal(str(block.get('UntPrc','0')))
+    except (InvalidOperation, ValueError, TypeError) as exc:
+        raise ValueError('MNQ_MASTER_TICK_FORMAT_INVALID') from exc
+    if tick!=Decimal('.25'):
         raise ValueError('MNQ_MASTER_TICK_MISMATCH')
     month={'H':3,'M':6,'U':9,'Z':12}[contract[3]]
     year=2000+int(contract[4:])
-    if int(block.get('LstngYr',0))!=year or int(block.get('LstngM',0))!=month:
+    try:
+        listed_year=int(block.get('LstngYr',0))
+        listed_month=int(block.get('LstngM',0))
+    except (ValueError,TypeError) as exc:
+        raise ValueError('MNQ_LISTED_EXPIRY_FORMAT_INVALID') from exc
+    if listed_year!=year or listed_month!=month:
         raise ValueError('MNQ_LISTED_EXPIRY_MISMATCH')
-    expiry=datetime.strptime(str(block.get('FnlDlDt','')),'%Y%m%d').date()
+    try:
+        expiry=datetime.strptime(str(block.get('FnlDlDt','')),'%Y%m%d').date()
+    except (ValueError,TypeError) as exc:
+        raise ValueError('MNQ_FINAL_TRADE_DATE_FORMAT_INVALID') from exc
     if (expiry.year,expiry.month)!=(year,month) or (require_entry_window and expiry<=stamp(now).date()+timedelta(days=1)):
         raise ValueError('MNQ_EXPIRY_OR_ROLL_REQUIRES_REVIEW')
     if not 0<=(stamp(now)-stamp(received_at)).total_seconds()<=300:
