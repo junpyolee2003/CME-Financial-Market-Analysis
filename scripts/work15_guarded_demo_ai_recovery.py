@@ -21,7 +21,7 @@ def main():
         if call('systemctl','is-active',unit)!='active':raise RuntimeError('SERVICE_NOT_ACTIVE_'+unit)
     pid=call('systemctl','show','work15-ai','-p','MainPID','--value')
     if not pid.isdecimal() or int(pid)==0:raise RuntimeError('AI_PID_NOT_RUNNING')
-    env=dict(pair.decode().split('=',1) for pair in pathlib.Path('/proc/'+pid+'/environ').read_bytes().split(b'\\0') if b'=' in pair)
+    env=dict(pair.decode().split('=',1) for pair in pathlib.Path('/proc/'+pid+'/environ').read_bytes().split(bytes([0])) if b'=' in pair)
     if env.get('WORK15_ENTRY_DEPLOY_LOCK')!='1' or env.get('WORK15_BROKER_READ_RUNTIME')!='1':
         raise RuntimeError('DIAGNOSTIC_READ_ONLY_LOCK_NOT_SET')
     if not DB.is_file() or DB.is_symlink():raise RuntimeError('JOURNAL_MISSING_OR_SYMLINK')
@@ -63,9 +63,11 @@ def main():
     # Prevent state drift during the prompt.
     if call('systemctl','show','work15-ai','-p','MainPID','--value')!=pid:
         raise RuntimeError('SERVICE_PID_CHANGED_DURING_ATTESTATION')
-    with sqlite3.connect(DB.as_uri()+'?mode=ro',uri=True,timeout=2) as verify:
+    verify=sqlite3.connect(DB.as_uri()+'?mode=ro',uri=True,timeout=2)
+    try:
         if verify.execute('SELECT COUNT(*) FROM command').fetchone()[0]!=0:
             raise RuntimeError('NEW_LOCAL_COMMAND_DURING_ATTESTATION')
+    finally:verify.close()
     print('RESTARTING_ONLY_WORK15_AI',flush=True)
     call('systemctl','restart','work15-ai')
     for _ in range(20):
@@ -77,6 +79,7 @@ def main():
         time.sleep(1)
     else:raise RuntimeError('AI_RESTART_NOT_CONFIRMED')
     # The updated code reports failure_stage on failure; never echo secrets.
+    output={}
     for _ in range(15):
         try:
             req=urllib.request.Request('http://127.0.0.1:8765/v1/broker/status',headers={'Authorization':'Bearer '+token})
