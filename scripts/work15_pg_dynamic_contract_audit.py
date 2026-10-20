@@ -9,9 +9,9 @@ ROOT=Path(__file__).resolve().parents[1]
 TARGETS={
  "pg_signal_guard":("scripts/work15_programgarden_operations_patch.py",'r["quantity"]!=1'),
  "pg_claim_guard":("scripts/work15_programgarden_operations_patch.py",'r["order"]["quantity"]!=1'),
- "broker_sdk_order":("services/trading/bplus/work15/paper_execution.py","OrdQty=1"),
- "broker_risk_pin":("services/trading/bplus/work15/paper_execution.py","quantity=1,"),
- "broker_claim_response":("services/trading/bplus/work15/paper_execution.py","quantity=1,price="),
+ "broker_sdk_order":("services/trading/bplus/work15/paper_execution.py","CndiOrdPrc=0.,OrdQty=1"),
+ "broker_risk_pin":("services/trading/bplus/work15/paper_execution.py","side=candidate.side,quantity=1,"),
+ "broker_claim_response":("services/trading/bplus/work15/paper_execution.py","exchange=\'CME\',quantity=1,price="),
 }
 def audit(root=ROOT):
     pinned={}
@@ -22,6 +22,9 @@ def audit(root=ROOT):
     support=("prepare_from_sdk_runtime" in dynamic and "calculate_mnq_quantity" in dynamic)
     blockers=[key for key,item in pinned.items() if item["single_contract_literal_present"]]
     if not support: blockers.append("CLOUD_DYNAMIC_SIZING_NOT_FOUND")
+    protection=(Path(root)/"services/trading/bplus/work15/fill_protection.py").read_text(encoding="utf-8")
+    if "q!=1" in protection or "POSITION_SCOPE_OR_QUANTITY_REQUIRES_MANUAL_RECONCILIATION" in protection:
+        blockers.append("MULTI_CONTRACT_FILL_EXIT_RECONCILIATION_REQUIRED")
     return {"status":"PG_DYNAMIC_MULTI_CONTRACT_NOT_READY" if blockers else "SOURCE_ONLY_NO_APP_ATTESTATION",
         "blockers":blockers,"details":pinned,
         "cloud_dynamic_sizing_present":support,
