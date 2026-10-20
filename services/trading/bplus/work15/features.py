@@ -65,6 +65,10 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     # sparse real-minute receipts cannot form even one complete 5m or 15m
     # window. This is an expected warmup state, not a research circuit fault.
     # Never synthesize missing minutes or relax contiguous-segment checks.
+    # The stored receipts may be non-contiguous. Work12 resampling assumes
+    # 'segment' has already been published (as it is in offline research).
+    # Restore that causal segment label before the completeness check.
+    z['segment']=(z.index.to_series().diff().dt.total_seconds()!=60).cumsum().to_numpy()
     if resample_complete(z,5).empty or resample_complete(z,15).empty:
         return None,['COMPLETED_5M_15M_WARMUP_MISSING']
     x=minute_features(z)
