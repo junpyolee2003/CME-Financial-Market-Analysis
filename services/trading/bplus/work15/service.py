@@ -86,7 +86,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         # Read-only, independently published research. Never promote this
         # experimental file to a SHADOW inference or broker order candidate.
         file_path=Path(os.environ.get('WORK15_FOUR_FAMILY_RESEARCH_PATH',
-            'data/runtime/competition2026/work15_four_family_research_latest.json'))
+            '/var/lib/work15/four_family_research_latest.json'))
         try:
             data=json.loads(file_path.read_text(encoding='utf-8'))
             if (data.get('event')!='WORK15_FOUR_FAMILY_RESEARCH_PUBLICATION'
