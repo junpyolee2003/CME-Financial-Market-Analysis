@@ -17,6 +17,7 @@ def main():
     if got.returncode:raise SystemExit('JOURNAL_READ_FAILED (try sudo)')
     events=collections.Counter();reasons=collections.Counter()
     skew=collections.Counter();boundary=collections.Counter();last={}
+    primary_status=collections.Counter();chart_status=collections.Counter();diagnostic_status=collections.Counter()
     for line in got.stdout.splitlines():
         start=line.find('{')
         if start<0:continue
@@ -26,7 +27,10 @@ def main():
         if event:
             events[event]+=1
             last[event]=obj.get('bar_minute_utc') or obj.get('bar_close_time_utc') or ''
+        if event=='OVC_PRIMARY_INGEST':primary_status[str(obj.get('status','UNKNOWN'))]+=1
+        if event=='O3103_CHART_SOURCE':chart_status[str(obj.get('status','UNKNOWN'))]+=1
         if event=='MINUTE_DIAGNOSTIC':
+            diagnostic_status[str(obj.get('status','UNKNOWN'))]+=1
             reasons[obj.get('reason','UNKNOWN')]+=1
             for reason in obj.get('stream_fault_reasons',[]) or []:reasons[reason]+=1
         if event=='OVC_CLOCK_SKEW_AGGREGATE':
@@ -44,6 +48,9 @@ def main():
         age=round((datetime.now(timezone.utc)-dt).total_seconds())
     print(json.dumps({'status':'OVC_READ_ONLY_CLOCK_AUDIT','window_minutes':a.minutes,
           'event_counts':events,'fault_reason_counts':reasons,
+          'primary_ingest_status_counts':primary_status,
+          'chart_source_status_counts':chart_status,
+          'minute_diagnostic_status_counts':diagnostic_status,
           'clock_skew_seconds_counts':skew,'clock_skew_boundary_counts':boundary,
           'last_event_buckets_utc':last,
           'work15_observation_counts':counts,
