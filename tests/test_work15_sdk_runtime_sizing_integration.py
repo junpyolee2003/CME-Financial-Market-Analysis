@@ -66,3 +66,20 @@ def test_runtime_balance_cannot_bypass_margin_attestation():
     with pytest.raises(SizingBlocked,match='ATTESTATION'):
         r.sizing_facts_from_ls_balance(
             initial_margin_per_contract_usd='2000')
+
+def test_runtime_margin_evidence_combines_with_existing_account_funds():
+    from datetime import datetime, timezone
+    r=make_runtime()
+    r.snapshot['rows']['CIDBQ03000']=[
+        {'CrcyObjCode':'TOT(USD)','AbrdFutsOrdAbleAmt':'12750'}]
+    proof={'source':'LS_DEMO_CONTRACT_INITIAL_MARGIN','broker_verified':True,
+           'contract':'MNQZ26','currency':'USD','basis':'PER_CONTRACT_INITIAL',
+           'amount_usd':'2500','observed_at':datetime.now(timezone.utc).isoformat()}
+    facts=r.sizing_facts_with_margin_evidence(margin_evidence=proof)
+    assert str(facts.available_funds_usd)=='12750'
+    assert str(facts.initial_margin_per_contract_usd)=='2500'
+    assert facts.existing_position_contracts==3
+    assert facts.pending_entry_contracts==3
+    proof['basis']='TOTAL_POSITION_MARGIN'
+    with pytest.raises(SizingBlocked):
+        r.sizing_facts_with_margin_evidence(margin_evidence=proof)
