@@ -274,6 +274,7 @@ class PaperExecution:
                 if executed>0:
                     # Reconcile *all* owned exits against the original filled
                     # entry and the currently observed position before replay.
+                    if not getattr(self,'j',None):return
                     pinned=self.j.entry_risk(entry)
                     total_executed=sum(int(r['ExecQty']) for r in orders if
                         str(r.get('OvrsFutsOrdNo','')) in {
