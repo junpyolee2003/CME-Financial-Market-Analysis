@@ -21,11 +21,11 @@ class FillProtection:
             raise ValueError('FILL_SCOPE_INVALID')
         if not all(re.fullmatch(r'\d{8}',body[k]) for k in ('ccls_dt','ordr_dt')):raise ValueError('FILL_DATE_REQUIRED')
         q=Decimal(str(body['ccls_q']));p=Decimal(str(body['ccls_prc']))
-        if q!=1 or not p.is_finite() or p<=0 or p%Decimal('.25'):
+        if q!=q.to_integral_value() or q<=0 or not p.is_finite() or p<=0 or p%Decimal('.25'):
             raise ValueError('FILL_QUANTITY_OR_PRICE_INVALID')
         key=':'.join(str(body[k]) for k in ('ccls_dt','ordr_no','ccls_no'))
         side='BUY' if body['s_b_ccd']=='2' else 'SELL'
-        values=(str(body['ordr_no']),self.contract,1,str(p),side,body['ordr_dt'])
+        values=(str(body['ordr_no']),self.contract,int(q),str(p),side,body['ordr_dt'])
         digest=hashlib.sha256(json.dumps(values).encode()).hexdigest()
         old=self.db.execute('SELECT digest FROM work15_fill_prices WHERE id=?',(key,)).fetchone()
         if old and old[0]!=digest:
@@ -118,7 +118,8 @@ class FillProtection:
                        } for row in active[:5]],
                        'exit_transport_ready':False}
             return self.last
-        if len(positions)!=1 or Decimal(str(positions[0]['BalQty']))!=1:
+        if (len(positions)!=1 or Decimal(str(positions[0]['BalQty']))<=0 or
+            Decimal(str(positions[0]['BalQty']))!=Decimal(str(positions[0]['BalQty'])).to_integral_value()):
             raise ValueError('POSITION_SCOPE_OR_QUANTITY_REQUIRES_MANUAL_RECONCILIATION')
         position=positions[0];side='BUY' if position['BnsTpCode']=='2' else 'SELL' if position['BnsTpCode']=='1' else None
         if side is None:raise ValueError('POSITION_SIDE_UNKNOWN')
@@ -137,23 +138,28 @@ class FillProtection:
                 date=scope[0]
             prices=list(self.db.execute('SELECT quantity,price,side FROM work15_fill_prices WHERE order_no=? AND contract=?'+(' AND order_date=?' if date else ''),(broker,self.contract,*([date] if date else []))))
             remote=[r for r in fills if str(r.get('OvrsFutsOrdNo',''))==broker and r.get('IsuCodeVal')==self.contract and (date is None or r.get('OrdDt')==date)]
-            if (sum(q for q,p,s in prices)!=1 or any(s!=side for q,p,s in prices)
-                or sum(int(r.get('ExecQty',0)) for r in remote)!=1):continue
-            price=sum(Decimal(str(p))*q for q,p,s in prices)
-            if any(Decimal(str(r.get('AbrdFutsExecPrc',0)))!=price for r in remote):continue
+            total=sum(q for q,p,s in prices)
+            position_qty=int(Decimal(str(position['BalQty'])))
+            if (total!=position_qty or total>plan['quantity'] or
+                any(s!=side for q,p,s in prices) or
+                sum(int(r.get('ExecQty',0)) for r in remote)!=total):
+                continue
+            # Broker execution rows and TC3 may aggregate differently.
+            # Compare independently confirmed position average to TC3 VWAP.
+            price=sum(Decimal(str(p))*q for q,p,s in prices)/total
             if Decimal(str(position['PchsPrc']))!=price:continue
-            matches.append((cmd,price))
+            matches.append((cmd,price,total))
         if len(matches)!=1:
             self.last={'status':'POSITION_FILL_PLAN_NOT_UNIQUELY_RECONCILED','exit_transport_ready':False}
             return self.last
-        cmd,price=matches[0]
+        cmd,price,confirmed_qty=matches[0]
         levels=levels_for_confirmed_fill(self.journal,cmd,confirmed_fill_price=float(price),broker_fill_confirmed=True)
         position_id=str(position.get('PosNo',''))
         if not position_id:raise ValueError('BROKER_POSITION_ID_REQUIRED')
         with self.db:self.db.execute('INSERT OR IGNORE INTO work15_protection_started VALUES(?,?,?)',(cmd,time.time(),position_id))
         self.last={'status':'CONFIRMED_FILL_PROTECTION_LEVELS_READY','levels':levels,
                    'position_id':str(position.get('PosNo','')),'position_side':side,
-                   'pending_count':len(active),'exit_transport_ready':False}
+                   'pending_count':len(active),'position_quantity':confirmed_qty,'exit_transport_ready':False}
         return self.last
     def trigger(self,last_price):
         if self.last.get('status')!='CONFIRMED_FILL_PROTECTION_LEVELS_READY':return None
