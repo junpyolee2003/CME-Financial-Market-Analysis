@@ -25,7 +25,7 @@ def stage_chart_page(rows,contract,received_at,*,path=DEFAULT_CHART_DB):
         age=(receipt-at).total_seconds()
         # Never stage a future/current/incomplete candle. Keep age bounded
         # here; older historical data remains in the separate history archive.
-        if not 0<=age<=180:continue
+        # Hold back the newest 180s: o3103 may revise just-closed bars.\n        # Existing first-seen research rows remain immutable and untrusted.\n        if not 180<=age<=720:continue
         payload={'contract':contract,'source':'LS_DEMO_O3103_CHART_RESEARCH',
                  'start_at':(at-timedelta(minutes=1)).isoformat(),
                  'end_at':at.isoformat(),'received_at':receipt.isoformat(),
