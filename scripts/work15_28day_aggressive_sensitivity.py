@@ -164,7 +164,9 @@ def main(src,out,margin):
     pd.DataFrame(trades).to_csv(dest/'trades.csv',index=False)
     summary={'status':'RESEARCH_AGGRESSIVE_28_DAY_RESULTS','initial_equity_usd':E0,
       'start':str(start),'end':str(end),'soft_equity_usd':SOFT,'hard_equity_usd':HARD,
-      'profiles':PROFILES,'margin_per_contract_usd':margin,\n      'margin_source':'USER_SUPPLIED_LS_SECURITIES_MNQ_DEC_2026_PRODUCT_SCREENSHOT_2026_10_20',\n      'margin_history_verified':False,
+      'profiles':PROFILES,'margin_per_contract_usd':margin,
+      'margin_source':'USER_SUPPLIED_LS_SECURITIES_MNQ_DEC_2026_PRODUCT_SCREENSHOT_2026_10_20',
+      'margin_history_verified':False,
       'scenario_count':len(results),'active_model_count':int(signals.case_id.nunique()),
       'cost_4x_sorted':[r for r in results if r['cost_multiplier']==4],
       'execution_permitted':False,'approved':False,
