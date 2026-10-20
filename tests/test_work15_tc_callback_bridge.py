@@ -28,11 +28,17 @@ class BridgeTests(unittest.TestCase):
                 runtime.session=SimpleNamespace(overseas_futureoption=lambda:SimpleNamespace(real=lambda:real))
                 await runtime.connect_tc()
                 self.assertFalse(runtime.tc_ack)
+                self.assertEqual(runtime.tc_diagnostic['listener_channels'],['TC1','TC2','TC3'])
+                self.assertFalse(runtime.tc_diagnostic['sdk_registration_requested'])
                 for key,channel in real.channels.items():
                     with self.subTest(channel=key):
                         self.assertTrue(inspect.iscoroutinefunction(channel.callback))
                 await real.channels['TC1'].callback(SimpleNamespace(body=None,rsp_cd='00000'))
                 self.assertTrue(runtime.tc_ack)
+                self.assertEqual(runtime.tc_diagnostic['callback_count'],1)
+                self.assertEqual(runtime.tc_diagnostic['ack_candidate_count'],1)
+                self.assertEqual(runtime.tc_diagnostic['last_response_code'],'00000')
+                self.assertFalse(runtime.tc_diagnostic['last_body_present'])
                 self.assertEqual(runtime.tc_counts,{'TC1':0,'TC2':0,'TC3':0})
         asyncio.run(scenario())
 
