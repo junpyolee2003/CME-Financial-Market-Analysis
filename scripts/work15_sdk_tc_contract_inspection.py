@@ -24,20 +24,14 @@ def main():
         raise RuntimeError('SYNTHETIC_PROVIDER_LOGIN_FAILED')
     real=sdk.overseas_futureoption().real()
     describe('REAL',real)
+    # TC channel factories may require an already connected WebSocket.
+    # Inspect their definitions instead of invoking them on a fake session.
     for channel in ('TC1','TC2','TC3'):
-        try:
-            ch=getattr(real,channel)()
-            describe(channel,ch)
-            for name in sorted(n for n in dir(ch) if not n.startswith('_') and ('subscribe' in n.lower() or n.lower().startswith('on_'))):
-                method=getattr(ch,name)
-                try:
-                    src=inspect.getsource(method)
-                except (OSError,TypeError):continue
-                # Only method source, never process environment, credentials or payloads.
-                print('SOURCE',channel,name)
-                print('\n'.join(src.splitlines()[:45]))
-        except Exception as exc:
-            print('CHANNEL_ERROR',channel,type(exc).__name__)
+        fn=getattr(type(real),channel,None)
+        print('FACTORY',channel)
+        try:print('\n'.join(inspect.getsource(fn).splitlines()[:65]))
+        except (OSError,TypeError):print('SOURCE_UNAVAILABLE')
+    print('SDK_REAL_CLASS_MODULE',type(real).__module__)
     print('INSPECTION_ONLY; CONNECTIONS=0; ORDERS=0')
 
 if __name__=='__main__':main()
