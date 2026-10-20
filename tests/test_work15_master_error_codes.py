@@ -31,6 +31,11 @@ class MasterErrorCodes(unittest.TestCase):
         self.check('FnlDlDt','','MNQ_FINAL_TRADE_DATE_FORMAT_INVALID')
     def test_tick_blank(self):
         self.check('UntPrc','','MNQ_MASTER_TICK_FORMAT_INVALID')
+    def test_real_ls_listing_month_futures_code(self):
+        row=dict(BASE,LstngM='Z')
+        self.assertEqual(validate_master(row,'MNQZ26',NOW,NOW,require_entry_window=False)['contract'],'MNQZ26')
+    def test_other_month_code_rejected(self):
+        self.check('LstngM','U','MNQ_LISTED_EXPIRY_MISMATCH')
     def test_valid_contract(self):
         self.assertEqual(validate_master(dict(BASE),'MNQZ26',NOW,NOW,require_entry_window=False)['contract'],'MNQZ26')
 
