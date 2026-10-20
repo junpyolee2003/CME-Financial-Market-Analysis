@@ -105,7 +105,7 @@ async def main(args):
             urls=[e.url for e in (msg.entities or []) if getattr(e,'url',None)]
             samples.append({'sender_id':getattr(sender,'id',None),
                 'sender_username':getattr(sender,'username',None),
-                'has_source_link':any(re.fullmatch(r'https://t\\.me/[A-Za-z0-9_]+/[1-9][0-9]*',u) for u in urls),
+                'has_source_link':any(re.fullmatch(r'https://t\.me/[A-Za-z0-9_]+/[1-9][0-9]*',u) for u in urls),
                 'has_text':bool(msg.raw_text),
                 'is_recent':(datetime.now(timezone.utc)-msg.date).total_seconds()<3600})
         print(json.dumps({'status':'GROUP_READ_ONLY_PROBE','samples':samples,'no_messages_saved':True},ensure_ascii=False))
@@ -131,9 +131,9 @@ async def main(args):
                 return
             if '(테스트)' in body or '채널 상태' in body:return
             print(json.dumps({'event':'GROUP_BOT_MESSAGE_SEEN','message_id':event.message.id}),flush=True)
-            links=re.findall(r'https://t\\.me/[A-Za-z0-9_]+/[1-9][0-9]*',body)
+            links=re.findall(r'https://t\.me/[A-Za-z0-9_]+/[1-9][0-9]*',body)
             links += [e.url for e in (event.message.entities or []) if getattr(e,'url',None)]
-            matches=[m.groups() for url in links if (m:=re.fullmatch(r'https://t\\.me/([A-Za-z0-9_]+)/([1-9][0-9]*)',url))]
+            matches=[m.groups() for url in links if (m:=re.fullmatch(r'https://t\.me/([A-Za-z0-9_]+)/([1-9][0-9]*)',url))]
             recognized=[(ch,mid) for ch,mid in matches if ch.lower() in {x.lower() for x in CHANNELS}]
             if len(recognized)!=1:
                 print(json.dumps({'event':'GROUP_NEWS_SKIPPED','reason':'SOURCE_LINK_NOT_UNIQUE',
