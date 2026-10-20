@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh independent Work15 o3103 research chart every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:20
+Persistent=false
+AccuracySec=5s
+Unit=work15-o3103-research.service
+
+[Install]
+WantedBy=timers.target
