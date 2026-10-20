@@ -615,8 +615,9 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                     return envelope(dict(blocked,reason='MODEL_HOLD'))
                 # Keep the inference section read-only. Broker capacity is
                 # fetched after leaving the research ledger lock.
-                if check_paper and app.state.broker_runtime is None:
-                    return envelope(dict(blocked,reason='BROKER_RUNTIME_UNAVAILABLE'))
+                # Research visibility must survive a disconnected paper
+                # adapter; only operational authorization requires the broker.
+                # Never convert this unsized research candidate into an order.
                 result=envelope(dict(candidate_signal(candidate),status='RESEARCH_SIGNAL',
                     side=candidate.side,inference_id=candidate.inference_id,
                     feature_hash=candidate.feature_hash,stop_points=candidate.stop_points,
