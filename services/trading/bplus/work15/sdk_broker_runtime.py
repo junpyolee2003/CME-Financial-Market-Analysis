@@ -165,7 +165,8 @@ class SDKBrokerRuntime:
         try:
             self.paper.consent_for(command)
             plan=self.journal.entry_risk(command)
-            return plan['contract']==self.contract and plan['quantity']==1
+            return (plan['contract']==self.contract and type(plan['quantity']) is int
+                    and plan['quantity']>=1)
         except Exception:return False
     def status(self):
         result=dict(self.report)
