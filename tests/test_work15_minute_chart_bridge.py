@@ -84,6 +84,7 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(r['stream_integrity']['dual_clock_all_messages'])
         self.assertTrue(r['stream_integrity']['cumulative_delta_matches_volume'])
         self.assertTrue(r['stream_integrity']['sum_trade_quantity_matches_volume'])
+        self.assertIsNone(r['boundary_trade_distribution'])
         self.assertFalse(r['execution_permitted'])
 
     def test_mismatch_reports_exact_fields(self):
