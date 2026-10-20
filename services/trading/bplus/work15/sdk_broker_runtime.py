@@ -19,15 +19,22 @@ TRS=('CIDBQ01500','CIDBQ03000','CIDBQ01800','CIDBQ02400')
 def asdict(value):
     return value.model_dump(mode='python',exclude_unset=True) if hasattr(value,'model_dump') else value
 
-def page_evidence(pages, *, expected_account_hash):
-    """Unknown/no-data codes are never proof of a flat account."""
+def page_evidence(pages, *, expected_account_hash, tr=None):
+    """Accept narrowly scoped DEMO no-records; keep independent TC and account guards."""
     rows=[];accounts=[];errors=[]
     if not isinstance(pages,list) or not pages:raise ValueError('SDK_PAGES_MISSING')
     for page in pages:
         p=asdict(page)
         if not isinstance(p,dict):raise ValueError('SDK_PAGE_SHAPE_INVALID')
         h=asdict(p.get('header')) or {};b=asdict(p.get('block1')) or {}
-        if (p.get('status_code')!=200 or str(p.get('rsp_cd','')) not in ('00000','00001','00136')
+        empty_00707=(tr in ('CIDBQ01500','CIDBQ01800','CIDBQ02400')
+                     and len(pages)==1 and p.get('status_code')==200
+                     and str(p.get('rsp_cd',''))=='00707'
+                     and p.get('block2')==[]
+                     and not p.get('error_msg')
+                     and str(h.get('tr_cont','')).upper()=='N')
+        if (p.get('status_code')!=200 or
+            (str(p.get('rsp_cd','')) not in ('00000','00001','00136') and not empty_00707)
             or p.get('error_msg') or not isinstance(p.get('block2'),list)):
             errors.append('BROKER_RESPONSE_NOT_AUTHORITATIVE')
         account=str(b.get('AcntNo','')).strip()
@@ -195,7 +202,7 @@ class SDKBrokerRuntime:
                     replies=[await asyncio.wait_for(request.req_async(),timeout=25)]
                 else:
                     replies=await asyncio.wait_for(request.occurs_req_async(delay=1,max_pages=10),timeout=25)
-                part,issues=page_evidence(replies,expected_account_hash=self.expected)
+                part,issues=page_evidence(replies,expected_account_hash=self.expected,tr=tr)
                 rows.extend(part);reasons.extend(issues);pages.extend(replies)
                 await asyncio.sleep(1.05)
             ident={'CIDBQ01500':'PosNo','CIDBQ01800':'OvrsFutsOrdNo','CIDBQ02400':'OvrsFutsExecNo'}.get(tr)
