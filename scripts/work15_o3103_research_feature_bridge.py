@@ -35,7 +35,7 @@ def read_bridge(history=DEFAULT_ARCHIVE,chart=DEFAULT_CHART_DB,contract='MNQZ26'
         index[start]=tuple(float(v) for v in vals)
     with sqlite3.connect(chart.resolve().as_uri()+'?mode=ro',uri=True) as db:
         staged=[json.loads(x[0]) for x in db.execute('SELECT payload FROM chart_minute ORDER BY id')]
-    overlap=0;added=0
+    overlap=0;added=0;quarantined=[]
     for r in staged:
         if r.get('contract')!=contract or r.get('source')!='LS_DEMO_O3103_CHART_RESEARCH':
             return None,{'reason':'CHART_PROVENANCE_INVALID'}
@@ -47,8 +47,12 @@ def read_bridge(history=DEFAULT_ARCHIVE,chart=DEFAULT_CHART_DB,contract='MNQZ26'
         values=tuple(float(r[k]) for k in FIELDS)
         if start in index:
             overlap+=1
-            if index[start]!=values:return None,{'reason':'OHLCV_OVERLAP_CONFLICT','overlaps':overlap}
-        else:
+            if index[start]!=values:
+                # Conflicting first-seen history and later chart are both
+                # unverified. Remove the minute entirely: no source wins.
+                quarantined.append(start)
+                del index[start]
+        elif start not in quarantined:
             index[start]=values;added+=1
     if not index:return None,{'reason':'NO_CHART_MINUTES'}
     z=pd.DataFrame.from_dict(index,orient='index',columns=list(FIELDS)).sort_index()
@@ -56,7 +60,10 @@ def read_bridge(history=DEFAULT_ARCHIVE,chart=DEFAULT_CHART_DB,contract='MNQZ26'
     if not np.isfinite(z.to_numpy()).all():return None,{'reason':'INVALID_CHART_PRICE'}
     return z,{'history_minutes':len(hist),'chart_minutes':len(staged),
               'overlaps':overlap,'chart_minutes_added':added,
-              'total_distinct_minutes':len(z)}
+              'total_distinct_minutes':len(z),
+              'quarantined_overlap_conflicts':len(quarantined),
+              'quarantined_start_utc':[q.isoformat() for q in quarantined[:20]],
+              'quarantine_policy':'REMOVE_BOTH_VERSIONS; NEVER_IMPUTE'}
 
 def examine(history=DEFAULT_ARCHIVE,chart=DEFAULT_CHART_DB):
     result={'status':'BLOCKED','mode':'RESEARCH_ONLY','execution_permitted':False,
