@@ -41,18 +41,18 @@ def run(history,chart,journal,assets,cache):
  if len(macro.get('features',[]))!=len(SERIES):
   return {**base,**meta,'reason':'ALFRED_PERIOD_PROXY_INCOMPLETE',
   'decision_at_utc':at.isoformat(),'macro_series_found':len(macro.get('features',[]))}
+ feature_additions={}
  for record in macro['features']:
   name='safe_vintage_'+record['series']+'_'
   change=record['period_change'];pct=record['period_pct_change']
   if pct is None or not np.isfinite([record['value'],change,pct]).all():
    return {**base,**meta,'reason':'INVALID_MACRO_PERIOD_PROXY'}
-  row[name+'v']=record['value'];row[name+'change']=change
-  row[name+'pct_change']=float(np.clip(pct,-1,1));row[name+'missing']=0.
-  # Work13 PMN uses macro_* rather than Work14 safe_vintage_*.
-  # The aliases below are EXPERIMENTAL PERIOD PROXIES, not certified vintages.
-  legacy='macro_'+record['series']+'_'
-  for field in ('v','change','pct_change','missing'):
-   row[legacy+field]=row[name+field]
+  values={'v':record['value'],'change':change,'pct_change':float(np.clip(pct,-1,1)),'missing':0.}
+  # Experimental aliases only; Work13 release-state semantics are different.
+  for field,value in values.items():
+   feature_additions[name+field]=value
+   feature_additions['macro_'+record['series']+'_'+field]=value
+ row=pd.concat([row,pd.DataFrame(feature_additions,index=row.index)],axis=1).copy()
  # News is read-only and available-at bounded.
  with sqlite3.connect('file:'+str(Path(journal).resolve())+'?mode=ro',uri=True) as db:
   news=[json.loads(v) for (v,) in db.execute("SELECT payload FROM entries WHERE key LIKE 'obs:news:%'")]
@@ -64,8 +64,8 @@ def run(history,chart,journal,assets,cache):
    observed.append({**n,'channel':channel})
  live=make_news_features(observed,at)
  if live['coverage_any']:
-  for name,val in live.items():
-   if name not in ('news_receipt_causal','gold_scoring_used_as_model_features','coverage_state'):row[name]=val
+  news_columns={name:val for name,val in live.items() if name not in ('news_receipt_causal','gold_scoring_used_as_model_features','coverage_state')}
+  row=pd.concat([row,pd.DataFrame(news_columns,index=row.index)],axis=1).copy()
  models=FrozenModels(assets);results={}
  for family in ('PM','PMN'):
   candidates=[(cid,c) for cid,c in sorted(models.cases.items()) if
@@ -86,7 +86,8 @@ def run(history,chart,journal,assets,cache):
    missing=[n for n in names if n not in row.columns]
    invalid=[n for n in names if n in row.columns and pd.api.types.is_numeric_dtype(row[n]) and not np.isfinite(row[n].to_numpy(dtype=float)).all()]
    if missing or invalid:
-    fails.append({'case_id':cid,'missing':missing[:8],'invalid':invalid[:8]});continue
+    fails.append({'case_id':cid,'missing_count':len(missing),'invalid_count':len(invalid),
+       'missing':missing,'invalid':invalid});continue
    try:
     prediction=np.asarray(models.predict(cid,row),dtype=float)
     if prediction.shape[0]!=1 or not np.isfinite(prediction).all():raise ValueError('INVALID_PREDICTION')
@@ -99,7 +100,7 @@ def run(history,chart,journal,assets,cache):
     fails.append({'case_id':cid,'error_type':type(ex).__name__})
   if family not in results:
    results[family]={'status':'BLOCKED','reason':'NO_COMPATIBLE_FROZEN_CASE',
-    'candidates':len(candidates),'examples':fails[:4]}
+    'candidates':len(candidates),'examples':fails[:2]}
  return {**base,**meta,'status':'EXPERIMENTAL_PM_PMN_PROXY_DIAGNOSTIC',
   'decision_at_utc':at.isoformat(),'trailing_complete_m15':trailing,
   'macro_period_proxy_series':len(macro['features']),
