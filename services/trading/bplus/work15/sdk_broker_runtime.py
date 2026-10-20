@@ -115,6 +115,9 @@ class SDKBrokerRuntime:
         self.failure_stage='TC_SOCKET_CONNECT'
         await asyncio.wait_for(self.real.connect(),timeout=15)
         self.failure_stage='TC_CALLBACK_REGISTRATION'
+        # The SDK registers synchronous listeners and does not promise to await
+        # a coroutine returned by an async callback. Schedule explicit tasks.
+        if not hasattr(self,'_tc_tasks'):self._tc_tasks=set()
         for channel in self.tc_counts:
             async def receive(response,name=channel):
                 try:
@@ -124,17 +127,22 @@ class SDKBrokerRuntime:
                             self.tc_ack=True
                         else:raise ValueError('TC_SUBSCRIPTION_NOT_ACKNOWLEDGED')
                         return
-                    # Other instruments are not silently reclassified as MNQ.
                     if str(body.get('is_cd','')).strip()!=self.contract:return
                     if name=='TC3' and body.get('svc_id')!='CH01':return
                     fresh=self.tc_store.capture(name,response)
                     if fresh:self.tc_counts[name]+=1
                     if name=='TC3':self.fill_manager.capture_tc3(body)
+                except asyncio.CancelledError:raise
                 except Exception:
                     self.journal.latch()
                     self.integrity_fault=True
                     self.report={'status':'BLOCKED','blockers':['BROKER_TC_INTEGRITY_FAILED']}
-            getattr(getattr(self.real,channel)(),'on_'+channel.lower()+'_message')(receive)
+            def callback(response, name=channel):
+                # Synchronous entry point required by Real._on_message.
+                task=asyncio.create_task(receive(response,name))
+                self._tc_tasks.add(task)
+                task.add_done_callback(self._tc_tasks.discard)
+            getattr(getattr(self.real,channel)(),'on_'+channel.lower()+'_message')(callback)
     async def poll(self):
         self.failure_stage='POLL_TOKEN_CHECK'
         if self.snapshot:self.snapshot['verified']=False
