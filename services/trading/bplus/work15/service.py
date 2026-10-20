@@ -433,7 +433,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             raise TradingLoopBlocked('COMPLETED_FIVE_MINUTE_HISTORY_GAPPED')
         return completed[-200:]
 
-    def prepare_operational_candidate(candidate, runtime):
+    def prepare_operational_candidate(candidate, runtime, *, broker_orderable_quantity):
         """One source of quantity and sized id for preview and atomic claim.
 
         Broker and margin evidence are supplied by the existing private
@@ -468,7 +468,13 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         if Decimal(str(candidate.stop_points))!=Decimal(str(risk_limits.stop_distance_points)):
             raise TradingLoopBlocked('CANDIDATE_STOP_RISK_POLICY_MISMATCH')
         size=sized_candidate_facts(facts,risk_limits)
-        quantity=size['quantity']
+        # CIDBQ01400 QryTpCode=1 is the executable broker's
+        # contract/side/price-specific entry ceiling. It is NOT initial
+        # margin per contract and cannot replace risk-budget approval.
+        if (type(broker_orderable_quantity) is not int or
+                broker_orderable_quantity<0):
+            raise TradingLoopBlocked('BROKER_ORDERABLE_QUANTITY_UNVERIFIED')
+        quantity=min(size['quantity'],broker_orderable_quantity)
         if quantity<1:raise TradingLoopBlocked('NO_APPROVED_CONTRACT_QUANTITY')
         command_id=hashlib.sha256(json.dumps(
             ['WORK15_SIZED_ORDER_V1',candidate.command_id,quantity],
@@ -499,7 +505,12 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 candidate=candidate_from_inference(envelope(dict(status='INFERRED',ready=True,
                     inference_id=snap['event_id'],result=latest)),expected_contract=contract)
             if candidate is None:raise ValueError('CANDIDATE_CHANGED')
-            candidate=prepare_operational_candidate(candidate,runtime)
+            capacity=await runtime.paper.prices_capacity(candidate.side,'1',return_capacity=True)
+            if (capacity.get('verified') is not True or capacity.get('contract')!=contract
+                    or capacity.get('side')!=candidate.side):
+                raise TradingLoopBlocked('BROKER_ENTRY_CAPACITY_UNVERIFIED')
+            candidate=prepare_operational_candidate(candidate,runtime,
+                broker_orderable_quantity=capacity.get('quantity'))
             if candidate.command_id!=body['command_id']:raise ValueError('CANDIDATE_CHANGED')
             def still_current():
                 c=control.status()
@@ -602,13 +613,10 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 candidate=candidate_from_inference(response,expected_contract=contract)
                 if candidate is None:
                     return envelope(dict(blocked,reason='MODEL_HOLD'))
-                operational_candidate=None
-                if check_paper and app.state.broker_runtime is not None:
-                    try:
-                        operational_candidate=prepare_operational_candidate(candidate,app.state.broker_runtime)
-                    except (TradingLoopBlocked,ValueError,TypeError,KeyError) as exc:
-                        return envelope(dict(blocked,reason='DYNAMIC_SIZING_NOT_READY'))
-                if operational_candidate is not None:candidate=operational_candidate
+                # Keep the inference section read-only. Broker capacity is
+                # fetched after leaving the research ledger lock.
+                if check_paper and app.state.broker_runtime is None:
+                    return envelope(dict(blocked,reason='BROKER_RUNTIME_UNAVAILABLE'))
                 result=envelope(dict(candidate_signal(candidate),status='RESEARCH_SIGNAL',
                     side=candidate.side,inference_id=candidate.inference_id,
                     feature_hash=candidate.feature_hash,stop_points=candidate.stop_points,
@@ -620,6 +628,13 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         runtime=app.state.broker_runtime
         if check_paper and runtime and runtime.paper:
             try:
+                capacity=await runtime.paper.prices_capacity(candidate.side,'1',return_capacity=True)
+                if (capacity.get('verified') is not True or capacity.get('contract')!=contract
+                        or capacity.get('side')!=candidate.side):
+                    raise TradingLoopBlocked('BROKER_ENTRY_CAPACITY_UNVERIFIED')
+                candidate=prepare_operational_candidate(candidate,runtime,
+                    broker_orderable_quantity=capacity.get('quantity'))
+                result.update(candidate_signal(candidate),side=candidate.side)
                 # Preview does not reserve or transmit an order. The subsequent
                 # atomic claim repeats broker, release and duplicate checks.
                 await runtime.paper.prepare(candidate)
