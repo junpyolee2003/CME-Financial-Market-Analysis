@@ -18,6 +18,20 @@ class SparseMinuteWarmupTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(blockers,['COMPLETED_5M_15M_WARMUP_MISSING'])
 
+    def test_35_complete_m15_bars_still_need_21_daily_closes(self):
+        now=pd.Timestamp('2026-10-20T12:01:00+00:00')
+        end=now-pd.Timedelta(minutes=1)
+        first=end-pd.Timedelta(minutes=525)
+        rows=[]
+        for i in range(525):
+            start=first+pd.Timedelta(minutes=i)
+            rows.append(dict(kind='bar',contract='MNQZ26',start_at=start.isoformat(),
+                             received_at=(start+pd.Timedelta(minutes=1)).isoformat(),
+                             open=100.,high=100.,low=100.,close=100.,volume=1))
+        result,blockers=shadow_frame(rows,now,CASE)
+        self.assertIsNone(result)
+        self.assertEqual(blockers,['PRIOR_20DAY_MNQ_CONTEXT_MISSING'])
+
     def test_sparse_minutes_return_explicit_blocker(self):
         now=pd.Timestamp.now(tz='UTC').floor('min')
         rows=[]
