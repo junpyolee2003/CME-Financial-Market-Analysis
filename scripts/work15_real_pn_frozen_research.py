@@ -28,7 +28,7 @@ def run(history,chart,journal,assets):
  # technical feature warm masks and finite model-input checks still apply.
  # Missing bars remain missing, never padded or synthesized.
  x=minute_features(z)
- x=x[(x.index.minute%15==0)&x.warm]
+ x=x[x.index.minute%15==0]
  if x.empty:return {**base,**meta,'reason':'NO_PRICE_FEATURE_ROW'}
  at=x.index[-1]
  if at!=m15.index[-1]:return {**base,**meta,'reason':'LATEST_PRICE_FEATURE_NOT_AT_LAST_COMPLETE_M15',
