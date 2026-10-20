@@ -45,6 +45,28 @@ def crosscheck(candidate, chart_rows, *, contract, received_at, max_age_seconds=
         differences={k: {"ovc":candidate[k],"chart":row[k]} for k in KEYS
                      if Decimal(str(row[k]))!=Decimal(str(candidate[k]))}
         if differences:
+            # Determine whether this stream candle matches an adjacent chart
+            # candle under the same UNATTESTED Chicago-END hypothesis.
+            # This is diagnostic evidence, never a basis to relabel or admit.
+            adjacency={}
+            for shift in (-1,1):
+                expected=end+timedelta(minutes=shift)
+                aligned=[]
+                for neighbor in chart_rows:
+                    try:
+                        label=neighbor['local_date']+neighbor['local_time']
+                        at=hypothesis_close(label,zone='America/Chicago',bar_label='END')
+                        if at==expected:aligned.append(neighbor)
+                    except (KeyError,ValueError,TypeError):
+                        continue
+                if len(aligned)!=1:
+                    adjacency[str(shift)]={'available':False,'exact_fields':0}
+                    continue
+                n=aligned[0]
+                matching=[k for k in KEYS if Decimal(str(candidate[k]))==Decimal(str(n[k]))]
+                adjacency[str(shift)]={'available':True,
+                    'exact_fields':len(matching),
+                    'exact_ohlcv_match':len(matching)==len(KEYS)}
             ovc_volume=Decimal(str(candidate['volume']))
             chart_volume=Decimal(str(row['volume']))
             price_fields=[k for k in ('open','high','low','close') if k in differences]
@@ -54,6 +76,7 @@ def crosscheck(candidate, chart_rows, *, contract, received_at, max_age_seconds=
                     "contract":contract,"bar_close_time_utc":end.isoformat(),
                     "differences":differences,
                     "comparison_class":classification,
+                    "neighbor_chart_alignment":adjacency,
                     "volume_delta_chart_minus_ovc":str(chart_volume-ovc_volume),
                     "diagnostic_window_seconds":max_age_seconds,
                     "execution_permitted":False}
