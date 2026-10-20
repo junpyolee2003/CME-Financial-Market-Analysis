@@ -110,6 +110,14 @@ class MinuteDiagnostics:
         delta = (last.cumulative - baseline
                  if baseline is not None and last.cumulative is not None
                  and base_session == last.session and baseline <= last.cumulative else None)
+        # Examine exact 1-second boundaries without retaining raw trades.
+        # Counts/quantities are diagnostic; never adjust an admitted candle.
+        boundary={}
+        for label,lower,upper in (('first_1s',0,1),('last_1s',59,60),
+                                  ('first_2s',0,2),('last_2s',58,60)):
+            selected=[t for t in trades if lower <= (t.event_at-start).total_seconds() < upper]
+            boundary[label]={'messages':len(selected),
+                             'quantity':sum(t.size for t in selected)}
         return {"status": "UNCERTIFIED_CANDIDATE", "contract": self.contract,
                 "start_at": start.isoformat(), "end_at": end.isoformat(),
                 "open": float(vals[0]), "high": float(max(vals)),
@@ -118,7 +126,7 @@ class MinuteDiagnostics:
                 "totq_delta": delta, "baseline_totq": baseline,
                 "first_totq": first.cumulative, "last_totq": last.cumulative,
                 "first_trade_price": first.price, "last_trade_price": last.price,
-                "messages": len(trades),
+                "messages": len(trades), "boundary_trade_distribution":boundary,
                 "dual_clock_checked_messages":self.clock_counts.get(start,0),
                 "provider_clock_verified": False, "roll_verified": False,
                 "execution_permitted": False}
