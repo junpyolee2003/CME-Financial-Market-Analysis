@@ -272,10 +272,15 @@ class PaperExecution:
                 raise ValueError('EXIT_ORDER_QUANTITY_INCONSISTENT')
             if canceled_qty>0 and executed+canceled_qty+rejected==ordered:
                 if executed>0:
-                    # FillProtection must first confirm that the remaining
-                    # position incorporates this execution. It is unsafe to
-                    # assume cancellation acknowledgement equals reconciliation.
-                    return
+                    # Reconcile *all* owned exits against the original filled
+                    # entry and the currently observed position before replay.
+                    pinned=self.j.entry_risk(entry)
+                    total_executed=sum(int(r['ExecQty']) for r in orders if
+                        str(r.get('OvrsFutsOrdNo','')) in {
+                            str(v[1]) for v in attempts if v[1] is not None})
+                    if (state.get('pending_count')!=0 or
+                        pinned['quantity']-total_executed!=state.get('position_quantity')):
+                        return
                 canceled.append(number);continue
             # A partially filled reduction can still have a live remainder.
             # Cancel that remainder only after the broker has independently
