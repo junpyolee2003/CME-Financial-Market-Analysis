@@ -81,6 +81,40 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             ledger.trip('INTERNAL_SERVICE_ERROR');return JSONResponse(envelope(dict(status='BLOCKED',blockers=['INTERNAL_SERVICE_ERROR'])),status_code=503)
     @app.get('/health',response_model=SafeResponse)
     def health():return envelope(dict(status='READY' if not ledger.circuit() else 'BLOCKED',ready=not bool(ledger.circuit()),mode=mode,case_id=case_id,uptime_seconds=time.monotonic()-boot,circuit=ledger.circuit(),journal=ledger.verify(),model_manifest_hash=digest(models.manifest),auto_shadow_enabled=mode=='SHADOW',auto_shadow_ticks=app.state.auto_ticks,auto_shadow_status=app.state.auto_status,real_orders=0))
+    @app.get('/v1/research/four-family',response_model=SafeResponse)
+    def four_family_research_status():
+        # Read-only, independently published research. Never promote this
+        # experimental file to a SHADOW inference or broker order candidate.
+        file_path=Path(os.environ.get('WORK15_FOUR_FAMILY_RESEARCH_PATH',
+            'data/runtime/competition2026/work15_four_family_research_latest.json'))
+        try:
+            data=json.loads(file_path.read_text(encoding='utf-8'))
+            if (data.get('event')!='WORK15_FOUR_FAMILY_RESEARCH_PUBLICATION'
+                or data.get('execution_permitted') is not False
+                or data.get('order_intent_created') is not False):
+                raise ValueError('INVALID_RESEARCH_PUBLICATION')
+            handoff=data.get('handoff',{})
+            if (handoff.get('pg_signal')!=hold_signal(contract)
+                or handoff.get('execution_permitted') is not False
+                or handoff.get('price_source')!='LS_DEMO_O3103_ONLY'):
+                raise ValueError('INVALID_RESEARCH_HANDOFF')
+            decision_at=pd.Timestamp(data['decision_at_utc'])
+            if decision_at.tzinfo is None:raise ValueError('NAIVE_DECISION_AT')
+            age=(now()-decision_at.tz_convert('UTC')).total_seconds()
+            # A stopped timer or stale observation is never a current signal.
+            freshness='CURRENT' if 0<=age<=1800 else 'STALE_RESEARCH'
+            return envelope(dict(status='FOUR_FAMILY_RESEARCH',ready=False,
+                analysis_complete=data.get('analysis_complete') is True,
+                research_freshness=freshness,
+                research_decision_at=data.get('decision_at_utc'),
+                research_age_seconds=round(age,1),
+                four_family_comparison=data.get('comparison',{}),
+                programgarden_research_handoff=handoff,
+                pg_signal=hold_signal(contract),real_orders=0))
+        except (OSError,ValueError,TypeError,KeyError):
+            return envelope(dict(status='FOUR_FAMILY_RESEARCH_UNAVAILABLE',
+                ready=False,pg_signal=hold_signal(contract),
+                analysis_complete=False,real_orders=0))
     @app.get('/v1/control/status')
     def control_status():
         return envelope(dict(status='CONTROL_STATUS', control=control.status(), real_orders=0))
