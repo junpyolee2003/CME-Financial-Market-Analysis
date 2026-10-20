@@ -18,7 +18,7 @@ def replay(m,signals,mult=1,margin=2000.):
     if any(len(v)>1 for v in schedule.values()):raise ValueError('AMBIGUOUS_SAME_MINUTE_SIGNALS')
     cash=E0;peak=E0;maxdd=0.;risk=AccountRisk(E0);pos=None;trades=[];blocked=defaultdict(int)
     last_exit=-1;current_session=None;session_start=E0;max_qty=0;max_margin=0.
-    prev_timestamp=None;soft=False;hard=False;side_fee=1.*mult;slip=.25*mult
+    soft=False;hard=False;side_fee=1.*mult;slip=.25*mult
     for i,(t,b) in enumerate(m.iterrows()):
         o,h,l,c=[float(getattr(b,k)) for k in ('open','high','low','close')]
         if b.session!=current_session:
@@ -65,10 +65,12 @@ def replay(m,signals,mult=1,margin=2000.):
                 px=o;reason='HARD_NEXT_OPEN'
             elif hard_hit:
                 px=min(hard_price,o) if side==1 else max(hard_price,o);reason='HARD_INTRABAR'
+            elif bool(b.unexpected_gap) and i>0:
+                # Do not invent an intrabar stop fill across an unobserved gap.
+                px=o;reason='DATA_GAP_EXIT'
             elif stop_hit:
                 px=min(p['stop'],o) if side==1 else max(p['stop'],o);reason='ATR_STOP'
             elif target_hit:px=p['target'];reason='ATR_TARGET'
-            elif bool(b.unexpected_gap) and i>0:px=o;reason='DATA_GAP_EXIT'
             elif bool(b.roll_window):px=o;reason='ROLL_EXIT'
             elif t>=p['deadline']:px=c;reason='TIME_EXIT'
             else:px=None;reason=None
@@ -88,7 +90,6 @@ def replay(m,signals,mult=1,margin=2000.):
             hard=True
             if pos is not None:pos['force']=True
         peak=max(peak,mark);maxdd=max(maxdd,(peak-mark)/peak)
-        prev_timestamp=t
     if pos is not None:
         p=pos;side=p['side'];q=p['qty'];xp=float(m.close.iloc[-1])-side*slip
         gross=(xp-p['entry'])*side*2*q;net=gross-p['fee_paid']-side_fee*q
@@ -127,7 +128,7 @@ def run(signals_dir,out,margin):
     pd.DataFrame(reports).drop(columns=['blocked']).to_csv(dest/'comparison.csv',index=False)
     report={'status':'WORK13_WORK14_28DAY_RESEARCH_ACCOUNT_REPLAY',
       'initial_equity_usd':E0,'window_start':str(a),'window_end':str(z),
-      'scenarios':len(reports),'model_cases_traded':len(set(sig.case_id)),
+      'scenarios':len(reports),'model_cases_with_signals':len(set(sig.case_id)),
       'assumed_margin_per_contract_usd':margin,
       'cost_4x_best':sorted([r for r in reports if r['cost_multiplier']==4],
                           key=lambda x:-x['net_usd'])[:10],
