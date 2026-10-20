@@ -5,6 +5,7 @@ No credentials, accounts, raw frames, trading calls, or order permissions.
 """
 from __future__ import annotations
 import hashlib,json,re
+from collections import Counter
 from dataclasses import dataclass
 
 class TCReceiptBlocked(ValueError):pass
@@ -90,11 +91,12 @@ class TCReceiptStore:
         if broker_read_verified is not True or not isinstance(broker_fill_rows,list):
             return {"status":"BLOCKED","reason":"BROKER_FILL_AUTHORITY_REQUIRED"}
         stored=list(self.db.execute(
-              "SELECT fill_no,fill_qty FROM work15_tc_receipts WHERE channel='TC3'"))
-        if any(not a for a,b in stored) or len({a for a,b in stored})!=len(stored):
+              "SELECT fill_no,fill_qty,order_no,contract FROM work15_tc_receipts WHERE channel='TC3'"))
+        if any(not a or not order or not contract or qty<=0 for a,qty,order,contract in stored) or len({a for a,qty,order,contract in stored})!=len(stored):
             return {"status":"BLOCKED","reason":"DUPLICATE_TC_FILL_IDS"}
-        ours=dict(stored)
+        ours={a:qty for a,qty,order,contract in stored}
         remote={}
+        rest_order_pairs=[]
         for item in broker_fill_rows:
             if hasattr(item,"model_dump"):item=item.model_dump(mode="python")
             if not isinstance(item,dict):
@@ -106,10 +108,32 @@ class TCReceiptStore:
             if not no or qty<=0 or no in remote:
                 return {"status":"BLOCKED","reason":"DUPLICATE_OR_INVALID_BROKER_FILL"}
             remote[no]=qty
+            rest_order_pairs.append((str(item.get("OvrsFutsOrdNo","") or "").strip(),
+                                     str(item.get("IsuCodeVal","") or "").strip(),qty))
         if ours==remote:
             return {"status":"TC_BROKER_FILLS_AGREE_RESEARCH_ONLY",
-                    "reason":None,"tc_fill_count":len(ours),
+                    "reason":None,"match_method":"EXACT_EXECUTION_ID",
+                    "tc_fill_count":len(ours),
                     "rest_fill_count":len(remote),
+                    "orders_sent_by_store":0,"execution_permitted":False}
+        # LS DEMO TC3.ccls_no and REST.OvrsFutsExecNo may belong to
+        # different namespaces. A fallback is safe for research-only evidence
+        # ONLY where each side has exactly one execution for each unique
+        # (contract, order number), with identical positive quantities.
+        # Multi-fill orders remain blocked rather than matching aggregates.
+        tc_order_pairs=[(contract,order,qty) for _,qty,order,contract in stored]
+        tc_scopes=[(contract,order) for _,qty,order,contract in stored]
+        rest_scopes=[(contract,order) for order,contract,qty in rest_order_pairs]
+        if (stored and len(stored)==len(rest_order_pairs)
+            and all(order and contract and qty>0 for order,contract,qty in rest_order_pairs)
+            and len(set(tc_scopes))==len(tc_scopes)
+            and len(set(rest_scopes))==len(rest_scopes)
+            and Counter(tc_order_pairs)==Counter((contract,order,qty)
+                                                  for order,contract,qty in rest_order_pairs)):
+            return {"status":"TC_BROKER_FILLS_AGREE_RESEARCH_ONLY",
+                    "reason":None,"match_method":"UNIQUE_CONTRACT_ORDER_QTY",
+                    "execution_id_namespaces_differ":True,
+                    "tc_fill_count":len(ours),"rest_fill_count":len(remote),
                     "orders_sent_by_store":0,"execution_permitted":False}
         # Do not expose raw broker execution IDs. Distinguish missing IDs
         # from different quantities for the same IDs, without weakening the
