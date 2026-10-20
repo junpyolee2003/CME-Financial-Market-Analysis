@@ -46,6 +46,8 @@ def run(history,chart,journal,assets):
  for name,value in live.items():
   if name not in ('news_receipt_causal','gold_scoring_used_as_model_features','coverage_state'):
    row[name]=value
+ row['archive_any']=False
+ row['document']=''
  row['regime_id']=((row.own_trend20.abs()>.02).astype(int)+2*(row.own_vol20>.015).astype(int))
  models=FrozenModels(assets)
  candidates=[(cid,c) for cid,c in sorted(models.cases.items())
