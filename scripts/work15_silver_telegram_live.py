@@ -97,6 +97,19 @@ async def main(args):
                 group=d.entity
                 break
         if group is None:raise RuntimeError('TARGET_GROUP_NOT_ACCESSIBLE_WITH_THIS_TELEGRAM_ACCOUNT')
+    if args.probe_group:
+        if group is None:raise RuntimeError('GROUP_ID_REQUIRED_FOR_PROBE')
+        samples=[]
+        async for msg in client.iter_messages(group,limit=12):
+            sender=await msg.get_sender()
+            urls=[e.url for e in (msg.entities or []) if getattr(e,'url',None)]
+            samples.append({'sender_id':getattr(sender,'id',None),
+                'sender_username':getattr(sender,'username',None),
+                'has_source_link':any(re.fullmatch(r'https://t\\.me/[A-Za-z0-9_]+/[1-9][0-9]*',u) for u in urls),
+                'has_text':bool(msg.raw_text),
+                'is_recent':(datetime.now(timezone.utc)-msg.date).total_seconds()<3600})
+        print(json.dumps({'status':'GROUP_READ_ONLY_PROBE','samples':samples,'no_messages_saved':True},ensure_ascii=False))
+        await client.disconnect();db.close();return
     print(json.dumps({'status':'TELEGRAM_READ_ONLY_CONNECTED','joined_channels':list(available),'dialog_count':dialog_total,
          'unavailable_channels':[x for x in CHANNELS if x not in available],
          'work15_mode':'SHADOW_NEWS_ONLY','orders_enabled':False}))
@@ -112,7 +125,10 @@ async def main(args):
         if group is not None:
             # Only bot-produced original-source-linked alerts, not commands/status/tests.
             sender=await event.get_sender()
-            if getattr(sender,'username','').lower()!='cme_silver_alert_bot':return
+            # Telegram export identifies this bot by its stable sender user ID.
+            # Display name and login username may differ; accept either anchored identity.
+            if getattr(sender,'id',None)!=8752388304 and (getattr(sender,'username',None) or '').lower()!='cme_silver_alert_bot':
+                return
             if '(테스트)' in body or '채널 상태' in body:return
             links=re.findall(r'https://t\\.me/[A-Za-z0-9_]+/[1-9][0-9]*',body)
             links += [e.url for e in (event.message.entities or []) if getattr(e,'url',None)]
@@ -153,5 +169,6 @@ if __name__=='__main__':
     p.add_argument('--login',action='store_true')
     p.add_argument('--group-id',help='Telegram signed peer ID of the existing competition group (no automatic joins)')
     p.add_argument('--list-groups',action='store_true',help='Print group titles and IDs only; no messages or credentials')
+    p.add_argument('--probe-group',action='store_true',help='Inspect last 12 group messages metadata only, without storing or displaying news text')
     a=p.parse_args()
     asyncio.run(main(a))
