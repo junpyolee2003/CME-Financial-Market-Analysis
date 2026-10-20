@@ -68,7 +68,15 @@ def run(history,chart,journal,assets,cache,early_research=False):
  live=make_news_features(observed,at)
  if live['coverage_any']:
   news_columns={name:val for name,val in live.items() if name not in ('news_receipt_causal','gold_scoring_used_as_model_features','coverage_state')}
-  row=pd.concat([row,pd.DataFrame(news_columns,index=row.index)],axis=1).copy()
+  # archive_any and document already exist in price research rows.
+  # Concatenating them a second time produces duplicate column names and
+  # silently expands Work13 meta_features from 14 to 15 inputs.
+  existing={k:v for k,v in news_columns.items() if k in row.columns}
+  new={k:v for k,v in news_columns.items() if k not in row.columns}
+  for name,value in existing.items():row[name]=value
+  if new:row=pd.concat([row,pd.DataFrame(new,index=row.index)],axis=1).copy()
+ if not row.columns.is_unique:
+  return {**base,**meta,'reason':'DUPLICATE_FEATURE_COLUMNS','duplicates':row.columns[row.columns.duplicated()].tolist()}
  models=FrozenModels(assets);results={}
  for family in ('PM','PMN'):
   candidates=[(cid,c) for cid,c in sorted(models.cases.items()) if
