@@ -6,6 +6,18 @@ from services.trading.bplus.work15.features import shadow_frame
 CASE={'work':'work14','effective_variant':'selected','group':'P'}
 
 class SparseMinuteWarmupTests(unittest.TestCase):
+    def test_complete_interval_without_preexisting_segment(self):
+        now=pd.Timestamp.now(tz='UTC').floor('15min')+pd.Timedelta(minutes=1)
+        rows=[]
+        for i in range(15):
+            start=now-pd.Timedelta(minutes=16-i)
+            rows.append(dict(kind='bar',contract='MNQZ26',start_at=start.isoformat(),
+                             received_at=(start+pd.Timedelta(minutes=1)).isoformat(),
+                             open=100.,high=100.,low=100.,close=100.,volume=1))
+        result,blockers=shadow_frame(rows,now,CASE)
+        self.assertIsNone(result)
+        self.assertEqual(blockers,['COMPLETED_5M_15M_WARMUP_MISSING'])
+
     def test_sparse_minutes_return_explicit_blocker(self):
         now=pd.Timestamp.now(tz='UTC').floor('min')
         rows=[]
