@@ -164,7 +164,7 @@ def main(src,out,margin):
     pd.DataFrame(trades).to_csv(dest/'trades.csv',index=False)
     summary={'status':'RESEARCH_AGGRESSIVE_28_DAY_RESULTS','initial_equity_usd':E0,
       'start':str(start),'end':str(end),'soft_equity_usd':SOFT,'hard_equity_usd':HARD,
-      'profiles':PROFILES,'margin_per_contract_assumed_usd':margin,
+      'profiles':PROFILES,'margin_per_contract_usd':margin,\n      'margin_source':'USER_SUPPLIED_LS_SECURITIES_MNQ_DEC_2026_PRODUCT_SCREENSHOT_2026_10_20',\n      'margin_history_verified':False,
       'scenario_count':len(results),'active_model_count':int(signals.case_id.nunique()),
       'cost_4x_sorted':[r for r in results if r['cost_multiplier']==4],
       'execution_permitted':False,'approved':False,
@@ -172,7 +172,7 @@ def main(src,out,margin):
         'NO AGGREGATED CROSS-MODEL PORTFOLIO',
         'WIDER STOP DISTANCES ARE COUNTERFACTUAL; FROZEN ORIGINAL SIGNALS ARE NOT RETRAINED',
         'HISTORICAL NQ CONTINUOUS PRICES NOT VERIFIED MNQ CONTRACT FILLS',
-        'MARGIN 2000 IS A RESEARCH ASSUMPTION; NO BROKER FREE MARGIN',
+        '2026-10-20 LS SECURITIES SCREEN MARGIN APPLIED COUNTERFACTUALLY TO 2025 DATA; NO VERIFIED HISTORICAL MARGIN OR BROKER FREE MARGIN',
         'NO INTRAMINUTE ORDERING / STOP-TARGET TIE USES STOP FIRST',
         'LOSS LIMITS CAN BE EXCEEDED BY SLIPPAGE OR GAPS']}
     (dest/'summary.json').write_text(json.dumps(summary,indent=2))
@@ -181,5 +181,5 @@ def main(src,out,margin):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--signals',required=True);p.add_argument('--out',required=True)
-    p.add_argument('--margin',type=float,default=2000.)
+    p.add_argument('--margin',type=float,default=4637.)
     a=p.parse_args();print(json.dumps(main(a.signals,a.out,a.margin),indent=2))
