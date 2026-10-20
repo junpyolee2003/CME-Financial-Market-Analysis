@@ -176,6 +176,15 @@ async def run(contract="MNQZ26"):
                                 outcome=d.add(frame,stamp);last_received=stamp
                                 if outcome["status"]=="REJECTED" and stamp.timestamp()-last_rejection_log>=10:
                                     log.warning("trade quarantined: %s",outcome["reason"])
+                                    if outcome["reason"]=="OVC_EXCHANGE_KOREA_CLOCK_DISAGREEMENT":
+                                        # Print an aggregate immediately, before a socket reconnect
+                                        # resets MinuteDiagnostics and erases in-memory evidence.
+                                        bucket=stamp.replace(second=0,microsecond=0)
+                                        counts=dict(d.clock_skew_counts.get(bucket,{}))
+                                        print(json.dumps({"event":"OVC_CLOCK_SKEW_AGGREGATE",
+                                            "bar_minute_utc":bucket.isoformat(),
+                                            "clock_skew_seconds_counts":counts,
+                                            "execution_permitted":False}),flush=True)
                                     last_rejection_log=stamp.timestamp()
                             # Unrecognized feed frames are never certified
                     except asyncio.TimeoutError:
