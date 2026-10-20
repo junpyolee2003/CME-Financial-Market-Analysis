@@ -1,5 +1,6 @@
 """Authenticated external Python inference service. No order/account endpoints."""
 from pathlib import Path
+from datetime import datetime, timezone
 import argparse,os,json,secrets,threading,time,asyncio
 from contextlib import asynccontextmanager,suppress
 import numpy as np,pandas as pd
@@ -392,6 +393,46 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             return envelope(dict(status='KNOWN_AUTO_SHADOW_WARMUP_RECOVERED',
                 next_state='WAIT_FOR_REAL_MNQ_WARMUP',real_orders=0))
 
+    def verified_completed_5m_bars():
+        """Convert only the existing attested one-minute LS DEMO receipts.
+
+        No history interpolation or speculative incomplete candles.
+        """
+        from datetime import timezone,timedelta
+        from ..core import Bar
+        bars=[r for r in ledger.rows('obs:') if
+              r.get('kind')=='bar' and r.get('contract')==contract and
+              r.get('completed') is True and r.get('source')=='LS_DEMO' and
+              r.get('actual_contract') is True and
+              r.get('provider_clock_verified') is True and
+              r.get('roll_verified') is True]
+        minutes={}
+        for r in bars:
+            start=utc(r['start_at']).to_pydatetime().astimezone(timezone.utc)
+            if start.second or start.microsecond:continue
+            minutes[start]=r
+        completed=[]
+        for start in sorted(minutes):
+            if start.minute%5:continue
+            segment=[minutes.get(start+timedelta(minutes=k)) for k in range(5)]
+            if any(v is None for v in segment):continue
+            end=start+timedelta(minutes=5)
+            if end>datetime.now(timezone.utc):continue
+            completed.append(Bar(close_time=end,open=float(segment[0]['open']),
+                high=max(float(v['high']) for v in segment),
+                low=min(float(v['low']) for v in segment),
+                close=float(segment[-1]['close']),
+                volume=sum(float(v['volume']) for v in segment)))
+        if len(completed)<35:
+            raise TradingLoopBlocked('COMPLETED_FIVE_MINUTE_HISTORY_MISSING')
+        latest=completed[-1].close_time
+        if not 0<=(datetime.now(timezone.utc)-latest).total_seconds()<=600:
+            raise TradingLoopBlocked('COMPLETED_FIVE_MINUTE_HISTORY_STALE')
+        if any(b.close_time-a.close_time!=timedelta(minutes=5)
+               for a,b in zip(completed[-35:-1],completed[-34:])):
+            raise TradingLoopBlocked('COMPLETED_FIVE_MINUTE_HISTORY_GAPPED')
+        return completed[-200:]
+
     def prepare_operational_candidate(candidate, runtime):
         """One source of quantity and sized id for preview and atomic claim.
 
@@ -408,9 +449,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         # The frozen AI direction is not sufficient for order entry:
         # require fresh, completed 5m bars from the existing broker receiver
         # and a matching hypothesis from the sole canonical technical engine.
-        bars_provider=getattr(runtime,'completed_mnq_bars_provider',None)
-        if not callable(bars_provider):
-            raise TradingLoopBlocked('VERIFIED_COMPLETED_MNQ_BARS_PROVIDER_REQUIRED')
+        bars_provider=verified_completed_5m_bars
         from .canonical_trading_policy import technical_context
         context=technical_context(bars_provider())
         if not any(x['side']==('LONG' if candidate.side=='BUY' else 'SHORT')
