@@ -15,20 +15,16 @@ def verified_mnq_initial_margin(record: Mapping, *, expected_contract: str,
         raise SizingBlocked("MARGIN_EVIDENCE_REQUIRED")
     source=record.get("source")
     if source=="OPERATOR_APPROVED_LS_HTS_MARGIN_20261020":
-        # User-provided LS HTS MNQZ26 product screen, dated 2026-10-20.
-        # Explicitly a time-limited reference, NOT a live broker API quote.
-        from zoneinfo import ZoneInfo
+        # User-selected fixed LS HTS MNQZ26 reference ($4,637).
+        # NOT a live broker API quote; broker orderability stays independent.
         from decimal import Decimal
-        current=now or datetime.now(timezone.utc)
-        expiry=datetime(2026,11,20,tzinfo=ZoneInfo("Asia/Seoul"))
         if (expected_contract!="MNQZ26" or
             record.get("operator_approved") is not True or
-            current>=expiry or
             record.get("contract")!="MNQZ26" or
             record.get("currency")!="USD" or
             record.get("basis")!="PER_CONTRACT_INITIAL" or
             money(record.get("amount_usd"),"MARGIN")!=Decimal("4637")):
-            raise SizingBlocked("APPROVED_MARGIN_REFERENCE_EXPIRED_OR_INVALID")
+            raise SizingBlocked("FIXED_MARGIN_REFERENCE_INVALID")
         return Decimal("4637")
     if source != "LS_DEMO_CONTRACT_INITIAL_MARGIN":
         raise SizingBlocked("MARGIN_SOURCE_UNVERIFIED")
