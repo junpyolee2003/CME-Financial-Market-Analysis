@@ -30,7 +30,7 @@ def run(history,chart,journal,assets,cache):
  # Do not impose an arbitrary 35-bar admission gate; the existing
  # technical feature warm masks and finite model-input checks still apply.
  # Missing bars remain missing, never padded or synthesized.
- x=minute_features(z);x=x[(x.index.minute%15==0)&x.warm]
+ x=minute_features(z);x=x[x.index.minute%15==0]
  if x.empty or x.index[-1]!=m15.index[-1]:
   return {**base,**meta,'reason':'LATEST_PRICE_FEATURE_NOT_READY','trailing_complete_m15':trailing}
  at=x.index[-1];row=x.iloc[[-1]].copy()
