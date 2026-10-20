@@ -28,7 +28,7 @@ def clock_disagreement_delta(frame, contract):
         return None
     def convert(date_key,time_key,zone):
         raw=str(b.get(date_key,''))+str(b.get(time_key,''))
-        if not re.fullmatch(r'\\d{14}',raw):return None
+        if not re.fullmatch(r'\d{14}',raw):return None
         try:
             naive=datetime.strptime(raw,'%Y%m%d%H%M%S')
             tz=ZoneInfo(zone)
