@@ -49,8 +49,17 @@ def main():
         raise RuntimeError('ENTRY_LOCK_NOT_EFFECTIVE')
     # A valid independently verified exposure should use the normal guarded
     # deployer instead. This branch applies ONLY to blocked evidence.
-    if broker.get('status') not in ('BLOCKED','NOT_CONNECTED','STALE','CONNECTED_EVIDENCE_BLOCKED'):
+    if broker.get('status') not in ('BLOCKED','NOT_CONNECTED','STALE','CONNECTED_EVIDENCE_BLOCKED','REST_ONLY_ACKLESS_OBSERVING'):
         raise RuntimeError('UNEXPECTED_BROKER_STATE')
+    # A previously observed TC3-vs-REST ID namespace mismatch is allowed
+    # ONLY as a read-only AI restart, not as an authorization to trade.
+    # Any already latched integrity incident stays latched.
+    if broker.get('status')=='CONNECTED_EVIDENCE_BLOCKED':
+        known={'BROKER_REST_TC_FILL_RECONCILIATION_FAILED',
+               'BROKER_TC_SUBSCRIPTION_ACK_MISSING',
+               'BROKER_TC_INTEGRITY_FAULT_LATCHED'}
+        if not set(broker.get('blockers',[]))<=known:
+            raise RuntimeError('UNEXPECTED_BROKER_INTEGRITY_BLOCKERS')
     if state.get('execution_permitted') is True or state.get('order_authorized') is True:
         raise RuntimeError('ORDER_AUTHORIZATION_ACTIVE')
     print('PRECHECK_LOCAL_COMMANDS=0 OPEN_CONSENTS=0 PROTECTIVE_ATTEMPTS=0 KILL_LATCH=1')
