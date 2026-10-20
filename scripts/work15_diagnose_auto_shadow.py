@@ -65,7 +65,8 @@ def main():
         for frame in frames[-4:]:
             filename=Path(frame.filename).name
             print('FAULT_LOCATION',filename,frame.name,'line',frame.lineno,flush=True)
-        return
+        # Continue to the full policy evaluation, which may now explicitly
+        # classify an insufficient warmup as a blocked-but-healthy state.
     try:
         frame, blockers=shadow_frame(obs,pd.Timestamp.now(tz='UTC'),case,'MNQZ26')
         print('SHADOW_FRAME', 'READY' if frame is not None else 'BLOCKED',flush=True)
