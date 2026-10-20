@@ -43,6 +43,19 @@ def clock_disagreement_delta(frame, contract):
     if kr is None or ex is None:return None
     return int((kr-ex).total_seconds())
 
+def clock_disagreement_boundary(frame, contract):
+    """Diagnostic classification only; no timestamp correction or admission."""
+    b=frame.get('body',{})
+    if frame.get('header',{}).get('tr_cd')!='OVC' or str(b.get('symbol','')).strip()!=contract:
+        return 'UNRESOLVED'
+    try:
+        kr=datetime.strptime(str(b['kordate'])+str(b['kortm']),'%Y%m%d%H%M%S').replace(tzinfo=ZoneInfo('Asia/Seoul')).astimezone(UTC)
+        ex=datetime.strptime(str(b['ovsdate'])+str(b['trdtm']),'%Y%m%d%H%M%S').replace(tzinfo=ZoneInfo('America/Chicago')).astimezone(UTC)
+        if kr==ex:return 'EXACT'
+        return 'MINUTE_BOUNDARY_CROSSED' if kr.replace(second=0,microsecond=0)!=ex.replace(second=0,microsecond=0) else 'SAME_MINUTE_SKEW'
+    except (KeyError,ValueError,TypeError):
+        return 'UNRESOLVED'
+
 def dual_clock(frame, contract, received_at):
     b=frame.get('body',{});h=frame.get('header',{})
     if h.get('tr_cd')!='OVC' or b.get('symbol','').strip()!=contract:
