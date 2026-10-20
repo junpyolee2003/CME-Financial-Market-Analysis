@@ -11,8 +11,8 @@ from services.trading.bplus.work12.pipeline import FOLDS
 def all_windows():
     starts=[]
     for tag,a,b in FOLDS:
-        cur=pd.Timestamp(a)+pd.offsets.Week(weekday=0)
-        if cur.date()==pd.Timestamp(a).date():cur=pd.Timestamp(a)
+        cur=pd.Timestamp(a)
+        cur+=pd.Timedelta(days=(7-cur.weekday())%7)
         while cur+pd.Timedelta(days=28)<=pd.Timestamp(b):
             starts.append(str(cur.date()))
             cur+=pd.Timedelta(days=28)
