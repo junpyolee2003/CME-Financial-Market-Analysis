@@ -30,6 +30,10 @@ def make_dataset(m):
     f['hour_cos']=np.cos(2*np.pi*(et.hour+et.minute/60)/24)
     # Forecast following 15-minute close; reject label crossing any break.
     future=close.groupby(seg).shift(-1)
+    # At the decision bar close, next bar open/close are future outcomes only.
+    # Never use these columns as model features.
+    f['next_open']=bars.open.groupby(seg).shift(-1)
+    f['next_close']=future
     r=future/close-1
     f['label']=(r>0).astype(int)
     f['future_return']=r
