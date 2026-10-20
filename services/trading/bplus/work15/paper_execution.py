@@ -176,10 +176,16 @@ class PaperExecution:
         if operation=='NEW' and (raw['OrdQty']!=1 or raw['BnsTpCode']!=('1' if state['position_side']=='BUY' else '2')):
             raise ValueError('EXIT_MUST_ONLY_REDUCE_CONFIRMED_POSITION')
         tr='CIDBT00100' if operation=='NEW' else 'CIDBT01000'
-        previous=self.j.stage(command,tr,raw)
-        if previous!='STAGED_NOT_SENT':return
-        with self.db:self.db.execute('INSERT OR IGNORE INTO work15_protective_attempt VALUES(?,?,?,?)',(command,entry,operation,time.time()))
-        self.db.execute('INSERT OR IGNORE INTO work15_command_scope VALUES(?,?)',(command,block.OrdDt))
+        # _transmit_once owns staging and the atomic transition to UNKNOWN
+        # before the network call. Pre-staging here causes its duplicate
+        # detection to reject every protective cancel/exit before dispatch.
+        if self.db.execute('SELECT 1 FROM command WHERE id=?',(command,)).fetchone():
+            return  # Never repeat an uncertain or previously sent exit.
+        with self.db:
+            self.db.execute('INSERT INTO work15_protective_attempt VALUES(?,?,?,?)',
+                            (command,entry,operation,time.time()))
+            self.db.execute('INSERT INTO work15_command_scope VALUES(?,?)',
+                            (command,block.OrdDt))
         result=await self.adapter._transmit_once(operation,command,block,timeout=10)
         if result.get('status')=='BROKER_ACK_NOT_FILL':
             self.status='EXIT_ACK_AWAITING_REAL_FILL' if operation=='NEW' else 'CANCEL_ACK_AWAITING_BROKER_CONFIRMATION'
