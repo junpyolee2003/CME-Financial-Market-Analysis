@@ -77,6 +77,29 @@ class SDKBrokerRuntime:
         self.last_poll=0.;self.expected=os.environ.get('WORK15_EXPECTED_ACCOUNT_SHA256','')
         self.shared_token_hash=None;self.connected=False;self.failure_stage='NOT_STARTED'
         self.live_market_at=0.;self.live_market_socket=None;self.socket_connected=False
+    def sizing_facts(self, *, available_funds_usd, initial_margin_per_contract_usd,
+                     funds_verified=False, margin_verified=False):
+        """Private verified account-exposure input to dynamic sizing, no SDK calls.
+
+        Only a trusted in-process broker source should call this. In particular
+        CIDBQ03000 EvalAssetAmt is NOT orderable buying power.
+        """
+        from .ls_sdk_sizing_snapshot import sizing_facts_from_verified_snapshot
+        from .dynamic_sizing import SizingBlocked
+        if not self.snapshot or not self.snapshot.get('verified'):
+            raise SizingBlocked('VERIFIED_BROKER_SNAPSHOT_REQUIRED')
+        if not self.last_poll or time.monotonic()-self.last_poll>30:
+            raise SizingBlocked('BROKER_SIZING_SNAPSHOT_STALE')
+        if self.snapshot.get('trade_date') is None:
+            raise SizingBlocked('BROKER_TRADE_DATE_MISSING')
+        if self.journal is None or self.journal.state()['kill'] is not False or self.journal.state()['unknown_count']:
+            raise SizingBlocked('BROKER_JOURNAL_NOT_CLEAR')
+        return sizing_facts_from_verified_snapshot(
+            self.snapshot,available_funds_usd=available_funds_usd,
+            initial_margin_per_contract_usd=initial_margin_per_contract_usd,
+            funds_verified=funds_verified,margin_verified=margin_verified,
+            expected_contract=self.contract)
+
     def execution_stream_evidence(self):
         # Historical TC3 reconciliation proves the tested channel capability;
         # current authenticated OVC on the SAME socket proves present delivery.
