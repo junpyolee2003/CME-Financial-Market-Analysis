@@ -50,14 +50,14 @@ def inventory(db_path, archive=DEFAULT_ARCHIVE, contract='MNQZ26', now=None):
     result.update(last_accepted_minute_end=last.isoformat(),
                   last_bar_age_seconds=int((now-last).total_seconds()),
                   distinct_et_calendar_dates=len(days),
-                  daily_context_minimum_dates=20,
-                  daily_context_available=(len(days)>=20),
+                  daily_context_minimum_dates=21,
+                  daily_context_available=(len(days)>=21),
                   consecutive_minute_segments=int(z.segment.nunique()),
                   m15_warmup=m15)
     blockers=[]
     if (now-last).total_seconds()>120:blockers.append('STALE_MNQ_DATA')
     if m15.get('status')!='M15_WARMUP_READY':blockers.append('CONTIGUOUS_M15_WARMUP_MISSING')
-    if len(days)<20:blockers.append('PRIOR_20DAY_MNQ_CONTEXT_MISSING')
+    if len(days)<21:blockers.append('PRIOR_20DAY_MNQ_CONTEXT_MISSING')
     if history.get('status')!='HISTORY_AUDITED_UNCERTIFIED':
         blockers.append('NO_AUDITED_STAGING_HISTORY')
     else:
