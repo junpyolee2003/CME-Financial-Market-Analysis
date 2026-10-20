@@ -1,0 +1,111 @@
+"""Standalone Silver-style Telegram User API -> Work15 SHADOW news receiver.
+
+Separate local Telethon session; never uses bot token, issues orders, or changes
+running systemd services. Requires operator-owned 0600 env file. No historical
+backfill: only newly received messages. Durable SQLite outbox retries failures.
+"""
+import argparse,asyncio,json,os,sqlite3,stat,urllib.request
+from datetime import datetime,timezone
+from pathlib import Path
+
+CHANNELS=('financialjuice','marketfeed','WalterBloomberg','TheKobeissiLetter','investinglivenews')
+ROOT=Path.home()/'.config/work15'
+
+def settings(path):
+    p=Path(path).expanduser().resolve()
+    if p.stat().st_mode & 0o077:raise ValueError('CONFIG_MUST_BE_PRIVATE_0600')
+    data={}
+    for line in p.read_text().splitlines():
+        line=line.strip()
+        if not line or line.startswith('#') or '=' not in line:continue
+        k,v=line.split('=',1)
+        data[k.strip()]=v.strip().strip('"').strip("'")
+    return data
+
+def store(db,row):
+    with db:
+        db.execute('INSERT OR IGNORE INTO queue(channel,msg_id,payload,sent) VALUES(?,?,?,0)',
+          (row['channel'],row['message_id'],json.dumps(row,ensure_ascii=False)))
+
+def deliver(db,token):
+    pending=db.execute('SELECT channel,msg_id,payload FROM queue WHERE sent=0 ORDER BY rowid LIMIT 100').fetchall()
+    for channel,msgid,payload in pending:
+        row=json.loads(payload)
+        fields=('kind','channel','message_id','revision','published_at','received_at','available_at','text')
+        clean={k:row[k] for k in fields}
+        data=json.dumps({'observations':[clean],'execution_permitted':False}).encode()
+        req=urllib.request.Request('http://127.0.0.1:8765/v1/observations',
+             data=data,method='POST',headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+        with urllib.request.urlopen(req,timeout=12) as result:reply=json.load(result)
+        if reply.get('status')!='OBSERVATIONS_STORED' or len(reply.get('accepted',[]))!=1:
+            raise RuntimeError('WORK15_NEWS_NOT_ACCEPTED')
+        with db:db.execute('UPDATE queue SET sent=1 WHERE channel=? AND msg_id=?',(channel,msgid))
+    return len(pending)
+
+async def main(args):
+    from telethon import TelegramClient,events,utils
+    from telethon.sessions import StringSession
+    env=settings(args.config)
+    api_id=int(env['API_ID']);api_hash=env['API_HASH']
+    session_path=Path(args.session).expanduser().resolve()
+    if args.login:
+        if session_path.exists():raise FileExistsError('SESSION_ALREADY_EXISTS')
+        # Interactive Telegram login; never display or log saved session.
+        async with TelegramClient(StringSession(),api_id,api_hash) as client:
+            session=client.session.save()
+        session_path.parent.mkdir(parents=True,exist_ok=True)
+        fd=os.open(session_path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+        with os.fdopen(fd,'w') as handle:handle.write(session)
+        print('TELEGRAM_SESSION_SAVED_PRIVATE')
+        return
+    if session_path.stat().st_mode & 0o077:raise ValueError('SESSION_MUST_BE_PRIVATE_0600')
+    token=env.get('WORK15_SERVICE_TOKEN','')
+    if len(token)<16:raise ValueError('WORK15_SERVICE_TOKEN_REQUIRED')
+    dbpath=Path(args.db).expanduser().resolve();dbpath.parent.mkdir(parents=True,exist_ok=True)
+    db=sqlite3.connect(dbpath)
+    db.execute('CREATE TABLE IF NOT EXISTS queue(channel TEXT,msg_id TEXT,payload TEXT,sent INTEGER,PRIMARY KEY(channel,msg_id))')
+    db.commit()
+    session=session_path.read_text().strip()
+    client=TelegramClient(StringSession(session),api_id,api_hash,auto_reconnect=True)
+    await client.connect()
+    if not await client.is_user_authorized():raise RuntimeError('TELEGRAM_SESSION_UNAUTHORIZED')
+    dialogs={str(d.entity.username).lower():d.entity for d in await client.get_dialogs()
+             if getattr(d.entity,'username',None)}
+    available={name:dialogs[name.lower()] for name in CHANNELS if name.lower() in dialogs}
+    print(json.dumps({'status':'TELEGRAM_READ_ONLY_CONNECTED','joined_channels':list(available),
+         'unavailable_channels':[x for x in CHANNELS if x not in available],
+         'work15_mode':'SHADOW_NEWS_ONLY','orders_enabled':False}))
+    if not available:raise RuntimeError('NO_JOINED_NEWS_CHANNELS')
+    by_id={utils.get_peer_id(e):name for name,e in available.items()}
+    @client.on(events.NewMessage(chats=list(available.values())))
+    async def receive(event):
+        name=by_id.get(event.chat_id)
+        body=(event.raw_text or '').strip()
+        if not name or not body:return
+        published=event.message.date.astimezone(timezone.utc)
+        now=datetime.now(timezone.utc)
+        row={'kind':'news','channel':name,'message_id':str(event.message.id),'revision':0,
+             'published_at':published.isoformat(),'received_at':now.isoformat(),
+             'available_at':now.isoformat(),'text':body}
+        store(db,row)
+        print(json.dumps({'event':'NEWS_STAGED','channel':name,'id':row['message_id']}))
+    try:
+        while True:
+            try:
+                n=await asyncio.to_thread(deliver,db,token)
+                if n:print(json.dumps({'event':'NEWS_DELIVERY_ATTEMPTED','count':n}))
+            except Exception as exc:
+                print(json.dumps({'event':'NEWS_DELIVERY_RETRY','error_type':type(exc).__name__}))
+            await asyncio.sleep(5)
+    finally:
+        await client.disconnect()
+        db.close()
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('--config',default=str(ROOT/'silver-news.env'))
+    p.add_argument('--session',default=str(ROOT/'silver-news.session'))
+    p.add_argument('--db',default=str(Path.home()/'mnq-research/silver-news-queue.sqlite'))
+    p.add_argument('--login',action='store_true')
+    a=p.parse_args()
+    asyncio.run(main(a))
