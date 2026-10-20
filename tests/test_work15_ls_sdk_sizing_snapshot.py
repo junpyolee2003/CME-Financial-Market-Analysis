@@ -1,5 +1,5 @@
 import pytest
-from services.trading.bplus.work15.ls_sdk_sizing_snapshot import sizing_facts_from_verified_snapshot
+from services.trading.bplus.work15.ls_sdk_sizing_snapshot import sizing_facts_from_verified_snapshot, verified_usd_orderable_funds
 from services.trading.bplus.work15.dynamic_sizing import SizingBlocked,StrategyRiskLimits,calculate_mnq_quantity
 
 def snapshot():
@@ -38,3 +38,23 @@ def test_missing_verified_orderable_funds_fails():
 def test_valuation_is_not_buying_power():
     s=snapshot();s['rows']['CIDBQ03000']=[dict(EvalAssetAmt='300000')]
     with pytest.raises(SizingBlocked):convert(s,available_funds_usd=None)
+
+def test_verified_usd_orderable_funds_from_balance_not_assets():
+    s=snapshot()
+    s['rows']['CIDBQ03000']=[
+        {'CrcyObjCode':'TOT(USD)','AbrdFutsOrdAbleAmt':'12000.50','EvalAssetAmt':'999999'}]
+    assert str(verified_usd_orderable_funds(s))=='12000.50'
+
+@pytest.mark.parametrize('balances',[
+    [],
+    [{'CrcyObjCode':'USD','AbrdFutsOrdAbleAmt':'1000'}],
+    [{'CrcyObjCode':'TOT(USD)','EvalAssetAmt':'9999'}],
+    [{'CrcyObjCode':'TOT(USD)','AbrdFutsOrdAbleAmt':'NaN'}],
+    [{'CrcyObjCode':'TOT(USD)','AbrdFutsOrdAbleAmt':'100'},
+     {'CrcyObjCode':'TOT(USD)','AbrdFutsOrdAbleAmt':'200'}],
+])
+def test_orderable_funds_fail_closed(balances):
+    s=snapshot()
+    s['rows']['CIDBQ03000']=balances
+    with pytest.raises(SizingBlocked):
+        verified_usd_orderable_funds(s)
