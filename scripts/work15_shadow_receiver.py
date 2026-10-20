@@ -36,7 +36,7 @@ async def primary_observation(candidate,contract,token):
             reply=await client.post('https://openapi.ls-sec.co.kr:8080/overseas-futureoption/market-data',
                 headers={'authorization':'Bearer '+token,'content-type':'application/json; charset=UTF-8',
                          'tr_cd':'o3105','tr_cont':'N','tr_cont_key':''},
-                json={'o3105InBlock':{'symbol':contract}})
+                json={'o3105InBlock':{'symbol':contract.ljust(8)}})
             stage='MASTER_RESPONSE_DECODE'
             meta_received=now();data=reply.json()
             if reply.status_code!=200 or str(data.get('rsp_cd','')) not in ('0','0000','00000'):
