@@ -1,0 +1,13 @@
+[Unit]
+Description=Work15 ALFRED research-only refresh schedule
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 America/New_York
+OnCalendar=*-*-* 11:00:00 America/New_York
+OnCalendar=*-*-* 16:00:00 America/New_York
+Persistent=true
+RandomizedDelaySec=5min
+Unit=work15-alfred-research@%i.service
+
+[Install]
+WantedBy=timers.target
