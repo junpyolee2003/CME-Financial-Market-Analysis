@@ -31,17 +31,28 @@ def attach_daily_context(row,root=DEFAULT_ROOT):
     # Cache index is Work12 research assumed daily availability (not certified provider receipt).
     columns=[c for c in daily.columns if c.startswith(('d_','seq_'))]
     out=row.copy()
-    applied=[]
+    applied=[];filled_missing=[]
     for name in columns:
+        # Research-only supplier daily indicators: the live minute-only frame
+        # contains d_* placeholders from a deliberately empty dummy daily row.
+        # Replace ONLY finite-valued historical daily context placeholders,
+        # never overwrite finite model inputs or o3103 OHLC features.
         if name in out.columns:
-            continue
+            if not name.startswith('d_') or pd.notna(out[name].iloc[0]):
+                continue
+            target='filled_missing'
+        else:
+            target='applied'
         v=last[name]
         if isinstance(v,(int,float,np.integer,np.floating)) and np.isfinite(v):
-            out[name]=float(v);applied.append(name)
+            out[name]=float(v)
+            if target=='filled_missing':filled_missing.append(name)
+            else:applied.append(name)
     out['daily_available_at']=prior.index[-1]
     return out,{**base,'historical_daily_attached':True,
         'research_availability_assumption':True,
         'historical_daily_available_at':prior.index[-1].isoformat(),
         'source_date':str(last.get('source_date','')),
         'historical_daily_columns_added':len(applied),
+        'historical_daily_nan_placeholders_filled':filled_missing,
         'last_daily_age_hours':round((at-prior.index[-1]).total_seconds()/3600,2)}
