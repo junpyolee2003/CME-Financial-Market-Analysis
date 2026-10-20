@@ -342,8 +342,13 @@ class SDKBrokerRuntime:
             and await self.real.is_connected()
             and self.tc_diagnostic['sdk_registration_requested']
             and self.tc_diagnostic['listener_channels']==['TC1','TC2','TC3']
-            and self.rest_tc_crosscheck.get('status')=='NO_EXECUTIONS_OBSERVED_STREAM_UNPROVEN'
+            and self.rest_tc_crosscheck.get('status') in (
+                'NO_EXECUTIONS_OBSERVED_STREAM_UNPROVEN',
+                'TC_BROKER_FILLS_AGREE_RESEARCH_ONLY')
             and not errors)
+        # Historical persisted TC3 receipts corroborate REST history, but do
+        # not attest continuity of the websocket following service restart.
+        # Observer-only: snapshot and order/exit dispatch gates stay closed.
         if not self.tc_ack and not ackless_rest_observation:
             errors.append('BROKER_TC_SUBSCRIPTION_ACK_MISSING')
         if self.integrity_fault:errors.append('BROKER_TC_INTEGRITY_FAULT_LATCHED')
