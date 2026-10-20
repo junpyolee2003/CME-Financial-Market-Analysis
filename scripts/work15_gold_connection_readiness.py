@@ -6,7 +6,8 @@ import json,os,sqlite3
 from pathlib import Path
 
 def run():
-    base=Path.home()/'.config/work15'
+    # sudo changes HOME to /root; resolve the deployment owner's real home.
+    base=Path(__file__).resolve().parents[1].parent/'.config/work15'
     # Only existence and variable NAMES, not secret contents.
     paths=[base/'gold-feed.env',base/'service.env']
     env={}
@@ -30,7 +31,7 @@ def run():
                 kind=json.loads(payload).get('kind')
                 if kind in counts:counts[kind]+=1
         finally:conn.close()
-    feed_dir=Path.home()/'mnq-research/gold-live-news'
+    feed_dir=base.parent/'mnq-research/gold-live-news'
     pages=list(feed_dir.glob('gold_news_page_*.jsonl')) if feed_dir.exists() else []
     return {'status':'GOLD_WORK15_VM_CONNECTION_READINESS',
        'config_names_only':env,
