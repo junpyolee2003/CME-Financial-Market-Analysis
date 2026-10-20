@@ -57,11 +57,18 @@ def run(history,chart,assets):
    return {**base,**meta,'status':'FROZEN_WORK14_P_O3103_RESEARCH_PREDICTION',
            'model_inference_executed':True,'case_id':cid,'decision_at_utc':at.isoformat(),
            'trailing_complete_m15':trailing,'raw_model_values':pred[0].tolist(),
-           'not_live_decision':True}
+           'research_signal':research_signal(models,cid,row,pred),'not_live_decision':True}
   except (ValueError,TypeError,KeyError,AttributeError,IndexError) as exc:
    failures.append({'case_id':cid,'reason':'PREDICTION_FAILED','error_type':type(exc).__name__})
  return {**base,**meta,'reason':'NO_COMPATIBLE_P_CASE','cases_examined':len(candidates),
          'examples':failures[:8]}
+def research_signal(models,case_id,row,prediction):
+ try:
+  signal=models.signal(case_id,row,prediction)
+  return {**signal,'mode':'RESEARCH_ONLY','order_intent_created':False,'execution_permitted':False}
+ except (ValueError,KeyError,TypeError,AttributeError,IndexError,OverflowError):
+  return {'status':'SIGNAL_CALCULATION_BLOCKED','execution_permitted':False,'order_intent_created':False}
+
 if __name__=='__main__':
  p=argparse.ArgumentParser()
  p.add_argument('--history',default='data/runtime/competition2026/ls_mnq_history_staging.sqlite3')
