@@ -12,7 +12,7 @@ class PendingEvidenceTests(unittest.TestCase):
     def tearDown(self):self.db.close()
 
     def order(self,ord=1,exe=0,canc=0,rej=0):
-        return dict(IsuCodeVal='MNQZ26',OvrsFutsOrdNo='private',
+        return dict(IsuCodeVal='MNQZ26',OrdDt='20261020',OvrsFutsOrdNo='private',
                     OrdQty=ord,ExecQty=exe,CancQty=canc,RjtQty=rej)
 
     def test_canceled_order_is_not_pending(self):
