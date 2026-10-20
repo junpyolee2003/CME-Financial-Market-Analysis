@@ -86,7 +86,7 @@ class BrokerCommandJournal:
             or not isinstance(plan,dict) or set(plan)!=required
             or not re.fullmatch(r'MNQ[HMUZ][0-9]{2}',str(plan['contract']))
             or plan['side'] not in ('BUY','SELL')
-            or type(plan['quantity']) is not int or plan['quantity']!=1
+            or type(plan['quantity']) is not int or plan['quantity']<1
             or type(plan['horizon_minutes']) is not int or plan['horizon_minutes']<=0
             or not isinstance(plan['inference_id'],str) or len(plan['inference_id'])<16
             or not isinstance(plan['feature_hash'],str) or not re.fullmatch('[0-9a-f]{64}',plan['feature_hash'])
