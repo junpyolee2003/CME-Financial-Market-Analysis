@@ -97,14 +97,6 @@ class Work15CloudOrderLoop:
             raise TradingLoopBlocked("PAPER_OPERATOR_RELEASE_REQUIRED")
         if evidence.admission.expected_contract != self.expected_contract:
             raise TradingLoopBlocked("BROKER_CONTRACT_MISMATCH")
-        if evidence.sizing_facts is None or evidence.risk_limits is None:
-            raise TradingLoopBlocked("DYNAMIC_SIZING_EVIDENCE_REQUIRED")
-        try:
-            sizing=calculate_mnq_quantity(evidence.sizing_facts,evidence.risk_limits)
-        except SizingBlocked as exc:
-            raise TradingLoopBlocked("DYNAMIC_SIZING_BLOCKED") from exc
-        if type(candidate.quantity) is not int or candidate.quantity<1 or candidate.quantity!=sizing['quantity']:
-            raise TradingLoopBlocked("CANDIDATE_QUANTITY_NOT_CURRENTLY_APPROVED")
         # NEW entries must not fire with any unverified or existing exposure.
         if evidence.protective_snapshot is None:
             raise TradingLoopBlocked("BROKER_PROTECTION_SNAPSHOT_REQUIRED")
@@ -113,6 +105,14 @@ class Work15CloudOrderLoop:
             raise TradingLoopBlocked("FLAT_POSITION_AND_ORDERS_NOT_ATTESTED")
         if self.adapter.journal.state()["kill"] is not False or self.adapter.journal.state()["unknown_count"]:
             raise TradingLoopBlocked("BROKER_COMMAND_JOURNAL_BLOCKED")
+        if evidence.sizing_facts is None or evidence.risk_limits is None:
+            raise TradingLoopBlocked("DYNAMIC_SIZING_EVIDENCE_REQUIRED")
+        try:
+            sizing=calculate_mnq_quantity(evidence.sizing_facts,evidence.risk_limits)
+        except SizingBlocked as exc:
+            raise TradingLoopBlocked("DYNAMIC_SIZING_BLOCKED") from exc
+        if type(candidate.quantity) is not int or candidate.quantity<1 or candidate.quantity!=sizing['quantity']:
+            raise TradingLoopBlocked("CANDIDATE_QUANTITY_NOT_CURRENTLY_APPROVED")
         self._assert_active(generation)
         return await submit_candidate(
             candidate,
