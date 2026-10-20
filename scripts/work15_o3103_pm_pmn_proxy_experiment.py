@@ -12,6 +12,7 @@ from scripts.work15_macro_current_period_research_features import run as period_
 from services.trading.bplus.work15.features import minute_features,SERIES
 from services.trading.bplus.work15.news_live_features import make_news_features
 from services.trading.bplus.work15.inference import FrozenModels
+from scripts.work15_o3103_daily_research_context import attach_daily_context
 from services.trading.bplus.work12.data import resample_complete
 
 def run(history,chart,journal,assets,cache):
@@ -33,7 +34,7 @@ def run(history,chart,journal,assets,cache):
  x=minute_features(z);x=x[x.index.minute%15==0]
  if x.empty or x.index[-1]!=m15.index[-1]:
   return {**base,**meta,'reason':'LATEST_PRICE_FEATURE_NOT_READY','trailing_complete_m15':trailing}
- at=x.index[-1];row=x.iloc[[-1]].copy()
+ at=x.index[-1];row,daily_meta=attach_daily_context(x.iloc[[-1]].copy())
  row['archive_any']=False;row['document']=''
  row['regime_id']=((row.own_trend20.abs()>.02).astype(int)+2*(row.own_vol20>.015).astype(int))
  macro=period_research(cache,at.isoformat())
@@ -61,16 +62,18 @@ def run(history,chart,journal,assets,cache):
   for name,val in live.items():
    if name not in ('news_receipt_causal','gold_scoring_used_as_model_features','coverage_state'):row[name]=val
  models=FrozenModels(assets);results={}
- for family in ('PM','PMN_core'):
+ for family in ('PM','PMN'):
   candidates=[(cid,c) for cid,c in sorted(models.cases.items()) if
-   c.get('work')=='work14' and c.get('group')==family and
-   c.get('effective_variant') not in ('original','restricted_first','restricted_vintage')]
+   c.get('group')==family and ((family=='PM' and c.get('work')=='work14' and
+   c.get('effective_variant') not in ('original','restricted_first','restricted_vintage')) or
+   (family=='PMN' and c.get('work')=='work13'))]
   # These use unverified macro proxies and must never generate trading intents.
-  if family=='PMN_core' and not live['coverage_any']:
+  if family=='PMN' and not live['coverage_any']:
    results[family]={'status':'BLOCKED','reason':'CAUSAL_NEWS_MISSING'};continue
   fails=[]
   for cid,c in candidates:
-   rel=f"work14/models/{c['fold']}/{c['base_model_key']}_outer.joblib"
+   rel=(f"work14/models/{c['fold']}/{c['base_model_key']}_outer.joblib" if family=='PM'
+    else f"work13/models/{c['fold']}/{c['algorithm']}_PMN_{c['horizon']}_outer.joblib")
    if rel not in models.files:continue
    model=models.load(rel)
    names=getattr(model,'columns',getattr(model,'feature_names_in_',None))
@@ -93,7 +96,7 @@ def run(history,chart,journal,assets,cache):
  return {**base,**meta,'status':'EXPERIMENTAL_PM_PMN_PROXY_DIAGNOSTIC',
   'decision_at_utc':at.isoformat(),'trailing_complete_m15':trailing,
   'macro_period_proxy_series':len(macro['features']),
-  'news_coverage_any':bool(live['coverage_any']),
+  'news_coverage_any':bool(live['coverage_any']),'daily_context':daily_meta,
   'model_inference_executed':any(x.get('model_inference_executed') for x in results.values()),
   'family_results':results,'never_use_for_order_or_model_approval':True}
 if __name__=='__main__':
