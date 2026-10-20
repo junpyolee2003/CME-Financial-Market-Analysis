@@ -10,6 +10,7 @@ from datetime import datetime,timezone,timedelta
 import json
 import logging
 import random
+import sqlite3
 import os
 from pathlib import Path
 import websockets
@@ -99,8 +100,15 @@ async def compare_candidate(candidate,contract,token):
         page=await asyncio.to_thread(read_chart)
         # o3103 is a separate research chart source, not a replacement for
         # the OVC tick observation and never an authority to place orders.
-        staged=stage_chart_page(page['rows'],contract,now())
-        print(json.dumps({'event':'O3103_CHART_SOURCE',**staged}),flush=True)
+        try:
+            staged=stage_chart_page(page['rows'],contract,now())
+            print(json.dumps({'event':'O3103_CHART_SOURCE',**staged}),flush=True)
+        except (ValueError,KeyError,TypeError,sqlite3.Error) as exc:
+            # Research chart staging must never interrupt the OVC stream,
+            # overwrite the original observation, or mask crosscheck logs.
+            print(json.dumps({'event':'O3103_CHART_SOURCE','status':'BLOCKED',
+                'reason':'CHART_STAGING_FAILED','error_class':type(exc).__name__,
+                'execution_permitted':False}),flush=True)
         checked=crosscheck(candidate,page['rows'],contract=contract,received_at=now())
         print(json.dumps({'event':'MINUTE_CHART_CROSSCHECK',**checked}),flush=True)
         if checked.get('status')=='MATCHED_RESEARCH_ONLY':stage_market_match(candidate,checked)
