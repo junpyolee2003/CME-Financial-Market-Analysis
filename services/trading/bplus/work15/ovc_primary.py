@@ -17,6 +17,32 @@ def stamp(value):
     if t.tzinfo is None:raise ValueError('UTC_CLOCK_REQUIRED')
     return t.astimezone(UTC)
 
+def clock_disagreement_delta(frame, contract):
+    """Signed KST minus exchange seconds for diagnostic reporting only.
+
+    Never changes trade validation, bucket attribution, or execution rights.
+    Return None when clocks are absent, invalid, ambiguous, or inconsistent.
+    """
+    b=frame.get('body',{});h=frame.get('header',{})
+    if h.get('tr_cd')!='OVC' or str(b.get('symbol','')).strip()!=contract:
+        return None
+    def convert(date_key,time_key,zone):
+        raw=str(b.get(date_key,''))+str(b.get(time_key,''))
+        if not re.fullmatch(r'\\d{14}',raw):return None
+        try:
+            naive=datetime.strptime(raw,'%Y%m%d%H%M%S')
+            tz=ZoneInfo(zone)
+            a=naive.replace(tzinfo=tz,fold=0)
+            other=naive.replace(tzinfo=tz,fold=1)
+            if a.utcoffset()!=other.utcoffset():return None
+            if a.astimezone(tz).replace(tzinfo=None)!=naive:return None
+            return a.astimezone(UTC)
+        except (ValueError,OverflowError):return None
+    kr=convert('kordate','kortm','Asia/Seoul')
+    ex=convert('ovsdate','trdtm','America/Chicago')
+    if kr is None or ex is None:return None
+    return int((kr-ex).total_seconds())
+
 def dual_clock(frame, contract, received_at):
     b=frame.get('body',{});h=frame.get('header',{})
     if h.get('tr_cd')!='OVC' or b.get('symbol','').strip()!=contract:
