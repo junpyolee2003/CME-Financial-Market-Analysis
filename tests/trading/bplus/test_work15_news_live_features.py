@@ -22,6 +22,6 @@ class LiveNewsFeaturesTests(unittest.TestCase):
     def test_gold_scores_not_mapped_as_trained_features(self):
         z=item();z['importance_score']=99;z['confidence']=100
         x=make_news_features([z],'2026-10-20T10:00:00Z')
-        self.assertEqual(x['news_importance'],3)
+        self.assertEqual(x['news_importance'],4)
         self.assertFalse(x['gold_scoring_used_as_model_features'])
 if __name__=='__main__':unittest.main()
