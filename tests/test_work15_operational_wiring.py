@@ -100,7 +100,7 @@ class ConsentTests(unittest.TestCase):
         document={'consent':x,'signature':sign(x,'k'*40)}
         with self.assertRaises(ValueError):verify(document,'k'*40)
         self.assertEqual(verify(document,'k'*40,require_current=False),x)
-        altered=copy.deepcopy(document);altered['consent']['max_quantity']=2
+        altered=copy.deepcopy(document);altered['consent']['max_quantity']=2  # signed consent tampering is still rejected
         with self.assertRaises(ValueError):verify(altered,'k'*40,require_current=False)
 
 class PaperOwnershipTests(unittest.TestCase):
@@ -128,7 +128,7 @@ class PaperOwnershipTests(unittest.TestCase):
                 'CIDBQ01500':[],'CIDBQ01800':[],'CIDBQ02400':[]}},
             tc_ack=True,last_poll=__import__('time').monotonic(),fill_manager=self.f,
             protection_task_running=True,entry_active=lambda:False)
-        self.p=PaperExecution(self.r);self.p.prices_capacity=AsyncMock(return_value=100.)
+        self.p=PaperExecution(self.r);self.p.prices_capacity=AsyncMock(return_value={'verified':True,'quantity':10,'price':100.})
         self.c=OrderCandidate('c'*64,'i'*64,'MNQZ26','BUY',1,10.,20.,240,'f'*64,'legacy','a'*64)
         now=datetime.now(UTC);x=dict(scope='LS_DEMO_ONLY',project_id=PROJECT,contract='MNQZ26',max_quantity=1,
             entry_owner='PROGRAMGARDEN',account_sha256='b'*64,model_release_id='legacy',model_release_hash='a'*64,
