@@ -77,6 +77,14 @@ class SDKBrokerRuntime:
         self.last_poll=0.;self.expected=os.environ.get('WORK15_EXPECTED_ACCOUNT_SHA256','')
         self.shared_token_hash=None;self.connected=False;self.failure_stage='NOT_STARTED'
         self.live_market_at=0.;self.live_market_socket=None;self.socket_connected=False
+    def margin_evidence_provider(self):
+        """Fixed user-selected MNQZ26 initial margin: USD 4,637 per contract."""
+        if self.contract != 'MNQZ26':
+            raise ValueError('FIXED_MARGIN_CONTRACT_MISMATCH')
+        return {'source':'OPERATOR_APPROVED_LS_HTS_MARGIN_20261020',
+                'contract':'MNQZ26','amount_usd':'4637','currency':'USD',
+                'basis':'PER_CONTRACT_INITIAL','operator_approved':True}
+
     def sizing_facts(self, *, available_funds_usd, initial_margin_per_contract_usd,
                      funds_verified=False, margin_verified=False):
         """Private verified account-exposure input to dynamic sizing, no SDK calls.
