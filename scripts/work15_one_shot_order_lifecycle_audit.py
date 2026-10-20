@@ -50,8 +50,14 @@ async def main():
                    if all(type(v)==int for v in quantities.values()) else None)
         # Discover keys only; raw values may contain account/order/private data.
         potential_names=[k for k in row if any(w in k.lower() for w in ('org','ord','canc','exec','stat','rjt','cont'))]
+        # Compare only hashed relationship candidates, never raw private IDs.
+        # Suffix-2 / exchange-reference fields are not interchangeable with
+        # OvrsFutsOrgOrdNo without inspecting their values across records.
+        relationship_fields={k:hash_order(row[k]) for k in potential_names
+                             if any(w in k.lower() for w in ('ordno','ordnum','orgord','orgnord','excisunum','fcmordno'))
+                             and row.get(k) not in (None,'')}
         print('ROW',index,json.dumps(dict(quantity=quantities,remaining=remaining,
-              ids_hashed=identifiers,flags=flags,possible_lifecycle_fields=sorted(potential_names)),ensure_ascii=False))
+              ids_hashed=identifiers,relationship_id_hashes=relationship_fields,flags=flags,possible_lifecycle_fields=sorted(potential_names)),ensure_ascii=False))
     print('READ_ONLY_NO_ORDER_SENT')
 if __name__=='__main__':
     try:asyncio.run(main())
