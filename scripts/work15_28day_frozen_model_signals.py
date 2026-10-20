@@ -9,6 +9,7 @@ import pandas as pd
 import numpy as np
 from scripts.work15_work12_source_preflight import audit
 from services.trading.bplus.work13.data import prepare
+from services.trading.bplus.work14.research import prepare as prepare14
 from services.trading.bplus.work15.inference import FrozenModels
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -25,6 +26,13 @@ def run(assets,out,start,days=28):
     dest.mkdir(parents=True,exist_ok=True)
     print('WORK13_FEATURE_PREPARATION_START',flush=True)
     m,d,x=prepare(ROOT/'data/work12',ROOT,dest/'features')
+    # Both Work13 and Work14 fitted on completed 15-minute, warm rows.
+    # Focused Work14 frame restores safe_first_/safe_vintage_ PIT columns.
+    focused=dest/'features/cache/focused.pkl'
+    if not focused.is_file():
+        print('WORK14_SAFE_MACRO_FEATURE_PREPARATION_START',flush=True)
+        prepare14(ROOT/'data/work12',ROOT,dest/'features')
+    x=pd.read_pickle(focused)
     subset=x[(x.index>=start)&(x.index<end)].copy()
     if len(subset)<100:raise ValueError('INSUFFICIENT_28DAY_FEATURES')
     if 'daily_available_at' not in subset:raise ValueError('DAILY_AVAILABILITY_COLUMN_MISSING')
@@ -49,6 +57,12 @@ def run(assets,out,start,days=28):
         except Exception as exc:
             failures.append({'case_id':case_id,'error':type(exc).__name__+':'+str(exc)[:160]})
         if (j+1)%40==0:print('MODEL_CASES_PROCESSED',j+1,flush=True)
+    if failures:
+        report={'status':'INCOMPLETE_MODEL_CASES','failed_cases':len(failures),
+                'failures':failures,'window_start':str(start),'window_end':str(end),
+                'backtest_executed':False,'execution_permitted':False}
+        (dest/'signal_matrix_report.json').write_text(json.dumps(report,indent=2))
+        return report
     if not rows:
         report={'status':'NO_REPLAYABLE_SIGNALS','cases_total':len(frozen.cases),'failures':failures[:25],
                 'window_start':str(start),'window_end':str(end),'execution_permitted':False}
