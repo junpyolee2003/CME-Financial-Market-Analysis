@@ -51,15 +51,22 @@ def validate_master(block, contract, received_at, now, *, require_entry_window=T
         raise ValueError('MNQ_MASTER_TICK_MISMATCH')
     month={'H':3,'M':6,'U':9,'Z':12}[contract[3]]
     year=2000+int(contract[4:])
+    # o3105 can omit listing-year/month metadata. An omitted field is
+    # not evidence of a different contract; final trading date must still
+    # independently match the requested exact expiry. Supplied metadata,
+    # including partial metadata, is always checked and never overwritten.
+    for field,expected in (('LstngYr',year),('LstngM',month)):
+        raw=block.get(field)
+        if raw is None or str(raw).strip()=='':
+            continue
+        try:
+            actual=int(str(raw).strip())
+        except (ValueError,TypeError) as exc:
+            raise ValueError('MNQ_LISTED_EXPIRY_FORMAT_INVALID') from exc
+        if actual!=expected:
+            raise ValueError('MNQ_LISTED_EXPIRY_MISMATCH')
     try:
-        listed_year=int(block.get('LstngYr',0))
-        listed_month=int(block.get('LstngM',0))
-    except (ValueError,TypeError) as exc:
-        raise ValueError('MNQ_LISTED_EXPIRY_FORMAT_INVALID') from exc
-    if listed_year!=year or listed_month!=month:
-        raise ValueError('MNQ_LISTED_EXPIRY_MISMATCH')
-    try:
-        expiry=datetime.strptime(str(block.get('FnlDlDt','')),'%Y%m%d').date()
+        expiry=datetime.strptime(str(block.get('FnlDlDt','')).strip(),'%Y%m%d').date()
     except (ValueError,TypeError) as exc:
         raise ValueError('MNQ_FINAL_TRADE_DATE_FORMAT_INVALID') from exc
     if (expiry.year,expiry.month)!=(year,month) or (require_entry_window and expiry<=stamp(now).date()+timedelta(days=1)):
