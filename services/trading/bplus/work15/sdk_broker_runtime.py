@@ -64,7 +64,7 @@ class SDKBrokerRuntime:
         self.integrity_fault=False;self.protection_task_running=False;self.paper=None;self.protection_task=None
         self.report={'status':'NOT_CONNECTED','blockers':['BROKER_RUNTIME_NOT_STARTED']}
         self.last_poll=0.;self.expected=os.environ.get('WORK15_EXPECTED_ACCOUNT_SHA256','')
-        self.shared_token_hash=None;self.connected=False
+        self.shared_token_hash=None;self.connected=False;self.failure_stage='NOT_STARTED'
     def status(self):
         result=dict(self.report)
         result['tc_counts']=dict(self.tc_counts)
@@ -80,7 +80,9 @@ class SDKBrokerRuntime:
         return result
     async def connect(self):
         # Verify a usable receiver token before acquiring the journal owner.
+        self.failure_stage='TOKEN_CONSUME'
         self.shared_token_hash=hashlib.sha256(consume(self.token_path)[0].encode()).hexdigest()
+        self.failure_stage='JOURNAL_INIT'
         if self.journal is None:
             self.journal=BrokerCommandJournal(self.root/'data/runtime/competition2026/work15_broker_command.sqlite')
             self.fill_manager=FillProtection(self.journal,self.contract)
@@ -88,22 +90,31 @@ class SDKBrokerRuntime:
         if self.factory is None:
             from programgarden_finance import LS
             self.factory=LS
+        self.failure_stage='SDK_SESSION_FACTORY'
         self.session=self.factory()
+        self.failure_stage='SDK_TOKEN_PROVIDER'
         self.session.set_token_provider(provider=lambda **kwargs:consume(self.token_path))
         # Provider branch consumes an existing token; no keys and no OAuth issuance.
+        self.failure_stage='SDK_LOGIN'
         ok=await asyncio.wait_for(self.session.async_login(
             appkey=None,appsecretkey=None,paper_trading=True),timeout=10)
         if ok is not True:raise ValueError('SHARED_DEMO_SDK_SESSION_FAILED')
+        self.failure_stage='TC_CONNECT'
         await self.connect_tc()
+        self.failure_stage='PROTECTOR_INIT'
         from .paper_execution import PaperExecution
         self.paper=PaperExecution(self)
         self.protection_task=asyncio.create_task(self.paper.supervise())
         self.connected=True
+        self.failure_stage='BROKER_POLL_PENDING'
         self.report={'status':'CONNECTED_READ_ONLY','blockers':['BROKER_INITIAL_RECONCILIATION_PENDING']}
     async def connect_tc(self):
         self.tc_ack=False
+        self.failure_stage='TC_SESSION_CREATE'
         self.real=self.session.overseas_futureoption().real()
+        self.failure_stage='TC_SOCKET_CONNECT'
         await asyncio.wait_for(self.real.connect(),timeout=15)
+        self.failure_stage='TC_CALLBACK_REGISTRATION'
         for channel in self.tc_counts:
             async def receive(response,name=channel):
                 try:
@@ -125,6 +136,7 @@ class SDKBrokerRuntime:
                     self.report={'status':'BLOCKED','blockers':['BROKER_TC_INTEGRITY_FAILED']}
             getattr(getattr(self.real,channel)(),'on_'+channel.lower()+'_message')(receive)
     async def poll(self):
+        self.failure_stage='POLL_TOKEN_CHECK'
         if self.snapshot:self.snapshot['verified']=False
         shared_hash=hashlib.sha256(consume(self.token_path)[0].encode()).hexdigest()
         if shared_hash!=self.shared_token_hash:
@@ -144,6 +156,7 @@ class SDKBrokerRuntime:
                 self.expected=load()[1]['account_sha256']
             except (ValueError,OSError):pass
         # Broker trade date comes from the actual quote, not the PC calendar.
+        self.failure_stage='BROKER_QUOTE_REQUEST'
         market=self.session.overseas_futureoption().market()
         m=importlib.import_module('programgarden_finance.ls.overseas_futureoption.market.o3105.blocks')
         quote=await asyncio.wait_for(market.o3105(m.O3105InBlock(symbol=self.contract)).req_async(),timeout=10)
@@ -152,16 +165,20 @@ class SDKBrokerRuntime:
         quote=asdict(raw.get('block')) or {}
         from .ovc_primary import validate_master
         now=datetime.now(timezone.utc)
+        self.failure_stage='BROKER_MASTER_VALIDATION'
         validate_master(quote,self.contract,now,now,require_entry_window=False)
+        self.failure_stage='BROKER_DATE_SCOPE'
         date=str(quote.get('DlDt',''))
         datetime.strptime(date,'%Y%m%d')
         active_dates={date}
         if self.paper:
             active_dates.update(r[0] for r in self.journal.db.execute('SELECT DISTINCT s.trade_date FROM work15_command_scope s JOIN work15_protection_consent p ON p.command_id=s.command_id WHERE p.closed=0'))
         if len(active_dates)>2:raise ValueError('ACTIVE_BROKER_DATE_SCOPE_REQUIRES_REVIEW')
+        self.failure_stage='BROKER_REQUEST_BLOCKS'
         calls=blocks(self.contract,date);all_rows={};errors=[];summaries={}
         calls['CIDBQ02400'].QrySrtDt=min(active_dates)
         for tr in TRS:
+            self.failure_stage='BROKER_TR_'+tr
             requests=[blocks(self.contract,d)[tr] for d in sorted(active_dates)] if tr=='CIDBQ01800' else [calls[tr]]
             rows=[];reasons=[];pages=[]
             for body in requests:
@@ -191,6 +208,7 @@ class SDKBrokerRuntime:
                 'http_status':getattr(pages[-1],'status_code',None) if pages else None,
                 'response_code':str(getattr(pages[-1],'rsp_cd',''))[:12] if pages else '',
                 'verified':not reasons}
+        self.failure_stage='BROKER_EVIDENCE_RECONCILE'
         elapsed=(datetime.now(timezone.utc)-now).total_seconds()
         cash=[r for r in all_rows['CIDBQ03000'] if r.get('CrcyObjCode')=='TOT(USD)']
         if not cash:cash=[r for r in all_rows['CIDBQ03000'] if r.get('CrcyObjCode')=='USD']
@@ -213,6 +231,7 @@ class SDKBrokerRuntime:
         if not errors:
             self.fill_manager.reconcile(all_rows['CIDBQ01500'],all_rows['CIDBQ01800'],all_rows['CIDBQ02400'])
             self.snapshot['verified']=True
+        self.failure_stage='BROKER_POLL_COMPLETE'
         self.report={'status':'BROKER_EVIDENCE_VERIFIED' if not errors else 'CONNECTED_EVIDENCE_BLOCKED',
             'blockers':sorted(set(errors)),'tr_results':summaries,'observed_at':self.snapshot['at'],
             'protection':self.fill_manager.status(),
@@ -227,7 +246,8 @@ class SDKBrokerRuntime:
                 except asyncio.CancelledError:raise
                 except Exception as exc:
                     code=str(exc) if type(exc) is ValueError and str(exc).replace('_','').isalnum() and str(exc).isupper() else type(exc).__name__.upper()
-                    self.report={'status':'BLOCKED','blockers':['BROKER_RUNTIME_'+code]}
+                    self.report={'status':'BLOCKED','blockers':['BROKER_RUNTIME_'+code],
+                                 'failure_stage':self.failure_stage, 'error_class':type(exc).__name__}
                     if not self.connected:
                         # A failed login/socket subscription must not leave a
                         # half-initialized session that subsequent polls reuse.
