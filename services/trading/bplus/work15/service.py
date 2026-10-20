@@ -307,6 +307,47 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             except ValueError:
                 return envelope(dict(status='BLOCKED',blockers=['KNOWN_FAULT_COMPARE_AND_SWAP_REJECTED']))
 
+    @app.post('/v1/operations/recover-known-auto-shadow-warmup')
+    async def recover_known_auto_shadow_warmup(body:dict):
+        # This narrowly recovers the diagnosed empty pd.concat warmup bug.
+        # No synthetic bars, order dispatch, session restart or blanket SQL reset.
+        if body!={'expected_reason':'AUTO_SHADOW_FAILED'}:
+            return envelope(dict(status='BLOCKED',blockers=['EXPLICIT_AUTO_SHADOW_FAULT_REQUIRED']))
+        with lock:
+            if os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')!='1':
+                return envelope(dict(status='BLOCKED',blockers=['DEPLOY_LOCK_REQUIRED_FOR_RECOVERY']))
+            if control.status()['workflow_active']:
+                return envelope(dict(status='BLOCKED',blockers=['PG_MUST_BE_STOPPED']))
+            runtime=app.state.broker_runtime
+            broker=runtime.status() if runtime else {}
+            if (broker.get('status')!='BROKER_EVIDENCE_VERIFIED'
+                or broker.get('protection',{}).get('status')!='FLAT_CONFIRMED'
+                or broker.get('unknown_commands',1)!=0):
+                return envelope(dict(status='BLOCKED',blockers=['VERIFIED_BROKER_FLAT_REQUIRED']))
+            observations=ledger.rows('obs:')
+            # Reproduce only a defined safe snapshot outcome, with genuine,
+            # recent, fully validated observations and unchanged model release.
+            if not refresh_model_release():
+                return envelope(dict(status='BLOCKED',blockers=['ACTIVE_MODEL_RELEASE_REQUIRED']))
+            from .features import shadow_frame
+            try:
+                frame,blockers=shadow_frame(observations,now(),models.cases[case_id],contract)
+            except Exception:
+                return envelope(dict(status='BLOCKED',blockers=['SNAPSHOT_FAILURE_STILL_PRESENT']))
+            expected=['COMPLETED_5M_15M_WARMUP_MISSING']
+            if frame is not None or blockers!=expected:
+                return envelope(dict(status='BLOCKED',blockers=['SPECIFIC_SPARSE_WARMUP_NOT_REPRODUCED']))
+            try:
+                ledger.verify()
+                ledger.recover_known_auto_shadow_warmup(dict(
+                    at=now().isoformat(),cause='SPARSE_MINUTES_EMPTY_TECHNICAL_CONCAT',
+                    model_release_id=release_id,broker_observed_at=broker.get('observed_at'),
+                    orders_sent=0))
+            except ValueError:
+                return envelope(dict(status='BLOCKED',blockers=['AUTO_SHADOW_RECOVERY_COMPARE_AND_SWAP_REJECTED']))
+            return envelope(dict(status='KNOWN_AUTO_SHADOW_WARMUP_RECOVERED',
+                next_state='WAIT_FOR_REAL_MNQ_WARMUP',real_orders=0))
+
     @app.post('/v1/programgarden/entry/claim')
     async def pg_entry_claim(body:dict):
         # A research candidate is never an order release. The actual broker
