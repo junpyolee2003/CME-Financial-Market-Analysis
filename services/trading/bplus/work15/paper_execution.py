@@ -185,6 +185,14 @@ class PaperExecution:
     async def supervise_once(self):
         # No PG lease check here. Entry STOP and consent expiry never stop
         # reduction of exposure created under a pinned protection consent.
+        # Explicitly report ACK-less flat monitoring as standby, NOT an
+        # armed exit path. A position or pending order still requires full
+        # attested broker evidence and ownership before any SDK transmission.
+        if (self.r.report.get('status')=='REST_ONLY_ACKLESS_OBSERVING'
+            and self.r.snapshot and not self.r.snapshot.get('verified')
+            and self.r.fill_manager.status().get('status')=='FLAT_CONFIRMED'):
+            self.status='FLAT_READ_ONLY_STANDBY_EXIT_NOT_AUTHORIZED'
+            return
         self.snapshot();state=self.r.fill_manager.status()
         if state.get('status')=='FLAT_WITH_PENDING_OR_UNKNOWN':
             for entry,document,claimed,broker in self.db.execute("SELECT p.command_id,p.document,p.claimed_at,c.broker_id FROM work15_protection_consent p JOIN command c ON c.id=p.command_id WHERE p.closed=0 AND c.broker_id IS NOT NULL"):
