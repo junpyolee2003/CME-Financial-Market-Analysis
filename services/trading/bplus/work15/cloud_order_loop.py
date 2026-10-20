@@ -13,7 +13,8 @@ import json
 from decimal import Decimal, InvalidOperation
 from typing import Any, Mapping
 
-from .dynamic_sizing import BrokerSizingFacts, StrategyRiskLimits, calculate_mnq_quantity, SizingBlocked
+from .dynamic_sizing import BrokerSizingFacts, StrategyRiskLimits, SizingBlocked
+from .canonical_trading_policy import sized_candidate_facts
 from .pg_control_lease import ProgramGardenControl
 from .research_order_bridge import (
     OrderCandidate, ResearchSignalBlocked, candidate_from_inference, submit_candidate,
@@ -84,7 +85,7 @@ class Work15CloudOrderLoop:
                 signal_stop!=approved_stop):
             raise TradingLoopBlocked('CANDIDATE_STOP_RISK_POLICY_MISMATCH')
         try:
-            qty=calculate_mnq_quantity(sizing_facts,risk_limits)['quantity']
+            qty=sized_candidate_facts(sizing_facts,risk_limits)['quantity']
         except SizingBlocked as exc:
             raise TradingLoopBlocked('DYNAMIC_SIZING_BLOCKED') from exc
         if qty<1:
@@ -145,7 +146,7 @@ class Work15CloudOrderLoop:
         if evidence.sizing_facts is None or evidence.risk_limits is None:
             raise TradingLoopBlocked("DYNAMIC_SIZING_EVIDENCE_REQUIRED")
         try:
-            sizing=calculate_mnq_quantity(evidence.sizing_facts,evidence.risk_limits)
+            sizing=sized_candidate_facts(evidence.sizing_facts,evidence.risk_limits)
         except SizingBlocked as exc:
             raise TradingLoopBlocked("DYNAMIC_SIZING_BLOCKED") from exc
         # The calculated risk budget is valid only for the stop distance used
