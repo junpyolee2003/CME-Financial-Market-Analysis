@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DEFAULT_ROOT=Path.home()/'mnq-research/work13-14-28day-20250707-v2/features'
+DEFAULT_ROOT=Path('/home/junpyo_lee2003/mnq-research/work13-14-28day-20250707-v2/features')
 
 def attach_daily_context(row,root=DEFAULT_ROOT):
     if len(row)!=1 or row.index.tz is None:
