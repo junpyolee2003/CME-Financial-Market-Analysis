@@ -65,6 +65,27 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(result['neighbor_chart_alignment']['1']['exact_ohlcv_match'])
         self.assertFalse(result['execution_permitted'])
 
+    def test_stream_continuity_evidence_is_diagnostic_only(self):
+        from datetime import timedelta
+        from zoneinfo import ZoneInfo
+        end=datetime(2026,10,19,7,28,tzinfo=timezone.utc)
+        local=end.astimezone(ZoneInfo('America/Chicago'))
+        row=dict(local_date=local.strftime('%Y%m%d'),
+                 local_time=local.strftime('%H%M%S'),
+                 open=24001,high=24001,low=24001,close=24001,volume=11)
+        candidate=dict(status='UNCERTIFIED_CANDIDATE',contract='MNQZ26',
+                       end_at=end.isoformat(),open=24000,high=24000,
+                       low=24000,close=24000,volume=10,messages=5,
+                       dual_clock_checked_messages=5,sum_trdq=10,
+                       totq_delta=10,baseline_totq=100)
+        r=crosscheck(candidate,[row],contract='MNQZ26',
+                     received_at=end+timedelta(seconds=12))
+        self.assertEqual(r['comparison_class'],'PRICE_AND_VOLUME_MISMATCH')
+        self.assertTrue(r['stream_integrity']['dual_clock_all_messages'])
+        self.assertTrue(r['stream_integrity']['cumulative_delta_matches_volume'])
+        self.assertTrue(r['stream_integrity']['sum_trade_quantity_matches_volume'])
+        self.assertFalse(r['execution_permitted'])
+
     def test_mismatch_reports_exact_fields(self):
         from zoneinfo import ZoneInfo
         end=datetime(2026,10,19,7,28,tzinfo=timezone.utc)
