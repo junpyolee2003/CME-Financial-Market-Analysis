@@ -45,6 +45,23 @@ def crosscheck(candidate, chart_rows, *, contract, received_at, max_age_seconds=
         differences={k: {"ovc":candidate[k],"chart":row[k]} for k in KEYS
                      if Decimal(str(row[k]))!=Decimal(str(candidate[k]))}
         if differences:
+            # A bounded summary of the stream-side integrity checks that
+            # admitted this *candidate*. This does not establish equivalence
+            # with the independently aggregated o3103 chart.
+            messages=candidate.get('messages')
+            dual=candidate.get('dual_clock_checked_messages')
+            summed=candidate.get('sum_trdq')
+            cumulative=candidate.get('totq_delta')
+            stream_integrity={
+                'trade_messages':messages if type(messages) is int else None,
+                'dual_clock_all_messages':type(messages) is int and messages>0 and dual==messages,
+                'sum_trade_quantity_matches_volume':(
+                    summed is not None and Decimal(str(summed))==Decimal(str(candidate['volume']))),
+                'cumulative_delta_matches_volume':(
+                    cumulative is not None and Decimal(str(cumulative))==Decimal(str(candidate['volume']))),
+                'baseline_present':candidate.get('baseline_totq') is not None,
+                'candidate_passed_stream_gate':candidate.get('status')=='UNCERTIFIED_CANDIDATE'
+            }
             # Determine whether this stream candle matches an adjacent chart
             # candle under the same UNATTESTED Chicago-END hypothesis.
             # This is diagnostic evidence, never a basis to relabel or admit.
@@ -77,6 +94,7 @@ def crosscheck(candidate, chart_rows, *, contract, received_at, max_age_seconds=
                     "differences":differences,
                     "comparison_class":classification,
                     "neighbor_chart_alignment":adjacency,
+                    "stream_integrity":stream_integrity,
                     "volume_delta_chart_minus_ovc":str(chart_volume-ovc_volume),
                     "diagnostic_window_seconds":max_age_seconds,
                     "execution_permitted":False}
