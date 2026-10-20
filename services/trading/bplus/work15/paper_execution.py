@@ -197,13 +197,15 @@ class PaperExecution:
             if link!=(original,) or self.db.execute('SELECT 1 FROM work15_fill_prices WHERE order_no=?',(original,)).fetchone():
                 raise ValueError('UNFILLED_ENTRY_OWNERSHIP_OR_FILL_UNCERTAIN')
             rows=[r for r in self.snapshot()['rows']['CIDBQ01800'] if str(r.get('OvrsFutsOrdNo',''))==original]
-            if len(rows)!=1 or int(rows[0]['ExecQty'])!=0 or int(rows[0]['OrdQty'])-int(rows[0]['CancQty'])-int(rows[0]['RjtQty'])!=1:
+            if len(rows)!=1 or int(rows[0]['ExecQty'])!=0 or int(rows[0]['OrdQty'])-int(rows[0]['CancQty'])-int(rows[0]['RjtQty'])<=0:
                 raise ValueError('BROKER_UNFILLED_ENTRY_NOT_VERIFIED')
         elif state.get('status')!='CONFIRMED_FILL_PROTECTION_LEVELS_READY' or state['levels']['command_id']!=entry:
             raise ValueError('BROKER_FILL_POSITION_PLAN_REQUIRED')
         raw=block.model_dump(mode='python')
         if raw['IsuCodeVal']!=self.r.contract:raise ValueError('EXIT_CONTRACT_MISMATCH')
-        if operation=='NEW' and (raw['OrdQty']!=1 or raw['BnsTpCode']!=('1' if state['position_side']=='BUY' else '2')):
+        if operation=='NEW' and (type(raw['OrdQty']) is not int or
+            raw['OrdQty']!=state.get('position_quantity') or
+            raw['BnsTpCode']!=('1' if state['position_side']=='BUY' else '2')):
             raise ValueError('EXIT_MUST_ONLY_REDUCE_CONFIRMED_POSITION')
         tr='CIDBT00100' if operation=='NEW' else 'CIDBT01000'
         # _transmit_once owns staging and the atomic transition to UNKNOWN
@@ -241,7 +243,7 @@ class PaperExecution:
                 if self.r.entry_active() and time.time()-claimed<30:continue
                 orders=[r for r in self.snapshot()['rows']['CIDBQ01800'] if str(r.get('OvrsFutsOrdNo',''))==broker]
                 if len(orders)!=1 or int(orders[0]['ExecQty'])!=0:continue
-                if int(orders[0]['OrdQty'])-int(orders[0]['CancQty'])-int(orders[0]['RjtQty'])!=1:continue
+                if int(orders[0]['OrdQty'])-int(orders[0]['CancQty'])-int(orders[0]['RjtQty'])<=0:continue
                 block=build_sdk_block('CIDBT01000',dict(OrdDt=self.snapshot()['trade_date'],IsuCodeVal=self.r.contract,
                     OvrsFutsOrgOrdNo=broker,FutsOrdTpCode='3'))
                 await self.transmit_reduction(entry,'CANCEL',key('WORK15_UNFILLED_ENTRY_CANCEL|'+entry),block,unfilled_entry=True)
@@ -259,11 +261,12 @@ class PaperExecution:
             matches=[r for r in orders if str(r.get('OvrsFutsOrdNo',''))==number]
             if len(matches)!=1:raise ValueError('EXIT_ORDER_NOT_RECONCILED')
             row=matches[0]
-            if int(row['CancQty'])==1:canceled.append(number);continue
-            if int(row['ExecQty'])==1:return # Wait for actual position query.
+            if int(row['CancQty'])==int(row['OrdQty']) and int(row['ExecQty'])==0:
+                canceled.append(number);continue
+            if int(row['ExecQty'])>0:return # Wait for actual position and remaining-quantity reconciliation.
             if time.time()-created<5:return
             # Cancel only an independently seen, still-unfilled owned exit.
-            if int(row['OrdQty'])-int(row['ExecQty'])-int(row['CancQty'])-int(row['RjtQty'])!=1:
+            if int(row['OrdQty'])-int(row['ExecQty'])-int(row['CancQty'])-int(row['RjtQty'])<=0:
                 raise ValueError('EXIT_UNFILLED_QUANTITY_UNVERIFIED')
             block=build_sdk_block('CIDBT01000',dict(OrdDt=snap['trade_date'],IsuCodeVal=self.r.contract,
                 OvrsFutsOrgOrdNo=number,FutsOrdTpCode='3'))
@@ -275,7 +278,7 @@ class PaperExecution:
         reason=self.r.fill_manager.trigger(price)
         if reason is None and not attempts:return
         command=key('WORK15_REDUCING_EXIT|'+entry+'|'+','.join(sorted(canceled)))
-        await self.transmit_reduction(entry,'NEW',command,self.block(state['levels']['exit_side'],price,1))
+        await self.transmit_reduction(entry,'NEW',command,self.block(state['levels']['exit_side'],price,state['position_quantity']))
     async def supervise(self):
         self.r.protection_task_running=True
         try:
