@@ -1,0 +1,81 @@
+"""Research-only connection of staged o3103 history and newly received chart candles.
+
+No Work15 live observation writes, no model inference, no trading. A price
+conflict at an overlapping minute blocks the merge; gaps remain gaps.
+"""
+from __future__ import annotations
+import argparse,json,sqlite3
+from pathlib import Path
+import pandas as pd
+import numpy as np
+from services.trading.ls_mnq_history import DEFAULT_ARCHIVE
+from services.trading.bplus.work15.chart_source import DEFAULT_CHART_DB
+from services.trading.bplus.work15.features import minute_features
+
+FIELDS=('open','high','low','close','volume')
+
+def read_bridge(history=DEFAULT_ARCHIVE,chart=DEFAULT_CHART_DB,contract='MNQZ26'):
+    history,chart=Path(history),Path(chart)
+    if not history.is_file():return None,{'reason':'HISTORY_MISSING'}
+    if not chart.is_file():return None,{'reason':'CHART_SOURCE_MISSING'}
+    with sqlite3.connect(history.resolve().as_uri()+'?mode=ro',uri=True) as db:
+        hist=db.execute("""SELECT local_date,local_time,o,h,l,c,volume
+         FROM raw_bars WHERE contract=? AND interval_minutes=1
+         ORDER BY local_date,local_time""",(contract,)).fetchall()
+        revisions=db.execute("""SELECT COUNT(*) FROM bar_revisions
+         WHERE contract=? AND interval_minutes=1""",(contract,)).fetchone()[0]
+    if revisions:return None,{'reason':'HISTORY_REVISIONS_PRESENT','count':revisions}
+    index={}
+    for d,t,*vals in hist:
+        label=pd.Timestamp(d+t).tz_localize('America/Chicago',ambiguous='NaT',nonexistent='NaT')
+        if pd.isna(label):return None,{'reason':'AMBIGUOUS_HISTORY_CLOCK'}
+        start=label.tz_convert('UTC')-pd.Timedelta(minutes=1)
+        if start in index:return None,{'reason':'DUPLICATE_HISTORY_MINUTE'}
+        index[start]=tuple(float(v) for v in vals)
+    with sqlite3.connect(chart.resolve().as_uri()+'?mode=ro',uri=True) as db:
+        staged=[json.loads(x[0]) for x in db.execute('SELECT payload FROM chart_minute ORDER BY id')]
+    overlap=0;added=0
+    for r in staged:
+        if r.get('contract')!=contract or r.get('source')!='LS_DEMO_O3103_CHART_RESEARCH':
+            return None,{'reason':'CHART_PROVENANCE_INVALID'}
+        if r.get('clock_policy')!='CHICAGO_END_HYPOTHESIS' or r.get('execution_permitted') is not False:
+            return None,{'reason':'CHART_POLICY_INVALID'}
+        start=pd.Timestamp(r['start_at'])
+        if start.tzinfo is None:return None,{'reason':'CHART_TIMESTAMP_NAIVE'}
+        start=start.tz_convert('UTC')
+        values=tuple(float(r[k]) for k in FIELDS)
+        if start in index:
+            overlap+=1
+            if index[start]!=values:return None,{'reason':'OHLCV_OVERLAP_CONFLICT','overlaps':overlap}
+        else:
+            index[start]=values;added+=1
+    if not index:return None,{'reason':'NO_CHART_MINUTES'}
+    z=pd.DataFrame.from_dict(index,orient='index',columns=list(FIELDS)).sort_index()
+    z.index=pd.DatetimeIndex(z.index)
+    if not np.isfinite(z.to_numpy()).all():return None,{'reason':'INVALID_CHART_PRICE'}
+    return z,{'history_minutes':len(hist),'chart_minutes':len(staged),
+              'overlaps':overlap,'chart_minutes_added':added,
+              'total_distinct_minutes':len(z)}
+
+def examine(history=DEFAULT_ARCHIVE,chart=DEFAULT_CHART_DB):
+    result={'status':'BLOCKED','mode':'RESEARCH_ONLY','execution_permitted':False,
+      'history_certified':False,'live_model_admitted':False}
+    z,meta=read_bridge(history,chart)
+    if z is None:return {**result,**meta}
+    try:x=minute_features(z)
+    except (ValueError,KeyError,IndexError,TypeError) as exc:
+        return {**result,**meta,'reason':'FEATURE_CALCULATION_FAILED','error_class':type(exc).__name__}
+    warm=x[(x.index.minute%15==0)&x.warm]
+    daily=warm.own_vol20.notna()&warm.own_trend20.notna()
+    return {**result,**meta,'status':'RESEARCH_FEATURE_BRIDGE_COMPUTED',
+       'warm_decisions':len(warm),'daily_context_decisions':int(daily.sum()),
+       'last_warm_decision':warm.index[-1].isoformat() if len(warm) else None,
+       'blockers':['UNATTESTED_O3103_CLOCK','UNVERIFIED_CHART_AGGREGATION',
+                   'UNVERIFIED_HISTORY_ROLL_AND_PROVENANCE','NO_LIVE_ORDER_PROMOTION']}
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('--history',default=str(DEFAULT_ARCHIVE))
+    p.add_argument('--chart',default=str(DEFAULT_CHART_DB))
+    args=p.parse_args()
+    print(json.dumps(examine(args.history,args.chart),indent=2))
