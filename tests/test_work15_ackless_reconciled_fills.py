@@ -13,8 +13,8 @@ class AcklessReconciledFillsTests(unittest.TestCase):
         self.assertIn("if not errors:",src)
         self.assertIn("if not ackless_rest_observation:",src)
         self.assertNotIn("self.tc_ack=True",src)
-    def test_protective_order_gate_still_requires_current_ack(self):
-        self.assertIn("if not self.r.tc_ack:raise ValueError('TC_SUBSCRIPTION_ACK_REQUIRED')",
+    def test_protective_order_gate_requires_current_stream_evidence(self):
+        self.assertIn("if not self.r.execution_stream_evidence()['ready']:",
                       inspect.getsource(PaperExecution.snapshot))
     def test_deployment_entry_lock_still_applies(self):
         self.assertIn("DEPLOYMENT_ENTRY_LOCK_ACTIVE",inspect.getsource(PaperExecution.prepare))

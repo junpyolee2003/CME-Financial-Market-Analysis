@@ -24,19 +24,43 @@ class PaperExecution:
         self.db.execute('CREATE TABLE IF NOT EXISTS work15_command_scope (command_id TEXT PRIMARY KEY, trade_date TEXT NOT NULL)')
         self.adapter=LSDEMOAdapter(self.j,session=runtime.session)
         self.status='INSTALLED_AWAITING_SIGNED_PAPER_CONSENT'
+        runtime.fill_manager.transport_readiness=self.exit_transport_readiness
     def snapshot(self):
         if not self.r.snapshot or not self.r.snapshot['verified'] or time.monotonic()-self.r.last_poll>15:
             raise ValueError('FRESH_VERIFIED_BROKER_SNAPSHOT_REQUIRED')
-        if not self.r.tc_ack:raise ValueError('TC_SUBSCRIPTION_ACK_REQUIRED')
+        if not self.r.execution_stream_evidence()['ready']:
+            raise ValueError('CURRENT_SOCKET_AND_RECONCILED_EVENT_EVIDENCE_REQUIRED')
         if self.j.state()['unknown_count']:raise ValueError('UNKNOWN_COMMAND_RECONCILIATION_REQUIRED')
         return self.r.snapshot
+    def exit_transport_readiness(self):
+        try:
+            self.snapshot()
+            if not self.r.protection_task_running:raise ValueError('PROTECTIVE_SUPERVISOR_NOT_RUNNING')
+            if self.adapter.session is not self.r.session:raise ValueError('PROTECTIVE_SESSION_OWNER_MISMATCH')
+            if getattr(getattr(self.r.session,'token_manager',None),'paper_trading',None) is not True:
+                raise ValueError('DEMO_SESSION_REQUIRED')
+            order=self.r.session.overseas_futureoption().order()
+            if not all(callable(getattr(order,tr,None)) for tr in ('CIDBT00100','CIDBT01000')):
+                raise ValueError('PROTECTIVE_SDK_DISPATCH_NOT_BOUND')
+            state=self.r.fill_manager.last
+            if state.get('status')=='CONFIRMED_FILL_PROTECTION_LEVELS_READY':
+                consent=self.consent_for(state['levels']['command_id'])
+            else:
+                consent=paper_release.load()[1]
+            if consent['contract']!=self.r.contract or consent['account_sha256']!=self.r.expected:
+                raise ValueError('PROTECTIVE_RELEASE_SCOPE_MISMATCH')
+            return {'ready':True,'basis':'SIGNED_DEMO_SCOPE_FRESH_BROKER_BOUND_SINGLE_OWNER_REDUCER',
+                    'automatic_exit_executed':False}
+        except Exception as exc:
+            reason=str(exc) if type(exc) is ValueError and str(exc).replace('_','').isalnum() else type(exc).__name__.upper()
+            return {'ready':False,'reason':reason,'automatic_exit_executed':False}
     async def prices_capacity(self,side,query_type,*,return_capacity=False):
         session=self.r.session;fo=session.overseas_futureoption()
         m=importlib.import_module('programgarden_finance.ls.overseas_futureoption.market.o3106.blocks')
         async def read_book():
-            quote=await asyncio.wait_for(fo.market().o3106(body=m.O3106InBlock(symbol=self.r.contract)).req_async(),timeout=5)
+            quote=await asyncio.wait_for(fo.market().o3106(body=m.O3106InBlock(symbol=self.r.contract.ljust(8))).req_async(),timeout=5)
             raw=sdkdict(quote);b=sdkdict(raw.get('block')) or {}
-            if raw.get('status_code')!=200 or raw.get('rsp_cd')!='00000' or b.get('symbol')!=self.r.contract:
+            if raw.get('status_code')!=200 or raw.get('rsp_cd')!='00000' or str(b.get('symbol','')).strip()!=self.r.contract:
                 raise ValueError('EXECUTABLE_BROKER_BOOK_REQUIRED')
             t=str(b.get('hotime',''))
             if not re.fullmatch(r'\d{6}',t):raise ValueError('BROKER_BOOK_CLOCK_REQUIRED')

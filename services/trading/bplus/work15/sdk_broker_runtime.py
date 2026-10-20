@@ -76,6 +76,42 @@ class SDKBrokerRuntime:
         self.rest_tc_crosscheck={'status':'NOT_YET_POLLED','execution_permitted':False}
         self.last_poll=0.;self.expected=os.environ.get('WORK15_EXPECTED_ACCOUNT_SHA256','')
         self.shared_token_hash=None;self.connected=False;self.failure_stage='NOT_STARTED'
+        self.live_market_at=0.;self.live_market_socket=None;self.socket_connected=False
+    def execution_stream_evidence(self):
+        # Historical TC3 reconciliation proves the tested channel capability;
+        # current authenticated OVC on the SAME socket proves present delivery.
+        # Neither a sent-subscription flag nor history alone opens execution.
+        socket=getattr(self.real,'_ws',None)
+        current=(socket is not None and socket is self.live_market_socket
+                 and 0<=time.monotonic()-self.live_market_at<=20
+                 and self.socket_connected
+                 and bool(getattr(self.real,'_connected_event',None)
+                          and self.real._connected_event.is_set()))
+        registered=(self.tc_diagnostic['sdk_registration_requested'] and
+                    self.tc_diagnostic['listener_channels']==['TC1','TC2','TC3'])
+        comparison=self.rest_tc_crosscheck
+        matched=(comparison.get('status')=='TC_BROKER_FILLS_AGREE_RESEARCH_ONLY'
+                 and comparison.get('rest_fill_count',0)>0)
+        ready=bool(current and registered and not self.integrity_fault
+                   and (self.tc_ack or matched))
+        return {'ready':ready,'basis':'CURRENT_SOCKET_OVC_AND_RECONCILED_TC3' if ready else 'STREAM_EVIDENCE_INCOMPLETE',
+                'current_socket_live_data':bool(current),'historical_rest_tc3_matched':bool(matched),
+                'subscription_ack_received':self.tc_ack}
+    def awaiting_owned_claim_ack(self,trade_date):
+        # PG may receive TC3 before its native order-result HTTP arrives.
+        # This is an unresolved claim, NEVER position-ownership proof. Keep
+        # dispatch blocked for a bounded interval rather than latch a false
+        # unowned-position incident. Unknowns are never retried or auto-cleared.
+        if self.paper is None or self.journal.state()['unknown_count']!=1:return False
+        rows=list(self.journal.db.execute("SELECT p.command_id,p.claimed_at,s.trade_date FROM work15_protection_consent p JOIN command c ON c.id=p.command_id JOIN work15_command_scope s ON s.command_id=c.id WHERE p.closed=0 AND c.tr='CIDBT00100' AND c.state='UNKNOWN_RECONCILE_REQUIRED'"))
+        if len(rows)!=1:return False
+        command,at,date=rows[0]
+        if date!=trade_date or not 0<=time.time()-at<=30:return False
+        try:
+            self.paper.consent_for(command)
+            plan=self.journal.entry_risk(command)
+            return plan['contract']==self.contract and plan['quantity']==1
+        except Exception:return False
     def status(self):
         result=dict(self.report)
         result['tc_counts']=dict(self.tc_counts)
@@ -84,6 +120,7 @@ class SDKBrokerRuntime:
         result['entry_execution_owner']='PROGRAMGARDEN'
         result['cloud_entry_order_transport']=False
         result['tc_subscription_acknowledged']=self.tc_ack
+        result['execution_stream_evidence']=self.execution_stream_evidence()
         # These counters reflect persisted contract-filtered broker events, not
         # an SDK subscription ACK and not a verified execution/exit path.
         result['tc_order_stream_evidence']={
@@ -117,6 +154,12 @@ class SDKBrokerRuntime:
         result['execution_permitted']=False
         # Human-readable readiness facts; never an implicit permission grant.
         protection=self.fill_manager.status() if self.fill_manager else {}
+        consent_loaded=False
+        try:
+            from .paper_release import load as load_release
+            consent=load_release()[1]
+            consent_loaded=(consent['contract']==self.contract and consent['account_sha256']==self.expected)
+        except Exception:pass
         result['operational_readiness']={
             'broker_event_transport_observed_historically':bool(
                 self.tc_store.summary()['counts']['TC3']) if hasattr(self,'tc_store') else False,
@@ -125,7 +168,7 @@ class SDKBrokerRuntime:
                 self.snapshot and self.snapshot.get('verified')),
             'no_pending_orders_reported':protection.get('status')=='FLAT_CONFIRMED',
             'protection_dispatch_attested':protection.get('exit_transport_ready') is True,
-            'signed_operator_release_loaded':False,
+            'signed_operator_release_loaded':bool(consent_loaded),
             'model_entry_approval_attested':False,
             'entry_deploy_lock_active':os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')=='1',
             'journal_kill_latched':self.journal.state()['kill'] if self.journal else True,
@@ -166,6 +209,7 @@ class SDKBrokerRuntime:
         self.report={'status':'CONNECTED_READ_ONLY','blockers':['BROKER_INITIAL_RECONCILIATION_PENDING']}
     async def connect_tc(self):
         self.tc_ack=False
+        self.live_market_at=0.;self.live_market_socket=None;self.socket_connected=False
         self.tc_diagnostic.update(callback_count=0,ack_candidate_count=0,last_response_code=None,
                                   last_header_tr_type=None,last_header_tr_cd=None,last_body_present=None,
                                   sdk_registration_requested=False,listener_channels=[])
@@ -211,6 +255,24 @@ class SDKBrokerRuntime:
         # separately; never turn this into tc_ack or trade permission.
         self.tc_diagnostic['sdk_registration_requested']=bool(
             getattr(self.real,'_tc123_connect',False))
+        # This is health evidence only, never AI input or an order. Reuse the
+        # existing authenticated SDK websocket; no session/worker/login added.
+        if hasattr(self.real,'OVC'):
+            async def market_health(response):
+                try:
+                    b=asdict(getattr(response,'body',None)) or {}
+                    if str(b.get('symbol','')).strip()!=self.contract:return
+                    at=datetime.strptime(str(b['kordate'])+str(b['kortm']),'%Y%m%d%H%M%S').replace(tzinfo=ZoneInfo('Asia/Seoul')).astimezone(timezone.utc)
+                    age=(datetime.now(timezone.utc)-at).total_seconds()
+                    price=float(b['curpr'])
+                    if not 0<=age<=5 or not math.isfinite(price) or price<=0 or price*4!=round(price*4):return
+                    self.live_market_socket=getattr(self.real,'_ws',None)
+                    self.live_market_at=time.monotonic()
+                except (ValueError,TypeError,KeyError):return
+            channel=self.real.OVC()
+            channel.on_ovc_message(market_health)
+            channel.add_ovc_symbols([self.contract.ljust(8)])
+
     async def poll(self):
         self.failure_stage='POLL_TOKEN_CHECK'
         if self.snapshot:self.snapshot['verified']=False
@@ -322,7 +384,8 @@ class SDKBrokerRuntime:
         if len(cash)!=1 or not math.isfinite(float(cash[0].get('EvalAssetAmt',0))) or float(cash[0].get('EvalAssetAmt',0))<=0:
             errors.append('BROKER_POSITIVE_USD_EQUITY_NOT_REPORTED')
         if elapsed>15:errors.append('BROKER_COLLECTION_WINDOW_TOO_WIDE')
-        if not await self.real.is_connected():
+        self.socket_connected=await self.real.is_connected()
+        if not self.socket_connected:
             self.tc_ack=False;errors.append('BROKER_TC_SOCKET_DISCONNECTED')
         # Read-only REST-vs-TC execution comparison. Empty on both sides is
         # *not* evidence that the stream delivers events. Never grant ACK,
@@ -361,10 +424,12 @@ class SDKBrokerRuntime:
                 'NO_EXECUTIONS_OBSERVED_STREAM_UNPROVEN',
                 'TC_BROKER_FILLS_AGREE_RESEARCH_ONLY')
             and not errors)
+        stream_ready=self.execution_stream_evidence()['ready']
+        ackless_rest_observation=ackless_rest_observation and not stream_ready
         # Historical persisted TC3 receipts corroborate REST history, but do
         # not attest continuity of the websocket following service restart.
         # Observer-only: snapshot and order/exit dispatch gates stay closed.
-        if not self.tc_ack and not ackless_rest_observation:
+        if not stream_ready and not ackless_rest_observation:
             errors.append('BROKER_TC_SUBSCRIPTION_ACK_MISSING')
         if self.integrity_fault:errors.append('BROKER_TC_INTEGRITY_FAULT_LATCHED')
         # A broker position not represented by a recorded, authorized entry
@@ -374,7 +439,9 @@ class SDKBrokerRuntime:
             self.journal.state()['unknown_count']>0 or
             not any(row[0] for row in self.journal.db.execute(
                 "SELECT broker_id FROM command WHERE tr='CIDBT00100' AND broker_id IS NOT NULL")))
-        if unexpected_position:
+        if unexpected_position and self.awaiting_owned_claim_ack(date):
+            errors.append('OWNED_ENTRY_CLAIM_AWAITING_NATIVE_ORDER_ID')
+        elif unexpected_position:
             self.integrity_fault=True
             self.journal.latch()
             errors.append('BROKER_POSITION_WITHOUT_TRACKED_ENTRY')

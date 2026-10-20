@@ -4,7 +4,8 @@ Never creates/activates a paper release, generates a signing key or sends an
 order. A known-error recovery request itself verifies live broker-flat first.
 """
 import sys
-import getpass,hashlib,json,os,pathlib,re,subprocess,time,urllib.request,urllib.error,pwd
+import getpass,hashlib,json,os,pathlib,re,subprocess,time,urllib.request,urllib.error,pwd,secrets
+from datetime import datetime,timezone,timedelta
 from importlib.metadata import version
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
@@ -51,7 +52,15 @@ def main():
                    and set(broker.get('blockers',[])) <= {
                        'BROKER_RUNTIME_FILENOTFOUNDERROR','BROKER_RUNTIME_SHARED_DEMO_TOKEN_FILE_MISSING'}
                    and bool(broker.get('blockers')))
-    if before.get('protective_exit_executor')!='NOT_CONNECTED' and not never_started:
+    observed_at=broker.get('observed_at','')
+    try:age=(datetime.now(timezone.utc)-datetime.fromisoformat(observed_at)).total_seconds()
+    except (ValueError,TypeError):age=9999
+    ackless_flat=(broker.get('status')=='REST_ONLY_ACKLESS_OBSERVING'
+                  and broker.get('protection',{}).get('status')=='FLAT_CONFIRMED'
+                  and broker.get('unknown_commands')==0 and 0<=age<=15
+                  and len(broker.get('tr_results',{}))==4
+                  and all(v.get('verified') is True for v in broker['tr_results'].values()))
+    if before.get('protective_exit_executor')!='NOT_CONNECTED' and not never_started and not ackless_flat:
         if (broker.get('status')!='BROKER_EVIDENCE_VERIFIED'
             or broker.get('protection',{}).get('status')!='FLAT_CONFIRMED'
             or broker.get('unknown_commands',1)!=0):
@@ -93,6 +102,8 @@ def main():
         +shared_setting+'ReadWritePaths="'+str(receiver_dir)+'"\n')
     extra='Environment="WORK15_BROKER_READ_RUNTIME=1" "WORK15_ENTRY_DEPLOY_LOCK=1"\n'
     if expected:extra+='Environment="WORK15_EXPECTED_ACCOUNT_SHA256='+expected+'"\n'
+    operator_env=runtime_dir/'work15_operator.env'
+    if operator_env.exists():extra+='EnvironmentFile="'+str(operator_env)+'"\n'
     dropin('work15-ai',extra+shared_setting+'ReadWritePaths="'+str(runtime_dir)+'"\n')
     shell('systemctl','daemon-reload')
     shell('systemctl','restart','work15-shadow-receiver')
@@ -144,6 +155,104 @@ def main():
         keep=('event','status','reason','contract','start_at','end_at','messages','dual_clock_checked_messages','sum_trdq','totq_delta','differences','blockers','http_status','stream_fault_reasons','source','shared_token_file','ovc_primary_enabled','error_class','file_role','file_path','errno')
         print('RECEIVER',json.dumps({k:r[k] for k in keep if k in r}),flush=True)
     print('ORDERS_SENT_BY_DEPLOYMENT=0; EXISTING_RESEARCH_SERVICES_AND_CONTEST_LINK_PRESERVED')
+    if '--activate-approved-demo' in sys.argv:
+        activate_approved_demo(request,ai_env,runtime_dir,identity)
+
+
+def activate_approved_demo(request,previous_env,runtime_dir,identity):
+    """Operator-invoked final transition for the explicitly approved DEMO scope.
+
+    Running the activation flag is the local operator signing action. It does
+    not create a signal or transmit a test order. Every real entry still uses
+    PG Claim + current model/broker/risk evidence and single-owner journal.
+    """
+    from services.trading.bplus.work15 import paper_release
+    _,state=request('/v1/operations/status');broker=state.get('broker_runtime',{})
+    if (broker.get('status')!='BROKER_EVIDENCE_VERIFIED'
+        or broker.get('protection',{}).get('status')!='FLAT_CONFIRMED'
+        or broker.get('unknown_commands')!=0
+        or not broker.get('execution_stream_evidence',{}).get('ready')):
+        raise RuntimeError('ACTIVATION_REQUIRES_CURRENT_VERIFIED_FLAT_AND_STREAM')
+    if state.get('control',{}).get('workflow_active') is not False:
+        raise RuntimeError('ACTIVATE_WHILE_PG_STOPPED_THEN_START_EXISTING_WORKFLOW')
+    _,diag=request('/v1/programgarden/diagnostics')
+    if diag.get('circuit_state'):raise RuntimeError('ACTIVATION_CIRCUIT_STILL_OPEN')
+    if (diag.get('model_release_status')!='ACTIVE'
+        or not diag.get('model_release_id')
+        or not re.fullmatch('[0-9a-f]{64}',str(diag.get('model_release_hash','')))):
+        raise RuntimeError('ACTIVE_FROZEN_MODEL_IDENTITY_REQUIRED')
+    if diag.get('inference_present') is not True or diag.get('inference_blockers'):
+        raise RuntimeError('FROZEN_MODEL_RUNTIME_INPUT_NOT_READY_ENTRY_LOCK_RETAINED')
+    account=previous_env.get('WORK15_EXPECTED_ACCOUNT_SHA256','')
+    if not re.fullmatch('[0-9a-f]{64}',account):raise RuntimeError('EXISTING_ACCOUNT_HASH_REQUIRED')
+    current=environment('work15-ai');secret=current.get('WORK15_OPERATOR_SIGNING_KEY','')
+    if not secret:secret=secrets.token_urlsafe(48)
+    if len(secret)<32:raise RuntimeError('OPERATOR_SIGNING_KEY_INVALID')
+    now=datetime.now(timezone.utc)
+    consent=dict(scope='LS_DEMO_ONLY',project_id=paper_release.PROJECT,contract='MNQZ26',max_quantity=1,
+        entry_owner='PROGRAMGARDEN',account_sha256=account,
+        model_release_id=diag['model_release_id'],model_release_hash=diag['model_release_hash'],
+        not_before=now.isoformat(),expires_at=(now+timedelta(hours=24)).isoformat(),
+        allow_entries=True,allow_protection=True,max_entry_commands=1000)
+    document={'consent':consent,'signature':paper_release.sign(consent,secret)}
+    paper_release.verify(document,secret)
+    release=runtime_dir/'work15_approved_demo_release.json';envfile=runtime_dir/'work15_operator.env'
+    def private_write(path,data,*,uid=0,gid=0):
+        if path.is_symlink():raise RuntimeError('OPERATOR_FILE_SYMLINK_REFUSED')
+        import tempfile
+        fd,tmp=tempfile.mkstemp(dir=path.parent,prefix='.approved_demo_')
+        try:
+            os.fchmod(fd,0o600);os.fchown(fd,uid,gid)
+            with os.fdopen(fd,'w') as f:f.write(data);f.flush();os.fsync(f.fileno())
+            os.replace(tmp,path)
+        finally:
+            if os.path.exists(tmp):os.unlink(tmp)
+    private_write(release,json.dumps(document,sort_keys=True),uid=identity.pw_uid,gid=identity.pw_gid)
+    private_write(envfile,'WORK15_OPERATOR_SIGNING_KEY='+json.dumps(secret)+'\nWORK15_PAPER_RELEASE_FILE='+json.dumps(str(release))+'\n')
+    dropin=pathlib.Path('/etc/systemd/system/work15-ai.service.d/work15-operational-wiring.conf')
+    config=dropin.read_text()
+    # First load the signed scope under the existing entry lock.
+    if 'EnvironmentFile="'+str(envfile)+'"' not in config:config+='EnvironmentFile="'+str(envfile)+'"\n'
+    dropin.write_text(config);shell('systemctl','daemon-reload');shell('systemctl','restart','work15-ai')
+    ready=False
+    for n in range(90):
+        time.sleep(1)
+        if n%20==0:print('WAITING_FOR_BOUND_DEMO_REDUCER',n,flush=True)
+        try:
+            _,s=request('/v1/operations/status');b=s.get('broker_runtime',{})
+            ready=(b.get('status')=='BROKER_EVIDENCE_VERIFIED'
+                and b.get('protection',{}).get('status')=='FLAT_CONFIRMED'
+                and b.get('protection',{}).get('exit_transport_ready') is True
+                and b.get('unknown_commands')==0)
+            if ready:break
+        except (urllib.error.URLError,TimeoutError):continue
+    if not ready:raise RuntimeError('SIGNED_DEMO_REDUCER_NOT_READY_ENTRY_LOCK_RETAINED')
+    # Final local activation; journal kill remains until a real Claim's signed
+    # operational admission rearms it. No direct SQL latch reset or fake ACK.
+    if 'WORK15_ENTRY_DEPLOY_LOCK=1' not in config:raise RuntimeError('EXPECTED_ENTRY_LOCK_CONFIGURATION_REQUIRED')
+    config=config.replace('WORK15_ENTRY_DEPLOY_LOCK=1','WORK15_ENTRY_DEPLOY_LOCK=0')
+    dropin.write_text(config);shell('systemctl','daemon-reload');shell('systemctl','restart','work15-ai')
+    print('DEMO_OPERATOR_RELEASE_INSTALLED: MNQZ26 MAX_POSITION=1 ENTRY_OWNER=PROGRAMGARDEN VALID_HOURS=24',flush=True)
+    print('ENTRY_DEPLOY_LOCK=0; JOURNAL_REARM_ONLY_BY_SIGNED_CLAIM; NO_TEST_ORDER_SENT',flush=True)
+    for n in range(90):
+        time.sleep(1)
+        try:
+            _,s=request('/v1/operations/status');_,signal=request('/v1/programgarden/signal')
+            b=s.get('broker_runtime',{})
+            if (b.get('status')=='BROKER_EVIDENCE_VERIFIED'
+                and b.get('protection',{}).get('exit_transport_ready') is True
+                and set(s.get('blockers',[])) <= {'PG_LEASE_INACTIVE'}):
+                print('FINAL_DEMO_STATE',json.dumps({'status':s.get('status'),'blockers':s.get('blockers'),
+                    'control':s.get('control'),'stream':b.get('execution_stream_evidence'),
+                    'protection':b.get('protection'),'signal':signal.get('signal'),
+                    'signal_status':signal.get('status'),'signal_reason':signal.get('reason'),
+                    'paper_blocker':signal.get('paper_blocker')},ensure_ascii=False),flush=True)
+                return
+        except (urllib.error.URLError,TimeoutError):continue
+    # Revert just the entry activation if readiness cannot be regained.
+    dropin.write_text(config.replace('WORK15_ENTRY_DEPLOY_LOCK=0','WORK15_ENTRY_DEPLOY_LOCK=1'))
+    shell('systemctl','daemon-reload');shell('systemctl','restart','work15-ai')
+    raise RuntimeError('FINAL_BROKER_NOT_READY_ENTRY_LOCK_RESTORED')
 
 if __name__=='__main__':
     try:main()

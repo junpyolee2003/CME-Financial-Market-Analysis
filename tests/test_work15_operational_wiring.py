@@ -70,8 +70,8 @@ class FillTests(unittest.TestCase):
             j.pin_entry_risk(cmd,plan());j.stage(cmd,'CIDBT00100',{'test':'entry'});j.mark_uncertain(cmd);j.record_reply(cmd,'broker-1')
             f=FillProtection(j,'MNQZ26')
             position=dict(IsuCodeVal='MNQZ26',BalQty=1,BnsTpCode='2',PchsPrc=100.,PosNo='position-1')
-            order=dict(IsuCodeVal='MNQZ26',OvrsFutsOrdNo='broker-1',OrdQty=1,ExecQty=1,CancQty=0,RjtQty=0)
-            remote=dict(IsuCodeVal='MNQZ26',OvrsFutsOrdNo='broker-1',ExecQty=1,AbrdFutsExecPrc=100.)
+            order=dict(OrdDt='20261019',IsuCodeVal='MNQZ26',OvrsFutsOrdNo='broker-1',OrdQty=1,ExecQty=1,CancQty=0,RjtQty=0)
+            remote=dict(OrdDt='20261019',IsuCodeVal='MNQZ26',OvrsFutsOrdNo='broker-1',ExecQty=1,AbrdFutsExecPrc=100.)
             self.assertEqual(f.reconcile([position],[order],[remote])['status'],'POSITION_FILL_PLAN_NOT_UNIQUELY_RECONCILED')
             body=dict(svc_id='CH01',ordr_no='broker-1',ccls_no='fill-1',ccls_dt='20261019',ordr_dt='20261019',
                       is_cd='MNQZ26',s_b_ccd='2',ccls_q='1',ccls_prc='100.00')
@@ -117,11 +117,12 @@ class PaperOwnershipTests(unittest.TestCase):
                 outer.sent.append((self.tr,self.body.model_dump(mode='python')))
                 return SimpleNamespace(status_code=200,rsp_cd='00000',block2=SimpleNamespace(OvrsFutsOrdNo='remote-'+str(len(outer.sent))))
         class Session:
+            token_manager=SimpleNamespace(paper_trading=True)
             def overseas_futureoption(self):return self
             def order(self):return self
             def CIDBT00100(self,body):return Request('NEW',body)
             def CIDBT01000(self,body):return Request('CANCEL',body)
-        self.r=SimpleNamespace(journal=self.j,session=Session(),contract='MNQZ26',expected='b'*64,
+        self.r=SimpleNamespace(report={'status':'BROKER_EVIDENCE_VERIFIED'},execution_stream_evidence=lambda:{'ready':True},journal=self.j,session=Session(),contract='MNQZ26',expected='b'*64,
             snapshot={'verified':True,'trade_date':'20261019','quote':MASTER,'at':datetime.now(UTC).isoformat(),'rows':{
                 'CIDBQ03000':[{'CrcyObjCode':'TOT(USD)','EvalAssetAmt':10000.}],
                 'CIDBQ01500':[],'CIDBQ01800':[],'CIDBQ02400':[]}},
@@ -145,6 +146,16 @@ class PaperOwnershipTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'UNKNOWN_COMMAND|ENTRY_BUDGET'):
             self.claim()
         self.assertEqual(self.sent,[])
+    def test_claim_before_native_ack_stays_unknown_and_has_bounded_owned_grace(self):
+        from services.trading.bplus.work15.sdk_broker_runtime import SDKBrokerRuntime
+        self.claim()
+        runtime=SDKBrokerRuntime(self.root);runtime.journal=self.j;runtime.paper=self.p
+        self.assertTrue(runtime.awaiting_owned_claim_ack('20261019'))
+        self.assertFalse(runtime.awaiting_owned_claim_ack('20261020'))
+        self.j.db.execute('UPDATE work15_protection_consent SET claimed_at=claimed_at-31')
+        self.assertFalse(runtime.awaiting_owned_claim_ack('20261019'))
+        self.assertEqual(self.j.state()['unknown_count'],1)
+        self.assertEqual(self.sent,[])
     def test_stop_during_claim_check_never_reserves(self):
         with self.assertRaisesRegex(ValueError,'CONTROL_OR_MODEL_CHANGED'):
             asyncio.run(self.p.claim(self.c,still_current=lambda:False))
@@ -155,8 +166,8 @@ class PaperOwnershipTests(unittest.TestCase):
         self.f.capture_tc3(dict(svc_id='CH01',ordr_no='entry-1',ccls_no='fill-1',ccls_dt='20261019',ordr_dt='20261019',
             is_cd='MNQZ26',s_b_ccd='2',ccls_q='1',ccls_prc='100.00'))
         positions=[dict(IsuCodeVal='MNQZ26',BalQty=1,BnsTpCode='2',PchsPrc=100.,PosNo='p1')]
-        orders=[dict(IsuCodeVal='MNQZ26',OvrsFutsOrdNo='entry-1',OrdQty=1,ExecQty=1,CancQty=0,RjtQty=0)]
-        fills=[dict(IsuCodeVal='MNQZ26',OvrsFutsOrdNo='entry-1',OrdDt='20261019',ExecQty=1,AbrdFutsExecPrc=100.)]
+        orders=[dict(OrdDt='20261019',IsuCodeVal='MNQZ26',OvrsFutsOrdNo='entry-1',OrdQty=1,ExecQty=1,CancQty=0,RjtQty=0)]
+        fills=[dict(OrdDt='20261019',IsuCodeVal='MNQZ26',OvrsFutsOrdNo='entry-1',ExecQty=1,AbrdFutsExecPrc=100.)]
         self.r.snapshot['rows'].update(CIDBQ01500=positions,CIDBQ01800=orders,CIDBQ02400=fills)
         self.f.reconcile(positions,orders,fills);self.p.prices_capacity=AsyncMock(return_value=89.75)
         asyncio.run(self.p.supervise_once())
@@ -167,7 +178,7 @@ class PaperOwnershipTests(unittest.TestCase):
         self.assertEqual(len(self.sent),1)
     def test_stop_cancels_only_confirmed_unfilled_owned_entry(self):
         self.claim();self.j.record_reply(self.c.command_id,'entry-1')
-        pending=[dict(IsuCodeVal='MNQZ26',OvrsFutsOrdNo='entry-1',OrdQty=1,ExecQty=0,CancQty=0,RjtQty=0)]
+        pending=[dict(OrdDt='20261019',IsuCodeVal='MNQZ26',OvrsFutsOrdNo='entry-1',OrdQty=1,ExecQty=0,CancQty=0,RjtQty=0)]
         self.r.snapshot['rows']['CIDBQ01800']=pending;self.f.reconcile([],pending,[])
         asyncio.run(self.p.supervise_once())
         self.assertEqual(self.sent[0][0],'CANCEL')

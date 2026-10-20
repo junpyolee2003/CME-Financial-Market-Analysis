@@ -165,4 +165,10 @@ class FillProtection:
         start=self.db.execute('SELECT confirmed_at FROM work15_protection_started WHERE command_id=?',(x['command_id'],)).fetchone()
         if start and time.time()-start[0]>=x['horizon_minutes']*60:return 'HORIZON_FROM_CONFIRMED_RECEIPT'
         return None
-    def status(self):return dict(self.last)
+    def status(self):
+        result=dict(self.last)
+        provider=getattr(self,'transport_readiness',None)
+        proof=provider() if callable(provider) else {'ready':False}
+        result['exit_transport_ready']=proof.get('ready') is True
+        result['exit_transport_evidence']=proof
+        return result
