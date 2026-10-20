@@ -153,7 +153,11 @@ class SDKBrokerRuntime:
         result['protective_dispatch']=self.paper.status if self.paper else 'NOT_CONNECTED'
         result['execution_permitted']=False
         # Human-readable readiness facts; never an implicit permission grant.
-        protection=self.fill_manager.status() if self.fill_manager else {}
+        # FastAPI serves this synchronous status route in a worker thread.
+        # The broker journal/TC receipt SQLite connections belong to the
+        # asynchronous broker owner thread. Read the last published snapshot,
+        # never invoke a SQLite-backed provider here.
+        protection=result.get('protection',{})
         consent_loaded=False
         try:
             from .paper_release import load as load_release
@@ -162,7 +166,8 @@ class SDKBrokerRuntime:
         except Exception:pass
         result['operational_readiness']={
             'broker_event_transport_observed_historically':bool(
-                self.tc_store.summary()['counts']['TC3']) if hasattr(self,'tc_store') else False,
+                self.rest_tc_crosscheck.get('status')=='TC_BROKER_FILLS_AGREE_RESEARCH_ONLY'
+                and self.rest_tc_crosscheck.get('rest_fill_count',0)>0),
             'current_tc_ack':self.tc_ack,
             'current_broker_snapshot_verified':bool(
                 self.snapshot and self.snapshot.get('verified')),
@@ -171,7 +176,7 @@ class SDKBrokerRuntime:
             'signed_operator_release_loaded':bool(consent_loaded),
             'model_entry_approval_attested':False,
             'entry_deploy_lock_active':os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')=='1',
-            'journal_kill_latched':self.journal.state()['kill'] if self.journal else True,
+            'journal_kill_latched':result.get('journal_kill_latched',True),
             'execution_permitted':False}
         result['shared_token_file']=str(self.token_path)
         if self.last_poll and time.monotonic()-self.last_poll>30:
@@ -470,7 +475,8 @@ class SDKBrokerRuntime:
             'tr_results':summaries,'observed_at':self.snapshot['at'],
             'protection':self.fill_manager.status(),
             'broker_confirmed_managed_order_count':len([1 for number,scope in self.journal.db.execute("SELECT c.broker_id,s.trade_date FROM command c JOIN work15_command_scope s ON s.command_id=c.id WHERE c.state='ACK_NOT_FILL'") if (scope,number) in remote_orders]) if not errors else None,
-            'unknown_commands':self.journal.state()['unknown_count']}
+            'unknown_commands':self.journal.state()['unknown_count'],
+            'journal_kill_latched':self.journal.state()['kill']}
     async def run(self):
         try:
             while True:
