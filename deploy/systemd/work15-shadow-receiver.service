@@ -14,6 +14,9 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
+# SQLite chart staging requires a writable directory despite ProtectSystem=strict.
+# Scope the exception to this research-data directory only.
+ReadWritePaths=/home/junpyo_lee2003/CME-Financial-Market-Analysis/data/runtime/competition2026
 UMask=0077
 
 [Install]
