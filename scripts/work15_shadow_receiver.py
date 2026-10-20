@@ -68,8 +68,22 @@ async def primary_observation(candidate,contract,token):
     except Exception as exc:
         # Never emit remote response bodies, raw exceptions, tokens or identifiers.
         # A stage name and exception class make diagnostics actionable without secrets.
+        # Emit only known static validation codes from our own module, never
+        # arbitrary upstream HTTP/SDK exception strings or response bodies.
+        safe_codes={
+            'MNQ_CME_MASTER_MISMATCH','MNQ_MASTER_TICK_MISMATCH',
+            'MNQ_MASTER_TICK_FORMAT_INVALID','MNQ_LISTED_EXPIRY_MISMATCH',
+            'MNQ_LISTED_EXPIRY_FORMAT_INVALID','MNQ_FINAL_TRADE_DATE_FORMAT_INVALID',
+            'MNQ_EXPIRY_OR_ROLL_REQUIRES_REVIEW','MNQ_MASTER_STALE',
+            'EXACT_MNQ_REQUIRED','COMPLETE_OVC_MINUTE_REQUIRED',
+            'OVC_MINUTE_BOUNDARY_INVALID','OVC_MINUTE_NOT_FRESH',
+            'OVC_DUAL_CLOCK_CHECKS_INCOMPLETE','OVC_VOLUME_CONTINUITY_REQUIRED',
+            'OVC_SEALED_MINUTE_CONFLICT','MNQ_MASTER_READ_FAILED',
+            'AI_RECEIVER_AUTH_NOT_CONFIGURED',
+        }
+        reason=str(exc) if type(exc) is ValueError and str(exc) in safe_codes else 'PRIMARY_RECEIVER_FAILED'
         print(json.dumps({'event':'OVC_PRIMARY_INGEST','status':'BLOCKED',
-                          'reason':'PRIMARY_RECEIVER_FAILED','failure_stage':stage,
+                          'reason':reason,'failure_stage':stage,
                           'error_class':type(exc).__name__,'execution_permitted':False}),flush=True)
     finally:
         if outbox:outbox.close()
