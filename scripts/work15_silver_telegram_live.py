@@ -81,6 +81,14 @@ async def main(args):
         dialog_total+=1
         username=getattr(d.entity,'username',None)
         if username:dialogs[str(username).lower()]=d.entity
+    if args.list_groups:
+        from telethon.tl.types import User
+        groups=[]
+        async for d in client.iter_dialogs(limit=None):
+            if d.is_group:
+                groups.append({'title':d.name,'peer_id':str(utils.get_peer_id(d.entity))})
+        print(json.dumps({'status':'GROUPS_LISTED','groups':groups},ensure_ascii=False))
+        await client.disconnect();db.close();return
     available={name:dialogs[name.lower()] for name in CHANNELS if name.lower() in dialogs}
     group=None
     if args.group_id:
@@ -106,7 +114,9 @@ async def main(args):
             sender=await event.get_sender()
             if getattr(sender,'username','').lower()!='cme_silver_alert_bot':return
             if '(테스트)' in body or '채널 상태' in body:return
-            matches=re.findall(r'https://t\\.me/([A-Za-z0-9_]+)/([1-9][0-9]*)',body)
+            links=re.findall(r'https://t\\.me/[A-Za-z0-9_]+/[1-9][0-9]*',body)
+            links += [e.url for e in (event.message.entities or []) if getattr(e,'url',None)]
+            matches=[m.groups() for url in links if (m:=re.fullmatch(r'https://t\\.me/([A-Za-z0-9_]+)/([1-9][0-9]*)',url))]
             recognized=[(ch,mid) for ch,mid in matches if ch.lower() in {x.lower() for x in CHANNELS}]
             if len(recognized)!=1:return
             name=next(x for x in CHANNELS if x.lower()==recognized[0][0].lower())
@@ -142,5 +152,6 @@ if __name__=='__main__':
     p.add_argument('--db',default=str(Path.home()/'mnq-research/silver-news-queue.sqlite'))
     p.add_argument('--login',action='store_true')
     p.add_argument('--group-id',help='Telegram signed peer ID of the existing competition group (no automatic joins)')
+    p.add_argument('--list-groups',action='store_true',help='Print group titles and IDs only; no messages or credentials')
     a=p.parse_args()
     asyncio.run(main(a))
