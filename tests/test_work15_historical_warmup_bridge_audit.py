@@ -19,5 +19,7 @@ class HistoricalBridgeAuditTest(unittest.TestCase):
             self.assertFalse(result['execution_permitted'])
             self.assertTrue(all(not x['verified'] for x in result['hypotheses']))
             self.assertEqual(len(result['hypotheses']),3)
+            self.assertTrue(all('session_by_label_policy' in x for x in result['hypotheses']))
+            self.assertTrue(all('regular_session_fraction' in x['session_by_label_policy']['START'] for x in result['hypotheses']))
 
 if __name__=='__main__':unittest.main()
