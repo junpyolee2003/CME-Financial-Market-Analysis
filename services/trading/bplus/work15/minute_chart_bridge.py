@@ -5,7 +5,7 @@ from services.trading.bplus.integration.ls_research import normalize_ls
 
 KEYS=("open","high","low","close","volume")
 
-def crosscheck(candidate, chart_rows, *, contract, received_at):
+def crosscheck(candidate, chart_rows, *, contract, received_at, max_age_seconds=60):
     """Compare matching normalized chart bar; return unverified evidence, never a Work15 observation."""
     def blocked(reason):
         return {"status":"BLOCKED","reason":reason,"execution_permitted":False}
@@ -17,7 +17,8 @@ def crosscheck(candidate, chart_rows, *, contract, received_at):
         return blocked("NAIVE_RECEIPT")
     received_at=received_at.astimezone(timezone.utc)
     end=datetime.fromisoformat(candidate["end_at"]).astimezone(timezone.utc)
-    if not 0<=(received_at-end).total_seconds()<=60:
+    if max_age_seconds not in (60,120):return blocked('INVALID_DIAGNOSTIC_WINDOW')
+    if not 0<=(received_at-end).total_seconds()<=max_age_seconds:
         return blocked("NONCONTEMPORANEOUS_CHART")
     if len(chart_rows)>180 or not isinstance(chart_rows,list):
         return blocked("INVALID_CHART")
@@ -44,9 +45,18 @@ def crosscheck(candidate, chart_rows, *, contract, received_at):
         differences={k: {"ovc":candidate[k],"chart":row[k]} for k in KEYS
                      if Decimal(str(row[k]))!=Decimal(str(candidate[k]))}
         if differences:
+            ovc_volume=Decimal(str(candidate['volume']))
+            chart_volume=Decimal(str(row['volume']))
+            price_fields=[k for k in ('open','high','low','close') if k in differences]
+            classification=('PRICE_AND_VOLUME_MISMATCH' if price_fields and 'volume' in differences
+                            else 'PRICE_MISMATCH' if price_fields else 'VOLUME_ONLY_MISMATCH')
             return {"status":"BLOCKED","reason":"OVC_CHART_OHLCV_MISMATCH",
                     "contract":contract,"bar_close_time_utc":end.isoformat(),
-                    "differences":differences,"execution_permitted":False}
+                    "differences":differences,
+                    "comparison_class":classification,
+                    "volume_delta_chart_minus_ovc":str(chart_volume-ovc_volume),
+                    "diagnostic_window_seconds":max_age_seconds,
+                    "execution_permitted":False}
         return {"status":"MATCHED_RESEARCH_ONLY","contract":contract,
                 "bar_close_time_utc":end.isoformat(),
                 "chart_clock_policy":row["clock_policy"],
