@@ -74,11 +74,19 @@ def run(history,chart,journal,assets):
     'trailing_complete_m15':trailing,'journal_news':len(news),'causal_supported_news':len(observations),
     'news_count_60m':live['news_count'],'news_coverage_fj':bool(live['coverage_fj']),
     'macro_observations':len(macros),'macro_used_by_PN':False,
-    'raw_model_values':prediction[0].tolist(),'not_live_decision':True}
+    'raw_model_values':prediction[0].tolist(),
+    'research_signal':research_signal(models,cid,row,prediction),'not_live_decision':True}
   except (ValueError,TypeError,KeyError,AttributeError,IndexError) as exc:
    attempts.append({'case_id':cid,'status':'PREDICTION_FAILED','error_type':type(exc).__name__})
  return {**base,**meta,'reason':'NO_EXECUTABLE_PN_CASE','decision_at_utc':at.isoformat(),
          'trailing_complete_m15':trailing,'cases_examined':len(candidates),'examples':attempts[:8]}
+
+def research_signal(models,case_id,row,prediction):
+ try:
+  signal=models.signal(case_id,row,prediction)
+  return {**signal,'mode':'RESEARCH_ONLY','order_intent_created':False,'execution_permitted':False}
+ except (ValueError,KeyError,TypeError,AttributeError,IndexError,OverflowError):
+  return {'status':'SIGNAL_CALCULATION_BLOCKED','execution_permitted':False,'order_intent_created':False}
 
 if __name__=='__main__':
  p=argparse.ArgumentParser()
