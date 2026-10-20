@@ -73,13 +73,19 @@ async def main(args):
     client=TelegramClient(StringSession(session),api_id,api_hash,auto_reconnect=True)
     await client.connect()
     if not await client.is_user_authorized():raise RuntimeError('TELEGRAM_SESSION_UNAUTHORIZED')
-    dialogs={str(d.entity.username).lower():d.entity for d in await client.get_dialogs()
-             if getattr(d.entity,'username',None)}
+    # Enumerate *all* dialogs, rather than relying on the API's default page.
+    # Do not auto-join channels: membership remains an operator action.
+    dialogs={}
+    dialog_total=0
+    async for d in client.iter_dialogs(limit=None):
+        dialog_total+=1
+        username=getattr(d.entity,'username',None)
+        if username:dialogs[str(username).lower()]=d.entity
     available={name:dialogs[name.lower()] for name in CHANNELS if name.lower() in dialogs}
-    print(json.dumps({'status':'TELEGRAM_READ_ONLY_CONNECTED','joined_channels':list(available),
+    print(json.dumps({'status':'TELEGRAM_READ_ONLY_CONNECTED','joined_channels':list(available),'dialog_count':dialog_total,
          'unavailable_channels':[x for x in CHANNELS if x not in available],
          'work15_mode':'SHADOW_NEWS_ONLY','orders_enabled':False}))
-    if not available:raise RuntimeError('NO_JOINED_NEWS_CHANNELS')
+    if not available:raise RuntimeError('NO_JOINED_NEWS_CHANNELS: join news channels in Telegram using the same account, then rerun')
     by_id={utils.get_peer_id(e):name for name,e in available.items()}
     @client.on(events.NewMessage(chats=list(available.values())))
     async def receive(event):
