@@ -13,6 +13,7 @@ from services.trading.bplus.work15.features import minute_features,SERIES
 from services.trading.bplus.work15.news_live_features import make_news_features
 from services.trading.bplus.work15.inference import FrozenModels
 from scripts.work15_o3103_daily_research_context import attach_daily_context
+from scripts.work15_pmn_work13_historical_extra_context import extras_at
 from services.trading.bplus.work12.data import resample_complete
 
 def run(history,chart,journal,assets,cache):
@@ -53,8 +54,8 @@ def run(history,chart,journal,assets,cache):
    feature_additions[name+field]=value
    feature_additions['macro_'+record['series']+'_'+field]=value
  row=pd.concat([row,pd.DataFrame(feature_additions,index=row.index)],axis=1).copy()
- # Historical-only extra series are excluded without an enabled receipt-causal refresh.
- # Do not construct their four model fields from static snapshots.
+ extra_fields,extra_metadata=extras_at(at)
+ row=pd.concat([row,pd.DataFrame(extra_fields,index=row.index)],axis=1).copy()
  # News is read-only and available-at bounded.
  with sqlite3.connect('file:'+str(Path(journal).resolve())+'?mode=ro',uri=True) as db:
   news=[json.loads(v) for (v,) in db.execute("SELECT payload FROM entries WHERE key LIKE 'obs:news:%'")]
@@ -75,13 +76,8 @@ def run(history,chart,journal,assets,cache):
    c.get('effective_variant') not in ('original','restricted_first','restricted_vintage')) or
    (family=='PMN' and c.get('work')=='work13'))]
   # These use unverified macro proxies and must never generate trading intents.
-  if family=='PMN':
-   results[family]={'status':'EXCLUDED_FROM_AUTOMATED_INFERENCE',
-    'reason':'FROZEN_WORK13_PMN_REQUIRES_10_HISTORICAL_ONLY_MACRO_SERIES',
-    'excluded_series':['DGS10','DGS2','VIXCLS','DTWEXBGS','T10YIE',
-      'BAMLH0A0HYM2','DFF','WALCL','VXNCLS','NQ_209742'],
-    'retraining_required_for_reduced_feature_model':True,
-    'model_inference_executed':False};continue
+  if family=='PMN' and not live['coverage_any']:
+   results[family]={'status':'BLOCKED','reason':'CAUSAL_NEWS_MISSING'};continue
   fails=[]
   for cid,c in candidates:
    rel=(f"work14/models/{c['fold']}/{c['base_model_key']}_outer.joblib" if family=='PM'
@@ -112,7 +108,9 @@ def run(history,chart,journal,assets,cache):
   'decision_at_utc':at.isoformat(),'trailing_complete_m15':trailing,
   'macro_period_proxy_series':len(macro['features']),
   'news_coverage_any':bool(live['coverage_any']),'daily_context':daily_meta,
-  'historical_only_extra_macro_inputs_excluded':True,
+  'extra_macro_research':{'source':extra_metadata['source'],
+   'finite_columns':extra_metadata['finite_columns'],'expected_columns':40,
+   'historical_receipt_verified':False,'stale_values_allowed_for_research':True},
   'model_inference_executed':any(x.get('model_inference_executed') for x in results.values()),
   'family_results':results,'never_use_for_order_or_model_approval':True}
 if __name__=='__main__':
