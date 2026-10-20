@@ -6,7 +6,8 @@ class AcklessOperationalTests(unittest.TestCase):
         self.assertIn("REST_ONLY_ACKLESS_OBSERVING",src)
         self.assertIn("BROKER_TC_STREAM_UNPROVEN_ENTRY_BLOCKED",src)
         self.assertIn("if not errors and not ackless_rest_observation:",src)
-        self.assertIn("self.rest_tc_crosscheck.get('status')=='NO_EXECUTIONS_OBSERVED_STREAM_UNPROVEN'",src)
+        self.assertIn("self.rest_tc_crosscheck.get('status') in (",src)
+        self.assertIn("'TC_BROKER_FILLS_AGREE_RESEARCH_ONLY'",src)
         self.assertNotIn("self.tc_ack=True",src)
     def test_order_gate_still_requires_tc_ack(self):
         from services.trading.bplus.work15.paper_execution import PaperExecution
