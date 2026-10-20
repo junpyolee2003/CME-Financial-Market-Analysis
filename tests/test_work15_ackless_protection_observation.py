@@ -28,6 +28,18 @@ class AcklessProtectionObservation(unittest.TestCase):
         asyncio.run(PaperExecution.supervise_once(fake))
         self.assertEqual(fake.status,'FLAT_READ_ONLY_STANDBY_EXIT_NOT_AUTHORIZED')
 
+    def test_pending_ackless_supervisor_requires_manual_review(self):
+        class Pending:
+            def status(self):
+                return {'status':'FLAT_WITH_PENDING_OR_UNKNOWN',
+                        'pending_count':1,'exit_transport_ready':False}
+        fake=SimpleNamespace(
+            r=SimpleNamespace(report={'status':'REST_ONLY_ACKLESS_OBSERVING'},
+                              snapshot={'verified':False},fill_manager=Pending()),
+            status='PENDING')
+        asyncio.run(PaperExecution.supervise_once(fake))
+        self.assertEqual(fake.status,'PENDING_OR_UNKNOWN_READ_ONLY_MANUAL_REVIEW_REQUIRED')
+
     def test_current_ack_still_required_before_dispatch(self):
         src=inspect.getsource(PaperExecution.snapshot)
         self.assertIn("if not self.r.tc_ack:raise ValueError('TC_SUBSCRIPTION_ACK_REQUIRED')",src)
