@@ -58,7 +58,7 @@ class ProtectiveExecutor:
                    ("account_verified","position_verified","orders_verified",
                     "fills_verified","pages_verified","exit_limits_verified")):
             raise ProtectiveExecutionBlocked("BROKER_PROTECTION_FACTS_REQUIRED")
-        if (not isinstance(admission, LiveAdmission) or action.quantity!=1 or action.contract!=admission.expected_contract
+        if (not isinstance(admission, LiveAdmission) or (type(action.quantity) is not int or action.quantity<1) or action.contract!=admission.expected_contract
             or admission.scope!="LS_PAPER_ONLY"
             or not isinstance(action.reconciliation_id,str)
             or len(action.reconciliation_id)<16):
@@ -66,7 +66,7 @@ class ProtectiveExecutor:
         if not hasattr(sdk_block,"model_dump"):
             raise ProtectiveExecutionBlocked("BROKER_SDK_BLOCK_REQUIRED")
         block=sdk_block.model_dump(mode="python")
-        if block.get("IsuCodeVal")!=action.contract:
+        if block.get("IsuCodeVal")!=action.contract or block.get("OrdQty")!=action.quantity:
             raise ProtectiveExecutionBlocked("CONTRACT_MISMATCH")
         if action.kind=="CANCEL":
             if not action.broker_order_no or block.get("OvrsFutsOrgOrdNo")!=action.broker_order_no:
