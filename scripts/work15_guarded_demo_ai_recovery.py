@@ -65,7 +65,8 @@ def main():
     print('PRECHECK_LOCAL_COMMANDS=0 OPEN_CONSENTS=0 PROTECTIVE_ATTEMPTS=0 KILL_LATCH=1')
     print('BROKER_INDEPENDENT_FLAT_VERIFIED=False')
     print('STOP: You must have just checked the IDENTICAL LS DEMO account in')
-    print('the LS broker UI: 0 positions, 0 open orders, and no order history.')
+    print('the LS broker UI: 0 positions and 0 open orders.')
+    print('Historical fully closed/cancelled DEMO orders are permitted.')
     answer=input('Type DEMO FLAT ZERO ORDERS to authorize AI-only diagnostic restart: ').strip()
     if answer!='DEMO FLAT ZERO ORDERS':
         print('RESTART_CANCELLED');return
@@ -94,10 +95,10 @@ def main():
             req=urllib.request.Request('http://127.0.0.1:8765/v1/broker/status',headers={'Authorization':'Bearer '+token})
             with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=5) as reply:
                 output=json.load(reply).get('broker',{})
-            if output.get('failure_stage') or output.get('status')=='BROKER_EVIDENCE_VERIFIED':break
+            if output.get('failure_stage') or output.get('status') in ('BROKER_EVIDENCE_VERIFIED','REST_ONLY_ACKLESS_OBSERVING'):break
         except Exception:pass
         time.sleep(2)
-    print('BROKER_DIAGNOSTIC',json.dumps({k:output.get(k) for k in ('status','blockers','failure_stage','error_class','tc_subscription_acknowledged','protective_supervisor_running')},ensure_ascii=False))
+    print('BROKER_DIAGNOSTIC',json.dumps({k:output.get(k) for k in ('status','blockers','failure_stage','error_class','tc_subscription_acknowledged','protective_supervisor_running','protective_dispatch','protection','rest_tc_crosscheck')},ensure_ascii=False))
     for unit in UNITS:print('UNIT',unit,call('systemctl','is-active',unit))
     print('ENTRY_LOCK_PRESERVED=1; NO_ORDER_SENT_BY_RECOVERY')
 
