@@ -155,11 +155,11 @@ class FillProtection:
             exit_orders=[]
             for (exit_no,) in attempts:
                 if not exit_no:continue
-                matches=[r for r in orders if str(r.get('OvrsFutsOrdNo',''))==str(exit_no)
+                exit_matches=[r for r in orders if str(r.get('OvrsFutsOrdNo',''))==str(exit_no)
                          and r.get('IsuCodeVal')==self.contract
                          and (date is None or r.get('OrdDt')==date)]
-                if len(matches)!=1:exit_orders=[];break
-                exit_orders.extend(matches)
+                if len(exit_matches)!=1:exit_orders=[];break
+                exit_orders.extend(exit_matches)
             if len(exit_orders)!=len([x for x in attempts if x[0]]):continue
             exit_filled=sum(int(r.get('ExecQty',0)) for r in exit_orders)
             if (total<1 or total>plan['quantity'] or exit_filled<0 or
@@ -176,7 +176,7 @@ class FillProtection:
             # when no reducing execution has occurred, or the broker still
             # reports the identical average.
             if Decimal(str(position['PchsPrc']))!=price:continue
-            matches.append((cmd,price,total))
+            matches.append((cmd,price,position_qty))
         if len(matches)!=1:
             self.last={'status':'POSITION_FILL_PLAN_NOT_UNIQUELY_RECONCILED','exit_transport_ready':False}
             return self.last
