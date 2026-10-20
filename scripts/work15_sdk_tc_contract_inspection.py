@@ -17,6 +17,11 @@ def describe(label, obj):
 
 def main():
     sdk=LS()
+    # Authenticate SDK against a synthetic local provider before accessing
+    # guarded API factories. This never accesses a real DEMO token.
+    sdk.set_token_provider(provider=lambda **kw: ('TEST_ONLY_NOT_A_REAL_TOKEN',4102444800.0))
+    if not sdk.login(appkey=None,appsecretkey=None,paper_trading=True):
+        raise RuntimeError('SYNTHETIC_PROVIDER_LOGIN_FAILED')
     real=sdk.overseas_futureoption().real()
     describe('REAL',real)
     for channel in ('TC1','TC2','TC3'):
