@@ -26,8 +26,16 @@ def main():
  if not 10<=a.timeout<=600:raise SystemExit('INVALID_TIMEOUT')
  result=[launch(m,a.assets,a.timeout) for m in
    ('scripts.work15_o3103_frozen_p_research','scripts.work15_real_pn_frozen_research')]
+ macro={'status':'BLOCKED','reason':'MACRO_RESEARCH_READ_FAILED'}
+ try:
+  from scripts.work15_macro_receipt_state_research import build
+  m=build('data/update_cache/alfred/_work15_research_macro_snapshots.jsonl')
+  macro={'status':m['status'],'series_available':m.get('series_available',0),
+    'series_with_observed_state_changes':m.get('series_with_observed_state_changes',0),
+    'model_input_eligible':False,'pm_pmn_inference_executed':False}
+ except (OSError,ValueError,KeyError,TypeError):pass
  print(json.dumps({'event':'WORK15_O3103_P_PN_RESEARCH_CYCLE',
   'price_source':'LS_DEMO_O3103_ONLY','ovc_agreement_required':False,
   'execution_permitted':False,'work15_entry_deploy_lock':True,
-  'orders_submitted':False,'operational_journal_modified':False,'models':result},ensure_ascii=False),flush=True)
+  'orders_submitted':False,'operational_journal_modified':False,'models':result,'macro_receipt_research':macro},ensure_ascii=False),flush=True)
 if __name__=='__main__':main()
