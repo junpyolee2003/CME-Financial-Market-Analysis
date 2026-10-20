@@ -12,7 +12,7 @@ class ProgramGardenSignal(BaseModel):
     model_config = ConfigDict(extra="forbid")
     signal: Literal["BUY", "SELL", "HOLD"]
     contract: str = Field(pattern=r"^MNQ[HMUZ][0-9]{2}$")
-    quantity: Annotated[int, Field(strict=True, ge=0, le=1)]
+    quantity: Annotated[int, Field(strict=True, ge=0)]
     command_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     stop_points: float | None = Field(default=None, strict=True, gt=0, allow_inf_nan=False)
     target_points: float | None = Field(default=None, strict=True, gt=0, allow_inf_nan=False)
@@ -23,9 +23,9 @@ class ProgramGardenSignal(BaseModel):
             if self.quantity != 0 or any(v is not None for v in
                 (self.command_id, self.stop_points, self.target_points)):
                 raise ValueError("HOLD_MUST_NOT_CARRY_AN_ORDER")
-        elif self.quantity != 1 or any(v is None for v in
+        elif self.quantity < 1 or any(v is None for v in
                 (self.command_id, self.stop_points, self.target_points)):
-            raise ValueError("ONE_CONTRACT_CANDIDATE_AND_PROTECTION_REQUIRED")
+            raise ValueError("POSITIVE_QUANTITY_CANDIDATE_AND_PROTECTION_REQUIRED")
         return self
 
 
