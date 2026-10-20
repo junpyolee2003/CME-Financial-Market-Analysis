@@ -263,7 +263,24 @@ class PaperExecution:
             row=matches[0]
             if int(row['CancQty'])==int(row['OrdQty']) and int(row['ExecQty'])==0:
                 canceled.append(number);continue
-            if int(row['ExecQty'])>0:return # Wait for actual position and remaining-quantity reconciliation.
+            # A partially filled reduction can still have a live remainder.
+            # Cancel that remainder only after the broker has independently
+            # reported both filled and unfilled quantities. Never submit a
+            # second exit until cancellation and position are reconciled.
+            if int(row['ExecQty'])>0:
+                remaining=(int(row['OrdQty'])-int(row['ExecQty'])
+                           -int(row['CancQty'])-int(row['RjtQty']))
+                if remaining<0:raise ValueError('PARTIAL_EXIT_ORDER_QUANTITY_INVALID')
+                if remaining==0:
+                    return # Full execution or terminal state; await position reconciliation.
+                if time.time()-created<5:return
+                cancel_key=key('WORK15_EXIT_CANCEL|'+cmd)
+                if self.db.execute('SELECT 1 FROM work15_protective_attempt WHERE command_id=?',(cancel_key,)).fetchone():
+                    return # Pending/uncertain cancellation must not be re-issued.
+                block=build_sdk_block('CIDBT01000',dict(OrdDt=snap['trade_date'],
+                    IsuCodeVal=self.r.contract,OvrsFutsOrgOrdNo=number,FutsOrdTpCode='3'))
+                await self.transmit_reduction(entry,'CANCEL',cancel_key,block)
+                return
             if time.time()-created<5:return
             # Cancel only an independently seen, still-unfilled owned exit.
             if int(row['OrdQty'])-int(row['ExecQty'])-int(row['CancQty'])-int(row['RjtQty'])<=0:
