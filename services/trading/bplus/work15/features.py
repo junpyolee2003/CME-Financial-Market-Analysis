@@ -100,7 +100,17 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     if not np.isfinite(x.own_vol20.iloc[0]) or not np.isfinite(x.own_trend20.iloc[0]):return None,['PRIOR_20DAY_MNQ_CONTEXT_MISSING']
     if (now-x.index[0]).total_seconds()>120:return None,['NO_FRESH_15M_DECISION']
     news=[r for r in observations if r['kind']=='news' and utc(r['available_at'])<=x.index[0] and utc(r['available_at'])>x.index[0]-pd.Timedelta(days=1)]
-    x['archive_any']=bool(news);x['document']='';x['regime_id']=((x.own_trend20.abs()>.02).astype(int)+2*(x.own_vol20>.015).astype(int))
+    # Use original Work12 text-derived fields, never Gold's separate scoring scale.
+    # No live news => news-aware groups fail closed rather than fabricate zeros.
+    from .news_live_features import make_news_features
+    live_news=make_news_features(news,x.index[0])
+    if c.get('group') in ('PN','PMN','PMN_core','R','H') and not live_news['coverage_any']:
+        return None,['LIVE_NEWS_COVERAGE_MISSING']
+    for name,value in live_news.items():
+        if name in ('news_receipt_causal','gold_scoring_used_as_model_features','coverage_state'):
+            continue
+        x[name]=value
+    x['regime_id']=((x.own_trend20.abs()>.02).astype(int)+2*(x.own_vol20>.015).astype(int))
     if c['group']=='PM':
         for series in SERIES:
             rs=[r for r in observations if r['kind']=='macro' and r['series']==series and utc(r['available_at'])<=x.index[0]]
