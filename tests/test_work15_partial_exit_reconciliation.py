@@ -18,14 +18,13 @@ def test_partial_exit_cancels_unfilled_remainder_without_reentry(monkeypatch):
     p.snapshot=lambda:{"trade_date":"20261021","rows":{"CIDBQ01800":[row]}}
     p.consent_for=lambda entry:{"contract":"MNQZ26"}
     db=MagicMock()
-    db.execute.side_effect=lambda sql,*args: ([] if sql.startswith("SELECT p.command_id") else
-        [("exit-cmd","exit-1",time.time()-10)] if sql.startswith("SELECT p.command_id,c.broker_id") else
-        None if sql.startswith("SELECT 1 FROM work15_protective_attempt") else [])
     p.db=db
-    # Using a narrower query fixture avoids any local broker SDK.
+    cancel_recorded=False
     def execute(sql,*args):
-        if sql.startswith("SELECT p.command_id,c.broker_id"):return [("exit-cmd","exit-1",time.time()-10)]
-        if sql.startswith("SELECT 1 FROM work15_protective_attempt"):return None
+        if sql.startswith("SELECT p.command_id,c.broker_id"):
+            return [("exit-cmd","exit-1",time.time()-10)]
+        if sql.startswith("SELECT 1 FROM work15_protective_attempt"):
+            return SimpleNamespace(fetchone=lambda: ("already-sent",) if cancel_recorded else None)
         return []
     p.db.execute.side_effect=execute
     p.prices_capacity=AsyncMock(side_effect=AssertionError("NO_SECOND_EXIT_QUOTE"))
@@ -37,8 +36,6 @@ def test_partial_exit_cancels_unfilled_remainder_without_reentry(monkeypatch):
                         lambda tr,values: SimpleNamespace(**values))
     asyncio.run(p.supervise_once())
     assert issued==[("entry-1","CANCEL","exit-1")]
-    p.db.execute.side_effect=lambda sql,*args: (
-        [("exit-cmd","exit-1",time.time()-10)] if sql.startswith("SELECT p.command_id,c.broker_id")
-        else [("already-sent",)] if sql.startswith("SELECT 1 FROM work15_protective_attempt") else [])
+    cancel_recorded=True
     asyncio.run(p.supervise_once())
     assert len(issued)==1
