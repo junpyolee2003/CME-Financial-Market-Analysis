@@ -214,6 +214,17 @@ class SDKBrokerRuntime:
             if ident and (any(not str(r.get(ident,'')).strip() for r in rows)
                 or len({(str(r.get('OrdDt',r.get('BaseDt',''))),str(r[ident])) for r in rows})!=len(rows)):
                 reasons.append('BROKER_ROW_IDENTITIES_NOT_UNIQUE')
+            # Diagnostic counterfactual only. A 00707 page with zero rows
+            # could mean no records, but MUST NOT certify broker flatness,
+            # clear the TC gate, or change the order/position reconciliation.
+            hypothesis_00707_empty=(
+                tr in ('CIDBQ01500','CIDBQ01800','CIDBQ02400')
+                and len(pages)==1 and len(rows)==0
+                and getattr(pages[0],'status_code',None)==200
+                and str(getattr(pages[0],'rsp_cd',''))=='00707'
+                and not getattr(pages[0],'error_msg',None)
+                and str((asdict(getattr(pages[0],'header',None)) or {}).get('tr_cont','')).upper()=='N'
+            )
             all_rows[tr]=rows;errors.extend(tr+':'+e for e in reasons)
             summaries[tr]={'pages':len(pages),'rows':len(rows),
                 'http_status':getattr(pages[-1],'status_code',None) if pages else None,
@@ -228,7 +239,11 @@ class SDKBrokerRuntime:
                     any(k in str(getattr(pages[-1],'rsp_msg','')) for k in
                         ('조회된 내역이 없습니다','조회 내역이 없습니다','조회내역이 없습니다','조회된 자료가 없습니다'))
                     if pages else False),
-                'verified':not reasons}
+                'verified':not reasons,
+                'diagnostic_00707_as_empty':hypothesis_00707_empty,
+                'diagnostic_00707_would_clear_response_code_only':(
+                    hypothesis_00707_empty and reasons==['BROKER_RESPONSE_NOT_AUTHORITATIVE']),
+                'diagnostic_is_authoritative':False}
         self.failure_stage='BROKER_EVIDENCE_RECONCILE'
         elapsed=(datetime.now(timezone.utc)-now).total_seconds()
         cash=[r for r in all_rows['CIDBQ03000'] if r.get('CrcyObjCode')=='TOT(USD)']
