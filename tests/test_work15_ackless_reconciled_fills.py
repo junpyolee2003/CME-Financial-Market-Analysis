@@ -10,7 +10,8 @@ class AcklessReconciledFillsTests(unittest.TestCase):
         self.assertIn("'NO_EXECUTIONS_OBSERVED_STREAM_UNPROVEN'",src)
         self.assertIn("'BROKER_TC_STREAM_UNPROVEN_ENTRY_BLOCKED'",src)
         self.assertIn("self.snapshot['verified']=True",src)
-        self.assertIn("if not errors and not ackless_rest_observation:",src)
+        self.assertIn("if not errors:",src)
+        self.assertIn("if not ackless_rest_observation:",src)
         self.assertNotIn("self.tc_ack=True",src)
     def test_protective_order_gate_still_requires_current_ack(self):
         self.assertIn("if not self.r.tc_ack:raise ValueError('TC_SUBSCRIPTION_ACK_REQUIRED')",
