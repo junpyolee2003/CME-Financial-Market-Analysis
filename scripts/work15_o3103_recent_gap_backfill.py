@@ -22,7 +22,8 @@ def main():
   archive=StagingArchive(Path(a.archive))
   with httpx.Client(timeout=15,follow_redirects=False,trust_env=False) as client:
    output=collect(client,token,'MNQZ26',archive,max_pages=a.pages,readcnt=180,
-                  pace_seconds=1.2,resume_backfill=False)
+                  pace_seconds=1.2,resume_backfill=False,
+                  research_settlement_seconds=180)
   print(json.dumps({'event':'WORK15_O3103_BOUNDED_BACKFILL',**output,
        'existing_shared_token_only':True,'clock_attested':False,
        'operational_bars_promoted':0,'execution_permitted':False},indent=2))
