@@ -167,7 +167,7 @@ class SDKBrokerRuntime:
         self.failure_stage='BROKER_QUOTE_REQUEST'
         market=self.session.overseas_futureoption().market()
         m=importlib.import_module('programgarden_finance.ls.overseas_futureoption.market.o3105.blocks')
-        quote=await asyncio.wait_for(market.o3105(m.O3105InBlock(symbol=self.contract)).req_async(),timeout=10)
+        quote=await asyncio.wait_for(market.o3105(m.O3105InBlock(symbol=self.contract.ljust(8))).req_async(),timeout=10)
         raw=asdict(quote)
         if raw.get('status_code')!=200 or raw.get('rsp_cd')!='00000':raise ValueError('BROKER_QUOTE_FAILED')
         quote=asdict(raw.get('block')) or {}
