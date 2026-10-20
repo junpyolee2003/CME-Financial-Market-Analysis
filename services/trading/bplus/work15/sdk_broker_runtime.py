@@ -100,6 +100,22 @@ class SDKBrokerRuntime:
             funds_verified=funds_verified,margin_verified=margin_verified,
             expected_contract=self.contract)
 
+    def sizing_facts_from_ls_balance(self, *, initial_margin_per_contract_usd,
+                                     margin_verified=False):
+        """Use verified USD orderable funds in existing SDK snapshot, no new TR."""
+        from .ls_sdk_sizing_snapshot import verified_usd_orderable_funds
+        from .dynamic_sizing import SizingBlocked
+        if not self.snapshot or self.snapshot.get('verified') is not True:
+            raise SizingBlocked('VERIFIED_BROKER_SNAPSHOT_REQUIRED')
+        if not self.last_poll or time.monotonic()-self.last_poll>30:
+            raise SizingBlocked('BROKER_SIZING_SNAPSHOT_STALE')
+        available=verified_usd_orderable_funds(self.snapshot)
+        return self.sizing_facts(
+            available_funds_usd=available,
+            initial_margin_per_contract_usd=initial_margin_per_contract_usd,
+            funds_verified=True,
+            margin_verified=margin_verified)
+
     def execution_stream_evidence(self):
         # Historical TC3 reconciliation proves the tested channel capability;
         # current authenticated OVC on the SAME socket proves present delivery.
