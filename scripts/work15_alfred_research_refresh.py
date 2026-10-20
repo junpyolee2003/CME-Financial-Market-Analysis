@@ -39,7 +39,30 @@ def main():
  with open(out,'a',encoding='utf-8') as f:
   fcntl.flock(f,fcntl.LOCK_EX)
   f.write(json.dumps(record,ensure_ascii=False)+'\n');f.flush();os.fsync(f.fileno())
- result={'status':'ALFRED_RESEARCH_REFRESH_OK' if not missing else 'ALFRED_RESEARCH_REFRESH_PARTIAL',**record}
+ # Snapshot values seen in THIS refresh; never imply first-release receipt.
+ snapshots=[]
+ if not missing:
+  import pandas as pd
+  provider=pd.read_csv(config.output_dir/'provider_release_calendar.csv')
+  for sid in SERIES:
+   part=provider.loc[provider.series_id==sid].sort_values('date')
+   if part.empty:continue
+   latest=part.iloc[-1]
+   if pd.isna(latest['latest_value']):continue
+   snapshots.append({'series':sid,'observation_date':str(latest['date']),
+    'first_release_date':str(latest['first_release_date']),
+    'observed_value':float(latest['latest_value']),
+    'value_kind':'LATEST_REVISED_IN_CURRENT_ALFRED_QUERY',
+    'received_at_utc':receipt_end.isoformat(),
+    'historical_first_receipt_verified':False,
+    'work15_macro_vintage_verified':False,'work15_operational_admitted':False})
+  if len(snapshots)==len(SERIES):
+   snapfile=config.output_dir/'_work15_research_macro_snapshots.jsonl'
+   with open(snapfile,'a',encoding='utf-8') as f:
+    fcntl.flock(f,fcntl.LOCK_EX)
+    for item in snapshots:f.write(json.dumps(item,ensure_ascii=False)+'\n')
+    f.flush();os.fsync(f.fileno())
+ result={'status':'ALFRED_RESEARCH_REFRESH_OK' if not missing else 'ALFRED_RESEARCH_REFRESH_PARTIAL',**record,'research_macro_snapshots_written':len(snapshots) if len(snapshots)==len(SERIES) else 0}
  print(json.dumps(result,indent=2))
  if missing:raise SystemExit(1)
 if __name__=='__main__':main()
