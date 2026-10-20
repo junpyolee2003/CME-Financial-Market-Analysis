@@ -405,6 +405,17 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         limits_provider=getattr(runtime,'approved_risk_limits_provider',None)
         if not all(callable(x) for x in (facts_provider,margin_provider,limits_provider)):
             raise TradingLoopBlocked('BROKER_MARGIN_AND_RISK_PROVIDER_REQUIRED')
+        # The frozen AI direction is not sufficient for order entry:
+        # require fresh, completed 5m bars from the existing broker receiver
+        # and a matching hypothesis from the sole canonical technical engine.
+        bars_provider=getattr(runtime,'completed_mnq_bars_provider',None)
+        if not callable(bars_provider):
+            raise TradingLoopBlocked('VERIFIED_COMPLETED_MNQ_BARS_PROVIDER_REQUIRED')
+        from .canonical_trading_policy import technical_context
+        context=technical_context(bars_provider())
+        if not any(x['side']==('LONG' if candidate.side=='BUY' else 'SHORT')
+                   for x in context['candidates']):
+            raise TradingLoopBlocked('AI_DIRECTION_NOT_TECHNICALLY_CONFIRMED')
         margin_evidence=margin_provider()
         risk_limits=limits_provider(candidate)
         facts=facts_provider(margin_evidence=margin_evidence)
