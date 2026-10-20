@@ -59,10 +59,14 @@ def validate_master(block, contract, received_at, now, *, require_entry_window=T
         raw=block.get(field)
         if raw is None or str(raw).strip()=='':
             continue
-        try:
-            actual=int(str(raw).strip())
-        except (ValueError,TypeError) as exc:
-            raise ValueError('MNQ_LISTED_EXPIRY_FORMAT_INVALID') from exc
+        value=str(raw).strip().upper()
+        if field=='LstngM' and value in ('H','M','U','Z'):
+            actual={'H':3,'M':6,'U':9,'Z':12}[value]
+        else:
+            try:
+                actual=int(value)
+            except (ValueError,TypeError) as exc:
+                raise ValueError('MNQ_LISTED_EXPIRY_FORMAT_INVALID') from exc
         if actual!=expected:
             raise ValueError('MNQ_LISTED_EXPIRY_MISMATCH')
     try:
