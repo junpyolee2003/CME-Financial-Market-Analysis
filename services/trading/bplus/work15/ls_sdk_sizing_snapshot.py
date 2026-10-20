@@ -14,6 +14,28 @@ def _integer(value,name):
         raise SizingBlocked(name+'_NOT_INTEGER')
     return int(n)
 
+
+def verified_usd_orderable_funds(snapshot:Mapping):
+    """Read LS overseas-futures buying power from one attested USD aggregate row.
+
+    No account read or currency conversion. Reject absent, ambiguous and
+    incomplete balance records rather than substituting evaluated assets.
+    """
+    if not isinstance(snapshot,Mapping) or snapshot.get('verified') is not True:
+        raise SizingBlocked('VERIFIED_BROKER_SNAPSHOT_REQUIRED')
+    rows=snapshot.get('rows')
+    balances=rows.get('CIDBQ03000') if isinstance(rows,Mapping) else None
+    if not isinstance(balances,list):
+        raise SizingBlocked('BALANCE_ROWS_REQUIRED')
+    matches=[r for r in balances if isinstance(r,Mapping)
+             and r.get('CrcyObjCode')=='TOT(USD)']
+    if len(matches)!=1:
+        raise SizingBlocked('UNIQUE_USD_AGGREGATE_BALANCE_REQUIRED')
+    amount=matches[0].get('AbrdFutsOrdAbleAmt')
+    if amount is None or isinstance(amount,str) and not amount.strip():
+        raise SizingBlocked('ORDERABLE_FUNDS_MISSING')
+    return money(amount,'ORDERABLE_FUNDS')
+
 def sizing_facts_from_verified_snapshot(snapshot:Mapping, *,
     available_funds_usd,initial_margin_per_contract_usd,
     funds_verified:bool,margin_verified:bool,expected_contract:str):
