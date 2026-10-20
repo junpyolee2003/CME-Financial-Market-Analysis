@@ -82,6 +82,26 @@ class TestResearchOrderBridge(unittest.TestCase):
             asyncio.run(submit_candidate(candidate, sdk_block=FakeBlock(), attested_side_codes={"BUY":"1","SELL":"2"}, adapter=adapter, admission=LiveAdmission(scope="LS_PAPER_ONLY",expected_contract="MNQZ26")))
         adapter.execute_with_attested_gate.assert_not_awaited()
 
+    def test_invalid_protection_never_pins_or_dispatches(self):
+        from dataclasses import replace
+        from unittest.mock import MagicMock
+        base=candidate_from_inference(sample(),expected_contract="MNQZ26")
+        for changed in (replace(base,target_points=float("nan")),
+                        replace(base,stop_points=0),
+                        replace(base,horizon_minutes=0)):
+            with self.subTest(changed=changed):
+                journal=MagicMock()
+                adapter=LSDEMOAdapter(journal=journal)
+                adapter.execute_with_attested_gate=AsyncMock()
+                with self.assertRaisesRegex(ResearchSignalBlocked,"CANDIDATE_PROTECTION_INVALID"):
+                    asyncio.run(submit_candidate(
+                        changed,sdk_block=FakeBlock(),
+                        attested_side_codes={"BUY":"1","SELL":"2"},
+                        adapter=adapter,
+                        admission=LiveAdmission(scope="LS_PAPER_ONLY",expected_contract="MNQZ26")))
+                journal.pin_entry_risk.assert_not_called()
+                adapter.execute_with_attested_gate.assert_not_awaited()
+
 
 if __name__ == "__main__":
     unittest.main()
