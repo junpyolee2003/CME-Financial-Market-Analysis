@@ -78,36 +78,42 @@ def run(history,chart,journal,assets,cache,early_research=False):
  if not row.columns.is_unique:
   return {**base,**meta,'reason':'DUPLICATE_FEATURE_COLUMNS','duplicates':row.columns[row.columns.duplicated()].tolist()}
  models=FrozenModels(assets);results={}
- for family in ('PM','PMN'):
+ for family in ('P','PN','PM','PMN'):
   candidates=[(cid,c) for cid,c in sorted(models.cases.items()) if
-   c.get('group')==family and ((family=='PM' and c.get('work')=='work14' and
-   c.get('effective_variant') not in ('original','restricted_first','restricted_vintage')) or
-   (family=='PMN' and c.get('work')=='work13'))]
+   c.get('group')==family and (
+   (family=='P' and c.get('work')=='work14' and c.get('effective_variant')=='minute_only') or
+   (family in ('PN','PMN') and c.get('work')=='work13') or
+   (family=='PM' and c.get('work')=='work14' and
+    c.get('effective_variant') not in ('original','restricted_first','restricted_vintage')))]
   # These use unverified macro proxies and must never generate trading intents.
-  if family=='PMN' and not live['coverage_any']:
+  if family in ('PN','PMN') and not live['coverage_any']:
    results[family]={'status':'BLOCKED','reason':'CAUSAL_NEWS_MISSING'};continue
   fails=[]
   for cid,c in candidates:
-   rel=(f"work14/models/{c['fold']}/{c['base_model_key']}_outer.joblib" if family=='PM'
-    else f"work13/models/{c['fold']}/{c['algorithm']}_PMN_{c['horizon']}_outer.joblib")
+   rel=(f"work14/models/{c['fold']}/{c['base_model_key']}_outer.joblib" if family in ('P','PM')
+    else f"work13/models/{c['fold']}/{c['algorithm']}_{family}_{c['horizon']}_outer.joblib")
    if rel not in models.files:continue
    model=models.load(rel)
    names=getattr(model,'columns',getattr(model,'feature_names_in_',None))
    if names is None:continue
    missing=[n for n in names if n not in row.columns]
    invalid=[n for n in names if n in row.columns and pd.api.types.is_numeric_dtype(row[n]) and not np.isfinite(row[n].to_numpy(dtype=float)).all()]
-   native_nan_trial=(early_research and family=='PMN' and c.get('algorithm')=='lightgbm' and not missing and all(n.startswith('m15_') for n in invalid))
+   # Work13/14 Bundles contain fitted imputers for missing observations.
+   # This opt-in research path never changes training artifacts or operational gates.
+   native_nan_trial=(early_research and not missing and bool(invalid) and
+    all(n.startswith('m15_') for n in invalid) and
+    hasattr(model,'imp') and hasattr(model,'scaler'))
    if (missing or invalid) and not native_nan_trial:
     fails.append({'case_id':cid,'missing_count':len(missing),'invalid_count':len(invalid),
        'missing':missing,'invalid':invalid});continue
    try:
     prediction=np.asarray(models.predict(cid,row),dtype=float)
     if prediction.shape[0]!=1 or not np.isfinite(prediction).all():raise ValueError('INVALID_PREDICTION')
-    results[family]={'status':('EXPERIMENTAL_EARLY_NATIVE_NAN_PREDICTION' if native_nan_trial else 'EXPERIMENTAL_PROXY_PREDICTION'),
+    results[family]={'status':('EXPERIMENTAL_EARLY_IMPUTED_PREDICTION' if native_nan_trial else 'EXPERIMENTAL_PROXY_PREDICTION'),
      'unobserved_technical_features':invalid if native_nan_trial else [],'case_id':cid,
      'raw_model_values':prediction[0].tolist(),'model_inference_executed':True,
-     'not_validated':'MODEL_TRAINED_ON_OTHER_MACRO_SEMANTICS',
-     'macro_alias_provenance':'ALFRED_CURRENT_QUERY_PERIOD_DELTA_NOT_WORK13_RELEASE_UPDATE'}
+     'not_validated':('MODEL_TRAINED_ON_OTHER_MACRO_SEMANTICS' if family in ('PM','PMN') else 'EARLY_PRICE_WITH_UNOBSERVED_TECHNICAL_FEATURES'),
+     'macro_alias_provenance':('ALFRED_CURRENT_QUERY_PERIOD_DELTA_NOT_WORK13_RELEASE_UPDATE' if family in ('PM','PMN') else 'NO_MACRO_USED_BY_MODEL')}
     break
    except (ValueError,KeyError,TypeError,AttributeError,IndexError) as ex:
     fails.append({'case_id':cid,'error_type':type(ex).__name__,
