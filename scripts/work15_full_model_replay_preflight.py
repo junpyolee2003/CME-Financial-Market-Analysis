@@ -12,7 +12,7 @@ def run(assets=None):
     data=ROOT/'data/work12'
     known=[ROOT/'data/work12',ROOT/'data/work13',ROOT/'data/work14']
     modeldirs=[Path(assets).expanduser().resolve()] if assets else []
-    modeldirs += [ROOT/'data/runtime/competition2026/work15_models',ROOT/'data/work15/models',ROOT/'data/work13/models',ROOT/'data/work14/models']
+    modeldirs += [Path.home()/'MNQ_Work15_Artifacts/assets',ROOT/'data/runtime/competition2026/work15_models',ROOT/'data/work15/models',ROOT/'data/work13/models',ROOT/'data/work14/models']
     models=[]
     for folder in modeldirs:
         if (folder/'manifest.json').is_file() and (folder/'cases.json').is_file():
