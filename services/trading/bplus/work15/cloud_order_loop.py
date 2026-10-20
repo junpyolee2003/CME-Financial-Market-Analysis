@@ -7,9 +7,12 @@ quotes, broker enum values, or operator authorization are manufactured here.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+import hashlib
+import json
 from typing import Any, Mapping
 
+from .dynamic_sizing import BrokerSizingFacts, StrategyRiskLimits, calculate_mnq_quantity, SizingBlocked
 from .pg_control_lease import ProgramGardenControl
 from .research_order_bridge import (
     OrderCandidate, ResearchSignalBlocked, candidate_from_inference, submit_candidate,
@@ -30,6 +33,8 @@ class BrokerExecutionInputs:
     side_codes: Mapping[str, str]
     admission: LiveAdmission
     protective_snapshot: BrokerProtectionSnapshot | None = None
+    sizing_facts: BrokerSizingFacts | None = None
+    risk_limits: StrategyRiskLimits | None = None
 
 
 class Work15CloudOrderLoop:
@@ -59,6 +64,22 @@ class Work15CloudOrderLoop:
         self._assert_active(generation)
         return candidate
 
+    def prepare_sized(self, inference: Mapping[str, Any], *, generation: int,
+                      sizing_facts: BrokerSizingFacts, risk_limits: StrategyRiskLimits) -> OrderCandidate | None:
+        """Prepare quantity-specific research candidate from broker-attested facts."""
+        candidate=self.prepare(inference,generation=generation)
+        if candidate is None:
+            return None
+        try:
+            qty=calculate_mnq_quantity(sizing_facts,risk_limits)['quantity']
+        except SizingBlocked as exc:
+            raise TradingLoopBlocked('DYNAMIC_SIZING_BLOCKED') from exc
+        if qty<1:
+            return None
+        key=hashlib.sha256(json.dumps(['WORK15_SIZED_ORDER_V1',candidate.command_id,qty],
+            separators=(',',':')).encode()).hexdigest()
+        return replace(candidate,quantity=qty,command_id=key)
+
     async def execute(self, candidate: OrderCandidate, *, generation: int,
                       evidence: BrokerExecutionInputs):
         """Stop is checked immediately before the SDK boundary.
@@ -76,6 +97,14 @@ class Work15CloudOrderLoop:
             raise TradingLoopBlocked("PAPER_OPERATOR_RELEASE_REQUIRED")
         if evidence.admission.expected_contract != self.expected_contract:
             raise TradingLoopBlocked("BROKER_CONTRACT_MISMATCH")
+        if evidence.sizing_facts is None or evidence.risk_limits is None:
+            raise TradingLoopBlocked("DYNAMIC_SIZING_EVIDENCE_REQUIRED")
+        try:
+            sizing=calculate_mnq_quantity(evidence.sizing_facts,evidence.risk_limits)
+        except SizingBlocked as exc:
+            raise TradingLoopBlocked("DYNAMIC_SIZING_BLOCKED") from exc
+        if type(candidate.quantity) is not int or candidate.quantity<1 or candidate.quantity!=sizing['quantity']:
+            raise TradingLoopBlocked("CANDIDATE_QUANTITY_NOT_CURRENTLY_APPROVED")
         # NEW entries must not fire with any unverified or existing exposure.
         if evidence.protective_snapshot is None:
             raise TradingLoopBlocked("BROKER_PROTECTION_SNAPSHOT_REQUIRED")
