@@ -106,7 +106,28 @@ class TCReceiptStore:
             if not no or qty<=0 or no in remote:
                 return {"status":"BLOCKED","reason":"DUPLICATE_OR_INVALID_BROKER_FILL"}
             remote[no]=qty
-        return {"status":"TC_BROKER_FILLS_AGREE_RESEARCH_ONLY" if ours==remote else "BLOCKED",
-                "reason":None if ours==remote else "TC_FILL_AND_BROKER_FILL_MISMATCH",
+        if ours==remote:
+            return {"status":"TC_BROKER_FILLS_AGREE_RESEARCH_ONLY",
+                    "reason":None,"tc_fill_count":len(ours),
+                    "rest_fill_count":len(remote),
+                    "orders_sent_by_store":0,"execution_permitted":False}
+        # Do not expose raw broker execution IDs. Distinguish missing IDs
+        # from different quantities for the same IDs, without weakening the
+        # strict reconciliation required before entry authorization.
+        tc_only=ours.keys()-remote.keys()
+        rest_only=remote.keys()-ours.keys()
+        shared=ours.keys()&remote.keys()
+        differing_qty=sum(ours[k]!=remote[k] for k in shared)
+        return {"status":"BLOCKED",
+                "reason":"TC_FILL_AND_BROKER_FILL_MISMATCH",
+                "tc_fill_count":len(ours),"rest_fill_count":len(remote),
+                "tc_only_execution_count":len(tc_only),
+                "rest_only_execution_count":len(rest_only),
+                "shared_execution_count":len(shared),
+                "quantity_mismatch_count":differing_qty,
+                "tc_total_quantity":sum(ours.values()),
+                "rest_total_quantity":sum(remote.values()),
+                "execution_id_format_or_scope_needs_review":bool(
+                    tc_only or rest_only),
                 "orders_sent_by_store":0,"execution_permitted":False}
 
