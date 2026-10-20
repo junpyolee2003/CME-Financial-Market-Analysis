@@ -36,12 +36,43 @@ class FillProtection:
     def reconcile(self,positions,orders,fills):
         # Caller supplies ONLY complete same-account SDK-success pages.
         positions=[r for r in positions if r.get('IsuCodeVal')==self.contract and Decimal(str(r.get('BalQty',0)))!=0]
+        # LS DEMO can report cancellation as a separate order row. Only
+        # net a cancellation against its *explicitly linked* original order,
+        # with exact contract/date, one-to-one identity and quantity checks.
+        # Never assume adjacency, order of rows or equal quantities implies
+        # linkage; ambiguous links must remain pending and fail closed.
+        scoped=[r for r in orders if r.get('IsuCodeVal')==self.contract]
+        indexed={}
+        for row in scoped:
+            identity=(str(row.get('OrdDt','')).strip(),
+                      str(row.get('OvrsFutsOrdNo','')).strip())
+            if not all(identity) or identity in indexed:
+                raise ValueError('BROKER_ORDER_IDENTITY_MISSING_OR_DUPLICATED')
+            indexed[identity]=row
+        applied={}
+        for row in scoped:
+            canceled=int(row['CancQty'])
+            if canceled<=0:continue
+            original=str(row.get('OvrsFutsOrgOrdNo','')).strip()
+            own=str(row.get('OvrsFutsOrdNo','')).strip()
+            if not original or original==own:continue
+            identity=(str(row.get('OrdDt','')).strip(),original)
+            if identity not in indexed:continue
+            parent=indexed[identity]
+            # Reject duplicate applications and avoid double-counting if
+            # the original row already reflects its own cancellation.
+            if int(parent['CancQty'])>0:
+                raise ValueError('BROKER_CANCEL_DOUBLE_COUNT_RISK')
+            applied[identity]=applied.get(identity,0)+canceled
         active=[]
-        for r in orders:
-            if r.get('IsuCodeVal')!=self.contract:continue
-            remaining=int(r['OrdQty'])-int(r['ExecQty'])-int(r['CancQty'])-int(r['RjtQty'])
+        for row in scoped:
+            identity=(str(row.get('OrdDt','')).strip(),
+                      str(row.get('OvrsFutsOrdNo','')).strip())
+            remaining=(int(row['OrdQty'])-int(row['ExecQty'])
+                       -int(row['CancQty'])-int(row['RjtQty'])
+                       -applied.get(identity,0))
             if remaining<0:raise ValueError('BROKER_ORDER_QUANTITY_INCONSISTENT')
-            if remaining:active.append(r)
+            if remaining:active.append(row)
         unknown=self.journal.state()['unknown_count']
         if not positions:
             self.last={'status':'FLAT_CONFIRMED' if not active and not unknown else 'FLAT_WITH_PENDING_OR_UNKNOWN',
