@@ -31,8 +31,8 @@ def main():
  try:
   from scripts.work15_multimodal_research_readiness import report
   m=report('data/update_cache/alfred/_work15_research_macro_snapshots.jsonl',next((v['decision_at_utc'] for v in result if v.get('decision_at_utc')),None))
-  macro={'status':m['status'],'series_available':m.get('series_available',0),
-    'series_with_observed_state_changes':m.get('series_with_observed_state_changes',0),
+  macro={'status':m['status'],'series_available':m.get('macro_series_available',0),
+    'series_with_observed_state_changes':m.get('macro_observed_changes',0),
     'macro_on_no_update':m.get('macro_on_no_update'),
     'macro_change_features_known':m.get('macro_change_features_known',0),
     'model_input_eligible':False,'pm_pmn_inference_executed':False}
