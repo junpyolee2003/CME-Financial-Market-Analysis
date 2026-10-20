@@ -17,7 +17,7 @@ def execute(data, params, context):
         now=datetime.now(timezone.utc)
         at=datetime.fromisoformat(r["generated_at"]);until=datetime.fromisoformat(r["valid_until"])
         if not at<=now<=until or (now-at).total_seconds()>30:raise ValueError()
-        if r["signal"] not in ("BUY","SELL") or type(r["quantity"]) is not int or r["quantity"]!=1:raise ValueError()
+        if r["signal"] not in ("BUY","SELL") or type(r["quantity"]) is not int or r["quantity"]<1:raise ValueError()
         if not re.fullmatch("[0-9a-f]{64}",r["command_id"]):raise ValueError()
         if not re.fullmatch(r"MNQ[HMUZ][0-9]{2}",r["contract"]):raise ValueError()
         if r["pg_generation"]!=data["generation"]:raise ValueError()
@@ -33,7 +33,7 @@ def execute(data, params, context):
         verified=data.get("buy_capacity_verified") if r["signal"]=="BUY" else data.get("sell_capacity_verified")
         if verified is not True:raise ValueError()
         cap=data["buy_capacity"] if r["signal"]=="BUY" else data["sell_capacity"]
-        if type(cap) not in (int,float) or cap<1:raise ValueError()
+        if type(cap) is not int or cap<r["quantity"]:raise ValueError()
     except Exception:
         out["reason"]="BROKER_DATA_OR_SIGNAL_GUARD_BLOCKED";return out
     out.update(ok=True,status="PAPER_PREFLIGHT_PASSED",command_id=r["command_id"],generation=r["pg_generation"],execution_permitted=r["execution_permitted"])
@@ -49,7 +49,7 @@ def execute(data, params, context):
         now=datetime.now(timezone.utc)
         if now>datetime.fromisoformat(r["claim_expires_at"]):return out
         if r["command_id"]!=data["command_id"] or r["order"]["symbol"]!=data["contract"]:return out
-        if r["side"] not in ("BUY","SELL") or r["order"]["exchange"]!="CME" or type(r["order"]["quantity"]) is not int or r["order"]["quantity"]!=1:return out
+        if r["side"] not in ("BUY","SELL") or r["order"]["exchange"]!="CME" or type(r["order"]["quantity"]) is not int or r["order"]["quantity"]<1 or r["order"]["quantity"]!=data["quantity"]:return out
         p=r["order"]["price"]
         if type(p) not in (int,float) or p<=0 or p*4!=round(p*4):return out
         out.update(ok=True,buy=r["side"]=="BUY",sell=r["side"]=="SELL",status="CLAIM_VALID",execution_permitted=r["execution_permitted"])
@@ -119,14 +119,14 @@ def patch_graph(original):
         body=dict(command_id='{{ nodes.work15_entry_guard.result.command_id }}',generation='{{ nodes.work15_entry_guard.result.generation }}'))
     node('work15_claim_guard','CodeNode',4760,1400,code=CLAIM_GUARD,data=dict(response='{{ nodes.work15_command_claim.response }}',
         http_success='{{ nodes.work15_command_claim.success }}',http_code='{{ nodes.work15_command_claim.status_code }}',
-        command_id='{{ nodes.work15_ai_signal_read.response.command_id }}',contract='{{ nodes.work15_ai_signal_read.response.contract }}'))
+        command_id='{{ nodes.work15_ai_signal_read.response.command_id }}',contract='{{ nodes.work15_ai_signal_read.response.contract }}',quantity='{{ nodes.work15_ai_signal_read.response.quantity }}'))
     node('work15_buy_gate','IfNode',5040,1400,left='{{ nodes.work15_claim_guard.result.buy }}',right=True,operator='==')
     node('work15_sell_gate','IfNode',5040,1700,left='{{ nodes.work15_claim_guard.result.sell }}',right=True,operator='==')
     for side in ('buy','sell'):
         y=1400 if side=='buy' else 1700
         node('work15_entry_'+side,'OverseasFuturesNewOrderNode',5320,y,side=side,order_type='limit',
             order='{{ nodes.work15_command_claim.response.order }}',expiry_month='{{ nodes.work15_command_claim.response.expiry_month }}',
-            resilience={'retry':{'enabled':False}},customLabel='승인·단일 claim 후 MNQ 1계약 '+side)
+            resilience={'retry':{'enabled':False}},customLabel='승인·단일 claim 후 MNQ 동적 계약 수 '+side)
         http('work15_ack_'+side,'/v1/programgarden/order-result',5600,y,
             body=dict(command_id='{{ nodes.work15_command_claim.response.command_id }}',result='{{ nodes.work15_entry_'+side+'.result }}'))
     node('work15_hold_view','SummaryDisplayNode',4480,1700,data='{{ nodes.work15_entry_guard.result }}')
