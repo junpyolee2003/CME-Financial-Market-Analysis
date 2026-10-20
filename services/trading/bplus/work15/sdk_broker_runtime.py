@@ -191,7 +191,13 @@ class SDKBrokerRuntime:
             rows=[];reasons=[];pages=[]
             for body in requests:
                 request=getattr(self.session.overseas_futureoption().accno(),tr)(body=body)
-                replies=await asyncio.wait_for(request.occurs_req_async(delay=1,max_pages=10),timeout=25)
+                if tr=='CIDBQ03000':
+                    # SDK 2.0.6: this single-response asset query has req_async()
+                    # but does not expose occurs_req_async(). Preserve the
+                    # same page_evidence/account-echo checks on its one reply.
+                    replies=[await asyncio.wait_for(request.req_async(),timeout=25)]
+                else:
+                    replies=await asyncio.wait_for(request.occurs_req_async(delay=1,max_pages=10),timeout=25)
                 part,issues=page_evidence(replies,expected_account_hash=self.expected)
                 rows.extend(part);reasons.extend(issues);pages.extend(replies)
                 await asyncio.sleep(1.05)
