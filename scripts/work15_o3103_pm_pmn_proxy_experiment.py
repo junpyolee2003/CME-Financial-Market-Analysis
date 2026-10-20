@@ -102,7 +102,8 @@ def run(history,chart,journal,assets,cache,early_research=False):
      'macro_alias_provenance':'ALFRED_CURRENT_QUERY_PERIOD_DELTA_NOT_WORK13_RELEASE_UPDATE'}
     break
    except (ValueError,KeyError,TypeError,AttributeError,IndexError) as ex:
-    fails.append({'case_id':cid,'error_type':type(ex).__name__})
+    fails.append({'case_id':cid,'error_type':type(ex).__name__,
+      'error_detail':str(ex)[:600], 'early_native_missing_trial':bool(native_nan_trial)})
   if family not in results:
    results[family]={'status':'BLOCKED','reason':'NO_COMPATIBLE_FROZEN_CASE',
     'candidates':len(candidates),'examples':fails[:2]}
