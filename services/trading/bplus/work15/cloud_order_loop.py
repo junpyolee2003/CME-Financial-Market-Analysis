@@ -80,6 +80,30 @@ class Work15CloudOrderLoop:
             separators=(',',':')).encode()).hexdigest()
         return replace(candidate,quantity=qty,command_id=key)
 
+    def prepare_from_sdk_runtime(self, inference: Mapping[str, Any], *,
+                                 generation: int, broker_runtime,
+                                 margin_evidence: Mapping[str, Any],
+                                 risk_limits: StrategyRiskLimits) -> OrderCandidate | None:
+        """Reuse the single private LS SDK account owner for sized candidates.
+
+        Does not fetch margin, authorize a broker order, or transmit.
+        The caller must provide genuinely broker-attested contract margin.
+        """
+        from .sdk_broker_runtime import SDKBrokerRuntime
+        if not isinstance(broker_runtime, SDKBrokerRuntime):
+            raise TradingLoopBlocked("LS_SDK_RUNTIME_REQUIRED")
+        if broker_runtime.contract != self.expected_contract:
+            raise TradingLoopBlocked("BROKER_CONTRACT_MISMATCH")
+        self._assert_active(generation)
+        try:
+            facts=broker_runtime.sizing_facts_with_margin_evidence(
+                margin_evidence=margin_evidence)
+        except SizingBlocked as exc:
+            raise TradingLoopBlocked("BROKER_SIZING_EVIDENCE_BLOCKED") from exc
+        return self.prepare_sized(
+            inference,generation=generation,sizing_facts=facts,
+            risk_limits=risk_limits)
+
     async def execute(self, candidate: OrderCandidate, *, generation: int,
                       evidence: BrokerExecutionInputs):
         """Stop is checked immediately before the SDK boundary.
