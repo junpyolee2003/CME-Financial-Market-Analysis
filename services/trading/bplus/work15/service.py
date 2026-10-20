@@ -468,6 +468,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             await asyncio.sleep(1)
             if mode!='SHADOW':continue
             app.state.auto_ticks+=1
+            stage='SNAPSHOT'
             try:
                 with lock:
                     s=snapshot_payload()
@@ -477,6 +478,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                         app.state.order_pipeline_status='BLOCKED_DATA_OR_CIRCUIT'
                         app.state.order_pipeline_candidate_id=None
                         continue
+                    stage='INFER'
                     r=infer(InferRequest(event_id=s['event_id'],execution_permitted=False))
                     if r.get('status')=='INFERRED':
                         # Read the actual frozen SHADOW inference and the shared PG
@@ -495,12 +497,22 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                             except ResearchSignalBlocked as exc:
                                 app.state.order_pipeline_candidate_id=None
                                 app.state.order_pipeline_status='BLOCKED_'+str(exc)
+                        stage='JOURNAL'
                         j=journal(JournalRequest(inference_id=r['inference_id'],execution_permitted=False));app.state.auto_status=j['status']
                     else:
                         app.state.auto_status='BLOCKED_INFERENCE'
                         app.state.order_pipeline_status='BLOCKED_INFERENCE'
                         app.state.order_pipeline_candidate_id=None
-            except Exception:
+            except Exception as exc:
+                # Preserve the fail-closed circuit, but expose bounded,
+                # non-secret diagnostics for failures that happen before inference.
+                # Never log payloads, broker responses, credentials or stack locals.
+                import logging
+                logging.getLogger('work15.auto_shadow').error(
+                    'AUTO_SHADOW_FAILED stage=%s exception_class=%s',
+                    stage, type(exc).__name__)
+                app.state.auto_failure_stage=stage
+                app.state.auto_failure_class=type(exc).__name__
                 ledger.trip('AUTO_SHADOW_FAILED')
                 app.state.auto_status='BLOCKED_INTERNAL_ERROR'
                 app.state.order_pipeline_status='BLOCKED_INTERNAL_ERROR'
