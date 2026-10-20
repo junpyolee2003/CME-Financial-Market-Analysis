@@ -22,6 +22,7 @@ class MinuteDiagnostics:
         self.pre_bucket_cumulative = {}
         self.clock_counts = {}
         self.fault_reasons = {}
+        self.clock_skew_counts = {}
 
     def connect(self, at):
         self.reset()
@@ -40,6 +41,12 @@ class MinuteDiagnostics:
                     raise ValueError('DUAL_CLOCK_MISMATCH')
         except (ValueError, TypeError, KeyError) as exc:
             start=minute(received_at.astimezone(timezone.utc))
+            if str(exc)=='OVC_EXCHANGE_KOREA_CLOCK_DISAGREEMENT':
+                from .work15.ovc_primary import clock_disagreement_delta
+                skew=clock_disagreement_delta(frame,self.contract)
+                key=str(skew) if skew is not None and abs(skew)<=86400 else 'UNRESOLVED'
+                summary=self.clock_skew_counts.setdefault(start,{})
+                summary[key]=summary.get(key,0)+1
             self.faults.add(start)
             code=str(exc)
             reason=code if code.isupper() and code.replace('_','').isalnum() and len(code)<100 else 'INVALID_TRADE'
@@ -90,7 +97,8 @@ class MinuteDiagnostics:
         start=end-timedelta(minutes=1)
         def blocked(reason):
             return {"status": "BLOCKED", "reason": reason, "bar_close_time_utc": end.isoformat(),
-                    "stream_fault_reasons":sorted(self.fault_reasons.get(start,set()))}
+                    "stream_fault_reasons":sorted(self.fault_reasons.get(start,set())),
+                    "clock_skew_seconds_counts":dict(self.clock_skew_counts.get(start,{}))}
         if not self.connected_at or self.connected_at>start:
             return blocked("PARTIAL_OR_DISCONNECTED")
         if end.second or end.microsecond or not 3<=(now-end).total_seconds()<=60:
