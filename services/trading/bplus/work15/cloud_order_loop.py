@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 import hashlib
 import json
+from decimal import Decimal, InvalidOperation
 from typing import Any, Mapping
 
 from .dynamic_sizing import BrokerSizingFacts, StrategyRiskLimits, calculate_mnq_quantity, SizingBlocked
@@ -135,6 +136,18 @@ class Work15CloudOrderLoop:
             sizing=calculate_mnq_quantity(evidence.sizing_facts,evidence.risk_limits)
         except SizingBlocked as exc:
             raise TradingLoopBlocked("DYNAMIC_SIZING_BLOCKED") from exc
+        # The calculated risk budget is valid only for the stop distance used
+        # to size the order. Reject a changed stop rather than retaining a
+        # larger quantity under weaker protection.
+        if candidate.contract != self.expected_contract:
+            raise TradingLoopBlocked("CANDIDATE_CONTRACT_MISMATCH")
+        try:
+            candidate_stop=Decimal(str(candidate.stop_points))
+            policy_stop=Decimal(str(evidence.risk_limits.stop_distance_points))
+        except (ValueError, InvalidOperation, TypeError):
+            raise TradingLoopBlocked("CANDIDATE_STOP_DISTANCE_INVALID") from None
+        if not candidate_stop.is_finite() or candidate_stop <= 0 or candidate_stop != policy_stop:
+            raise TradingLoopBlocked("CANDIDATE_STOP_RISK_POLICY_MISMATCH")
         if type(candidate.quantity) is not int or candidate.quantity<1 or candidate.quantity!=sizing['quantity']:
             raise TradingLoopBlocked("CANDIDATE_QUANTITY_NOT_CURRENTLY_APPROVED")
         self._assert_active(generation)
