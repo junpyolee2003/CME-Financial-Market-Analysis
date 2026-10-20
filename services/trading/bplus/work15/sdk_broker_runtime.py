@@ -85,6 +85,42 @@ class SDKBrokerRuntime:
                 'contract':'MNQZ26','amount_usd':'4637','currency':'USD',
                 'basis':'PER_CONTRACT_INITIAL','operator_approved':True}
 
+    def approved_risk_limits_provider(self,candidate):
+        """Existing signed DEMO consent plus explicit operator risk budget.
+
+        Do not confuse the existing six-percent account drawdown stop with a
+        per-trade loss budget. A missing budget refuses entry, not defaults.
+        """
+        from . import paper_release
+        from .dynamic_sizing import StrategyRiskLimits, money, SizingBlocked
+        from decimal import Decimal
+        if candidate.contract!=self.contract or self.paper is None:
+            raise SizingBlocked('RISK_SCOPE_OR_PAPER_RUNTIME_MISMATCH')
+        _,approved,_=paper_release.load()
+        if (approved['allow_entries'] is not True or
+            approved['contract']!=candidate.contract or
+            approved['account_sha256']!=self.expected or
+            approved['model_release_id']!=candidate.model_release_id or
+            approved['model_release_hash']!=candidate.model_release_hash):
+            raise SizingBlocked('SIGNED_RISK_RELEASE_MISMATCH')
+        budget=os.environ.get('WORK15_PAPER_RISK_BUDGET_USD')
+        fees=os.environ.get('WORK15_PAPER_ROUND_TRIP_COST_USD')
+        reserve=os.environ.get('WORK15_PAPER_MARGIN_RESERVE_USD')
+        if any(v is None or not v.strip() for v in (budget,fees,reserve)):
+            raise SizingBlocked('EXPLICIT_PAPER_RISK_BUDGET_COST_RESERVE_REQUIRED')
+        risk=money(budget,'RISK_BUDGET')
+        cost=money(fees,'ROUND_TRIP_COST')
+        buffer=money(reserve,'MARGIN_RESERVE')
+        if risk<=0:raise SizingBlocked('POSITIVE_RISK_BUDGET_REQUIRED')
+        return StrategyRiskLimits(
+            risk_budget_usd=risk,
+            stop_distance_points=candidate.stop_points,
+            tick_value_per_point_usd=Decimal('2'),
+            round_trip_cost_per_contract_usd=cost,
+            margin_reserve_usd=buffer,
+            max_total_contracts=approved['max_quantity'],
+            risk_policy_approved=True)
+
     def sizing_facts(self, *, available_funds_usd, initial_margin_per_contract_usd,
                      funds_verified=False, margin_verified=False):
         """Private verified account-exposure input to dynamic sizing, no SDK calls.
