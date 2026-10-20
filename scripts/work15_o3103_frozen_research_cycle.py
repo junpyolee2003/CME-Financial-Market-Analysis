@@ -15,7 +15,8 @@ def launch(module,assets,timeout):
    'trailing_complete_m15':data.get('trailing_complete_m15'),
    'case_id':data.get('case_id'),
    'model_inference_executed':data.get('model_inference_executed') is True,
-   'raw_model_values':data.get('raw_model_values') if data.get('model_inference_executed') else None}
+   'raw_model_values':data.get('raw_model_values') if data.get('model_inference_executed') else None,
+   'research_signal':data.get('research_signal') if data.get('model_inference_executed') else None}
  except subprocess.TimeoutExpired:return {'module':module.rsplit('.',1)[-1],
   'status':'BLOCKED','reason':'RESEARCH_PROCESS_TIMEOUT','model_inference_executed':False}
 def main():
