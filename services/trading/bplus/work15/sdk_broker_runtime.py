@@ -344,7 +344,7 @@ class SDKBrokerRuntime:
         self.report={'status':('REST_ONLY_ACKLESS_OBSERVING' if ackless_rest_observation
                                else 'BROKER_EVIDENCE_VERIFIED' if not errors
                                else 'CONNECTED_EVIDENCE_BLOCKED'),
-            'blockers':sorted(set(errors)),'tc_stream_unproven':bool(ackless_rest_observation),
+            'blockers':(['BROKER_TC_STREAM_UNPROVEN_ENTRY_BLOCKED'] if ackless_rest_observation else sorted(set(errors))),'tc_stream_unproven':bool(ackless_rest_observation),
             'entry_blocked_by_unproven_tc':bool(ackless_rest_observation),
             'tr_results':summaries,'observed_at':self.snapshot['at'],
             'protection':self.fill_manager.status(),
