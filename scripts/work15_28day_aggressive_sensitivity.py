@@ -132,6 +132,18 @@ def run_case(minute,signals,profile,cost_scale,margin):
        max_quantity=max_qty,max_margin_fraction_of_initial=round(max_margin_fraction,5),
        soft_triggered=paused,hard_triggered=locked,blocked=dict(blocked),trades=ledger)
 
+def weekly_frequency(trades,start):
+    """Four nonoverlapping 7-day competition weeks, entry counted once."""
+    counts=[0,0,0,0]
+    for t in trades:
+        at=pd.Timestamp(t['entry_at'])
+        week=int((at-start).total_seconds()//(7*86400))
+        if not 0<=week<4:raise ValueError('TRADE_ENTRY_OUTSIDE_28DAY_WINDOW')
+        counts[week]+=1
+    return dict(weekly_trades=counts,weekly_min_trades=min(counts),
+        weekly_2plus_pass=all(n>=2 for n in counts),
+        weeks_below_goal=sum(n<2 for n in counts))
+
 def main(src,out,margin):
     if not (margin>0 and math.isfinite(margin)):raise ValueError('INVALID_MARGIN')
     src=Path(src).expanduser().resolve();dest=Path(out).expanduser().resolve()
@@ -154,11 +166,12 @@ def main(src,out,margin):
         for profile in PROFILES:
             for scale in (1,2,4):
                 result=run_case(minute,subset,profile,scale,margin)
-                for tr in result.pop('trades'):
+                ledger=result.pop('trades')
+                frequency=weekly_frequency(ledger,start)
+                for tr in ledger:
                     trades.append(dict(case_id=case,profile=profile,cost_multiplier=scale,**tr))
                 results.append(dict(case_id=case,profile=profile,cost_multiplier=scale,
-                                    trades=len([t for t in trades if t['case_id']==case and t['profile']==profile and t['cost_multiplier']==scale]),
-                                    **result))
+                                    trades=len(ledger),**frequency,**result))
         print('PROFILE_COMPARISON_DONE',case,flush=True)
     pd.DataFrame(results).drop(columns=['blocked']).to_csv(dest/'comparison.csv',index=False)
     pd.DataFrame(trades).to_csv(dest/'trades.csv',index=False)
@@ -168,9 +181,12 @@ def main(src,out,margin):
       'margin_source':'USER_SUPPLIED_LS_SECURITIES_MNQ_DEC_2026_PRODUCT_SCREENSHOT_2026_10_20',
       'margin_history_verified':False,
       'scenario_count':len(results),'active_model_count':int(signals.case_id.nunique()),
+      'weekly_minimum_trades_required':2,'weekly_frequency_definition':'4 successive 7-day windows from start; count executed entries only',
+      'cost_4x_weekly_eligible_count':sum(r['weekly_2plus_pass'] for r in results if r['cost_multiplier']==4),
       'cost_4x_sorted':[r for r in results if r['cost_multiplier']==4],
       'execution_permitted':False,'approved':False,
       'limitations':['28D SINGLE EXPOSED WINDOW; NOT AN INDEPENDENT HOLDOUT',
+        'FREQUENCY IS HARD EVALUATION GATE, NOT AN ORDER GENERATION QUOTA',
         'NO AGGREGATED CROSS-MODEL PORTFOLIO',
         'WIDER STOP DISTANCES ARE COUNTERFACTUAL; FROZEN ORIGINAL SIGNALS ARE NOT RETRAINED',
         'HISTORICAL NQ CONTINUOUS PRICES NOT VERIFIED MNQ CONTRACT FILLS',
