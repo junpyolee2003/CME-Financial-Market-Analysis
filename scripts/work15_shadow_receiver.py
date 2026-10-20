@@ -108,6 +108,8 @@ async def compare_candidate(candidate,contract,token):
             # overwrite the original observation, or mask crosscheck logs.
             print(json.dumps({'event':'O3103_CHART_SOURCE','status':'BLOCKED',
                 'reason':'CHART_STAGING_FAILED','error_class':type(exc).__name__,
+                'sqlite_error_name':getattr(exc,'sqlite_errorname',None) if isinstance(exc,sqlite3.Error) else None,
+                'sqlite_error_code':getattr(exc,'sqlite_errorcode',None) if isinstance(exc,sqlite3.Error) else None,
                 'execution_permitted':False}),flush=True)
         checked=crosscheck(candidate,page['rows'],contract=contract,received_at=now())
         print(json.dumps({'event':'MINUTE_CHART_CROSSCHECK',**checked}),flush=True)
