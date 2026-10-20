@@ -30,37 +30,46 @@ async def primary_observation(candidate,contract,token):
     """Runs outside the WS receive loop: HTTP must never delay tick receipt."""
     if os.environ.get('WORK15_OVC_PRIMARY')!='1':return
     outbox=None
+    stage='MASTER_HTTP_REQUEST'
     try:
         async with httpx.AsyncClient(timeout=8,follow_redirects=False,trust_env=False) as client:
             reply=await client.post('https://openapi.ls-sec.co.kr:8080/overseas-futureoption/market-data',
                 headers={'authorization':'Bearer '+token,'content-type':'application/json; charset=UTF-8',
                          'tr_cd':'o3105','tr_cont':'N','tr_cont_key':''},
                 json={'o3105InBlock':{'symbol':contract}})
+            stage='MASTER_RESPONSE_DECODE'
             meta_received=now();data=reply.json()
             if reply.status_code!=200 or str(data.get('rsp_cd','')) not in ('0','0000','00000'):
                 raise ValueError('MNQ_MASTER_READ_FAILED')
+            stage='OVC_OBSERVATION_VALIDATION'
             row=observation(candidate,data['o3105OutBlock'],master_received_at=meta_received,now=now())
+            stage='OUTBOX_OPEN'
             outbox=ObservationOutbox(TOKEN_PATH.parent/'work15_ovc_outbox.sqlite')
+            stage='OUTBOX_STAGE'
             outbox.stage(row)
             api_token=os.environ.get('WORK15_SERVICE_TOKEN','')
             if len(api_token)<32:raise ValueError('AI_RECEIVER_AUTH_NOT_CONFIGURED')
             for key,pending in outbox.pending():
+                stage='AI_OBSERVATION_POST'
                 result=await client.post('http://127.0.0.1:8765/v1/observations',
                     headers={'Authorization':'Bearer '+api_token},
                     json={'observations':[pending],'execution_permitted':False})
+                stage='AI_OBSERVATION_RESPONSE'
                 body=result.json()
                 if result.status_code!=200 or body.get('status')!='OBSERVATIONS_STORED':
                     print(json.dumps({'event':'OVC_PRIMARY_INGEST','status':'BLOCKED',
                         'http_status':result.status_code,'blockers':body.get('blockers',[]),
                         'execution_permitted':False}),flush=True)
                     break
+                stage='OUTBOX_DELIVERY_ACK'
                 outbox.delivered(key)
                 print(json.dumps({'event':'OVC_PRIMARY_INGEST','status':'OBSERVATIONS_STORED',
                     'contract':contract,'start_at':pending['start_at'],'execution_permitted':False}),flush=True)
     except Exception as exc:
-        # ValueError messages originate only from our fixed-code validation.
-        reason=str(exc) if type(exc) is ValueError and str(exc).isupper() else 'PRIMARY_RECEIVER_FAILED'
-        print(json.dumps({'event':'OVC_PRIMARY_INGEST','status':'BLOCKED','reason':reason,
+        # Never emit remote response bodies, raw exceptions, tokens or identifiers.
+        # A stage name and exception class make diagnostics actionable without secrets.
+        print(json.dumps({'event':'OVC_PRIMARY_INGEST','status':'BLOCKED',
+                          'reason':'PRIMARY_RECEIVER_FAILED','failure_stage':stage,
                           'error_class':type(exc).__name__,'execution_permitted':False}),flush=True)
     finally:
         if outbox:outbox.close()
