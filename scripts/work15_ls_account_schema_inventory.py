@@ -13,7 +13,9 @@ def inspect_schema(tr, importer=importlib.import_module):
         input_cls=getattr(module,tr+"InBlock1")
         reply_cls=getattr(module,tr+"Response")
         fields=getattr(input_cls,"model_fields",{})
-        return {"tr":tr,"sdk_available":True,
+        classes={n:obj for n,obj in vars(module).items() if n.startswith(tr) and hasattr(obj,"model_fields")}
+        model_schema={n:{k:{"required":v.is_required(),"description":(str(v.description)[:120] if v.description else None)} for k,v in cls.model_fields.items()} for n,cls in classes.items()}
+        return {"tr":tr,"sdk_available":True,"sdk_model_fields":model_schema,
                 "required_input_names":[k for k,v in fields.items() if v.is_required()],
                 "optional_input_names":[k for k,v in fields.items() if not v.is_required()],
                 "response_field_names":list(getattr(reply_cls,"model_fields",{})),
