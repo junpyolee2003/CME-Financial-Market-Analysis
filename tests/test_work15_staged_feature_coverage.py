@@ -14,7 +14,8 @@ class StagedCoverageTests(unittest.TestCase):
                 db.execute("CREATE TABLE bar_revisions(contract TEXT,interval_minutes INTEGER)")
                 for i in range(525):
                     hour=7+i//60
-                    minute=i%60
+                    minute=(i+1)%60
+                    hour=7+(i+1)//60
                     day='20261020'
                     # Hours 07:00..15:44 Chicago, within regular trading session
                     db.execute('INSERT INTO raw_bars VALUES(?,?,?,?,?,?,?,?,?)',
