@@ -13,11 +13,10 @@ class StagedCoverageTests(unittest.TestCase):
                     local_time TEXT,o TEXT,h TEXT,l TEXT,c TEXT,volume TEXT)""")
                 db.execute("CREATE TABLE bar_revisions(contract TEXT,interval_minutes INTEGER)")
                 for i in range(525):
-                    hour=7+i//60
                     minute=(i+1)%60
                     hour=7+(i+1)//60
                     day='20261020'
-                    # Hours 07:00..15:44 Chicago, within regular trading session
+                    # END labels 07:01..15:45 Chicago, aligned 15-minute windows
                     db.execute('INSERT INTO raw_bars VALUES(?,?,?,?,?,?,?,?,?)',
                         ('MNQZ26',1,day,f'{hour:02d}{minute:02d}00',
                          '100','101','99','100','5'))
