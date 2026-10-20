@@ -62,9 +62,27 @@ def audit_warmup(path=DEFAULT_ARCHIVE, *, contract='MNQZ26', live_db=None):
                     ('open','high','low','close','volume'),r[2:])):
                     matched+=1
             overlap_by_policy[policy]={'overlaps':hits,'exact_ohlcv_matches':matched}
+        # CME Globex regular equity-index session: Sunday 17:00 through
+        # Friday 16:00 Chicago local; daily 16:00-17:00 maintenance.
+        # This checks the plausibility of provider label hypotheses only.
+        # A provider bar labeled END may legitimately equal 16:00 at close.
+        session_by_label={}
+        for policy in ('START','END'):
+            offsets=pd.Timedelta(minutes=1) if policy=='END' else pd.Timedelta(0)
+            candidate_starts=ix-offsets
+            local=candidate_starts.tz_convert('America/Chicago')
+            weekday=local.dayofweek
+            minute=local.hour*60+local.minute
+            regular=((weekday==6)&(minute>=17*60))|((weekday>=0)&(weekday<=3)&((minute<16*60)|(minute>=17*60)))|((weekday==4)&(minute<16*60))
+            outside=int((~regular).sum())
+            session_by_label[policy]=dict(
+                regular_session_minutes=int(regular.sum()),
+                outside_regular_session_minutes=outside,
+                regular_session_fraction=round(float(regular.mean()),6),
+                cme_regular_session_compatible=(outside==0))
         candidates.append(dict(timezone_hypothesis=zone,distinct_local_dates=len({x.date() for x in labels}),
                                longest_contiguous_minutes=length,ambiguous_dst_labels=ambiguous,
-                               overlap_by_label_policy=overlap_by_policy,verified=False))
+                               overlap_by_label_policy=overlap_by_policy,session_by_label_policy=session_by_label,verified=False))
     report.update(status='HISTORICAL_WARMUP_REVIEW_REQUIRED',
                   historical_bars=len(rows),historical_revisions=conflicts,
                   earliest_local=labels[0].isoformat(),latest_local=labels[-1].isoformat(),
