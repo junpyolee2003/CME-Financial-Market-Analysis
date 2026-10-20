@@ -47,6 +47,24 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(delayed['volume_delta_chart_minus_ovc'],'-2')
         self.assertFalse(delayed['execution_permitted'])
 
+    def test_neighbor_alignment_reports_without_approving(self):
+        from datetime import timedelta
+        from zoneinfo import ZoneInfo
+        end=datetime(2026,10,19,7,28,tzinfo=timezone.utc)
+        def row(at,price):
+            loc=at.astimezone(ZoneInfo('America/Chicago'))
+            return dict(local_date=loc.strftime('%Y%m%d'),
+                        local_time=loc.strftime('%H%M%S'),
+                        open=price,high=price,low=price,close=price,volume=3)
+        candidate=dict(status='UNCERTIFIED_CANDIDATE',contract='MNQZ26',
+                       end_at=end.isoformat(),open=24000,high=24000,
+                       low=24000,close=24000,volume=3)
+        result=crosscheck(candidate,[row(end,24001),row(end+timedelta(minutes=1),24000)],
+                          contract='MNQZ26',received_at=end+timedelta(seconds=10))
+        self.assertEqual(result['status'],'BLOCKED')
+        self.assertTrue(result['neighbor_chart_alignment']['1']['exact_ohlcv_match'])
+        self.assertFalse(result['execution_permitted'])
+
     def test_mismatch_reports_exact_fields(self):
         from zoneinfo import ZoneInfo
         end=datetime(2026,10,19,7,28,tzinfo=timezone.utc)
