@@ -22,7 +22,9 @@ def run(history,chart,assets):
  if m15.empty:return {**base,**meta,'reason':'NO_COMPLETE_M15'}
  group=(m15.index.to_series().diff()!=pd.Timedelta(minutes=15)).cumsum()
  trailing=int((group==group.iloc[-1]).sum())
- if trailing<35:return {**base,**meta,'reason':'LATEST_M15_NOT_WARM','trailing_complete_m15':trailing}
+ # Do not impose an arbitrary 35-bar admission gate; the existing
+ # technical feature warm masks and finite model-input checks still apply.
+ # Missing bars remain missing, never padded or synthesized.
  x=minute_features(z)
  x=x[(x.index.minute%15==0)&x.warm]
  if x.empty:return {**base,**meta,'reason':'NO_PRICE_FEATURE_ROW'}
