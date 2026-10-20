@@ -45,7 +45,16 @@ class FillProtection:
         unknown=self.journal.state()['unknown_count']
         if not positions:
             self.last={'status':'FLAT_CONFIRMED' if not active and not unknown else 'FLAT_WITH_PENDING_OR_UNKNOWN',
-                       'pending_count':len(active),'exit_transport_ready':False}
+                       'pending_count':len(active),'unknown_command_count':unknown,
+                       'active_order_evidence':[{
+                           'order_id_sha256':hashlib.sha256(str(row.get('OvrsFutsOrdNo','')).encode()).hexdigest()[:12],
+                           'ord_qty':int(row['OrdQty']),'exec_qty':int(row['ExecQty']),
+                           'cancel_qty':int(row['CancQty']),'reject_qty':int(row['RjtQty']),
+                           'remaining':int(row['OrdQty'])-int(row['ExecQty'])-int(row['CancQty'])-int(row['RjtQty']),
+                           'order_type':str(row.get('OrdPtnCode',''))[:12],
+                           'order_status':str(row.get('OrdStatCode',''))[:12]
+                       } for row in active[:5]],
+                       'exit_transport_ready':False}
             return self.last
         if len(positions)!=1 or Decimal(str(positions[0]['BalQty']))!=1:
             raise ValueError('POSITION_SCOPE_OR_QUANTITY_REQUIRES_MANUAL_RECONCILIATION')
