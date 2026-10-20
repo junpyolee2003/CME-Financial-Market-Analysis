@@ -36,8 +36,10 @@ def main():
     'macro_change_features_known':m.get('macro_change_features_known',0),
     'model_input_eligible':False,'pm_pmn_inference_executed':False}
  except (OSError,ValueError,KeyError,TypeError):pass
+ from scripts.work15_o3103_research_decision_status import summarize
+ readiness=summarize(result,macro)
  print(json.dumps({'event':'WORK15_O3103_P_PN_RESEARCH_CYCLE',
   'price_source':'LS_DEMO_O3103_ONLY','ovc_agreement_required':False,
   'execution_permitted':False,'work15_entry_deploy_lock':True,
-  'orders_submitted':False,'operational_journal_modified':False,'models':result,'macro_receipt_research':macro},ensure_ascii=False),flush=True)
+  'orders_submitted':False,'operational_journal_modified':False,'models':result,'macro_receipt_research':macro,'decision_readiness':readiness},ensure_ascii=False),flush=True)
 if __name__=='__main__':main()
