@@ -261,7 +261,21 @@ class PaperExecution:
             matches=[r for r in orders if str(r.get('OvrsFutsOrdNo',''))==number]
             if len(matches)!=1:raise ValueError('EXIT_ORDER_NOT_RECONCILED')
             row=matches[0]
-            if int(row['CancQty'])==int(row['OrdQty']) and int(row['ExecQty'])==0:
+            # A terminal cancellation is valid when the broker confirms
+            # every unexecuted contract cancelled, even after a partial fill.
+            # A partial fill still needs a fresh position/fill reconciliation
+            # before any replacement reducing order can be transmitted.
+            ordered=int(row['OrdQty']);executed=int(row['ExecQty'])
+            canceled_qty=int(row['CancQty']);rejected=int(row['RjtQty'])
+            if min(ordered,executed,canceled_qty,rejected)<0 or ordered<1 or (
+                    executed+canceled_qty+rejected>ordered):
+                raise ValueError('EXIT_ORDER_QUANTITY_INCONSISTENT')
+            if canceled_qty>0 and executed+canceled_qty+rejected==ordered:
+                if executed>0:
+                    # FillProtection must first confirm that the remaining
+                    # position incorporates this execution. It is unsafe to
+                    # assume cancellation acknowledgement equals reconciliation.
+                    return
                 canceled.append(number);continue
             # A partially filled reduction can still have a live remainder.
             # Cancel that remainder only after the broker has independently
