@@ -184,6 +184,7 @@ async def run(contract="MNQZ26"):
                                         print(json.dumps({"event":"OVC_CLOCK_SKEW_AGGREGATE",
                                             "bar_minute_utc":bucket.isoformat(),
                                             "clock_skew_seconds_counts":counts,
+                                            "clock_skew_boundary_counts":dict(d.clock_boundary_counts.get(bucket,{})),
                                             "execution_permitted":False}),flush=True)
                                     last_rejection_log=stamp.timestamp()
                             # Unrecognized feed frames are never certified
