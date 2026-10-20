@@ -7,6 +7,29 @@ import importlib, json
 from pathlib import Path
 
 TRS=("CIDBQ01500","CIDBQ03000","CIDBQ01800","CIDBQ02400")
+
+# Discovery hints only: matched fields are NOT attested buying power/margin.
+FIELD_HINTS={
+    "available_funds":("available", "withdrawable", "orderable", "buyingpower",
+                       "ordpsbl", "ordabl", "주문가능", "인출가능", "가용"),
+    "margin":("initialmargin", "percontractmargin", "위탁증거금",
+              "개시증거금", "계약당증거금"),
+}
+def discover_sizing_candidates(model_schema):
+    """Search SDK field definitions for offline human review; no account reads."""
+    found=[]
+    for model, fields in model_schema.items():
+        for name, definition in fields.items():
+            label=(name+" "+(definition.get("description") or "")).lower()
+            kinds=[kind for kind, words in FIELD_HINTS.items()
+                   if any(word in label for word in words)]
+            if kinds:
+                found.append({"model":model,"field":name,"candidate_kinds":kinds,
+                              "description":definition.get("description"),
+                              "broker_semantics_verified":False,
+                              "currency_verified":False,
+                              "usable_for_sizing":False})
+    return found
 def inspect_schema(tr, importer=importlib.import_module):
     try:
         module=importer("programgarden_finance.ls.overseas_futureoption.accno."+tr+".blocks")
@@ -16,6 +39,7 @@ def inspect_schema(tr, importer=importlib.import_module):
         classes={n:obj for n,obj in vars(module).items() if n.startswith(tr) and hasattr(obj,"model_fields")}
         model_schema={n:{k:{"required":v.is_required(),"description":(str(v.description)[:120] if v.description else None)} for k,v in cls.model_fields.items()} for n,cls in classes.items()}
         return {"tr":tr,"sdk_available":True,"sdk_model_fields":model_schema,
+                "sizing_field_candidates":discover_sizing_candidates(model_schema),
                 "required_input_names":[k for k,v in fields.items() if v.is_required()],
                 "optional_input_names":[k for k,v in fields.items() if not v.is_required()],
                 "response_field_names":list(getattr(reply_cls,"model_fields",{})),
