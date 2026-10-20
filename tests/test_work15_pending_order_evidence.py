@@ -85,6 +85,33 @@ class PendingEvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'BROKER_ORDER_IDENTITY_MISSING_OR_DUPLICATED'):
             self.p.reconcile([],[self.order(),self.order()],[])
 
+    def test_actual_demo_reverse_cancel_link_clears_pending(self):
+        original=self.order()
+        original.update(OvrsFutsOrdNo='original',OvrsFutsOrgOrdNo='cancel',
+                        BnsTpCode='2')
+        cancel=self.order(canc=1)
+        cancel.update(OvrsFutsOrdNo='cancel',OvrsFutsOrgOrdNo='external',
+                      BnsTpCode='2')
+        state=self.p.reconcile([],[original,cancel],[])
+        self.assertEqual(state['status'],'FLAT_CONFIRMED')
+        self.assertEqual(state['pending_count'],0)
+
+    def test_reverse_link_wrong_side_blocks(self):
+        original=self.order()
+        original.update(OvrsFutsOrdNo='original',OvrsFutsOrgOrdNo='cancel',
+                        BnsTpCode='2')
+        cancel=self.order(canc=1)
+        cancel.update(OvrsFutsOrdNo='cancel',BnsTpCode='1')
+        with self.assertRaisesRegex(ValueError,'BROKER_CANCEL_SIDE_MISMATCH'):
+            self.p.reconcile([],[original,cancel],[])
+
+    def test_reverse_link_same_day_required(self):
+        original=self.order()
+        original.update(OvrsFutsOrdNo='original',OvrsFutsOrgOrdNo='cancel')
+        cancel=self.order(canc=1)
+        cancel.update(OvrsFutsOrdNo='cancel',OrdDt='20261021')
+        self.assertEqual(self.p.reconcile([],[original,cancel],[])['pending_count'],1)
+
     def test_invalid_negative_remainder_is_blocked(self):
         with self.assertRaisesRegex(ValueError,'BROKER_ORDER_QUANTITY_INCONSISTENT'):
             self.p.reconcile([],[self.order(canc=2)],[])
