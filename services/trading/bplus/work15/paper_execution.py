@@ -190,8 +190,12 @@ class PaperExecution:
         # attested broker evidence and ownership before any SDK transmission.
         if (self.r.report.get('status')=='REST_ONLY_ACKLESS_OBSERVING'
             and self.r.snapshot and not self.r.snapshot.get('verified')
-            and self.r.fill_manager.status().get('status')=='FLAT_CONFIRMED'):
-            self.status='FLAT_READ_ONLY_STANDBY_EXIT_NOT_AUTHORIZED'
+            and self.r.fill_manager.status().get('status') in (
+                'FLAT_CONFIRMED','FLAT_WITH_PENDING_OR_UNKNOWN')):
+            state=self.r.fill_manager.status()
+            self.status=('FLAT_READ_ONLY_STANDBY_EXIT_NOT_AUTHORIZED'
+                         if state.get('status')=='FLAT_CONFIRMED'
+                         else 'PENDING_OR_UNKNOWN_READ_ONLY_MANUAL_REVIEW_REQUIRED')
             return
         self.snapshot();state=self.r.fill_manager.status()
         if state.get('status')=='FLAT_WITH_PENDING_OR_UNKNOWN':
