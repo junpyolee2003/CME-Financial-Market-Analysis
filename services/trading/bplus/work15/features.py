@@ -76,7 +76,16 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     # Reject incomplete windows before running price_frame and never fill gaps.
     completed15=resample_complete(z,15)
     seg15=(completed15.index.to_series().diff()!=pd.Timedelta(minutes=15)).cumsum()
-    if (seg15.groupby(seg15).size().max() if len(seg15) else 0)<35:
+    if not len(seg15):
+        return None,['COMPLETED_5M_15M_WARMUP_MISSING']
+    # Require the *latest* completed interval to be warmed, not a 35-bar
+    # segment somewhere in a stale historical portion of the journal.
+    latest_segment=seg15.iloc[-1]
+    if int((seg15==latest_segment).sum())<35:
+        return None,['COMPLETED_5M_15M_WARMUP_MISSING']
+    # Last closed 15m bar must be contemporary with the current decision.
+    # Resample result indexes mark the END of the 15m candle.
+    if (now-completed15.index[-1]).total_seconds()>900:
         return None,['COMPLETED_5M_15M_WARMUP_MISSING']
     # own_vol20 is the std of twenty DAILY returns: 21 daily closes.
     # These must be actual received observations, not prior golden replay
