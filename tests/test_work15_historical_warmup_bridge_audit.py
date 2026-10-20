@@ -12,7 +12,7 @@ class HistoricalBridgeAuditTest(unittest.TestCase):
                 db.execute('CREATE TABLE bar_revisions(contract TEXT,interval_minutes INTEGER)')
                 for minute in range(15):
                     db.execute('INSERT INTO raw_bars VALUES(?,?,?,?,?,?,?,?,?)',
-                               ('MNQZ26',1,'20261020',f'120{minute:02d}00','100','101','99','100','5'))
+                               ('MNQZ26',1,'20261020',f'12{minute:02d}00','100','101','99','100','5'))
             result=audit_warmup(path)
             self.assertEqual(result['historical_bars'],15)
             self.assertFalse(result['automatic_live_promotion'])
