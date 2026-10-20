@@ -20,7 +20,7 @@ def discover_sizing_candidates(model_schema):
     found=[]
     for model, fields in model_schema.items():
         for name, definition in fields.items():
-            label=(name+" "+(definition.get("description") or "")).lower()
+            label=name.lower()
             kinds=[kind for kind, words in FIELD_HINTS.items()
                    if any(word in label for word in words)]
             if kinds:
@@ -37,7 +37,7 @@ def inspect_schema(tr, importer=importlib.import_module):
         reply_cls=getattr(module,tr+"Response")
         fields=getattr(input_cls,"model_fields",{})
         classes={n:obj for n,obj in vars(module).items() if n.startswith(tr) and hasattr(obj,"model_fields")}
-        model_schema={n:{k:{"required":v.is_required(),"description":(str(v.description)[:120] if v.description else None)} for k,v in cls.model_fields.items()} for n,cls in classes.items()}
+        model_schema={n:{k:{"required":v.is_required(),"description":(str(getattr(v,"description",None))[:120] if getattr(v,"description",None) else None)} for k,v in cls.model_fields.items() if callable(getattr(v,"is_required",None))} for n,cls in classes.items()}
         return {"tr":tr,"sdk_available":True,"sdk_model_fields":model_schema,
                 "sizing_field_candidates":discover_sizing_candidates(model_schema),
                 "required_input_names":[k for k,v in fields.items() if v.is_required()],
