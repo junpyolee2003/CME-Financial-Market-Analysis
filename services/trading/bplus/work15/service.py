@@ -399,7 +399,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         No history interpolation or speculative incomplete candles.
         """
         from datetime import timezone,timedelta
-        from ..core import Bar
+        from ...core import Bar
         bars=[r for r in ledger.rows('obs:') if
               r.get('kind')=='bar' and r.get('contract')==contract and
               r.get('completed') is True and r.get('source')=='LS_DEMO' and
