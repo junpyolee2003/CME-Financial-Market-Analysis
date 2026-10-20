@@ -130,11 +130,15 @@ async def main(args):
             if getattr(sender,'id',None)!=8752388304 and (getattr(sender,'username',None) or '').lower()!='cme_silver_alert_bot':
                 return
             if '(테스트)' in body or '채널 상태' in body:return
+            print(json.dumps({'event':'GROUP_BOT_MESSAGE_SEEN','message_id':event.message.id}),flush=True)
             links=re.findall(r'https://t\\.me/[A-Za-z0-9_]+/[1-9][0-9]*',body)
             links += [e.url for e in (event.message.entities or []) if getattr(e,'url',None)]
             matches=[m.groups() for url in links if (m:=re.fullmatch(r'https://t\\.me/([A-Za-z0-9_]+)/([1-9][0-9]*)',url))]
             recognized=[(ch,mid) for ch,mid in matches if ch.lower() in {x.lower() for x in CHANNELS}]
-            if len(recognized)!=1:return
+            if len(recognized)!=1:
+                print(json.dumps({'event':'GROUP_NEWS_SKIPPED','reason':'SOURCE_LINK_NOT_UNIQUE',
+                    'recognized_links':len(recognized),'message_id':event.message.id}),flush=True)
+                return
             name=next(x for x in CHANNELS if x.lower()==recognized[0][0].lower())
             source_id=recognized[0][1]
             # Use the group delivery timestamp as both causal timestamps.
@@ -148,7 +152,7 @@ async def main(args):
              'published_at':published.isoformat(),'received_at':now.isoformat(),
              'available_at':now.isoformat(),'text':body}
         store(db,row)
-        print(json.dumps({'event':'NEWS_STAGED','channel':name,'id':row['message_id']}))
+        print(json.dumps({'event':'NEWS_STAGED','channel':name,'id':row['message_id']}),flush=True)
     try:
         while True:
             try:
