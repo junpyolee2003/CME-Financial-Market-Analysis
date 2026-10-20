@@ -8,8 +8,7 @@ from pathlib import Path
 import numpy as np,pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 from scripts.work15_price_only_candidate import ROOT,FEATURES,make_dataset
-from scripts.work15_work12_source_preflight import audit
-from services.trading.bplus.work12.data import load_minute
+from scripts.work15_price_feature_cache import dataset
 
 def score(d,prob,threshold,cost):
     side=np.where(prob>=threshold,1,np.where(prob<=1-threshold,-1,0))
@@ -24,10 +23,7 @@ def score(d,prob,threshold,cost):
             'mean_trade_net_usd':float(traded.mean()) if len(traded) else None}
 
 def run(out):
-    manifest=audit(ROOT)
-    if manifest['status']!='SOURCE_READY':raise ValueError('WORK12_DATA_NOT_READY')
-    market=next(r['path'] for r in manifest['files'] if r['file']=='market/nq_1min_2022_2025.csv')
-    m,_=load_minute(market);d=make_dataset(m)
+    d=dataset(Path(out).expanduser().resolve().parent/'price-feature-cache')
     train=d[d.index<'2025-01-01']
     valid=d[(d.index>='2025-01-01')&(d.index<'2025-07-01')]
     test=d[d.index>='2025-07-01']
