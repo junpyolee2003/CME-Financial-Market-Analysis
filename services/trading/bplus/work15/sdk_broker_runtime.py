@@ -82,6 +82,20 @@ class SDKBrokerRuntime:
         result['entry_execution_owner']='PROGRAMGARDEN'
         result['cloud_entry_order_transport']=False
         result['tc_subscription_acknowledged']=self.tc_ack
+        # Observer-only ACK-less scenario. SDK flag is an intent, not broker
+        # authorization; never change snapshot.verified or execution gates.
+        blockers=result.get('blockers',[])
+        assumed=(not self.tc_ack and self.real is not None
+                 and self.tc_diagnostic['sdk_registration_requested']
+                 and self.tc_diagnostic['listener_channels']==['TC1','TC2','TC3'])
+        result['tc_ackless_observer_trial']={
+            'eligible_from_sdk_registration':bool(assumed),
+            'remaining_blockers_if_ack_not_required':[
+                x for x in blockers if x!='BROKER_TC_SUBSCRIPTION_ACK_MISSING'],
+            'would_remove_only_ack_blocker':bool(assumed and
+                blockers==['BROKER_TC_SUBSCRIPTION_ACK_MISSING']),
+            'actual_broker_verified':bool(self.snapshot and self.snapshot.get('verified')),
+            'execution_permitted':False}
         result['protective_supervisor_running']=self.protection_task_running
         result['protective_dispatch']=self.paper.status if self.paper else 'NOT_CONNECTED'
         result['execution_permitted']=False
