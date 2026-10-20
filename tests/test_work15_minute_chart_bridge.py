@@ -28,6 +28,25 @@ class BridgeTests(unittest.TestCase):
         self.assertFalse(result["provider_clock_verified"])
         self.assertFalse(result["roll_verified"])
 
+    def test_delayed_recheck_remains_research_only(self):
+        from datetime import timedelta
+        from zoneinfo import ZoneInfo
+        end=datetime(2026,10,19,7,28,tzinfo=timezone.utc)
+        loc=end.astimezone(ZoneInfo('America/Chicago'))
+        row=dict(local_date=loc.strftime('%Y%m%d'),local_time=loc.strftime('%H%M%S'),
+                 open=24000,high=24001,low=23999,close=24000.25,volume=10)
+        candidate=dict(status='UNCERTIFIED_CANDIDATE',contract='MNQZ26',
+                       end_at=end.isoformat(),open=24000,high=24001,
+                       low=23999,close=24000,volume=12)
+        when=end+timedelta(seconds=75)
+        expired=crosscheck(candidate,[row],contract='MNQZ26',received_at=when)
+        self.assertEqual(expired['reason'],'NONCONTEMPORANEOUS_CHART')
+        delayed=crosscheck(candidate,[row],contract='MNQZ26',
+                           received_at=when,max_age_seconds=120)
+        self.assertEqual(delayed['comparison_class'],'PRICE_AND_VOLUME_MISMATCH')
+        self.assertEqual(delayed['volume_delta_chart_minus_ovc'],'-2')
+        self.assertFalse(delayed['execution_permitted'])
+
     def test_mismatch_reports_exact_fields(self):
         from zoneinfo import ZoneInfo
         end=datetime(2026,10,19,7,28,tzinfo=timezone.utc)
