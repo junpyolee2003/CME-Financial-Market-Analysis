@@ -9,6 +9,7 @@ from scripts.work15_o3103_research_feature_bridge import read_bridge
 from services.trading.bplus.work15.features import minute_features
 from services.trading.bplus.work12.data import resample_complete
 from services.trading.bplus.work15.inference import FrozenModels
+from scripts.work15_o3103_daily_research_context import attach_daily_context
 
 def run(history,chart,assets):
  base={'status':'BLOCKED','mode':'O3103_FROZEN_P_RESEARCH','price_source':'LS_DEMO_O3103_ONLY',
@@ -28,7 +29,7 @@ def run(history,chart,assets):
  at=x.index[-1]
  if at!=m15.index[-1]:return {**base,**meta,'reason':'FEATURE_NOT_AT_LAST_COMPLETE_M15',
                                 'feature_at':at.isoformat(),'last_complete_m15':m15.index[-1].isoformat()}
- row=x.iloc[[-1]].copy()
+ row,daily_meta=attach_daily_context(x.iloc[[-1]].copy())
  row['archive_any']=False
  row['document']=''
  row['regime_id']=((row.own_trend20.abs()>.02).astype(int)+2*(row.own_vol20>.015).astype(int))
@@ -56,12 +57,12 @@ def run(history,chart,assets):
    if pred.shape[0]!=1 or not np.isfinite(pred).all():raise ValueError('INVALID_PREDICTION')
    return {**base,**meta,'status':'FROZEN_WORK14_P_O3103_RESEARCH_PREDICTION',
            'model_inference_executed':True,'case_id':cid,'decision_at_utc':at.isoformat(),
-           'trailing_complete_m15':trailing,'raw_model_values':pred[0].tolist(),
+           'trailing_complete_m15':trailing,'daily_context':daily_meta,'raw_model_values':pred[0].tolist(),
            'research_signal':research_signal(models,cid,row,pred),'not_live_decision':True}
   except (ValueError,TypeError,KeyError,AttributeError,IndexError) as exc:
    failures.append({'case_id':cid,'reason':'PREDICTION_FAILED','error_type':type(exc).__name__})
  return {**base,**meta,'reason':'NO_COMPATIBLE_P_CASE','cases_examined':len(candidates),
-         'examples':failures[:8]}
+         'examples':failures[:8],'daily_context':daily_meta}
 def research_signal(models,case_id,row,prediction):
  try:
   signal=models.signal(case_id,row,prediction)
