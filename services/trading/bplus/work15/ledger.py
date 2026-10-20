@@ -60,5 +60,24 @@ class Ledger:
                 self.db.execute("DELETE FROM state WHERE key='circuit' AND value=?",(row[0],))
                 self.db.execute('COMMIT')
             except Exception:self.db.execute('ROLLBACK');raise
+    def recover_known_auto_shadow_warmup(self,evidence):
+        """Compare-and-swap only the identified sparse-minute snapshot failure.
+
+        The HTTP caller must first reproduce the safe warmup outcome, verify
+        the current broker is flat and ensure the entry deploy lock is active.
+        """
+        with self.lock:
+            self.db.execute('BEGIN IMMEDIATE')
+            try:
+                row=self.db.execute("SELECT value FROM state WHERE key='circuit'").fetchone()
+                if not row or json.loads(row[0])!={'status':'OPEN','reason':'AUTO_SHADOW_FAILED'}:
+                    raise ValueError('ONLY_KNOWN_AUTO_SHADOW_FAILURE_RECOVERABLE')
+                self.db.execute("INSERT INTO state(key,value) VALUES('last_auto_shadow_recovery',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",(canonical(evidence),))
+                cur=self.db.execute("DELETE FROM state WHERE key='circuit' AND value=?",(row[0],))
+                if cur.rowcount!=1:raise ValueError('AUTO_SHADOW_RECOVERY_RACE')
+                self.db.execute('COMMIT')
+            except Exception:
+                self.db.execute('ROLLBACK')
+                raise
     def close(self):self.db.close()
 
