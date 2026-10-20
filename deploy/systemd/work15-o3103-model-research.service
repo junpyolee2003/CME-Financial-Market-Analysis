@@ -1,11 +1,11 @@
 [Unit]
-Description=Work15 isolated o3103 frozen P and PN inference (RESEARCH ONLY)
+Description=Work15 four-family o3103 frozen research publisher (RESEARCH ONLY)
 After=work15-o3103-research.service
 
 [Service]
 Type=oneshot
 WorkingDirectory=/home/junpyo_lee2003/CME-Financial-Market-Analysis
-ExecStart=/home/junpyo_lee2003/CME-Financial-Market-Analysis/.venv-work15/bin/python -m scripts.work15_o3103_frozen_research_cycle --assets /home/junpyo_lee2003/MNQ_Work15_Artifacts/assets
+ExecStart=/home/junpyo_lee2003/CME-Financial-Market-Analysis/.venv-work15/bin/python -m scripts.work15_publish_four_family_research --assets /home/junpyo_lee2003/MNQ_Work15_Artifacts/assets
 Environment=WORK15_ENTRY_DEPLOY_LOCK=1
 UMask=0077
 NoNewPrivileges=true
