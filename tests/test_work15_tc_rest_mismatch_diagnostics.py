@@ -49,6 +49,39 @@ class ReconcileDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["tc_total_quantity"], 1)
         self.assertEqual(result["rest_total_quantity"], 2)
 
+    def test_different_fill_id_namespace_unique_orders_agree_research_only(self):
+        self.tc("1234567890", 1)
+        self.db.execute("UPDATE work15_tc_receipts SET order_no='1266'")
+        result = self.store.reconcile_fill_ids(
+            [{"OvrsFutsExecNo":"2011","ExecQty":1,
+              "OvrsFutsOrdNo":"1266","IsuCodeVal":"MNQZ26"}],
+            broker_read_verified=True)
+        self.assertEqual(result["status"], "TC_BROKER_FILLS_AGREE_RESEARCH_ONLY")
+        self.assertEqual(result["match_method"], "UNIQUE_CONTRACT_ORDER_QTY")
+        self.assertFalse(result["execution_permitted"])
+
+    def test_duplicate_partials_same_order_remain_blocked(self):
+        self.tc("1234567890", 1)
+        self.tc("1234567891", 1)
+        self.db.execute("UPDATE work15_tc_receipts SET order_no='1266'")
+        result = self.store.reconcile_fill_ids(
+            [{"OvrsFutsExecNo":"2001","ExecQty":1,
+              "OvrsFutsOrdNo":"1266","IsuCodeVal":"MNQZ26"},
+             {"OvrsFutsExecNo":"2002","ExecQty":1,
+              "OvrsFutsOrdNo":"1266","IsuCodeVal":"MNQZ26"}],
+            broker_read_verified=True)
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_different_contract_or_quantity_remains_blocked(self):
+        self.tc("1234567890", 1)
+        self.db.execute("UPDATE work15_tc_receipts SET order_no='1266'")
+        for contract,qty in [("MESZ26",1),("MNQZ26",2)]:
+            result = self.store.reconcile_fill_ids(
+                [{"OvrsFutsExecNo":"2001","ExecQty":qty,
+                  "OvrsFutsOrdNo":"1266","IsuCodeVal":contract}],
+                broker_read_verified=True)
+            self.assertEqual(result["status"], "BLOCKED")
+
     def test_unverified_broker_read_remains_blocked(self):
         self.assertEqual(
             self.store.reconcile_fill_ids([], broker_read_verified=False)["status"],
