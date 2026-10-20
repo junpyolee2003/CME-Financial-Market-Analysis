@@ -4,6 +4,7 @@ Never creates an order, trading intent, ProgramGarden post, or broker action.
 Experimental outputs remain segregated from validated model predictions.
 """
 import argparse,json,subprocess,sys
+import math
 from scripts.work15_o3103_frozen_research_cycle import launch
 
 def pm_pmn(assets,timeout):
@@ -56,6 +57,24 @@ def run(assets,timeout):
  results.update({k:macro[k] for k in ('PM','PMN')})
  observed={v['decision_at_utc'] for v in results.values() if v.get('model_inference_executed')}
  all_same=len(observed)<=1
+ # Experimental comparison is NOT an execution decision or a probability ensemble.
+ comparison={};used=[]
+ for family in ('P','PN','PM','PMN'):
+  candidate=early_research[family] if family in early_research else results[family]
+  v=candidate.get('raw_model_values')
+  if not candidate.get('model_inference_executed') or not isinstance(v,list) or len(v)<2:
+   comparison[family]={'status':'UNAVAILABLE','research_only':True};continue
+  if not all(isinstance(n,(int,float)) and math.isfinite(n) for n in v):
+   comparison[family]={'status':'NONFINITE','research_only':True};continue
+  comparison[family]={'status':'EXPERIMENTAL_OUTPUT','case_id':candidate.get('case_id'),
+   'decision_at_utc':candidate.get('decision_at_utc'),
+   'raw_long_R':v[0],'raw_short_R':v[1],
+   'raw_long_minus_short_R':v[0]-v[1],
+   'unobserved_technical_features':candidate.get('unobserved_technical_features',[]),
+   'research_only':True,'eligible_for_order':False}
+  used.append(candidate.get('decision_at_utc'))
+ comparison_coherent=(len(comparison)==4 and all(z.get('status')=='EXPERIMENTAL_OUTPUT' for z in comparison.values()) and
+  len(set(used))==1)
  return {
   'event':'WORK15_FOUR_FAMILY_READ_ONLY_RESEARCH',
   'price_source':'LS_DEMO_O3103_ONLY',
@@ -66,6 +85,9 @@ def run(assets,timeout):
   'blocked_families':[k for k,v in results.items() if not v.get('model_inference_executed')],
   'aligned_executed_decision_times':all_same,
   'experimental_macro_details':details,
+  'four_family_experimental_comparison':comparison,
+  'four_family_experimental_comparison_aligned':comparison_coherent,
+  'comparison_interpretation':'RAW_MODEL_SCORE_COMPARISON_ONLY_NOT_VALIDATED_SIGNAL',
   'decision':'NO_ORDER',
   'execution_permitted':False,'work15_entry_deploy_lock':True,
   'order_intent_created':False,'orders_submitted':False,
