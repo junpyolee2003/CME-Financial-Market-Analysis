@@ -62,7 +62,8 @@ async def main(args):
         print('TELEGRAM_SESSION_SAVED_PRIVATE')
         return
     if session_path.stat().st_mode & 0o077:raise ValueError('SESSION_MUST_BE_PRIVATE_0600')
-    token=env.get('WORK15_SERVICE_TOKEN','')
+    # Reuse existing Work15 local service credential without duplicating it.
+    token=env.get('WORK15_SERVICE_TOKEN') or settings(ROOT/'service.env').get('WORK15_SERVICE_TOKEN','')
     if len(token)<16:raise ValueError('WORK15_SERVICE_TOKEN_REQUIRED')
     dbpath=Path(args.db).expanduser().resolve();dbpath.parent.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(dbpath)
