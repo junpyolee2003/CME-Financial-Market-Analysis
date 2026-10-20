@@ -16,7 +16,7 @@ class BrokerTransportContract(unittest.TestCase):
         source=inspect.getsource(SDKBrokerRuntime.poll)
         self.assertIn("if tr=='CIDBQ03000':",source)
         self.assertIn("replies=[await asyncio.wait_for(request.req_async(),timeout=25)]",source)
-        self.assertIn("part,issues=page_evidence(replies,expected_account_hash=self.expected)",source)
+        self.assertIn("part,issues=page_evidence(replies,expected_account_hash=self.expected,tr=tr)",source)
     def test_other_trs_support_page_collection(self):
         sdk=LS()
         sdk.set_token_provider(provider=lambda **kw:('SYNTHETIC_TEST_TOKEN',4102444800.0))
