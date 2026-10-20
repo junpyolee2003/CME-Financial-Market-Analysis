@@ -10,6 +10,7 @@ from scripts.work15_o3103_research_feature_bridge import read_bridge
 from services.trading.bplus.work15.features import minute_features
 from services.trading.bplus.work15.news_live_features import make_news_features
 from services.trading.bplus.work15.inference import FrozenModels
+from scripts.work15_o3103_daily_research_context import attach_daily_context
 from services.trading.bplus.work12.data import resample_complete
 
 def run(history,chart,journal,assets):
@@ -42,7 +43,7 @@ def run(history,chart,journal,assets):
  live=make_news_features(observations,at)
  if not live['coverage_any']:return {**base,**meta,'reason':'PN_NEWS_COVERAGE_MISSING',
                                     'decision_at_utc':at.isoformat(),'news_records':len(news)}
- row=x.iloc[[-1]].copy()
+ row,daily_meta=attach_daily_context(x.iloc[[-1]].copy())
  for name,value in live.items():
   if name not in ('news_receipt_causal','gold_scoring_used_as_model_features','coverage_state'):
    row[name]=value
@@ -73,13 +74,13 @@ def run(history,chart,journal,assets):
     'model_inference_executed':True,'case_id':cid,'decision_at_utc':at.isoformat(),
     'trailing_complete_m15':trailing,'journal_news':len(news),'causal_supported_news':len(observations),
     'news_count_60m':live['news_count'],'news_coverage_fj':bool(live['coverage_fj']),
-    'macro_observations':len(macros),'macro_used_by_PN':False,
+    'macro_observations':len(macros),'macro_used_by_PN':False,'daily_context':daily_meta,
     'raw_model_values':prediction[0].tolist(),
     'research_signal':research_signal(models,cid,row,prediction),'not_live_decision':True}
   except (ValueError,TypeError,KeyError,AttributeError,IndexError) as exc:
    attempts.append({'case_id':cid,'status':'PREDICTION_FAILED','error_type':type(exc).__name__})
  return {**base,**meta,'reason':'NO_EXECUTABLE_PN_CASE','decision_at_utc':at.isoformat(),
-         'trailing_complete_m15':trailing,'cases_examined':len(candidates),'examples':attempts[:8]}
+         'trailing_complete_m15':trailing,'cases_examined':len(candidates),'examples':attempts[:8],'daily_context':daily_meta}
 
 def research_signal(models,case_id,row,prediction):
  try:
