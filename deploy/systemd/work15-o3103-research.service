@@ -1,0 +1,12 @@
+[Unit]
+Description=Work15 independent o3103 chart RESEARCH refresh
+Wants=network-online.target
+After=network-online.target work15-shadow-receiver.service
+
+[Service]
+Type=oneshot
+User=junpyo_lee2003
+WorkingDirectory=/home/junpyo_lee2003/CME-Financial-Market-Analysis
+ExecStart=/home/junpyo_lee2003/CME-Financial-Market-Analysis/.venv-work15/bin/python -m scripts.work15_o3103_independent_refresh
+UMask=0077
+NoNewPrivileges=true
