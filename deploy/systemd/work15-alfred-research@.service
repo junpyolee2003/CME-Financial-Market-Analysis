@@ -1,0 +1,12 @@
+[Unit]
+Description=Work15 research-only ALFRED macro cache refresh
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=%i
+WorkingDirectory=/home/%i/CME-Financial-Market-Analysis
+ExecStart=/home/%i/CME-Financial-Market-Analysis/.venv-work15/bin/python -m scripts.work15_alfred_research_refresh
+TimeoutStartSec=45min
+NoNewPrivileges=true
