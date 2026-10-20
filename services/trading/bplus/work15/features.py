@@ -1,7 +1,7 @@
 """Causal, receipt-aware SHADOW inputs. Golden REPLAY is a separate route."""
 import re
 import numpy as np,pandas as pd
-from ..work12.data import price_frame,ET
+from ..work12.data import price_frame,resample_complete,ET
 
 SERIES=('CPIAUCSL','CPILFESL','GDPC1','ICSA','INDPRO','PAYEMS','PCEPI','PCEPILFE','PPIFIS','RSAFS','UNRATE')
 def utc(value):
@@ -61,6 +61,12 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     c=case;v=c.get('effective_variant','')
     if c['work']!='work14' or v in ['original','restricted_first','restricted_vintage']:return None,['UNVERIFIED_SUPPLIER_DAILY_OR_SNAPSHOT_INPUTS_REPLAY_ONLY']
     z=pd.DataFrame([{k:r[k] for k in ['open','high','low','close','volume']} for r in bars],index=pd.DatetimeIndex([utc(r['start_at']) for r in bars]))
+    # Work12.technical() calls pd.concat(parts) and raises ValueError when
+    # sparse real-minute receipts cannot form even one complete 5m or 15m
+    # window. This is an expected warmup state, not a research circuit fault.
+    # Never synthesize missing minutes or relax contiguous-segment checks.
+    if resample_complete(z,5).empty or resample_complete(z,15).empty:
+        return None,['COMPLETED_5M_15M_WARMUP_MISSING']
     x=minute_features(z)
     x=x[(x.index.minute%15==0)&x.warm]
     if not len(x):return None,['COMPLETED_5M_15M_WARMUP_MISSING']
