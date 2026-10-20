@@ -16,10 +16,15 @@ class StableSignalTests(unittest.TestCase):
     def test_invalid_order_payloads_rejected(self):
         base=dict(signal='BUY',contract='MNQZ26',quantity=1,command_id='a'*64,
                   stop_points=10.,target_points=20.)
-        for change in ({'quantity':True},{'quantity':2},{'stop_points':math.inf},
+        for change in ({'quantity':True},{'quantity':0},{'quantity':-2},{'stop_points':math.inf},
                        {'signal':'HOLD'},{'contract':'NQZ26'}):
             with self.subTest(change=change),self.assertRaises(ValueError):
                 ProgramGardenSignal(**dict(base,**change))
+
+    def test_positive_multi_contract_signal_is_valid(self):
+        result=ProgramGardenSignal(signal='BUY',contract='MNQZ26',quantity=3,
+            command_id='a'*64,stop_points=10.,target_points=20.)
+        self.assertEqual(result.quantity,3)
 
 
 class ReleaseAndPinnedProtectionTests(unittest.TestCase):
