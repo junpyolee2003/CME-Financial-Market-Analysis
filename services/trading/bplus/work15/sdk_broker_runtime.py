@@ -73,12 +73,14 @@ class SDKBrokerRuntime:
                             'sdk_registration_requested':False,'listener_channels':[]}
         self.integrity_fault=False;self.protection_task_running=False;self.paper=None;self.protection_task=None
         self.report={'status':'NOT_CONNECTED','blockers':['BROKER_RUNTIME_NOT_STARTED']}
+        self.rest_tc_crosscheck={'status':'NOT_YET_POLLED','execution_permitted':False}
         self.last_poll=0.;self.expected=os.environ.get('WORK15_EXPECTED_ACCOUNT_SHA256','')
         self.shared_token_hash=None;self.connected=False;self.failure_stage='NOT_STARTED'
     def status(self):
         result=dict(self.report)
         result['tc_counts']=dict(self.tc_counts)
         result['tc_diagnostic']=dict(self.tc_diagnostic)
+        result['rest_tc_crosscheck']=dict(self.rest_tc_crosscheck)
         result['entry_execution_owner']='PROGRAMGARDEN'
         result['cloud_entry_order_transport']=False
         result['tc_subscription_acknowledged']=self.tc_ack
@@ -293,6 +295,25 @@ class SDKBrokerRuntime:
         if elapsed>15:errors.append('BROKER_COLLECTION_WINDOW_TOO_WIDE')
         if not await self.real.is_connected():
             self.tc_ack=False;errors.append('BROKER_TC_SOCKET_DISCONNECTED')
+        # Read-only REST-vs-TC execution comparison. Empty on both sides is
+        # *not* evidence that the stream delivers events. Never grant ACK,
+        # mark snapshot verified, or enable entry from this comparison.
+        rest_fills=all_rows['CIDBQ02400']
+        self.rest_tc_crosscheck=self.tc_store.reconcile_fill_ids(
+            rest_fills,broker_read_verified=not any(
+                e.startswith('CIDBQ02400:') for e in errors))
+        if self.rest_tc_crosscheck.get('status')=='BLOCKED':
+            errors.append('BROKER_REST_TC_FILL_RECONCILIATION_FAILED')
+        elif not rest_fills and self.tc_counts['TC3']==0:
+            self.rest_tc_crosscheck={
+                'status':'NO_EXECUTIONS_OBSERVED_STREAM_UNPROVEN',
+                'rest_fill_count':0,'tc3_events_seen_this_session':0,
+                'execution_permitted':False}
+        else:
+            self.rest_tc_crosscheck=dict(self.rest_tc_crosscheck,
+                rest_fill_count=len(rest_fills),
+                tc3_events_seen_this_session=self.tc_counts['TC3'],
+                'execution_permitted':False)
         if not self.tc_ack:errors.append('BROKER_TC_SUBSCRIPTION_ACK_MISSING')
         if self.integrity_fault:errors.append('BROKER_TC_INTEGRITY_FAULT_LATCHED')
         remote_orders={(str(r.get('OrdDt','')),str(r.get('OvrsFutsOrdNo',''))) for r in all_rows['CIDBQ01800']}
