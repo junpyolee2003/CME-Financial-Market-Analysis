@@ -13,7 +13,7 @@ def pm_pmn(assets,timeout):
   proc=subprocess.run(cmd,capture_output=True,text=True,timeout=timeout,check=False)
   data=json.loads(proc.stdout)
   out={}
-  for family in ('PM','PMN'):
+  for family in ('P','PN','PM','PMN'):
    v=data.get('family_results',{}).get(family,{})
    executed=v.get('model_inference_executed') is True
    out[family]={
@@ -35,7 +35,7 @@ def pm_pmn(assets,timeout):
  except (ValueError,KeyError,TypeError,subprocess.TimeoutExpired) as e:
   return {k:{'status':'BLOCKED','reason':type(e).__name__,
    'model_inference_executed':False,'experimental':True,'eligible_for_order':False}
-   for k in ('PM','PMN')},{'status':'BLOCKED','reason':type(e).__name__}
+   for k in ('P','PN','PM','PMN')},{'status':'BLOCKED','reason':type(e).__name__}
 
 def run(assets,timeout):
  p=launch('scripts.work15_o3103_frozen_p_research',assets,timeout)
@@ -50,13 +50,18 @@ def run(assets,timeout):
    'raw_model_values':item.get('raw_model_values'),
    'research_signal':item.get('research_signal'),
    'experimental':False,'eligible_for_order':False}
- results.update(macro)
+ # Keep strict P/PN outputs authoritative; early research predictions are
+ # separately displayed and never replace blocked operational candidates.
+ early_research={'P':macro['P'],'PN':macro['PN']}
+ results.update({k:macro[k] for k in ('PM','PMN')})
  observed={v['decision_at_utc'] for v in results.values() if v.get('model_inference_executed')}
  all_same=len(observed)<=1
  return {
   'event':'WORK15_FOUR_FAMILY_READ_ONLY_RESEARCH',
   'price_source':'LS_DEMO_O3103_ONLY',
   'families':results,'family_count':4,
+  'early_price_research_only':early_research,
+  'early_executed_families':[k for k,v in early_research.items() if v.get('model_inference_executed')],
   'executed_families':[k for k,v in results.items() if v.get('model_inference_executed')],
   'blocked_families':[k for k,v in results.items() if not v.get('model_inference_executed')],
   'aligned_executed_decision_times':all_same,
