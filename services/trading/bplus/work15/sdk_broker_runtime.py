@@ -313,7 +313,7 @@ class SDKBrokerRuntime:
             self.rest_tc_crosscheck=dict(self.rest_tc_crosscheck,
                 rest_fill_count=len(rest_fills),
                 tc3_events_seen_this_session=self.tc_counts['TC3'],
-                'execution_permitted':False)
+                execution_permitted=False)
         if not self.tc_ack:errors.append('BROKER_TC_SUBSCRIPTION_ACK_MISSING')
         if self.integrity_fault:errors.append('BROKER_TC_INTEGRITY_FAULT_LATCHED')
         remote_orders={(str(r.get('OrdDt','')),str(r.get('OvrsFutsOrdNo',''))) for r in all_rows['CIDBQ01800']}
