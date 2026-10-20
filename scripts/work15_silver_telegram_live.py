@@ -4,7 +4,7 @@ Separate local Telethon session; never uses bot token, issues orders, or changes
 running systemd services. Requires operator-owned 0600 env file. No historical
 backfill: only newly received messages. Durable SQLite outbox retries failures.
 """
-import argparse,asyncio,json,os,sqlite3,stat,urllib.request
+import argparse,asyncio,json,os,re,sqlite3,stat,urllib.request
 from datetime import datetime,timezone
 from pathlib import Path
 
@@ -82,19 +82,43 @@ async def main(args):
         username=getattr(d.entity,'username',None)
         if username:dialogs[str(username).lower()]=d.entity
     available={name:dialogs[name.lower()] for name in CHANNELS if name.lower() in dialogs}
+    group=None
+    if args.group_id:
+        async for d in client.iter_dialogs(limit=None):
+            if d.name=='모의투자대회' and str(utils.get_peer_id(d.entity))==args.group_id:
+                group=d.entity
+                break
+        if group is None:raise RuntimeError('TARGET_GROUP_NOT_ACCESSIBLE_WITH_THIS_TELEGRAM_ACCOUNT')
     print(json.dumps({'status':'TELEGRAM_READ_ONLY_CONNECTED','joined_channels':list(available),'dialog_count':dialog_total,
          'unavailable_channels':[x for x in CHANNELS if x not in available],
          'work15_mode':'SHADOW_NEWS_ONLY','orders_enabled':False}))
-    if not available:raise RuntimeError('NO_JOINED_NEWS_CHANNELS: join news channels in Telegram using the same account, then rerun')
+    if not available and group is None:raise RuntimeError('NO_NEWS_CHANNEL_OR_TARGET_GROUP_ACCESS')
+    if group is not None:
+        available={}
+        print(json.dumps({'status':'GROUP_NEWS_MODE','group_access_verified':True,'orders_enabled':False}))
     by_id={utils.get_peer_id(e):name for name,e in available.items()}
-    @client.on(events.NewMessage(chats=list(available.values())))
+    @client.on(events.NewMessage(chats=[group] if group is not None else list(available.values())))
     async def receive(event):
         name=by_id.get(event.chat_id)
         body=(event.raw_text or '').strip()
+        if group is not None:
+            # Only bot-produced original-source-linked alerts, not commands/status/tests.
+            sender=await event.get_sender()
+            if getattr(sender,'username','').lower()!='cme_silver_alert_bot':return
+            if '(테스트)' in body or '채널 상태' in body:return
+            matches=re.findall(r'https://t\\.me/([A-Za-z0-9_]+)/([1-9][0-9]*)',body)
+            recognized=[(ch,mid) for ch,mid in matches if ch.lower() in {x.lower() for x in CHANNELS}]
+            if len(recognized)!=1:return
+            name=next(x for x in CHANNELS if x.lower()==recognized[0][0].lower())
+            source_id=recognized[0][1]
+            # Use the group delivery timestamp as both causal timestamps.
+            # It is NOT an original channel publication/first-receipt attestation.
+        else:
+            source_id=str(event.message.id)
         if not name or not body:return
         published=event.message.date.astimezone(timezone.utc)
         now=datetime.now(timezone.utc)
-        row={'kind':'news','channel':name,'message_id':str(event.message.id),'revision':0,
+        row={'kind':'news','channel':name,'message_id':source_id,'revision':0,
              'published_at':published.isoformat(),'received_at':now.isoformat(),
              'available_at':now.isoformat(),'text':body}
         store(db,row)
@@ -117,5 +141,6 @@ if __name__=='__main__':
     p.add_argument('--session',default=str(ROOT/'silver-news.session'))
     p.add_argument('--db',default=str(Path.home()/'mnq-research/silver-news-queue.sqlite'))
     p.add_argument('--login',action='store_true')
+    p.add_argument('--group-id',help='Telegram signed peer ID of the existing competition group (no automatic joins)')
     a=p.parse_args()
     asyncio.run(main(a))
