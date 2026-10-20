@@ -140,13 +140,40 @@ class FillProtection:
             remote=[r for r in fills if str(r.get('OvrsFutsOrdNo',''))==broker and r.get('IsuCodeVal')==self.contract and (date is None or r.get('OrdDt')==date)]
             total=sum(q for q,p,s in prices)
             position_qty=int(Decimal(str(position['BalQty'])))
-            if (total!=position_qty or total>plan['quantity'] or
+            # Entry may have been partially reduced by an owned protective
+            # exit. Use only broker orders tied to this pinned command and
+            # require the position to equal confirmed entry minus confirmed
+            # reducing fills. Unowned fills never reduce the expectation.
+            attempts=list(self.db.execute(
+                "SELECT c.broker_id FROM work15_protective_attempt a "
+                "JOIN command c ON c.id=a.command_id "
+                "WHERE a.entry_id=? AND a.operation='NEW'",(cmd,)))
+                if self.db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE name='work15_protective_attempt'"
+                ).fetchone() else []
+            exit_orders=[]
+            for (exit_no,) in attempts:
+                if not exit_no:continue
+                matches=[r for r in orders if str(r.get('OvrsFutsOrdNo',''))==str(exit_no)
+                         and r.get('IsuCodeVal')==self.contract
+                         and (date is None or r.get('OrdDt')==date)]
+                if len(matches)!=1:exit_orders=[];break
+                exit_orders.extend(matches)
+            if len(exit_orders)!=len([x for x in attempts if x[0]]):continue
+            exit_filled=sum(int(r.get('ExecQty',0)) for r in exit_orders)
+            if (total<1 or total>plan['quantity'] or exit_filled<0 or
+                total-exit_filled!=position_qty or
                 any(s!=side for q,p,s in prices) or
                 sum(int(r.get('ExecQty',0)) for r in remote)!=total):
                 continue
             # Broker execution rows and TC3 may aggregate differently.
             # Compare independently confirmed position average to TC3 VWAP.
             price=sum(Decimal(str(p))*q for q,p,s in prices)/total
+            # Broker average cost after partial reductions may differ from
+            # the original entry VWAP (settlement/accounting adjustments).
+            # Accept the entry VWAP for the immutable protective levels only
+            # when no reducing execution has occurred, or the broker still
+            # reports the identical average.
             if Decimal(str(position['PchsPrc']))!=price:continue
             matches.append((cmd,price,total))
         if len(matches)!=1:
