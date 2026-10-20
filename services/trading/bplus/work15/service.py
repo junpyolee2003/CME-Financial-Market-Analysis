@@ -18,6 +18,7 @@ from .signal_contract import hold_signal,candidate_signal
 from .model_releases import ModelReleaseRegistry
 from .ls_broker_command_journal import JournalBlocked
 from .ls_live_admission import LiveAdmissionBlocked
+from .cloud_order_loop import Work15CloudOrderLoop, TradingLoopBlocked
 
 def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     if not token or len(token)<32:raise ValueError('SERVICE_TOKEN_AT_LEAST_32_CHARACTERS_REQUIRED')
@@ -391,6 +392,39 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             return envelope(dict(status='KNOWN_AUTO_SHADOW_WARMUP_RECOVERED',
                 next_state='WAIT_FOR_REAL_MNQ_WARMUP',real_orders=0))
 
+    def prepare_operational_candidate(candidate, runtime):
+        """One source of quantity and sized id for preview and atomic claim.
+
+        Broker and margin evidence are supplied by the existing private
+        runtime; never inferred from an AI signal or HTTP caller.
+        """
+        if runtime is None or runtime.paper is None:
+            raise TradingLoopBlocked('BROKER_RUNTIME_UNAVAILABLE')
+        facts_provider=getattr(runtime,'sizing_facts_with_margin_evidence',None)
+        margin_provider=getattr(runtime,'margin_evidence_provider',None)
+        limits_provider=getattr(runtime,'approved_risk_limits_provider',None)
+        if not all(callable(x) for x in (facts_provider,margin_provider,limits_provider)):
+            raise TradingLoopBlocked('BROKER_MARGIN_AND_RISK_PROVIDER_REQUIRED')
+        margin_evidence=margin_provider()
+        risk_limits=limits_provider(candidate)
+        facts=facts_provider(margin_evidence=margin_evidence)
+        from .dynamic_sizing import StrategyRiskLimits
+        from .canonical_trading_policy import sized_candidate_facts
+        from dataclasses import replace
+        from decimal import Decimal
+        import hashlib
+        if not isinstance(risk_limits,StrategyRiskLimits):
+            raise TradingLoopBlocked('APPROVED_RISK_POLICY_REQUIRED')
+        if Decimal(str(candidate.stop_points))!=Decimal(str(risk_limits.stop_distance_points)):
+            raise TradingLoopBlocked('CANDIDATE_STOP_RISK_POLICY_MISMATCH')
+        size=sized_candidate_facts(facts,risk_limits)
+        quantity=size['quantity']
+        if quantity<1:raise TradingLoopBlocked('NO_APPROVED_CONTRACT_QUANTITY')
+        command_id=hashlib.sha256(json.dumps(
+            ['WORK15_SIZED_ORDER_V1',candidate.command_id,quantity],
+            separators=(',',':')).encode()).hexdigest()
+        return replace(candidate,quantity=quantity,command_id=command_id)
+
     @app.post('/v1/programgarden/entry/claim')
     async def pg_entry_claim(body:dict):
         # A research candidate is never an order release. The actual broker
@@ -414,7 +448,9 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 latest=ledger.last('infer:');snap=ledger.last('snapshot:')
                 candidate=candidate_from_inference(envelope(dict(status='INFERRED',ready=True,
                     inference_id=snap['event_id'],result=latest)),expected_contract=contract)
-            if candidate is None or candidate.command_id!=body['command_id']:raise ValueError('CANDIDATE_CHANGED')
+            if candidate is None:raise ValueError('CANDIDATE_CHANGED')
+            candidate=prepare_operational_candidate(candidate,runtime)
+            if candidate.command_id!=body['command_id']:raise ValueError('CANDIDATE_CHANGED')
             def still_current():
                 c=control.status()
                 return (c['workflow_active'] and c['generation']==body['generation'] and not ledger.circuit()
@@ -425,7 +461,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             # Research/status/control endpoints retain their false policy.
             out.update(execution_permitted=claim['execution_permitted'],order_authorized=claim['order_authorized'])
             return out
-        except (ValueError,ResearchSignalBlocked,JournalBlocked,LiveAdmissionBlocked) as exc:
+        except (ValueError,ResearchSignalBlocked,JournalBlocked,LiveAdmissionBlocked,TradingLoopBlocked) as exc:
             reason=str(exc) if str(exc).replace('_','').isalnum() else 'ENTRY_CLAIM_REJECTED'
             return envelope(dict(status='BLOCKED',blockers=[reason],order_authorized=False,real_orders=0))
 
@@ -516,6 +552,13 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 candidate=candidate_from_inference(response,expected_contract=contract)
                 if candidate is None:
                     return envelope(dict(blocked,reason='MODEL_HOLD'))
+                operational_candidate=None
+                if check_paper and app.state.broker_runtime is not None:
+                    try:
+                        operational_candidate=prepare_operational_candidate(candidate,app.state.broker_runtime)
+                    except (TradingLoopBlocked,ValueError,TypeError,KeyError) as exc:
+                        return envelope(dict(blocked,reason='DYNAMIC_SIZING_NOT_READY'))
+                if operational_candidate is not None:candidate=operational_candidate
                 result=envelope(dict(candidate_signal(candidate),status='RESEARCH_SIGNAL',
                     side=candidate.side,inference_id=candidate.inference_id,
                     feature_hash=candidate.feature_hash,stop_points=candidate.stop_points,
