@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing, contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
@@ -427,11 +427,13 @@ def fetch_page(client: httpx.Client, token: str, symbol: str,
 def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchive,
             *, max_pages: int = 3, readcnt: int = 180, pace_seconds: float = MIN_PACE_SECONDS,
             sleep=time.sleep, clock=lambda: datetime.now(timezone.utc),
-            resume_backfill: bool = False) -> dict:
+            resume_backfill: bool = False, research_settlement_seconds: int = 0) -> dict:
     if not CONTRACT.fullmatch(symbol) or not 1 <= max_pages <= MAX_PAGES or not 1 <= readcnt <= MAX_PAGE_SIZE:
         raise HistoryError("INVALID_COLLECTION_LIMITS")
     if pace_seconds < MIN_PACE_SECONDS:
         raise HistoryError("RATE_LIMIT_TOO_FAST")
+    if not 0 <= research_settlement_seconds <= 3600:
+        raise HistoryError("INVALID_SETTLEMENT_WINDOW")
     # Routine latest-first refresh must never silently discard a deeper
     # continuation watermark captured by earlier backfill batches.
     capture_checkpoint = resume_backfill or archive.checkpoint_status(symbol) == "NOT_CAPTURED"
@@ -445,6 +447,7 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
         cursor, header_key, older_than, previous_pages = None, "", None, 0
     seen_cursors = set()
     pages = new = overlaps = quarantined = new_variants = 0
+    skipped_unsettled = 0
     stop_reason = "PAGE_LIMIT_REACHED"
     for page_no in range(max_pages):
         if page_no:
@@ -469,9 +472,25 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
         next_cursor = page["next_cursor"]
         if next_cursor and (next_cursor == cursor or next_cursor in seen_cursors):
             raise HistoryError("REPEATED_HISTORY_CURSOR")
-        stamp = clock().astimezone(timezone.utc).isoformat()
+        receipt = clock().astimezone(timezone.utc)
+        stage_rows = rows
+        if research_settlement_seconds:
+            # Conservative Chicago-END research hypothesis only. Never certify
+            # provider clock semantics from this assumption. A last-minute
+            # mutable chart cannot become immutable history by default.
+            from zoneinfo import ZoneInfo
+            cutoff = receipt - timedelta(seconds=research_settlement_seconds)
+            stage_rows = []
+            for row in rows:
+                local = datetime.strptime(row['local_date']+row['local_time'], '%Y%m%d%H%M%S')
+                end = local.replace(tzinfo=ZoneInfo('America/Chicago')).astimezone(timezone.utc)
+                if end > cutoff:
+                    skipped_unsettled += 1
+                else:
+                    stage_rows.append(row)
+        stamp = receipt.isoformat()
         counts = archive.append_page(
-            symbol, rows, next_cursor, stamp,
+            symbol, stage_rows, next_cursor, stamp,
             provider_timediff=page["provider_timediff"],
             checkpoint=((page["header_key"], oldest, previous_pages + pages + 1)
                         if capture_checkpoint else None))
@@ -490,6 +509,7 @@ def collect(client: httpx.Client, token: str, symbol: str, archive: StagingArchi
         "status": ("STAGED_WITH_QUARANTINED_REVISIONS"
                    if summary["unresolved_conflicted_bars"] else "STAGED_UNVERIFIED_TIME_BASIS"),
         "pages_received": pages,
+        "skipped_unsettled_recent_rows": skipped_unsettled,
         "new_rows": new, "overlapping_rows": overlaps,
         "quarantined_revision_observations_this_run": quarantined,
         "new_revision_variants_this_run": new_variants,
