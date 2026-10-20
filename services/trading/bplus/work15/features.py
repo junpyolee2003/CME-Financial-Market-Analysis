@@ -111,7 +111,9 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
             continue
         x[name]=value
     x['regime_id']=((x.own_trend20.abs()>.02).astype(int)+2*(x.own_vol20>.015).astype(int))
-    if c['group']=='PM':
+    # Both PM and PMN_core require the same PIT-verified ALFRED macro family.
+    # Never fill missing macro inputs with historical golden or current revised values.
+    if c['group'] in ('PM','PMN_core'):
         for series in SERIES:
             rs=[r for r in observations if r['kind']=='macro' and r['series']==series and utc(r['available_at'])<=x.index[0]]
             if not rs:return None,['PIT_MACRO_MISSING:'+series]
