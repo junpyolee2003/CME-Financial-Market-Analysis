@@ -115,7 +115,9 @@ class PaperExecution:
             positions_reconciled=True,orders_reconciled=True,fills_reconciled=True,
             cash_and_equity_verified=True,provider_clock_verified=True,active_contract_roll_verified=True,
             tc_stream_verified=True,restart_recovery_verified=True,risk_limits_verified=True,
-            protective_exit_verified=self.r.protection_task_running,emergency_stop_verified=True,
+            protective_exit_verified=(self.r.protection_task_running and
+                self.r.fill_manager.status().get('exit_transport_ready') is True),
+            emergency_stop_verified=True,
             expected_contract=self.r.contract,expected_trade_date=snap['trade_date'],
             approved_until_utc=(datetime.now(timezone.utc)+timedelta(seconds=15)).isoformat(),
             initial_equity_usd=baseline,current_equity_usd=equity)
