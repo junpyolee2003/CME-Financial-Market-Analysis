@@ -116,6 +116,22 @@ class SDKBrokerRuntime:
             funds_verified=True,
             margin_verified=margin_verified)
 
+    def sizing_facts_with_margin_evidence(self, *, margin_evidence):
+        """Combine existing verified LS USD funds with attested MNQ margin quote.
+
+        This is a private calculation input only; execution gates are unchanged.
+        """
+        from .ls_margin_evidence import verified_mnq_initial_margin
+        from .dynamic_sizing import SizingBlocked
+        if not self.snapshot or self.snapshot.get('verified') is not True:
+            raise SizingBlocked('VERIFIED_BROKER_SNAPSHOT_REQUIRED')
+        if not self.last_poll or time.monotonic()-self.last_poll>30:
+            raise SizingBlocked('BROKER_SIZING_SNAPSHOT_STALE')
+        margin=verified_mnq_initial_margin(
+            margin_evidence,expected_contract=self.contract)
+        return self.sizing_facts_from_ls_balance(
+            initial_margin_per_contract_usd=margin,margin_verified=True)
+
     def execution_stream_evidence(self):
         # Historical TC3 reconciliation proves the tested channel capability;
         # current authenticated OVC on the SAME socket proves present delivery.
