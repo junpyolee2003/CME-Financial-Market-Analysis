@@ -314,7 +314,19 @@ class SDKBrokerRuntime:
                 rest_fill_count=len(rest_fills),
                 tc3_events_seen_this_session=self.tc_counts['TC3'],
                 execution_permitted=False)
-        if not self.tc_ack:errors.append('BROKER_TC_SUBSCRIPTION_ACK_MISSING')
+        # LS DEMO may omit subscription ACK on an idle account. In that case
+        # accept the *read-only REST reconciliation* with a distinct status,
+        # never treating SDK's sent flag as an acknowledged live TC stream.
+        ackless_rest_observation=(
+            not self.tc_ack
+            and self.real is not None
+            and await self.real.is_connected()
+            and self.tc_diagnostic['sdk_registration_requested']
+            and self.tc_diagnostic['listener_channels']==['TC1','TC2','TC3']
+            and self.rest_tc_crosscheck.get('status')=='NO_EXECUTIONS_OBSERVED_STREAM_UNPROVEN'
+            and not errors)
+        if not self.tc_ack and not ackless_rest_observation:
+            errors.append('BROKER_TC_SUBSCRIPTION_ACK_MISSING')
         if self.integrity_fault:errors.append('BROKER_TC_INTEGRITY_FAULT_LATCHED')
         remote_orders={(str(r.get('OrdDt','')),str(r.get('OvrsFutsOrdNo',''))) for r in all_rows['CIDBQ01800']}
         for number,scope in self.journal.db.execute("SELECT c.broker_id,s.trade_date FROM command c LEFT JOIN work15_command_scope s ON s.command_id=c.id WHERE c.state='ACK_NOT_FILL' AND c.broker_id IS NOT NULL"):
@@ -325,12 +337,16 @@ class SDKBrokerRuntime:
         self.snapshot={'at':datetime.now(timezone.utc).isoformat(),'trade_date':date,
                        'rows':all_rows,'quote':quote,'verified':False}
         self.last_poll=time.monotonic()
-        if not errors:
+        if not errors and not ackless_rest_observation:
             self.fill_manager.reconcile(all_rows['CIDBQ01500'],all_rows['CIDBQ01800'],all_rows['CIDBQ02400'])
             self.snapshot['verified']=True
         self.failure_stage='BROKER_POLL_COMPLETE'
-        self.report={'status':'BROKER_EVIDENCE_VERIFIED' if not errors else 'CONNECTED_EVIDENCE_BLOCKED',
-            'blockers':sorted(set(errors)),'tr_results':summaries,'observed_at':self.snapshot['at'],
+        self.report={'status':('REST_ONLY_ACKLESS_OBSERVING' if ackless_rest_observation
+                               else 'BROKER_EVIDENCE_VERIFIED' if not errors
+                               else 'CONNECTED_EVIDENCE_BLOCKED'),
+            'blockers':sorted(set(errors)),'tc_stream_unproven':bool(ackless_rest_observation),
+            'entry_blocked_by_unproven_tc':bool(ackless_rest_observation),
+            'tr_results':summaries,'observed_at':self.snapshot['at'],
             'protection':self.fill_manager.status(),
             'broker_confirmed_managed_order_count':len([1 for number,scope in self.journal.db.execute("SELECT c.broker_id,s.trade_date FROM command c JOIN work15_command_scope s ON s.command_id=c.id WHERE c.state='ACK_NOT_FILL'") if (scope,number) in remote_orders]) if not errors else None,
             'unknown_commands':self.journal.state()['unknown_count']}
