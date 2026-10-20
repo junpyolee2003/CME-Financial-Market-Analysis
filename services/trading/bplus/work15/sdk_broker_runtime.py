@@ -115,9 +115,11 @@ class SDKBrokerRuntime:
         self.failure_stage='TC_SOCKET_CONNECT'
         await asyncio.wait_for(self.real.connect(),timeout=15)
         self.failure_stage='TC_CALLBACK_REGISTRATION'
-        # The SDK registers synchronous listeners and does not promise to await
-        # a coroutine returned by an async callback. Schedule explicit tasks.
-        if not hasattr(self,'_tc_tasks'):self._tc_tasks=set()
+        # Finance SDK 2.0.6 RealRequestAbstract._dispatch_to_listener
+        # directly schedules coroutine listeners on the event loop. Synchronous
+        # listeners are offloaded to a threadpool, where asyncio.create_task
+        # would raise RuntimeError (and the SDK suppresses that exception).
+        # Register the coroutine handler directly.
         for channel in self.tc_counts:
             async def receive(response,name=channel):
                 try:
@@ -137,12 +139,7 @@ class SDKBrokerRuntime:
                     self.journal.latch()
                     self.integrity_fault=True
                     self.report={'status':'BLOCKED','blockers':['BROKER_TC_INTEGRITY_FAILED']}
-            def callback(response, name=channel):
-                # Synchronous entry point required by Real._on_message.
-                task=asyncio.create_task(receive(response,name))
-                self._tc_tasks.add(task)
-                task.add_done_callback(self._tc_tasks.discard)
-            getattr(getattr(self.real,channel)(),'on_'+channel.lower()+'_message')(callback)
+            getattr(getattr(self.real,channel)(),'on_'+channel.lower()+'_message')(receive)
     async def poll(self):
         self.failure_stage='POLL_TOKEN_CHECK'
         if self.snapshot:self.snapshot['verified']=False
