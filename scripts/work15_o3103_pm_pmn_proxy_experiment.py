@@ -1,0 +1,108 @@
+"""Experimental frozen PM/PMN model inference with disclosed ALFRED period proxies.
+
+NOT the trained PIT vintage semantics; results are diagnostic and cannot be
+interpreted as validated signals. Reuses o3103 and receipt-causal Telegram.
+No orders, operational writes, model fitting, or publication to ProgramGarden.
+"""
+import argparse,json,sqlite3
+from pathlib import Path
+import numpy as np,pandas as pd
+from scripts.work15_o3103_research_feature_bridge import read_bridge
+from scripts.work15_macro_current_period_research_features import run as period_research
+from services.trading.bplus.work15.features import minute_features,SERIES
+from services.trading.bplus.work15.news_live_features import make_news_features
+from services.trading.bplus.work15.inference import FrozenModels
+from services.trading.bplus.work12.data import resample_complete
+
+def run(history,chart,journal,assets,cache):
+ base={'status':'BLOCKED','mode':'EXPERIMENTAL_NON_PIT_PM_PMN_ONLY',
+ 'price_source':'LS_DEMO_O3103_ONLY','macro_feature_source':'ALFRED_PERIOD_PROXY_NOT_VINTAGE',
+ 'model_input_eligible_for_operation':False,'execution_permitted':False,
+ 'order_intent_created':False,'operational_journal_modified':False,
+ 'trained_macro_semantics_matched':False,'model_inference_executed':False}
+ z,meta=read_bridge(history,chart)
+ if z is None:return {**base,**meta}
+ z=z.assign(segment=(z.index.to_series().diff()!=pd.Timedelta(minutes=1)).cumsum().to_numpy())
+ m15=resample_complete(z,15)
+ if m15.empty:return {**base,**meta,'reason':'NO_COMPLETE_M15'}
+ grp=(m15.index.to_series().diff()!=pd.Timedelta(minutes=15)).cumsum()
+ trailing=int((grp==grp.iloc[-1]).sum())
+ if trailing<35:return {**base,**meta,'reason':'LATEST_M15_NOT_WARM','trailing_complete_m15':trailing}
+ x=minute_features(z);x=x[(x.index.minute%15==0)&x.warm]
+ if x.empty or x.index[-1]!=m15.index[-1]:
+  return {**base,**meta,'reason':'LATEST_PRICE_FEATURE_NOT_READY','trailing_complete_m15':trailing}
+ at=x.index[-1];row=x.iloc[[-1]].copy()
+ row['archive_any']=False;row['document']=''
+ row['regime_id']=((row.own_trend20.abs()>.02).astype(int)+2*(row.own_vol20>.015).astype(int))
+ macro=period_research(cache,at.isoformat())
+ if len(macro.get('features',[]))!=len(SERIES):
+  return {**base,**meta,'reason':'ALFRED_PERIOD_PROXY_INCOMPLETE',
+  'decision_at_utc':at.isoformat(),'macro_series_found':len(macro.get('features',[]))}
+ for record in macro['features']:
+  name='safe_vintage_'+record['series']+'_'
+  change=record['period_change'];pct=record['period_pct_change']
+  if pct is None or not np.isfinite([record['value'],change,pct]).all():
+   return {**base,**meta,'reason':'INVALID_MACRO_PERIOD_PROXY'}
+  row[name+'v']=record['value'];row[name+'change']=change
+  row[name+'pct_change']=float(np.clip(pct,-1,1));row[name+'missing']=0.
+ # News is read-only and available-at bounded.
+ with sqlite3.connect('file:'+str(Path(journal).resolve())+'?mode=ro',uri=True) as db:
+  news=[json.loads(v) for (v,) in db.execute("SELECT payload FROM entries WHERE key LIKE 'obs:news:%'")]
+ alias={'financialjuice':'FinancialJuice','walterbloomberg':'WalterBloomberg'}
+ observed=[]
+ for n in news:
+  channel=alias.get(str(n.get('channel','')).lower())
+  if channel and pd.Timestamp(n['available_at']).tz_convert('UTC')<=at:
+   observed.append({**n,'channel':channel})
+ live=make_news_features(observed,at)
+ if live['coverage_any']:
+  for name,val in live.items():
+   if name not in ('news_receipt_causal','gold_scoring_used_as_model_features','coverage_state'):row[name]=val
+ models=FrozenModels(assets);results={}
+ for family in ('PM','PMN_core'):
+  candidates=[(cid,c) for cid,c in sorted(models.cases.items()) if
+   c.get('work')=='work14' and c.get('group')==family and
+   c.get('effective_variant') not in ('original','restricted_first','restricted_vintage')]
+  # These use unverified macro proxies and must never generate trading intents.
+  if family=='PMN_core' and not live['coverage_any']:
+   results[family]={'status':'BLOCKED','reason':'CAUSAL_NEWS_MISSING'};continue
+  fails=[]
+  for cid,c in candidates:
+   rel=f"work14/models/{c['fold']}/{c['base_model_key']}_outer.joblib"
+   if rel not in models.files:continue
+   model=models.load(rel)
+   names=getattr(model,'columns',getattr(model,'feature_names_in_',None))
+   if names is None:continue
+   missing=[n for n in names if n not in row.columns]
+   if missing:
+    fails.append({'case_id':cid,'missing':missing[:8]});continue
+   try:
+    prediction=np.asarray(models.predict(cid,row),dtype=float)
+    if prediction.shape[0]!=1 or not np.isfinite(prediction).all():raise ValueError('INVALID_PREDICTION')
+    results[family]={'status':'EXPERIMENTAL_PROXY_PREDICTION','case_id':cid,
+     'raw_model_values':prediction[0].tolist(),'model_inference_executed':True,
+     'not_validated':'MODEL_TRAINED_ON_OTHER_MACRO_SEMANTICS'}
+    break
+   except (ValueError,KeyError,TypeError,AttributeError,IndexError) as ex:
+    fails.append({'case_id':cid,'error_type':type(ex).__name__})
+  if family not in results:
+   results[family]={'status':'BLOCKED','reason':'NO_COMPATIBLE_FROZEN_CASE',
+    'candidates':len(candidates),'examples':fails[:4]}
+ return {**base,**meta,'status':'EXPERIMENTAL_PM_PMN_PROXY_DIAGNOSTIC',
+  'decision_at_utc':at.isoformat(),'trailing_complete_m15':trailing,
+  'macro_period_proxy_series':len(macro['features']),
+  'news_coverage_any':bool(live['coverage_any']),
+  'model_inference_executed':any(x.get('model_inference_executed') for x in results.values()),
+  'family_results':results,'never_use_for_order_or_model_approval':True}
+if __name__=='__main__':
+ p=argparse.ArgumentParser()
+ p.add_argument('--history',default='data/runtime/competition2026/ls_mnq_history_staging.sqlite3')
+ p.add_argument('--chart',default='data/runtime/competition2026/work15_o3103_chart_source.sqlite')
+ p.add_argument('--journal',default='/var/lib/work15/work15_shadow.sqlite')
+ p.add_argument('--cache',default='data/update_cache/alfred')
+ p.add_argument('--assets',required=True)
+ a=p.parse_args()
+ try:out=run(a.history,a.chart,a.journal,a.assets,a.cache)
+ except Exception as exc:out={'status':'BLOCKED','reason':'EXPERIMENTAL_RESEARCH_ERROR',
+  'error_type':type(exc).__name__,'execution_permitted':False,'model_inference_executed':False}
+ print(json.dumps(out,indent=2))
