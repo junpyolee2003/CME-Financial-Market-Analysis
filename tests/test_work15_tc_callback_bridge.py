@@ -1,9 +1,9 @@
-"""Verify SDK sync listener callbacks actually schedule async receipt handling."""
+"""SDK 2.0.6 dispatches coroutine listeners on its running event loop."""
 import asyncio
+import inspect
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
 from services.trading.bplus.work15.sdk_broker_runtime import SDKBrokerRuntime
 
 class Channel:
@@ -20,7 +20,7 @@ class Real:
     def TC3(self):return self.channels['TC3']
 
 class BridgeTests(unittest.TestCase):
-    def test_sync_callbacks_schedule_receipt_and_ack(self):
+    def test_all_listeners_are_async_and_tc_ack_is_handled(self):
         async def scenario():
             with tempfile.TemporaryDirectory() as d:
                 runtime=SDKBrokerRuntime(d)
@@ -28,17 +28,12 @@ class BridgeTests(unittest.TestCase):
                 runtime.session=SimpleNamespace(overseas_futureoption=lambda:SimpleNamespace(real=lambda:real))
                 await runtime.connect_tc()
                 self.assertFalse(runtime.tc_ack)
-                cb=real.channels['TC1'].callback
-                self.assertIsNotNone(cb)
-                self.assertIsNone(cb(SimpleNamespace(body=None,rsp_cd='00000')))
-                tasks=tuple(runtime._tc_tasks)
-                self.assertEqual(len(tasks),1)
-                await asyncio.gather(*tasks)
-                # asyncio done callbacks run on the next event-loop turn.
-                await asyncio.sleep(0)
+                for key,channel in real.channels.items():
+                    with self.subTest(channel=key):
+                        self.assertTrue(inspect.iscoroutinefunction(channel.callback))
+                await real.channels['TC1'].callback(SimpleNamespace(body=None,rsp_cd='00000'))
                 self.assertTrue(runtime.tc_ack)
                 self.assertEqual(runtime.tc_counts,{'TC1':0,'TC2':0,'TC3':0})
-                self.assertEqual(runtime._tc_tasks,set())
         asyncio.run(scenario())
 
 if __name__=='__main__':unittest.main()
