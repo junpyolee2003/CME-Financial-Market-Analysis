@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule o3103-only P PN frozen research after each completed 15m
+
+[Timer]
+OnCalendar=*-*-* *:07,22,37,52:00
+Persistent=false
+AccuracySec=10s
+Unit=work15-o3103-model-research.service
+
+[Install]
+WantedBy=timers.target
