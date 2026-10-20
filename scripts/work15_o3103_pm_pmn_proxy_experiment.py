@@ -16,7 +16,7 @@ from scripts.work15_o3103_daily_research_context import attach_daily_context
 from scripts.work15_pmn_work13_historical_extra_context import extras_at
 from services.trading.bplus.work12.data import resample_complete
 
-def run(history,chart,journal,assets,cache):
+def run(history,chart,journal,assets,cache,early_research=False):
  base={'status':'BLOCKED','mode':'EXPERIMENTAL_NON_PIT_PM_PMN_ONLY',
  'price_source':'LS_DEMO_O3103_ONLY','macro_feature_source':'ALFRED_PERIOD_PROXY_NOT_VINTAGE',
  'model_input_eligible_for_operation':False,'execution_permitted':False,
@@ -88,13 +88,15 @@ def run(history,chart,journal,assets,cache):
    if names is None:continue
    missing=[n for n in names if n not in row.columns]
    invalid=[n for n in names if n in row.columns and pd.api.types.is_numeric_dtype(row[n]) and not np.isfinite(row[n].to_numpy(dtype=float)).all()]
-   if missing or invalid:
+   native_nan_trial=(early_research and family=='PMN' and c.get('algorithm')=='lightgbm' and not missing and all(n.startswith('m15_') for n in invalid))
+   if (missing or invalid) and not native_nan_trial:
     fails.append({'case_id':cid,'missing_count':len(missing),'invalid_count':len(invalid),
        'missing':missing,'invalid':invalid});continue
    try:
     prediction=np.asarray(models.predict(cid,row),dtype=float)
     if prediction.shape[0]!=1 or not np.isfinite(prediction).all():raise ValueError('INVALID_PREDICTION')
-    results[family]={'status':'EXPERIMENTAL_PROXY_PREDICTION','case_id':cid,
+    results[family]={'status':('EXPERIMENTAL_EARLY_NATIVE_NAN_PREDICTION' if native_nan_trial else 'EXPERIMENTAL_PROXY_PREDICTION'),
+     'unobserved_technical_features':invalid if native_nan_trial else [],'case_id':cid,
      'raw_model_values':prediction[0].tolist(),'model_inference_executed':True,
      'not_validated':'MODEL_TRAINED_ON_OTHER_MACRO_SEMANTICS',
      'macro_alias_provenance':'ALFRED_CURRENT_QUERY_PERIOD_DELTA_NOT_WORK13_RELEASE_UPDATE'}
@@ -106,6 +108,7 @@ def run(history,chart,journal,assets,cache):
     'candidates':len(candidates),'examples':fails[:2]}
  return {**base,**meta,'status':'EXPERIMENTAL_PM_PMN_PROXY_DIAGNOSTIC',
   'decision_at_utc':at.isoformat(),'trailing_complete_m15':trailing,
+  'early_native_missing_trial':bool(early_research),
   'macro_period_proxy_series':len(macro['features']),
   'news_coverage_any':bool(live['coverage_any']),'daily_context':daily_meta,
   'extra_macro_research':{'source':extra_metadata['source'],
@@ -120,8 +123,9 @@ if __name__=='__main__':
  p.add_argument('--journal',default='/var/lib/work15/work15_shadow.sqlite')
  p.add_argument('--cache',default='data/update_cache/alfred')
  p.add_argument('--assets',required=True)
+ p.add_argument('--early-native-missing-research',action='store_true',help='PMN LightGBM native NaN research only; never order')
  a=p.parse_args()
- try:out=run(a.history,a.chart,a.journal,a.assets,a.cache)
+ try:out=run(a.history,a.chart,a.journal,a.assets,a.cache,a.early_native_missing_research)
  except Exception as exc:out={'status':'BLOCKED','reason':'EXPERIMENTAL_RESEARCH_ERROR',
   'error_type':type(exc).__name__,'execution_permitted':False,'model_inference_executed':False}
  print(json.dumps(out,indent=2))
