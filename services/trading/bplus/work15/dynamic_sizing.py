@@ -34,7 +34,7 @@ class BrokerSizingFacts:
 
 @dataclass(frozen=True)
 class StrategyRiskLimits:
-    risk_budget_usd: object
+    risk_budget_usd: object  # None = no per-trade risk-budget cap
     stop_distance_points: object
     tick_value_per_point_usd: object
     round_trip_cost_per_contract_usd: object
@@ -58,7 +58,7 @@ def calculate_mnq_quantity(facts:BrokerSizingFacts, limits:StrategyRiskLimits)->
     available=money(facts.available_funds_usd,'AVAILABLE_FUNDS')
     margin=money(facts.initial_margin_per_contract_usd,'MARGIN_PER_CONTRACT')
     reserve=money(limits.margin_reserve_usd,'MARGIN_RESERVE')
-    risk=money(limits.risk_budget_usd,'RISK_BUDGET')
+    risk=(None if limits.risk_budget_usd is None else money(limits.risk_budget_usd,'RISK_BUDGET'))
     stop=money(limits.stop_distance_points,'STOP_DISTANCE')
     point_value=money(limits.tick_value_per_point_usd,'POINT_VALUE')
     fees=money(limits.round_trip_cost_per_contract_usd,'ROUND_TRIP_COST')
@@ -69,12 +69,14 @@ def calculate_mnq_quantity(facts:BrokerSizingFacts, limits:StrategyRiskLimits)->
     # available_funds_usd is assumed already net of existing margin usage;
     # existing/pending exposure is enforced separately by approved position cap.
     margin_cap=int((headroom/margin).to_integral_value(rounding=ROUND_FLOOR))
-    risk_cap=int((risk/at_risk_per_contract).to_integral_value(rounding=ROUND_FLOOR))
+    risk_cap=(None if risk is None else
+              int((risk/at_risk_per_contract).to_integral_value(rounding=ROUND_FLOOR)))
     exposure_cap=max(0,limits.max_total_contracts-facts.existing_position_contracts-
                      facts.pending_entry_contracts)
-    quantity=min(margin_cap,risk_cap,exposure_cap)
+    quantity=min(margin_cap,exposure_cap) if risk_cap is None else min(margin_cap,risk_cap,exposure_cap)
     return {'quantity':quantity,'margin_limit_contracts':margin_cap,
-            'risk_limit_contracts':risk_cap,'exposure_limit_contracts':exposure_cap,
+            'risk_limit_contracts':risk_cap,'risk_budget_cap_enabled':risk is not None,
+            'exposure_limit_contracts':exposure_cap,
             'per_contract_risk_usd':str(at_risk_per_contract),
             'margin_reserve_usd':str(reserve),'execution_permitted':False,
             'requires_independent_broker_admission':True}
