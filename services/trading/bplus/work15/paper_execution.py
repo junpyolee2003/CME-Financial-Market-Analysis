@@ -124,6 +124,13 @@ class PaperExecution:
         if capacity.get('verified') is not True or capacity.get('quantity',0)<candidate.quantity:
             raise ValueError('BROKER_ORDERABLE_QUANTITY_BELOW_CANDIDATE')
         price=capacity['price']
+        planned=candidate.limit_price
+        if (type(planned) not in (int,float) or not math.isfinite(planned)
+                or planned<=0 or abs(planned*4-round(planned*4))>1e-8):
+            raise ValueError('STRATEGY_LIMIT_PRICE_INVALID')
+        if Decimal(str(planned))!=Decimal(str(price)):
+            raise ValueError('STRATEGY_LIMIT_PRICE_CHANGED_REPLAN_REQUIRED')
+        price=planned
         self.snapshot() # HTTP must not outlive broker evidence.
         block=self.block(candidate.side,price,candidate.quantity)
         # Keep the actual equity baseline, not a synthetic initial balance.
