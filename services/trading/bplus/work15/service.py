@@ -111,6 +111,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 research_decision_at=data.get('decision_at_utc'),
                 research_age_seconds=round(age,1),
                 four_family_comparison=data.get('comparison',{}),
+                research_consensus_direction=data.get('research_consensus_direction','HOLD'),
                 programgarden_research_handoff=handoff,
                 pg_signal=hold_signal(contract),real_orders=0))
         except (OSError,ValueError,TypeError,KeyError):
