@@ -87,11 +87,22 @@ class TCReceiptStore:
                 "counts":{t:counts.get(t,0) for t in ("TC1","TC2","TC3")},
                 "real_broker_reconciliation_attested":False,
                 "orders_sent_by_store":0,"execution_permitted":False}
-    def reconcile_fill_ids(self,broker_fill_rows,*,broker_read_verified=False):
+    def reconcile_fill_ids(self,broker_fill_rows,*,broker_read_verified=False,trade_date=None):
         if broker_read_verified is not True or not isinstance(broker_fill_rows,list):
             return {"status":"BLOCKED","reason":"BROKER_FILL_AUTHORITY_REQUIRED"}
-        stored=list(self.db.execute(
-              "SELECT fill_no,fill_qty,order_no,contract FROM work15_tc_receipts WHERE channel='TC3'"))
+        # REST CIDBQ02400 is scoped to the broker's queried trade date.
+        # Preserve all historical TC3 receipts, but compare only receipts in
+        # that same date scope. Undated receipts are ambiguous and fail closed.
+        if not isinstance(trade_date,str) or not re.fullmatch(r"\d{8}",trade_date):
+            return {"status":"BLOCKED","reason":"BROKER_FILL_TRADE_DATE_REQUIRED"}
+        receipts=list(self.db.execute(
+              "SELECT event_key,fill_no,fill_qty,order_no,contract FROM work15_tc_receipts WHERE channel='TC3'"))
+        if any(not re.fullmatch(r"\d{8}",event_key.split(':',1)[0])
+               for event_key,*_ in receipts):
+            return {"status":"BLOCKED","reason":"TC_FILL_DATE_SCOPE_UNVERIFIED"}
+        stored=[(fill_no,qty,order,contract)
+                for event_key,fill_no,qty,order,contract in receipts
+                if event_key.split(':',1)[0]==trade_date]
         if any(not a or not order or not contract or qty<=0 for a,qty,order,contract in stored) or len({a for a,qty,order,contract in stored})!=len(stored):
             return {"status":"BLOCKED","reason":"DUPLICATE_TC_FILL_IDS"}
         ours={a:qty for a,qty,order,contract in stored}
