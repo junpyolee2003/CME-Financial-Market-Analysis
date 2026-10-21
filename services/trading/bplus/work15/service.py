@@ -475,6 +475,30 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             separators=(',',':')).encode()).hexdigest()
         return replace(candidate,quantity=quantity,command_id=command_id)
 
+    async def build_strategy_order_plan(runtime, *, candidate=None):
+        """Strategy owns the final sized plan. Approval must not resize it."""
+        if candidate is None:
+            candidate=candidate_from_four_family()
+        if candidate is None:
+            raise TradingLoopBlocked('FOUR_FAMILY_HOLD')
+        if runtime is None or runtime.paper is None:
+            raise TradingLoopBlocked('BROKER_RUNTIME_UNAVAILABLE')
+        capacity=await runtime.paper.prices_capacity(candidate.side,'1',
+            return_capacity=True)
+        if (capacity.get('verified') is not True
+                or capacity.get('contract')!=contract
+                or capacity.get('side')!=candidate.side):
+            raise TradingLoopBlocked('BROKER_ENTRY_CAPACITY_UNVERIFIED')
+        return prepare_operational_candidate(candidate,runtime,
+            broker_orderable_quantity=capacity.get('quantity'))
+
+    def approve_unchanged_strategy_plan(plan, requested_command_id):
+        """Admission checks identity, not direction, size or risk recalculation."""
+        if (plan.command_id!=requested_command_id
+                or plan.quantity<1 or plan.side not in ('BUY','SELL')):
+            raise TradingLoopBlocked('STRATEGY_PLAN_CHANGED_OR_INVALID')
+        return plan
+
     @app.post('/v1/programgarden/entry/claim')
     async def pg_entry_claim(body:dict):
         # A research candidate is never an order release. The actual broker
@@ -498,18 +522,13 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 candidate=candidate_from_four_family()
             if candidate is None:raise ValueError('CANDIDATE_CHANGED')
             source_command_id=candidate.command_id
-            capacity=await runtime.paper.prices_capacity(candidate.side,'1',return_capacity=True)
-            if (capacity.get('verified') is not True or capacity.get('contract')!=contract
-                    or capacity.get('side')!=candidate.side):
-                raise TradingLoopBlocked('BROKER_ENTRY_CAPACITY_UNVERIFIED')
-            candidate=prepare_operational_candidate(candidate,runtime,
-                broker_orderable_quantity=capacity.get('quantity'))
-            if candidate.command_id!=body['command_id']:raise ValueError('CANDIDATE_CHANGED')
+            plan=await build_strategy_order_plan(runtime,candidate=candidate)
+            approve_unchanged_strategy_plan(plan,body['command_id'])
             def still_current():
                 c=control.status()
                 return (c['workflow_active'] and c['generation']==body['generation'] and not ledger.circuit()
                     and candidate_from_four_family().command_id==source_command_id)
-            claim=await runtime.paper.claim(candidate,still_current=still_current)
+            claim=await runtime.paper.claim(plan,still_current=still_current)
             out=envelope(claim)
             # Permission comes from the single durable, signed paper claim.
             # Research/status/control endpoints retain their false policy.
@@ -638,6 +657,14 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         # ATR risk levels; no second AI direction or technical vote is needed.
         from .canonical_trading_policy import technical_context,STOP_ATR_MULTIPLE,TARGET_ATR_MULTIPLE
         context=technical_context(verified_completed_5m_bars())
+        # The four-family vote owns direction; existing strategy families own
+        # entry timing. Do not generate an order when no matching setup exists.
+        setups=[x for x in context['candidates'] if x['side']==direction]
+        if not setups:
+            raise TradingLoopBlocked('NO_MATCHING_STRATEGY_ENTRY_SETUP')
+        family_rank={'BREAKOUT':0,'TREND':1,'PULLBACK':2,
+                     'MEAN_REVERSION':3,'EVENT':4}
+        setup=min(setups,key=lambda x:family_rank.get(x['family'],99))
         atr=float(context['technical']['atr14'])
         if not np.isfinite(atr) or atr<=0:
             raise TradingLoopBlocked('STRATEGY_ATR_UNAVAILABLE')
@@ -648,7 +675,10 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             separators=(',',':')).encode()).hexdigest()
         feature_hash=hashlib.sha256(json.dumps(
             {'publication':identity,'technical_at':context['technical']['as_of'],
-             'atr14':atr},sort_keys=True,separators=(',',':')).encode()).hexdigest()
+             'atr14':atr,'strategy_family':setup['family'],
+             'strategy_pattern':setup['pattern'],
+             'strategy_level':setup['level']},sort_keys=True,
+            separators=(',',':')).encode()).hexdigest()
         command_id=hashlib.sha256(json.dumps(
             ['WORK15_FOUR_FAMILY_CANDIDATE_V1',identity,feature_hash,direction],
             separators=(',',':')).encode()).hexdigest()
@@ -691,16 +721,11 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         runtime=app.state.broker_runtime
         if check_paper and runtime and runtime.paper:
             try:
-                capacity=await runtime.paper.prices_capacity(candidate.side,'1',return_capacity=True)
-                if (capacity.get('verified') is not True or capacity.get('contract')!=contract
-                        or capacity.get('side')!=candidate.side):
-                    raise TradingLoopBlocked('BROKER_ENTRY_CAPACITY_UNVERIFIED')
-                candidate=prepare_operational_candidate(candidate,runtime,
-                    broker_orderable_quantity=capacity.get('quantity'))
-                result.update(candidate_signal(candidate),side=candidate.side)
+                plan=await build_strategy_order_plan(runtime,candidate=candidate)
+                result.update(candidate_signal(plan),side=plan.side)
                 # Preview does not reserve or transmit an order. The subsequent
                 # atomic claim repeats broker, release and duplicate checks.
-                await runtime.paper.prepare(candidate)
+                await runtime.paper.prepare(plan)
                 state=control.status()
                 if not state['workflow_active'] or state['generation']!=result['pg_generation'] or ledger.circuit():
                     return envelope(dict(blocked,reason='CONTROL_CHANGED_DURING_PREFLIGHT'))
