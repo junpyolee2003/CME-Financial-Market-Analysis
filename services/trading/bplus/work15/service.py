@@ -1,7 +1,7 @@
 """Authenticated external Python inference service. No order/account endpoints."""
 from pathlib import Path
 from datetime import datetime, timezone
-import argparse,os,json,secrets,threading,time,asyncio
+import argparse,os,json,secrets,threading,time,asyncio,hashlib
 from contextlib import asynccontextmanager,suppress
 import numpy as np,pandas as pd
 from fastapi import FastAPI,Request,HTTPException
@@ -14,7 +14,7 @@ from .fake_broker import FakeBroker
 from .artifacts import safe_json
 from .contracts import InferRequest,JournalRequest,ObservationBatch,SafeResponse
 from .pg_control_lease import ProgramGardenControl,ControlRejected
-from .research_order_bridge import candidate_from_inference,ResearchSignalBlocked
+from .research_order_bridge import OrderCandidate,ResearchSignalBlocked
 from .signal_contract import hold_signal,candidate_signal
 from .model_releases import ModelReleaseRegistry
 from .ls_broker_command_journal import JournalBlocked
@@ -448,15 +448,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         limits_provider=getattr(runtime,'approved_risk_limits_provider',None)
         if not all(callable(x) for x in (facts_provider,margin_provider,limits_provider)):
             raise TradingLoopBlocked('BROKER_MARGIN_AND_RISK_PROVIDER_REQUIRED')
-        # The frozen AI direction is not sufficient for order entry:
-        # require fresh, completed 5m bars from the existing broker receiver
-        # and a matching hypothesis from the sole canonical technical engine.
-        bars_provider=verified_completed_5m_bars
-        from .canonical_trading_policy import technical_context
-        context=technical_context(bars_provider())
-        if not any(x['side']==('LONG' if candidate.side=='BUY' else 'SHORT')
-                   for x in context['candidates']):
-            raise TradingLoopBlocked('AI_DIRECTION_NOT_TECHNICALLY_CONFIRMED')
+        # Direction is exclusively the four-family majority. Risk sizing remains.
         margin_evidence=margin_provider()
         risk_limits=limits_provider(candidate)
         facts=facts_provider(margin_evidence=margin_evidence)
@@ -503,9 +495,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             return envelope(dict(status='BLOCKED',blockers=[signal.get('paper_blocker','NO_ORDER_AUTHORIZED_SIGNAL')],order_authorized=False,real_orders=0))
         try:
             with lock:
-                latest=ledger.last('infer:');snap=ledger.last('snapshot:')
-                candidate=candidate_from_inference(envelope(dict(status='INFERRED',ready=True,
-                    inference_id=snap['event_id'],result=latest)),expected_contract=contract)
+                candidate=candidate_from_four_family()
             if candidate is None:raise ValueError('CANDIDATE_CHANGED')
             capacity=await runtime.paper.prices_capacity(candidate.side,'1',return_capacity=True)
             if (capacity.get('verified') is not True or capacity.get('contract')!=contract
@@ -517,7 +507,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             def still_current():
                 c=control.status()
                 return (c['workflow_active'] and c['generation']==body['generation'] and not ledger.circuit()
-                    and ledger.last('infer:')==latest and app.state.model_release_id==candidate.model_release_id)
+                    and candidate_from_four_family().command_id==candidate.command_id)
             claim=await runtime.paper.claim(candidate,still_current=still_current)
             out=envelope(claim)
             # Permission comes from the single durable, signed paper claim.
@@ -576,106 +566,127 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         return envelope(dict(status='PG_EVENTS_AUDITED',new_events=added,
                              broker_position_reconciliation_required=True,real_orders=0))
 
+    FOUR_FAMILY_RELEASE_ID='four-family-majority-v1'
+    FOUR_FAMILY_RELEASE_HASH=hashlib.sha256(
+        b'WORK15_FOUR_FAMILY_MAJORITY_CANONICAL_TECHNICAL_ATR_V1').hexdigest()
+
+    def four_family_publication():
+        path=Path(os.environ.get('WORK15_FOUR_FAMILY_RESEARCH_PATH',
+            '/var/lib/work15/four_family_research_latest.json'))
+        data=json.loads(path.read_text(encoding='utf-8'))
+        handoff=data.get('handoff')
+        decision=pd.Timestamp(data.get('decision_at_utc'))
+        if (data.get('event')!='WORK15_FOUR_FAMILY_RESEARCH_PUBLICATION'
+            or data.get('analysis_complete') is not True
+            or data.get('execution_permitted') is not False
+            or data.get('order_intent_created') is not False
+            or not isinstance(handoff,dict)
+            or handoff.get('contract')!=contract
+            or handoff.get('price_source')!='LS_DEMO_O3103_ONLY'
+            or decision.tzinfo is None
+            or not 0<=(now()-decision.tz_convert('UTC')).total_seconds()<=1800):
+            raise ResearchSignalBlocked('FOUR_FAMILY_PUBLICATION_INVALID_OR_STALE')
+        votes=handoff.get('comparison')
+        if not isinstance(votes,dict) or set(votes)!={'P','PN','PM','PMN'}:
+            raise ResearchSignalBlocked('FOUR_FAMILY_VOTES_MISSING')
+        directions=[]
+        for family in ('P','PN','PM','PMN'):
+            vote=votes[family]
+            if not isinstance(vote,dict):
+                raise ResearchSignalBlocked('FOUR_FAMILY_VOTE_INVALID')
+            score=vote.get('research_long_minus_short_R')
+            if not isinstance(score,(int,float)) or not np.isfinite(score):
+                raise ResearchSignalBlocked('FOUR_FAMILY_SCORE_UNAVAILABLE')
+            direction='LONG' if score>0 else 'SHORT' if score<0 else 'HOLD'
+            if vote.get('research_direction')!=direction:
+                raise ResearchSignalBlocked('FOUR_FAMILY_DIRECTION_MISMATCH')
+            directions.append(direction)
+        majority=('LONG' if directions.count('LONG')>directions.count('SHORT')
+                  else 'SHORT' if directions.count('SHORT')>directions.count('LONG')
+                  else 'HOLD')
+        if (data.get('research_consensus_direction')!=majority
+            or handoff.get('research_consensus_direction')!=majority):
+            raise ResearchSignalBlocked('FOUR_FAMILY_MAJORITY_MISMATCH')
+        return data,majority
+
     def majority_research_advisory():
-        # Display-only. Never authorize an order from experimental scores.
         try:
-            path=Path(os.environ.get('WORK15_FOUR_FAMILY_RESEARCH_PATH',
-                '/var/lib/work15/four_family_research_latest.json'))
-            data=json.loads(path.read_text(encoding='utf-8'))
-            direction=data.get('research_consensus_direction')
-            at=pd.Timestamp(data.get('decision_at_utc'))
-            if (data.get('event')!='WORK15_FOUR_FAMILY_RESEARCH_PUBLICATION'
-                or data.get('analysis_complete') is not True
-                or direction not in ('LONG','SHORT','HOLD') or at.tzinfo is None
-                or not 0 <= (now()-at.tz_convert('UTC')).total_seconds() <= 1800):
-                return dict(research_majority_direction='HOLD',
-                    research_majority_status='STALE_OR_UNAVAILABLE',
-                    research_majority_order_eligible=False)
+            _,direction=four_family_publication()
             return dict(research_majority_direction=direction,
-                research_majority_status='CURRENT_RESEARCH_ONLY',
-                research_majority_order_eligible=False)
-        except (OSError,ValueError,TypeError,KeyError):
+                research_majority_status='CURRENT_FOUR_FAMILY',
+                research_majority_order_eligible=direction!='HOLD')
+        except (OSError,ValueError,TypeError,KeyError,ResearchSignalBlocked):
             return dict(research_majority_direction='HOLD',
                 research_majority_status='STALE_OR_UNAVAILABLE',
                 research_majority_order_eligible=False)
 
     def majority_strategy_input():
-        """Direct four-family direction for the existing strategy consumer.
-
-        This is an analysis input only; it cannot supply command_id, limit
-        price, protective levels or independently authorize broker orders.
-        """
         advisory=majority_research_advisory()
         direction=advisory['research_majority_direction']
-        side={'LONG':'BUY','SHORT':'SELL','HOLD':'HOLD'}[direction]
-        return dict(strategy_direction=direction,strategy_side=side,
-                    strategy_input_source='FOUR_FAMILY_MAJORITY',
-                    strategy_input_status=advisory['research_majority_status'],
-                    strategy_input_executable=False)
+        return dict(strategy_direction=direction,
+            strategy_side={'LONG':'BUY','SHORT':'SELL','HOLD':'HOLD'}[direction],
+            strategy_input_source='FOUR_FAMILY_MAJORITY',
+            strategy_input_status=advisory['research_majority_status'],
+            strategy_input_executable=False)
+
+    def candidate_from_four_family():
+        publication,direction=four_family_publication()
+        if direction=='HOLD':
+            return None
+        # The strategy uses existing completed-bar technical measurements for
+        # ATR risk levels; no second AI direction or technical vote is needed.
+        from .canonical_trading_policy import technical_context,STOP_ATR_MULTIPLE,TARGET_ATR_MULTIPLE
+        context=technical_context(verified_completed_5m_bars())
+        atr=float(context['technical']['atr14'])
+        if not np.isfinite(atr) or atr<=0:
+            raise TradingLoopBlocked('STRATEGY_ATR_UNAVAILABLE')
+        identity=hashlib.sha256(json.dumps(
+            {'publication_decision':publication['decision_at_utc'],
+             'contract':contract,'comparison':publication['handoff']['comparison'],
+             'direction':direction},sort_keys=True,
+            separators=(',',':')).encode()).hexdigest()
+        feature_hash=hashlib.sha256(json.dumps(
+            {'publication':identity,'technical_at':context['technical']['as_of'],
+             'atr14':atr},sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        command_id=hashlib.sha256(json.dumps(
+            ['WORK15_FOUR_FAMILY_CANDIDATE_V1',identity,feature_hash,direction],
+            separators=(',',':')).encode()).hexdigest()
+        return OrderCandidate(command_id,identity,contract,
+            'BUY' if direction=='LONG' else 'SELL',1,
+            atr*STOP_ATR_MULTIPLE,atr*TARGET_ATR_MULTIPLE,15,
+            feature_hash,FOUR_FAMILY_RELEASE_ID,FOUR_FAMILY_RELEASE_HASH)
 
     @app.get('/v1/programgarden/signal')
     async def programgarden_signal():
         return await signal_payload()
 
     async def signal_payload(check_paper=True):
-        # A read-only research candidate. Broker order admission is separate.
+        # One source of direction and candidate for preview and atomic claim.
         with lock:
             state=control.status()
             blocked=dict(hold_signal(contract),status='HOLD',side='HOLD',
-                         order_authorized=False,execution_permitted=False,
-                         **majority_research_advisory(),**majority_strategy_input())
-            if not refresh_model_release():
-                return envelope(dict(blocked,reason='MODEL_RELEASE_REJECTED'))
-            if mode!='SHADOW' or ledger.circuit() or not state['workflow_active']:
+                order_authorized=False,execution_permitted=False,
+                **majority_research_advisory(),**majority_strategy_input())
+            if ledger.circuit() or not state['workflow_active']:
                 return envelope(dict(blocked,reason='CONTROL_OR_RESEARCH_INACTIVE'))
-            latest=ledger.last('infer:')
-            if not latest:
-                return envelope(dict(blocked,reason='NO_LIVE_INFERENCE'))
-            if latest.get('model_release_id')!=release_id or latest.get('model_release_hash')!=release_hash:
-                return envelope(dict(blocked,reason='INFERENCE_FROM_PREVIOUS_MODEL_RELEASE'))
             try:
-                source=latest['source']
-                if (latest.get('mode')!='SHADOW' or
-                    source.get('contract')!=contract or
-                    (now()-utc(source['last_completed_bar_at'])).total_seconds()>120):
-                    return envelope(dict(blocked,reason='STALE_OR_WRONG_MARKET_DATA'))
-                # The immutable inference row is keyed by its snapshot event ID.
-                # Resolve that ID through the most recent stored snapshot.
-                snap=ledger.last('snapshot:')
-                if not snap or not isinstance(snap.get('values'),dict):
-                    return envelope(dict(blocked,reason='SNAPSHOT_NOT_AVAILABLE'))
-                event=snap['event_id']
-                stored=ledger.get('infer:'+event)
-                if (stored is None or stored['payload']!=latest or
-                    latest['feature_hash']!=digest(snap['values'])):
-                    return envelope(dict(blocked,reason='INFERENCE_SNAPSHOT_MISMATCH'))
-                response=envelope(dict(status='INFERRED',ready=True,inference_id=event,result=latest))
-                candidate=candidate_from_inference(response,expected_contract=contract)
+                candidate=candidate_from_four_family()
                 if candidate is None:
-                    return envelope(dict(blocked,reason='MODEL_HOLD'))
-                # Four-family vote must agree with the independently validated
-                # operating inference before any broker preflight or claim.
-                # The vote cannot construct an order candidate by itself.
-                majority=majority_research_advisory()
-                required='LONG' if candidate.side=='BUY' else 'SHORT'
-                if (majority['research_majority_status']!='CURRENT_RESEARCH_ONLY'
-                    or majority['research_majority_direction']!=required):
-                    return envelope(dict(blocked,
-                        reason='FOUR_FAMILY_MAJORITY_NOT_ALIGNED',
-                        operating_candidate_side=candidate.side))
-                # Keep the inference section read-only. Broker capacity is
-                # fetched after leaving the research ledger lock.
-                # Research visibility must survive a disconnected paper
-                # adapter; only operational authorization requires the broker.
-                # Never convert this unsized research candidate into an order.
-                result=envelope(dict(candidate_signal(candidate),**majority_research_advisory(),**majority_strategy_input(),status='RESEARCH_SIGNAL',
-                    side=candidate.side,inference_id=candidate.inference_id,
-                    feature_hash=candidate.feature_hash,stop_points=candidate.stop_points,
-                    target_points=candidate.target_points,horizon_minutes=candidate.horizon_minutes,
+                    return envelope(dict(blocked,reason='FOUR_FAMILY_HOLD'))
+                result=envelope(dict(candidate_signal(candidate),
+                    **majority_research_advisory(),**majority_strategy_input(),
+                    status='RESEARCH_SIGNAL',side=candidate.side,
+                    inference_id=candidate.inference_id,feature_hash=candidate.feature_hash,
+                    stop_points=candidate.stop_points,target_points=candidate.target_points,
+                    horizon_minutes=candidate.horizon_minutes,
                     pg_generation=state['generation'],order_authorized=False,
                     execution_permitted=False))
-            except (KeyError,TypeError,ValueError,ResearchSignalBlocked):
-                return envelope(dict(blocked,reason='INFERENCE_NOT_ELIGIBLE'))
+            except (OSError,ValueError,TypeError,KeyError,
+                    ResearchSignalBlocked,TradingLoopBlocked) as exc:
+                reason=str(exc)
+                return envelope(dict(blocked,reason=reason
+                    if reason.isupper() and reason.replace('_','').isalnum()
+                    else 'FOUR_FAMILY_STRATEGY_UNAVAILABLE'))
         runtime=app.state.broker_runtime
         if check_paper and runtime and runtime.paper:
             try:
