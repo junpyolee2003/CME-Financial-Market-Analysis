@@ -22,6 +22,7 @@ class PaperExecution:
         self.db.execute('CREATE TABLE IF NOT EXISTS work15_protection_consent (command_id TEXT PRIMARY KEY, document TEXT NOT NULL, closed INTEGER NOT NULL DEFAULT 0, claimed_at REAL NOT NULL)')
         self.db.execute('CREATE TABLE IF NOT EXISTS work15_protective_attempt (command_id TEXT PRIMARY KEY, entry_id TEXT NOT NULL, operation TEXT NOT NULL, created_at REAL NOT NULL)')
         self.db.execute('CREATE TABLE IF NOT EXISTS work15_command_scope (command_id TEXT PRIMARY KEY, trade_date TEXT NOT NULL)')
+        self.db.execute('CREATE TABLE IF NOT EXISTS work15_entry_equity_baseline (command_id TEXT PRIMARY KEY, equity_usd TEXT NOT NULL)')
         self.adapter=LSDEMOAdapter(self.j,session=runtime.session)
         self.status='INSTALLED_AWAITING_SIGNED_PAPER_CONSENT'
         runtime.fill_manager.transport_readiness=self.exit_transport_readiness
@@ -173,6 +174,10 @@ class PaperExecution:
                 feature_hash=candidate.feature_hash,model_release_id=candidate.model_release_id,
                 model_release_hash=candidate.model_release_hash)
             self.j.pin_entry_risk(candidate.command_id,plan)
+            # Freeze independently verified pre-entry account equity per order.
+            # Never use current marked-to-market account equity as denominator.
+            self.db.execute('INSERT INTO work15_entry_equity_baseline VALUES(?,?)',
+                (candidate.command_id,str(admission.current_equity_usd)))
             with self.db:self.db.execute('INSERT INTO work15_protection_consent(command_id,document,claimed_at) VALUES(?,?,?)',
                 (candidate.command_id,json.dumps(document,sort_keys=True),time.time()))
             previous=self.j.stage(candidate.command_id,'CIDBT00100',block.model_dump(mode='python'))
@@ -320,6 +325,27 @@ class PaperExecution:
         price=await self.prices_capacity(state['levels']['exit_side'],'2')
         # Trigger uses a fresh executable quote, never a cached AI prediction.
         reason=self.r.fill_manager.trigger(price)
+        baseline_row=self.db.execute(
+            'SELECT equity_usd FROM work15_entry_equity_baseline WHERE command_id=?',
+            (entry,)).fetchone()
+        if baseline_row:
+            baseline=Decimal(baseline_row[0])
+            entry_price=Decimal(str(state['confirmed_entry_price']))
+            quote=Decimal(str(price))
+            quantity=state['position_quantity']
+            if (baseline<=0 or type(quantity) is not int or quantity<1
+                    or not entry_price.is_finite() or entry_price<=0):
+                raise ValueError('POSITION_LOSS_BASELINE_INVALID')
+            pnl=(quote-entry_price)*Decimal('2')*Decimal(quantity)
+            if state['position_side']=='SELL':pnl=-pnl
+            loss_ratio=pnl/baseline
+            # Hard is evaluated before soft, even if an ATR stop also fired.
+            if loss_ratio<=Decimal('-0.15'):
+                reason='HARD_ACCOUNT_BASELINE_STOP_15PCT'
+            elif loss_ratio<=Decimal('-0.10'):
+                reason='SOFT_ACCOUNT_BASELINE_STOP_10PCT'
+        # A legacy entry without a pinned baseline retains its original
+        # ATR/target/time protection; never invent historical account equity.
         if reason is None and not attempts:return
         command=key('WORK15_REDUCING_EXIT|'+entry+'|'+','.join(sorted(canceled)))
         await self.transmit_reduction(entry,'NEW',command,self.block(state['levels']['exit_side'],price,state['position_quantity']))
