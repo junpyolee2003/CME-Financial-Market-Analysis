@@ -10,6 +10,7 @@ def publish(assets,output,timeout=180):
  doc={'event':'WORK15_FOUR_FAMILY_RESEARCH_PUBLICATION',
   'schema':'work15.research.four-family.v1',
   'comparison':result['four_family_experimental_comparison'],
+  'research_consensus_direction':result.get('four_family_research_consensus','HOLD'),
   'handoff':payload,'decision_at_utc':payload.get('analysis_timestamp_utc'),
   'analysis_complete':payload['analysis_complete'],
   'execution_permitted':False,'order_intent_created':False}
