@@ -35,6 +35,7 @@ class OrderCandidate:
     feature_hash: str
     model_release_id: str = 'legacy'
     model_release_hash: str = ''
+    limit_price: float | None = None
 
 
 def _aware_datetime(value: Any) -> datetime:
