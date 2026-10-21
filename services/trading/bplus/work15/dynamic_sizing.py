@@ -40,7 +40,7 @@ class StrategyRiskLimits:
     round_trip_cost_per_contract_usd: object
     margin_reserve_usd: object
     # Exposure ceiling is a separately approved portfolio limit, NOT '1'.
-    max_total_contracts: int
+    max_total_contracts: int | None  # None: signed broker-margin-maximum policy
     risk_policy_approved: bool = False
 
 def calculate_mnq_quantity(facts:BrokerSizingFacts, limits:StrategyRiskLimits)->dict:
@@ -53,7 +53,7 @@ def calculate_mnq_quantity(facts:BrokerSizingFacts, limits:StrategyRiskLimits)->
     for name in ('existing_position_contracts','pending_entry_contracts'):
         v=getattr(facts,name)
         if type(v) is not int or v<0:raise SizingBlocked(name.upper()+'_INVALID')
-    if type(limits.max_total_contracts) is not int or limits.max_total_contracts<1:
+    if limits.max_total_contracts is not None and (type(limits.max_total_contracts) is not int or limits.max_total_contracts<1):
         raise SizingBlocked('MAX_TOTAL_CONTRACTS_INVALID')
     available=money(facts.available_funds_usd,'AVAILABLE_FUNDS')
     margin=money(facts.initial_margin_per_contract_usd,'MARGIN_PER_CONTRACT')
@@ -71,9 +71,13 @@ def calculate_mnq_quantity(facts:BrokerSizingFacts, limits:StrategyRiskLimits)->
     margin_cap=int((headroom/margin).to_integral_value(rounding=ROUND_FLOOR))
     risk_cap=(None if risk is None else
               int((risk/at_risk_per_contract).to_integral_value(rounding=ROUND_FLOOR)))
-    exposure_cap=max(0,limits.max_total_contracts-facts.existing_position_contracts-
-                     facts.pending_entry_contracts)
-    quantity=min(margin_cap,exposure_cap) if risk_cap is None else min(margin_cap,risk_cap,exposure_cap)
+    exposure_cap=(None if limits.max_total_contracts is None else
+        max(0,limits.max_total_contracts-facts.existing_position_contracts-
+            facts.pending_entry_contracts))
+    ceilings=[margin_cap]
+    if risk_cap is not None:ceilings.append(risk_cap)
+    if exposure_cap is not None:ceilings.append(exposure_cap)
+    quantity=min(ceilings)
     return {'quantity':quantity,'margin_limit_contracts':margin_cap,
             'risk_limit_contracts':risk_cap,'risk_budget_cap_enabled':risk is not None,
             'exposure_limit_contracts':exposure_cap,
