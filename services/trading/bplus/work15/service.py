@@ -497,6 +497,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             with lock:
                 candidate=candidate_from_four_family()
             if candidate is None:raise ValueError('CANDIDATE_CHANGED')
+            source_command_id=candidate.command_id
             capacity=await runtime.paper.prices_capacity(candidate.side,'1',return_capacity=True)
             if (capacity.get('verified') is not True or capacity.get('contract')!=contract
                     or capacity.get('side')!=candidate.side):
@@ -507,7 +508,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             def still_current():
                 c=control.status()
                 return (c['workflow_active'] and c['generation']==body['generation'] and not ledger.circuit()
-                    and candidate_from_four_family().command_id==candidate.command_id)
+                    and candidate_from_four_family().command_id==source_command_id)
             claim=await runtime.paper.claim(candidate,still_current=still_current)
             out=envelope(claim)
             # Permission comes from the single durable, signed paper claim.
