@@ -326,6 +326,24 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         except Exception:
             return result
 
+    def weekly_competition_strategy_policy():
+        """Apply the mandatory weekly activity target to eligible setup selection.
+
+        Counts are broker-confirmed only; never manufacture fills or force an
+        order when AI, market setup, or paper admission blocks entry.
+        """
+        stats=weekly_competition_trade_status()
+        remaining=stats['remaining_trades']
+        days_left=(pd.Timestamp(stats['week_end_exclusive_kst'])
+                   -now().tz_convert('Asia/Seoul')).total_seconds()/86400
+        urgent=(remaining is not None and remaining>0 and days_left<=4)
+        return dict(stats,days_remaining=round(max(0,days_left),3),
+            activity_shortfall_active=urgent,
+            strategy_priority_mode='WEEKLY_ACTIVITY_VALID_SETUPS' if urgent
+                else 'STANDARD_VALID_SETUPS',
+            mandatory_rule='TWO_BROKER_CONFIRMED_ENTRIES_PER_KST_WEEK',
+            trade_force_enabled=False)
+
     @app.get('/v1/programgarden/diagnostics')
     def programgarden_diagnostics():
         from .market_evidence_status import report
@@ -348,7 +366,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 inference_present=latest is not None,
                 broker_orders_enabled=False,real_orders=0,
                 **majority_research_advisory(),
-                weekly_competition=weekly_competition_trade_status()))
+                weekly_competition=weekly_competition_strategy_policy()))
 
     @app.get('/v1/broker/status')
     async def broker_status():
@@ -718,8 +736,16 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         setups=[x for x in context['candidates'] if x['side']==direction]
         if not setups:
             raise TradingLoopBlocked('NO_MATCHING_STRATEGY_ENTRY_SETUP')
-        family_rank={'BREAKOUT':0,'TREND':1,'PULLBACK':2,
-                     'MEAN_REVERSION':3,'EVENT':4}
+        weekly=weekly_competition_strategy_policy()
+        # Once the week is more than halfway over and the rule is unmet,
+        # prefer an already-valid frequent trend/pullback setup. No relaxation
+        # of AI direction, technical setup, signed release or account limits.
+        if weekly['activity_shortfall_active']:
+            family_rank={'TREND':0,'PULLBACK':1,'MEAN_REVERSION':2,
+                         'BREAKOUT':3,'EVENT':4}
+        else:
+            family_rank={'BREAKOUT':0,'TREND':1,'PULLBACK':2,
+                         'MEAN_REVERSION':3,'EVENT':4}
         setup=min(setups,key=lambda x:family_rank.get(x['family'],99))
         atr=float(context['technical']['atr14'])
         if not np.isfinite(atr) or atr<=0:
@@ -733,7 +759,8 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             {'publication':identity,'technical_at':context['technical']['as_of'],
              'atr14':atr,'strategy_family':setup['family'],
              'strategy_pattern':setup['pattern'],
-             'strategy_level':setup['level']},sort_keys=True,
+             'strategy_level':setup['level'],
+             'weekly_activity_priority':weekly['strategy_priority_mode']},sort_keys=True,
             separators=(',',':')).encode()).hexdigest()
         command_id=hashlib.sha256(json.dumps(
             ['WORK15_FOUR_FAMILY_CANDIDATE_V1',identity,feature_hash,direction],
@@ -753,7 +780,8 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             state=control.status()
             blocked=dict(hold_signal(contract),status='HOLD',side='HOLD',
                 order_authorized=False,execution_permitted=False,
-                **majority_research_advisory(),**majority_strategy_input())
+                **majority_research_advisory(),**majority_strategy_input(),
+                weekly_competition=weekly_competition_strategy_policy())
             if ledger.circuit() or not state['workflow_active']:
                 return envelope(dict(blocked,reason='CONTROL_OR_RESEARCH_INACTIVE'))
             try:
@@ -762,6 +790,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                     return envelope(dict(blocked,reason='FOUR_FAMILY_HOLD'))
                 result=envelope(dict(candidate_signal(candidate),
                     **majority_research_advisory(),**majority_strategy_input(),
+                    weekly_competition=weekly_competition_strategy_policy(),
                     status='RESEARCH_SIGNAL',side=candidate.side,
                     inference_id=candidate.inference_id,feature_hash=candidate.feature_hash,
                     stop_points=candidate.stop_points,target_points=candidate.target_points,
