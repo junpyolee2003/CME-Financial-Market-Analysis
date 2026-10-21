@@ -519,7 +519,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         quantity=min(size['quantity'],broker_orderable_quantity)
         if quantity<1:raise TradingLoopBlocked('NO_APPROVED_CONTRACT_QUANTITY')
         command_id=hashlib.sha256(json.dumps(
-            ['WORK15_SIZED_ORDER_V1',candidate.command_id,quantity],
+            ['WORK15_SIZED_ORDER_V2',candidate.command_id,quantity,candidate.limit_price],
             separators=(',',':')).encode()).hexdigest()
         return replace(candidate,quantity=quantity,command_id=command_id)
 
@@ -537,6 +537,14 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 or capacity.get('contract')!=contract
                 or capacity.get('side')!=candidate.side):
             raise TradingLoopBlocked('BROKER_ENTRY_CAPACITY_UNVERIFIED')
+        price=capacity.get('price')
+        if (type(price) not in (int,float) or not np.isfinite(price)
+                or price<=0 or abs(price*4-round(price*4))>1e-8):
+            raise TradingLoopBlocked('BROKER_LIMIT_PRICE_INVALID')
+        from dataclasses import replace
+        # The strategy freezes the broker-attested executable limit price
+        # before sizing/claim. Admission may reject but never silently reprice.
+        candidate=replace(candidate,limit_price=float(price))
         return prepare_operational_candidate(candidate,runtime,
             broker_orderable_quantity=capacity.get('quantity'))
 
