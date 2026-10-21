@@ -285,6 +285,13 @@ class SDKBrokerRuntime:
                 self.snapshot.get('verified') and
                 0<=time.monotonic()-self.last_poll<=15),
             'event_stream_ready':bool(result['execution_stream_evidence']['ready']),
+            # A REST-attested reducing transport can be ready while entry's
+            # TC stream remains unproven. Keep both facts separate.
+            'reduction_transport_ready':protection.get('exit_transport_ready') is True,
+            'reduction_rest_snapshot_fresh':bool(self.snapshot and
+                self.snapshot.get('rest_verified') and
+                0<=time.monotonic()-self.last_poll<=15),
+            # Flat readiness is not authorization to send any order.
             'dispatch_authorized':False,
             'automatic_exit_executed':False}
         result['operational_readiness']={
