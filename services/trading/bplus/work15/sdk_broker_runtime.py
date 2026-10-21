@@ -580,11 +580,21 @@ class SDKBrokerRuntime:
     async def run(self):
         try:
             while True:
+                retry_delay=5
                 try:
                     if not self.connected:await self.connect()
                     await self.poll()
                 except asyncio.CancelledError:raise
                 except Exception as exc:
+                    # Rate-limit and repeatedly rejected-token incidents must
+                    # not trigger another full quote/account sweep in 5 seconds.
+                    # Keep broker evidence unverified and all entry gates shut.
+                    message=str(exc)
+                    if ('IGW00201' in message or '호출 거래건수를 초과' in message):
+                        retry_delay=120
+                    elif ('IGW00121' in message or '유효하지 않은 token' in message
+                          or '600초 안에 3회' in message):
+                        retry_delay=600
                     code=str(exc) if type(exc) is ValueError and str(exc).replace('_','').isalnum() and str(exc).isupper() else type(exc).__name__.upper()
                     self.report={'status':'BLOCKED','blockers':['BROKER_RUNTIME_'+code],
                                  'failure_stage':self.failure_stage, 'error_class':type(exc).__name__}
@@ -596,7 +606,7 @@ class SDKBrokerRuntime:
                             except Exception:pass
                         self.real=None;self.session=None;self.tc_ack=False
                     # Never refresh OAuth, transmit orders, or reset a circuit on a read failure.
-                await asyncio.sleep(5)
+                await asyncio.sleep(retry_delay)
         finally:
             if self.protection_task:
                 self.protection_task.cancel()
