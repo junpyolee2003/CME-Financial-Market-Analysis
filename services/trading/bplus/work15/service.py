@@ -20,6 +20,8 @@ from .model_releases import ModelReleaseRegistry
 from .ls_broker_command_journal import JournalBlocked
 from .ls_live_admission import LiveAdmissionBlocked
 from .cloud_order_loop import TradingLoopBlocked
+from .canonical_trading_policy import CanonicalPolicyBlocked
+from .dynamic_sizing import SizingBlocked
 
 def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     if not token or len(token)<32:raise ValueError('SERVICE_TOKEN_AT_LEAST_32_CHARACTERS_REQUIRED')
@@ -534,7 +536,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             # Research/status/control endpoints retain their false policy.
             out.update(execution_permitted=claim['execution_permitted'],order_authorized=claim['order_authorized'])
             return out
-        except (ValueError,ResearchSignalBlocked,JournalBlocked,LiveAdmissionBlocked,TradingLoopBlocked) as exc:
+        except (ValueError,ResearchSignalBlocked,JournalBlocked,LiveAdmissionBlocked,TradingLoopBlocked,CanonicalPolicyBlocked,SizingBlocked) as exc:
             reason=str(exc) if str(exc).replace('_','').isalnum() else 'ENTRY_CLAIM_REJECTED'
             return envelope(dict(status='BLOCKED',blockers=[reason],order_authorized=False,real_orders=0))
 
@@ -713,7 +715,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                     pg_generation=state['generation'],order_authorized=False,
                     execution_permitted=False))
             except (OSError,ValueError,TypeError,KeyError,
-                    ResearchSignalBlocked,TradingLoopBlocked) as exc:
+                    ResearchSignalBlocked,TradingLoopBlocked,CanonicalPolicyBlocked,SizingBlocked) as exc:
                 reason=str(exc)
                 return envelope(dict(blocked,reason=reason
                     if reason.isupper() and reason.replace('_','').isalnum()
