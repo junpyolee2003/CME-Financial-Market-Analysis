@@ -80,6 +80,22 @@ def run(assets,timeout):
   used.append(candidate.get('decision_at_utc'))
  comparison_coherent=(len(comparison)==4 and all(z.get('status')=='EXPERIMENTAL_OUTPUT' for z in comparison.values()) and
   len(set(used))==1)
+ # Explicit research stance is not an executable trade recommendation.
+ # Never infer a directional decision from a missing/non-finite prediction.
+ for family,score in comparison.items():
+  if score.get('status')!='EXPERIMENTAL_OUTPUT':
+   score['research_direction']='HOLD'
+  elif score['raw_long_minus_short_R']>0:
+   score['research_direction']='LONG'
+  elif score['raw_long_minus_short_R']<0:
+   score['research_direction']='SHORT'
+  else:
+   score['research_direction']='HOLD'
+ # Disagreement or incomplete analysis has no consensus. This is a transparent
+ # display-only consensus, not an operational policy or order candidate.
+ directions=[comparison[f]['research_direction'] for f in ('P','PN','PM','PMN')]
+ research_consensus=(directions[0] if comparison_coherent and
+  directions.count(directions[0])==4 else 'HOLD')
  return {
   'event':'WORK15_FOUR_FAMILY_READ_ONLY_RESEARCH',
   'price_source':'LS_DEMO_O3103_ONLY',
@@ -92,6 +108,7 @@ def run(assets,timeout):
   'experimental_macro_details':details,
   'four_family_experimental_comparison':comparison,
   'four_family_experimental_comparison_aligned':comparison_coherent,
+  'four_family_research_consensus':research_consensus,
   'comparison_interpretation':'RAW_MODEL_SCORE_COMPARISON_ONLY_NOT_VALIDATED_SIGNAL',
   'decision':'NO_ORDER',
   'execution_permitted':False,'work15_entry_deploy_lock':True,
