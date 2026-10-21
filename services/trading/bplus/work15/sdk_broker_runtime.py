@@ -258,11 +258,35 @@ class SDKBrokerRuntime:
         # never invoke a SQLite-backed provider here.
         protection=result.get('protection',{})
         consent_loaded=False
+        consent_reason='NOT_LOADED'
         try:
             from .paper_release import load as load_release
             consent=load_release()[1]
             consent_loaded=(consent['contract']==self.contract and consent['account_sha256']==self.expected)
-        except Exception:pass
+            consent_reason='MATCHED' if consent_loaded else 'CONTRACT_OR_ACCOUNT_MISMATCH'
+        except ValueError as exc:
+            # Only publish known, non-secret reason codes; never surface
+            # filesystem paths, signatures, or arbitrary exception strings.
+            reason=str(exc)
+            consent_reason=reason if reason in (
+                'USER_APPROVED_DEMO_OPERATING_RELEASE_REQUIRED',
+                'PAPER_CONSENT_REQUIRED','PAPER_CONSENT_SIGNATURE_INVALID',
+                'PAPER_CONSENT_SCOPE_INVALID','PAPER_CONSENT_TIME_INVALID',
+                'PAPER_CONSENT_NOT_CURRENT','PAPER_CONSENT_PRIVATE_FILE_REQUIRED'
+            ) else 'RELEASE_UNAVAILABLE'
+        except Exception:
+            consent_reason='RELEASE_UNAVAILABLE'
+        result['protection_preflight']={
+            'signed_release_scope':consent_reason,
+            'demo_session_bound':bool(self.session and
+                getattr(getattr(self.session,'token_manager',None),'paper_trading',None) is True),
+            'protective_supervisor_running':bool(self.protection_task_running),
+            'snapshot_fresh':bool(self.snapshot and
+                self.snapshot.get('verified') and
+                0<=time.monotonic()-self.last_poll<=15),
+            'event_stream_ready':bool(result['execution_stream_evidence']['ready']),
+            'dispatch_authorized':False,
+            'automatic_exit_executed':False}
         result['operational_readiness']={
             'broker_event_transport_observed_historically':bool(
                 self.rest_tc_crosscheck.get('status')=='TC_BROKER_FILLS_AGREE_RESEARCH_ONLY'
