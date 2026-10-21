@@ -91,11 +91,15 @@ def run(assets,timeout):
    score['research_direction']='SHORT'
   else:
    score['research_direction']='HOLD'
- # Disagreement or incomplete analysis has no consensus. This is a transparent
- # display-only consensus, not an operational policy or order candidate.
+ # Majority vote over the four displayed research directions. A tie, any
+ # unavailable/nonfinite family, or misaligned timestamps remains HOLD.
+ # This research consensus is never an executable order candidate.
  directions=[comparison[f]['research_direction'] for f in ('P','PN','PM','PMN')]
- research_consensus=(directions[0] if comparison_coherent and
-  directions.count(directions[0])==4 else 'HOLD')
+ long_votes=directions.count('LONG')
+ short_votes=directions.count('SHORT')
+ research_consensus=('LONG' if comparison_coherent and long_votes>short_votes
+  else 'SHORT' if comparison_coherent and short_votes>long_votes
+  else 'HOLD')
  return {
   'event':'WORK15_FOUR_FAMILY_READ_ONLY_RESEARCH',
   'price_source':'LS_DEMO_O3103_ONLY',
