@@ -281,6 +281,51 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 protective_exit_executor=broker.get('protective_dispatch','NOT_CONNECTED'),
                 automatic_broker_execution=False,
                 real_orders=(broker.get('broker_confirmed_managed_order_count') if runtime else 0)))
+    def weekly_competition_trade_status():
+        """Count distinct broker-confirmed filled entry orders in the KST week.
+
+        Monitoring only. Do not synthesize fills or waive order admission to
+        satisfy a tournament activity requirement. The competition's exact
+        transaction-count convention must be checked against its rulebook.
+        """
+        from datetime import timedelta
+        from zoneinfo import ZoneInfo
+        kst=now().tz_convert(ZoneInfo('Asia/Seoul'))
+        monday=(kst-timedelta(days=kst.weekday())).normalize()
+        sunday=monday+timedelta(days=7)
+        result=dict(required_weekly_trades=2,
+            week_start_kst=monday.isoformat(),week_end_exclusive_kst=sunday.isoformat(),
+            count_basis='DISTINCT_BROKER_CONFIRMED_ENTRY_ORDER',
+            completed_trades=None,remaining_trades=None,
+            weekly_requirement_status='BROKER_FILL_EVIDENCE_UNAVAILABLE')
+        runtime=app.state.broker_runtime
+        if not runtime or not runtime.journal:
+            return result
+        try:
+            rows=runtime.journal.db.execute(
+                "SELECT DISTINCT f.order_no,f.order_date FROM work15_fill_prices f "
+                "JOIN command c ON c.broker_id=f.order_no "
+                "AND c.tr='CIDBT00100' WHERE f.contract=?",(contract,)).fetchall()
+            count=0
+            for order_no,date in rows:
+                # LS brokerage order date is an exchange date; avoid guessing
+                # its timezone at a week boundary.
+                try:
+                    day=pd.Timestamp(str(date))
+                    if day.tzinfo is not None:
+                        day=day.tz_convert('Asia/Seoul').normalize()
+                    else:
+                        day=day.tz_localize('Asia/Seoul').normalize()
+                    if monday<=day<sunday:
+                        count+=1
+                except (ValueError,TypeError):
+                    return result
+            return dict(result,completed_trades=count,
+                remaining_trades=max(0,2-count),
+                weekly_requirement_status='MET' if count>=2 else 'BELOW_MINIMUM')
+        except Exception:
+            return result
+
     @app.get('/v1/programgarden/diagnostics')
     def programgarden_diagnostics():
         from .market_evidence_status import report
@@ -302,7 +347,8 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 operational_bar_count=len(bars),
                 inference_present=latest is not None,
                 broker_orders_enabled=False,real_orders=0,
-                **majority_research_advisory()))
+                **majority_research_advisory(),
+                weekly_competition=weekly_competition_trade_status()))
 
     @app.get('/v1/broker/status')
     async def broker_status():
