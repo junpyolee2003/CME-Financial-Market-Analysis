@@ -496,7 +496,8 @@ class SDKBrokerRuntime:
         rest_fills=all_rows['CIDBQ02400']
         self.rest_tc_crosscheck=self.tc_store.reconcile_fill_ids(
             rest_fills,broker_read_verified=not any(
-                e.startswith('CIDBQ02400:') for e in errors))
+                e.startswith('CIDBQ02400:') for e in errors),
+            trade_date=date)
         if self.rest_tc_crosscheck.get('status')=='BLOCKED':
             # A REST-observed fill missing from TC is an integrity incident:
             # latch and stop any new entry immediately. Exit attempts remain
