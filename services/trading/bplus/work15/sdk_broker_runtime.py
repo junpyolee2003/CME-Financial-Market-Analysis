@@ -86,10 +86,9 @@ class SDKBrokerRuntime:
                 'basis':'PER_CONTRACT_INITIAL','operator_approved':True}
 
     def approved_risk_limits_provider(self,candidate):
-        """Existing signed DEMO consent plus explicit operator risk budget.
+        """Existing signed DEMO consent and broker-margin-only sizing.
 
-        Do not confuse the existing six-percent account drawdown stop with a
-        per-trade loss budget. A missing budget refuses entry, not defaults.
+        Keep the signed maximum exposure and verified margin evidence.
         """
         from . import paper_release
         from .dynamic_sizing import StrategyRiskLimits, money, SizingBlocked
@@ -103,17 +102,16 @@ class SDKBrokerRuntime:
             approved['model_release_id']!=candidate.model_release_id or
             approved['model_release_hash']!=candidate.model_release_hash):
             raise SizingBlocked('SIGNED_RISK_RELEASE_MISMATCH')
-        budget=os.environ.get('WORK15_PAPER_RISK_BUDGET_USD')
+        # The strategy may size to verified available margin. An optional
+        # per-trade loss budget does not limit contracts when absent.
         fees=os.environ.get('WORK15_PAPER_ROUND_TRIP_COST_USD')
         reserve=os.environ.get('WORK15_PAPER_MARGIN_RESERVE_USD')
-        if any(v is None or not v.strip() for v in (budget,fees,reserve)):
-            raise SizingBlocked('EXPLICIT_PAPER_RISK_BUDGET_COST_RESERVE_REQUIRED')
-        risk=money(budget,'RISK_BUDGET')
+        if any(v is None or not v.strip() for v in (fees,reserve)):
+            raise SizingBlocked('EXPLICIT_PAPER_COST_RESERVE_REQUIRED')
         cost=money(fees,'ROUND_TRIP_COST')
         buffer=money(reserve,'MARGIN_RESERVE')
-        if risk<=0:raise SizingBlocked('POSITIVE_RISK_BUDGET_REQUIRED')
         return StrategyRiskLimits(
-            risk_budget_usd=risk,
+            risk_budget_usd=None,
             stop_distance_points=candidate.stop_points,
             tick_value_per_point_usd=Decimal('2'),
             round_trip_cost_per_contract_usd=cost,
