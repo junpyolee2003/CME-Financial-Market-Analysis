@@ -116,7 +116,14 @@ class TCReceiptStore:
             try:qty=int(item.get("ExecQty",-1))
             except (ValueError,TypeError):
                 return {"status":"BLOCKED","reason":"INVALID_BROKER_FILL_QUANTITY"}
-            if not no or qty<=0 or no in remote:
+            # CIDBQ02400 can return zero-execution rows alongside fills.
+            # Preserve original broker rows for independent order/position
+            # checks; exclude only explicit zero-quantity rows from the
+            # TC3 *execution* comparison. Negative or malformed quantities
+            # remain an integrity failure.
+            if qty==0:
+                continue
+            if qty<0 or not no or no in remote:
                 return {"status":"BLOCKED","reason":"DUPLICATE_OR_INVALID_BROKER_FILL"}
             remote[no]=qty
             rest_order_pairs.append((str(item.get("OvrsFutsOrdNo","") or "").strip(),
