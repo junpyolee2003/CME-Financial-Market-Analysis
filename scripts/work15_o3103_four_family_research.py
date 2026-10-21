@@ -63,7 +63,12 @@ def run(assets,timeout):
   candidate=early_research[family] if family in early_research else results[family]
   v=candidate.get('raw_model_values')
   if not candidate.get('model_inference_executed') or not isinstance(v,list) or len(v)<2:
-   comparison[family]={'status':'UNAVAILABLE','research_only':True};continue
+   # Always publish an explicit decision state. Lack of a valid model score is
+   # a non-executable HOLD, never a fabricated score or permission to trade.
+   comparison[family]={'status':'HOLD_NO_VALID_PREDICTION',
+    'decision':'HOLD','reason':candidate.get('reason') or 'MODEL_OUTPUT_NOT_READY',
+    'model_inference_executed':False,'raw_long_R':None,'raw_short_R':None,
+    'raw_long_minus_short_R':None,'research_only':True,'eligible_for_order':False};continue
   if not all(isinstance(n,(int,float)) and math.isfinite(n) for n in v):
    comparison[family]={'status':'NONFINITE','research_only':True};continue
   comparison[family]={'status':'EXPERIMENTAL_OUTPUT','case_id':candidate.get('case_id'),
