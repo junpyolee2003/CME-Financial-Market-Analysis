@@ -22,7 +22,7 @@ def verify(document,key,*,require_current=True):
     if not hmac.compare_digest(sign(x,key),str(document['signature'])):
         raise ValueError('PAPER_CONSENT_SIGNATURE_INVALID')
     if (set(x)!=FIELDS or x['scope']!='LS_DEMO_ONLY' or x['project_id']!=PROJECT
-        or x['entry_owner']!='PROGRAMGARDEN' or type(x['max_quantity']) is not int or x['max_quantity']<1
+        or x['entry_owner']!='PROGRAMGARDEN' or not (x['max_quantity']=='BROKER_MARGIN_MAX' or (type(x['max_quantity']) is int and x['max_quantity']>=1))
         or type(x['max_entry_commands']) is not int or not 1<=x['max_entry_commands']<=1000
         or not re.fullmatch(r'MNQ[HMUZ]\d{2}',str(x['contract']))
         or not re.fullmatch('[0-9a-f]{64}',str(x['account_sha256']))
