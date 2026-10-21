@@ -615,7 +615,8 @@ class SDKBrokerRuntime:
                 errors.append('ACK_ORDER_NOT_PRESENT_IN_BROKER_HISTORY')
         # Preserve actual private facts in memory only. No account/password echoes.
         self.snapshot={'at':datetime.now(timezone.utc).isoformat(),'trade_date':date,
-                       'rows':all_rows,'quote':quote,'verified':False}
+                       'rows':all_rows,'quote':quote,'verified':False,
+                       'rest_verified':not errors}
         self.last_poll=time.monotonic()
         # Maintain independently observed position/order protection state even
         # without a subscription ACK. This is READ-ONLY reconciliation; it
