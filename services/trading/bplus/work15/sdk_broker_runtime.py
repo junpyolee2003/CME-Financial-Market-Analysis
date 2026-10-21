@@ -344,6 +344,9 @@ class SDKBrokerRuntime:
         self.report={'status':'CONNECTED_READ_ONLY','blockers':['BROKER_INITIAL_RECONCILIATION_PENDING']}
     async def connect_tc(self):
         self.tc_ack=False
+        # These are session-local delivery counters. A reconnect must never
+        # reuse earlier callback receipts as proof of the new TC connection.
+        self.tc_counts={k:0 for k in ('TC1','TC2','TC3')}
         self.live_market_at=0.;self.live_market_socket=None;self.socket_connected=False
         self.tc_diagnostic.update(callback_count=0,ack_candidate_count=0,last_response_code=None,
                                   last_header_tr_type=None,last_header_tr_cd=None,last_body_present=None,
