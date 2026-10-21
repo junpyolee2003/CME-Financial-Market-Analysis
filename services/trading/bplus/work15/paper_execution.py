@@ -111,7 +111,8 @@ class PaperExecution:
             or consent['model_release_id']!=candidate.model_release_id
             or consent['model_release_hash']!=candidate.model_release_hash):
             raise ValueError('PAPER_RELEASE_MODEL_OR_ACCOUNT_MISMATCH')
-        if type(candidate.quantity) is not int or not 1<=candidate.quantity<=consent['max_quantity']:
+        if (type(candidate.quantity) is not int or candidate.quantity<1 or
+            (consent['max_quantity']!='BROKER_MARGIN_MAX' and candidate.quantity>consent['max_quantity'])):
             raise ValueError('CANDIDATE_EXCEEDS_SIGNED_QUANTITY_LIMIT')
         snap=self.snapshot()
         from .ovc_primary import validate_master
