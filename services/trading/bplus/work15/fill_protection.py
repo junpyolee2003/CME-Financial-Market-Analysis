@@ -186,6 +186,7 @@ class FillProtection:
         if not position_id:raise ValueError('BROKER_POSITION_ID_REQUIRED')
         with self.db:self.db.execute('INSERT OR IGNORE INTO work15_protection_started VALUES(?,?,?)',(cmd,time.time(),position_id))
         self.last={'status':'CONFIRMED_FILL_PROTECTION_LEVELS_READY','levels':levels,
+                   'confirmed_entry_price':float(price),
                    'position_id':str(position.get('PosNo','')),'position_side':side,
                    'pending_count':len(active),'position_quantity':confirmed_qty,'exit_transport_ready':False}
         return self.last
