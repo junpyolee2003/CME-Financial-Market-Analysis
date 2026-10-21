@@ -70,7 +70,8 @@ class SDKBrokerRuntime:
         self.snapshot=None;self.tc_counts={k:0 for k in ('TC1','TC2','TC3')};self.tc_ack=False
         self.tc_diagnostic={'callback_count':0,'ack_candidate_count':0,'last_response_code':None,
                             'last_header_tr_type':None,'last_header_tr_cd':None,'last_body_present':None,
-                            'sdk_registration_requested':False,'listener_channels':[]}
+                            'sdk_registration_requested':False,'listener_channels':[],
+                            'registration_send_state':'NOT_ATTEMPTED','registration_send_error':None}
         self.integrity_fault=False;self.protection_task_running=False;self.paper=None;self.protection_task=None
         self.report={'status':'NOT_CONNECTED','blockers':['BROKER_RUNTIME_NOT_STARTED']}
         self.rest_tc_crosscheck={'status':'NOT_YET_POLLED','execution_permitted':False}
@@ -315,7 +316,8 @@ class SDKBrokerRuntime:
         self.live_market_at=0.;self.live_market_socket=None;self.socket_connected=False
         self.tc_diagnostic.update(callback_count=0,ack_candidate_count=0,last_response_code=None,
                                   last_header_tr_type=None,last_header_tr_cd=None,last_body_present=None,
-                                  sdk_registration_requested=False,listener_channels=[])
+                                  sdk_registration_requested=False,listener_channels=[],
+                                  registration_send_state='NOT_ATTEMPTED',registration_send_error=None)
         self.failure_stage='TC_SESSION_CREATE'
         self.real=self.session.overseas_futureoption().real()
         self.failure_stage='TC_SOCKET_CONNECT'
@@ -326,6 +328,7 @@ class SDKBrokerRuntime:
         # listeners are offloaded to a threadpool, where asyncio.create_task
         # would raise RuntimeError (and the SDK suppresses that exception).
         # Register the coroutine handler directly.
+        before_registration_tasks=asyncio.all_tasks()
         for channel in self.tc_counts:
             async def receive(response,name=channel):
                 try:
@@ -354,6 +357,29 @@ class SDKBrokerRuntime:
                     self.report={'status':'BLOCKED','blockers':['BROKER_TC_INTEGRITY_FAILED']}
             getattr(getattr(self.real,channel)(),'on_'+channel.lower()+'_message')(receive)
             self.tc_diagnostic['listener_channels'].append(channel)
+        # The SDK schedules the TC account-registration WebSocket send as a
+        # background task. Observe its completion, not merely the flag set
+        # before scheduling. Do not change SDK sessions, credentials or gates.
+        new_tasks=asyncio.all_tasks()-before_registration_tasks
+        send_tasks=[t for t in new_tasks
+                    if getattr(t.get_coro(),'__name__','')=='send']
+        if len(send_tasks)==1:
+            self.tc_diagnostic['registration_send_state']='PENDING'
+            def account_registration_send_done(task):
+                try:
+                    task.result()
+                except asyncio.CancelledError:
+                    self.tc_diagnostic['registration_send_state']='CANCELLED'
+                except Exception as exc:
+                    self.tc_diagnostic['registration_send_state']='FAILED'
+                    self.tc_diagnostic['registration_send_error']=type(exc).__name__
+                else:
+                    self.tc_diagnostic['registration_send_state']='SENT_NOT_ACKNOWLEDGED'
+            send_tasks[0].add_done_callback(account_registration_send_done)
+        else:
+            # Unable to identify the SDK's background send unambiguously:
+            # no claim of successful registration or broker acknowledgement.
+            self.tc_diagnostic['registration_send_state']='UNOBSERVED'
         # SDK flag means registration *requested*, not broker ACK. Expose
         # separately; never turn this into tc_ack or trade permission.
         self.tc_diagnostic['sdk_registration_requested']=bool(
