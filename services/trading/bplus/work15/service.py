@@ -1,7 +1,7 @@
 """Authenticated external Python inference service. No order/account endpoints."""
 from pathlib import Path
 from datetime import datetime, timezone
-import argparse,os,json,secrets,threading,time,asyncio,hashlib
+import argparse,os,json,secrets,threading,time,asyncio,hashlib,logging
 from contextlib import asynccontextmanager,suppress
 import numpy as np,pandas as pd
 from fastapi import FastAPI,Request,HTTPException
@@ -76,13 +76,33 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     async def validation_error(request,exc):return JSONResponse(envelope(dict(status='BLOCKED',blockers=['INVALID_REQUEST_SCHEMA'])),status_code=422)
     @app.middleware('http')
     async def auth(req,call_next):
+        started=time.monotonic()
+        def audited(response):
+            # Bounded route/status evidence only. Never log credentials, query
+            # strings, client/account identifiers, request or response bodies.
+            routes={'/health','/v1/control/start','/v1/control/heartbeat',
+                '/v1/control/status','/v1/control/stop','/v1/programgarden/signal',
+                '/v1/programgarden/diagnostics','/v1/programgarden/entry/claim',
+                '/v1/programgarden/order-result','/v1/programgarden/broker-event',
+                '/v1/programgarden/broker-events','/v1/broker/status',
+                '/v1/broker/orderable','/v1/operations/status',
+                '/v1/research/four-family','/v1/observations'}
+            route=req.url.path if req.url.path in routes else 'OTHER'
+            method=req.method if req.method in ('GET','POST') else 'OTHER'
+            # uvicorn.error already has the running service's journal handler;
+            # the default uvicorn access logger remains disabled.
+            logging.getLogger('uvicorn.error').info(
+                'WORK15_HTTP method=%s path=%s status=%s duration_ms=%s',
+                method,route,response.status_code,
+                max(0,int((time.monotonic()-started)*1000)))
+            return response
         value=req.headers.get('authorization','')
-        if not secrets.compare_digest(value,'Bearer '+token):return JSONResponse(envelope(dict(status='BLOCKED',blockers=['AUTHENTICATION_REQUIRED'])),status_code=401)
+        if not secrets.compare_digest(value,'Bearer '+token):return audited(JSONResponse(envelope(dict(status='BLOCKED',blockers=['AUTHENTICATION_REQUIRED'])),status_code=401))
         length=req.headers.get('content-length')
-        if length and int(length)>2_000_000:return JSONResponse(envelope(dict(status='BLOCKED',blockers=['REQUEST_TOO_LARGE'])),status_code=413)
-        try:return await call_next(req)
+        if length and int(length)>2_000_000:return audited(JSONResponse(envelope(dict(status='BLOCKED',blockers=['REQUEST_TOO_LARGE'])),status_code=413))
+        try:return audited(await call_next(req))
         except Exception:
-            ledger.trip('INTERNAL_SERVICE_ERROR');return JSONResponse(envelope(dict(status='BLOCKED',blockers=['INTERNAL_SERVICE_ERROR'])),status_code=503)
+            ledger.trip('INTERNAL_SERVICE_ERROR');return audited(JSONResponse(envelope(dict(status='BLOCKED',blockers=['INTERNAL_SERVICE_ERROR'])),status_code=503))
     @app.get('/health',response_model=SafeResponse)
     def health():return envelope(dict(status='READY' if not ledger.circuit() else 'BLOCKED',ready=not bool(ledger.circuit()),mode=mode,case_id=case_id,uptime_seconds=time.monotonic()-boot,circuit=ledger.circuit(),journal=ledger.verify(),model_manifest_hash=digest(models.manifest),auto_shadow_enabled=mode=='SHADOW',auto_shadow_ticks=app.state.auto_ticks,auto_shadow_status=app.state.auto_status,real_orders=0))
     @app.get('/v1/research/four-family',response_model=SafeResponse)
