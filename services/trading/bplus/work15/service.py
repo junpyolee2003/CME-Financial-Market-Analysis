@@ -778,7 +778,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         if check_paper and runtime and runtime.paper:
             try:
                 plan=await build_strategy_order_plan(runtime,candidate=candidate)
-                result.update(candidate_signal(plan),side=plan.side)
+                result.update(candidate_signal(plan),side=plan.side,limit_price=plan.limit_price)
                 # Preview does not reserve or transmit an order. The subsequent
                 # atomic claim repeats broker, release and duplicate checks.
                 await runtime.paper.prepare(plan)
