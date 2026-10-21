@@ -575,6 +575,29 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         return envelope(dict(status='PG_EVENTS_AUDITED',new_events=added,
                              broker_position_reconciliation_required=True,real_orders=0))
 
+    def majority_research_advisory():
+        # Display-only. Never authorize an order from experimental scores.
+        try:
+            path=Path(os.environ.get('WORK15_FOUR_FAMILY_RESEARCH_PATH',
+                '/var/lib/work15/four_family_research_latest.json'))
+            data=json.loads(path.read_text(encoding='utf-8'))
+            direction=data.get('research_consensus_direction')
+            at=pd.Timestamp(data.get('decision_at_utc'))
+            if (data.get('event')!='WORK15_FOUR_FAMILY_RESEARCH_PUBLICATION'
+                or data.get('analysis_complete') is not True
+                or direction not in ('LONG','SHORT','HOLD') or at.tzinfo is None
+                or not 0 <= (now()-at.tz_convert('UTC')).total_seconds() <= 1800):
+                return dict(research_majority_direction='HOLD',
+                    research_majority_status='STALE_OR_UNAVAILABLE',
+                    research_majority_order_eligible=False)
+            return dict(research_majority_direction=direction,
+                research_majority_status='CURRENT_RESEARCH_ONLY',
+                research_majority_order_eligible=False)
+        except (OSError,ValueError,TypeError,KeyError):
+            return dict(research_majority_direction='HOLD',
+                research_majority_status='STALE_OR_UNAVAILABLE',
+                research_majority_order_eligible=False)
+
     @app.get('/v1/programgarden/signal')
     async def programgarden_signal():
         return await signal_payload()
@@ -584,7 +607,8 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         with lock:
             state=control.status()
             blocked=dict(hold_signal(contract),status='HOLD',side='HOLD',
-                         order_authorized=False,execution_permitted=False)
+                         order_authorized=False,execution_permitted=False,
+                         **majority_research_advisory())
             if not refresh_model_release():
                 return envelope(dict(blocked,reason='MODEL_RELEASE_REJECTED'))
             if mode!='SHADOW' or ledger.circuit() or not state['workflow_active']:
@@ -619,7 +643,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 # Research visibility must survive a disconnected paper
                 # adapter; only operational authorization requires the broker.
                 # Never convert this unsized research candidate into an order.
-                result=envelope(dict(candidate_signal(candidate),status='RESEARCH_SIGNAL',
+                result=envelope(dict(candidate_signal(candidate),**majority_research_advisory(),status='RESEARCH_SIGNAL',
                     side=candidate.side,inference_id=candidate.inference_id,
                     feature_hash=candidate.feature_hash,stop_points=candidate.stop_points,
                     target_points=candidate.target_points,horizon_minutes=candidate.horizon_minutes,
