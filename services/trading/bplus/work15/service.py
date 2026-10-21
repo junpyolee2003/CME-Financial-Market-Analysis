@@ -599,6 +599,20 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 research_majority_status='STALE_OR_UNAVAILABLE',
                 research_majority_order_eligible=False)
 
+    def majority_strategy_input():
+        """Direct four-family direction for the existing strategy consumer.
+
+        This is an analysis input only; it cannot supply command_id, limit
+        price, protective levels or independently authorize broker orders.
+        """
+        advisory=majority_research_advisory()
+        direction=advisory['research_majority_direction']
+        side={'LONG':'BUY','SHORT':'SELL','HOLD':'HOLD'}[direction]
+        return dict(strategy_direction=direction,strategy_side=side,
+                    strategy_input_source='FOUR_FAMILY_MAJORITY',
+                    strategy_input_status=advisory['research_majority_status'],
+                    strategy_input_executable=False)
+
     @app.get('/v1/programgarden/signal')
     async def programgarden_signal():
         return await signal_payload()
@@ -609,7 +623,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             state=control.status()
             blocked=dict(hold_signal(contract),status='HOLD',side='HOLD',
                          order_authorized=False,execution_permitted=False,
-                         **majority_research_advisory())
+                         **majority_research_advisory(),**majority_strategy_input())
             if not refresh_model_release():
                 return envelope(dict(blocked,reason='MODEL_RELEASE_REJECTED'))
             if mode!='SHADOW' or ledger.circuit() or not state['workflow_active']:
@@ -654,7 +668,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 # Research visibility must survive a disconnected paper
                 # adapter; only operational authorization requires the broker.
                 # Never convert this unsized research candidate into an order.
-                result=envelope(dict(candidate_signal(candidate),**majority_research_advisory(),status='RESEARCH_SIGNAL',
+                result=envelope(dict(candidate_signal(candidate),**majority_research_advisory(),**majority_strategy_input(),status='RESEARCH_SIGNAL',
                     side=candidate.side,inference_id=candidate.inference_id,
                     feature_hash=candidate.feature_hash,stop_points=candidate.stop_points,
                     target_points=candidate.target_points,horizon_minutes=candidate.horizon_minutes,
