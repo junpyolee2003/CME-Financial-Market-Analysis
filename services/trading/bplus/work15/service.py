@@ -299,7 +299,8 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 inference_blockers=app.state.last_shadow_blockers,
                 operational_bar_count=len(bars),
                 inference_present=latest is not None,
-                broker_orders_enabled=False,real_orders=0))
+                broker_orders_enabled=False,real_orders=0,
+                **majority_research_advisory()))
 
     @app.get('/v1/broker/status')
     async def broker_status():
