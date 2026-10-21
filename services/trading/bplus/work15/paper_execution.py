@@ -33,9 +33,26 @@ class PaperExecution:
             raise ValueError('CURRENT_SOCKET_AND_RECONCILED_EVENT_EVIDENCE_REQUIRED')
         if self.j.state()['unknown_count']:raise ValueError('UNKNOWN_COMMAND_RECONCILIATION_REQUIRED')
         return self.r.snapshot
+    def protection_snapshot(self):
+        """REST-authoritative, owned-exposure-only evidence for reductions.
+
+        A missing idle-account TC subscription ACK must not prevent reducing
+        an independently broker-confirmed, signed Work15-owned position.
+        This never authorizes an entry, assumes a fill, or waives ownership.
+        """
+        snap=self.r.snapshot
+        if (not snap or not snap.get('rest_verified')
+            or time.monotonic()-self.r.last_poll>15):
+            raise ValueError('FRESH_AUTHORITATIVE_REST_REQUIRED_FOR_REDUCTION')
+        if self.r.integrity_fault or self.j.state()['unknown_count']:
+            raise ValueError('BROKER_INTEGRITY_OR_UNCERTAIN_COMMAND_BLOCKS_REDUCTION')
+        evidence=self.r.execution_stream_evidence()
+        if not evidence['current_socket_live_data']:
+            raise ValueError('CURRENT_SOCKET_MARKET_EVIDENCE_REQUIRED')
+        return snap
     def exit_transport_readiness(self):
         try:
-            self.snapshot()
+            self.protection_snapshot()
             if not self.r.protection_task_running:raise ValueError('PROTECTIVE_SUPERVISOR_NOT_RUNNING')
             if self.adapter.session is not self.r.session:raise ValueError('PROTECTIVE_SESSION_OWNER_MISMATCH')
             if getattr(getattr(self.r.session,'token_manager',None),'paper_trading',None) is not True:
@@ -96,7 +113,7 @@ class PaperExecution:
         return price
     def block(self,side,price,quantity):
         if type(quantity) is not int or quantity<1:raise ValueError('POSITIVE_ORDER_QUANTITY_REQUIRED')
-        return build_sdk_block('CIDBT00100',dict(OrdDt=self.snapshot()['trade_date'],
+        return build_sdk_block('CIDBT00100',dict(OrdDt=self.protection_snapshot()['trade_date'],
             IsuCodeVal=self.r.contract,FutsOrdTpCode='1',BnsTpCode='2' if side=='BUY' else '1',
             AbrdFutsOrdPtnCode='2',OvrsDrvtOrdPrc=price,CndiOrdPrc=0.,OrdQty=quantity))
     async def prepare(self,candidate):
@@ -200,7 +217,7 @@ class PaperExecution:
             raise ValueError('PINNED_PROTECTION_SCOPE_MISMATCH')
         return consent
     async def transmit_reduction(self,entry,operation,command,block,*,unfilled_entry=False):
-        self.consent_for(entry);self.snapshot()
+        self.consent_for(entry);self.protection_snapshot()
         state=self.r.fill_manager.status()
         if unfilled_entry:
             if operation!='CANCEL' or state.get('status')!='FLAT_WITH_PENDING_OR_UNKNOWN':
@@ -209,7 +226,7 @@ class PaperExecution:
             link=self.db.execute('SELECT broker_id FROM command WHERE id=?',(entry,)).fetchone()
             if link!=(original,) or self.db.execute('SELECT 1 FROM work15_fill_prices WHERE order_no=?',(original,)).fetchone():
                 raise ValueError('UNFILLED_ENTRY_OWNERSHIP_OR_FILL_UNCERTAIN')
-            rows=[r for r in self.snapshot()['rows']['CIDBQ01800'] if str(r.get('OvrsFutsOrdNo',''))==original]
+            rows=[r for r in self.protection_snapshot()['rows']['CIDBQ01800'] if str(r.get('OvrsFutsOrdNo',''))==original]
             if len(rows)!=1 or int(rows[0]['ExecQty'])!=0 or int(rows[0]['OrdQty'])-int(rows[0]['CancQty'])-int(rows[0]['RjtQty'])<=0:
                 raise ValueError('BROKER_UNFILLED_ENTRY_NOT_VERIFIED')
         elif state.get('status')!='CONFIRMED_FILL_PROTECTION_LEVELS_READY' or state['levels']['command_id']!=entry:
@@ -243,21 +260,29 @@ class PaperExecution:
         # attested broker evidence and ownership before any SDK transmission.
         if (self.r.report.get('status')=='REST_ONLY_ACKLESS_OBSERVING'
             and self.r.snapshot and not self.r.snapshot.get('verified')
-            and self.r.fill_manager.status().get('status') in (
+            and self.r.fill_manager.last.get('status') in (
                 'FLAT_CONFIRMED','FLAT_WITH_PENDING_OR_UNKNOWN')):
-            state=self.r.fill_manager.status()
-            self.status=('FLAT_READ_ONLY_STANDBY_EXIT_NOT_AUTHORIZED'
-                         if state.get('status')=='FLAT_CONFIRMED'
-                         else 'PENDING_OR_UNKNOWN_READ_ONLY_MANUAL_REVIEW_REQUIRED')
-            return
-        self.snapshot();state=self.r.fill_manager.status()
+            state=self.r.fill_manager.last
+            # No owned entry is eligible for reduction without a signed
+            # pinned consent. Never treat a manual/unowned order as ours.
+            owned=self.db.execute(
+                "SELECT 1 FROM work15_protection_consent p "
+                "JOIN command c ON c.id=p.command_id "
+                "WHERE p.closed=0 AND c.broker_id IS NOT NULL LIMIT 1"
+            ).fetchone() is not None
+            if not owned:
+                self.status=('FLAT_READ_ONLY_STANDBY_EXIT_NOT_AUTHORIZED'
+                             if state.get('status')=='FLAT_CONFIRMED'
+                             else 'PENDING_OR_UNKNOWN_READ_ONLY_MANUAL_REVIEW_REQUIRED')
+                return
+        self.protection_snapshot();state=self.r.fill_manager.status()
         if state.get('status')=='FLAT_WITH_PENDING_OR_UNKNOWN':
             for entry,document,claimed,broker in self.db.execute("SELECT p.command_id,p.document,p.claimed_at,c.broker_id FROM work15_protection_consent p JOIN command c ON c.id=p.command_id WHERE p.closed=0 AND c.broker_id IS NOT NULL"):
                 if self.r.entry_active() and time.time()-claimed<30:continue
-                orders=[r for r in self.snapshot()['rows']['CIDBQ01800'] if str(r.get('OvrsFutsOrdNo',''))==broker]
+                orders=[r for r in self.protection_snapshot()['rows']['CIDBQ01800'] if str(r.get('OvrsFutsOrdNo',''))==broker]
                 if len(orders)!=1 or int(orders[0]['ExecQty'])!=0:continue
                 if int(orders[0]['OrdQty'])-int(orders[0]['CancQty'])-int(orders[0]['RjtQty'])<=0:continue
-                block=build_sdk_block('CIDBT01000',dict(OrdDt=self.snapshot()['trade_date'],IsuCodeVal=self.r.contract,
+                block=build_sdk_block('CIDBT01000',dict(OrdDt=self.protection_snapshot()['trade_date'],IsuCodeVal=self.r.contract,
                     OvrsFutsOrgOrdNo=broker,FutsOrdTpCode='3'))
                 await self.transmit_reduction(entry,'CANCEL',key('WORK15_UNFILLED_ENTRY_CANCEL|'+entry),block,unfilled_entry=True)
                 return
@@ -267,7 +292,7 @@ class PaperExecution:
             self.status='BROKER_FLAT_CONFIRMED';return
         if state.get('status')!='CONFIRMED_FILL_PROTECTION_LEVELS_READY':return
         entry=state['levels']['command_id'];self.consent_for(entry)
-        snap=self.snapshot();orders=snap['rows']['CIDBQ01800']
+        snap=self.protection_snapshot();orders=snap['rows']['CIDBQ01800']
         attempts=list(self.db.execute("SELECT p.command_id,c.broker_id,p.created_at FROM work15_protective_attempt p JOIN command c ON c.id=p.command_id WHERE p.entry_id=? AND p.operation='NEW'",(entry,)))
         canceled=[]
         for cmd,number,created in attempts:
