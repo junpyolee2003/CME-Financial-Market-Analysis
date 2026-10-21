@@ -23,6 +23,11 @@ def handoff(snapshot,contract='MNQZ26'):
   'price_source':'LS_DEMO_O3103_ONLY',
   'analysis_complete':ready,
   'research_consensus_direction':snapshot.get('four_family_research_consensus','HOLD'),
+  'strategy_direction':snapshot.get('four_family_research_consensus','HOLD'),
+  'strategy_side':{'LONG':'BUY','SHORT':'SELL','HOLD':'HOLD'}[
+      snapshot.get('four_family_research_consensus','HOLD')],
+  'strategy_input_source':'FOUR_FAMILY_MAJORITY',
+  'strategy_input_executable':False,
   'comparison':{f:{'case_id':compared.get(f,{}).get('case_id'),
      'research_long_minus_short_R':compared.get(f,{}).get('raw_long_minus_short_R'),
      'research_direction':compared.get(f,{}).get('research_direction','HOLD'),
