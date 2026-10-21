@@ -549,6 +549,9 @@ class SDKBrokerRuntime:
             and self.real is not None
             and await self.real.is_connected()
             and self.tc_diagnostic['sdk_registration_requested']
+            # A scheduled SDK send alone is insufficient even for ACK-less
+            # read-only observation: require its WebSocket send to complete.
+            and self.tc_diagnostic.get('registration_send_state')=='SENT_NOT_ACKNOWLEDGED'
             and self.tc_diagnostic['listener_channels']==['TC1','TC2','TC3']
             and self.rest_tc_crosscheck.get('status') in (
                 'NO_EXECUTIONS_OBSERVED_STREAM_UNPROVEN',
