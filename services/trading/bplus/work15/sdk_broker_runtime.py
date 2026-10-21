@@ -544,6 +544,12 @@ class SDKBrokerRuntime:
         # *not* evidence that the stream delivers events. Never grant ACK,
         # mark snapshot verified, or enable entry from this comparison.
         rest_fills=all_rows['CIDBQ02400']
+        # CIDBQ02400 includes zero-quantity status rows. Only actual
+        # positive execution rows may count as TC3 stream evidence.
+        # The receipt reconciler independently rejects invalid quantities.
+        positive_rest_fills=[r for r in rest_fills
+                             if isinstance(r.get('ExecQty'),int)
+                             and r['ExecQty']>0]
         self.rest_tc_crosscheck=self.tc_store.reconcile_fill_ids(
             rest_fills,broker_read_verified=not any(
                 e.startswith('CIDBQ02400:') for e in errors),
@@ -555,14 +561,14 @@ class SDKBrokerRuntime:
             self.integrity_fault=True
             self.journal.latch()
             errors.append('BROKER_REST_TC_FILL_RECONCILIATION_FAILED')
-        elif not rest_fills and self.tc_counts['TC3']==0:
+        elif not positive_rest_fills and self.tc_counts['TC3']==0:
             self.rest_tc_crosscheck={
                 'status':'NO_EXECUTIONS_OBSERVED_STREAM_UNPROVEN',
                 'rest_fill_count':0,'tc3_events_seen_this_session':0,
                 'execution_permitted':False}
         else:
             self.rest_tc_crosscheck=dict(self.rest_tc_crosscheck,
-                rest_fill_count=len(rest_fills),
+                rest_fill_count=len(positive_rest_fills),
                 tc3_events_seen_this_session=self.tc_counts['TC3'],
                 execution_permitted=False)
         # LS DEMO may omit subscription ACK on an idle account. In that case
