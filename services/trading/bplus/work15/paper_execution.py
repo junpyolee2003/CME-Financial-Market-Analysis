@@ -111,9 +111,10 @@ class PaperExecution:
         if return_capacity:return dict(price=price,quantity=capacity,verified=True,contract=self.r.contract,side=side)
         if capacity<1:raise ValueError('BROKER_ORDERABLE_QUANTITY_ZERO')
         return price
-    def block(self,side,price,quantity):
+    def block(self,side,price,quantity,*,reduction=False):
         if type(quantity) is not int or quantity<1:raise ValueError('POSITIVE_ORDER_QUANTITY_REQUIRED')
-        return build_sdk_block('CIDBT00100',dict(OrdDt=self.protection_snapshot()['trade_date'],
+        evidence=self.protection_snapshot() if reduction else self.snapshot()
+        return build_sdk_block('CIDBT00100',dict(OrdDt=evidence['trade_date'],
             IsuCodeVal=self.r.contract,FutsOrdTpCode='1',BnsTpCode='2' if side=='BUY' else '1',
             AbrdFutsOrdPtnCode='2',OvrsDrvtOrdPrc=price,CndiOrdPrc=0.,OrdQty=quantity))
     async def prepare(self,candidate):
@@ -374,7 +375,7 @@ class PaperExecution:
         # ATR/target/time protection; never invent historical account equity.
         if reason is None and not attempts:return
         command=key('WORK15_REDUCING_EXIT|'+entry+'|'+','.join(sorted(canceled)))
-        await self.transmit_reduction(entry,'NEW',command,self.block(state['levels']['exit_side'],price,state['position_quantity']))
+        await self.transmit_reduction(entry,'NEW',command,self.block(state['levels']['exit_side'],price,state['position_quantity'],reduction=True))
     async def supervise(self):
         self.r.protection_task_running=True
         try:
