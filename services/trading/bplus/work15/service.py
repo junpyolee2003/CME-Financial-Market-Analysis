@@ -638,6 +638,16 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 candidate=candidate_from_inference(response,expected_contract=contract)
                 if candidate is None:
                     return envelope(dict(blocked,reason='MODEL_HOLD'))
+                # Four-family vote must agree with the independently validated
+                # operating inference before any broker preflight or claim.
+                # The vote cannot construct an order candidate by itself.
+                majority=majority_research_advisory()
+                required='LONG' if candidate.side=='BUY' else 'SHORT'
+                if (majority['research_majority_status']!='CURRENT_RESEARCH_ONLY'
+                    or majority['research_majority_direction']!=required):
+                    return envelope(dict(blocked,
+                        reason='FOUR_FAMILY_MAJORITY_NOT_ALIGNED',
+                        operating_candidate_side=candidate.side))
                 # Keep the inference section read-only. Broker capacity is
                 # fetched after leaving the research ledger lock.
                 # Research visibility must survive a disconnected paper
