@@ -116,7 +116,7 @@ class SDKBrokerRuntime:
             tick_value_per_point_usd=Decimal('2'),
             round_trip_cost_per_contract_usd=cost,
             margin_reserve_usd=buffer,
-            max_total_contracts=approved['max_quantity'],
+            max_total_contracts=(None if approved['max_quantity']=='BROKER_MARGIN_MAX' else approved['max_quantity']),
             risk_policy_approved=True)
 
     def sizing_facts(self, *, available_funds_usd, initial_margin_per_contract_usd,
