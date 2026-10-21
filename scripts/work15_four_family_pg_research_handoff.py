@@ -22,8 +22,10 @@ def handoff(snapshot,contract='MNQZ26'):
   'interface':'work15.pg.research-hold.v1','contract':contract,
   'price_source':'LS_DEMO_O3103_ONLY',
   'analysis_complete':ready,
+  'research_consensus_direction':snapshot.get('four_family_research_consensus','HOLD'),
   'comparison':{f:{'case_id':compared.get(f,{}).get('case_id'),
      'research_long_minus_short_R':compared.get(f,{}).get('raw_long_minus_short_R'),
+     'research_direction':compared.get(f,{}).get('research_direction','HOLD'),
      'unobserved_technical_features':compared.get(f,{}).get('unobserved_technical_features',[])}
      for f in FAMILIES},
   'analysis_timestamp_utc':next(iter({v.get('decision_at_utc') for v in compared.values()}),None) if ready else None,
