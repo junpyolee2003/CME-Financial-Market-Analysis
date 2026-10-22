@@ -641,7 +641,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             return envelope(dict(status='BLOCKED',blockers=[reason],order_authorized=False,real_orders=0))
 
     @app.get('/v1/programgarden/execution-status')
-    def vm_execution_status(command_id:str=''):
+    async def vm_execution_status(command_id:str=''):
         import re
         runtime=app.state.broker_runtime
         state=None

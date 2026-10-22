@@ -144,6 +144,26 @@ class VMEntryOwner(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.calls,0)
 
 class VMHTTPGates(unittest.TestCase):
+    def test_status_uses_the_live_broker_journal_owner_event_loop(self):
+        from contextlib import asynccontextmanager
+        from fastapi.testclient import TestClient
+        from tests.test_work15_signal_service_regression import service_module,assets
+        with tempfile.TemporaryDirectory() as root:
+            module=service_module();app=module.create_app(assets(root,'models'),Path(root)/'work15_research.sqlite','t'*40)
+            @asynccontextmanager
+            async def local_lifespan(app):
+                journal=BrokerCommandJournal(Path(root)/'broker.sqlite')
+                journal.stage('a'*64,'CIDBT00100',{})
+                app.state.broker_runtime=SimpleNamespace(journal=journal,fill_manager=None,
+                    snapshot=None,status=lambda:{'status':'TEST_READ_ONLY'})
+                try:yield
+                finally:journal.close()
+            app.router.lifespan_context=local_lifespan
+            with TestClient(app) as client:
+                response=client.get('/v1/programgarden/execution-status?command_id='+'a'*64,
+                    headers={'Authorization':'Bearer '+'t'*40})
+                self.assertEqual(response.status_code,200)
+                self.assertEqual(response.json()['command']['command_state'],'STAGED_NOT_SENT')
     def test_real_routes_remain_non_transmitting_under_deployment_lock(self):
         from fastapi.testclient import TestClient
         from tests.test_work15_signal_service_regression import service_module,assets

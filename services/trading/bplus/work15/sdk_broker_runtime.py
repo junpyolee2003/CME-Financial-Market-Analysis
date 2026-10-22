@@ -217,7 +217,11 @@ class SDKBrokerRuntime:
         result['tc_diagnostic']=dict(self.tc_diagnostic)
         result['rest_tc_crosscheck']=dict(self.rest_tc_crosscheck)
         result['entry_execution_owner']=os.environ.get('WORK15_ENTRY_EXECUTION_OWNER','PROGRAMGARDEN')
-        result['cloud_entry_order_transport']=False
+        # Installed transport is distinct from a release/entry permission.
+        result['cloud_entry_order_transport']=(
+            result['entry_execution_owner']=='WORK15_VM' and self.paper is not None
+            and self.paper.adapter.session is self.session)
+        result['vm_entry_dispatch_enabled']=os.environ.get('WORK15_VM_ENTRY_DISPATCH_ENABLED')=='1'
         result['tc_subscription_acknowledged']=self.tc_ack
         result['execution_stream_evidence']=self.execution_stream_evidence()
         # These counters reflect persisted contract-filtered broker events, not

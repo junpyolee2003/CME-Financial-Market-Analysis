@@ -42,7 +42,7 @@ VM 진입은 `entry_owner=WORK15_VM`인 별도의 유효한 운영 서명이 필
 
 ## 비주문 검증
 
-관련 신규/전송/다계약/보호/동적 수량 38개 검사 통과. 실제 LS 요청은 전부 fake SDK로 대체했다. 동시 중복, 승인 실패, 시간 초과, 예약 롤백, 예약 후 중지, 재시작, 부분체결 수량 초과 청산 차단, 청산 실패 재전송 방지를 포함한다.
+관련 신규/전송/다계약/보호/동적 수량 39개 검사 통과. 실제 LS 요청은 전부 fake SDK로 대체했다. 동시 중복, 승인 실패, 시간 초과, 예약 롤백, 예약 후 중지, 재시작, 부분체결 수량 초과 청산 차단, 청산 실패 재전송 방지를 포함한다. 실제 lifespan에서 생성한 thread-bound 브로커 SQLite 저널을 HTTP 상태 조회가 같은 이벤트 루프에서 읽는 검사도 포함한다.
 
 기존 `test_work15_signal_service_regression.py`의 5개 실패는 기준 SHA 원본 service에서도 동일하게 재현됐다(과거 단일 SHADOW 예측을 전제로 한 기대값). 기존 `test_work15_protection_admission_attestation.py` 2개 실패도 기준 SHA 원본 PaperExecution에서 동일했다(기존 REST 보호 스냅샷 변경에 맞지 않는 테스트). 이 테스트를 합격시키기 위해 운영 조건을 바꾸지 않았다.
 
