@@ -117,10 +117,18 @@ class PaperExecution:
         return build_sdk_block('CIDBT00100',dict(OrdDt=evidence['trade_date'],
             IsuCodeVal=self.r.contract,FutsOrdTpCode='1',BnsTpCode='2' if side=='BUY' else '1',
             AbrdFutsOrdPtnCode='2',OvrsDrvtOrdPrc=price,CndiOrdPrc=0.,OrdQty=quantity))
-    async def prepare(self,candidate):
+    def require_post_dispatch_snapshot(self,snap):
+        barrier=self.db.execute("SELECT value FROM gate WHERE key='vm_dispatch_finished_at'").fetchone()
+        if barrier:
+            try:started=datetime.fromisoformat(snap['collection_started_at']).timestamp()
+            except (KeyError,ValueError,TypeError):
+                raise ValueError('POST_DISPATCH_BROKER_RECONCILIATION_REQUIRED') from None
+            if started<=float(barrier[0]):raise ValueError('POST_DISPATCH_BROKER_RECONCILIATION_REQUIRED')
+    async def prepare(self,candidate,*,owner='PROGRAMGARDEN'):
         if os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')=='1':
             raise ValueError('DEPLOYMENT_ENTRY_LOCK_ACTIVE')
         document,consent,secret=paper_release.load()
+        if consent['entry_owner']!=owner:raise ValueError('SIGNED_ENTRY_OWNER_MISMATCH')
         used=self.db.execute('SELECT COUNT(*) FROM work15_protection_consent WHERE document=?',
             (json.dumps(document,sort_keys=True),)).fetchone()[0]
         if used>=consent['max_entry_commands']:raise ValueError('SIGNED_PAPER_ENTRY_BUDGET_USED')
@@ -133,6 +141,7 @@ class PaperExecution:
             (consent['max_quantity']!='BROKER_MARGIN_MAX' and candidate.quantity>consent['max_quantity'])):
             raise ValueError('CANDIDATE_EXCEEDS_SIGNED_QUANTITY_LIMIT')
         snap=self.snapshot()
+        if owner=='WORK15_VM':self.require_post_dispatch_snapshot(snap)
         from .ovc_primary import validate_master
         now=datetime.now(timezone.utc)
         validate_master(snap['quote'],self.r.contract,snap['at'],now)
@@ -177,9 +186,50 @@ class PaperExecution:
             emergency_stop_verified=True,
             expected_contract=self.r.contract,expected_trade_date=snap['trade_date'],
             approved_until_utc=(datetime.now(timezone.utc)+timedelta(seconds=15)).isoformat(),
-            initial_equity_usd=baseline,current_equity_usd=equity)
+            initial_equity_usd=baseline,current_equity_usd=equity,
+            max_order_quantity=candidate.quantity)
         return document,secret,block,admission
+    async def execute_entry(self,candidate,*,still_current):
+        """VM sole-owner entry. No PG claim/pre-mark or autonomous order loop."""
+        async with self.lock:
+            recorded=self.j.command_status(candidate.command_id)
+            if recorded is not None:
+                return dict(recorded,status='VM_ENTRY_ALREADY_RECORDED',transport_attempted=False,
+                            execution_owner='WORK15_VM')
+            if os.environ.get('WORK15_ENTRY_EXECUTION_OWNER')!='WORK15_VM':
+                raise ValueError('VM_ENTRY_OWNER_NOT_CONFIGURED')
+            if os.environ.get('WORK15_VM_ENTRY_DISPATCH_ENABLED')!='1':
+                raise ValueError('SEPARATE_VM_DEMO_DISPATCH_APPROVAL_REQUIRED')
+            document,secret,block,admission=await self.prepare(candidate,owner='WORK15_VM')
+            if getattr(getattr(self.r.session,'token_manager',None),'paper_trading',None) is not True:
+                raise ValueError('DEMO_SESSION_REQUIRED')
+            if not still_current():raise ValueError('CONTROL_OR_MODEL_CHANGED_BEFORE_VM_ENTRY')
+            blob=json.dumps(asdict(admission),sort_keys=True,separators=(',',':')).encode()
+            self.j.rearm_with_operational_signature(admission,
+                hmac.new(secret.encode(),blob,hashlib.sha256).hexdigest(),secret.encode())
+            verify_live_admission(admission,'NEW',block,self.j)
+            plan={k:getattr(candidate,k) for k in ('contract','side','quantity','stop_points',
+                'target_points','horizon_minutes','inference_id','feature_hash',
+                'model_release_id','model_release_hash')}
+            self.j.reserve_vm_entry(candidate.command_id,block.model_dump(mode='python'),plan,
+                                    document,block.OrdDt,admission.current_equity_usd)
+            # Recheck after reservation: a stopped or changed request remains
+            # durably reserved and blocked, never silently eligible for retry.
+            if (os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')=='1'
+                or os.environ.get('WORK15_VM_ENTRY_DISPATCH_ENABLED')!='1'
+                or not still_current()):
+                self.j.latch();raise ValueError('VM_ENTRY_CHANGED_AFTER_RESERVATION')
+            try:
+                result=await self.adapter._transmit_once('NEW',candidate.command_id,block,
+                                                        timeout=10,vm_reserved=True)
+            finally:
+                self.db.execute("INSERT OR REPLACE INTO gate VALUES('vm_dispatch_finished_at',?)",(str(time.time()),))
+                self.j.latch()
+            return {**result,**self.j.command_status(candidate.command_id),
+                    'execution_owner':'WORK15_VM','order_authorized':False}
     async def claim(self,candidate,*,still_current):
+        if os.environ.get('WORK15_ENTRY_EXECUTION_OWNER')=='WORK15_VM':
+            raise ValueError('PROGRAMGARDEN_ENTRY_OWNER_DISABLED')
         async with self.lock:
             document,secret,block,admission=await self.prepare(candidate)
             if not still_current():raise ValueError('CONTROL_OR_MODEL_CHANGED_BEFORE_CLAIM')
@@ -388,3 +438,4 @@ class PaperExecution:
                     self.status='PROTECTION_BLOCKED_'+code
                 await asyncio.sleep(1)
         finally:self.r.protection_task_running=False
+

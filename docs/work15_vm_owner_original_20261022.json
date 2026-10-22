@@ -1,0 +1,1855 @@
+{
+  "id": "5409734f-27ff-4677-a4dd-6b4b76c3bfa9",
+  "name": "JPLEE의 AI 자동매매 알고리즘",
+  "description": "",
+  "nodes": [
+    {
+      "id": "work15_ai_signal_read",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 3640,
+        "y": 1400
+      },
+      "customLabel": "4모델 다수결 → 5전략 최종 주문 계획",
+      "description": "3a42d02 /signal: 서버 BROKER_MARGIN_MAX 승인 수량·limit_price·command_id·pg_generation을 그대로 수신. HOLD/미승인은 주문 차단.",
+      "url": "https://34-64-91-141.sslip.io/v1/programgarden/signal",
+      "name": "Work15 AI 매매 신호 조회",
+      "method": "GET",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "control_start",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 280,
+        "y": 500
+      },
+      "customLabel": "Work15 시작 요청",
+      "description": "Run 후 Work15 lease 시작 요청을 한 번 보내요.",
+      "url": "https://34-64-91-141.sslip.io/v1/control/start",
+      "body": {
+        "workflow_id": "work15-primary"
+      },
+      "name": "Work15 시작 요청",
+      "method": "POST",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "control_start_guard",
+      "type": "CodeNode",
+      "position": {
+        "x": 560,
+        "y": 500
+      },
+      "customLabel": "시작 응답 검사",
+      "description": "HTTP·정책·세대·30초 신선도 검사를 유지. 실패는 ok=false/BLOCKED 진단으로 반환하며 실행 권한 없음.",
+      "code": "import json\nfrom datetime import datetime, timezone\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    p=params if isinstance(params,dict) else {}\n    stage=p.get(\"stage\")\n    expected={\"start\":\"CONTROL_LEASE_CREATED\",\"heartbeat\":\"CONTROL_LEASE_RENEWED\",\"status\":\"CONTROL_STATUS\",\"stop\":\"CONTROL_STOPPED\"}.get(stage)\n    out={\"stage\":stage,\"ok\":False,\"status\":\"BLOCKED\",\"reason\":None,\"http_status_code\":x.get(\"http_status_code\"),\"http_success\":x.get(\"http_success\"),\"response_status\":\"UNEXPECTED_OR_MISSING\",\"control_state\":\"UNEXPECTED_OR_MISSING\",\"generation\":None,\"workflow_active\":None,\"lease_expires_in_seconds\":None,\"broker_execution_permitted\":False,\"execution_permitted\":False,\"order_authorized\":False,\"approved_strategies\":0,\"operational_side\":\"HOLD\",\"operational_quantity\":0,\"workflow_id\":\"work15-primary\"}\n    r=x.get(\"response\")\n    if isinstance(r,str):\n        try:r=json.loads(r)\n        except (ValueError,TypeError):\n            out[\"reason\"]=\"RESPONSE_JSON_INVALID\";return out\n    if not isinstance(r,dict):\n        out[\"reason\"]=\"RESPONSE_NOT_OBJECT\";return out\n    c=r.get(\"control\")\n    if not isinstance(c,dict):\n        out[\"reason\"]=\"CONTROL_OBJECT_REQUIRED\";return out\n    g=c.get(\"generation\")\n    statuses=(\"CONTROL_LEASE_CREATED\",\"CONTROL_LEASE_RENEWED\",\"CONTROL_STATUS\",\"CONTROL_STOPPED\",\"BLOCKED\")\n    states=(\"RESEARCH_CONTROL_ACTIVE\",\"STOPPED_OR_EXPIRED\")\n    out.update(response_status=r.get(\"status\") if r.get(\"status\") in statuses else \"UNEXPECTED_OR_MISSING\",control_state=c.get(\"status\") if c.get(\"status\") in states else \"UNEXPECTED_OR_MISSING\",generation=g if type(g) is int else None,workflow_active=c.get(\"workflow_active\") if type(c.get(\"workflow_active\")) is bool else None,lease_expires_in_seconds=c.get(\"lease_expires_in_seconds\"))\n    reason=None\n    if expected is None:reason=\"CONTROL_STAGE_INVALID\"\n    elif x.get(\"http_success\") is not True or type(x.get(\"http_status_code\")) is not int or x[\"http_status_code\"]!=200:reason=\"HTTP_OR_TRANSPORT_FAILURE\"\n    elif r.get(\"status\")!=expected:reason=\"RESPONSE_STATUS_MISMATCH\"\n    elif type(g) is not int or g<1:reason=\"GENERATION_MISMATCH\"\n    elif stage!=\"start\" and (type(x.get(\"expected_generation\")) is not int or g!=x[\"expected_generation\"]):reason=\"GENERATION_MISMATCH\"\n    elif r.get(\"schema_version\")!=\"work15.http.v1\" or r.get(\"execution_permitted\") is not False or c.get(\"broker_execution_permitted\") is not False or type(r.get(\"approved_strategies\")) is not int or r[\"approved_strategies\"]!=0:reason=\"RESEARCH_POLICY_MISMATCH\"\n    elif c.get(\"workflow_active\") is not (stage!=\"stop\") or c.get(\"status\")!=(\"STOPPED_OR_EXPIRED\" if stage==\"stop\" else \"RESEARCH_CONTROL_ACTIVE\"):reason=\"CONTROL_STATE_MISMATCH\"\n    else:\n        try:\n            at=datetime.fromisoformat(r[\"generated_at\"].replace(\"Z\",\"+00:00\"))\n            until=datetime.fromisoformat(r[\"valid_until\"].replace(\"Z\",\"+00:00\"))\n            now=datetime.now(timezone.utc)\n            if at.tzinfo is None or until.tzinfo is None or not at<=now<=until or (now-at).total_seconds()>30:reason=\"STALE_RESPONSE\"\n        except (ValueError,TypeError,KeyError,AttributeError):reason=\"RESPONSE_TIMESTAMP_INVALID\"\n    out[\"reason\"]=reason\n    out[\"status\"]=\"BLOCKED\" if reason else expected\n    out[\"ok\"]=reason is None\n    return out\n",
+      "data": {
+        "response": "{{ nodes.control_start.response }}",
+        "http_success": "{{ nodes.control_start.success }}",
+        "http_status_code": "{{ nodes.control_start.status_code }}"
+      },
+      "name": "시작 응답 검사",
+      "params": {
+        "stage": "start"
+      },
+      "outputs": []
+    },
+    {
+      "id": "control_start_gate",
+      "type": "IfNode",
+      "position": {
+        "x": 840,
+        "y": 500
+      },
+      "customLabel": "시작 검증 분기",
+      "description": "시작 응답이 유효할 때만 heartbeat 단계로 이어가요.",
+      "left": "{{ nodes.control_start_guard.result.ok }}",
+      "name": "시작 검증 분기",
+      "right": true,
+      "operator": "=="
+    },
+    {
+      "id": "control_start_blocked",
+      "type": "SummaryDisplayNode",
+      "position": {
+        "x": 1120,
+        "y": 500
+      },
+      "customLabel": "시작 차단 표시",
+      "description": "유효한 lease 시작 응답이 아니면 HOLD/BLOCKED를 표시해요.",
+      "data": {
+        "stage": "start",
+        "reason": "{{ nodes.control_start_guard.result.reason }}",
+        "status": "BLOCKED",
+        "execution_permitted": false
+      },
+      "name": "시작 차단 표시"
+    },
+    {
+      "id": "control_heartbeat",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 1120,
+        "y": 660
+      },
+      "customLabel": "단회 heartbeat",
+      "description": "시작이 검증된 경우에만 같은 generation으로 heartbeat를 한 번 보내요.",
+      "url": "https://34-64-91-141.sslip.io/v1/control/heartbeat",
+      "body": {
+        "generation": "{{ nodes.control_start_guard.result.generation }}",
+        "workflow_id": "work15-primary"
+      },
+      "name": "단회 heartbeat",
+      "method": "POST",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "control_heartbeat_guard",
+      "type": "CodeNode",
+      "position": {
+        "x": 1400,
+        "y": 500
+      },
+      "customLabel": "heartbeat 검사",
+      "description": "HTTP·정책·세대·30초 신선도 검증 유지. 예상 차단은 ok=false/BLOCKED로 반환하고 전체 실행 예외로 던지지 않음.",
+      "code": "import json\nfrom datetime import datetime, timezone\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    p=params if isinstance(params,dict) else {}\n    stage=p.get(\"stage\")\n    expected={\"start\":\"CONTROL_LEASE_CREATED\",\"heartbeat\":\"CONTROL_LEASE_RENEWED\",\"status\":\"CONTROL_STATUS\",\"stop\":\"CONTROL_STOPPED\"}.get(stage)\n    out={\"stage\":stage,\"ok\":False,\"status\":\"BLOCKED\",\"reason\":None,\"http_status_code\":x.get(\"http_status_code\"),\"http_success\":x.get(\"http_success\"),\"response_status\":\"UNEXPECTED_OR_MISSING\",\"control_state\":\"UNEXPECTED_OR_MISSING\",\"generation\":None,\"workflow_active\":None,\"lease_expires_in_seconds\":None,\"broker_execution_permitted\":False,\"execution_permitted\":False,\"order_authorized\":False,\"approved_strategies\":0,\"operational_side\":\"HOLD\",\"operational_quantity\":0,\"workflow_id\":\"work15-primary\"}\n    r=x.get(\"response\")\n    if isinstance(r,str):\n        try:r=json.loads(r)\n        except (ValueError,TypeError):\n            out[\"reason\"]=\"RESPONSE_JSON_INVALID\";return out\n    if not isinstance(r,dict):\n        out[\"reason\"]=\"RESPONSE_NOT_OBJECT\";return out\n    c=r.get(\"control\")\n    if not isinstance(c,dict):\n        out[\"reason\"]=\"CONTROL_OBJECT_REQUIRED\";return out\n    g=c.get(\"generation\")\n    statuses=(\"CONTROL_LEASE_CREATED\",\"CONTROL_LEASE_RENEWED\",\"CONTROL_STATUS\",\"CONTROL_STOPPED\",\"BLOCKED\")\n    states=(\"RESEARCH_CONTROL_ACTIVE\",\"STOPPED_OR_EXPIRED\")\n    out.update(response_status=r.get(\"status\") if r.get(\"status\") in statuses else \"UNEXPECTED_OR_MISSING\",control_state=c.get(\"status\") if c.get(\"status\") in states else \"UNEXPECTED_OR_MISSING\",generation=g if type(g) is int else None,workflow_active=c.get(\"workflow_active\") if type(c.get(\"workflow_active\")) is bool else None,lease_expires_in_seconds=c.get(\"lease_expires_in_seconds\"))\n    reason=None\n    if expected is None:reason=\"CONTROL_STAGE_INVALID\"\n    elif x.get(\"http_success\") is not True or type(x.get(\"http_status_code\")) is not int or x[\"http_status_code\"]!=200:reason=\"HTTP_OR_TRANSPORT_FAILURE\"\n    elif r.get(\"status\")!=expected:reason=\"RESPONSE_STATUS_MISMATCH\"\n    elif type(g) is not int or g<1:reason=\"GENERATION_MISMATCH\"\n    elif stage!=\"start\" and (type(x.get(\"expected_generation\")) is not int or g!=x[\"expected_generation\"]):reason=\"GENERATION_MISMATCH\"\n    elif r.get(\"schema_version\")!=\"work15.http.v1\" or r.get(\"execution_permitted\") is not False or c.get(\"broker_execution_permitted\") is not False or type(r.get(\"approved_strategies\")) is not int or r[\"approved_strategies\"]!=0:reason=\"RESEARCH_POLICY_MISMATCH\"\n    elif c.get(\"workflow_active\") is not (stage!=\"stop\") or c.get(\"status\")!=(\"STOPPED_OR_EXPIRED\" if stage==\"stop\" else \"RESEARCH_CONTROL_ACTIVE\"):reason=\"CONTROL_STATE_MISMATCH\"\n    else:\n        try:\n            at=datetime.fromisoformat(r[\"generated_at\"].replace(\"Z\",\"+00:00\"))\n            until=datetime.fromisoformat(r[\"valid_until\"].replace(\"Z\",\"+00:00\"))\n            now=datetime.now(timezone.utc)\n            if at.tzinfo is None or until.tzinfo is None or not at<=now<=until or (now-at).total_seconds()>30:reason=\"STALE_RESPONSE\"\n        except (ValueError,TypeError,KeyError,AttributeError):reason=\"RESPONSE_TIMESTAMP_INVALID\"\n    out[\"reason\"]=reason\n    out[\"status\"]=\"BLOCKED\" if reason else expected\n    out[\"ok\"]=reason is None\n    return out\n",
+      "data": {
+        "response": "{{ nodes.control_heartbeat.response }}",
+        "http_success": "{{ nodes.control_heartbeat.success }}",
+        "http_status_code": "{{ nodes.control_heartbeat.status_code }}",
+        "expected_generation": "{{ nodes.control_start_guard.result.generation }}"
+      },
+      "name": "heartbeat 검사",
+      "params": {
+        "stage": "heartbeat"
+      },
+      "outputs": []
+    },
+    {
+      "id": "control_heartbeat_gate",
+      "type": "IfNode",
+      "position": {
+        "x": 1680,
+        "y": 500
+      },
+      "size": {
+        "width": 200,
+        "height": 111
+      },
+      "customLabel": "heartbeat 검증 분기",
+      "description": "heartbeat가 확인된 경우에만 상태 조회를 진행해요.",
+      "left": "{{ nodes.control_heartbeat_guard.result.ok }}",
+      "name": "heartbeat 검증 분기",
+      "right": true,
+      "operator": "=="
+    },
+    {
+      "id": "control_heartbeat_blocked",
+      "type": "SummaryDisplayNode",
+      "position": {
+        "x": 2180,
+        "y": 420
+      },
+      "customLabel": "갱신 차단 표시",
+      "description": "heartbeat 실패 시 HOLD/BLOCKED를 표시해요.",
+      "data": {
+        "stage": "heartbeat",
+        "reason": "{{ nodes.control_heartbeat_guard.result.reason }}",
+        "status": "BLOCKED",
+        "generation": "{{ nodes.control_heartbeat_guard.result.generation }}",
+        "execution_permitted": false
+      },
+      "name": "갱신 차단 표시"
+    },
+    {
+      "id": "control_status",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 1960,
+        "y": 660
+      },
+      "customLabel": "제어 상태 조회",
+      "description": "검증된 heartbeat 뒤 Work15 제어 상태를 조회해요.",
+      "url": "https://34-64-91-141.sslip.io/v1/control/status",
+      "name": "제어 상태 조회",
+      "method": "GET",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "control_status_guard",
+      "type": "CodeNode",
+      "position": {
+        "x": 2240,
+        "y": 500
+      },
+      "customLabel": "상태 응답 검사",
+      "description": "HTTP·정책·세대·30초 신선도 검증 유지. 예상 차단은 ok=false/BLOCKED로 반환하고 전체 실행 예외로 던지지 않음.",
+      "code": "import json\nfrom datetime import datetime, timezone\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    p=params if isinstance(params,dict) else {}\n    stage=p.get(\"stage\")\n    expected={\"start\":\"CONTROL_LEASE_CREATED\",\"heartbeat\":\"CONTROL_LEASE_RENEWED\",\"status\":\"CONTROL_STATUS\",\"stop\":\"CONTROL_STOPPED\"}.get(stage)\n    out={\"stage\":stage,\"ok\":False,\"status\":\"BLOCKED\",\"reason\":None,\"http_status_code\":x.get(\"http_status_code\"),\"http_success\":x.get(\"http_success\"),\"response_status\":\"UNEXPECTED_OR_MISSING\",\"control_state\":\"UNEXPECTED_OR_MISSING\",\"generation\":None,\"workflow_active\":None,\"lease_expires_in_seconds\":None,\"broker_execution_permitted\":False,\"execution_permitted\":False,\"order_authorized\":False,\"approved_strategies\":0,\"operational_side\":\"HOLD\",\"operational_quantity\":0,\"workflow_id\":\"work15-primary\"}\n    r=x.get(\"response\")\n    if isinstance(r,str):\n        try:r=json.loads(r)\n        except (ValueError,TypeError):\n            out[\"reason\"]=\"RESPONSE_JSON_INVALID\";return out\n    if not isinstance(r,dict):\n        out[\"reason\"]=\"RESPONSE_NOT_OBJECT\";return out\n    c=r.get(\"control\")\n    if not isinstance(c,dict):\n        out[\"reason\"]=\"CONTROL_OBJECT_REQUIRED\";return out\n    g=c.get(\"generation\")\n    statuses=(\"CONTROL_LEASE_CREATED\",\"CONTROL_LEASE_RENEWED\",\"CONTROL_STATUS\",\"CONTROL_STOPPED\",\"BLOCKED\")\n    states=(\"RESEARCH_CONTROL_ACTIVE\",\"STOPPED_OR_EXPIRED\")\n    out.update(response_status=r.get(\"status\") if r.get(\"status\") in statuses else \"UNEXPECTED_OR_MISSING\",control_state=c.get(\"status\") if c.get(\"status\") in states else \"UNEXPECTED_OR_MISSING\",generation=g if type(g) is int else None,workflow_active=c.get(\"workflow_active\") if type(c.get(\"workflow_active\")) is bool else None,lease_expires_in_seconds=c.get(\"lease_expires_in_seconds\"))\n    reason=None\n    if expected is None:reason=\"CONTROL_STAGE_INVALID\"\n    elif x.get(\"http_success\") is not True or type(x.get(\"http_status_code\")) is not int or x[\"http_status_code\"]!=200:reason=\"HTTP_OR_TRANSPORT_FAILURE\"\n    elif r.get(\"status\")!=expected:reason=\"RESPONSE_STATUS_MISMATCH\"\n    elif type(g) is not int or g<1:reason=\"GENERATION_MISMATCH\"\n    elif stage!=\"start\" and (type(x.get(\"expected_generation\")) is not int or g!=x[\"expected_generation\"]):reason=\"GENERATION_MISMATCH\"\n    elif r.get(\"schema_version\")!=\"work15.http.v1\" or r.get(\"execution_permitted\") is not False or c.get(\"broker_execution_permitted\") is not False or type(r.get(\"approved_strategies\")) is not int or r[\"approved_strategies\"]!=0:reason=\"RESEARCH_POLICY_MISMATCH\"\n    elif c.get(\"workflow_active\") is not (stage!=\"stop\") or c.get(\"status\")!=(\"STOPPED_OR_EXPIRED\" if stage==\"stop\" else \"RESEARCH_CONTROL_ACTIVE\"):reason=\"CONTROL_STATE_MISMATCH\"\n    else:\n        try:\n            at=datetime.fromisoformat(r[\"generated_at\"].replace(\"Z\",\"+00:00\"))\n            until=datetime.fromisoformat(r[\"valid_until\"].replace(\"Z\",\"+00:00\"))\n            now=datetime.now(timezone.utc)\n            if at.tzinfo is None or until.tzinfo is None or not at<=now<=until or (now-at).total_seconds()>30:reason=\"STALE_RESPONSE\"\n        except (ValueError,TypeError,KeyError,AttributeError):reason=\"RESPONSE_TIMESTAMP_INVALID\"\n    out[\"reason\"]=reason\n    out[\"status\"]=\"BLOCKED\" if reason else expected\n    out[\"ok\"]=reason is None\n    return out\n",
+      "data": {
+        "response": "{{ nodes.control_status.response }}",
+        "http_success": "{{ nodes.control_status.success }}",
+        "http_status_code": "{{ nodes.control_status.status_code }}",
+        "expected_generation": "{{ nodes.control_start_guard.result.generation }}"
+      },
+      "name": "상태 응답 검사",
+      "params": {
+        "stage": "status"
+      },
+      "outputs": []
+    },
+    {
+      "id": "control_status_view",
+      "type": "SummaryDisplayNode",
+      "position": {
+        "x": 2520,
+        "y": 500
+      },
+      "customLabel": "제어 요약 표시",
+      "description": "명시 stop 전 활성 상태 검사 결과. 연구 lease는 주문 허가가 아님.",
+      "data": "{{ nodes.control_status_guard.result }}",
+      "name": "제어 요약 표시"
+    },
+    {
+      "id": "start",
+      "type": "StartNode",
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "health",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 280,
+        "y": 0
+      },
+      "customLabel": "Work15 서비스 상태 확인",
+      "url": "https://34-64-91-141.sslip.io/health",
+      "method": "GET",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "mnq_context",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 1120,
+        "y": 0
+      },
+      "customLabel": "Work15 운영 진단 · 추가 AI 투표 없음",
+      "url": "https://34-64-91-141.sslip.io/v1/programgarden/diagnostics",
+      "method": "GET",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "research_output",
+      "type": "SummaryDisplayNode",
+      "position": {
+        "x": 2800,
+        "y": 0
+      },
+      "customLabel": "HTTP·주간 실적·브로커·보호 상태 원본 진단",
+      "data": {
+        "diagnostics": "{{ nodes.mnq_context.response }}",
+        "http_success": "{{ nodes.mnq_context.success }}",
+        "broker_status": "{{ nodes.work15_broker_status_read.response }}",
+        "http_status_code": "{{ nodes.mnq_context.status_code }}",
+        "weekly_competition": "{{ nodes.mnq_context.response.weekly_competition }}",
+        "broker_http_success": "{{ nodes.work15_broker_status_read.success }}",
+        "broker_http_status_code": "{{ nodes.work15_broker_status_read.status_code }}"
+      }
+    },
+    {
+      "id": "control_stop",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 2800,
+        "y": 660
+      },
+      "customLabel": "검증 종료: 서버 명시 중지",
+      "description": "단회 연구 제어 검증의 마지막에 같은 generation으로 명시적 stop 1회. 앱 중지 버튼 훅과 별개.",
+      "url": "https://34-64-91-141.sslip.io/v1/control/stop",
+      "body": {
+        "generation": "{{ nodes.control_start_guard.result.generation }}",
+        "workflow_id": "work15-primary"
+      },
+      "name": "검증 종료: 서버 명시 중지",
+      "method": "POST",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "control_stop_guard",
+      "type": "CodeNode",
+      "position": {
+        "x": 3080,
+        "y": 660
+      },
+      "customLabel": "명시 중지 응답 검사",
+      "description": "HTTP·정책·세대·30초 신선도 검증 유지. 예상 차단은 ok=false/BLOCKED로 반환하고 전체 실행 예외로 던지지 않음.",
+      "code": "import json\nfrom datetime import datetime, timezone\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    p=params if isinstance(params,dict) else {}\n    stage=p.get(\"stage\")\n    expected={\"start\":\"CONTROL_LEASE_CREATED\",\"heartbeat\":\"CONTROL_LEASE_RENEWED\",\"status\":\"CONTROL_STATUS\",\"stop\":\"CONTROL_STOPPED\"}.get(stage)\n    out={\"stage\":stage,\"ok\":False,\"status\":\"BLOCKED\",\"reason\":None,\"http_status_code\":x.get(\"http_status_code\"),\"http_success\":x.get(\"http_success\"),\"response_status\":\"UNEXPECTED_OR_MISSING\",\"control_state\":\"UNEXPECTED_OR_MISSING\",\"generation\":None,\"workflow_active\":None,\"lease_expires_in_seconds\":None,\"broker_execution_permitted\":False,\"execution_permitted\":False,\"order_authorized\":False,\"approved_strategies\":0,\"operational_side\":\"HOLD\",\"operational_quantity\":0,\"workflow_id\":\"work15-primary\"}\n    r=x.get(\"response\")\n    if isinstance(r,str):\n        try:r=json.loads(r)\n        except (ValueError,TypeError):\n            out[\"reason\"]=\"RESPONSE_JSON_INVALID\";return out\n    if not isinstance(r,dict):\n        out[\"reason\"]=\"RESPONSE_NOT_OBJECT\";return out\n    c=r.get(\"control\")\n    if not isinstance(c,dict):\n        out[\"reason\"]=\"CONTROL_OBJECT_REQUIRED\";return out\n    g=c.get(\"generation\")\n    statuses=(\"CONTROL_LEASE_CREATED\",\"CONTROL_LEASE_RENEWED\",\"CONTROL_STATUS\",\"CONTROL_STOPPED\",\"BLOCKED\")\n    states=(\"RESEARCH_CONTROL_ACTIVE\",\"STOPPED_OR_EXPIRED\")\n    out.update(response_status=r.get(\"status\") if r.get(\"status\") in statuses else \"UNEXPECTED_OR_MISSING\",control_state=c.get(\"status\") if c.get(\"status\") in states else \"UNEXPECTED_OR_MISSING\",generation=g if type(g) is int else None,workflow_active=c.get(\"workflow_active\") if type(c.get(\"workflow_active\")) is bool else None,lease_expires_in_seconds=c.get(\"lease_expires_in_seconds\"))\n    reason=None\n    if expected is None:reason=\"CONTROL_STAGE_INVALID\"\n    elif x.get(\"http_success\") is not True or type(x.get(\"http_status_code\")) is not int or x[\"http_status_code\"]!=200:reason=\"HTTP_OR_TRANSPORT_FAILURE\"\n    elif r.get(\"status\")!=expected:reason=\"RESPONSE_STATUS_MISMATCH\"\n    elif type(g) is not int or g<1:reason=\"GENERATION_MISMATCH\"\n    elif stage!=\"start\" and (type(x.get(\"expected_generation\")) is not int or g!=x[\"expected_generation\"]):reason=\"GENERATION_MISMATCH\"\n    elif r.get(\"schema_version\")!=\"work15.http.v1\" or r.get(\"execution_permitted\") is not False or c.get(\"broker_execution_permitted\") is not False or type(r.get(\"approved_strategies\")) is not int or r[\"approved_strategies\"]!=0:reason=\"RESEARCH_POLICY_MISMATCH\"\n    elif c.get(\"workflow_active\") is not (stage!=\"stop\") or c.get(\"status\")!=(\"STOPPED_OR_EXPIRED\" if stage==\"stop\" else \"RESEARCH_CONTROL_ACTIVE\"):reason=\"CONTROL_STATE_MISMATCH\"\n    else:\n        try:\n            at=datetime.fromisoformat(r[\"generated_at\"].replace(\"Z\",\"+00:00\"))\n            until=datetime.fromisoformat(r[\"valid_until\"].replace(\"Z\",\"+00:00\"))\n            now=datetime.now(timezone.utc)\n            if at.tzinfo is None or until.tzinfo is None or not at<=now<=until or (now-at).total_seconds()>30:reason=\"STALE_RESPONSE\"\n        except (ValueError,TypeError,KeyError,AttributeError):reason=\"RESPONSE_TIMESTAMP_INVALID\"\n    out[\"reason\"]=reason\n    out[\"status\"]=\"BLOCKED\" if reason else expected\n    out[\"ok\"]=reason is None\n    return out\n",
+      "data": {
+        "response": "{{ nodes.control_stop.response }}",
+        "http_success": "{{ nodes.control_stop.success }}",
+        "http_status_code": "{{ nodes.control_stop.status_code }}",
+        "expected_generation": "{{ nodes.control_start_guard.result.generation }}"
+      },
+      "name": "명시 중지 응답 검사",
+      "params": {
+        "stage": "stop"
+      },
+      "outputs": []
+    },
+    {
+      "id": "control_stop_view",
+      "type": "SummaryDisplayNode",
+      "position": {
+        "x": 3360,
+        "y": 660
+      },
+      "customLabel": "통합 제어 검증 결과",
+      "data": {
+        "mode": "RESEARCH_ONLY_SINGLE_RUN",
+        "stop": "{{ nodes.control_stop_guard.result }}",
+        "start": "{{ nodes.control_start_guard.result }}",
+        "status": "{{ nodes.control_status_guard.result }}",
+        "app_stop": "직접 HTTP 훅 미확인. 중간 취소 시 heartbeat 중단 후 최대45초 만료.",
+        "heartbeat": "{{ nodes.control_heartbeat_guard.result }}",
+        "execution_permitted": false
+      },
+      "name": "통합 제어 검증 결과"
+    },
+    {
+      "id": "work15_demo_broker",
+      "type": "OverseasFuturesBrokerNode",
+      "position": {
+        "x": 280,
+        "y": 1400
+      },
+      "customLabel": "기존 LS DEMO 계좌 연결",
+      "description": "대회 등록 계좌 재사용. 모의투자 전용. 새 로그인·주문 생성 없음.",
+      "name": "기존 LS DEMO 계좌 연결",
+      "credential_id": "06707e51-debf-45bd-b8ad-3370dd25213f",
+      "paper_trading": true
+    },
+    {
+      "id": "work15_signal_boot",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 560,
+        "y": 1400
+      },
+      "customLabel": "work15_signal_boot",
+      "url": "https://34-64-91-141.sslip.io/v1/programgarden/signal",
+      "body": null,
+      "method": "GET",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "work15_live_ticks",
+      "type": "OverseasFuturesRealMarketDataNode",
+      "position": {
+        "x": 840,
+        "y": 1400
+      },
+      "customLabel": "DEMO 시세 생존 확인 · AI 입력은 Cloud OVC",
+      "symbol": {
+        "symbol": "{{ nodes.work15_boot_guard.result.contract }}",
+        "exchange": "CME"
+      },
+      "stay_connected": true
+    },
+    {
+      "id": "work15_tick_throttle",
+      "type": "ThrottleNode",
+      "position": {
+        "x": 1120,
+        "y": 1400
+      },
+      "mode": "skip",
+      "pass_first": false,
+      "interval_sec": 20
+    },
+    {
+      "id": "work15_live_heartbeat",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 1400,
+        "y": 1400
+      },
+      "customLabel": "20초 시세 기반 heartbeat",
+      "description": "시작이 검증된 경우에만 같은 generation으로 heartbeat를 한 번 보내요.",
+      "url": "https://34-64-91-141.sslip.io/v1/control/heartbeat",
+      "body": {
+        "generation": "{{ nodes.control_start_guard.result.generation }}",
+        "workflow_id": "work15-primary"
+      },
+      "name": "단회 heartbeat",
+      "method": "POST",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "work15_live_heartbeat_guard",
+      "type": "CodeNode",
+      "position": {
+        "x": 1680,
+        "y": 1400
+      },
+      "customLabel": "heartbeat 검사",
+      "description": "HTTP·정책·세대·30초 신선도 검사를 유지. 실패는 ok=false/BLOCKED 진단으로 반환하며 실행 권한 없음.",
+      "code": "import json\nfrom datetime import datetime, timezone\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    p=params if isinstance(params,dict) else {}\n    stage=p.get(\"stage\")\n    expected={\"start\":\"CONTROL_LEASE_CREATED\",\"heartbeat\":\"CONTROL_LEASE_RENEWED\",\"status\":\"CONTROL_STATUS\",\"stop\":\"CONTROL_STOPPED\"}.get(stage)\n    out={\"stage\":stage,\"ok\":False,\"status\":\"BLOCKED\",\"reason\":None,\"http_status_code\":x.get(\"http_status_code\"),\"http_success\":x.get(\"http_success\"),\"response_status\":\"UNEXPECTED_OR_MISSING\",\"control_state\":\"UNEXPECTED_OR_MISSING\",\"generation\":None,\"workflow_active\":None,\"lease_expires_in_seconds\":None,\"broker_execution_permitted\":False,\"execution_permitted\":False,\"order_authorized\":False,\"approved_strategies\":0,\"operational_side\":\"HOLD\",\"operational_quantity\":0,\"workflow_id\":\"work15-primary\"}\n    r=x.get(\"response\")\n    if isinstance(r,str):\n        try:r=json.loads(r)\n        except (ValueError,TypeError):\n            out[\"reason\"]=\"RESPONSE_JSON_INVALID\";return out\n    if not isinstance(r,dict):\n        out[\"reason\"]=\"RESPONSE_NOT_OBJECT\";return out\n    c=r.get(\"control\")\n    if not isinstance(c,dict):\n        out[\"reason\"]=\"CONTROL_OBJECT_REQUIRED\";return out\n    g=c.get(\"generation\")\n    statuses=(\"CONTROL_LEASE_CREATED\",\"CONTROL_LEASE_RENEWED\",\"CONTROL_STATUS\",\"CONTROL_STOPPED\",\"BLOCKED\")\n    states=(\"RESEARCH_CONTROL_ACTIVE\",\"STOPPED_OR_EXPIRED\")\n    out.update(response_status=r.get(\"status\") if r.get(\"status\") in statuses else \"UNEXPECTED_OR_MISSING\",control_state=c.get(\"status\") if c.get(\"status\") in states else \"UNEXPECTED_OR_MISSING\",generation=g if type(g) is int else None,workflow_active=c.get(\"workflow_active\") if type(c.get(\"workflow_active\")) is bool else None,lease_expires_in_seconds=c.get(\"lease_expires_in_seconds\"))\n    reason=None\n    if expected is None:reason=\"CONTROL_STAGE_INVALID\"\n    elif x.get(\"http_success\") is not True or type(x.get(\"http_status_code\")) is not int or x[\"http_status_code\"]!=200:reason=\"HTTP_OR_TRANSPORT_FAILURE\"\n    elif r.get(\"status\")!=expected:reason=\"RESPONSE_STATUS_MISMATCH\"\n    elif type(g) is not int or g<1:reason=\"GENERATION_MISMATCH\"\n    elif stage!=\"start\" and (type(x.get(\"expected_generation\")) is not int or g!=x[\"expected_generation\"]):reason=\"GENERATION_MISMATCH\"\n    elif r.get(\"schema_version\")!=\"work15.http.v1\" or r.get(\"execution_permitted\") is not False or c.get(\"broker_execution_permitted\") is not False or type(r.get(\"approved_strategies\")) is not int or r[\"approved_strategies\"]!=0:reason=\"RESEARCH_POLICY_MISMATCH\"\n    elif c.get(\"workflow_active\") is not (stage!=\"stop\") or c.get(\"status\")!=(\"STOPPED_OR_EXPIRED\" if stage==\"stop\" else \"RESEARCH_CONTROL_ACTIVE\"):reason=\"CONTROL_STATE_MISMATCH\"\n    else:\n        try:\n            at=datetime.fromisoformat(r[\"generated_at\"].replace(\"Z\",\"+00:00\"))\n            until=datetime.fromisoformat(r[\"valid_until\"].replace(\"Z\",\"+00:00\"))\n            now=datetime.now(timezone.utc)\n            if at.tzinfo is None or until.tzinfo is None or not at<=now<=until or (now-at).total_seconds()>30:reason=\"STALE_RESPONSE\"\n        except (ValueError,TypeError,KeyError,AttributeError):reason=\"RESPONSE_TIMESTAMP_INVALID\"\n    out[\"reason\"]=reason\n    out[\"status\"]=\"BLOCKED\" if reason else expected\n    out[\"ok\"]=reason is None\n    return out\n",
+      "data": {
+        "response": "{{ nodes.work15_live_heartbeat.response }}",
+        "http_success": "{{ nodes.work15_live_heartbeat.success }}",
+        "http_status_code": "{{ nodes.work15_live_heartbeat.status_code }}",
+        "expected_generation": "{{ nodes.control_start_guard.result.generation }}"
+      },
+      "name": "heartbeat 검사",
+      "params": {
+        "stage": "heartbeat"
+      },
+      "outputs": []
+    },
+    {
+      "id": "work15_live_hb_gate",
+      "type": "IfNode",
+      "position": {
+        "x": 1960,
+        "y": 1400
+      },
+      "left": "{{ nodes.work15_live_heartbeat_guard.result.ok }}",
+      "right": true,
+      "operator": "=="
+    },
+    {
+      "id": "work15_explicit_stop_gate",
+      "type": "IfNode",
+      "position": {
+        "x": 2520,
+        "y": 840
+      },
+      "customLabel": "명시 중지 요청 · 기본 OFF",
+      "description": "앱 Stop은 직접 HTTP 호출이 아님. 수신 heartbeat 중단 후 최대45초 신규진입 만료. Cloud 보호 관리는 지속.",
+      "left": false,
+      "right": true,
+      "operator": "=="
+    },
+    {
+      "id": "work15_account",
+      "type": "OverseasFuturesAccountNode",
+      "position": {
+        "x": 1960,
+        "y": 1400
+      }
+    },
+    {
+      "id": "work15_pending",
+      "type": "OverseasFuturesOpenOrdersNode",
+      "position": {
+        "x": 2240,
+        "y": 1400
+      }
+    },
+    {
+      "id": "work15_contract",
+      "type": "OverseasFuturesContractInfoNode",
+      "position": {
+        "x": 2520,
+        "y": 1400
+      },
+      "symbol": {
+        "symbol": "{{ nodes.work15_signal_boot.response.contract }}",
+        "exchange": "CME"
+      }
+    },
+    {
+      "id": "work15_quote",
+      "type": "OverseasFuturesMarketDataNode",
+      "position": {
+        "x": 2800,
+        "y": 1400
+      },
+      "symbol": {
+        "symbol": "{{ nodes.work15_signal_boot.response.contract }}",
+        "exchange": "CME"
+      }
+    },
+    {
+      "id": "work15_capacity_buy",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 3080,
+        "y": 1400
+      },
+      "customLabel": "SDK 실제 buy 주문 가능 수량",
+      "url": "https://34-64-91-141.sslip.io/v1/broker/orderable?contract={{ nodes.work15_signal_boot.response.contract }}&side=BUY",
+      "body": null,
+      "method": "GET",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "work15_capacity_sell",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 3360,
+        "y": 1400
+      },
+      "customLabel": "SDK 실제 sell 주문 가능 수량",
+      "url": "https://34-64-91-141.sslip.io/v1/broker/orderable?contract={{ nodes.work15_signal_boot.response.contract }}&side=SELL",
+      "body": null,
+      "method": "GET",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "work15_entry_guard",
+      "type": "CodeNode",
+      "position": {
+        "x": 3920,
+        "y": 1400
+      },
+      "customLabel": "5전략 최종 주문 계획 확인 · 변경 없이 Claim",
+      "description": "3a42d02: 4모델 다수결·서버 5전략의 side/quantity/limit_price/command_id/pg_generation을 검증·전달. 수량·가격 재계산, 거래당 위험 예산 및 SHADOW 추가 투표 없음.",
+      "code": "from datetime import datetime, timezone\nimport re\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    out={\"ok\":False,\"status\":\"HOLD\",\"signal\":\"HOLD\",\"quantity\":0,\"execution_permitted\":False,\"order_authorized\":False,\"reason\":\"SIGNAL_HTTP_FAILED\",\"http_status_code\":x.get(\"http_code\")}\n    r=x.get(\"signal\")\n    if not isinstance(r,dict) or x.get(\"http_success\") is not True or x.get(\"http_code\")!=200:return out\n    for k in (\"status\",\"reason\",\"paper_blocker\",\"research_majority_direction\",\"research_majority_status\",\"research_majority_order_eligible\",\"strategy_direction\",\"strategy_side\",\"strategy_input_source\",\"strategy_input_status\",\"pg_generation\",\"generated_at\",\"valid_until\"):\n        out[\"server_\"+k]=r.get(k)\n    out[\"order_plan\"]={k:r.get(k) for k in (\"strategy_direction\",\"strategy_side\",\"signal\",\"side\",\"contract\",\"quantity\",\"limit_price\",\"command_id\",\"pg_generation\",\"stop_points\",\"target_points\",\"horizon_minutes\",\"order_authorized\",\"execution_permitted\",\"status\",\"paper_blocker\")}\n    out[\"weekly_competition\"]=r.get(\"weekly_competition\")\n    out[\"reason\"]=\"NOT_ORDER_AUTHORIZED\"\n    if r.get(\"status\")!=\"PAPER_ENTRY_READY\" or r.get(\"execution_permitted\") is not True or r.get(\"order_authorized\") is not True:return out\n    stage=\"SIGNAL_SCHEMA_OR_TIMESTAMP_INVALID\"\n    try:\n        now=datetime.now(timezone.utc)\n        at=datetime.fromisoformat(r[\"generated_at\"].replace(\"Z\",\"+00:00\"));until=datetime.fromisoformat(r[\"valid_until\"].replace(\"Z\",\"+00:00\"))\n        if r.get(\"schema_version\")!=\"work15.http.v1\" or at.tzinfo is None or until.tzinfo is None or not at<=now<=until or (now-at).total_seconds()>30:raise ValueError()\n        stage=\"FOUR_FAMILY_STRATEGY_MISMATCH\"\n        direction=r.get(\"research_majority_direction\");side={\"LONG\":\"BUY\",\"SHORT\":\"SELL\"}.get(direction)\n        if side is None or r.get(\"research_majority_status\")!=\"CURRENT_FOUR_FAMILY\" or r.get(\"research_majority_order_eligible\") is not True:raise ValueError()\n        if r.get(\"strategy_input_source\")!=\"FOUR_FAMILY_MAJORITY\" or r.get(\"strategy_input_status\")!=\"CURRENT_FOUR_FAMILY\" or r.get(\"strategy_direction\")!=direction or r.get(\"strategy_side\")!=side or r.get(\"signal\")!=side or r.get(\"side\")!=side:raise ValueError()\n        stage=\"STRATEGY_LIMIT_PRICE_INVALID\"\n        price=r.get(\"limit_price\")\n        if type(price) not in (int,float) or not 0<price<100000000 or price*4!=round(price*4):raise ValueError()\n        stage=\"ORDER_IDENTITY_OR_PROTECTION_INVALID\"\n        if type(r.get(\"quantity\")) is not int or r[\"quantity\"]<1:raise ValueError()\n        if not re.fullmatch(\"[0-9a-f]{64}\",r[\"command_id\"]) or not re.fullmatch(r\"MNQ[HMUZ][0-9]{2}\",r[\"contract\"]):raise ValueError()\n        if type(r.get(\"pg_generation\")) is not int or r[\"pg_generation\"]<1 or r[\"pg_generation\"]!=x.get(\"generation\"):raise ValueError()\n        for k in (\"stop_points\",\"target_points\"):\n            v=r[k]\n            if type(v) not in (int,float) or not 0<v<100000:raise ValueError()\n        stage=\"BROKER_ACCOUNT_OR_EXPOSURE_UNVERIFIED\"\n        balance=x[\"balance\"];positions=x[\"positions\"];orders=x[\"open_orders\"]\n        if not isinstance(balance,dict) or balance.get(\"_partial_failure\") or balance.get(\"error\"):raise ValueError()\n        if not isinstance(positions,list) or positions or not isinstance(orders,list) or orders:raise ValueError()\n        stage=\"BROKER_CONTRACT_UNVERIFIED\"\n        c=x[\"contract_info\"]\n        if x.get(\"contract_verified\") is not True or c[\"symbol\"]!=r[\"contract\"] or c[\"exchange\"]!=\"CME\" or c[\"tick_size\"]!=0.25:raise ValueError()\n        if datetime.fromisoformat(c[\"last_trading_date\"]).date()<=now.date():raise ValueError()\n        stage=\"BROKER_CAPACITY_UNVERIFIED_OR_INSUFFICIENT\"\n        verified=x.get(\"buy_capacity_verified\") if side==\"BUY\" else x.get(\"sell_capacity_verified\")\n        cap=x.get(\"buy_capacity\") if side==\"BUY\" else x.get(\"sell_capacity\")\n        if verified is not True or type(cap) is not int or cap<r[\"quantity\"]:raise ValueError()\n    except Exception:\n        out[\"reason\"]=stage;return out\n    out.update(ok=True,status=\"PAPER_PREFLIGHT_PASSED\",reason=None,signal=r[\"signal\"],side=r[\"side\"],contract=r[\"contract\"],limit_price=r[\"limit_price\"],quantity=r[\"quantity\"],pg_generation=r[\"pg_generation\"],stop_points=r[\"stop_points\"],target_points=r[\"target_points\"],horizon_minutes=r.get(\"horizon_minutes\"),command_id=r[\"command_id\"],generation=r[\"pg_generation\"],execution_permitted=True,order_authorized=True)\n    return out\n",
+      "data": {
+        "signal": "{{ nodes.work15_ai_signal_read.response }}",
+        "balance": "{{ nodes.work15_account.balance }}",
+        "http_code": "{{ nodes.work15_ai_signal_read.status_code }}",
+        "positions": "{{ nodes.work15_account.positions }}",
+        "generation": "{{ nodes.control_start_guard.result.generation }}",
+        "open_orders": "{{ nodes.work15_pending.open_orders }}",
+        "buy_capacity": "{{ nodes.work15_capacity_buy.response.quantity }}",
+        "http_success": "{{ nodes.work15_ai_signal_read.success }}",
+        "contract_info": "{{ nodes.work15_contract.value }}",
+        "sell_capacity": "{{ nodes.work15_capacity_sell.response.quantity }}",
+        "contract_verified": "{{ nodes.work15_contract.verified }}",
+        "buy_capacity_verified": "{{ nodes.work15_capacity_buy.response.verified }}",
+        "sell_capacity_verified": "{{ nodes.work15_capacity_sell.response.verified }}"
+      }
+    },
+    {
+      "id": "work15_entry_gate",
+      "type": "IfNode",
+      "position": {
+        "x": 4200,
+        "y": 1400
+      },
+      "left": "{{ nodes.work15_entry_guard.result.ok }}",
+      "right": true,
+      "operator": "=="
+    },
+    {
+      "id": "work15_command_claim",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 4480,
+        "y": 1400
+      },
+      "customLabel": "work15_command_claim",
+      "url": "https://34-64-91-141.sslip.io/v1/programgarden/entry/claim",
+      "body": {
+        "command_id": "{{ nodes.work15_entry_guard.result.command_id }}",
+        "generation": "{{ nodes.work15_entry_guard.result.pg_generation }}"
+      },
+      "method": "POST",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "work15_claim_guard",
+      "type": "CodeNode",
+      "position": {
+        "x": 4760,
+        "y": 1400
+      },
+      "customLabel": "Claim 승인 · 최종 수량·지정가 동일성·만료 검증",
+      "description": "Claim order.price는 최신 /signal의 limit_price와 정확히 일치해야 함. 불일치 시 BLOCKED, 재시도·재가격 산정 없음. 기존 주문 소유권·일회성 Claim 유지.",
+      "code": "from datetime import datetime, timezone\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    out={\"ok\":False,\"buy\":False,\"sell\":False,\"status\":\"BLOCKED\",\"reason\":\"CLAIM_HTTP_FAILED\",\"execution_permitted\":False,\"order_authorized\":False}\n    r=x.get(\"response\")\n    if x.get(\"http_success\") is not True or x.get(\"http_code\")!=200 or not isinstance(r,dict):return out\n    out[\"server_status\"]=r.get(\"status\");out[\"server_reason\"]=r.get(\"reason\");out[\"server_blockers\"]=r.get(\"blockers\")\n    out[\"reason\"]=\"CLAIM_NOT_AUTHORIZED\"\n    if r.get(\"status\")!=\"PAPER_COMMAND_CLAIMED\" or r.get(\"execution_permitted\") is not True or r.get(\"order_authorized\") is not True:return out\n    stage=\"CLAIM_EXPIRED_OR_TIMESTAMP_INVALID\"\n    try:\n        now=datetime.now(timezone.utc);expires=datetime.fromisoformat(r[\"claim_expires_at\"].replace(\"Z\",\"+00:00\"))\n        if expires.tzinfo is None or not 0<(expires-now).total_seconds()<=2:raise ValueError()\n        stage=\"CLAIM_COMMAND_SIDE_OR_QUANTITY_MISMATCH\"\n        order=r[\"order\"]\n        if r[\"command_id\"]!=x[\"command_id\"] or order[\"symbol\"]!=x[\"contract\"] or order[\"exchange\"]!=\"CME\":raise ValueError()\n        if r[\"side\"] not in (\"BUY\",\"SELL\") or r[\"side\"]!=x.get(\"side\"):raise ValueError()\n        if type(order[\"quantity\"]) is not int or order[\"quantity\"]<1 or order[\"quantity\"]!=x[\"quantity\"]:raise ValueError()\n        stage=\"CLAIM_LIMIT_PRICE_OR_EXPIRY_INVALID\"\n        price=order[\"price\"]\n        if type(price) not in (int,float) or not 0<price<100000000 or price*4!=round(price*4):raise ValueError()\n        if type(x.get(\"limit_price\")) not in (int,float) or price!=x[\"limit_price\"]:raise ValueError()\n        contract=x[\"contract\"];month={\"H\":\"03\",\"M\":\"06\",\"U\":\"09\",\"Z\":\"12\"}.get(contract[3])\n        if month is None or r[\"expiry_month\"]!=\"20\"+contract[4:]+month:raise ValueError()\n    except Exception:\n        out[\"reason\"]=stage;return out\n    out.update(ok=True,buy=r[\"side\"]==\"BUY\",sell=r[\"side\"]==\"SELL\",status=\"CLAIM_VALID\",reason=None,execution_permitted=True,order_authorized=True)\n    return out\n",
+      "data": {
+        "side": "{{ nodes.work15_entry_guard.result.side }}",
+        "contract": "{{ nodes.work15_entry_guard.result.contract }}",
+        "quantity": "{{ nodes.work15_entry_guard.result.quantity }}",
+        "response": "{{ nodes.work15_command_claim.response }}",
+        "http_code": "{{ nodes.work15_command_claim.status_code }}",
+        "command_id": "{{ nodes.work15_entry_guard.result.command_id }}",
+        "limit_price": "{{ nodes.work15_entry_guard.result.limit_price }}",
+        "http_success": "{{ nodes.work15_command_claim.success }}"
+      }
+    },
+    {
+      "id": "work15_buy_gate",
+      "type": "IfNode",
+      "position": {
+        "x": 5040,
+        "y": 1400
+      },
+      "left": "{{ nodes.work15_claim_guard.result.buy }}",
+      "right": true,
+      "operator": "=="
+    },
+    {
+      "id": "work15_sell_gate",
+      "type": "IfNode",
+      "position": {
+        "x": 5040,
+        "y": 1700
+      },
+      "left": "{{ nodes.work15_claim_guard.result.sell }}",
+      "right": true,
+      "operator": "=="
+    },
+    {
+      "id": "work15_entry_buy",
+      "type": "OverseasFuturesNewOrderNode",
+      "position": {
+        "x": 5320,
+        "y": 1400
+      },
+      "customLabel": "승인·단일 claim 후 MNQ 서버 승인 수량 buy",
+      "side": "buy",
+      "order": "{{ nodes.work15_command_claim.response.order }}",
+      "order_type": "limit",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        }
+      },
+      "expiry_month": "{{ nodes.work15_command_claim.response.expiry_month }}"
+    },
+    {
+      "id": "work15_ack_buy",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 5600,
+        "y": 1400
+      },
+      "customLabel": "work15_ack_buy",
+      "url": "https://34-64-91-141.sslip.io/v1/programgarden/order-result",
+      "body": {
+        "result": "{{ nodes.work15_entry_buy.result }}",
+        "command_id": "{{ nodes.work15_command_claim.response.command_id }}"
+      },
+      "method": "POST",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "work15_entry_sell",
+      "type": "OverseasFuturesNewOrderNode",
+      "position": {
+        "x": 5320,
+        "y": 1700
+      },
+      "customLabel": "승인·단일 claim 후 MNQ 서버 승인 수량 sell",
+      "side": "sell",
+      "order": "{{ nodes.work15_command_claim.response.order }}",
+      "order_type": "limit",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        }
+      },
+      "expiry_month": "{{ nodes.work15_command_claim.response.expiry_month }}"
+    },
+    {
+      "id": "work15_ack_sell",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 5600,
+        "y": 1700
+      },
+      "customLabel": "work15_ack_sell",
+      "url": "https://34-64-91-141.sslip.io/v1/programgarden/order-result",
+      "body": {
+        "result": "{{ nodes.work15_entry_sell.result }}",
+        "command_id": "{{ nodes.work15_command_claim.response.command_id }}"
+      },
+      "method": "POST",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "work15_hold_view",
+      "type": "SummaryDisplayNode",
+      "position": {
+        "x": 4480,
+        "y": 1700
+      },
+      "customLabel": "최종 주문 계획·주간 체결 진단·차단 사유",
+      "data": "{{ nodes.work15_entry_guard.result }}"
+    },
+    {
+      "id": "work15_event_store_init",
+      "type": "SQLiteNode",
+      "position": {
+        "x": 280,
+        "y": 1900
+      },
+      "query": "CREATE TABLE IF NOT EXISTS work15_events (seq INTEGER PRIMARY KEY AUTOINCREMENT, event_key TEXT UNIQUE NOT NULL, channel TEXT NOT NULL, payload TEXT NOT NULL, delivered INTEGER NOT NULL DEFAULT 0)",
+      "db_name": "work15_pg_event_outbox.sqlite",
+      "operation": "execute_query",
+      "storage_scope": "shared"
+    },
+    {
+      "id": "work15_order_events",
+      "type": "OverseasFuturesRealOrderEventNode",
+      "position": {
+        "x": 560,
+        "y": 1900
+      },
+      "customLabel": "실제 LS 주문·체결 이벤트"
+    },
+    {
+      "id": "work15_event_accepted",
+      "type": "CodeNode",
+      "position": {
+        "x": 840,
+        "y": 1900
+      },
+      "code": "import json\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    p=params if isinstance(params,dict) else {}\n    channel=p.get(\"channel\")\n    out={\"ready\":False,\"status\":\"BLOCKED\",\"reason\":None,\"event_key\":None,\"channel\":channel,\"payload\":None,\"execution_permitted\":False,\"order_authorized\":False}\n    if channel not in (\"accepted\",\"modified\",\"cancelled\",\"rejected\"):\n        out[\"reason\"]=\"BROKER_EVENT_CHANNEL_INVALID\";return out\n    event=x.get(\"event\")\n    if event is None:\n        out.update(status=\"WAITING_EVENT\",reason=\"BROKER_EVENT_NOT_RECEIVED\");return out\n    if isinstance(event,str):\n        try:event=json.loads(event)\n        except (ValueError,TypeError):\n            out[\"reason\"]=\"BROKER_EVENT_JSON_INVALID\";return out\n    if not isinstance(event,dict) or not event:\n        out[\"reason\"]=\"BROKER_EVENT_OBJECT_REQUIRED\";return out\n    kept=(\"order_id\",\"symbol\",\"side\",\"quantity\",\"filled_quantity\",\"filled_price\",\"event_type\",\"timestamp\",\"tr_cd\",\"svc_id\",\"order_date\",\"fill_no\",\"fill_time\")\n    safe={k:event[k] for k in kept if k in event}\n    aliases={\"order_id\":\"order_no\",\"quantity\":\"order_qty\"}\n    for target,source in aliases.items():\n        if target not in safe and source in event:safe[target]=event[source]\n    oid=safe.get(\"order_id\");symbol=safe.get(\"symbol\")\n    if type(oid) not in (str,int) or not str(oid).strip() or not isinstance(symbol,str) or not symbol.strip():\n        out[\"reason\"]=\"BROKER_EVENT_IDENTITY_REQUIRED\";return out\n    if event.get(\"order_no\") is not None and str(event[\"order_no\"])!=str(oid):\n        out[\"reason\"]=\"BROKER_EVENT_IDENTITY_MISMATCH\";return out\n    try:payload=json.dumps(safe,sort_keys=True,separators=(\",\",\":\"),allow_nan=False)\n    except (ValueError,TypeError):\n        out[\"reason\"]=\"BROKER_EVENT_SERIALIZATION_INVALID\";return out\n    out.update(ready=True,status=\"BROKER_EVENT_READY\",event_key=channel+\":\"+payload,payload=payload)\n    return out\n",
+      "data": {
+        "event": "{{ nodes.work15_order_events.accepted }}"
+      },
+      "params": {
+        "channel": "accepted"
+      }
+    },
+    {
+      "id": "work15_event_accepted_persist",
+      "type": "SQLiteNode",
+      "position": {
+        "x": 840,
+        "y": 2100
+      },
+      "query": "INSERT OR IGNORE INTO work15_events(event_key,channel,payload) SELECT :event_key,:channel,:payload WHERE :event_ready = 1",
+      "db_name": "work15_pg_event_outbox.sqlite",
+      "operation": "execute_query",
+      "parameters": {
+        "channel": "{{ nodes.work15_event_accepted.result.channel }}",
+        "payload": "{{ nodes.work15_event_accepted.result.payload }}",
+        "event_key": "{{ nodes.work15_event_accepted.result.event_key }}",
+        "event_ready": "{{ nodes.work15_event_accepted.result.ready }}"
+      },
+      "storage_scope": "shared"
+    },
+    {
+      "id": "work15_event_filled",
+      "type": "CodeNode",
+      "position": {
+        "x": 1120,
+        "y": 1900
+      },
+      "description": "실제 filled 포트 이벤트만 기록. 이벤트 미수신은 WAITING_EVENT. ACK를 체결로 생성하지 않으며 Cloud TC3·REST 대조가 실제 포지션 근거.",
+      "code": "import json\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    p=params if isinstance(params,dict) else {}\n    channel=p.get(\"channel\")\n    out={\"ready\":False,\"status\":\"BLOCKED\",\"reason\":None,\"event_key\":None,\"channel\":channel,\"payload\":None,\"execution_permitted\":False,\"order_authorized\":False}\n    if channel not in (\"filled\",):\n        out[\"reason\"]=\"BROKER_EVENT_CHANNEL_INVALID\";return out\n    event=x.get(\"event\")\n    if event is None:\n        out.update(status=\"WAITING_EVENT\",reason=\"BROKER_EVENT_NOT_RECEIVED\");return out\n    if isinstance(event,str):\n        try:event=json.loads(event)\n        except (ValueError,TypeError):\n            out[\"reason\"]=\"BROKER_EVENT_JSON_INVALID\";return out\n    if not isinstance(event,dict) or not event:\n        out[\"reason\"]=\"BROKER_EVENT_OBJECT_REQUIRED\";return out\n    kept=(\"order_id\",\"symbol\",\"side\",\"quantity\",\"filled_quantity\",\"filled_price\",\"event_type\",\"timestamp\",\"tr_cd\",\"svc_id\",\"order_date\",\"fill_no\",\"fill_time\")\n    safe={k:event[k] for k in kept if k in event}\n    aliases={\"order_id\":\"order_no\",\"quantity\":\"order_qty\"}\n    for target,source in aliases.items():\n        if target not in safe and source in event:safe[target]=event[source]\n    oid=safe.get(\"order_id\");symbol=safe.get(\"symbol\")\n    if type(oid) not in (str,int) or not str(oid).strip() or not isinstance(symbol,str) or not symbol.strip():\n        out[\"reason\"]=\"BROKER_EVENT_IDENTITY_REQUIRED\";return out\n    if event.get(\"order_no\") is not None and str(event[\"order_no\"])!=str(oid):\n        out[\"reason\"]=\"BROKER_EVENT_IDENTITY_MISMATCH\";return out\n    try:payload=json.dumps(safe,sort_keys=True,separators=(\",\",\":\"),allow_nan=False)\n    except (ValueError,TypeError):\n        out[\"reason\"]=\"BROKER_EVENT_SERIALIZATION_INVALID\";return out\n    out.update(ready=True,status=\"BROKER_EVENT_READY\",event_key=channel+\":\"+payload,payload=payload)\n    return out\n",
+      "data": {
+        "event": "{{ nodes.work15_order_events.filled }}"
+      },
+      "params": {
+        "channel": "filled"
+      }
+    },
+    {
+      "id": "work15_event_filled_persist",
+      "type": "SQLiteNode",
+      "position": {
+        "x": 1120,
+        "y": 2100
+      },
+      "query": "INSERT OR IGNORE INTO work15_events(event_key,channel,payload) SELECT :event_key,:channel,:payload WHERE :event_ready = 1",
+      "db_name": "work15_pg_event_outbox.sqlite",
+      "operation": "execute_query",
+      "parameters": {
+        "channel": "{{ nodes.work15_event_filled.result.channel }}",
+        "payload": "{{ nodes.work15_event_filled.result.payload }}",
+        "event_key": "{{ nodes.work15_event_filled.result.event_key }}",
+        "event_ready": "{{ nodes.work15_event_filled.result.ready }}"
+      },
+      "storage_scope": "shared"
+    },
+    {
+      "id": "work15_event_modified",
+      "type": "CodeNode",
+      "position": {
+        "x": 1400,
+        "y": 1900
+      },
+      "code": "import json\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    p=params if isinstance(params,dict) else {}\n    channel=p.get(\"channel\")\n    out={\"ready\":False,\"status\":\"BLOCKED\",\"reason\":None,\"event_key\":None,\"channel\":channel,\"payload\":None,\"execution_permitted\":False,\"order_authorized\":False}\n    if channel not in (\"accepted\",\"modified\",\"cancelled\",\"rejected\"):\n        out[\"reason\"]=\"BROKER_EVENT_CHANNEL_INVALID\";return out\n    event=x.get(\"event\")\n    if event is None:\n        out.update(status=\"WAITING_EVENT\",reason=\"BROKER_EVENT_NOT_RECEIVED\");return out\n    if isinstance(event,str):\n        try:event=json.loads(event)\n        except (ValueError,TypeError):\n            out[\"reason\"]=\"BROKER_EVENT_JSON_INVALID\";return out\n    if not isinstance(event,dict) or not event:\n        out[\"reason\"]=\"BROKER_EVENT_OBJECT_REQUIRED\";return out\n    kept=(\"order_id\",\"symbol\",\"side\",\"quantity\",\"filled_quantity\",\"filled_price\",\"event_type\",\"timestamp\",\"tr_cd\",\"svc_id\",\"order_date\",\"fill_no\",\"fill_time\")\n    safe={k:event[k] for k in kept if k in event}\n    aliases={\"order_id\":\"order_no\",\"quantity\":\"order_qty\"}\n    for target,source in aliases.items():\n        if target not in safe and source in event:safe[target]=event[source]\n    oid=safe.get(\"order_id\");symbol=safe.get(\"symbol\")\n    if type(oid) not in (str,int) or not str(oid).strip() or not isinstance(symbol,str) or not symbol.strip():\n        out[\"reason\"]=\"BROKER_EVENT_IDENTITY_REQUIRED\";return out\n    if event.get(\"order_no\") is not None and str(event[\"order_no\"])!=str(oid):\n        out[\"reason\"]=\"BROKER_EVENT_IDENTITY_MISMATCH\";return out\n    try:payload=json.dumps(safe,sort_keys=True,separators=(\",\",\":\"),allow_nan=False)\n    except (ValueError,TypeError):\n        out[\"reason\"]=\"BROKER_EVENT_SERIALIZATION_INVALID\";return out\n    out.update(ready=True,status=\"BROKER_EVENT_READY\",event_key=channel+\":\"+payload,payload=payload)\n    return out\n",
+      "data": {
+        "event": "{{ nodes.work15_order_events.modified }}"
+      },
+      "params": {
+        "channel": "modified"
+      }
+    },
+    {
+      "id": "work15_event_modified_persist",
+      "type": "SQLiteNode",
+      "position": {
+        "x": 1400,
+        "y": 2100
+      },
+      "query": "INSERT OR IGNORE INTO work15_events(event_key,channel,payload) SELECT :event_key,:channel,:payload WHERE :event_ready = 1",
+      "db_name": "work15_pg_event_outbox.sqlite",
+      "operation": "execute_query",
+      "parameters": {
+        "channel": "{{ nodes.work15_event_modified.result.channel }}",
+        "payload": "{{ nodes.work15_event_modified.result.payload }}",
+        "event_key": "{{ nodes.work15_event_modified.result.event_key }}",
+        "event_ready": "{{ nodes.work15_event_modified.result.ready }}"
+      },
+      "storage_scope": "shared"
+    },
+    {
+      "id": "work15_event_cancelled",
+      "type": "CodeNode",
+      "position": {
+        "x": 1680,
+        "y": 1900
+      },
+      "code": "import json\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    p=params if isinstance(params,dict) else {}\n    channel=p.get(\"channel\")\n    out={\"ready\":False,\"status\":\"BLOCKED\",\"reason\":None,\"event_key\":None,\"channel\":channel,\"payload\":None,\"execution_permitted\":False,\"order_authorized\":False}\n    if channel not in (\"accepted\",\"modified\",\"cancelled\",\"rejected\"):\n        out[\"reason\"]=\"BROKER_EVENT_CHANNEL_INVALID\";return out\n    event=x.get(\"event\")\n    if event is None:\n        out.update(status=\"WAITING_EVENT\",reason=\"BROKER_EVENT_NOT_RECEIVED\");return out\n    if isinstance(event,str):\n        try:event=json.loads(event)\n        except (ValueError,TypeError):\n            out[\"reason\"]=\"BROKER_EVENT_JSON_INVALID\";return out\n    if not isinstance(event,dict) or not event:\n        out[\"reason\"]=\"BROKER_EVENT_OBJECT_REQUIRED\";return out\n    kept=(\"order_id\",\"symbol\",\"side\",\"quantity\",\"filled_quantity\",\"filled_price\",\"event_type\",\"timestamp\",\"tr_cd\",\"svc_id\",\"order_date\",\"fill_no\",\"fill_time\")\n    safe={k:event[k] for k in kept if k in event}\n    aliases={\"order_id\":\"order_no\",\"quantity\":\"order_qty\"}\n    for target,source in aliases.items():\n        if target not in safe and source in event:safe[target]=event[source]\n    oid=safe.get(\"order_id\");symbol=safe.get(\"symbol\")\n    if type(oid) not in (str,int) or not str(oid).strip() or not isinstance(symbol,str) or not symbol.strip():\n        out[\"reason\"]=\"BROKER_EVENT_IDENTITY_REQUIRED\";return out\n    if event.get(\"order_no\") is not None and str(event[\"order_no\"])!=str(oid):\n        out[\"reason\"]=\"BROKER_EVENT_IDENTITY_MISMATCH\";return out\n    try:payload=json.dumps(safe,sort_keys=True,separators=(\",\",\":\"),allow_nan=False)\n    except (ValueError,TypeError):\n        out[\"reason\"]=\"BROKER_EVENT_SERIALIZATION_INVALID\";return out\n    out.update(ready=True,status=\"BROKER_EVENT_READY\",event_key=channel+\":\"+payload,payload=payload)\n    return out\n",
+      "data": {
+        "event": "{{ nodes.work15_order_events.cancelled }}"
+      },
+      "params": {
+        "channel": "cancelled"
+      }
+    },
+    {
+      "id": "work15_event_cancelled_persist",
+      "type": "SQLiteNode",
+      "position": {
+        "x": 1680,
+        "y": 2100
+      },
+      "query": "INSERT OR IGNORE INTO work15_events(event_key,channel,payload) SELECT :event_key,:channel,:payload WHERE :event_ready = 1",
+      "db_name": "work15_pg_event_outbox.sqlite",
+      "operation": "execute_query",
+      "parameters": {
+        "channel": "{{ nodes.work15_event_cancelled.result.channel }}",
+        "payload": "{{ nodes.work15_event_cancelled.result.payload }}",
+        "event_key": "{{ nodes.work15_event_cancelled.result.event_key }}",
+        "event_ready": "{{ nodes.work15_event_cancelled.result.ready }}"
+      },
+      "storage_scope": "shared"
+    },
+    {
+      "id": "work15_event_rejected",
+      "type": "CodeNode",
+      "position": {
+        "x": 1960,
+        "y": 1900
+      },
+      "code": "import json\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    p=params if isinstance(params,dict) else {}\n    channel=p.get(\"channel\")\n    out={\"ready\":False,\"status\":\"BLOCKED\",\"reason\":None,\"event_key\":None,\"channel\":channel,\"payload\":None,\"execution_permitted\":False,\"order_authorized\":False}\n    if channel not in (\"accepted\",\"modified\",\"cancelled\",\"rejected\"):\n        out[\"reason\"]=\"BROKER_EVENT_CHANNEL_INVALID\";return out\n    event=x.get(\"event\")\n    if event is None:\n        out.update(status=\"WAITING_EVENT\",reason=\"BROKER_EVENT_NOT_RECEIVED\");return out\n    if isinstance(event,str):\n        try:event=json.loads(event)\n        except (ValueError,TypeError):\n            out[\"reason\"]=\"BROKER_EVENT_JSON_INVALID\";return out\n    if not isinstance(event,dict) or not event:\n        out[\"reason\"]=\"BROKER_EVENT_OBJECT_REQUIRED\";return out\n    kept=(\"order_id\",\"symbol\",\"side\",\"quantity\",\"filled_quantity\",\"filled_price\",\"event_type\",\"timestamp\",\"tr_cd\",\"svc_id\",\"order_date\",\"fill_no\",\"fill_time\")\n    safe={k:event[k] for k in kept if k in event}\n    aliases={\"order_id\":\"order_no\",\"quantity\":\"order_qty\"}\n    for target,source in aliases.items():\n        if target not in safe and source in event:safe[target]=event[source]\n    oid=safe.get(\"order_id\");symbol=safe.get(\"symbol\")\n    if type(oid) not in (str,int) or not str(oid).strip() or not isinstance(symbol,str) or not symbol.strip():\n        out[\"reason\"]=\"BROKER_EVENT_IDENTITY_REQUIRED\";return out\n    if event.get(\"order_no\") is not None and str(event[\"order_no\"])!=str(oid):\n        out[\"reason\"]=\"BROKER_EVENT_IDENTITY_MISMATCH\";return out\n    try:payload=json.dumps(safe,sort_keys=True,separators=(\",\",\":\"),allow_nan=False)\n    except (ValueError,TypeError):\n        out[\"reason\"]=\"BROKER_EVENT_SERIALIZATION_INVALID\";return out\n    out.update(ready=True,status=\"BROKER_EVENT_READY\",event_key=channel+\":\"+payload,payload=payload)\n    return out\n",
+      "data": {
+        "event": "{{ nodes.work15_order_events.rejected }}"
+      },
+      "params": {
+        "channel": "rejected"
+      }
+    },
+    {
+      "id": "work15_event_rejected_persist",
+      "type": "SQLiteNode",
+      "position": {
+        "x": 1960,
+        "y": 2100
+      },
+      "query": "INSERT OR IGNORE INTO work15_events(event_key,channel,payload) SELECT :event_key,:channel,:payload WHERE :event_ready = 1",
+      "db_name": "work15_pg_event_outbox.sqlite",
+      "operation": "execute_query",
+      "parameters": {
+        "channel": "{{ nodes.work15_event_rejected.result.channel }}",
+        "payload": "{{ nodes.work15_event_rejected.result.payload }}",
+        "event_key": "{{ nodes.work15_event_rejected.result.event_key }}",
+        "event_ready": "{{ nodes.work15_event_rejected.result.ready }}"
+      },
+      "storage_scope": "shared"
+    },
+    {
+      "id": "work15_ack_buy_queue",
+      "type": "CodeNode",
+      "position": {
+        "x": 5600,
+        "y": 2400
+      },
+      "code": "import json\ndef execute(data,params,context):\n    result=data.get(\"result\")\n    payload=json.dumps({\"command_id\":data[\"command_id\"],\"result\":result},sort_keys=True,separators=(\",\",\":\"))\n    return {\"event_key\":\"ACK:\"+data[\"command_id\"],\"channel\":\"order_result\",\"payload\":payload}\n",
+      "data": {
+        "result": "{{ nodes.work15_entry_buy.result }}",
+        "command_id": "{{ nodes.work15_command_claim.response.command_id }}"
+      }
+    },
+    {
+      "id": "work15_ack_buy_queue_persist",
+      "type": "SQLiteNode",
+      "position": {
+        "x": 5880,
+        "y": 2400
+      },
+      "query": "INSERT OR IGNORE INTO work15_events(event_key,channel,payload) VALUES(:event_key,:channel,:payload)",
+      "db_name": "work15_pg_event_outbox.sqlite",
+      "operation": "execute_query",
+      "parameters": {
+        "channel": "{{ nodes.work15_ack_buy_queue.result.channel }}",
+        "payload": "{{ nodes.work15_ack_buy_queue.result.payload }}",
+        "event_key": "{{ nodes.work15_ack_buy_queue.result.event_key }}"
+      },
+      "storage_scope": "shared"
+    },
+    {
+      "id": "work15_ack_sell_queue",
+      "type": "CodeNode",
+      "position": {
+        "x": 5600,
+        "y": 2600
+      },
+      "code": "import json\ndef execute(data,params,context):\n    result=data.get(\"result\")\n    payload=json.dumps({\"command_id\":data[\"command_id\"],\"result\":result},sort_keys=True,separators=(\",\",\":\"))\n    return {\"event_key\":\"ACK:\"+data[\"command_id\"],\"channel\":\"order_result\",\"payload\":payload}\n",
+      "data": {
+        "result": "{{ nodes.work15_entry_sell.result }}",
+        "command_id": "{{ nodes.work15_command_claim.response.command_id }}"
+      }
+    },
+    {
+      "id": "work15_ack_sell_queue_persist",
+      "type": "SQLiteNode",
+      "position": {
+        "x": 5880,
+        "y": 2600
+      },
+      "query": "INSERT OR IGNORE INTO work15_events(event_key,channel,payload) VALUES(:event_key,:channel,:payload)",
+      "db_name": "work15_pg_event_outbox.sqlite",
+      "operation": "execute_query",
+      "parameters": {
+        "channel": "{{ nodes.work15_ack_sell_queue.result.channel }}",
+        "payload": "{{ nodes.work15_ack_sell_queue.result.payload }}",
+        "event_key": "{{ nodes.work15_ack_sell_queue.result.event_key }}"
+      },
+      "storage_scope": "shared"
+    },
+    {
+      "id": "work15_event_outbox_read",
+      "type": "SQLiteNode",
+      "position": {
+        "x": 2240,
+        "y": 2100
+      },
+      "query": "SELECT seq,channel,payload FROM work15_events WHERE delivered=0 ORDER BY seq LIMIT 20",
+      "db_name": "work15_pg_event_outbox.sqlite",
+      "operation": "execute_query",
+      "storage_scope": "shared"
+    },
+    {
+      "id": "work15_event_batch",
+      "type": "CodeNode",
+      "position": {
+        "x": 2520,
+        "y": 2100
+      },
+      "code": "import json\ndef execute(data,params,context):\n    rows=data.get(\"rows\")\n    if not isinstance(rows,list):raise ValueError(\"EVENT_QUEUE_READ_FAILED\")\n    return {\"ready\":bool(rows),\"max_seq\":max([r[\"seq\"] for r in rows],default=0),\"events\":[{\"channel\":r[\"channel\"],\"event\":json.loads(r[\"payload\"])} for r in rows]}\n",
+      "data": {
+        "rows": "{{ nodes.work15_event_outbox_read.rows }}"
+      }
+    },
+    {
+      "id": "work15_event_batch_gate",
+      "type": "IfNode",
+      "position": {
+        "x": 2800,
+        "y": 2100
+      },
+      "left": "{{ nodes.work15_event_batch.result.ready }}",
+      "right": true,
+      "operator": "=="
+    },
+    {
+      "id": "work15_event_upload",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 3080,
+        "y": 2100
+      },
+      "customLabel": "work15_event_upload",
+      "url": "https://34-64-91-141.sslip.io/v1/programgarden/broker-events",
+      "body": {
+        "events": "{{ nodes.work15_event_batch.result.events }}"
+      },
+      "method": "POST",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "work15_event_upload_guard",
+      "type": "CodeNode",
+      "position": {
+        "x": 3360,
+        "y": 2100
+      },
+      "code": "def execute(data,params,context):\n    r=data.get(\"response\")\n    ok=data.get(\"success\") is True and data.get(\"http_code\")==200 and isinstance(r,dict) and r.get(\"status\")==\"PG_EVENTS_AUDITED\"\n    return {\"max_seq\":data[\"max_seq\"] if ok else 0}\n",
+      "data": {
+        "max_seq": "{{ nodes.work15_event_batch.result.max_seq }}",
+        "success": "{{ nodes.work15_event_upload.success }}",
+        "response": "{{ nodes.work15_event_upload.response }}",
+        "http_code": "{{ nodes.work15_event_upload.status_code }}"
+      }
+    },
+    {
+      "id": "work15_event_outbox_ack",
+      "type": "SQLiteNode",
+      "position": {
+        "x": 3640,
+        "y": 2100
+      },
+      "query": "UPDATE work15_events SET delivered=1 WHERE seq<=:max_seq",
+      "db_name": "work15_pg_event_outbox.sqlite",
+      "operation": "execute_query",
+      "parameters": {
+        "max_seq": "{{ nodes.work15_event_upload_guard.result.max_seq }}"
+      },
+      "storage_scope": "shared"
+    },
+    {
+      "id": "work15_four_family_refresh",
+      "type": "ThrottleNode",
+      "position": {
+        "x": 1120,
+        "y": 2900
+      },
+      "customLabel": "통합 연구·주간 진단 조회 · 5분 간격",
+      "description": "SDK ThrottleNode 상한 300초 준수. Cloud 모델 분석 15분 타이머는 변경하지 않음. 이 노드는 읽기 전용 조회만 5분마다 갱신.",
+      "mode": "skip",
+      "pass_first": false,
+      "interval_sec": 300
+    },
+    {
+      "id": "work15_four_family_read",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 1400,
+        "y": 2900
+      },
+      "customLabel": "Work15 P·PN·PM·PMN 통합 연구 조회",
+      "description": "읽기 전용 연구 API. 운영 신호·Claim 경로와 분리.",
+      "url": "https://34-64-91-141.sslip.io/v1/research/four-family",
+      "method": "GET",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "work15_four_family_guard",
+      "type": "CodeNode",
+      "position": {
+        "x": 1680,
+        "y": 2900
+      },
+      "customLabel": "4모델 비교·결측 처리·다수결 표시 (연구 조회)",
+      "description": "연구 API의 HOLD는 이 표시 분기에만 적용. 운영 주문은 /signal → 서버 전략·동적 수량·Claim 승인으로 독립 판단.",
+      "code": "import json\nfrom datetime import datetime, timezone\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    out={\"ok\":False,\"status\":\"BLOCKED\",\"reason\":\"RESEARCH_HTTP_FAILED\",\"signal\":\"HOLD\",\"quantity\":0,\"execution_permitted\":False,\"order_authorized\":False,\"operational_side\":\"HOLD\",\"operational_quantity\":0,\"http_status_code\":x.get(\"http_code\"),\"http_success\":x.get(\"http_success\")}\n    r=x.get(\"response\")\n    if isinstance(r,str):\n        try:r=json.loads(r)\n        except Exception:r=None\n    keys=(\"analysis_complete\",\"research_freshness\",\"four_family_comparison\",\"programgarden_research_handoff\",\"pg_signal\",\"operational_admission_status\")\n    for k in keys:out[k]=r.get(k) if isinstance(r,dict) else None\n    out[\"missing_response_fields\"]=[k for k in keys if not isinstance(r,dict) or k not in r]\n    if x.get(\"http_success\") is not True or x.get(\"http_code\")!=200:return out\n    if not isinstance(r,dict):\n        out[\"reason\"]=\"RESEARCH_RESPONSE_NOT_OBJECT\";return out\n    out.update(research_consensus_direction=r.get(\"research_consensus_direction\"),response_status=r.get(\"status\"),research_decision_at=r.get(\"research_decision_at\"),research_age_seconds=r.get(\"research_age_seconds\"),generated_at=r.get(\"generated_at\"),valid_until=r.get(\"valid_until\"))\n    if r.get(\"schema_version\")!=\"work15.http.v1\" or r.get(\"execution_permitted\") is not False:\n        out[\"reason\"]=\"RESEARCH_POLICY_OR_SCHEMA_INVALID\";return out\n    p=r.get(\"pg_signal\");h=r.get(\"programgarden_research_handoff\")\n    if not isinstance(p,dict) or p.get(\"signal\")!=\"HOLD\" or type(p.get(\"quantity\")) is not int or p[\"quantity\"]!=0:\n        out[\"reason\"]=\"RESEARCH_HOLD_REQUIRED\";return out\n    if any(p.get(k) is not None for k in (\"command_id\",\"stop_points\",\"target_points\")) or r.get(\"order_authorized\") is True:\n        out[\"reason\"]=\"RESEARCH_MUST_NOT_CARRY_ORDER\";return out\n    if r.get(\"status\")!=\"FOUR_FAMILY_RESEARCH\" or r.get(\"analysis_complete\") is not True or not isinstance(r.get(\"four_family_comparison\"),dict) or not isinstance(h,dict):\n        out[\"reason\"]=\"RESEARCH_INCOMPLETE_OR_UNAVAILABLE\";return out\n    if h.get(\"execution_permitted\") is not False or h.get(\"pg_signal\")!=p:\n        out[\"reason\"]=\"RESEARCH_HANDOFF_POLICY_INVALID\";return out\n    try:\n        now=datetime.now(timezone.utc)\n        at=datetime.fromisoformat(r[\"generated_at\"].replace(\"Z\",\"+00:00\"));end=datetime.fromisoformat(r[\"valid_until\"].replace(\"Z\",\"+00:00\"))\n        decision=datetime.fromisoformat(r[\"research_decision_at\"].replace(\"Z\",\"+00:00\"))\n        if any(t.tzinfo is None for t in (at,end,decision)):raise ValueError()\n        if not at<=now<=end or (now-at).total_seconds()>30 or not 0<=(now-decision).total_seconds()<=1800 or r.get(\"research_freshness\")!=\"CURRENT\":raise ValueError()\n    except Exception:\n        out[\"reason\"]=\"RESEARCH_STALE_OR_TIMESTAMP_INVALID\";return out\n    out.update(ok=True,status=\"RESEARCH_HOLD\",reason=\"RESEARCH_ONLY_NO_ORDER_PERMISSION\")\n    return out\n",
+      "data": {
+        "response": "{{ nodes.work15_four_family_read.response }}",
+        "http_code": "{{ nodes.work15_four_family_read.status_code }}",
+        "http_success": "{{ nodes.work15_four_family_read.success }}"
+      }
+    },
+    {
+      "id": "work15_four_family_view",
+      "type": "SummaryDisplayNode",
+      "position": {
+        "x": 1960,
+        "y": 2900
+      },
+      "customLabel": "P·PN·PM·PMN 연구 결과 · HOLD",
+      "data": "{{ nodes.work15_four_family_guard.result }}"
+    },
+    {
+      "id": "blocked_response",
+      "type": "SummaryDisplayNode",
+      "position": {
+        "x": 5320,
+        "y": 1960
+      },
+      "customLabel": "Claim 차단 사유 · 재전송 금지",
+      "data": "{{ nodes.work15_claim_guard.result }}"
+    },
+    {
+      "id": "work15_broker_status_read",
+      "type": "HTTPRequestNode",
+      "position": {
+        "x": 1680,
+        "y": 0
+      },
+      "customLabel": "기존 Cloud 브로커·보호 준비 상태 조회",
+      "url": "https://34-64-91-141.sslip.io/v1/broker/status",
+      "method": "GET",
+      "resilience": {
+        "retry": {
+          "enabled": false
+        },
+        "fallback": {
+          "mode": "default_value",
+          "default_value": {
+            "success": false,
+            "response": {
+              "reason": "WORK15_HTTP_TRANSPORT_OR_NON_SUCCESS",
+              "signal": "HOLD",
+              "status": "BLOCKED",
+              "quantity": 0,
+              "order_authorized": false,
+              "execution_permitted": false
+            },
+            "status_code": 0
+          }
+        }
+      },
+      "auth_required": true,
+      "credential_id": "a469ee27-0ab3-41f8-a2b7-bf919ff45feb",
+      "timeout_seconds": 10
+    },
+    {
+      "id": "work15_boot_guard",
+      "type": "CodeNode",
+      "position": {
+        "x": 700,
+        "y": 1100
+      },
+      "customLabel": "시작 신호 HTTP·계약·신선도 확인",
+      "code": "from datetime import datetime, timezone\nimport re\n\ndef execute(data, params, context):\n    x=data if isinstance(data,dict) else {}\n    out={\"ready\":False,\"status\":\"BLOCKED\",\"reason\":\"BOOT_SIGNAL_HTTP_FAILED\",\"http_status_code\":x.get(\"http_code\"),\"execution_permitted\":False,\"order_authorized\":False}\n    r=x.get(\"response\")\n    if x.get(\"http_success\") is not True or x.get(\"http_code\")!=200 or not isinstance(r,dict):return out\n    out[\"server_status\"]=r.get(\"status\");out[\"server_reason\"]=r.get(\"reason\")\n    try:\n        now=datetime.now(timezone.utc)\n        at=datetime.fromisoformat(r[\"generated_at\"].replace(\"Z\",\"+00:00\"));end=datetime.fromisoformat(r[\"valid_until\"].replace(\"Z\",\"+00:00\"))\n        if at.tzinfo is None or end.tzinfo is None or not at<=now<=end or (now-at).total_seconds()>30:raise ValueError()\n        if r.get(\"schema_version\")!=\"work15.http.v1\" or not isinstance(r.get(\"contract\"),str) or not re.fullmatch(r\"MNQ[HMUZ][0-9]{2}\",r[\"contract\"]):raise ValueError()\n    except Exception:\n        out[\"reason\"]=\"BOOT_SIGNAL_CONTRACT_OR_TIMESTAMP_INVALID\";return out\n    out.update(ready=True,status=\"CONTRACT_OBSERVED_NOT_ORDER_PERMISSION\",reason=None,contract=r[\"contract\"])\n    return out\n",
+      "data": {
+        "response": "{{ nodes.work15_signal_boot.response }}",
+        "http_code": "{{ nodes.work15_signal_boot.status_code }}",
+        "http_success": "{{ nodes.work15_signal_boot.success }}"
+      }
+    },
+    {
+      "id": "work15_boot_gate",
+      "type": "IfNode",
+      "position": {
+        "x": 980,
+        "y": 1100
+      },
+      "customLabel": "유효한 서버 계약만 시세 구독",
+      "left": "{{ nodes.work15_boot_guard.result.ready }}",
+      "right": true,
+      "operator": "=="
+    },
+    {
+      "id": "work15_boot_blocked_view",
+      "type": "SummaryDisplayNode",
+      "position": {
+        "x": 1260,
+        "y": 1100
+      },
+      "customLabel": "시작 API 연결 차단 사유 · 주문 없음",
+      "data": "{{ nodes.work15_boot_guard.result }}"
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "control_start"
+    },
+    {
+      "from": "control_start",
+      "to": "control_start_guard"
+    },
+    {
+      "from": "control_start_guard",
+      "to": "control_start_gate"
+    },
+    {
+      "from": "control_start_gate",
+      "to": "control_heartbeat",
+      "from_port": "true"
+    },
+    {
+      "from": "control_start_gate",
+      "to": "control_start_blocked",
+      "from_port": "false"
+    },
+    {
+      "from": "control_heartbeat",
+      "to": "control_heartbeat_guard"
+    },
+    {
+      "from": "control_heartbeat_guard",
+      "to": "control_heartbeat_gate"
+    },
+    {
+      "from": "control_heartbeat_gate",
+      "to": "control_status",
+      "from_port": "true"
+    },
+    {
+      "from": "control_heartbeat_gate",
+      "to": "control_heartbeat_blocked",
+      "from_port": "false"
+    },
+    {
+      "from": "control_status",
+      "to": "control_status_guard"
+    },
+    {
+      "from": "control_status_guard",
+      "to": "control_status_view"
+    },
+    {
+      "from": "start",
+      "to": "health"
+    },
+    {
+      "from": "control_stop",
+      "to": "control_stop_guard"
+    },
+    {
+      "from": "control_stop_guard",
+      "to": "control_stop_view"
+    },
+    {
+      "from": "start",
+      "to": "work15_demo_broker"
+    },
+    {
+      "from": "work15_demo_broker",
+      "to": "work15_signal_boot"
+    },
+    {
+      "from": "work15_signal_boot",
+      "to": "work15_boot_guard"
+    },
+    {
+      "from": "work15_live_ticks",
+      "to": "work15_tick_throttle"
+    },
+    {
+      "from": "work15_tick_throttle",
+      "to": "work15_live_heartbeat"
+    },
+    {
+      "from": "work15_live_heartbeat",
+      "to": "work15_live_heartbeat_guard"
+    },
+    {
+      "from": "work15_live_heartbeat_guard",
+      "to": "work15_live_hb_gate"
+    },
+    {
+      "from": "work15_live_hb_gate",
+      "to": "work15_account",
+      "from_port": "true"
+    },
+    {
+      "from": "control_status_guard",
+      "to": "work15_explicit_stop_gate"
+    },
+    {
+      "from": "work15_explicit_stop_gate",
+      "to": "control_stop",
+      "from_port": "true"
+    },
+    {
+      "from": "work15_ai_signal_read",
+      "to": "work15_entry_guard"
+    },
+    {
+      "from": "work15_account",
+      "to": "work15_pending"
+    },
+    {
+      "from": "work15_pending",
+      "to": "work15_contract"
+    },
+    {
+      "from": "work15_contract",
+      "to": "work15_quote"
+    },
+    {
+      "from": "work15_quote",
+      "to": "work15_capacity_buy"
+    },
+    {
+      "from": "work15_capacity_buy",
+      "to": "work15_capacity_sell"
+    },
+    {
+      "from": "work15_capacity_sell",
+      "to": "work15_ai_signal_read"
+    },
+    {
+      "from": "work15_entry_guard",
+      "to": "work15_entry_gate"
+    },
+    {
+      "from": "work15_entry_gate",
+      "to": "work15_command_claim",
+      "from_port": "true"
+    },
+    {
+      "from": "work15_entry_guard",
+      "to": "work15_hold_view"
+    },
+    {
+      "from": "work15_command_claim",
+      "to": "work15_claim_guard"
+    },
+    {
+      "from": "work15_claim_guard",
+      "to": "work15_buy_gate"
+    },
+    {
+      "from": "work15_buy_gate",
+      "to": "work15_entry_buy",
+      "from_port": "true"
+    },
+    {
+      "from": "work15_buy_gate",
+      "to": "work15_sell_gate",
+      "from_port": "false"
+    },
+    {
+      "from": "work15_sell_gate",
+      "to": "work15_entry_sell",
+      "from_port": "true"
+    },
+    {
+      "from": "work15_demo_broker",
+      "to": "work15_event_store_init"
+    },
+    {
+      "from": "work15_event_store_init",
+      "to": "work15_order_events"
+    },
+    {
+      "from": "work15_order_events",
+      "to": "work15_event_accepted",
+      "from_port": "accepted"
+    },
+    {
+      "from": "work15_event_accepted",
+      "to": "work15_event_accepted_persist"
+    },
+    {
+      "from": "work15_order_events",
+      "to": "work15_event_filled",
+      "from_port": "filled"
+    },
+    {
+      "from": "work15_event_filled",
+      "to": "work15_event_filled_persist"
+    },
+    {
+      "from": "work15_order_events",
+      "to": "work15_event_modified",
+      "from_port": "modified"
+    },
+    {
+      "from": "work15_event_modified",
+      "to": "work15_event_modified_persist"
+    },
+    {
+      "from": "work15_order_events",
+      "to": "work15_event_cancelled",
+      "from_port": "cancelled"
+    },
+    {
+      "from": "work15_event_cancelled",
+      "to": "work15_event_cancelled_persist"
+    },
+    {
+      "from": "work15_order_events",
+      "to": "work15_event_rejected",
+      "from_port": "rejected"
+    },
+    {
+      "from": "work15_event_rejected",
+      "to": "work15_event_rejected_persist"
+    },
+    {
+      "from": "work15_entry_buy",
+      "to": "work15_ack_buy_queue"
+    },
+    {
+      "from": "work15_ack_buy_queue",
+      "to": "work15_ack_buy_queue_persist"
+    },
+    {
+      "from": "work15_ack_buy_queue_persist",
+      "to": "work15_ack_buy"
+    },
+    {
+      "from": "work15_entry_sell",
+      "to": "work15_ack_sell_queue"
+    },
+    {
+      "from": "work15_ack_sell_queue",
+      "to": "work15_ack_sell_queue_persist"
+    },
+    {
+      "from": "work15_ack_sell_queue_persist",
+      "to": "work15_ack_sell"
+    },
+    {
+      "from": "work15_event_store_init",
+      "to": "work15_event_outbox_read"
+    },
+    {
+      "from": "work15_tick_throttle",
+      "to": "work15_event_outbox_read"
+    },
+    {
+      "from": "work15_event_outbox_read",
+      "to": "work15_event_batch"
+    },
+    {
+      "from": "work15_event_batch",
+      "to": "work15_event_batch_gate"
+    },
+    {
+      "from": "work15_event_batch_gate",
+      "to": "work15_event_upload",
+      "from_port": "true"
+    },
+    {
+      "from": "work15_event_upload",
+      "to": "work15_event_upload_guard"
+    },
+    {
+      "from": "work15_event_upload_guard",
+      "to": "work15_event_outbox_ack"
+    },
+    {
+      "from": "start",
+      "to": "work15_four_family_read"
+    },
+    {
+      "from": "work15_tick_throttle",
+      "to": "work15_four_family_refresh"
+    },
+    {
+      "from": "work15_four_family_refresh",
+      "to": "work15_four_family_read"
+    },
+    {
+      "from": "work15_four_family_read",
+      "to": "work15_four_family_guard"
+    },
+    {
+      "from": "work15_four_family_guard",
+      "to": "work15_four_family_view"
+    },
+    {
+      "from": "health",
+      "to": "mnq_context"
+    },
+    {
+      "from": "mnq_context",
+      "to": "work15_broker_status_read"
+    },
+    {
+      "from": "work15_sell_gate",
+      "to": "blocked_response",
+      "from_port": "false"
+    },
+    {
+      "from": "work15_four_family_refresh",
+      "to": "mnq_context"
+    },
+    {
+      "from": "work15_broker_status_read",
+      "to": "research_output"
+    },
+    {
+      "from": "work15_boot_guard",
+      "to": "work15_boot_gate"
+    },
+    {
+      "from": "work15_boot_gate",
+      "to": "work15_live_ticks",
+      "from_port": "true"
+    },
+    {
+      "from": "work15_boot_gate",
+      "to": "work15_boot_blocked_view",
+      "from_port": "false"
+    }
+  ],
+  "credentials": [],
+  "notes": [
+    {
+      "id": "work15_policy",
+      "color": 4,
+      "width": 480,
+      "height": 220,
+      "content": "3a42d02 동기화: P·PN·PM·PMN 다수결 → 기존 BREAKOUT/TREND/PULLBACK/MEAN_REVERSION/EVENT 중 방향 일치 유효 전략 → 최종 주문 계획 → 일회성 Claim → ProgramGarden DEMO 지정가 주문. 서버 BROKER_MARGIN_MAX 승인 수량과 limit_price를 그대로 사용. 임의 1계약 제한·거래당 위험 예산·추가 SHADOW 방향 투표 없음. 서버 권한 false/HOLD는 신규 진입 차단.",
+      "position": {
+        "x": 0,
+        "y": -260
+      }
+    },
+    {
+      "id": "work15_step3_control_policy",
+      "color": 4,
+      "width": 620,
+      "height": 280,
+      "content": "시작→제어 lease 생성, 시세 tick 20초 throttle→heartbeat→브로커 사전 조회→최신 운영 신호→승인 검사→Claim. Claim 이후 브로커 조회 지연 없이 기존 주문 노드로 전달. 서버 승인 수량 그대로 사용. 앱 Stop 직접 훅 미확인: 마지막 heartbeat 후 최대45초 lease 만료. 신규 진입 중지와 Cloud 기존 포지션 보호는 별도. 작업 중 Run·주문·잠금 해제 수행 금지. ⑥ 수정: 연구 조회 Throttle은 SDK 상한300초(5분), Cloud 분석15분은 그대로 유지. 시작 HTTP 오류·계약 누락은 시세 구독 앞에서 BLOCKED로 표시하며 계약을 임의 생성하지 않음.",
+      "position": {
+        "x": 0,
+        "y": 1000
+      }
+    },
+    {
+      "id": "work15_operations_policy",
+      "color": 4,
+      "width": 720,
+      "height": 260,
+      "content": "Cloud 보호 관리자 유지: 실제 체결·진입별 고정 기준 평가금액으로 미실현손익 -10% 소프트/-15% 하드 전체 청산 시도, ATR 손절1.5배/익절3배·15분 시간 청산. PG에서 중복 구현하지 않음. 부분체결·불명 주문·중복 청산 방지와 기존 ACK/TC/REST 대조 유지. 주간 2회 실적은 서버 weekly_competition만 표시하며 가짜 실적·강제 신호 생성 금지. 신규 진입 정지와 기존 포지션 보호 분리. 배포 잠금·서명·계좌 인증 유지.",
+      "position": {
+        "x": 2800,
+        "y": 1900
+      }
+    }
+  ]
+}

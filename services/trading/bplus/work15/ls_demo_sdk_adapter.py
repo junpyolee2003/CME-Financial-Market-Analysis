@@ -47,7 +47,7 @@ class LSDEMOAdapter:
         verify_live_admission(gate,op,block,self.journal)
         return await self._transmit_once(op,client_id,block,timeout=timeout)
 
-    async def _transmit_once(self,op,client_id,block,*,timeout=25):
+    async def _transmit_once(self,op,client_id,block,*,timeout=25,vm_reserved=False):
         # Internal shared transport only. The public entry method above must
         # attest LiveAdmission; the exit-only supervisor independently checks
         # pinned signed protection consent and fresh reducing-position facts.
@@ -62,12 +62,15 @@ class LSDEMOAdapter:
         if not hasattr(block,"model_dump"):
             raise DemoDisabled("SDK_INPUT_MODEL_REQUIRED")
         data=block.model_dump(mode="python")
-        prev=self.journal.stage(client_id,tr,data)
-        if prev!="STAGED_NOT_SENT":
-            raise DemoDisabled("DUPLICATE_REMOTE_COMMAND_NEVER_RETRY")
+        if vm_reserved and op!='NEW':raise DemoDisabled('VM_ENTRY_RESERVATION_NEW_ONLY')
+        if not vm_reserved:
+            prev=self.journal.stage(client_id,tr,data)
+            if prev!="STAGED_NOT_SENT":
+                raise DemoDisabled("DUPLICATE_REMOTE_COMMAND_NEVER_RETRY")
         request=self.build_sdk_request(op,block)
         # Durable write happens before any potentially transmitting await.
-        self.journal.mark_uncertain(client_id)
+        if vm_reserved:self.journal.consume_vm_reservation(client_id,data)
+        else:self.journal.mark_uncertain(client_id)
         try:
             response=await asyncio.wait_for(request.req_async(),timeout=timeout)
             code=str(getattr(response,"rsp_cd",""))
@@ -124,4 +127,5 @@ class LSDEMOAdapter:
                 "event_failure_count":self.event_failures,
                 "counts":{n:self.events_seen.count(n) for n in TC_CHANNELS},
                 "account_reconciled":False,"orders_sent":0,"execution_permitted":False}
+
 

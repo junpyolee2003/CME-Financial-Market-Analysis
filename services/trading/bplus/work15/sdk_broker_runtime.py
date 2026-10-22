@@ -216,7 +216,7 @@ class SDKBrokerRuntime:
         result['tc_counts']=dict(self.tc_counts)
         result['tc_diagnostic']=dict(self.tc_diagnostic)
         result['rest_tc_crosscheck']=dict(self.rest_tc_crosscheck)
-        result['entry_execution_owner']='PROGRAMGARDEN'
+        result['entry_execution_owner']=os.environ.get('WORK15_ENTRY_EXECUTION_OWNER','PROGRAMGARDEN')
         result['cloud_entry_order_transport']=False
         result['tc_subscription_acknowledged']=self.tc_ack
         result['execution_stream_evidence']=self.execution_stream_evidence()
@@ -624,7 +624,7 @@ class SDKBrokerRuntime:
             elif scope in active_dates and (scope,number) not in remote_orders:
                 errors.append('ACK_ORDER_NOT_PRESENT_IN_BROKER_HISTORY')
         # Preserve actual private facts in memory only. No account/password echoes.
-        self.snapshot={'at':datetime.now(timezone.utc).isoformat(),'trade_date':date,
+        self.snapshot={'at':datetime.now(timezone.utc).isoformat(),'collection_started_at':now.isoformat(),'trade_date':date,
                        'rows':all_rows,'quote':quote,'verified':False,
                        'rest_verified':not errors}
         self.last_poll=time.monotonic()
@@ -698,3 +698,4 @@ class SDKBrokerRuntime:
             self.journal.latch();raise ValueError('PG_ORDER_ID_CONFLICT')
         self.journal.record_reply(command_id,str(row['order_id']))
         return {'status':'BROKER_ACK_NOT_FILL','execution_permitted':False}
+

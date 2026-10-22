@@ -54,6 +54,41 @@ class BrokerCommandJournal:
         with self.db:
             cur=self.db.execute("UPDATE command SET state='UNKNOWN_RECONCILE_REQUIRED',attempts=attempts+1 WHERE id=? AND state='STAGED_NOT_SENT'",(key,))
             if cur.rowcount!=1:raise JournalBlocked("RETRY_PROHIBITED")
+    def reserve_vm_entry(self,key,payload,plan,document,trade_date,equity):
+        """Commit the VM reservation and its immutable protection together.
+
+        A crash at RESERVED_NOT_SENT is deliberately NOT an automatic retry.
+        The process-wide journal flock and this transaction share one owner.
+        """
+        import time
+        digest=hashlib.sha256(json.dumps(['CIDBT00100',payload],sort_keys=True,default=str).encode()).hexdigest()
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            if self.db.execute('SELECT 1 FROM command WHERE id=?',(key,)).fetchone():
+                raise JournalBlocked('DUPLICATE_REMOTE_COMMAND_NEVER_RETRY')
+            self.pin_entry_risk(key,plan)
+            self.db.execute("INSERT INTO command VALUES (?,?,?,'VM_RESERVED_NOT_SENT',NULL,0)",
+                            (key,'CIDBT00100',digest))
+            self.db.execute('INSERT INTO work15_protection_consent VALUES(?,?,0,?)',
+                            (key,json.dumps(document,sort_keys=True),time.time()))
+            self.db.execute('INSERT INTO work15_command_scope VALUES(?,?)',(key,trade_date))
+            self.db.execute('INSERT INTO work15_entry_equity_baseline VALUES(?,?)',(key,str(equity)))
+            self.db.execute('COMMIT')
+        except BaseException:
+            self.db.execute('ROLLBACK')
+            self.latch()
+            raise
+    def consume_vm_reservation(self,key,payload):
+        digest=hashlib.sha256(json.dumps(['CIDBT00100',payload],sort_keys=True,default=str).encode()).hexdigest()
+        # One durable compare-and-swap is the only VM transmission ticket.
+        cur=self.db.execute("UPDATE command SET state='UNKNOWN_RECONCILE_REQUIRED',attempts=1 "
+            "WHERE id=? AND tr='CIDBT00100' AND digest=? AND state='VM_RESERVED_NOT_SENT' AND attempts=0",(key,digest))
+        if cur.rowcount!=1:raise JournalBlocked('RETRY_PROHIBITED')
+    def command_status(self,key):
+        row=self.db.execute('SELECT state,attempts,broker_id FROM command WHERE id=?',(key,)).fetchone()
+        return None if row is None else dict(command_id=key,command_state=row[0],
+            transport_attempts=row[1],broker_order_id=row[2],fill_confirmed=None,
+            execution_permitted=False,order_authorized=False)
     def record_reply(self,key,broker_id=None):
         if broker_id is not None and (not isinstance(broker_id,str) or not broker_id):
             raise JournalBlocked("INVALID_ORDER_ID")
@@ -111,7 +146,7 @@ class BrokerCommandJournal:
     def state(self):
         digest=self.db.execute("SELECT value FROM gate WHERE key='release_digest'").fetchone()
         return {"kill":self.db.execute("SELECT value FROM gate WHERE key='kill'").fetchone()!=("0",),
-                "approved_evidence_digest":digest[0] if digest else None,"unknown_count":self.db.execute("SELECT COUNT(*) FROM command WHERE state='UNKNOWN_RECONCILE_REQUIRED'").fetchone()[0],
+                "approved_evidence_digest":digest[0] if digest else None,"unknown_count":self.db.execute("SELECT COUNT(*) FROM command WHERE state IN ('UNKNOWN_RECONCILE_REQUIRED','VM_RESERVED_NOT_SENT')").fetchone()[0],
                 "orders_sent_by_journal":0,"execution_permitted":False}
 
     def rearm_with_operational_signature(self,admission,signature,signing_key):
@@ -139,10 +174,11 @@ class BrokerCommandJournal:
         if not isinstance(signature,str) or not hmac.compare_digest(expected,signature):
             raise JournalBlocked("OPERATOR_SIGNATURE_INVALID")
         with self.db:
-            if self.db.execute("SELECT COUNT(*) FROM command WHERE state='UNKNOWN_RECONCILE_REQUIRED'").fetchone()[0]:
+            if self.db.execute("SELECT COUNT(*) FROM command WHERE state IN ('UNKNOWN_RECONCILE_REQUIRED','VM_RESERVED_NOT_SENT')").fetchone()[0]:
                 raise JournalBlocked("UNRESOLVED_UNKNOWN_ORDER")
             self.db.execute("INSERT OR REPLACE INTO gate VALUES('release_digest',?)",
                             (hashlib.sha256(blob).hexdigest(),))
             self.db.execute("INSERT OR REPLACE INTO gate VALUES('kill','0')")
         return {"paper_only":True,"rearm":True}
+
 

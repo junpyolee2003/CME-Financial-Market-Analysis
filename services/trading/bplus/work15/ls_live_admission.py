@@ -36,6 +36,7 @@ class LiveAdmission:
     approved_until_utc:str=""
     initial_equity_usd:float=0.0
     current_equity_usd:float=0.0
+    max_order_quantity:int=1
 
 FLAGS=("operator_approved","strategy_release_approved","account_identity_verified",
        "all_pages_verified","positions_reconciled","orders_reconciled",
@@ -73,8 +74,9 @@ def verify_live_admission(evidence,op,block,journal,*,now=None):
             raise LiveAdmissionBlocked("BUY_SELL_ENUM_INVALID")
         if (raw.get("AbrdFutsOrdPtnCode") if op=="NEW" else raw.get("FutsOrdPtnCode"))!="2":
             raise LiveAdmissionBlocked("LIMIT_ONLY")
-        if type(raw.get("OrdQty")) is not int or raw["OrdQty"]!=1:
-            raise LiveAdmissionBlocked("MAX_ONE_CONTRACT")
+        if (type(evidence.max_order_quantity) is not int or evidence.max_order_quantity<1
+            or type(raw.get("OrdQty")) is not int or not 1<=raw['OrdQty']<=evidence.max_order_quantity):
+            raise LiveAdmissionBlocked("SIGNED_QUANTITY_LIMIT_EXCEEDED")
         try:price=Decimal(str(raw["OvrsDrvtOrdPrc"]))
         except (InvalidOperation,ValueError,TypeError,KeyError) as exc:
             raise LiveAdmissionBlocked("INVALID_PRICE") from exc
@@ -90,3 +92,4 @@ def verify_live_admission(evidence,op,block,journal,*,now=None):
     if state.get("approved_evidence_digest")!=expected:
         raise LiveAdmissionBlocked("SIGNED_OPERATOR_PROOF_DOES_NOT_MATCH_THIS_ORDER")
     return True
+

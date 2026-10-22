@@ -83,6 +83,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             routes={'/health','/v1/control/start','/v1/control/heartbeat',
                 '/v1/control/status','/v1/control/stop','/v1/programgarden/signal',
                 '/v1/programgarden/diagnostics','/v1/programgarden/entry/claim',
+                '/v1/programgarden/entry/execute','/v1/programgarden/execution-status',
                 '/v1/programgarden/order-result','/v1/programgarden/broker-event',
                 '/v1/programgarden/broker-events','/v1/broker/status',
                 '/v1/broker/orderable','/v1/operations/status',
@@ -282,6 +283,8 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 try:
                     from .paper_release import load as load_paper_release
                     consent=load_paper_release()[1]
+                    if consent['entry_owner']!=os.environ.get('WORK15_ENTRY_EXECUTION_OWNER','PROGRAMGARDEN'):
+                        blockers.append('SIGNED_ENTRY_OWNER_MISMATCH')
                     if (not consent['allow_entries'] or consent['model_release_id']!=release_id
                         or consent['model_release_hash']!=release_hash or consent['contract']!=contract):
                         blockers.append('PAPER_OPERATOR_RELEASE_SCOPE_MISMATCH')
@@ -299,6 +302,8 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 broker_evidence_provider=broker['status'],
                 broker_runtime=broker,
                 protective_exit_executor=broker.get('protective_dispatch','NOT_CONNECTED'),
+                entry_execution_owner=os.environ.get('WORK15_ENTRY_EXECUTION_OWNER','PROGRAMGARDEN'),
+                vm_entry_dispatch_enabled=os.environ.get('WORK15_VM_ENTRY_DISPATCH_ENABLED')=='1',
                 automatic_broker_execution=False,
                 real_orders=(broker.get('broker_confirmed_managed_order_count') if runtime else 0)))
     def weekly_competition_trade_status():
@@ -595,6 +600,9 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
 
     @app.post('/v1/programgarden/entry/claim')
     async def pg_entry_claim(body:dict):
+        if os.environ.get('WORK15_ENTRY_EXECUTION_OWNER')=='WORK15_VM':
+            return envelope(dict(status='BLOCKED',blockers=['PROGRAMGARDEN_ENTRY_OWNER_DISABLED'],
+                                 order_authorized=False,transport_attempted=False))
         # A research candidate is never an order release. The actual broker
         # transport remains locked pending the separate user-approved release.
         if set(body)!={'command_id','generation'} or type(body.get('generation')) is not int or body['generation']<1:
@@ -632,8 +640,95 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             reason=str(exc) if str(exc).replace('_','').isalnum() else 'ENTRY_CLAIM_REJECTED'
             return envelope(dict(status='BLOCKED',blockers=[reason],order_authorized=False,real_orders=0))
 
+    @app.get('/v1/programgarden/execution-status')
+    def vm_execution_status(command_id:str=''):
+        import re
+        runtime=app.state.broker_runtime
+        state=None
+        if command_id and not re.fullmatch('[0-9a-f]{64}',command_id):
+            return JSONResponse(envelope(dict(status='BLOCKED',blockers=['COMMAND_ID_INVALID'])),status_code=422)
+        if runtime and runtime.journal and command_id:
+            state=runtime.journal.command_status(command_id)
+            protection=runtime.fill_manager.status() if runtime.fill_manager else {}
+            snap=runtime.snapshot or {}
+            if (state is not None and snap.get('rest_verified') is True
+                and time.monotonic()-runtime.last_poll<=15
+                and protection.get('status')=='CONFIRMED_FILL_PROTECTION_LEVELS_READY'
+                and protection.get('levels',{}).get('command_id')==command_id):
+                state.update(fill_confirmed=True,
+                    confirmed_entry_price=protection['confirmed_entry_price'],
+                    confirmed_open_quantity=protection['position_quantity'],
+                    protection=protection)
+        return envelope(dict(status='VM_EXECUTION_STATUS',execution_owner=os.environ.get(
+            'WORK15_ENTRY_EXECUTION_OWNER','PROGRAMGARDEN'),command=state,
+            deployed_commit=os.environ.get('WORK15_DEPLOYED_COMMIT'),
+            broker_runtime=runtime.status() if runtime else {'status':'NOT_CONNECTED'},
+            entry_deploy_locked=os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')=='1',
+            vm_entry_dispatch_enabled=os.environ.get('WORK15_VM_ENTRY_DISPATCH_ENABLED')=='1',
+            order_authorized=False))
+
+    @app.post('/v1/programgarden/entry/execute')
+    async def vm_entry_execute(body:dict):
+        # Orchestration is not authority. Re-derive and compare the exact
+        # current server plan; never accept a client-supplied price or size.
+        import re
+        required={'command_id','generation','dry_run'}
+        if (set(body)!=required or not re.fullmatch('[0-9a-f]{64}',str(body.get('command_id','')))
+            or type(body.get('generation')) is not int or body['generation']<1
+            or type(body.get('dry_run')) is not bool):
+            return JSONResponse(envelope(dict(status='BLOCKED',blockers=['VM_EXECUTION_FIELDS_INVALID'],
+                                              transport_attempted=False)),status_code=422)
+        if body['dry_run']:
+            return envelope(dict(status='HOLD',reason='VM_EXECUTION_DRY_RUN_NO_TRANSMISSION',
+                command_id=body['command_id'],transport_attempted=False,order_authorized=False,
+                execution_owner=os.environ.get('WORK15_ENTRY_EXECUTION_OWNER','PROGRAMGARDEN')))
+        if mode!='SHADOW':
+            return envelope(dict(status='BLOCKED',blockers=['REPLAY_NEVER_DISPATCH'],
+                                 transport_attempted=False,order_authorized=False))
+        if os.environ.get('WORK15_ENTRY_EXECUTION_OWNER')!='WORK15_VM':
+            return envelope(dict(status='BLOCKED',blockers=['VM_ENTRY_OWNER_NOT_CONFIGURED'],
+                                 transport_attempted=False,order_authorized=False))
+        runtime=app.state.broker_runtime
+        if runtime and runtime.journal:
+            recorded=runtime.journal.command_status(body['command_id'])
+            if recorded is not None:
+                return envelope(dict(recorded,status='VM_ENTRY_ALREADY_RECORDED',
+                                     transport_attempted=False,execution_owner='WORK15_VM'))
+        reasons=[]
+        c=control.status()
+        if os.environ.get('WORK15_ENTRY_DEPLOY_LOCK')=='1':reasons.append('ENTRY_DEPLOY_LOCK_ACTIVE')
+        if os.environ.get('WORK15_VM_ENTRY_DISPATCH_ENABLED')!='1':
+            reasons.append('SEPARATE_VM_DEMO_DISPATCH_APPROVAL_REQUIRED')
+        if not c['workflow_active'] or c['generation']!=body['generation']:
+            reasons.append('PG_LEASE_INACTIVE_OR_STALE')
+        if ledger.circuit():reasons.append('RESEARCH_CIRCUIT_OPEN')
+        if not runtime or not runtime.paper or runtime.status()['status']!='BROKER_EVIDENCE_VERIFIED':
+            reasons.append('BROKER_EVIDENCE_NOT_VERIFIED')
+        if reasons:return envelope(dict(status='BLOCKED',blockers=reasons,transport_attempted=False,
+                                       order_authorized=False,execution_owner='WORK15_VM'))
+        try:
+            with lock:candidate=candidate_from_four_family()
+            if candidate is None:raise ValueError('NO_ORDER_AUTHORIZED_SIGNAL')
+            source_id=candidate.command_id
+            plan=await build_strategy_order_plan(runtime,candidate=candidate)
+            approve_unchanged_strategy_plan(plan,body['command_id'])
+            def current():
+                state=control.status()
+                value=candidate_from_four_family()
+                return (state['workflow_active'] and state['generation']==body['generation']
+                    and not ledger.circuit() and value is not None and value.command_id==source_id)
+            return envelope(await runtime.paper.execute_entry(plan,still_current=current))
+        except (ValueError,ResearchSignalBlocked,JournalBlocked,LiveAdmissionBlocked,
+                TradingLoopBlocked,CanonicalPolicyBlocked,SizingBlocked,PermissionError) as exc:
+            reason=str(exc)
+            return envelope(dict(status='BLOCKED',blockers=[reason if reason.isupper()
+                and reason.replace('_','').isalnum() else 'VM_ENTRY_REJECTED'],
+                transport_attempted=False,order_authorized=False,execution_owner='WORK15_VM'))
+
     @app.post('/v1/programgarden/order-result')
     async def pg_order_result(body:dict):
+        if os.environ.get('WORK15_ENTRY_EXECUTION_OWNER')=='WORK15_VM':
+            return envelope(dict(status='BLOCKED',blockers=['VM_OWNS_ORDER_RESULTS'],order_authorized=False))
         runtime=app.state.broker_runtime
         if set(body)!={'command_id','result'} or runtime is None:
             return JSONResponse(envelope(dict(status='BLOCKED',blockers=['BROKER_ORDER_RESULT_UNAVAILABLE'])),status_code=409)
@@ -830,7 +925,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 result.update(candidate_signal(plan),side=plan.side,limit_price=plan.limit_price)
                 # Preview does not reserve or transmit an order. The subsequent
                 # atomic claim repeats broker, release and duplicate checks.
-                await runtime.paper.prepare(plan)
+                await runtime.paper.prepare(plan,owner=os.environ.get('WORK15_ENTRY_EXECUTION_OWNER','PROGRAMGARDEN'))
                 state=control.status()
                 if not state['workflow_active'] or state['generation']!=result['pg_generation'] or ledger.circuit():
                     return envelope(dict(blocked,reason='CONTROL_CHANGED_DURING_PREFLIGHT'))
@@ -929,4 +1024,5 @@ if __name__=='__main__':
     import uvicorn
     app=create_app(v.assets,v.db,os.environ.get('WORK15_SERVICE_TOKEN',''),v.mode,v.case,v.contract)
     uvicorn.run(app,host='127.0.0.1',port=v.port,access_log=False)
+
 
