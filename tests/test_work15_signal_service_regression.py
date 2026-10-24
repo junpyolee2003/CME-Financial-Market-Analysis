@@ -87,6 +87,24 @@ class SignalServiceRegression(unittest.TestCase):
         self.app.state.ledger.append('snapshot:'+event,'SHADOW',snapshot)
         self.app.state.ledger.append('infer:'+event,'SHADOW',result)
         return event
+    def test_four_family_live_route_is_read_only_and_requires_complete_models(self):
+        result=self.get('/v1/research/four-family/live')
+        self.assertEqual(result.status_code,200,result.text)
+        self.assertEqual(result.json()['model_direction_status'],'UNAVAILABLE')
+        self.assertFalse(result.json()['execution_permitted'])
+        self.assertFalse(result.json()['four_family_live_ready'])
+        self.assertEqual(self.client.get('/v1/research/four-family/live').status_code,401)
+
+    def test_four_family_opt_in_does_not_fall_back_to_price_only(self):
+        self.start()
+        self.seed_inference()
+        with patch.dict(os.environ,{'WORK15_FOUR_FAMILY_LIVE':'1'}):
+            r=self.get('/v1/programgarden/signal')
+        self.assertEqual(r.status_code,200,r.text)
+        self.assertEqual(r.json()['model_direction_status'],'UNAVAILABLE')
+        self.assertIsNone(r.json()['model_direction'])
+        self.assertFalse(r.json()['order_authorized'])
+
     def test_inactive_hold_is_200_and_does_not_trip_circuit(self):
         for _ in range(2):
             r=self.get('/v1/programgarden/signal')
