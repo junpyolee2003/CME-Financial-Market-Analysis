@@ -219,7 +219,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         else:
             x,blockers=shadow_frame(ledger.rows('obs:'),now(),c,contract)
             if blockers:return dict(status='BLOCKED',ready=False,blockers=blockers,mode=mode,event_id=None)
-            at=x.index[0].isoformat();source=dict(kind='LS_DEMO_SHADOW_RECEIPT',actual_mnq=True,contract=x.attrs['contract'],last_completed_bar_at=x.attrs['last_completed_bar_at'],independent=False)
+            at=x.index[0].isoformat();source=dict(kind='LS_DEMO_SHADOW_RECEIPT',actual_mnq=True,contract=x.attrs['contract'],last_completed_bar_at=x.attrs['last_completed_bar_at'],independent=False,input_coverage=x.attrs.get('input_coverage',{}))
         values=safe_json(x.iloc[0].to_dict());event_id=digest(dict(case=case_id,at=at,values=values,mode=mode,model_release_id=release_id,model_release_hash=release_hash))
         payload=dict(event_id=event_id,case_id=case_id,at=at,values=values,source=source,mode=mode,model_release_id=release_id,model_release_hash=release_hash)
         ledger.append('snapshot:'+event_id,mode,payload)
@@ -937,7 +937,8 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             return unavailable
         return dict(model_direction=inferred['model_direction'],
                     model_direction_status='RESEARCH_DIRECTION_AVAILABLE',
-                    model_time=decision_at,direction_signal=inferred['model_direction'])
+                    model_time=decision_at,direction_signal=inferred['model_direction'],
+                    model_input_coverage=source.get('input_coverage'))
 
     @app.get('/v1/programgarden/signal')
     async def programgarden_signal():
