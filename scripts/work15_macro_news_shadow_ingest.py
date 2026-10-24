@@ -32,7 +32,11 @@ def prepare(macro_path, news_path, now):
             return [], dict(status='BLOCKED', reason='MISSING_VERIFIED_MACRO_SERIES',
                 covered_macro_series=sorted(series),missing_macro_series=missing,
                 execution_permitted=False)
-        rows=[v for _,v in macros]
+        # The collector includes audit metadata; only transport-approved
+        # observation fields may enter the strict Work15 API contract.
+        allowed=('kind','source','series','vintage_verified','vintage_date',
+                 'observation_date','revision','value','received_at','available_at')
+        rows=[{k:v[k] for k in allowed if k in v} for _,v in macros]
         report=dict(status='READY_FOR_READONLY_RESEARCH_INGEST',
                     macro_count=len(rows),news_count='EXISTING_NEWS_DAEMON',
                     execution_permitted=False)
