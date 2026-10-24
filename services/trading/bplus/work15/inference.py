@@ -66,8 +66,22 @@ class FrozenModels:
         return np.c_[pt,pp,ev['ev'].predict(z),pp*ev['win']+(1-pp)*ev['loss']]
     def signal(self,case_id,x,p):
         c=self.cases[case_id];x=x.copy();x.attrs['vol_cut']=c.get('vol_cut',0.)
+        # Model *direction* is independent of research order admission.
+        # With short actual history the fitted model can impute missing
+        # indicators, but ATR-based stop/target estimates are unavailable.
+        # Never pass NaN protective levels into the hash-chained journal.
+        if ('atr' not in x or not np.isfinite(float(x['atr'].iloc[-1]))
+            or float(x['atr'].iloc[-1])<=0):
+            return dict(side='HOLD',stop_points=None,target_points=None,
+                        horizon_minutes=int(c['horizon']),gate=float(c['gate']),
+                        execution_permitted=False,reason='ATR_NOT_OBSERVED')
         s=score_signals(p,c['task'],c['gate'],x,c['horizon']) if c['work']=='work13' else make_signal(p,x,c['horizon'],c['task'],c['effective_variant'],c['gate'])
         r=s.iloc[-1]
-        return dict(side={-1:'SHORT',0:'HOLD',1:'LONG'}[int(r.side)],stop_points=float(r.stop),target_points=float(r.target),horizon_minutes=int(r.minutes),gate=float(c['gate']),execution_permitted=False)
+        stop,target=float(r.stop),float(r.target)
+        if (not np.isfinite([stop,target]).all() or stop<=0 or target<=0):
+            return dict(side='HOLD',stop_points=None,target_points=None,
+                        horizon_minutes=int(c['horizon']),gate=float(c['gate']),
+                        execution_permitted=False,reason='PROTECTIVE_LEVEL_NOT_OBSERVED')
+        return dict(side={-1:'SHORT',0:'HOLD',1:'LONG'}[int(r.side)],stop_points=stop,target_points=target,horizon_minutes=int(r.minutes),gate=float(c['gate']),execution_permitted=False)
     def frame_for(self,case_id,count=64):
         ix=pd.to_datetime(self.cases[case_id]['times'][:count],utc=True);return self.golden.reindex(ix)
