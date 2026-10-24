@@ -97,7 +97,7 @@ def main():
         with output.open('a',encoding='utf-8') as stream:
             fcntl.flock(stream,fcntl.LOCK_EX)
             for row in rows:
-                stream.write(json.dumps(row,ensure_ascii=False)+'\\n')
+                stream.write(json.dumps(row,ensure_ascii=False)+'\n')
             stream.flush();os.fsync(stream.fileno())
         os.chmod(output,0o600)
     print(json.dumps(status,ensure_ascii=False))
