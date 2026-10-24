@@ -23,6 +23,28 @@ from .cloud_order_loop import TradingLoopBlocked
 from .canonical_trading_policy import CanonicalPolicyBlocked
 from .dynamic_sizing import SizingBlocked
 
+def binary_model_direction(prediction, task):
+    """Choose LONG/SHORT from an actual frozen-model score, independently of trade gates.
+
+    Never synthesize a direction when model output is absent or non-finite.
+    The selected net model compares learned long/short expected net returns;
+    direction/meta models use the learned direction probability.
+    """
+    p = np.asarray(prediction, dtype=float)
+    columns = {'net': (0, 1), 'triple': (4, 5),
+               'direction': (2, None), 'meta': (2, None)}
+    if task not in columns or p.ndim != 2 or p.shape[0] < 1:
+        raise ValueError('BINARY_MODEL_INPUT_INVALID')
+    long_col, short_col = columns[task]
+    if p.shape[1] <= max(long_col, short_col if short_col is not None else 0):
+        raise ValueError('BINARY_MODEL_SCORE_MISSING')
+    lhs = float(p[-1, long_col])
+    rhs = float(p[-1, short_col]) if short_col is not None else 0.5
+    if not np.isfinite([lhs, rhs]).all():
+        raise ValueError('BINARY_MODEL_SCORE_NONFINITE')
+    return 'LONG' if lhs >= rhs else 'SHORT'
+
+
 def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
     if not token or len(token)<32:raise ValueError('SERVICE_TOKEN_AT_LEAST_32_CHARACTERS_REQUIRED')
     registry_path=os.environ.get('WORK15_MODEL_RELEASE_REGISTRY')
@@ -226,7 +248,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 p=models.predict(snap['case_id'],x)
                 if not np.isfinite(p).all():raise ValueError('NONFINITE_MODEL_RESPONSE')
                 relevant=[dict(path=k,sha256=models.files[k]['sha256']) for k in models.models if ('/'+models.cases[case_id]['fold']+'/') in k]
-                result=dict(case_id=case_id,decision_at=snap['at'],mode=mode,prediction=p[0].tolist(),research_signal=models.signal(case_id,x,p),source=snap['source'],feature_hash=digest(snap['values']),model_version='Work13/14_FROZEN_WFO',model_release_id=release_id,model_release_hash=release_hash,model_hashes=relevant,approved_strategies=0,execution_permitted=False,operational_side='HOLD',operational_quantity=0)
+                result=dict(case_id=case_id,decision_at=snap['at'],mode=mode,prediction=p[0].tolist(),model_direction=binary_model_direction(p,models.cases[case_id]['task']),research_signal=models.signal(case_id,x,p),source=snap['source'],feature_hash=digest(snap['values']),model_version='Work13/14_FROZEN_WFO',model_release_id=release_id,model_release_hash=release_hash,model_hashes=relevant,approved_strategies=0,execution_permitted=False,operational_side='HOLD',operational_quantity=0)
                 ledger.append(key,mode,result)
                 return envelope(dict(status='INFERRED',ready=True,inference_id=event_id,result=result,duplicate=False))
             except Exception as e:
@@ -885,6 +907,38 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             atr*STOP_ATR_MULTIPLE,atr*TARGET_ATR_MULTIPLE,15,
             feature_hash,FOUR_FAMILY_RELEASE_ID,FOUR_FAMILY_RELEASE_HASH)
 
+    def binary_direction_advisory():
+        """Separate model direction from legacy BUY/SELL/HOLD order permission."""
+        unavailable=dict(model_direction=None,model_direction_status='UNAVAILABLE',
+                         model_time=None,direction_signal='HOLD')
+        if mode != 'SHADOW' or ledger.circuit() or app.state.model_release_status != 'ACTIVE':
+            return unavailable
+        inferred=ledger.last('infer:')
+        if not isinstance(inferred,dict):
+            return unavailable
+        source=inferred.get('source')
+        if (inferred.get('case_id')!=case_id
+            or inferred.get('model_release_id')!=release_id
+            or inferred.get('model_release_hash')!=release_hash
+            or inferred.get('mode')!='SHADOW'
+            or inferred.get('execution_permitted') is not False
+            or not isinstance(source,dict)
+            or source.get('kind')!='LS_DEMO_SHADOW_RECEIPT'
+            or source.get('contract')!=contract
+            or source.get('actual_mnq') is not True
+            or inferred.get('model_direction') not in ('LONG','SHORT')):
+            return unavailable
+        try:
+            age=(now()-utc(source['last_completed_bar_at'])).total_seconds()
+            if not 0 <= age <= 120:
+                return unavailable
+            decision_at=utc(inferred['decision_at']).isoformat()
+        except (KeyError,TypeError,ValueError):
+            return unavailable
+        return dict(model_direction=inferred['model_direction'],
+                    model_direction_status='RESEARCH_DIRECTION_AVAILABLE',
+                    model_time=decision_at,direction_signal=inferred['model_direction'])
+
     @app.get('/v1/programgarden/signal')
     async def programgarden_signal():
         return await signal_payload()
@@ -893,8 +947,12 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         # One source of direction and candidate for preview and atomic claim.
         with lock:
             state=control.status()
+            direction_advisory=(binary_direction_advisory() if state['workflow_active']
+                                else dict(model_direction=None,model_direction_status='UNAVAILABLE',
+                                          model_time=None,direction_signal='HOLD'))
             blocked=dict(hold_signal(contract),status='HOLD',side='HOLD',
                 order_authorized=False,execution_permitted=False,
+                **direction_advisory,
                 **majority_research_advisory(),**majority_strategy_input(),
                 weekly_competition=weekly_competition_strategy_policy())
             if ledger.circuit() or not state['workflow_active']:
@@ -904,6 +962,7 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 if candidate is None:
                     return envelope(dict(blocked,reason='FOUR_FAMILY_HOLD'))
                 result=envelope(dict(candidate_signal(candidate),
+                    **direction_advisory,
                     **majority_research_advisory(),**majority_strategy_input(),
                     weekly_competition=weekly_competition_strategy_policy(),
                     status='RESEARCH_SIGNAL',side=candidate.side,
