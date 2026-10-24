@@ -29,7 +29,13 @@ def systemd(unit):
         return r.stdout.strip() if r.returncode == 0 else ""
 
     active, pid = show("ActiveState"), show("MainPID")
-    result = {"active": active or "UNKNOWN", "pid_present": pid.isdigit() and int(pid) > 1}
+    result = {
+        "active": active or "UNKNOWN",
+        "sub_state": show("SubState"),
+        "unit_file_state": show("UnitFileState"),
+        "last_service_result": show("Result"),
+        "pid_present": pid.isdigit() and int(pid) > 1,
+    }
     if not result["pid_present"]:
         return result, {}, []
     path = Path("/proc") / pid
