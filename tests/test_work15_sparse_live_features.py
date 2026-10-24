@@ -56,6 +56,24 @@ class ShortActualHistoryTests(unittest.TestCase):
         self.assertEqual(frame.attrs['input_coverage']['completed_15m_bars'], 1)
         self.assertLess(frame.attrs['input_coverage']['observed_et_dates'], 21)
 
+    def test_pmn_requires_both_news_and_real_pit_macro(self):
+        case = {**CASE, 'group': 'PMN'}
+        obs = bars(15)
+        now = pd.Timestamp(obs[-1]['start_at']) + pd.Timedelta(minutes=1, seconds=20)
+        frame, blockers = shadow_frame(obs, now, case)
+        self.assertIsNone(frame)
+        self.assertEqual(blockers, ['LIVE_NEWS_COVERAGE_MISSING'])
+        at = pd.Timestamp(obs[-1]['start_at'])
+        obs.append(dict(kind='news', channel='FinancialJuice',
+                        message_id='fixture-pmn-1', revision=0,
+                        text='Federal Reserve inflation update',
+                        published_at=(at - pd.Timedelta(minutes=1)).isoformat(),
+                        received_at=at.isoformat(),
+                        available_at=at.isoformat()))
+        frame, blockers = shadow_frame(obs, now, case)
+        self.assertIsNone(frame)
+        self.assertEqual(blockers, ['PIT_MACRO_MISSING:CPIAUCSL'])
+
     def test_partial_minutes_do_not_invent_complete_candles(self):
         obs = bars(4)
         now = pd.Timestamp(obs[-1]['start_at']) + pd.Timedelta(minutes=1, seconds=20)
