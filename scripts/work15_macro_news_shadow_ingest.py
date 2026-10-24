@@ -11,30 +11,47 @@ from pathlib import Path
 import urllib.request
 import pandas as pd
 
-from scripts.work15_macro_news_intake import intake
+from scripts.work15_macro_news_intake import intake, load_records
 from services.trading.bplus.work15.features import SERIES
 
 
 def prepare(macro_path, news_path, now):
-    result = intake(macro_path, news_path, now)
-    if result['status'] != 'PIT_INTAKE_RESEARCH_ONLY':
-        return [], dict(status='BLOCKED',
-                        reason='VERIFIED_MACRO_AND_NEWS_REQUIRED',
-                        covered_macro_series=result.get('covered_macro_series', []),
-                        missing_macro_series=result.get('missing_macro_series', list(SERIES)),
-                        news_count=result.get('news_count', 0),
-                        errors=result.get('errors', [])[:5],
-                        execution_permitted=False)
-    rows = result['verified_observations']
-    # All 11 macro series plus at least one actual news item are mandatory.
-    if len(rows) > 1000:
-        return [], dict(status='BLOCKED', reason='BATCH_LIMIT_EXCEEDED',
-                        execution_permitted=False)
-    return rows, dict(status='READY_FOR_READONLY_RESEARCH_INGEST',
-                      macro_count=result['macro_count'],
-                      news_count=result['news_count'],
-                      execution_permitted=False)
+    """Accept verified macro-only receipts; news already has its own live daemon.
 
+    JSONL macro records must pass Work15's real vintage and receipt validators.
+    The ALFRED *research* cache lacks these assurances and is never relabeled.
+    """
+    if news_path is None:
+        macros, errors = load_records(macro_path, now, 'macro')
+        if errors:
+            return [], dict(status='BLOCKED', reason='UNVERIFIED_MACRO_INPUT',
+                errors=errors[:5], execution_permitted=False)
+        series={v['series'] for _,v in macros}
+        missing=sorted(set(SERIES)-series)
+        if missing:
+            return [], dict(status='BLOCKED', reason='MISSING_VERIFIED_MACRO_SERIES',
+                covered_macro_series=sorted(series),missing_macro_series=missing,
+                execution_permitted=False)
+        rows=[v for _,v in macros]
+        report=dict(status='READY_FOR_READONLY_RESEARCH_INGEST',
+                    macro_count=len(rows),news_count='EXISTING_NEWS_DAEMON',
+                    execution_permitted=False)
+    else:
+        result=intake(macro_path,news_path,now)
+        if result['status']!='PIT_INTAKE_RESEARCH_ONLY':
+            return [],dict(status='BLOCKED',reason='VERIFIED_MACRO_AND_NEWS_REQUIRED',
+                covered_macro_series=result.get('covered_macro_series',[]),
+                missing_macro_series=result.get('missing_macro_series',list(SERIES)),
+                news_count=result.get('news_count',0),
+                errors=result.get('errors',[])[:5],execution_permitted=False)
+        rows=result['verified_observations']
+        report=dict(status='READY_FOR_READONLY_RESEARCH_INGEST',
+                    macro_count=result['macro_count'],
+                    news_count=result['news_count'],execution_permitted=False)
+    if len(rows)>1000:
+        return [],dict(status='BLOCKED',reason='BATCH_LIMIT_EXCEEDED',
+                       execution_permitted=False)
+    return rows,report
 
 def run(macro_path, news_path, now, token, *, dry_run=True):
     rows, report = prepare(macro_path, news_path, now)
@@ -61,11 +78,11 @@ def run(macro_path, news_path, now, token, *, dry_run=True):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--macro-jsonl',required=True)
-    parser.add_argument('--news-jsonl',required=True)
+    parser.add_argument('--news-jsonl',help='Optional: existing news daemon already writes to Work15')
     parser.add_argument('--commit',action='store_true',
                         help='POST validated observations to local SHADOW journal')
     args=parser.parse_args()
-    result=run(Path(args.macro_jsonl),Path(args.news_jsonl),
+    result=run(Path(args.macro_jsonl),Path(args.news_jsonl) if args.news_jsonl else None,
         pd.Timestamp.now(tz='UTC'),os.environ.get('WORK15_SERVICE_TOKEN',''),
         dry_run=not args.commit)
     print(json.dumps(result,ensure_ascii=False))
