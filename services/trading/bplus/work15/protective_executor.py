@@ -66,7 +66,7 @@ class ProtectiveExecutor:
         if not hasattr(sdk_block,"model_dump"):
             raise ProtectiveExecutionBlocked("BROKER_SDK_BLOCK_REQUIRED")
         block=sdk_block.model_dump(mode="python")
-        if block.get("IsuCodeVal")!=action.contract or block.get("OrdQty")!=action.quantity:
+        if block.get("IsuCodeVal")!=action.contract:
             raise ProtectiveExecutionBlocked("CONTRACT_MISMATCH")
         if action.kind=="CANCEL":
             if not action.broker_order_no or block.get("OvrsFutsOrgOrdNo")!=action.broker_order_no:
