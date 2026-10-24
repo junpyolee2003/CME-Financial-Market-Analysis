@@ -1,7 +1,12 @@
 """Binary frozen-model direction: no broker calls or production writes."""
 import unittest
+import tempfile
+from pathlib import Path
 import numpy as np
-from tests.test_work15_signal_service_regression import service_module
+import pandas as pd
+from fastapi.testclient import TestClient
+from services.trading.bplus.work15.ledger import digest
+from tests.test_work15_signal_service_regression import service_module, assets, CASE
 
 
 class BinaryDirectionTests(unittest.TestCase):
@@ -32,6 +37,39 @@ class BinaryDirectionTests(unittest.TestCase):
             with self.subTest(task=task, prediction=str(prediction)):
                 with self.assertRaises(ValueError):
                     self.choose(prediction, task)
+
+
+class BinaryDirectionHttpTests(unittest.TestCase):
+    def test_readonly_binary_direction_survives_legacy_control_stop(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            mod=service_module()
+            app=mod.create_app(assets(root,'binary'),root/'work15_binary.sqlite','t'*40)
+            client=TestClient(app)
+            now=pd.Timestamp.now(tz='UTC').isoformat()
+            fingerprint=digest(app.state.models.manifest)
+            inferred=dict(
+                case_id=CASE,mode='SHADOW',decision_at=now,
+                model_direction='SHORT',model_release_id='legacy',
+                model_release_hash=fingerprint,execution_permitted=False,
+                source=dict(kind='LS_DEMO_SHADOW_RECEIPT',actual_mnq=True,
+                            contract='MNQZ26',last_completed_bar_at=now))
+            try:
+                app.state.ledger.append('infer:binary-fixture','SHADOW',inferred)
+                # No /v1/control/start: legacy Work15 lease intentionally inactive.
+                response=client.get('/v1/programgarden/signal',
+                                    headers={'Authorization':'Bearer '+'t'*40})
+                self.assertEqual(response.status_code,200,response.text)
+                payload=response.json()
+                self.assertEqual(payload['model_direction'],'SHORT')
+                self.assertEqual(payload['model_direction_status'],
+                                 'RESEARCH_DIRECTION_AVAILABLE')
+                self.assertEqual(payload['signal'],'HOLD')
+                self.assertFalse(payload['execution_permitted'])
+                self.assertFalse(payload['order_authorized'])
+            finally:
+                client.close()
+                app.state.ledger.close()
 
 
 if __name__ == '__main__':
