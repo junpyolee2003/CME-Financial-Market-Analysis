@@ -28,6 +28,22 @@ class MacroNewsShadowIngestTests(TestCase):
                 post.assert_not_called()
             self.assertEqual(result['status'],'BLOCKED')
 
+    def test_macro_only_does_not_require_duplicate_news_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            p=Path(folder)/'macro.jsonl'
+            p.write_text('')
+            rows,result=prepare(p,None,pd.Timestamp('2026-10-25T01:00:00Z'))
+            self.assertEqual(rows,[])
+            self.assertEqual(result['reason'],'MISSING_VERIFIED_MACRO_SERIES')
+
+    def test_research_only_alfred_snapshot_is_not_falsely_certified(self):
+        with tempfile.TemporaryDirectory() as folder:
+            p=Path(folder)/'macro.jsonl'
+            p.write_text('{"series":"CPIAUCSL","observed_value":336.298,"work15_macro_vintage_verified":false}\\n')
+            rows,result=prepare(p,None,pd.Timestamp('2026-10-25T01:00:00Z'))
+            self.assertEqual(rows,[])
+            self.assertEqual(result['reason'],'UNVERIFIED_MACRO_INPUT')
+
     def test_dry_run_never_posts_even_with_complete_input(self):
         rows=[{'kind':'macro','series':'CPIAUCSL'}, {'kind':'news'}]
         with patch('scripts.work15_macro_news_shadow_ingest.prepare',
