@@ -128,6 +128,42 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             ledger.trip('INTERNAL_SERVICE_ERROR');return audited(JSONResponse(envelope(dict(status='BLOCKED',blockers=['INTERNAL_SERVICE_ERROR'])),status_code=503))
     @app.get('/health',response_model=SafeResponse)
     def health():return envelope(dict(status='READY' if not ledger.circuit() else 'BLOCKED',ready=not bool(ledger.circuit()),mode=mode,case_id=case_id,uptime_seconds=time.monotonic()-boot,circuit=ledger.circuit(),journal=ledger.verify(),model_manifest_hash=digest(models.manifest),auto_shadow_enabled=mode=='SHADOW',auto_shadow_ticks=app.state.auto_ticks,auto_shadow_status=app.state.auto_status,real_orders=0))
+    def live_four_family_direction():
+        """Read-only four frozen-model inference from real, complete inputs.
+
+        No broker authorization, no substitute macro/news, no replay fallback.
+        A missing group yields UNAVAILABLE rather than a price-only vote.
+        """
+        from .four_family_live import resolve_cases,predict_four_families
+        unavailable=dict(model_direction=None,model_direction_status='UNAVAILABLE',
+            direction_signal='HOLD',four_family_live_ready=False)
+        if mode!='SHADOW' or ledger.circuit() or app.state.model_release_status!='ACTIVE':
+            return dict(unavailable,blockers=['MODEL_RELEASE_OR_CIRCUIT_UNAVAILABLE'])
+        try:
+            cases=resolve_cases(models.cases)
+            observations=ledger.rows('obs:')
+            at=now()
+            frames={}
+            for family,cid in cases.items():
+                frame,blockers=shadow_frame(observations,at,models.cases[cid],contract)
+                if blockers:
+                    return dict(unavailable,blockers=[family+':'+b for b in blockers])
+                frames[family]=frame
+            result=predict_four_families(models,frames)
+            if result['execution_permitted'] is not False:
+                return dict(unavailable,blockers=['INFERENCE_POLICY_INVALID'])
+            return dict(result,four_family_live_ready=True,
+                model_time=result['decision_at'])
+        except (ValueError,KeyError,TypeError,IndexError,AttributeError) as exc:
+            return dict(unavailable,blockers=['FOUR_FAMILY_INPUT_OR_MODEL_ERROR'],
+                error_class=type(exc).__name__)
+
+    @app.get('/v1/research/four-family/live',response_model=SafeResponse)
+    def four_family_live_status():
+        with lock:
+            return envelope(dict(status='FOUR_FAMILY_LIVE_RESEARCH',
+                ready=False,**live_four_family_direction(),real_orders=0))
+
     @app.get('/v1/research/four-family',response_model=SafeResponse)
     def four_family_research_status():
         # Read-only, independently published research. Never promote this
@@ -951,7 +987,11 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             # Read-only model direction must not depend on the *legacy* Work15
             # control lease. The new ProgramGarden project owns its own run
             # state and broker order gates; this API never grants order release.
-            direction_advisory=binary_direction_advisory()
+            # Opt-in only after the real price, PIT macro and news providers
+            # have all been installed. Do not silently fall back to P-only.
+            direction_advisory=(live_four_family_direction()
+                if os.environ.get('WORK15_FOUR_FAMILY_LIVE')=='1'
+                else binary_direction_advisory())
             blocked=dict(hold_signal(contract),status='HOLD',side='HOLD',
                 order_authorized=False,execution_permitted=False,
                 **direction_advisory,
