@@ -43,7 +43,9 @@ class ShortActualHistoryTests(unittest.TestCase):
         self.assertEqual(frame.attrs['input_coverage']['observed_et_dates'], 1)
         self.assertTrue(np.isfinite(float(frame.iloc[0]['close'])))
         self.assertTrue(pd.isna(frame.iloc[0]['m15_atr']))
-        self.assertTrue(pd.isna(frame.iloc[0]['own_vol20']))
+        for key in ('own_ret1','own_ret5','own_vol20','own_trend20','regime_id'):
+            self.assertIn(key, frame.columns)
+            self.assertTrue(pd.isna(frame.iloc[0][key]), key)
         self.assertTrue(pd.isna(frame.iloc[0]['atr']))
 
     def test_short_15m_history_no_long_warmup_blocker(self):
