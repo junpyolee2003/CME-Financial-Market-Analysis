@@ -79,6 +79,13 @@ def sparse_minute_features(z):
         x['m15_'+name]=np.nan
     x['d_trend20']=np.nan
     x['d_vol20']=np.nan
+    # The ordinary full-history path publishes the five own_* fields.
+    # Keep exactly the same schema with unavailable real-history statistics
+    # explicitly missing, allowing the frozen model's fitted imputer to run.
+    for name in ('own_ret1','own_ret5','own_vol20','own_trend20'):
+        x[name]=np.nan
+    # This coverage metric is computable from genuine received bars.
+    x['own_observed_minutes']=np.nan
     x['source_date']=None
     x['daily_available_at']=pd.NaT
     x['regime']='UNKNOWN'
@@ -143,7 +150,11 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
         if name in ('news_receipt_causal','gold_scoring_used_as_model_features','coverage_state'):
             continue
         x[name]=value
-    x['regime_id']=((x.own_trend20.abs()>.02).astype(int)+2*(x.own_vol20>.015).astype(int))
+    # Unknown daily trend/volatility does not imply a flat/low-vol regime.
+    # Keep regime_id missing rather than inventing regime 0 for short history.
+    daily_ready=x['own_trend20'].notna() & x['own_vol20'].notna()
+    regime=((x['own_trend20'].abs()>.02).astype(int)+2*(x['own_vol20']>.015).astype(int))
+    x['regime_id']=regime.where(daily_ready,np.nan)
     # Both PM and PMN_core require the same PIT-verified ALFRED macro family.
     # Never fill missing macro inputs with historical golden or current revised values.
     if c['group'] in ('PM','PMN_core'):
