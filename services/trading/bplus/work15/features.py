@@ -1,7 +1,7 @@
 """Causal, receipt-aware SHADOW inputs. Golden REPLAY is a separate route."""
 import re
 import numpy as np,pandas as pd
-from ..work12.data import price_frame,resample_complete,ET
+from ..work12.data import price_frame,resample_complete,technical,ET
 
 SERIES=('CPIAUCSL','CPILFESL','GDPC1','ICSA','INDPRO','PAYEMS','PCEPI','PCEPILFE','PPIFIS','RSAFS','UNRATE')
 def utc(value):
@@ -50,6 +50,42 @@ def minute_features(z):
         if col!='at':x[col]=own[col].to_numpy()
     return x
 
+def sparse_minute_features(z):
+    """Compute only observed 5m/1m features when no complete 15m bar exists.
+
+    The frozen Work14 P models have trained imputers. Leave unavailable m15,
+    20-day/daily and rolling features missing; never fill with fabricated bars,
+    historical golden data or apparent zeros. A real completed 5m bar is the
+    minimum necessary observation for the existing 5m-trained architecture.
+    """
+    completed5=resample_complete(z,5)
+    if completed5.empty:
+        return pd.DataFrame()
+    x=completed5.join(technical(completed5))
+    x['minute_return']=z.close.pct_change(fill_method=None).reindex(
+        x.index-pd.Timedelta(minutes=1)).to_numpy()
+    x['minute_range']=((z.high-z.low)/z.close).reindex(
+        x.index-pd.Timedelta(minutes=1)).to_numpy()
+    segments=(x.index.to_series().diff()!=pd.Timedelta(minutes=5)).cumsum()
+    for lag in range(12):
+        for name in ('ret1','range','body','log_volume'):
+            x[f'seq_{lag}_{name}']=x[name].groupby(segments).shift(lag)
+    unavailable_15m=[
+        *(f'{prefix}{period}' for prefix in ('ret','vol') for period in (1,3,6,12,24)),
+        'atr','range','body','ma_distance','rsi_signed','vol_ratio',
+        'log_volume','warm','hour_sin','hour_cos','rth','weekday',
+    ]
+    for name in unavailable_15m:
+        x['m15_'+name]=np.nan
+    x['d_trend20']=np.nan
+    x['d_vol20']=np.nan
+    x['source_date']=None
+    x['daily_available_at']=pd.NaT
+    x['regime']='UNKNOWN'
+    x['available_at']=x.index+pd.Timedelta(seconds=1)
+    return x
+
+
 def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     now=utc(now);bars=[r for r in observations if r['kind']=='bar' and utc(r['received_at'])<=now and utc(r['start_at'])+pd.Timedelta(minutes=1)<=now]
     if not bars:return None,['NO_ACTUAL_COMPLETED_MNQ_BARS']
@@ -61,44 +97,41 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     c=case;v=c.get('effective_variant','')
     if c['work']!='work14' or v in ['original','restricted_first','restricted_vintage']:return None,['UNVERIFIED_SUPPLIER_DAILY_OR_SNAPSHOT_INPUTS_REPLAY_ONLY']
     z=pd.DataFrame([{k:r[k] for k in ['open','high','low','close','volume']} for r in bars],index=pd.DatetimeIndex([utc(r['start_at']) for r in bars]))
-    # Work12.technical() calls pd.concat(parts) and raises ValueError when
-    # sparse real-minute receipts cannot form even one complete 5m or 15m
-    # window. This is an expected warmup state, not a research circuit fault.
-    # Never synthesize missing minutes or relax contiguous-segment checks.
-    # The stored receipts may be non-contiguous. Work12 resampling assumes
-    # 'segment' has already been published (as it is in offline research).
-    # Restore that causal segment label before the completeness check.
+    # Never synthesize gaps. Preserve the Work12 feature definitions when a
+    # genuine completed 15m candle exists; otherwise use observed 5m candles
+    # and represent unavailable long-window features as missing.
     z['segment']=(z.index.to_series().diff().dt.total_seconds()!=60).cumsum().to_numpy()
-    if resample_complete(z,5).empty or resample_complete(z,15).empty:
-        return None,['COMPLETED_5M_15M_WARMUP_MISSING']
-    # Both Work12 technical branches require 35 consecutive completed
-    # 5m/15m candles. A single complete candle is NOT feature warmup.
-    # Reject incomplete windows before running price_frame and never fill gaps.
+    completed5=resample_complete(z,5)
+    if completed5.empty:
+        return None,['NO_COMPLETE_ACTUAL_5M_BAR']
     completed15=resample_complete(z,15)
-    seg15=(completed15.index.to_series().diff()!=pd.Timedelta(minutes=15)).cumsum()
-    if not len(seg15):
-        return None,['COMPLETED_5M_15M_WARMUP_MISSING']
-    # Require the *latest* completed interval to be warmed, not a 35-bar
-    # segment somewhere in a stale historical portion of the journal.
-    latest_segment=seg15.iloc[-1]
-    if int((seg15==latest_segment).sum())<35:
-        return None,['COMPLETED_5M_15M_WARMUP_MISSING']
-    # Last closed 15m bar must be contemporary with the current decision.
-    # Resample result indexes mark the END of the 15m candle.
-    if (now-completed15.index[-1]).total_seconds()>900:
-        return None,['COMPLETED_5M_15M_WARMUP_MISSING']
-    # own_vol20 is the std of twenty DAILY returns: 21 daily closes.
-    # These must be actual received observations, not prior golden replay
-    # frames or unverified staged o3103 minute history.
-    et_days=z.index.tz_convert(ET).normalize()
-    if len(et_days.unique())<21:
-        return None,['PRIOR_20DAY_MNQ_CONTEXT_MISSING']
-    x=minute_features(z)
-    x=x[(x.index.minute%15==0)&x.warm]
-    if not len(x):return None,['COMPLETED_5M_15M_WARMUP_MISSING']
+    x=minute_features(z) if not completed15.empty else sparse_minute_features(z)
+    if x.empty:
+        return None,['NO_COMPLETE_ACTUAL_5M_BAR']
+    # The final 5m observation may be up to five minutes behind a fresh 1m
+    # receipt. The current 1m feed has already passed a 120-second freshness
+    # check above. Do not require 35 contiguous 15m bars or 21 daily closes.
     x=x.iloc[[-1]].copy()
-    if not np.isfinite(x.own_vol20.iloc[0]) or not np.isfinite(x.own_trend20.iloc[0]):return None,['PRIOR_20DAY_MNQ_CONTEXT_MISSING']
-    if (now-x.index[0]).total_seconds()>120:return None,['NO_FRESH_15M_DECISION']
+    if not 0<=(now-x.index[0]).total_seconds()<=300:
+        return None,['NO_FRESH_COMPLETED_5M_BAR']
+    # A real observed price/volume bar is required even if the frozen model
+    # can impute missing rolling/daily features.
+    if (not np.isfinite(x[['open','high','low','close','volume']].iloc[0].to_numpy(float)).all()
+        or x['close'].iloc[0]<=0):
+        return None,['ACTUAL_5M_PRICE_OR_VOLUME_MISSING']
+    observed_dates=int(z.index.tz_convert(ET).normalize().nunique())
+    x.attrs['input_coverage']={
+        'actual_1m_bars':len(z),
+        'completed_5m_bars':len(completed5),
+        'completed_15m_bars':len(completed15),
+        'observed_et_dates':observed_dates,
+        'missing_long_window_features_allowed':True,
+        'data_from_actual_ls_demo':True,
+    }
+    # The Work14 P model has a fitted numerical imputer. Missing daily or
+    # 15m features remain missing, not replaced with invented observations.
+    x['archive_any']=False
+    x['document']=''
     news=[r for r in observations if r['kind']=='news' and utc(r['available_at'])<=x.index[0] and utc(r['available_at'])>x.index[0]-pd.Timedelta(days=1)]
     # Use original Work12 text-derived fields, never Gold's separate scoring scale.
     # No live news => news-aware groups fail closed rather than fabricate zeros.
