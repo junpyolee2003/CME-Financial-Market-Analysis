@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 test "$(git branch --show-current)" = "work15-programgarden-model-inference-20261018"
 PY="${WORK15_PYTHON:-.venv-work15/bin/python}"
 "$PY" -m compileall -q services/trading/bplus/work15
-"$PY" -m unittest -q tests.test_work15_binary_direction tests.test_work15_sparse_live_features tests.test_work15_four_family_live tests.test_work15_research_order_bridge tests.test_work15_protective_executor tests.test_work15_market_evidence_status
+"$PY" -m unittest -q tests.test_work15_binary_direction tests.test_work15_sparse_live_features tests.test_work15_four_family_live tests.test_work15_macro_news_shadow_ingest tests.test_work15_research_order_bridge tests.test_work15_protective_executor tests.test_work15_market_evidence_status
 sudo -n systemctl restart work15-ai.service
 systemctl is-active --quiet work15-ai.service
 echo "WORK15_AI_API_DEPLOYED=YES"
