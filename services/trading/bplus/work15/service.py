@@ -947,9 +947,10 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         # One source of direction and candidate for preview and atomic claim.
         with lock:
             state=control.status()
-            direction_advisory=(binary_direction_advisory() if state['workflow_active']
-                                else dict(model_direction=None,model_direction_status='UNAVAILABLE',
-                                          model_time=None,direction_signal='HOLD'))
+            # Read-only model direction must not depend on the *legacy* Work15
+            # control lease. The new ProgramGarden project owns its own run
+            # state and broker order gates; this API never grants order release.
+            direction_advisory=binary_direction_advisory()
             blocked=dict(hold_signal(contract),status='HOLD',side='HOLD',
                 order_authorized=False,execution_permitted=False,
                 **direction_advisory,
