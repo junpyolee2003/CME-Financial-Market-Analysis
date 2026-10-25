@@ -77,6 +77,27 @@ def dual_clock(frame, contract, received_at):
         raise ValueError('OVC_DELAYED_OR_FUTURE')
     return exchange
 
+def research_clock_assessment(frame, contract):
+    """Classify dual-clock agreement for inference-only intake.
+
+    A one-second difference within the same UTC minute may be tolerated by
+    research consumers. This function does NOT return an attested timestamp,
+    does NOT certify an OVC minute, and must not feed the primary observation
+    or broker-order admission path.
+    """
+    delta=clock_disagreement_delta(frame, contract)
+    boundary=clock_disagreement_boundary(frame, contract)
+    if delta is None:
+        return dict(research_usable=False, reason='OVC_CLOCK_UNRESOLVED',
+                    provider_clock_verified=False, execution_permitted=False)
+    acceptable=(abs(delta)<=1 and boundary in ('EXACT','SAME_MINUTE_SKEW'))
+    return dict(research_usable=acceptable,
+                reason=('OVC_RESEARCH_CLOCK_ACCEPTED' if acceptable
+                        else 'OVC_RESEARCH_CLOCK_REJECTED'),
+                clock_delta_seconds=delta, clock_boundary=boundary,
+                provider_clock_verified=False, execution_permitted=False)
+
+
 def validate_master(block, contract, received_at, now, *, require_entry_window=True):
     """Exact listed contract, not a continuous/front-month or inferred roll."""
     if not re.fullmatch(r'MNQ[HMUZ]\d{2}',contract):raise ValueError('EXACT_MNQ_REQUIRED')
