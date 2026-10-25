@@ -232,7 +232,10 @@ async def run(contract="MNQZ26"):
                         # strict LS_DEMO observation API or to broker admission.
                         research_candidate=research_d.candidate(end,stamp)
                         if research_candidate.get('status')=='UNCERTIFIED_CANDIDATE':
-                            staged=stage_research_minute(research_candidate)
+                            try:
+                                staged=stage_research_minute(research_candidate)
+                            except (OSError,sqlite3.Error,ValueError,KeyError,TypeError):
+                                staged={"status":"RESEARCH_MINUTE_STORAGE_FAILED","execution_permitted":False}
                             print(json.dumps({"event":"RESEARCH_MINUTE",**staged}),flush=True)
                         if r.get("status")=="UNCERTIFIED_CANDIDATE":
                             rechecks={t for t in rechecks if not t.done()}
