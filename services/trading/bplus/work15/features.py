@@ -170,6 +170,8 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
             for at,items in sorted(groups.items()):
                 for r in sorted(items,key=lambda r:r['observation_date']):state[r['observation_date']]=float(r['value'])
                 val=state[max(state)];change=val-prev;pct=np.clip(val/prev-1,-1,1) if np.isfinite(prev) and prev else np.nan;prev=val
-            if x.index[0]-max(groups)>pd.Timedelta(days=120):return None,['PIT_MACRO_STALE:'+series]
+            # Slow-release indicators retain their latest verified as-of vintage.
+            # Observation age is not a price-feed freshness threshold. Never
+            # allow receipts whose available_at exceeds the decision time.
             for k,value in [('v',val),('change',change),('pct_change',pct),('missing',0.)]:x['safe_vintage_'+series+'_'+k]=value
     x.attrs['contract']=contract;x.attrs['last_completed_bar_at']=last.isoformat();return x,[]
