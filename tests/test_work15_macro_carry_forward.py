@@ -51,6 +51,7 @@ def test_frozen_work13_daily_columns_are_explicitly_missing():
     bars = pd.DataFrame({"open":np.full(10,100.0),"high":np.full(10,100.25),
                          "low":np.full(10,99.75),"close":np.full(10,100.0),
                          "volume":np.full(10,10.0)}, index=idx)
+    bars["segment"]=1
     frame=sparse_minute_features(bars)
     assert not frame.empty
     assert all(column in frame.columns for column in DAILY_FEATURES)
