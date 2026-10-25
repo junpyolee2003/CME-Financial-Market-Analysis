@@ -22,9 +22,14 @@ class FourFamilyVotesTests(unittest.TestCase):
         self.assertEqual(r["model_direction"], "LONG")
         self.assertEqual(r["rule"], "FOUR_FAMILY_SCORE_TIEBREAK")
 
-    def test_unresolved_tie_rejected(self):
-        with self.assertRaisesRegex(ValueError, "FOUR_FAMILY_TIE_UNRESOLVED"):
-            vote_from_scores(dict(P=[1, 0], PN=[1, 0], PM=[0, 1], PMN=[0, 1]))
+    def test_exact_tie_resolves_by_p_priority(self):
+        result = vote_from_scores(dict(P=[1, 0], PN=[1, 0], PM=[0, 1], PMN=[0, 1]))
+        self.assertEqual(result["model_direction"], "LONG")
+        self.assertEqual(result["rule"], "FOUR_FAMILY_P_PRIORITY_TIEBREAK")
+
+    def test_exact_member_tie_is_binary(self):
+        result = vote_from_scores(dict(P=[1, 1], PN=[2, 1], PM=[2, 1], PMN=[0, 1]))
+        self.assertEqual(result["votes"]["P"], "LONG")
 
     def test_missing_or_nonfinite_rejected(self):
         with self.assertRaises(ValueError):
@@ -37,9 +42,9 @@ class FourFamilyVotesTests(unittest.TestCase):
         class Fake:
             def __init__(self):
                 self.cases = {
-                    f"w14_2025H2_linear_{f}_h240_net_selected":
-                        dict(work="work14", fold="2025H2", group=f,
-                             horizon=240, task="net", variant="selected")
+                    f"w13_2025H2_linear_{f}_h240":
+                        dict(work="work13", fold="2025H2", group=f,
+                             horizon=240, task="meta", algorithm="linear")
                     for f in FAMILIES
                 }
                 self.invoked = []
