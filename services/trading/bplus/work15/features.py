@@ -102,7 +102,9 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     last=utc(bars[-1]['start_at'])+pd.Timedelta(minutes=1)
     if (now-last).total_seconds()>120:return None,['STALE_MNQ_DATA']
     c=case;v=c.get('effective_variant','')
-    if c['work']!='work14' or v in ['original','restricted_first','restricted_vintage']:return None,['UNVERIFIED_SUPPLIER_DAILY_OR_SNAPSHOT_INPUTS_REPLAY_ONLY']
+    if (c['work'] not in ('work13','work14') or
+        (c['work']=='work14' and v in ['original','restricted_first','restricted_vintage'])):
+        return None,['UNVERIFIED_SUPPLIER_DAILY_OR_SNAPSHOT_INPUTS_REPLAY_ONLY']
     z=pd.DataFrame([{k:r[k] for k in ['open','high','low','close','volume']} for r in bars],index=pd.DatetimeIndex([utc(r['start_at']) for r in bars]))
     # Never synthesize gaps. Preserve the Work12 feature definitions when a
     # genuine completed 15m candle exists; otherwise use observed 5m candles
