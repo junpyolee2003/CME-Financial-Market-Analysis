@@ -21,7 +21,7 @@ from services.trading.bplus.work15.chart_source import stage_chart_page
 from services.trading.bplus.work15.market_evidence_bridge import stage_market_match
 from services.trading.ls_mnq_ws_probe import read_demo_credentials,read_demo_token,subscription,DEMO_WS_URL
 from services.trading.bplus.minute_diagnostics import MinuteDiagnostics
-from services.trading.bplus.work15.ovc_primary import observation,ObservationOutbox
+from services.trading.bplus.work15.ovc_primary import observation,ObservationOutbox,research_clock_assessment
 from services.trading.bplus.work15.shared_demo_token import publish,token_path,consume
 
 log=logging.getLogger("work15.Receiver")
@@ -192,6 +192,14 @@ async def run(contract="MNQZ26"):
                                 if outcome["status"]=="REJECTED" and stamp.timestamp()-last_rejection_log>=10:
                                     log.warning("trade quarantined: %s",outcome["reason"])
                                     if outcome["reason"]=="OVC_EXCHANGE_KOREA_CLOCK_DISAGREEMENT":
+                                        # Allow same-minute +/-1s as research evidence only.
+                                        # Never alter MinuteDiagnostics or primary receipt admission.
+                                        assessment=research_clock_assessment(frame,contract)
+                                        if assessment["research_usable"]:
+                                            print(json.dumps({"event":"OVC_RESEARCH_CLOCK_TOLERATED",
+                                                "contract":contract,
+                                                "received_at":stamp.isoformat(),
+                                                **assessment}),flush=True)
                                         # Print an aggregate immediately, before a socket reconnect
                                         # resets MinuteDiagnostics and erases in-memory evidence.
                                         bucket=stamp.replace(second=0,microsecond=0)
