@@ -4,6 +4,16 @@ import numpy as np,pandas as pd
 from ..work12.data import price_frame,resample_complete,technical,ET
 
 SERIES=('CPIAUCSL','CPILFESL','GDPC1','ICSA','INDPRO','PAYEMS','PCEPI','PCEPILFE','PPIFIS','RSAFS','UNRATE')
+# Historical daily OHLCV features were part of the frozen Work13 training
+# schema. The live source supplies no verified long-run daily candles yet:
+# expose missing values, never synthetic daily returns or technicals.
+DAILY_FEATURES=tuple(
+    ['d_ret'+str(n) for n in (1,3,5,10,20,60,120)]
+    + [f'd_{kind}{n}' for n in (5,20,60) for kind in ('vol','trend')]
+    + ['d_atr','d_range','d_volume','d_support_distance',
+       'd_resistance_distance','d_close']
+)
+
 def utc(value):
     t=pd.Timestamp(value)
     if t.tzinfo is None:raise ValueError('TIMEZONE_REQUIRED')
@@ -86,6 +96,8 @@ def sparse_minute_features(z):
         x[name]=np.nan
     # This coverage metric is computable from genuine received bars.
     x['own_observed_minutes']=np.nan
+    for name in DAILY_FEATURES:
+        x[name]=np.nan
     x['source_date']=None
     x['daily_available_at']=pd.NaT
     x['regime']='UNKNOWN'
@@ -147,6 +159,9 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26',*,reference_on
     # receipt. The current 1m feed has already passed a 120-second freshness
     # check above. Do not require 35 contiguous 15m bars or 21 daily closes.
     x=x.iloc[[-1]].copy()
+    for name in DAILY_FEATURES:
+        if name not in x.columns:
+            x[name]=np.nan
     if not reference_only and not 0<=(now-x.index[0]).total_seconds()<=300:
         return None,['NO_FRESH_COMPLETED_5M_BAR']
     # A real observed price/volume bar is required even if the frozen model
