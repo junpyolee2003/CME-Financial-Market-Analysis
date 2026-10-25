@@ -11,7 +11,7 @@ class DirectionOnlyEndpointTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
             mod=service_module()
-            app=mod.create_app(assets(root,'direction'),root/'ledger.sqlite','t'*40)
+            app=mod.create_app(assets(root,'direction'),root/'work15_direction_only.sqlite','t'*40)
             client=TestClient(app)
             try:
                 app.state.ledger.trip('INTERNAL_SERVICE_ERROR')
