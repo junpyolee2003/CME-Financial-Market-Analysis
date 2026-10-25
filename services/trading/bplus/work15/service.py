@@ -128,47 +128,69 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             ledger.trip('INTERNAL_SERVICE_ERROR');return audited(JSONResponse(envelope(dict(status='BLOCKED',blockers=['INTERNAL_SERVICE_ERROR'])),status_code=503))
     @app.get('/health',response_model=SafeResponse)
     def health():return envelope(dict(status='READY' if not ledger.circuit() else 'BLOCKED',ready=not bool(ledger.circuit()),mode=mode,case_id=case_id,uptime_seconds=time.monotonic()-boot,circuit=ledger.circuit(),journal=ledger.verify(),model_manifest_hash=digest(models.manifest),auto_shadow_enabled=mode=='SHADOW',auto_shadow_ticks=app.state.auto_ticks,auto_shadow_status=app.state.auto_status,real_orders=0))
-    def live_four_family_direction():
-        """Read-only four frozen-model inference from real, complete inputs.
+    # The direction API never invokes a broker, order candidate or order gate.
+    from .direction_cache import load as load_direction, save as save_direction
+    direction_cache_path=Path(db).parent/'work15_last_valid_direction.json'
+    app.state.direction_last_seen=None
+    app.state.direction_status='WAITING_FOR_REAL_INPUTS'
 
-        No broker authorization, no substitute macro/news, no replay fallback.
-        A missing group yields UNAVAILABLE rather than a price-only vote.
+    def live_four_family_direction():
+        """Current four-model inference, or the last genuinely inferred vote.
+
+        Saved decisions retain their original decision_at and computed_at.
+        On an input gap return STALE_LAST_VALID, not a newly minted signal.
         """
         from .four_family_live import resolve_cases,predict_four_families
         unavailable=dict(model_direction=None,model_direction_status='UNAVAILABLE',
             direction_signal='HOLD',four_family_live_ready=False)
-        # Direction-only research is independent of broker order/circuit state.
-        # No orders are eligible from this route; require actual causal inputs.
+        cached=load_direction(direction_cache_path,model_hash=release_hash,contract=contract)
         if mode!='SHADOW':
             return dict(unavailable,blockers=['DIRECTION_MODE_UNAVAILABLE'])
+        blocker=[]
         try:
             cases=resolve_cases(models.cases)
             observations=ledger.rows('obs:')
             at=now()
             frames={}
             for family,cid in cases.items():
-                frame,blockers=shadow_frame(observations,at,models.cases[cid],contract)
-                if blockers:
-                    return dict(unavailable,blockers=[family+':'+b for b in blockers])
+                frame,issues=shadow_frame(observations,at,models.cases[cid],contract)
+                if issues:
+                    blocker=[family+':'+x for x in issues]
+                    break
                 frames[family]=frame
-            result=predict_four_families(models,frames)
-            if result['execution_permitted'] is not False:
-                return dict(unavailable,blockers=['INFERENCE_POLICY_INVALID'])
-            return dict(result,four_family_live_ready=True,
-                model_time=result['decision_at'])
-        except (ValueError,KeyError,TypeError,IndexError,AttributeError) as exc:
-            return dict(unavailable,blockers=['FOUR_FAMILY_INPUT_OR_MODEL_ERROR'],
-                error_class=type(exc).__name__)
+            if not blocker:
+                decision_time=frames['P'].index[-1].isoformat()
+                if cached and cached['model_time']==decision_time:
+                    return dict(cached,status='DIRECTION_AVAILABLE',ready=True,
+                                prediction_fresh=True,source='LAST_COMPUTED_SAME_BAR',
+                                four_family_live_ready=True)
+                result=predict_four_families(models,frames)
+                if result.get('model_direction') not in ('LONG','SHORT') or result.get('execution_permitted') is not False:
+                    blocker=['INFERENCE_RESULT_INVALID']
+                else:
+                    computed=now().isoformat()
+                    record=dict(result,model_time=result['decision_at'],computed_at=computed,
+                        contract=contract,model_hash=release_hash,
+                        four_family_live_ready=True)
+                    save_direction(direction_cache_path,record)
+                    app.state.direction_status='DIRECTION_UPDATED'
+                    app.state.direction_last_seen=decision_time
+                    return dict(record,status='DIRECTION_AVAILABLE',ready=True,
+                                prediction_fresh=True,source='NEW_MODEL_INFERENCE')
+        except (ValueError,KeyError,TypeError,IndexError,AttributeError,OSError) as exc:
+            blocker=['FOUR_FAMILY_INPUT_OR_MODEL_ERROR:'+type(exc).__name__]
+        if cached:
+            return dict(cached,status='DIRECTION_CACHED',ready=True,
+                        prediction_fresh=False,source='LAST_VALID_MODEL_DIRECTION',
+                        model_direction_status='LAST_VALID_DIRECTION_STALE',
+                        blockers=blocker, four_family_live_ready=False)
+        return dict(unavailable,status='DIRECTION_UNAVAILABLE',ready=False,blockers=blocker)
 
     @app.get('/v1/programgarden/direction',response_model=SafeResponse)
     def programgarden_direction_only():
-        """Model output only. No order candidate, broker, lease or sizing work."""
+        """Authenticated signal-only API; never touches order/broker state."""
         with lock:
-            direction=live_four_family_direction()
-            return envelope(dict(
-                status='DIRECTION_AVAILABLE' if direction.get('four_family_live_ready') else 'DIRECTION_UNAVAILABLE',
-                ready=bool(direction.get('four_family_live_ready')),
-                **direction))
+            return envelope(live_four_family_direction())
 
     @app.get('/v1/research/four-family/live',response_model=SafeResponse)
     def four_family_live_status():
