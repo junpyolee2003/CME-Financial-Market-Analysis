@@ -137,8 +137,10 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         from .four_family_live import resolve_cases,predict_four_families
         unavailable=dict(model_direction=None,model_direction_status='UNAVAILABLE',
             direction_signal='HOLD',four_family_live_ready=False)
-        if mode!='SHADOW' or ledger.circuit() or app.state.model_release_status!='ACTIVE':
-            return dict(unavailable,blockers=['MODEL_RELEASE_OR_CIRCUIT_UNAVAILABLE'])
+        # Direction-only research is independent of broker order/circuit state.
+        # No orders are eligible from this route; require actual causal inputs.
+        if mode!='SHADOW':
+            return dict(unavailable,blockers=['DIRECTION_MODE_UNAVAILABLE'])
         try:
             cases=resolve_cases(models.cases)
             observations=ledger.rows('obs:')
@@ -157,6 +159,16 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
         except (ValueError,KeyError,TypeError,IndexError,AttributeError) as exc:
             return dict(unavailable,blockers=['FOUR_FAMILY_INPUT_OR_MODEL_ERROR'],
                 error_class=type(exc).__name__)
+
+    @app.get('/v1/programgarden/direction',response_model=SafeResponse)
+    def programgarden_direction_only():
+        """Model output only. No order candidate, broker, lease or sizing work."""
+        with lock:
+            direction=live_four_family_direction()
+            return envelope(dict(
+                status='DIRECTION_AVAILABLE' if direction.get('four_family_live_ready') else 'DIRECTION_UNAVAILABLE',
+                ready=bool(direction.get('four_family_live_ready')),
+                **direction))
 
     @app.get('/v1/research/four-family/live',response_model=SafeResponse)
     def four_family_live_status():
