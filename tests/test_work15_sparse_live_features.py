@@ -74,6 +74,37 @@ class ShortActualHistoryTests(unittest.TestCase):
         self.assertIsNone(frame)
         self.assertEqual(blockers, ['PIT_MACRO_MISSING:CPIAUCSL'])
 
+    def test_old_available_macro_vintages_remain_usable(self):
+        from services.trading.bplus.work15.features import SERIES
+        case = {**CASE, 'work': 'work13', 'group': 'PM'}
+        obs = bars(15, start='2026-10-22T13:00:00Z')
+        now = pd.Timestamp(obs[-1]['start_at']) + pd.Timedelta(minutes=1, seconds=20)
+        old = pd.Timestamp('2026-05-01T04:00:00Z')
+        for series in SERIES:
+            obs.append(dict(kind='macro', source='ALFRED_VINTAGE',
+                            series=series, value=100., vintage_verified=True,
+                            vintage_date='2026-04-30', observation_date='2026-03-01',
+                            revision=0, received_at='2026-04-30T14:00:00Z',
+                            available_at=old.isoformat()))
+        frame, blockers = shadow_frame(obs, now, case)
+        self.assertEqual(blockers, [])
+        self.assertEqual(frame.iloc[0]['safe_vintage_CPIAUCSL_v'], 100.)
+
+    def test_future_macro_receipt_not_backfilled(self):
+        from services.trading.bplus.work15.features import SERIES
+        case = {**CASE, 'work': 'work13', 'group': 'PM'}
+        obs = bars(15)
+        now = pd.Timestamp(obs[-1]['start_at']) + pd.Timedelta(minutes=1, seconds=20)
+        for series in SERIES:
+            obs.append(dict(kind='macro', source='ALFRED_VINTAGE',
+                            series=series, value=100., vintage_verified=True,
+                            vintage_date='2026-10-22', observation_date='2026-09-01',
+                            revision=0, received_at='2026-10-22T14:00:00Z',
+                            available_at='2026-10-23T04:00:00Z'))
+        frame, blockers = shadow_frame(obs, now, case)
+        self.assertIsNone(frame)
+        self.assertEqual(blockers, ['PIT_MACRO_MISSING:CPIAUCSL'])
+
     def test_partial_minutes_do_not_invent_complete_candles(self):
         obs = bars(4)
         now = pd.Timestamp(obs[-1]['start_at']) + pd.Timedelta(minutes=1, seconds=20)
