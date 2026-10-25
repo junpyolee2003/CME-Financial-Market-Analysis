@@ -1132,8 +1132,21 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                 app.state.auto_status='BLOCKED_INTERNAL_ERROR'
                 app.state.order_pipeline_status='BLOCKED_INTERNAL_ERROR'
                 app.state.order_pipeline_candidate_id=None
+    async def direction_refresh_loop():
+        # Independent model-only refresh: does not create order candidates.
+        while True:
+            await asyncio.sleep(30)
+            try:
+                with lock:
+                    direction=live_four_family_direction()
+                    app.state.direction_status=direction.get('status','DIRECTION_UNAVAILABLE')
+            except Exception:
+                # Do not trip the trading circuit for research-only failures.
+                app.state.direction_status='DIRECTION_REFRESH_FAILED'
+
     @asynccontextmanager
     async def lifespan(application):
+        direction_task=asyncio.create_task(direction_refresh_loop())
         task=asyncio.create_task(auto_shadow_loop())
         broker_task=None
         if mode=='SHADOW' and os.environ.get('WORK15_BROKER_READ_RUNTIME')=='1':
@@ -1143,6 +1156,8 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
             broker_task=asyncio.create_task(app.state.broker_runtime.run())
         try:yield
         finally:
+            direction_task.cancel()
+            with suppress(asyncio.CancelledError):await direction_task
             task.cancel()
             with suppress(asyncio.CancelledError):await task
             if broker_task:
