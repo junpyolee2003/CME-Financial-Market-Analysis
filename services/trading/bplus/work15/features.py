@@ -119,14 +119,14 @@ def macro_last_known_values(observations,series,decision_at):
     return val,change,pct
 
 
-def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
+def shadow_frame(observations,now,case,expected_contract='MNQZ26',*,reference_only=False):
     now=utc(now);bars=[r for r in observations if r['kind']=='bar' and utc(r['received_at'])<=now and utc(r['start_at'])+pd.Timedelta(minutes=1)<=now]
     if not bars:return None,['NO_ACTUAL_COMPLETED_MNQ_BARS']
     contract=expected_contract;bars=[r for r in bars if r['contract']==contract]
     if not bars:return None,['CONFIGURED_ACTUAL_MNQ_CONTRACT_MISSING']
     bars=sorted(bars,key=lambda r:utc(r['start_at']))
     last=utc(bars[-1]['start_at'])+pd.Timedelta(minutes=1)
-    if (now-last).total_seconds()>120:return None,['STALE_MNQ_DATA']
+    if not reference_only and (now-last).total_seconds()>120:return None,['STALE_MNQ_DATA']
     c=case;v=c.get('effective_variant','')
     if (c['work'] not in ('work13','work14') or
         (c['work']=='work14' and v in ['original','restricted_first','restricted_vintage'])):
@@ -147,7 +147,7 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     # receipt. The current 1m feed has already passed a 120-second freshness
     # check above. Do not require 35 contiguous 15m bars or 21 daily closes.
     x=x.iloc[[-1]].copy()
-    if not 0<=(now-x.index[0]).total_seconds()<=300:
+    if not reference_only and not 0<=(now-x.index[0]).total_seconds()<=300:
         return None,['NO_FRESH_COMPLETED_5M_BAR']
     # A real observed price/volume bar is required even if the frozen model
     # can impute missing rolling/daily features.
@@ -188,11 +188,11 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     # Never fill missing macro inputs with historical golden or revised values.
     if c['group'] in ('PM','PMN','PMN_core','R','H'):
         for series in SERIES:
-            macro_values=macro_last_known_values(observations,series,x.index[0])
+            macro_values=macro_last_known_values(observations,series,now if reference_only else x.index[0])
             if macro_values is None:return None,['PIT_MACRO_MISSING:'+series]
             val,change,pct=macro_values
             # Slow-release indicators retain their latest verified as-of vintage.
             # Observation age is not a price-feed freshness threshold. Never
             # allow receipts whose available_at exceeds the decision time.
             for k,value in [('v',val),('change',change),('pct_change',pct),('missing',0.)]:x['safe_vintage_'+series+'_'+k]=value
-    x.attrs['contract']=contract;x.attrs['last_completed_bar_at']=last.isoformat();return x,[]
+    x.attrs['contract']=contract;x.attrs['last_completed_bar_at']=last.isoformat();x.attrs['reference_only']=reference_only;return x,[]
