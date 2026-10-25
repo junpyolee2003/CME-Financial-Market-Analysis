@@ -36,7 +36,13 @@ class FrozenModels:
     def w13(self,case,x):
         tag=case['fold'];a=case['algorithm'];g=case['group'];h=case['horizon'];base={}
         def pred(group):
-            if group not in base:base[group]=self.load(f'work13/models/{tag}/{a}_{group}_{h}_outer.joblib').predict(x)
+            if group not in base:
+                bundle=self.load(f'work13/models/{tag}/{a}_{group}_{h}_outer.joblib')
+                # The frozen Work13 bundle owns its trained input schema.
+                # Unobserved historic supplier/daily features are missing,
+                # never synthesized from short intraday observations.
+                frame=x.reindex(columns=x.columns.union(bundle.columns))
+                base[group]=bundle.predict(frame)
             return base[group]
         if g in ['R','H']:
             rr=pred('PMN').copy()
