@@ -42,3 +42,16 @@ def test_new_release_updates_forward_only():
 def test_unrelated_series_is_not_substituted():
     rows = [macro(326.0, "2026-10-20T12:00:00Z")]
     assert macro_last_known_values(rows, "UNRATE", "2026-10-26T12:00:00Z") is None
+
+
+def test_frozen_work13_daily_columns_are_explicitly_missing():
+    from services.trading.bplus.work15.features import DAILY_FEATURES, sparse_minute_features
+    import numpy as np
+    idx = pd.date_range("2026-10-23T20:00:00Z", periods=10, freq="min")
+    bars = pd.DataFrame({"open":np.full(10,100.0),"high":np.full(10,100.25),
+                         "low":np.full(10,99.75),"close":np.full(10,100.0),
+                         "volume":np.full(10,10.0)}, index=idx)
+    frame=sparse_minute_features(bars)
+    assert not frame.empty
+    assert all(column in frame.columns for column in DAILY_FEATURES)
+    assert frame[list(DAILY_FEATURES)].isna().all().all()
