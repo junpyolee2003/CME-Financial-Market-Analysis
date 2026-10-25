@@ -9,17 +9,17 @@ import numpy as np
 FAMILIES = ("P", "PN", "PM", "PMN")
 
 
-def resolve_cases(cases, *, fold="2025H2", horizon=240, task="net"):
-    """Resolve exactly one Work14 selected-model alias per family."""
+def resolve_cases(cases, *, fold="2025H2", horizon=240, task="meta"):
+    """Resolve the existing, frozen Work13 Linear h240 models for all four families."""
     selected = {}
     for family in FAMILIES:
         matched = [(cid, case) for cid, case in cases.items()
-                   if (case.get("work") == "work14"
+                   if (case.get("work") == "work13"
                        and case.get("fold") == fold
                        and case.get("group") == family
                        and case.get("horizon") == horizon
                        and case.get("task") == task
-                       and case.get("variant") == "selected")]
+                       and case.get("algorithm") == "linear")]
         if len(matched) != 1:
             raise ValueError("FOUR_FAMILY_CASE_NOT_UNIQUE:" + family)
         selected[family] = matched[0][0]
@@ -29,9 +29,10 @@ def resolve_cases(cases, *, fold="2025H2", horizon=240, task="net"):
 def vote_from_scores(scores):
     """Each net model votes on its real predicted long/short net-return scores.
 
-    3:1 and 4:0 are direct majorities. If split 2:2, use the sum of the
-    model score differences as a documented secondary tie-break. Exact equal
-    scores have no defensible binary direction and remain unavailable.
+    3:1 and 4:0 are direct majorities. For 2:2 use model score margins;
+    an exact aggregate tie defers to the P model vote, deterministically.
+    Valid finite model scores always resolve to LONG or SHORT; unavailable
+    inputs remain a separate fail-closed status at the service layer.
     """
     if set(scores) != set(FAMILIES):
         raise ValueError("FOUR_FAMILY_SCORES_MISSING")
@@ -41,9 +42,7 @@ def vote_from_scores(scores):
         if pair.size != 2 or not np.isfinite(pair).all():
             raise ValueError("FOUR_FAMILY_INVALID_MODEL_SCORE:" + family)
         margin = float(pair[0] - pair[1])
-        if margin == 0:
-            raise ValueError("FOUR_FAMILY_MEMBER_TIE:" + family)
-        votes[family] = "LONG" if margin > 0 else "SHORT"
+        votes[family] = "LONG" if margin >= 0 else "SHORT"
         margins[family] = margin
     tally = Counter(votes.values())
     if tally["LONG"] > tally["SHORT"]:
@@ -52,17 +51,20 @@ def vote_from_scores(scores):
         direction, decision_rule = "SHORT", "FOUR_FAMILY_MAJORITY"
     else:
         total = sum(margins.values())
-        if not np.isfinite(total) or total == 0:
-            raise ValueError("FOUR_FAMILY_TIE_UNRESOLVED")
-        direction, decision_rule = (
-            "LONG" if total > 0 else "SHORT", "FOUR_FAMILY_SCORE_TIEBREAK")
+        if not np.isfinite(total):
+            raise ValueError("FOUR_FAMILY_NONFINITE_AGGREGATE")
+        if total == 0:
+            direction, decision_rule = votes["P"], "FOUR_FAMILY_P_PRIORITY_TIEBREAK"
+        else:
+            direction, decision_rule = ("LONG" if total > 0 else "SHORT",
+                                        "FOUR_FAMILY_SCORE_TIEBREAK")
     return dict(model_direction=direction, model_direction_status="RESEARCH_DIRECTION_AVAILABLE",
                 direction_signal=direction, rule=decision_rule, votes=votes,
                 vote_counts=dict(tally), score_margins=margins)
 
 
 def predict_four_families(models, frames, *, fold="2025H2", horizon=240):
-    """Run four existing hash-pinned frozen Work14 models on their own frames.
+    """Run four existing hash-pinned frozen Work13 Linear models on their own frames.
 
     The caller must construct each group input from the same real, causal
     decision timestamp. Missing macro/news is not silently imputed into a
