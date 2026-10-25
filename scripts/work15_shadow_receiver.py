@@ -230,7 +230,19 @@ async def run(contract="MNQZ26"):
             failed_path=getattr(exc,'filename',None)
             token_file_error=(isinstance(exc,OSError) and failed_path is not None
                               and Path(failed_path).parent==TOKEN_PATH.parent)
-            print(json.dumps({"status":"DISCONNECTED_FAIL_CLOSED","error_class":type(exc).__name__,
+            # Emit only explicitly enumerated internal reasons; never include
+            # exception strings from SDK/network libraries or raw provider data.
+            known_runtime_reasons={
+                'MALFORMED_FRAME','MALFORMED_HEADER','OVC_SUBSCRIPTION_REJECTED',
+                'SHARED_TOKEN_REFRESH_DUE','FEED_SILENCE_RECONNECT',
+                'BOUNDED_SESSION_RECONNECT','DEMO_TOKEN_UNAVAILABLE',
+            }
+            disconnect_reason=(str(exc) if type(exc) is RuntimeError
+                               and str(exc) in known_runtime_reasons
+                               else 'UNCLASSIFIED_DISCONNECT')
+            print(json.dumps({"status":"DISCONNECTED_FAIL_CLOSED",
+                              "disconnect_reason":disconnect_reason,
+                              "error_class":type(exc).__name__,
                               "file_role":"SHARED_DEMO_TOKEN" if token_file_error else None,
                               "file_path":str(TOKEN_PATH) if token_file_error else None,
                               "errno":exc.errno if isinstance(exc,OSError) else None,
