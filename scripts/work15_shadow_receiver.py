@@ -22,6 +22,7 @@ from services.trading.bplus.work15.market_evidence_bridge import stage_market_ma
 from services.trading.ls_mnq_ws_probe import read_demo_credentials,read_demo_token,subscription,DEMO_WS_URL
 from services.trading.bplus.minute_diagnostics import MinuteDiagnostics
 from services.trading.bplus.work15.ovc_primary import observation,ObservationOutbox,research_clock_assessment
+from services.trading.bplus.work15.research_minute_store import stage as stage_research_minute
 from services.trading.bplus.work15.shared_demo_token import publish,token_path,consume
 
 log=logging.getLogger("work15.Receiver")
@@ -140,6 +141,7 @@ async def delayed_chart_comparison(candidate, contract, token):
 
 async def run(contract="MNQZ26"):
     d=MinuteDiagnostics(contract,strict_clock=os.environ.get('WORK15_OVC_PRIMARY')=='1')
+    research_d=MinuteDiagnostics(contract,strict_clock=False)
     print(json.dumps({'event':'RECEIVER_RUNTIME','source':str(Path(__file__).resolve()),
         'shared_token_file':str(TOKEN_PATH),'ovc_primary_enabled':d.strict_clock,
         'execution_permitted':False}),flush=True)
@@ -166,7 +168,7 @@ async def run(contract="MNQZ26"):
                                            ping_interval=20,ping_timeout=10,max_size=262144,
                                            proxy=None) as ws:
                 await ws.send(json.dumps(subscription(token,contract)))
-                d.connect(now());approved=False;last_end=None;last_received=now();rechecks=set();last_rejection_log=0.
+                d.connect(now());research_d.connect(now());approved=False;last_end=None;last_received=now();rechecks=set();last_rejection_log=0.
                 print(json.dumps({"status":"CONNECTED_UNVERIFIED","contract":contract,"execution_permitted":False}),flush=True)
                 retry=2
                 while True:
@@ -189,6 +191,9 @@ async def run(contract="MNQZ26"):
                             body=frame.get("body")
                             if head.get("tr_cd")=="OVC" and isinstance(body,dict) and "curpr" in body:
                                 outcome=d.add(frame,stamp);last_received=stamp
+                                assessment=research_clock_assessment(frame,contract)
+                                if assessment['research_usable']:
+                                    research_d.add(frame,stamp)
                                 if outcome["status"]=="REJECTED" and stamp.timestamp()-last_rejection_log>=10:
                                     log.warning("trade quarantined: %s",outcome["reason"])
                                     if outcome["reason"]=="OVC_EXCHANGE_KOREA_CLOCK_DISAGREEMENT":
@@ -223,6 +228,12 @@ async def run(contract="MNQZ26"):
                         last_end=end
                         r=d.candidate(end,stamp)
                         print(json.dumps({"event":"MINUTE_DIAGNOSTIC",**r},ensure_ascii=False),flush=True)
+                        # Distinct research clock policy. Never post these to the
+                        # strict LS_DEMO observation API or to broker admission.
+                        research_candidate=research_d.candidate(end,stamp)
+                        if research_candidate.get('status')=='UNCERTIFIED_CANDIDATE':
+                            staged=stage_research_minute(research_candidate)
+                            print(json.dumps({"event":"RESEARCH_MINUTE",**staged}),flush=True)
                         if r.get("status")=="UNCERTIFIED_CANDIDATE":
                             rechecks={t for t in rechecks if not t.done()}
                             if len(rechecks)<4:
@@ -255,7 +266,7 @@ async def run(contract="MNQZ26"):
                               "file_path":str(TOKEN_PATH) if token_file_error else None,
                               "errno":exc.errno if isinstance(exc,OSError) else None,
                               "execution_permitted":False}),flush=True)
-        d.reset()
+        d.reset();research_d.reset()
         await asyncio.sleep(min(retry,60))
         retry=min(retry*2,60)
 
