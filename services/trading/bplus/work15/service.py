@@ -179,6 +179,39 @@ def create_app(assets,db,token,mode='SHADOW',case_id=None,contract='MNQZ26'):
                                 prediction_fresh=True,source='NEW_MODEL_INFERENCE')
         except (ValueError,KeyError,TypeError,IndexError,AttributeError,OSError) as exc:
             blocker=['FOUR_FAMILY_INPUT_OR_MODEL_ERROR:'+type(exc).__name__]
+        # Off-session reference direction: use the last actual MNQ price bar,
+        # already-received news near that bar, and the most recently received
+        # macro releases. This is NOT a historical as-of forecast and is NEVER
+        # marked as a fresh tradable signal. Do not save to the live cache.
+        if not cached and mode=='SHADOW' and blocker:
+            try:
+                reference_frames={}
+                for family,cid in cases.items():
+                    frame,issues=shadow_frame(observations,at,models.cases[cid],
+                                              contract,reference_only=True)
+                    if issues:
+                        reference_frames={}
+                        break
+                    reference_frames[family]=frame
+                if len(reference_frames)==4:
+                    reference_time=reference_frames['P'].index[-1].isoformat()
+                    ref_saved=getattr(app.state,'last_reference_direction',None)
+                    if not ref_saved or ref_saved.get('model_time')!=reference_time:
+                        estimate=predict_four_families(models,reference_frames)
+                        if estimate.get('model_direction') in ('LONG','SHORT'):
+                            ref_saved=dict(estimate,model_time=reference_time,
+                                computed_at=now().isoformat(),
+                                macro_asof=at.isoformat(),
+                                model_direction_status='REFERENCE_ONLY_NONCAUSAL',
+                                reference_only=True)
+                            app.state.last_reference_direction=ref_saved
+                    if ref_saved and ref_saved.get('model_direction') in ('LONG','SHORT'):
+                        return dict(ref_saved,status='DIRECTION_REFERENCE',
+                            ready=False,prediction_fresh=False,
+                            source='OFF_SESSION_MIXED_ASOF_REFERENCE',
+                            four_family_live_ready=False,blockers=blocker)
+            except (ValueError,KeyError,TypeError,IndexError,AttributeError,OSError):
+                pass
         if cached:
             return dict(cached,status='DIRECTION_CACHED',ready=True,
                         prediction_fresh=False,source='LAST_VALID_MODEL_DIRECTION',
