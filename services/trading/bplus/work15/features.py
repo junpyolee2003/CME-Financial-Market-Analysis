@@ -93,6 +93,32 @@ def sparse_minute_features(z):
     return x
 
 
+def macro_last_known_values(observations,series,decision_at):
+    """Carry forward the latest *received and available* macro vintage.
+
+    Monthly/quarterly releases remain usable until their next verified release.
+    There is deliberately NO age-based expiry. Never backdate a receipt:
+    a record first received Sunday cannot be used in a Friday replay.
+    """
+    decision_at=utc(decision_at)
+    records=[r for r in observations
+             if r['kind']=='macro' and r['series']==series
+             and utc(r['received_at'])<=decision_at
+             and utc(r['available_at'])<=decision_at]
+    if not records:return None
+    state={};prev=np.nan;val=np.nan;change=np.nan;pct=np.nan
+    groups={}
+    for r in records:groups.setdefault(utc(r['available_at']),[]).append(r)
+    for _,items in sorted(groups.items()):
+        for r in sorted(items,key=lambda r:r['observation_date']):
+            state[r['observation_date']]=float(r['value'])
+        val=state[max(state)]
+        change=val-prev
+        pct=np.clip(val/prev-1,-1,1) if np.isfinite(prev) and prev else np.nan
+        prev=val
+    return val,change,pct
+
+
 def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     now=utc(now);bars=[r for r in observations if r['kind']=='bar' and utc(r['received_at'])<=now and utc(r['start_at'])+pd.Timedelta(minutes=1)<=now]
     if not bars:return None,['NO_ACTUAL_COMPLETED_MNQ_BARS']
@@ -162,14 +188,9 @@ def shadow_frame(observations,now,case,expected_contract='MNQZ26'):
     # Never fill missing macro inputs with historical golden or revised values.
     if c['group'] in ('PM','PMN','PMN_core','R','H'):
         for series in SERIES:
-            rs=[r for r in observations if r['kind']=='macro' and r['series']==series and utc(r['available_at'])<=x.index[0]]
-            if not rs:return None,['PIT_MACRO_MISSING:'+series]
-            state={};prev=np.nan;val=np.nan;change=np.nan;pct=np.nan
-            groups={}
-            for r in rs:groups.setdefault(utc(r['available_at']),[]).append(r)
-            for at,items in sorted(groups.items()):
-                for r in sorted(items,key=lambda r:r['observation_date']):state[r['observation_date']]=float(r['value'])
-                val=state[max(state)];change=val-prev;pct=np.clip(val/prev-1,-1,1) if np.isfinite(prev) and prev else np.nan;prev=val
+            macro_values=macro_last_known_values(observations,series,x.index[0])
+            if macro_values is None:return None,['PIT_MACRO_MISSING:'+series]
+            val,change,pct=macro_values
             # Slow-release indicators retain their latest verified as-of vintage.
             # Observation age is not a price-feed freshness threshold. Never
             # allow receipts whose available_at exceeds the decision time.
